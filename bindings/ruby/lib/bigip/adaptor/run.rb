@@ -4,18 +4,25 @@
 require_relative "native"
 
 module BigIP
-  # The status of a run, from the journal.
+  # A point-in-time record of the run's journal state. Read Run#status again
+  # for later attempts or a changed state.
+  #
+  # {Inspect the recorded run}[link:../bindings/ruby/docs/checked-execution.html#recover-the-same-run]
   class RunStatus
     # The ID of the run.
     attr_reader :id
     # Such as "admitted", "committed", "satisfied" or "in-doubt".
     attr_reader :state
     attr_reader :attempts
+    # The Error that says why the run did not commit or is in doubt, or what a
+    # revert did not find, or nil.
+    attr_reader :cause
 
-    def initialize(id, state, attempts)
+    def initialize(id, state, attempts, cause)
       @id = id
       @state = state
       @attempts = attempts
+      @cause = cause
       freeze
     end
     private_class_method :new
@@ -25,16 +32,49 @@ module BigIP
     end
   end
 
-  # A durable run. Adaptor#run finds it from its ID, also in another process.
+  # +BigIP::Adaptor::Run+ identifies a change after admission. Transaction#run
+  # gives the run when it is available. Use Adaptor#run to reopen the same record
+  # by ID. With a durable journal, another process can reopen it.
+  #
+  # Run#status reads the journal. Run#outcome can continue the run to a result
+  # or an in-doubt state. Use the same ID and journal after a lost reply. In
+  # a checked fixture, the result records whether that run committed.
+  #
+  # == Admission and recovery
+  #
+  # {rdoc-image:../../docs/guides/execution-flow.svg:A run retains its identity through recovery}[link:../bindings/ruby/docs/checked-execution.html#checked-execution-diagram]
+  #
+  # {Journal}[link:../python-api/glossary.html#term-Journal] ·
+  # {Recover an admitted run}[link:../docs/design/async-calls.html#recovering-an-admitted-run] ·
+  # {Ruby checked execution}[link:../bindings/ruby/docs/checked-execution.html]
+  #
+  # == Reopen the run of one fixture change
+  #
+  # From the source tree or unpacked manual, use
+  # <tt>ruby bindings/ruby/examples/adaptor/checked_pool_edit.rb</tt> with the gem installed.
+  #
+  # Expect <tt>true committed 5 2</tt>. The code reopens the existing run to read its status.
+  #
+  # {Download the complete example}[link:../bindings/ruby/examples/adaptor/checked_pool_edit.rb]
+  #
+  #   :include: adaptor/checked_pool_edit.rb
   class Run
     attr_reader :id
 
-    # The RunStatus. It reads only the journal.
+    # Returns a RunStatus snapshot from the journal without contacting BIG-IP.
+    #
+    # {Read status before resolving the run}[link:../bindings/ruby/docs/checked-execution.html#recover-the-same-run]
     def status
       native_status
     end
 
-    # Continues the run until it has an Outcome or is in doubt. The limit ends the wait only.
+    # Returns the recorded Outcome or continues the same unfinished run.
+    # This can contact BIG-IP to resolve uncertainty. The outcome can still
+    # be in doubt. The +timeout:+ bounds this blocking wait in seconds.
+    # If the wait ends, keep this run and use Run#status before waiting again.
+    # Use Run#stop to request a safe stop.
+    #
+    # {Continue the same run in the lost-reply fixture}[link:../bindings/ruby/docs/checked-execution.html#replay-the-fixture-cases]
     def outcome(timeout: nil)
       native_outcome(AdaptorNative.milliseconds(timeout))
     end
@@ -58,7 +98,26 @@ module BigIP
     end
   end
 
-  # The outcome of a run.
+  # The result of one Run. Use #committed? and #attempt to distinguish a
+  # commit from a check that found the requested values already present.
+  # Use #revert to request a separate checked inverse with its own Outcome.
+  #
+  # == From outcome to checked inverse
+  #
+  # {rdoc-image:../../docs/guides/execution-flow.svg:An inverse has its own admission}[link:../bindings/ruby/docs/checked-execution.html#checked-execution-diagram]
+  #
+  # {Ruby outcome guide}[link:../bindings/ruby/docs/adaptor.html#read-an-outcome-and-revert] ·
+  # {Recover an admitted run}[link:../docs/design/async-calls.html#recovering-an-admitted-run]
+  #
+  # == Read back a change and its inverse
+  #
+  # With the gem installed, use <tt>ruby bindings/ruby/examples/adaptor/checked_pool_edit.rb</tt>.
+  # Expect <tt>true committed 5 2</tt>. The final ratio comes from a fresh read
+  # after the inverse.
+  #
+  # {Download the complete example}[link:../bindings/ruby/examples/adaptor/checked_pool_edit.rb]
+  #
+  #   :include: adaptor/checked_pool_edit.rb
   class Outcome
     # The attempt that committed, or nil.
     attr_reader :attempt
@@ -88,7 +147,9 @@ module BigIP
       native_forbid_irreversible
     end
 
-    # A new transaction that restores the values before the run, and its Outcome.
+    # Requests a separate checked transaction to restore the previous values
+    # and blocks for its Outcome. A stale baseline or a refused inverse can
+    # prevent the restoration.
     def revert(timeout: nil)
       native_revert(AdaptorNative.milliseconds(timeout))
     end

@@ -22,19 +22,82 @@ type Estate struct{ h *handle }
 
 // Estate opens an estate without a DNS traffic-switch definition. It does no I/O.
 func (adaptor *Adaptor) Estate() (*Estate, error) {
+	return adaptor.EstateWithServingPaths(nil)
+}
+
+// EstateListener identifies the listener of one cohort on an authority.
+type EstateListener struct {
+	Authority     string
+	VirtualServer string
+}
+
+// EstateCohort is a DNS pool and the listeners that serve it.
+type EstateCohort struct {
+	Pool      string
+	Listeners []EstateListener
+}
+
+// EstateServingPath is a Wide IP with two cohorts on one DNS authority.
+type EstateServingPath struct {
+	Name    string
+	DNS     string
+	WideIP  string
+	Cohorts [2]EstateCohort
+}
+
+// EstateWithServingPaths opens an estate with reviewed DNS traffic paths.
+// The paths are copied and opening the estate does no device I/O.
+func (adaptor *Adaptor) EstateWithServingPaths(paths []EstateServingPath) (*Estate, error) {
 	ptr, ok := adaptor.h.use()
 	if !ok {
 		return nil, closedError("adaptor")
 	}
 	defer adaptor.h.done()
+	var args memory
+	defer args.release()
+	native := args.servingPaths(paths)
+	if args.err != nil {
+		return nil, args.err
+	}
 	var estate *C.bigip_estate
 	var problem *C.bigip_error
-	if C.bigip_estate_open((*C.bigip_adaptor)(ptr), nil, 0, &estate, &problem) != C.BIGIP_SUCCEEDED {
+	if C.bigip_estate_open((*C.bigip_adaptor)(ptr), native, C.size_t(len(paths)), &estate, &problem) != C.BIGIP_SUCCEEDED {
 		return nil, failure(problem)
 	}
 	opened := &Estate{newHandle(unsafe.Pointer(estate), func(p unsafe.Pointer) { C.bigip_estate_free((*C.bigip_estate)(p)) })}
 	runtime.SetFinalizer(opened, (*Estate).Close)
 	return opened, nil
+}
+
+func (args *memory) servingPaths(paths []EstateServingPath) *C.bigip_estate_serving_path {
+	if len(paths) == 0 {
+		return nil
+	}
+	native := (*C.bigip_estate_serving_path)(args.alloc(uintptr(len(paths)) * C.sizeof_bigip_estate_serving_path))
+	items := unsafe.Slice(native, len(paths))
+	for i, path := range paths {
+		item := &items[i]
+		item.name = args.text(path.Name, "serving path")
+		item.dns = args.text(path.DNS, "DNS authority")
+		item.wide_ip = args.text(path.WideIP, "Wide IP")
+		for index, source := range path.Cohorts {
+			cohort := &item.cohorts[index]
+			cohort.pool = args.text(source.Pool, "DNS pool")
+			count := len(source.Listeners)
+			if count == 0 {
+				continue
+			}
+			listeners := (*C.bigip_estate_listener)(args.alloc(uintptr(count) * C.sizeof_bigip_estate_listener))
+			cohort.listeners = listeners
+			cohort.listener_count = C.size_t(count)
+			nativeListeners := unsafe.Slice(listeners, count)
+			for j, listener := range source.Listeners {
+				nativeListeners[j].authority = args.text(listener.Authority, "listener authority")
+				nativeListeners[j].virtual_server = args.text(listener.VirtualServer, "virtual server")
+			}
+		}
+	}
+	return native
 }
 
 // Close frees the estate handle.
@@ -43,13 +106,77 @@ func (estate *Estate) Close() error {
 	return nil
 }
 
-// CloseStage ends a decided stage that no recovery can finish, such as one
+// DeviceView is the result of [Estate.Load] for one device: a view, or the
+// error of the device.
+type DeviceView struct {
+	Authority string
+	View      *View
+	Err       error
+}
+
+// Load reads the same objects from every device, some devices at the same time.
+// A device that fails has its error in place of its view, and does not stop the
+// others. The results are in the order of the names.
+func (estate *Estate) Load(ctx context.Context, options LoadOptions) ([]DeviceView, error) {
+	ptr, ok := estate.h.use()
+	if !ok {
+		return nil, closedError("estate")
+	}
+	args := &memory{}
+	settings := loadSettings(args, options)
+	found, err := wait(ctx, []*handle{estate.h}, args,
+		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+			settings.call = call
+			return C.bigip_estate_load((*C.bigip_estate)(ptr), settings, (**C.bigip_estate_views)(unsafe.Pointer(out)), problem)
+		})
+	if err != nil {
+		return nil, err
+	}
+	views := (*C.bigip_estate_views)(found)
+	defer C.bigip_estate_views_free(views)
+	results := make([]DeviceView, C.bigip_estate_views_count(views))
+	for index := range results {
+		at := C.size_t(index)
+		results[index].Authority = goText(C.bigip_estate_views_authority_at(views, at))
+		results[index].Err = lent(C.bigip_estate_views_error_at(views, at))
+		if view := C.bigip_estate_views_take(views, at); view != nil {
+			results[index].View = newView(view)
+		}
+	}
+	return results, nil
+}
+
+// StageStatus reads a journalled stage by ID. An unknown ID gives a not-found error.
+func (estate *Estate) StageStatus(ctx context.Context, id string) (*WorkloadStageStatus, error) {
+	args := &memory{}
+	stage := args.text(id, "stage ID")
+	var result *WorkloadStageStatus
+	err := estate.runJSON(ctx, args, &result,
+		func(ptr *C.bigip_estate, call *C.bigip_call, out **C.char, problem **C.bigip_error) C.bigip_result {
+			return C.bigip_estate_status(ptr, stage, call, out, problem)
+		})
+	return result, err
+}
+
+// Recover continues unfinished stages using the existing estate journal.
+func (estate *Estate) Recover(ctx context.Context) ([]WorkloadStageStatus, error) {
+	var result []WorkloadStageStatus
+	err := estate.runJSON(ctx, &memory{}, &result,
+		func(ptr *C.bigip_estate, call *C.bigip_call, out **C.char, problem **C.bigip_error) C.bigip_result {
+			return C.bigip_estate_recover(ptr, call, out, problem)
+		})
+	return result, err
+}
+
+// CloseStage ends a stage that no recovery can finish, such as one
 // whose revert stopped because another writer changed the device. The state
 // becomes "partial", and other work can change the devices again. It changes no
 // value on a device. Call WorkloadStage.Recover first, read each device and
 // decide on its values. The journal keeps the actor and the reason. It fails
-// with bigip.lock.held while a run or a push of the stage has no known result.
-// A stage that is final stays as it is.
+// with bigip.lock.held while a push of the stage has no known result, or a run
+// of a decided stage. A stage without a decision can end while a device does not
+// answer: FirstFailure then names that device, and each device that keeps a
+// change, with the objects. A stage that is final stays as it is.
 func (estate *Estate) CloseStage(ctx context.Context, id, actor, reason string) (*WorkloadStageStatus, error) {
 	args := &memory{}
 	stage := args.text(id, "stage ID")

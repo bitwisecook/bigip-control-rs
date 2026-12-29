@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -18,7 +22,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>ltm/profile/socks</code>. Access: read.
  */
-public final class ProfileSocks extends TypedObject {
+public final class ProfileSocks extends TypedObject implements Named<ProfileSocks> {
     /** The kind. */
     public static final String KIND = "ltm/profile/socks";
 
@@ -26,60 +30,79 @@ public final class ProfileSocks extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileSocks(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, ProfileSocks> allIn(View view) {
-        return all(view, KIND, ProfileSocks::new);
+    public ProfileSocks(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * default-connect-handling. Default: <code>deny</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultConnectHandling() {
-        return readText("default-connect-handling");
+    public Optional<DefaultConnectHandling> defaultConnectHandling() {
+        return readWord("default-connect-handling", DefaultConnectHandling.values());
     }
 
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<ProfileSocks> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileSocks>> defaultsFromLink() {
+        return readLink("defaults-from", ProfileSocks.class);
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -88,50 +111,153 @@ public final class ProfileSocks extends TypedObject {
     /**
      * dns-resolver.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> dnsResolver() {
-        return readText("dns-resolver");
+    public Optional<io.github.bitwisecook.bigip.model.net.DnsResolver> dnsResolver() {
+        return dnsResolverLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #dnsResolver}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.net.DnsResolver>> dnsResolverLink() {
+        return readLink("dns-resolver", io.github.bitwisecook.bigip.model.net.DnsResolver.class);
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * protocol-versions. Default: <code>socks4 socks4a socks5</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> protocolVersions() {
-        return readText("protocol-versions");
+    public Optional<List<ValueOrText<ProtocolVersions>>> protocolVersions() {
+        return readList("protocol-versions", text -> openWord(text, ProtocolVersions.values()));
     }
 
     /**
      * route-domain.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> routeDomain() {
-        return readText("route-domain");
+    public Optional<io.github.bitwisecook.bigip.model.net.RouteDomain> routeDomain() {
+        return routeDomainLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #routeDomain}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.net.RouteDomain>> routeDomainLink() {
+        return readLink("route-domain", io.github.bitwisecook.bigip.model.net.RouteDomain.class);
     }
 
     /**
      * tunnel-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> tunnelName() {
-        return readText("tunnel-name");
+    public Optional<io.github.bitwisecook.bigip.model.net.TunnelsTunnel> tunnelName() {
+        return tunnelNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tunnelName}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.net.TunnelsTunnel>> tunnelNameLink() {
+        return readLink("tunnel-name", io.github.bitwisecook.bigip.model.net.TunnelsTunnel.class);
+    }
+
+    /**
+     * ipv6.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> ipv6() {
+        return readFlag("ipv6");
+    }
+
+    /** The words of <code>default-connect-handling</code>. */
+    public enum DefaultConnectHandling implements Word {
+        /** <code>deny</code>. */
+        DENY("deny"),
+        /** <code>allow</code>. */
+        ALLOW("allow"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DefaultConnectHandling(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>protocol-versions</code>. */
+    public enum ProtocolVersions implements Word {
+        /** <code>socks4</code>. */
+        SOCKS4("socks4"),
+        /** <code>socks4a</code>. */
+        SOCKS4A("socks4a"),
+        /** <code>socks5</code>. */
+        SOCKS5("socks5"),
+        ;
+
+        private final String text;
+
+        ProtocolVersions(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

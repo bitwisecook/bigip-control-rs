@@ -8,6 +8,8 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.Map;
@@ -18,7 +20,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>security/log/profile</code>. Access: read.
  */
-public final class LogProfile extends TypedObject {
+public final class LogProfile extends TypedObject implements Named<LogProfile> {
     /** The kind. */
     public static final String KIND = "security/log/profile";
 
@@ -26,50 +28,57 @@ public final class LogProfile extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public LogProfile(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, LogProfile> allIn(View view) {
-        return all(view, KIND, LogProfile::new);
+    public LogProfile(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * built-in. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> builtIn() {
-        return readText("built-in");
+    public Optional<Boolean> builtIn() {
+        return readFlag("built-in");
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -78,80 +87,169 @@ public final class LogProfile extends TypedObject {
     /**
      * dos-network-publisher.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> dosNetworkPublisher() {
-        return readText("dos-network-publisher");
+    public Optional<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>
+            dosNetworkPublisher() {
+        return dosNetworkPublisherLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #dosNetworkPublisher}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>>
+            dosNetworkPublisherLink() {
+        return readLink(
+                "dos-network-publisher",
+                io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * protocol-dns-dos-publisher.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> protocolDnsDosPublisher() {
-        return readText("protocol-dns-dos-publisher");
+    public Optional<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>
+            protocolDnsDosPublisher() {
+        return protocolDnsDosPublisherLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #protocolDnsDosPublisher}, with the name of its target. It does not follow
+     * the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>>
+            protocolDnsDosPublisherLink() {
+        return readLink(
+                "protocol-dns-dos-publisher",
+                io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
     }
 
     /**
      * protocol-sip-dos-publisher.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> protocolSipDosPublisher() {
-        return readText("protocol-sip-dos-publisher");
+    public Optional<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>
+            protocolSipDosPublisher() {
+        return protocolSipDosPublisherLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #protocolSipDosPublisher}, with the name of its target. It does not follow
+     * the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>>
+            protocolSipDosPublisherLink() {
+        return readLink(
+                "protocol-sip-dos-publisher",
+                io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
     }
 
     /**
      * application.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> application() {
-        return readText("application");
+    public Map<String, LogProfileApplication> application() {
+        return readParts("application", LogProfileApplication.class);
     }
 
     /**
      * network.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> network() {
-        return readText("network");
+    public Map<String, LogProfileNetwork> network() {
+        return readParts("network", LogProfileNetwork.class);
     }
 
     /**
      * protocol-dns.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> protocolDns() {
-        return readText("protocol-dns");
+    public Map<String, LogProfileProtocolDns> protocolDns() {
+        return readParts("protocol-dns", LogProfileProtocolDns.class);
     }
 
     /**
      * protocol-sip.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> protocolSip() {
-        return readText("protocol-sip");
+    public Map<String, LogProfileProtocolSip> protocolSip() {
+        return readParts("protocol-sip", LogProfileProtocolSip.class);
+    }
+
+    /**
+     * antifraud.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, LogProfileAntifraud> antifraud() {
+        return readParts("antifraud", LogProfileAntifraud.class);
+    }
+
+    /**
+     * hidden.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> hidden() {
+        return readText("hidden");
     }
 }

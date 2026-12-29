@@ -10,8 +10,8 @@
 
 /**
  * @file
- * The kinds of the module `mgmt`: a class that reads each kind from an observation, and an
- * edit class for each kind that the library can manage. kinds.hpp has the rules.
+ * The kinds of the module `mgmt`: a class for the objects of each kind, and an edit class for
+ * each kind that the library can manage. kinds.hpp has the rules.
  */
 
 /** The kinds of the module `mgmt`. */
@@ -27,62 +27,82 @@ class SharedSettingsApiStatusLogResourceProperty;
  *
  * Kind `mgmt`. Access: refer.
  */
-class Mgmt : public ::bigip::model::Object {
+class Mgmt : public ::bigip::model::Typed<Mgmt> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "mgmt";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Mgmt(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Mgmt") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Mgmt(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Mgmt>(::std::move(view), observation) {}
 };
 
 /**
  * mgmt/shared/settings/api-status/availability.
  *
- * Kind `mgmt/shared/settings/api-status/availability`. Access: refer.
+ * Kind `mgmt/shared/settings/api-status/availability`. Access: read.
  */
-class SharedSettingsApiStatusAvailability : public ::bigip::model::Object {
+class SharedSettingsApiStatusAvailability : public ::bigip::model::Typed<SharedSettingsApiStatusAvailability> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "mgmt/shared/settings/api-status/availability";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SharedSettingsApiStatusAvailability(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SharedSettingsApiStatusAvailability") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SharedSettingsApiStatusAvailability(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SharedSettingsApiStatusAvailability>(::std::move(view), observation) {}
+    /** deprecatedapiallowed. */
+    ::std::optional<bool> deprecatedapiallowed() const { return flag_("deprecatedapiallowed"); }
+    /** earlyaccessapiallowed. */
+    ::std::optional<bool> earlyaccessapiallowed() const { return flag_("earlyaccessapiallowed"); }
+    /** testonlyapiallowed. */
+    ::std::optional<bool> testonlyapiallowed() const { return flag_("testonlyapiallowed"); }
 };
 
 /**
  * mgmt/shared/settings/api-status/log/resource.
  *
- * Kind `mgmt/shared/settings/api-status/log/resource`. Access: refer.
+ * Kind `mgmt/shared/settings/api-status/log/resource`. Access: read.
  */
-class SharedSettingsApiStatusLogResource : public ::bigip::model::Object {
+class SharedSettingsApiStatusLogResource : public ::bigip::model::Typed<SharedSettingsApiStatusLogResource> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "mgmt/shared/settings/api-status/log/resource";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SharedSettingsApiStatusLogResource(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SharedSettingsApiStatusLogResource") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SharedSettingsApiStatusLogResource(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SharedSettingsApiStatusLogResource>(::std::move(view), observation) {}
+    /** deprecatedapiallowed. */
+    ::std::optional<bool> deprecatedapiallowed() const { return flag_("deprecatedapiallowed"); }
+    /** earlyaccessapiallowed. */
+    ::std::optional<bool> earlyaccessapiallowed() const { return flag_("earlyaccessapiallowed"); }
+    /** testonlyapiallowed. */
+    ::std::optional<bool> testonlyapiallowed() const { return flag_("testonlyapiallowed"); }
 };
 
 /**
  * mgmt/shared/settings/api-status/log/resource-property.
  *
- * Kind `mgmt/shared/settings/api-status/log/resource-property`. Access: refer.
+ * Kind `mgmt/shared/settings/api-status/log/resource-property`. Access: read.
  */
-class SharedSettingsApiStatusLogResourceProperty : public ::bigip::model::Object {
+class SharedSettingsApiStatusLogResourceProperty
+    : public ::bigip::model::Typed<SharedSettingsApiStatusLogResourceProperty> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "mgmt/shared/settings/api-status/log/resource-property";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SharedSettingsApiStatusLogResourceProperty(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SharedSettingsApiStatusLogResourceProperty") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SharedSettingsApiStatusLogResourceProperty(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SharedSettingsApiStatusLogResourceProperty>(::std::move(view), observation) {}
+    /** deprecatedapiallowed. */
+    ::std::optional<bool> deprecatedapiallowed() const { return flag_("deprecatedapiallowed"); }
+    /** earlyaccessapiallowed. */
+    ::std::optional<bool> earlyaccessapiallowed() const { return flag_("earlyaccessapiallowed"); }
+    /** testonlyapiallowed. */
+    ::std::optional<bool> testonlyapiallowed() const { return flag_("testonlyapiallowed"); }
 };
 
 } // namespace bigip::model::mgmt

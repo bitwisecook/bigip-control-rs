@@ -11,6 +11,8 @@ use std::fmt;
 
 use bigip_call::{Call, Class, Delivery, Problem};
 
+pub mod tmsh_over_shell;
+
 /// One HTTP request that a driver prepared.
 #[derive(Clone, PartialEq, Eq)]
 pub struct HttpRequest {
@@ -257,14 +259,23 @@ pub trait TmshCarrier: Send + Sync {
     /// A problem with the delivery of the request.
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem>;
 
-    /// Identifies a qualified exclusive reboot writer for the exact reviewed
-    /// boot instance and native command. The scope must bind the same appliance
-    /// across reconnects and exclude outside software changes and reboot
-    /// writers through recovery. Its identifier must be nonsecret and must
-    /// change if the exclusion or appliance identity changes.
+    /// Carries a prepared read. The default uses the same path as a possible
+    /// effect. Carriers may retain a login only for a recognised read.
     ///
-    /// The carrier must qualify the native acknowledgement semantics before
-    /// supplying a scope. Built-in carriers leave this capability disabled.
+    /// # Errors
+    ///
+    /// As [`Self::run`].
+    fn run_read(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        self.run(call, request)
+    }
+
+    /// Names the only writer that reboots the device, for the exact reviewed
+    /// boot instance and native command. It must exclude outside software
+    /// changes and other reboots until the boot has settled. The name must be
+    /// nonsecret, and must change if the exclusion changes.
+    ///
+    /// Without a name a reboot is refused. Built-in carriers have none: the
+    /// program gives it to its connection.
     fn software_boot_scope(&self, _boot_id: &str, _command: &str) -> Option<String> {
         None
     }
@@ -285,6 +296,10 @@ pub trait TmshCarrier: Send + Sync {
 impl<T: TmshCarrier + ?Sized> TmshCarrier for std::sync::Arc<T> {
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         (**self).run(call, request)
+    }
+
+    fn run_read(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        (**self).run_read(call, request)
     }
 
     fn protects_replies(&self) -> bool {
@@ -314,7 +329,7 @@ pub trait TmshReadCarrier: Send + Sync {
 }
 
 /// One command line for the shell of the device.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct ShellRequest {
     /// The command line, for `bash -c`.
     pub command: String,
@@ -324,6 +339,16 @@ pub struct ShellRequest {
     /// The input holds a secret. A carrier that would put the input in a
     /// command line refuses the request before it sends it.
     pub secret: bool,
+}
+
+impl fmt::Debug for ShellRequest {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("ShellRequest")
+            .field("command", &self.command)
+            .field("secret", &self.secret)
+            .finish_non_exhaustive()
+    }
 }
 
 impl ShellRequest {
@@ -379,6 +404,10 @@ impl ShellReply {
     }
 }
 
+/// The part of a file for any [`ShellCarrier`]. Through REST, the shell carries
+/// its input as base64 in a script of at most 120 KiB.
+pub const SHELL_PART: usize = 48 * 1024;
+
 /// Runs one command line in the shell of the device: SSH with a bash login,
 /// SSH with a tmsh login through `run util bash -c`, or shell over REST.
 pub trait ShellCarrier: Send + Sync {
@@ -387,11 +416,52 @@ pub trait ShellCarrier: Send + Sync {
     /// # Errors
     /// A problem with the delivery of the command.
     fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem>;
+
+    /// Runs a command that changes nothing on the device, one time. A carrier
+    /// can use one login for several of them.
+    ///
+    /// # Errors
+    /// As [`Self::run`].
+    fn read(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        self.run(call, request)
+    }
+
+    /// Whether a protected input reaches the verified device only as stdin.
+    fn protects_stdin(&self) -> bool {
+        false
+    }
+
+    /// Whether replies that carry protected data can travel over this shell.
+    fn protects_shell_replies(&self) -> bool {
+        false
+    }
+
+    /// The most bytes of a file that one command should carry, as its input or
+    /// its output.
+    fn part_size(&self) -> usize {
+        SHELL_PART
+    }
 }
 
 impl<T: ShellCarrier + ?Sized> ShellCarrier for std::sync::Arc<T> {
     fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
         (**self).run(call, request)
+    }
+
+    fn read(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        (**self).read(call, request)
+    }
+
+    fn protects_stdin(&self) -> bool {
+        (**self).protects_stdin()
+    }
+
+    fn protects_shell_replies(&self) -> bool {
+        (**self).protects_shell_replies()
+    }
+
+    fn part_size(&self) -> usize {
+        (**self).part_size()
     }
 }
 

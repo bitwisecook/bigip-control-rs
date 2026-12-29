@@ -8,39 +8,113 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/message-routing/mqtt/peer.
  *
- * <p>Kind <code>ltm/message-routing/mqtt/peer</code>. Access: refer.
+ * <p>Kind <code>ltm/message-routing/mqtt/peer</code>. Access: read.
  */
-public final class MessageRoutingMqttPeer extends TypedObject {
+public final class MessageRoutingMqttPeer extends TypedObject
+        implements Named<MessageRoutingMqttPeer> {
     /** The kind. */
     public static final String KIND = "ltm/message-routing/mqtt/peer";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public MessageRoutingMqttPeer(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public MessageRoutingMqttPeer(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * app-service.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, MessageRoutingMqttPeer> allIn(View view) {
-        return all(view, KIND, MessageRoutingMqttPeer::new);
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * pool.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Pool> pool() {
+        return poolLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #pool}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Pool>> poolLink() {
+        return readLink("pool", Pool.class);
+    }
+
+    /**
+     * transport-config.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<MessageRoutingMqttTransportConfig> transportConfig() {
+        return transportConfigLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #transportConfig}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<MessageRoutingMqttTransportConfig>> transportConfigLink() {
+        return readLink("transport-config", MessageRoutingMqttTransportConfig.class);
     }
 }

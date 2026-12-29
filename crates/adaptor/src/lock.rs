@@ -84,14 +84,17 @@ pub(crate) fn digest(key: &ObjectRef) -> String {
 /// The partition of a key: the first folder of its name.
 #[must_use]
 pub fn partition(key: &ObjectRef) -> String {
+    first_folder(key).to_owned()
+}
+
+/// The first folder of the name of a key. An object in no folder, such as a
+/// database variable, belongs to `Common`.
+pub(crate) fn first_folder(key: &ObjectRef) -> &str {
     key.name
         .as_deref()
-        .unwrap_or("/Common/x")
-        .trim_start_matches('/')
-        .split('/')
-        .next()
+        .and_then(|name| name.strip_prefix('/'))
+        .and_then(|name| name.split('/').next())
         .unwrap_or("Common")
-        .to_owned()
 }
 
 /// The name of the lock group of a key.
@@ -208,6 +211,32 @@ pub fn release(key: &ObjectRef, token: &str) -> Result<Vec<GroupChange>, Problem
     ])
 }
 
+/// Who holds a lock, from the records of its lock group.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Holder {
+    /// The token of the acquisition.
+    pub token: String,
+    /// Seconds since 1970 when the lock expires, by the clock of its holder.
+    pub expiry: u64,
+}
+
+/// The holder in the records of a lock group. `None` for a group with other
+/// records.
+pub(crate) fn holder(records: &[(String, String)]) -> Option<Holder> {
+    let data = |name: &str| {
+        records
+            .iter()
+            .find(|(n, _)| n == name)
+            .map(|(_, data)| data)
+    };
+    let token = data("holder")?;
+    check_token(token).ok()?;
+    Some(Holder {
+        token: token.clone(),
+        expiry: data("expiry")?.parse().ok()?,
+    })
+}
+
 fn path(partition: &str, name: &str) -> String {
     format!("/mgmt/tm/ltm/data-group/internal/~{partition}~{name}")
 }
@@ -314,15 +343,15 @@ pub fn refusal(op: LockOp<'_>, key: &ObjectRef, cause: Problem) -> Problem {
             "bigip.lock.held",
             format!("another writer holds the lock of {key}"),
         ),
+        LockOp::Steal { .. } if missing || exists => (
+            Class::Conflict,
+            "bigip.lock.lost",
+            format!("another writer took the lock of {key} first"),
+        ),
         _ if missing => (
             Class::Conflict,
             "bigip.lock.lost",
             format!("this acquisition no longer holds the lock of {key}"),
-        ),
-        LockOp::Steal { .. } if exists => (
-            Class::Conflict,
-            "bigip.lock.lost",
-            format!("another writer took the lock of {key} first"),
         ),
         _ => return cause,
     };

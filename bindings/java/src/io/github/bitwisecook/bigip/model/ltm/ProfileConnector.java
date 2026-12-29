@@ -8,39 +8,137 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/connector.
  *
- * <p>Kind <code>ltm/profile/connector</code>. Access: refer.
+ * <p>Kind <code>ltm/profile/connector</code>. Access: read.
  */
-public final class ProfileConnector extends TypedObject {
+public final class ProfileConnector extends TypedObject implements Named<ProfileConnector> {
     /** The kind. */
     public static final String KIND = "ltm/profile/connector";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileConnector(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public ProfileConnector(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * app-service.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, ProfileConnector> allIn(View view) {
-        return all(view, KIND, ProfileConnector::new);
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * connect-on-data. Default: <code>disabled</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> connectOnData() {
+        return readFlag("connect-on-data");
+    }
+
+    /**
+     * connection-timeout. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong connectionTimeout() {
+        return readInteger("connection-timeout");
+    }
+
+    /**
+     * entry-virtual-server.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Virtual> entryVirtualServer() {
+        return entryVirtualServerLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #entryVirtualServer}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Virtual>> entryVirtualServerLink() {
+        return readLink("entry-virtual-server", Virtual.class);
+    }
+
+    /**
+     * service-down-action. Default: <code>ignore</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ServiceDownAction> serviceDownAction() {
+        return readWord("service-down-action", ServiceDownAction.values());
+    }
+
+    /** The words of <code>service-down-action</code>. */
+    public enum ServiceDownAction implements Word {
+        /** <code>ignore</code>. */
+        IGNORE("ignore"),
+        /** <code>reset</code>. */
+        RESET("reset"),
+        /** <code>drop</code>. */
+        DROP("drop"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ServiceDownAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

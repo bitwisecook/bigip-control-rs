@@ -8,39 +8,75 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
+import java.util.Optional;
 
 /**
  * net/routing/bfd/vlan.
  *
- * <p>Kind <code>net/routing/bfd/vlan</code>. Access: refer.
+ * <p>Kind <code>net/routing/bfd/vlan</code>. Access: read.
  */
-public final class RoutingBfdVlan extends TypedObject {
+public final class RoutingBfdVlan extends TypedObject implements Named<RoutingBfdVlan> {
     /** The kind. */
     public static final String KIND = "net/routing/bfd/vlan";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public RoutingBfdVlan(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public RoutingBfdVlan(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * enabled.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, RoutingBfdVlan> allIn(View view) {
-        return all(view, KIND, RoutingBfdVlan::new);
+    public Optional<Boolean> enabled() {
+        return readFlag("enabled");
+    }
+
+    /**
+     * interval.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> interval() {
+        return readText("interval");
+    }
+
+    /**
+     * minrx.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> minrx() {
+        return readText("minrx");
+    }
+
+    /**
+     * multiplier.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> multiplier() {
+        return readText("multiplier");
     }
 }

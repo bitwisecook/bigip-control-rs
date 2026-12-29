@@ -5,3 +5,6 @@ EXAMPLE_RECURSIVE = YES
 OUTPUT_DIRECTORY = doxygen-output
 GENERATE_LATEX = NO
 QUIET = YES
+
+# Keep generated class filenames consistent with the C++ reference links.
+CASE_SENSE_NAMES = YES

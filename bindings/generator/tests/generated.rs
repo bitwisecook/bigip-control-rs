@@ -96,6 +96,11 @@ fn the_js_modules_are_current() {
 }
 
 #[test]
+fn the_js_documents_are_current() {
+    check("js-documents", "bindings/js/document");
+}
+
+#[test]
 fn the_ruby_modules_are_current() {
     check("ruby", "bindings/ruby");
 }

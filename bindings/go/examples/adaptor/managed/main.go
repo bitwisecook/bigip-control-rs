@@ -1,25 +1,33 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+// Command managed shows the destination and the pool members of a virtual server that
+// is in a folder of a saved configuration.
+//
+// The program reads an SCF. It does not connect to a device, and it changes nothing.
+//
+//	go run ./adaptor/managed SNAPSHOT.scf /PARTITION/FOLDER/VIRTUAL
 package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"os"
 	"path"
 
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/objects"
 )
 
 func inspect(ctx context.Context, snapshot, name string) error {
+	// Open the file as a device. Close each handle when the function returns.
 	file, err := native.File(snapshot)
 	if err != nil {
 		return err
 	}
 	defer file.Close()
-
 	adaptor, err := native.Open(ctx, native.Drivers{
 		"east": {native.ArchiveDriver{Connection: file}},
 	}, native.Providers{})
@@ -27,68 +35,60 @@ func inspect(ctx context.Context, snapshot, name string) error {
 		return err
 	}
 	defer adaptor.Close()
-
 	device, err := adaptor.Device("east")
 	if err != nil {
 		return err
 	}
 	defer device.Close()
 
-	key, err := device.Key("ltm/virtual", name)
-	if err != nil {
-		return err
-	}
-	view, err := device.Load(ctx, native.LoadOptions{Keys: []native.Key{key}, Follow: []string{"default-pool"}})
+	// Load one virtual server, and follow its link to the default pool.
+	wanted := objects.At[objects.LTMVirtual](name)
+	view, err := device.Load(ctx, native.LoadOptions{
+		Keys:   []native.Key{wanted.NativeKey()},
+		Follow: []string{"default-pool"},
+	})
 	if err != nil {
 		return err
 	}
 	defer view.Close()
 
-	virtual, ok := view.Get(key)
-	if !ok || virtual.Presence() != native.Present {
-		return fmt.Errorf("%s: virtual server unavailable", name)
-	}
-	destination, ok := virtual.Field("destination")
-	if !ok || destination.State != native.Known || destination.Value.Kind() != native.EndpointValue {
-		return fmt.Errorf("%s: destination unavailable", name)
-	}
-	endpoint, err := model.ParseDestination(destination.Value.String())
+	// The view now has the two objects. The steps after this one do not read the file.
+	server, err := objects.Get[objects.LTMVirtual](view, name)
 	if err != nil {
 		return err
 	}
-	folder := path.Dir(virtual.Key().Name)
-	address := endpoint.Address().String()
-	if endpoint.Addr().Is6() {
+	destination, err := server.Destination()
+	if err != nil {
+		return err
+	}
+	folder := path.Dir(server.Name())
+	address := destination.Address().String()
+	if destination.Addr().Is6() {
 		address = "[" + address + "]"
 	}
-	fmt.Printf("%s %s/%s:%d\n", folder, folder, address, endpoint.Port())
+	fmt.Printf("%s %s/%s:%d\n", folder, folder, address, destination.Port())
 
-	poolField, ok := virtual.Field("default-pool")
-	if ok && (poolField.State == native.Unset || poolField.State == native.Null) {
+	// A virtual server without a default pool is normal, and has no members to show.
+	pool, err := server.DefaultPool()
+	if errors.Is(err, objects.ErrNotSet) {
 		return nil
+	} else if err != nil {
+		return err
 	}
-	poolName, isText := poolField.Value.Text()
-	if !ok || poolField.State != native.Known || !isText {
-		return fmt.Errorf("%s: default pool unavailable", name)
+
+	// The snapshot can lack a part of the member list. Then this call gives an error.
+	members, err := pool.Members()
+	if err != nil {
+		return err
 	}
-	if poolName == "" || poolName == "none" {
-		return nil
-	}
-	pool, ok := view.Get(native.Key{Kind: "ltm/pool", Name: poolName})
-	if !ok || pool.Presence() != native.Present {
-		return fmt.Errorf("%s: pool unavailable", poolName)
-	}
-	members, ok := pool.Field("members")
-	if !ok || members.State != native.Known || members.Value.Kind() != native.ListValue {
-		return fmt.Errorf("%s: pool members unavailable", poolName)
-	}
-	for _, member := range pool.Parts() {
-		address, port, hasPort := member.PoolMemberEndpoint()
-		if !address.IsValid() {
-			fmt.Println(member.Name, "unresolved")
+	for name, member := range members.All() {
+		endpoint, err := member.Endpoint()
+		if err != nil {
+			// The name of the member is the name of a host, and the file does not have its address.
+			fmt.Println(name, "unresolved")
 			continue
 		}
-		fmt.Println(member.Name, address.Addr, port, hasPort)
+		fmt.Println(name, endpoint.Addr(), endpoint.Port())
 	}
 	return nil
 }

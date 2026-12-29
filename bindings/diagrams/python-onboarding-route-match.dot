@@ -1,0 +1,18 @@
+digraph python_onboarding_route_match {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    route [label="RouteMap\nRead a named route map block"];
+    entries [label="RouteMapEntries\nRead sequence and action"];
+    conditions [label="RouteMapEntriesMatch\nRead the available families"];
+    match [label="RouteMapFamilyMatch\nSelect address or next-hop conditions"];
+    selected [label="RouteMapPrefixMatch\nRead the selected prefix list reference"];
+    prefix [label="RoutingPrefixList\nFollow a declared prefix list"];
+    prefixes [label="RoutingPrefixListEntries\nRead the rule action and prefix"];
+    native [label="RoutingRouteMap\nRead projected native entries"];
+    row [label="RoutingRouteMapEntry\nSelect the native action by sequence"];
+    domain [label="RoutingRouteMapLinks.route_domain\nInspect the named domain link"];
+    route -> entries -> conditions -> match -> selected -> prefix -> prefixes;
+    route -> native;
+    native -> row;
+    native -> domain;
+}

@@ -21,6 +21,11 @@
 //!     cargo run -p bigip-control --example live_estate -- JOURNAL
 //! ```
 
+#![expect(
+    clippy::disallowed_methods,
+    reason = "this program runs on a host with a clock and threads"
+)]
+
 mod support;
 
 use std::fmt::Write as _;

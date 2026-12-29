@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: MIT
 
 use bigip_control::baseline::services::{Purpose, Service, ServiceReadiness, ServiceState};
-use bigip_control::blocking::{Adaptor, Device, Driver, Drivers, Providers};
+use bigip_control::blocking::{Adaptor, Device, Driver, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, Error, Problem};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest};
+use bigip_transport_fixture::{BASE_MAC, LIST_DEVICES, list_devices};
 use serde_json::json;
 
 const READY: &str = "sys ready {\n config-ready yes\n license-ready yes\n provision-ready yes\n}\n";
@@ -34,6 +35,7 @@ impl TmshCarrier for Shell {
             "cd / ; list auth user watcher partition-access shell" => {
                 reply.stdout = "auth user watcher {\n partition-access {\n all-partitions {\n role operator\n }\n }\n shell tmsh\n}\n".into();
             }
+            LIST_DEVICES => reply.stdout = list_devices(BASE_MAC),
             _ => {
                 let name = command.strip_prefix("show /sys service ").unwrap();
                 if self.refuse == Some(name) {
@@ -49,7 +51,7 @@ impl TmshCarrier for Shell {
     }
 }
 
-fn device(drivers: impl Into<Drivers>) -> Device {
+fn device(drivers: impl Into<Driver>) -> Device {
     Adaptor::open([("edge", drivers.into())], Providers::in_memory())
         .unwrap()
         .device("edge")
@@ -157,6 +159,7 @@ impl HttpExchange for Rest {
                 "licenseReady": {"description": "yes"},
                 "provisionReady": {"description": "yes"}
             }),
+            "/mgmt/tm/cm/device?$select=selfDevice,baseMac" | "/mgmt/tm/sys/hardware" => json!({}),
             path => panic!("unexpected path {path}"),
         };
         let row = format!("https://localhost{}/0", request.path);

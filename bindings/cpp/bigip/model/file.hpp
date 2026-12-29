@@ -10,8 +10,8 @@
 
 /**
  * @file
- * The kinds of the module `file`: a class that reads each kind from an observation, and an
- * edit class for each kind that the library can manage. kinds.hpp has the rules.
+ * The kinds of the module `file`: a class for the objects of each kind, and an edit class for
+ * each kind that the library can manage. kinds.hpp has the rules.
  */
 
 /** The kinds of the module `file`. */
@@ -31,15 +31,15 @@ class ApmResourceSandboxFile;
  *
  * Kind `file/apm/aaa/kerberos-keytab-file`. Access: refer.
  */
-class ApmAaaKerberosKeytabFile : public ::bigip::model::Object {
+class ApmAaaKerberosKeytabFile : public ::bigip::model::Typed<ApmAaaKerberosKeytabFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "file/apm/aaa/kerberos-keytab-file";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApmAaaKerberosKeytabFile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ApmAaaKerberosKeytabFile") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApmAaaKerberosKeytabFile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApmAaaKerberosKeytabFile>(::std::move(view), observation) {}
 };
 
 /**
@@ -47,15 +47,15 @@ class ApmAaaKerberosKeytabFile : public ::bigip::model::Object {
  *
  * Kind `file/apm/aaa/ping-access-properties-files`. Access: refer.
  */
-class ApmAaaPingAccessPropertiesFiles : public ::bigip::model::Object {
+class ApmAaaPingAccessPropertiesFiles : public ::bigip::model::Typed<ApmAaaPingAccessPropertiesFiles> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "file/apm/aaa/ping-access-properties-files";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApmAaaPingAccessPropertiesFiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ApmAaaPingAccessPropertiesFiles") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApmAaaPingAccessPropertiesFiles(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApmAaaPingAccessPropertiesFiles>(::std::move(view), observation) {}
 };
 
 /**
@@ -63,15 +63,15 @@ class ApmAaaPingAccessPropertiesFiles : public ::bigip::model::Object {
  *
  * Kind `file/apm/aaa/securid-config-files`. Access: refer.
  */
-class ApmAaaSecuridConfigFiles : public ::bigip::model::Object {
+class ApmAaaSecuridConfigFiles : public ::bigip::model::Typed<ApmAaaSecuridConfigFiles> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "file/apm/aaa/securid-config-files";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApmAaaSecuridConfigFiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ApmAaaSecuridConfigFiles") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApmAaaSecuridConfigFiles(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApmAaaSecuridConfigFiles>(::std::move(view), observation) {}
 };
 
 /**
@@ -79,15 +79,15 @@ class ApmAaaSecuridConfigFiles : public ::bigip::model::Object {
  *
  * Kind `file/apm/epsec/epsec-file-object`. Access: refer.
  */
-class ApmEpsecEpsecFileObject : public ::bigip::model::Object {
+class ApmEpsecEpsecFileObject : public ::bigip::model::Typed<ApmEpsecEpsecFileObject> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "file/apm/epsec/epsec-file-object";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApmEpsecEpsecFileObject(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ApmEpsecEpsecFileObject") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApmEpsecEpsecFileObject(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApmEpsecEpsecFileObject>(::std::move(view), observation) {}
 };
 
 /**
@@ -95,15 +95,15 @@ class ApmEpsecEpsecFileObject : public ::bigip::model::Object {
  *
  * Kind `file/apm/policy/customization-group`. Access: refer.
  */
-class ApmPolicyCustomizationGroup : public ::bigip::model::Object {
+class ApmPolicyCustomizationGroup : public ::bigip::model::Typed<ApmPolicyCustomizationGroup> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "file/apm/policy/customization-group";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApmPolicyCustomizationGroup(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ApmPolicyCustomizationGroup") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApmPolicyCustomizationGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApmPolicyCustomizationGroup>(::std::move(view), observation) {}
 };
 
 /**
@@ -111,15 +111,15 @@ class ApmPolicyCustomizationGroup : public ::bigip::model::Object {
  *
  * Kind `file/apm/policy/customization-image-file`. Access: refer.
  */
-class ApmPolicyCustomizationImageFile : public ::bigip::model::Object {
+class ApmPolicyCustomizationImageFile : public ::bigip::model::Typed<ApmPolicyCustomizationImageFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "file/apm/policy/customization-image-file";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApmPolicyCustomizationImageFile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ApmPolicyCustomizationImageFile") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApmPolicyCustomizationImageFile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApmPolicyCustomizationImageFile>(::std::move(view), observation) {}
 };
 
 /**
@@ -127,15 +127,15 @@ class ApmPolicyCustomizationImageFile : public ::bigip::model::Object {
  *
  * Kind `file/apm/policy/customization-template-file`. Access: refer.
  */
-class ApmPolicyCustomizationTemplateFile : public ::bigip::model::Object {
+class ApmPolicyCustomizationTemplateFile : public ::bigip::model::Typed<ApmPolicyCustomizationTemplateFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "file/apm/policy/customization-template-file";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApmPolicyCustomizationTemplateFile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ApmPolicyCustomizationTemplateFile") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApmPolicyCustomizationTemplateFile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApmPolicyCustomizationTemplateFile>(::std::move(view), observation) {}
 };
 
 /**
@@ -143,15 +143,15 @@ class ApmPolicyCustomizationTemplateFile : public ::bigip::model::Object {
  *
  * Kind `file/apm/resource/sandbox-file`. Access: refer.
  */
-class ApmResourceSandboxFile : public ::bigip::model::Object {
+class ApmResourceSandboxFile : public ::bigip::model::Typed<ApmResourceSandboxFile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "file/apm/resource/sandbox-file";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApmResourceSandboxFile(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ApmResourceSandboxFile") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApmResourceSandboxFile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApmResourceSandboxFile>(::std::move(view), observation) {}
 };
 
 } // namespace bigip::model::file

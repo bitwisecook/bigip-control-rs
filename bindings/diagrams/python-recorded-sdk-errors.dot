@@ -1,0 +1,15 @@
+digraph python_recorded_sdk_errors {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    record [label="BigipError\nCarries the recorded outcome"];
+    deadline [label="DeadlineError\nOperation deadline expired"];
+    race [label="LostRaceError\nAnother attempt won"];
+    winner [label="winner\nRecorded attempt ID"];
+    integrity [label="IntegrityError\nRecorded evidence disagrees"];
+    cause [label="NotFoundError\nExample preserved cause"];
+    internal [label="InternalError\nSDK failure"];
+    record -> deadline;
+    record -> race -> winner;
+    record -> integrity -> cause;
+    record -> internal;
+}

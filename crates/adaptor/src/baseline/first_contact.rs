@@ -239,6 +239,7 @@ pub(crate) fn units(change: &crate::port::ChangeSet) -> Result<Vec<Unit>, Proble
     Ok(vec![Unit {
         key: change.operations[0].target.clone(),
         route: ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::PerStep,
         baseline: None,
         baseline_digest: String::new(),

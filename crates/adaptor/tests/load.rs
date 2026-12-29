@@ -4,12 +4,14 @@
 //! A load of whole kinds through the codecs, with the links that it follows.
 
 use std::collections::BTreeMap;
+use std::num::NonZeroUsize;
 use std::sync::{Arc, Mutex};
 
 use bigip_adaptor::appliance::preview;
 use bigip_adaptor::codec::archive::ArchiveCodec;
 use bigip_adaptor::codec::rest::RestCodec;
 use bigip_adaptor::codec::tmsh::TmshCodec;
+use bigip_adaptor::inventory::{Inventory, Query};
 use bigip_adaptor::{Bound, Read, ReadPlan, Source, View, kinds};
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{Endpoint, Kind, Object, ObjectRef, Reason, Value, Via, name};
@@ -111,7 +113,7 @@ impl TmshCarrier for Shell {
 
 fn request(follow: &[&str], whole: bool) -> Read {
     Read {
-        kind: Some(Kind::new(VIRTUAL)),
+        kinds: [Kind::new(VIRTUAL)].into(),
         follow: follow.iter().map(ToString::to_string).collect(),
         whole,
         ..Read::default()
@@ -246,6 +248,32 @@ fn an_archive_and_rest_give_the_same_objects_and_links() {
         (observed(&text), observed(&rest)),
         ("archive".into(), "rest".into())
     );
+
+    let call = Call::new();
+    for (view, source) in [(&text, "archive"), (&rest, "rest"), (&tmsh, "tmsh")] {
+        let scan = Inventory::new(
+            &call,
+            view,
+            Query {
+                kind: Kind::new(POOL),
+                partition: Some("Shop".into()),
+                fields: Some(["monitor".into()].into()),
+            },
+        )
+        .unwrap();
+        let page = scan.page(&call, NonZeroUsize::MIN, None).unwrap();
+        let [first] = page.rows.as_slice() else {
+            panic!("expected one pool")
+        };
+        assert_eq!(first.key(), &ObjectRef::new(POOL, "/Shop/blue"));
+        let mut fields = first.fields();
+        let (field, state, provenance) = fields.next().unwrap();
+        assert!(fields.next().is_none());
+        assert_eq!(field, "monitor");
+        assert_eq!(state, &view.observation(first.key()).unwrap().field(field));
+        assert_eq!(&*provenance.source, source);
+        assert!(page.next.is_some());
+    }
 }
 
 #[test]
@@ -294,7 +322,7 @@ fn nothing_is_proved_unless_the_source_is_whole() {
         assert_eq!(error.reason, Reason::NotLoaded);
         assert!(!find(&view, POOL, "/Shop/images").users_known());
     }
-    // An LTM policy uses this pool, but a REST read of these kinds does not
+    // An LTM policy names this pool, but a REST read of these kinds does not
     // include policies. Thus even a full account cannot prove that the pool
     // has no users. An archive gives every object, so it finds the policy.
     let view = load(rest(Device::new(0)), &FOLLOW, true).unwrap();
@@ -322,6 +350,41 @@ fn a_device_that_changes_is_read_again() {
 }
 
 #[test]
+fn incomplete_rest_pagination_cannot_prove_absence() {
+    struct Incomplete;
+
+    impl HttpExchange for Incomplete {
+        fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+            let first = request.path.ends_with("%24skip=0");
+            let mut page = json!({
+                "kind": "tm:ltm:virtual:virtualcollectionstate",
+                "items": [],
+            });
+            if first {
+                page["nextLink"] = json!("https://localhost/mgmt/tm/ltm/virtual?$skip=1");
+                page["items"] =
+                    json!([{"name": "a", "partition": "Common", "fullPath": "/Common/a"}]);
+            } else {
+                assert!(request.path.ends_with("%24skip=1"), "{}", request.path);
+            }
+            Ok(HttpReply {
+                status: 200,
+                headers: vec![],
+                body: page.to_string().into_bytes(),
+            })
+        }
+    }
+
+    let problem = read(
+        RestCodec::new(Incomplete),
+        &Read::kind(VIRTUAL).whole().partial(),
+    )
+    .unwrap_err();
+    assert_eq!(problem.code, "bigip.rest.pages");
+    assert_eq!(problem.class, Class::Integrity);
+}
+
+#[test]
 fn only_known_links_can_be_followed() {
     let read = kinds(&request(&FOLLOW, true)).unwrap();
     let names: Vec<_> = read.iter().map(Kind::as_str).collect();
@@ -342,6 +405,61 @@ fn only_known_links_can_be_followed() {
     // A destination is a link to its virtual address.
     let read = kinds(&request(&["destination"], true)).unwrap();
     assert!(read.contains(&Kind::new("ltm virtual-address")));
+}
+
+#[test]
+fn a_vlan_group_follows_vlan_and_tunnel_members_in_archive_and_rest() {
+    let text = include_str!("../../../fixtures/objects/vlan-group-members.scf");
+    let device = Device {
+        collections: BTreeMap::from([
+            (
+                "net/vlan-group".to_owned(),
+                vec![
+                    json!({"fullPath": "/Common/paired", "members": ["/Common/application", "/Common/edge"]}),
+                    json!({"fullPath": "/Common/tunnel-group", "members": [{"fullPath": "/Common/offline-vxlan"}]}),
+                    json!({"fullPath": "/Common/mixed", "members": ["/Common/application", "/Common/offline-vxlan"]}),
+                ],
+            ),
+            (
+                "net/vlan".to_owned(),
+                vec![
+                    json!({"fullPath": "/Common/application", "tag": 230}),
+                    json!({"fullPath": "/Common/edge", "tag": 231}),
+                ],
+            ),
+            (
+                "net/tunnels/tunnel".to_owned(),
+                vec![json!({"fullPath": "/Common/offline-vxlan", "key": 801})],
+            ),
+        ]),
+        changes: Mutex::new(0),
+    };
+    let read_members = Read::kind("net/vlan-group").follow("members").whole();
+    assert_eq!(
+        kinds(&read_members).unwrap(),
+        ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"]
+            .into_iter()
+            .map(Kind::new)
+            .collect()
+    );
+    for view in [
+        read(archive(text), &read_members).unwrap(),
+        read(rest(device), &read_members).unwrap(),
+    ] {
+        let paired = find(&view, "net/vlan-group", "/Common/paired");
+        let application = find(&view, "net/vlan", "/Common/application");
+        let edge = find(&view, "net/vlan", "/Common/edge");
+        assert_eq!(paired.targets("members").unwrap(), [application, edge]);
+        assert_eq!(application.value("tag"), Some(&Value::Integer(230)));
+        assert_eq!(edge.value("tag"), Some(&Value::Integer(231)));
+
+        let tunnel_group = find(&view, "net/vlan-group", "/Common/tunnel-group");
+        let tunnel = find(&view, "net/tunnels/tunnel", "/Common/offline-vxlan");
+        assert_eq!(tunnel_group.targets("members").unwrap(), [tunnel]);
+        assert_eq!(tunnel.value("key"), Some(&Value::Integer(801)));
+        let mixed = find(&view, "net/vlan-group", "/Common/mixed");
+        assert_eq!(mixed.targets("members").unwrap(), [application, tunnel]);
+    }
 }
 
 #[test]
@@ -455,6 +573,55 @@ fn an_encrypted_archive_opens_with_its_passphrase() {
     assert!(plain.same_facts(&encrypted));
     let wrong = ArchiveCodec::new(bytes("sample-encrypted.ucs")).passphrase("wrong");
     assert!(read(wrong, &virtuals).is_err());
+}
+
+/// An archive that counts how often its bytes are read.
+struct Counted {
+    bytes: Bytes,
+    reads: Arc<std::sync::atomic::AtomicUsize>,
+}
+
+impl bigip_transport::ByteSource for Counted {
+    fn read_all(&self, call: &Call, limit: u64) -> Result<Vec<u8>, bigip_call::Problem> {
+        self.reads.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        self.bytes.read_all(call, limit)
+    }
+
+    fn name(&self) -> &str {
+        self.bytes.name()
+    }
+}
+
+#[test]
+fn an_archive_is_opened_one_time_for_all_its_reads() {
+    let reads = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let codec = |text: &str| {
+        reads.store(0, std::sync::atomic::Ordering::SeqCst);
+        ArchiveCodec::new(Arc::new(Counted {
+            bytes: Bytes::new("bigip.conf", text.as_bytes().to_vec()),
+            reads: reads.clone(),
+        }))
+    };
+    let count = || reads.load(std::sync::atomic::Ordering::SeqCst);
+
+    let source = Bound::Codec(Arc::new(codec("ltm pool /Common/web { }\n")));
+    let read = || bigip_adaptor::load(&Call::new(), "archive", &source, &Read::kind(POOL));
+    std::thread::scope(|scope| {
+        for _ in 0..4 {
+            scope.spawn(|| assert_eq!(read().unwrap().objects().count(), 1));
+        }
+    });
+    assert_eq!(count(), 1);
+    let stopped = Call::new();
+    stopped.cancel();
+    assert!(bigip_adaptor::load(&stopped, "archive", &source, &Read::kind(POOL)).is_err());
+
+    // A failure is not kept.
+    let wrong = codec("not a UCS").format(bigip_driver_archive::Format::Ucs);
+    let source = Bound::Codec(Arc::new(wrong));
+    let read = || bigip_adaptor::load(&Call::new(), "archive", &source, &Read::kind(POOL));
+    assert!(read().is_err() && read().is_err());
+    assert_eq!(count(), 2);
 }
 
 fn tar_gzip(members: &[(&str, &str)]) -> Vec<u8> {
@@ -848,7 +1015,7 @@ fn a_kind_without_a_name_loads_by_its_kind_and_by_its_key() {
         "nameServers": ["192.0.2.53"], "numberOfDots": 2});
     let key = ObjectRef::new("sys/dns", "");
     let both = Read {
-        kind: Some(Kind::new("sys/dns")),
+        kinds: [Kind::new("sys/dns")].into(),
         ..Read::key(key.clone())
     };
     let sources = [
@@ -873,6 +1040,19 @@ fn a_kind_without_a_name_loads_by_its_kind_and_by_its_key() {
             );
             let servers = format!("{:?}", dns.field("name-servers"));
             assert!(servers.contains("192.0.2.53"), "{driver}: {servers}");
+
+            // The key of the object, which has no name, also names it in an edit.
+            let object = view.objects().next().unwrap();
+            assert_eq!(object.reference().name, None, "{driver}");
+            assert!(object.observation().is_some(), "{driver}");
+            let edit = Edit::Set {
+                key: object.reference().clone(),
+                path: FieldPath::new(["number-of-dots"]),
+                value: Value::Integer(3),
+            };
+            let plan = bigip_planner::plan(view.observations(), &[edit]);
+            assert!(plan.requirements.is_empty(), "{driver}: {plan:?}");
+            assert_eq!(plan.operations.len(), 1, "{driver}: {plan:?}");
         }
     }
     // A named object without its name is still refused.
@@ -1146,4 +1326,45 @@ fn a_kind_with_records_of_the_running_system_is_not_configuration() {
         .map(|native| native.input.name.as_deref())
         .collect();
     assert_eq!(names, [Some("/P/web")]);
+}
+
+#[test]
+fn a_cache_over_a_real_codec_gives_the_view_of_the_codec() {
+    use bigip_adaptor::{CacheOptions, Cached, Changes};
+    use std::time::Duration;
+
+    // The device over REST changes during the first read.
+    let sources: [(&str, Arc<dyn Source>, View); 2] = [
+        (
+            "rest",
+            Arc::new(rest(Device::new(1))),
+            load(rest(Device::new(0)), &FOLLOW, true).unwrap(),
+        ),
+        (
+            "tmsh",
+            Arc::new(TmshCodec::new(Shell)),
+            load(TmshCodec::new(Shell), &FOLLOW, true).unwrap(),
+        ),
+    ];
+    let load = |bound: &Bound, read: &Read| {
+        bigip_adaptor::load_kept(&Call::new(), "east", bound, read, Duration::MAX).unwrap()
+    };
+    for (name, source, want) in sources {
+        let options = CacheOptions::new(Duration::from_secs(600));
+        let cache = Cached::new(source, options, &Changes::default());
+        let bound = Bound::Codec(Arc::new(cache.clone()));
+        for round in 0..2 {
+            let misses = cache.status().misses;
+            let view = load(&bound, &request(&FOLLOW, true));
+            assert_eq!(view.observations(), want.observations(), "{name}");
+            assert_eq!(cache.status().misses == misses, round == 1, "{name}");
+        }
+        // One object of a kind that the cache has costs no exchange.
+        let misses = cache.status().misses;
+        let mut keys = want.observations().keys();
+        let key = keys.find(|k| k.kind == Kind::new(POOL)).unwrap().clone();
+        let one = load(&bound, &Read::key(key.clone()));
+        assert_eq!(one.observation(&key), want.observation(&key), "{name}");
+        assert_eq!(cache.status().misses, misses, "{name}");
+    }
 }

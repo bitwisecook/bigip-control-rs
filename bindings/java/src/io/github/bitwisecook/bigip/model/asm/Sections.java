@@ -8,39 +8,173 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * asm/sections.
  *
- * <p>Kind <code>asm/sections</code>. Access: refer.
+ * <p>Kind <code>asm/sections</code>. Access: read.
  */
-public final class Sections extends TypedObject {
+public final class Sections extends TypedObject implements Named<Sections> {
     /** The kind. */
     public static final String KIND = "asm/sections";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Sections(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public Sections(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * description.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, Sections> allIn(View view) {
-        return all(view, KIND, Sections::new);
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * display-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> displayName() {
+        return readText("display-name");
+    }
+
+    /**
+     * id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> id() {
+        return readText("id");
+    }
+
+    /**
+     * inheritance-exceptions.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> inheritanceExceptions() {
+        return readText("inheritance-exceptions");
+    }
+
+    /**
+     * is-inheritable. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isInheritable() {
+        return readFlag("is-inheritable");
+    }
+
+    /**
+     * section-type. Default: <code>server-technologies</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<SectionType>> sectionType() {
+        return readOpenWord("section-type", SectionType.values());
+    }
+
+    /**
+     * section-type-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> sectionTypeEnums() {
+        return readList("section-type-enums", text -> text);
+    }
+
+    /** The words of <code>section-type</code>. */
+    public enum SectionType implements Word {
+        /** <code>antivirus</code>. */
+        ANTIVIRUS("antivirus"),
+        /** <code>attack-signatures</code>. */
+        ATTACK_SIGNATURES("attack-signatures"),
+        /** <code>content-profiles</code>. */
+        CONTENT_PROFILES("content-profiles"),
+        /** <code>cookies</code>. */
+        COOKIES("cookies"),
+        /** <code>csrf-protection</code>. */
+        CSRF_PROTECTION("csrf-protection"),
+        /** <code>data-guard</code>. */
+        DATA_GUARD("data-guard"),
+        /** <code>database-protection</code>. */
+        DATABASE_PROTECTION("database-protection"),
+        /** <code>evasion-techniques</code>. */
+        EVASION_TECHNIQUES("evasion-techniques"),
+        /** <code>filetypes</code>. */
+        FILETYPES("filetypes"),
+        /** <code>general-settings</code>. */
+        GENERAL_SETTINGS("general-settings"),
+        /** <code>headers</code>. */
+        HEADERS("headers"),
+        /** <code>http-protocol-compliance</code>. */
+        HTTP_PROTOCOL_COMPLIANCE("http-protocol-compliance"),
+        /** <code>ip-addresses</code>. */
+        IP_ADDRESSES("ip-addresses"),
+        /** <code>parameters</code>. */
+        PARAMETERS("parameters"),
+        /** <code>policy-building</code>. */
+        POLICY_BUILDING("policy-building"),
+        /** <code>redirection-protection</code>. */
+        REDIRECTION_PROTECTION("redirection-protection"),
+        /** <code>server-technologies</code>. */
+        SERVER_TECHNOLOGIES("server-technologies"),
+        /** <code>sessions-and-logins</code>. */
+        SESSIONS_AND_LOGINS("sessions-and-logins"),
+        /** <code>threat-campaigns</code>. */
+        THREAT_CAMPAIGNS("threat-campaigns"),
+        /** <code>urls</code>. */
+        URLS("urls"),
+        /** <code>violations</code>. */
+        VIOLATIONS("violations"),
+        /** <code>vulnerability-assessment</code>. */
+        VULNERABILITY_ASSESSMENT("vulnerability-assessment"),
+        /** <code>websocket-protocol</code>. */
+        WEBSOCKET_PROTOCOL("websocket-protocol"),
+        ;
+
+        private final String text;
+
+        SectionType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

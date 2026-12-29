@@ -6,9 +6,31 @@ package io.github.bitwisecook.bigip.adaptor;
 import java.util.Optional;
 
 /**
- * A transaction: a draft bound to a device and its journal. The edits do no I/O. Each call that
- * does I/O blocks. An interrupt ends the wait, and ends the request if it was not admitted, as
- * {@link Adaptor} says.
+ * Drafts a checked change for one device and its journal.
+ *
+ * <p>Use {@link Device#transaction(String)} with a stable request ID. An edit changes the
+ * draft locally. {@link #load()} reads the baseline. {@link Draft#preview()} returns the
+ * plan and blockers from current evidence. {@link #qualify()} can read the footprint
+ * again before admission.
+ *
+ * <p>{@link #submit()} waits for qualification and admission, then returns a {@link Run}.
+ * {@link #commit()} also waits for its {@link Outcome}. An interrupt after admission ends
+ * the caller wait. {@link #run()} can still give you the continuing run. For
+ * {@link BigipFuture} waits, use {@link AsyncTransaction}.
+ *
+ * <p id="transaction-execution-diagram">
+ * <a href="../../../../../../bindings/java/docs/errors.html#java-execution-flow">
+ * <img src="../../../../../../docs/guides/execution-flow.svg" alt="A checked transaction admits a run, which records an attempt">
+ * </a></p>
+ *
+ * <p><a href="../../../../../../python-api/glossary.html#term-Preview">Preview</a> ·
+ * <a href="../../../../../../docs/design/async-calls.html#run-admission-and-caller-waits">Admission and caller waits</a></p>
+ *
+ * <h2 id="transaction-draft-example">Load the baseline for a fixture change</h2>
+ * <p>This excerpt drafts a member ratio and loads its baseline. The fixture still has ratio 2.
+ * <a href="../../../../../../bindings/java/docs/errors.html#recover-after-a-lost-commit-reply">Run the complete Java example</a>.</p>
+ *
+ * {@snippet file="adaptor/BigipRecoverReply.java" region="editAndLoad"}
  */
 public final class Transaction extends Draft {
     Transaction(AsyncDevice device, long pointer) { super(device, pointer); }
@@ -18,6 +40,9 @@ public final class Transaction extends Draft {
 
     /** Reads the baseline of each object that the edits name. */
     public void load() { NativeCall.await(loadOn(NativeCall.DIRECT)); }
+
+    /** Runs AS3 comparison, then loads the baseline. AS3 can record state and requires write permission. */
+    public void compare() { NativeCall.await(compareOn(NativeCall.DIRECT)); }
 
     /** {@return the preview after a new read of the footprint and a check. No effect} */
     public Preview qualify() { return NativeCall.await(qualifyOn(NativeCall.DIRECT)); }

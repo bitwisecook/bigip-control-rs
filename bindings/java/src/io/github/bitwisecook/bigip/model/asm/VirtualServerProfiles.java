@@ -8,39 +8,118 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * asm/virtual-server-profiles.
  *
- * <p>Kind <code>asm/virtual-server-profiles</code>. Access: refer.
+ * <p>Kind <code>asm/virtual-server-profiles</code>. Access: read.
  */
-public final class VirtualServerProfiles extends TypedObject {
+public final class VirtualServerProfiles extends TypedObject
+        implements Named<VirtualServerProfiles> {
     /** The kind. */
     public static final String KIND = "asm/virtual-server-profiles";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public VirtualServerProfiles(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public VirtualServerProfiles(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * id.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, VirtualServerProfiles> allIn(View view) {
-        return all(view, KIND, VirtualServerProfiles::new);
+    public Optional<String> id() {
+        return readText("id");
+    }
+
+    /**
+     * profile-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> profileName() {
+        return readText("profile-name");
+    }
+
+    /**
+     * profile-type. Default: <code>ipip</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<ProfileType>> profileType() {
+        return readOpenWord("profile-type", ProfileType.values());
+    }
+
+    /**
+     * profile-type-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> profileTypeEnums() {
+        return readList("profile-type-enums", text -> text);
+    }
+
+    /**
+     * virtual-server-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> virtualServerName() {
+        return readText("virtual-server-name");
+    }
+
+    /** The words of <code>profile-type</code>. */
+    public enum ProfileType implements Word {
+        /** <code>access</code>. */
+        ACCESS("access"),
+        /** <code>botdefenseasm</code>. */
+        BOTDEFENSEASM("botdefenseasm"),
+        /** <code>http</code>. */
+        HTTP("http"),
+        /** <code>ipip</code>. */
+        IPIP("ipip"),
+        /** <code>tcp</code>. */
+        TCP("tcp"),
+        /** <code>websecurity</code>. */
+        WEBSECURITY("websecurity"),
+        ;
+
+        private final String text;
+
+        ProfileType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

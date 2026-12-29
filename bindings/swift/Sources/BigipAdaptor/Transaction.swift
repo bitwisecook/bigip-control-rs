@@ -6,11 +6,32 @@ import BigipSecret
 import BigipTransport
 import CBigip
 
-/// A transaction: a draft bound to a device and its journal. It has one owner: a second
-/// concurrent user gets `bigip.transaction.busy`. Dropping it before a submit discards the
-/// draft; a submitted run continues.
+/// A change draft for one device.
+///
+/// Use one owner. A conflicting concurrent operation can fail with `bigip.transaction.busy`.
+/// Dropping the draft before admission discards it. After admission, use ``run`` to get
+/// the recorded handle. Dropping the draft after admission does not stop that run.
+///
+/// ## Check and admit a change
+///
+/// Edits and ``preview()`` are synchronous and do no device I/O. Await ``load()`` to read
+/// the baseline. Await ``qualify()`` to check the proposal against current device evidence.
+///
+/// The in-memory pool example checks one planned change.
+///
+/// ```swift
+/// try await tx.load()
+/// let proposal = try tx.preview()
+/// precondition(proposal.isReady && proposal.changes.count == 1 && tx.run == nil)
+/// ```
+///
+/// Await ``submit()`` to get the admitted run. Await ``commit()`` to also get the outcome.
+///
+/// [Complete pool example](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/core-workflow.html#run-the-fixture)
+/// · [Admission and evidence](https://bitwisecook.github.io/bigip-control-rs/docs/design/execution-timelines.html#admit-and-commit)
+/// · [Preview](https://bitwisecook.github.io/bigip-control-rs/python-api/glossary.html#term-Preview)
 public final class Transaction: Sendable {
-    let handle: Handle
+    package let handle: Handle
     let device: Device
 
     init(handle: Handle, device: Device) {
@@ -18,9 +39,11 @@ public final class Transaction: Sendable {
         self.device = device
     }
 
+    /// The request ID. Save it before submission. This property is synchronous.
     public var requestID: String { text(bigip_transaction_request_id(handle.pointer)) ?? "" }
 
-    /// The run, from admission. Nil before it. No I/O.
+    /// Returns an owned run handle after admission, or `nil` if admission has not completed.
+    /// This property is synchronous and does no device I/O. The handle can outlive the draft.
     public var run: Run? {
         var run: OpaquePointer?
         guard bigip_transaction_run(handle.pointer, &run), let run else { return nil }
@@ -144,7 +167,10 @@ public final class Transaction: Sendable {
         return stored.map { String(cString: $0) } ?? ""
     }
 
-    /// The pure preview. No I/O.
+    /// Synchronously returns planned changes and blockers from the loaded baseline.
+    /// It makes no device request and admits no run. Await ``load()`` to read the baseline first.
+    ///
+    /// [Preview one pool member change](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/core-workflow.html#preview-pool-ratio).
     public func preview() throws(BigipError) -> Preview {
         Preview(taking: try make { bigip_transaction_preview(handle.pointer, $0, $1) })
     }
@@ -187,7 +213,15 @@ public final class Transaction: Sendable {
         try await offThePool { call in try attempt { bigip_transaction_load(handle.pointer, call, $0) } }
     }
 
-    /// Reads the footprint again and checks it. No effect.
+    /// Runs AS3 comparison, then loads the baseline. AS3 can record state on the
+    /// device during comparison. The account needs write permission.
+    public func compare() async throws {
+        let handle = self.handle
+        try await offThePool { call in try attempt { bigip_transaction_compare(handle.pointer, call, $0) } }
+    }
+
+    /// Reads the scope of the proposal again. Checks the baseline, capabilities and route
+    /// without writing to the device.
     public func qualify() async throws -> Preview {
         let handle = self.handle
         return try await offThePool { call in
@@ -195,7 +229,8 @@ public final class Transaction: Sendable {
         }
     }
 
-    /// Qualifies, admits with the request ID, and gives the run without a wait.
+    /// Checks the proposal and records the admitted run with the request ID.
+    /// The call returns before driving the run to an outcome. Use ``Run/outcome()`` to do that.
     public func submit() async throws -> Run {
         let handle = self.handle
         return try await offThePool { call in
@@ -204,9 +239,14 @@ public final class Transaction: Sendable {
         }
     }
 
-    /// Submits, then waits for the outcome. A cancellation ends the wait with
-    /// `CancellationError`. Before the admission, it ends the request, and `run` stays nil.
-    /// After the admission, the run continues, and `run` has it.
+    /// Submits, then drives the admitted run to an outcome.
+    ///
+    /// Task cancellation ends this wait with `CancellationError`. If cancellation takes
+    /// effect before admission, the request ends. If admission completed, ``run`` returns its
+    /// handle. Use ``Run/outcome()`` from a task that is still active to continue the run.
+    ///
+    /// [Cancel a wait and resume the same run](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/errors-and-recovery.html#cancel-the-wait-after-admission)
+    /// · [Run the pool commit and inverse fixture](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/core-workflow.html#run-the-fixture).
     public func commit() async throws -> Outcome {
         let handle = self.handle
         return try await offThePool { call in

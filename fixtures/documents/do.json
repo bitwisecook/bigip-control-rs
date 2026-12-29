@@ -1,0 +1,30 @@
+{
+  "class": "Device",
+  "schemaVersion": "1.47.0",
+  "Credentials": [{ "tag": "7" }],
+  "Common": {
+    "class": "Tenant",
+    "hostname": "east-a.example.net",
+    "internal": {
+      "class": "VLAN",
+      "tag": "4094",
+      "interfaces": [{ "name": 1.1, "tagged": "true" }]
+    },
+    "external": {
+      "class": "VLAN",
+      "tag": "/Credentials/0/tag",
+      "interfaces": [{ "name": "1.2" }]
+    },
+    "internal-self": {
+      "class": "SelfIp",
+      "address": "192.0.2.1%2/24",
+      "vlan": "internal",
+      "allowService": "none"
+    },
+    "admin": {
+      "class": "User",
+      "userType": "regular",
+      "password": "fixture-hush-password"
+    }
+  }
+}

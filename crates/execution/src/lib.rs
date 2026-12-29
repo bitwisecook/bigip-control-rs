@@ -11,6 +11,7 @@
 
 pub mod allocation;
 mod claim;
+mod closing;
 pub mod config_sync;
 mod created_claims;
 mod deferred_switch;
@@ -25,12 +26,14 @@ mod journal_scope;
 mod prepare;
 
 pub use claim::{
-    Claim, Creation, claim_changed, claim_id, claimed_by_other, claims_against, claims_inside,
-    no_claims, owned_object,
+    Claim, Creation, changed_partitions, claim_changed, claim_id, claimed_by_other, claims_against,
+    claims_inside, no_claims, owned_object,
 };
+pub use closing::{InQuestion, RunClosure, RunReview};
 pub use created_claims::unclaimable;
 pub use gate::{Gate, PARALLEL, Pass};
-pub use prepare::{LOCK_SECONDS, LockRecord, LockState, arrange};
+use prepare::arrange_request;
+pub use prepare::{DraftLeft, LOCK_SECONDS, LockRecord, LockState, arrange};
 pub use writer::{LastWriter, Unproven, last_writer};
 
 use std::collections::BTreeMap;
@@ -44,7 +47,8 @@ use bigip_adaptor::audit::{Audit, Verdict};
 use bigip_adaptor::port::{Outcome, Proof, Receipt, Recorder, Transactions, Unit};
 use bigip_adaptor::{Appliance, CreationClaims, Preview};
 use bigip_call::{Call, Class, Delivery, Problem, RunRef};
-use bigip_planner::{Change, Desired, Edit, FieldPath};
+use bigip_object::ObjectRef;
+use bigip_planner::{Change, Classification, Desired, Edit, FieldPath, Proposed};
 use serde::{Deserialize, Serialize};
 use serde_json::Value as Json;
 use sha2::{Digest, Sha256};
@@ -145,7 +149,8 @@ pub struct RunRecord {
     pub message_id: Option<String>,
     /// The winning attempt.
     pub winner: Option<String>,
-    /// Seconds since 1970 of the commit, for the release of fences.
+    /// Seconds since 1970 of the last commit of a unit, for the release of
+    /// fences.
     pub committed_at: Option<u64>,
     /// True once the fences of the run were removed.
     pub released: bool,
@@ -160,12 +165,25 @@ pub struct RunRecord {
     /// commit.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub clear: Vec<String>,
+    /// What the reverted run made and this revert did not find.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub gone: Vec<String>,
     /// Why nothing took effect, for a run that did not commit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub proof: Option<String>,
     /// Seconds since 1970 of the next check of a run in doubt.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub next_check: Option<u64>,
+    /// Seconds since 1970 when the run was first in doubt.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub doubt_since: Option<u64>,
+    /// The longest time in seconds after which a review found that the request
+    /// in doubt can still take effect.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub late_request: Option<u64>,
+    /// The decision of a person that this run in doubt does not go on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub closed: Option<RunClosure>,
     /// The audit of the last recovery, with the three images of each field.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub audit: Option<Json>,
@@ -177,10 +195,10 @@ pub struct RunRecord {
     /// it prepare, under the locks of the run.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub switch: Option<usize>,
-    /// True while a draft of the run stays on the device because its removal
-    /// failed.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub draft_left: bool,
+    /// Why a draft of the run stayed on the device, for a run that did not
+    /// publish it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub draft_left: Option<DraftLeft>,
     /// The locks of a virtual transaction.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub locks: Vec<LockRecord>,
@@ -198,6 +216,13 @@ pub struct RunRecord {
 }
 
 impl RunRecord {
+    /// True for a run that can still have an effect or an outcome: it is not
+    /// final, and no person closed it.
+    #[must_use]
+    pub fn is_open(&self) -> bool {
+        !self.state.is_final() && self.closed.is_none()
+    }
+
     /// The places that the device gave to new entries of the run.
     #[must_use]
     pub fn places(&self) -> Vec<bigip_adaptor::port::Expect> {
@@ -205,6 +230,57 @@ impl RunRecord {
         places
             .filter_map(bigip_adaptor::port::Expect::from_json)
             .collect()
+    }
+
+    /// Whether the run ended with the proof that it changed nothing, so a new run can
+    /// make the same change. A refusal of a native transaction is such a proof. Steps
+    /// that go one by one can have an effect before the refusal.
+    #[must_use]
+    pub fn changed_nothing(&self) -> bool {
+        self.done == 0
+            && match self.state {
+                RunState::NotCommitted => true,
+                RunState::Refused => {
+                    let whole = |unit: &Json| {
+                        Unit::from_json(unit).is_ok_and(|unit| {
+                            unit.guarantee != bigip_adaptor::port::Guarantee::PerStep
+                        })
+                    };
+                    self.attempts.is_empty() || self.units.first().is_some_and(whole)
+                }
+                _ => false,
+            }
+    }
+
+    /// The unit whose result is not known: the run sent it, or possibly sent
+    /// it, and nothing settled it yet.
+    ///
+    /// # Errors
+    /// `integrity` for a unit that does not parse.
+    pub fn in_question(&self) -> Result<Option<Unit>, Problem> {
+        let sent = |attempt: &AttemptRecord| attempt.index == self.done && !attempt.revoked;
+        let open = !self.state.is_final()
+            && (self.state == RunState::InDoubt || self.attempts.iter().any(sent));
+        let unit = self.units.get(self.done).filter(|_| open);
+        unit.map(Unit::from_json).transpose()
+    }
+
+    /// The attempts whose fences this run made: those of its committed units.
+    /// Any other attempt made none, and a fence with its name is of the run that
+    /// won the race.
+    fn fenced(&self) -> impl Iterator<Item = &AttemptRecord> {
+        let committed = self.done + usize::from(self.state == RunState::Committed);
+        let own = move |a: &&AttemptRecord| a.index < committed && !a.revoked;
+        self.attempts.iter().filter(own)
+    }
+
+    /// True for an ended run with fences on the device and no draft that a
+    /// recovery still removes.
+    fn keeps_fences(&self) -> bool {
+        !self.is_open()
+            && !self.released
+            && self.draft_left != Some(DraftLeft::NotRemoved)
+            && self.fenced().next().is_some()
     }
 
     /// The committed units whose changes stay on the device, in order: every
@@ -809,6 +885,47 @@ pub fn run_id(request_id: &str) -> String {
     format!("run-{}", &hex::encode(Sha256::digest(request_id))[..16])
 }
 
+/// How often one run can be reverted, with each refused revert.
+const REVERTS: usize = 100;
+
+/// The request IDs of the reverts of a run, in order. A revert that changed nothing
+/// ends its run, so the next try has an ID of its own.
+fn revert_requests(run: &str) -> impl Iterator<Item = String> {
+    let first = format!("revert-{run}");
+    let later = (2..=REVERTS).map({
+        let first = first.clone();
+        move |count| format!("{first}/{count}")
+    });
+    std::iter::once(first).chain(later)
+}
+
+/// The run that a request reverts, for each ID of [`revert_requests`].
+fn reverted_run(request: &str) -> Option<&str> {
+    let run = request.strip_prefix("revert-")?;
+    Some(match run.rsplit_once('/') {
+        Some((run, count)) if count.parse::<usize>().is_ok() => run,
+        _ => run,
+    })
+}
+
+/// The request ID for a revert of this run now, and the run that already has it.
+/// An earlier revert keeps its ID, unless it ended and changed nothing.
+///
+/// # Errors
+/// The problem of the store.
+pub fn next_revert(store: &dyn Store, run: &str) -> Result<(String, Option<RunRecord>), Problem> {
+    let mut last = (format!("revert-{run}"), None);
+    for request in revert_requests(run) {
+        let earlier = store.get(&run_id(&request))?;
+        let again = earlier.as_ref().is_some_and(RunRecord::changed_nothing);
+        last = (request, earlier);
+        if !again {
+            break;
+        }
+    }
+    Ok(last)
+}
+
 /// Binds the edits of a typed plan to its owner. Earlier secret observations
 /// are evidence read during planning and do not change the desired edits.
 #[must_use]
@@ -817,21 +934,42 @@ pub fn intent_digest(
     edits: &[Edit],
     claims: Option<&CreationClaims>,
 ) -> String {
-    let edits = edits
-        .iter()
-        .map(|edit| {
-            let mut stored = edit_json(edit);
-            if matches!(edit, Edit::Secret { .. }) {
-                stored["recorded"] = Json::Null;
-            }
-            stored
-        })
-        .collect::<Vec<_>>();
+    let edits = desired(edits.iter().map(edit_json));
     let mut intent = serde_json::json!({"owner": owner, "edits": edits});
     if let Some(claims) = claims {
         intent["creation_claims"] = serde_json::json!(claims);
     }
     bigip_adaptor::stored_digest(&intent)
+}
+
+/// The stored edits without the evidence that a load adds to a secret, and
+/// without the comparison of an AS3 tenant with the device.
+fn desired(edits: impl IntoIterator<Item = Json>) -> Vec<Json> {
+    edits
+        .into_iter()
+        .map(|mut edit| {
+            if edit["op"] == "secret" {
+                edit["recorded"] = Json::Null;
+            }
+            if edit["op"] == "set"
+                && let Some(one) = json_edit(&edit)
+                && let Some(mut request) = bigip_planner::as3::of_edit(&one)
+            {
+                request.review = None;
+                edit = edit_json(&request.edit(one.key().clone()));
+            }
+            edit
+        })
+        .collect()
+}
+
+fn request_reused() -> Problem {
+    Problem::new(
+        Class::Conflict,
+        "bigip.request.reused",
+        "the request ID was used for a different preview",
+    )
+    .operation("execution.admit")
 }
 
 /// Refuses changes to a typed plan's edited objects, values, dependencies or owner.
@@ -991,6 +1129,7 @@ pub fn edit_json(edit: &Edit) -> Json {
         Edit::SwitchBack { key, copy } => {
             serde_json::json!({"op": "switch-back", "key": key_json(key), "copy": key_json(copy)})
         }
+        Edit::AsNamed { key } => serde_json::json!({"op": "as-named", "key": key_json(key)}),
         Edit::Activation { key, mode } => {
             serde_json::json!({"op": "activation", "key": key_json(key), "mode": mode.as_str()})
         }
@@ -1058,6 +1197,7 @@ pub fn json_edit(value: &Json) -> Option<Edit> {
             key,
             copy: json_key(&value["copy"])?,
         },
+        "as-named" => Edit::AsNamed { key },
         "activation" => Edit::Activation {
             key,
             mode: bigip_planner::Activation::parse(value["mode"].as_str()?)?,
@@ -1210,8 +1350,40 @@ fn run_scope(record: &RunRecord) -> Result<Option<String>, Problem> {
     Ok(Some(key))
 }
 
+/// The part of a message that names the units without a commit.
+fn not_completed(units: &[Json]) -> String {
+    const SHOWN: usize = 5;
+    let units: Vec<_> = units.iter().flat_map(Unit::from_json).collect();
+    let mut names: Vec<_> = units.iter().flat_map(Unit::actions).collect();
+    if names.is_empty() {
+        return String::new();
+    }
+    let more = names.len().saturating_sub(SHOWN);
+    names.truncate(SHOWN);
+    if more > 0 {
+        names.push(format!("and {more} more"));
+    }
+    format!("; not completed: {}", names.join(", "))
+}
+
+/// The runs of a device that can still change it, or whose effect nobody knows,
+/// and the `ConfigSync` pushes of its group in the same state. A cache cannot trust its answers while there is one.
+///
+/// # Errors
+/// The problem of the journal.
+pub fn unsettled(store: &dyn Store, authority: &str) -> Result<Vec<RunRef>, Problem> {
+    let runs = store.all()?.into_iter();
+    let runs = runs.filter(|run| run.authority == authority && unsettled_effect(run));
+    let pushes = store.config_sync_records()?.into_iter();
+    let pushes = pushes.filter(|push| push.reserves(authority));
+    Ok(runs
+        .map(|run| RunRef(run.id))
+        .chain(pushes.map(|push| RunRef(push.id)))
+        .collect())
+}
+
 fn unsettled_effect(run: &RunRecord) -> bool {
-    !run.state.is_final()
+    run.is_open()
         && (matches!(run.state, RunState::InDoubt | RunState::Prepared)
             || !run.locks.is_empty()
             || run
@@ -1403,7 +1575,7 @@ impl<'a> Executor<'a> {
         )?;
         self.check_durable(preview)?;
         let id = run_id(request_id);
-        let (units, mut switch) = arrange(preview.units_for_execution())?;
+        let (units, mut switch) = arrange_request(request_id, preview.units_for_execution())?;
         // A satisfied participant still waits for the estate decision.
         // It has no native switch or locks, and rechecks the no-op on proceed.
         if hold.is_some() && units.is_empty() {
@@ -1429,6 +1601,10 @@ impl<'a> Executor<'a> {
             .operation("execution.admit"));
         }
         let digest = preview.digest();
+        let gone = match reverted_run(request_id) {
+            Some(source) if self.store.get(source)?.is_some() => gone(preview, edits),
+            _ => vec![],
+        };
         let edits: Vec<Json> = edits.iter().map(edit_json).collect();
         let record = RunRecord {
             id: id.clone(),
@@ -1452,12 +1628,16 @@ impl<'a> Executor<'a> {
             readback: None,
             placed: vec![],
             clear: vec![],
+            gone,
             proof: None,
             next_check: None,
+            doubt_since: None,
+            late_request: None,
+            closed: None,
             audit: None,
             done: 0,
             switch,
-            draft_left: false,
+            draft_left: None,
             locks: vec![],
             hold,
             held_until: None,
@@ -1483,14 +1663,36 @@ impl<'a> Executor<'a> {
             || existing.owner != record.owner
             || requirements(&existing.edits) != requirements(&record.edits)
         {
-            return Err(Problem::new(
-                Class::Conflict,
-                "bigip.request.reused",
-                "the request ID was used for a different preview",
-            )
-            .operation("execution.admit"));
+            return Err(request_reused());
         }
         Ok(RunRef(id))
+    }
+
+    /// Finds the run that a request ID already has for the same change, or
+    /// none. It compares the authority, the owner, the claims and the edits,
+    /// so it needs no baseline.
+    ///
+    /// # Errors
+    /// `conflict` with `bigip.request.reused` if the run is for another
+    /// change, or the problem of the store.
+    pub fn find(
+        &self,
+        request_id: &str,
+        edits: &[Edit],
+        claims: Option<&CreationClaims>,
+    ) -> Result<Option<RunRef>, Problem> {
+        let Some(record) = self.store.get(&run_id(request_id))? else {
+            return Ok(None);
+        };
+        if record.deferred_estate.is_some()
+            || record.authority != self.appliance.authority()
+            || record.owner.as_deref() != self.owner
+            || record.creation_claims.as_ref() != claims
+            || desired(record.edits) != desired(edits.iter().map(edit_json))
+        {
+            return Err(request_reused());
+        }
+        Ok(Some(RunRef(record.id)))
     }
 
     /// The record of a run.
@@ -1596,6 +1798,7 @@ impl<'a> Executor<'a> {
             }));
         }
         let outcome = transactions.resolve(call, &unit, &run.0, &last.id, receipt.as_ref());
+        self.tidy(call, transactions, shared, &unit, &last.id, &outcome);
         if !matches!(outcome, Outcome::NotCommitted { .. }) {
             return Ok(Some(outcome));
         }
@@ -1632,6 +1835,9 @@ impl<'a> Executor<'a> {
             return Ok(false);
         }
         record.done += 1;
+        record.committed_at = Some(now());
+        record.doubt_since = None;
+        record.late_request = None;
         self.store.put(&record)?;
         Ok(true)
     }
@@ -1667,7 +1873,7 @@ impl<'a> Executor<'a> {
         call: &Call,
         shared: &Mutex<RunRecord>,
     ) -> Result<Result<Unit, Outcome>, Problem> {
-        let (edits, approved, owner, run): (Vec<Edit>, Vec<Unit>, Option<String>, String) = {
+        let (edits, approved, owner, run, request): (Vec<Edit>, Vec<Unit>, Option<String>, _, _) = {
             let record = shared.lock().map_err(store_problem)?;
             (
                 record.edits.iter().filter_map(json_edit).collect(),
@@ -1678,6 +1884,7 @@ impl<'a> Executor<'a> {
                     .collect::<Result<_, _>>()?,
                 record.owner.clone(),
                 record.id.clone(),
+                record.request_id.clone(),
             )
         };
         let authority = self.appliance.authority();
@@ -1713,7 +1920,7 @@ impl<'a> Executor<'a> {
         }
         // The order of execution: the units of apply cycles before the
         // switch, as at admission.
-        let units = match arrange(fresh.units_for_execution()) {
+        let units = match arrange_request(&request, fresh.units_for_execution()) {
             Ok((units, _)) => units,
             Err(cause) => {
                 return Ok(Err(Outcome::NotCommitted {
@@ -1808,7 +2015,7 @@ impl<'a> Executor<'a> {
             Problem::new(Class::Stale, "bigip.preview.changed", message)
                 .device(self.appliance.authority())
         };
-        if let Some(source) = request.strip_prefix("revert-") {
+        if let Some(source) = reverted_run(&request) {
             let Some(source) = earlier(source)?.filter(|run| run.state.is_final()) else {
                 return Ok(None);
             };
@@ -1861,7 +2068,7 @@ impl<'a> Executor<'a> {
 
     fn drive_with(&self, call: &Call, run: &RunRef, proceed: bool) -> Result<RunRecord, Problem> {
         let record = self.status(run)?;
-        if !proceed && record.state.is_final() {
+        if !proceed && !record.is_open() {
             return Ok(record);
         }
         let guard = self.execution_guard(call, &record)?;
@@ -1891,7 +2098,7 @@ impl<'a> Executor<'a> {
             }
         }
         self.check_deferred_dispatch(call, &record)?;
-        if record.state.is_final() {
+        if !record.is_open() {
             return Ok(record);
         }
         self.check_unsettled(call, &record, &guard)?;
@@ -1907,6 +2114,11 @@ impl<'a> Executor<'a> {
         run: &RunRef,
         record: RunRecord,
     ) -> Result<RunRecord, Problem> {
+        let closed = if record.attempts.is_empty() {
+            None
+        } else {
+            estate::closed_stage(self.store, &record.id)?
+        };
         let shared = Mutex::new(record);
         let transactions = &self
             .appliance
@@ -1933,6 +2145,17 @@ impl<'a> Executor<'a> {
                     continue;
                 }
                 return self.end(call, &shared, tx, &outcome);
+            }
+            if let Some(stage) = &closed {
+                let ended = Outcome::NotCommitted {
+                    proof: Proof::NotSent,
+                    cause: Problem::new(
+                        Class::Cancelled,
+                        "bigip.call.cancelled",
+                        format!("a person ended the stage {stage}, so the run does not go on"),
+                    ),
+                };
+                return self.end(call, &shared, tx, &ended);
             }
             // 2. The locks of a virtual transaction, before its first unit,
             //    and renewed before each later one.
@@ -1982,6 +2205,7 @@ impl<'a> Executor<'a> {
             };
             tx.stage(call, &unit)?;
             let outcome = self.submit(call, tx, &shared, run, &unit, &attempt)?;
+            self.tidy(call, tx, &shared, &unit, &attempt, &outcome);
             let outcome = self.audited(call, &shared, &unit, &attempt, outcome)?;
             self.settle_created_claims(&shared, &outcome)?;
             if switch && matches!(outcome, Outcome::Committed { .. }) {
@@ -2057,6 +2281,35 @@ impl<'a> Executor<'a> {
             }
             outcome => outcome,
         })
+    }
+
+    /// Removes the temporary files of an attempt with an outcome, before the
+    /// outcome is recorded: a recovery does it after a stop here. A failure does
+    /// not change the outcome.
+    fn tidy(
+        &self,
+        call: &Call,
+        tx: &dyn Transactions,
+        shared: &Mutex<RunRecord>,
+        unit: &Unit,
+        attempt: &str,
+        outcome: &Outcome,
+    ) {
+        let receipt = shared.lock().ok().and_then(|record| {
+            let mut attempts = record.attempts.iter();
+            let one = attempts.find(|one| one.id == attempt)?;
+            Receipt::from_json(one.receipt.as_ref()?)
+        });
+        let after = receipt.and_then(|one| tx.tidy(call, unit, attempt, &one, outcome));
+        if let Some(after) = after {
+            let recorder = StoreRecorder {
+                store: self.store,
+                run: shared,
+                look: None,
+            };
+            // Without the record, the files are only not in the status.
+            _ = recorder.receipt(attempt, &after);
+        }
     }
 
     /// The outcome of a commit with no failure, audited when the policy of
@@ -2144,8 +2397,13 @@ impl<'a> Executor<'a> {
             } else {
                 p.explained()
             };
-            if record.draft_left {
-                message += "; the draft of this run stays until a recovery removes it";
+            if let Some(units) = record.units.get(done..).filter(|_| done > 0)
+                && matches!(record.state, RunState::NotCommitted | RunState::Refused)
+            {
+                message.push_str(&not_completed(units));
+            }
+            if let Some(left) = record.draft_left {
+                message = format!("{message}; {}", left.explained());
             }
             record.cause = Some((p.code.clone(), message));
             record.cause_class = Some(p.class.as_str().to_owned());
@@ -2197,6 +2455,7 @@ impl<'a> Executor<'a> {
                 ..
             } => {
                 record.state = RunState::InDoubt;
+                record.doubt_since.get_or_insert_with(now);
                 record.next_check = next_check
                     .duration_since(std::time::UNIX_EPOCH)
                     .ok()
@@ -2211,8 +2470,9 @@ impl<'a> Executor<'a> {
         Ok(record)
     }
 
-    /// Continues every run without a final state, and removes the fences of
-    /// committed runs that no late commit can still use.
+    /// Continues every run without a final state, and removes what ended runs
+    /// left: their locks, also one whose request had no reply, and the fences of
+    /// the committed units that no late commit can still use.
     ///
     /// # Errors
     /// The problem of the store.
@@ -2229,12 +2489,10 @@ impl<'a> Executor<'a> {
             let run = RunRef(record.id.clone());
             let result = if record.state == RunState::Prepared {
                 self.keep(call, &run).map(Some)
-            } else if !record.state.is_final() {
+            } else if record.is_open() {
                 self.drive(call, &run).map(Some)
-            } else if record.draft_left {
-                self.remove_left_draft(call, &run)
             } else {
-                self.reap(call, &run, &record, late_commit)
+                self.clean_up(call, &run, &record, late_commit)
             };
             match result {
                 Ok(Some(record)) => out.push(record),
@@ -2248,6 +2506,30 @@ impl<'a> Executor<'a> {
         Ok(out)
     }
 
+    /// Removes one kind of object that an ended run left on the device: a lock, a
+    /// draft or its fences.
+    fn clean_up(
+        &self,
+        call: &Call,
+        run: &RunRef,
+        record: &RunRecord,
+        late_commit: Duration,
+    ) -> Result<Option<RunRecord>, Problem> {
+        if record.has_open_locks()
+            && let Some(record) = self.release_left_locks(call, run, late_commit)?
+        {
+            return Ok(Some(record));
+        }
+        if record.draft_left == Some(DraftLeft::NotRemoved) {
+            self.remove_left_draft(call, run)
+        } else {
+            self.reap(call, run, record, late_commit)
+        }
+    }
+
+    /// Removes the fences of an ended run. Every attempt of the run is settled
+    /// then, and a transaction of another program with the same baseline cannot
+    /// commit any more once `late_commit` has passed since the last commit.
     fn reap(
         &self,
         call: &Call,
@@ -2256,11 +2538,10 @@ impl<'a> Executor<'a> {
         late_commit: Duration,
     ) -> Result<Option<RunRecord>, Problem> {
         let due = |record: &RunRecord| {
-            record.state == RunState::Committed
-                && !record.released
+            record.keeps_fences()
                 && record
                     .committed_at
-                    .is_some_and(|t| now().saturating_sub(t) >= late_commit.as_secs())
+                    .is_none_or(|t| now().saturating_sub(t) >= late_commit.as_secs())
         };
         if !due(record) {
             return Ok(None);
@@ -2271,6 +2552,12 @@ impl<'a> Executor<'a> {
             return Ok(None);
         }
         self.check_unsettled(call, &record, &guard)?;
+        // An older version did not record when the last unit committed.
+        if record.committed_at.is_none() {
+            record.committed_at = Some(now());
+            self.store.put(&record)?;
+            return Ok(None);
+        }
         let transactions = &self
             .appliance
             .writes()
@@ -2282,7 +2569,7 @@ impl<'a> Executor<'a> {
                 )
             })?
             .transactions;
-        for attempt in &record.attempts {
+        for attempt in record.fenced() {
             // A switch of several units has a fence for each.
             let unit = Unit::from_json(&attempt.unit)?;
             for one in unit.each() {
@@ -2314,8 +2601,14 @@ fn one_cycle(units: &[Unit]) -> bool {
 #[must_use]
 pub fn material(old: &Unit, new: &Unit) -> bool {
     let footprint = |u: &Unit| u.writes();
+    let other = |(old, new): (&String, &String)| old != new;
     old.key != new.key
         || old.route != new.route
+        || old
+            .driver
+            .as_ref()
+            .zip(new.driver.as_ref())
+            .is_some_and(other)
         || old.guarantee != new.guarantee
         || old.operations != new.operations
         || old.needs != new.needs
@@ -2326,6 +2619,51 @@ pub fn material(old: &Unit, new: &Unit) -> bool {
             .iter()
             .zip(&new.joined)
             .any(|(a, b)| material(a, b))
+}
+
+/// The targets that a revert deletes and that the device no longer shows. An
+/// object stands for its parts.
+fn gone(preview: &Preview, edits: &[Edit]) -> Vec<String> {
+    let absent = |key: &ObjectRef| {
+        preview.differences.iter().any(|one| {
+            one.key == *key
+                && one.path.0.is_empty()
+                && one.proposed == Proposed::Absent
+                && one.classification == Classification::NoChange
+        })
+    };
+    let keys: Vec<&ObjectRef> = edits
+        .iter()
+        .filter(|edit| matches!(edit, Edit::Delete { .. }))
+        .map(Edit::key)
+        .filter(|key| absent(key))
+        .collect();
+    let in_other = |key: &ObjectRef| {
+        let owners = std::iter::successors(key.parent.as_deref(), |key| key.parent.as_deref());
+        owners.into_iter().any(|owner| keys.contains(&owner))
+    };
+    // The inverse has the last entry of the run first.
+    let named = keys.iter().rev().filter(|key| !in_other(key));
+    named.map(ToString::to_string).collect()
+}
+
+/// What a revert that ended well did not find, as a problem for the program.
+#[must_use]
+pub fn not_found(run: &RunRecord) -> Option<Problem> {
+    let ended = matches!(run.state, RunState::Committed | RunState::Satisfied);
+    (ended && !run.gone.is_empty()).then(|| {
+        Problem::new(
+            Class::Stale,
+            "bigip.revert.gone",
+            format!(
+                "the run made {}, and the device no longer shows it under this name: it was removed, or it stays on the device under another name",
+                run.gone.join(", ")
+            ),
+        )
+        .delivered(Delivery::Answered)
+        .operation("adaptor.commit")
+        .device(&run.authority)
+    })
 }
 
 /// The problem that a final state gives to `commit`, or `None` for a commit.
@@ -2372,4 +2710,44 @@ pub fn problem_of(run: &RunRecord) -> Option<Problem> {
         .operation("adaptor.commit");
     problem.native.message_id.clone_from(&run.message_id);
     Some(problem)
+}
+
+#[cfg(test)]
+mod tests {
+    use bigip_adaptor::codec::rest::access_apply_unit;
+    use bigip_object::ObjectRef;
+    use bigip_planner::Operation;
+
+    use super::*;
+
+    fn unit(change: Option<(Change, Change)>) -> Json {
+        let mut unit = access_apply_unit(ObjectRef::new("ltm/pool", "/P/a"), None);
+        if let Some((change, inverse)) = change {
+            unit.route = "route:rest-object:1".into();
+            unit.operations = vec![Operation {
+                target: unit.key.clone(),
+                field: None,
+                change,
+                inverse,
+            }];
+        }
+        unit.to_json()
+    }
+
+    #[test]
+    fn a_message_names_the_first_units_without_a_commit() {
+        let create = || Change::Create(BTreeMap::new());
+        let mut units = vec![
+            unit(Some((create(), Change::Delete))),
+            unit(Some((Change::Delete, create()))),
+            unit(None),
+        ];
+        assert_eq!(
+            not_completed(&units),
+            "; not completed: create ltm pool /P/a, delete ltm pool /P/a, apply ltm pool /P/a"
+        );
+        units.resize(7, unit(None));
+        assert!(not_completed(&units).ends_with(", and 2 more"));
+        assert_eq!(not_completed(&[]), "");
+    }
 }

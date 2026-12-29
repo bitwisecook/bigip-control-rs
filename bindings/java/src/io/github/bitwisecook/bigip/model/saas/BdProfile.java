@@ -8,39 +8,1105 @@ package io.github.bitwisecook.bigip.model.saas;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Links;
+import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * saas/bd/profile.
  *
- * <p>Kind <code>saas/bd/profile</code>. Access: refer.
+ * <p>Kind <code>saas/bd/profile</code>. Access: read.
  */
-public final class BdProfile extends TypedObject {
+public final class BdProfile extends TypedObject implements Named<BdProfile> {
     /** The kind. */
     public static final String KIND = "saas/bd/profile";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public BdProfile(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public BdProfile(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * allow-headers.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, BdProfile> allIn(View view) {
-        return all(view, KIND, BdProfile::new);
+    public Optional<List<String>> allowHeaders() {
+        return readList("allow-headers", text -> text);
+    }
+
+    /**
+     * allow-ip-addresses.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> allowIpAddresses() {
+        return readList("allow-ip-addresses", text -> text);
+    }
+
+    /**
+     * api-auth-key.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> apiAuthKey() {
+        return readText("api-auth-key");
+    }
+
+    /**
+     * api-hostname.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> apiHostname() {
+        return readText("api-hostname");
+    }
+
+    /**
+     * api-key.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> apiKey() {
+        return readText("api-key");
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * application-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> applicationId() {
+        return readText("application-id");
+    }
+
+    /**
+     * bigip-handles-js-injections.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> bigipHandlesJsInjections() {
+        return readFlag("bigip-handles-js-injections");
+    }
+
+    /**
+     * block-response-body.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> blockResponseBody() {
+        return readText("block-response-body");
+    }
+
+    /**
+     * block-response-code.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NumberOrWord> blockResponseCode() {
+        return readNumberOrWord("block-response-code");
+    }
+
+    /**
+     * block-response-content-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> blockResponseContentType() {
+        return readText("block-response-content-type");
+    }
+
+    /**
+     * block-responses.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, BdProfileBlockResponse> blockResponses() {
+        return readParts("block-responses", BdProfileBlockResponse.class);
+    }
+
+    /**
+     * cors-support.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> corsSupport() {
+        return readFlag("cors-support");
+    }
+
+    /**
+     * custom-client-ip.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> customClientIp() {
+        return readText("custom-client-ip");
+    }
+
+    /**
+     * dashboard-link.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> dashboardLink() {
+        return readText("dashboard-link");
+    }
+
+    /**
+     * defaults-from.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BdProfile> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BdProfile>> defaultsFromLink() {
+        return readLink("defaults-from", BdProfile.class);
+    }
+
+    /**
+     * deployment-environment.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DeploymentEnvironment> deploymentEnvironment() {
+        return readWord("deployment-environment", DeploymentEnvironment.values());
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * exclude-js-injection-from-specific-url.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> excludeJsInjectionFromSpecificUrl() {
+        return readFlag("exclude-js-injection-from-specific-url");
+    }
+
+    /**
+     * header-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> headerName() {
+        return readText("header-name");
+    }
+
+    /**
+     * header-value.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> headerValue() {
+        return readText("header-value");
+    }
+
+    /**
+     * include-post-body.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> includePostBody() {
+        return readFlag("include-post-body");
+    }
+
+    /**
+     * inject-js-in-specific-url.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> injectJsInSpecificUrl() {
+        return readFlag("inject-js-in-specific-url");
+    }
+
+    /**
+     * inject-telemetry-js-in-body-tag.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> injectTelemetryJsInBodyTag() {
+        return readFlag("inject-telemetry-js-in-body-tag");
+    }
+
+    /**
+     * irules.
+     *
+     * @return the object at the end of each link, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Links<io.github.bitwisecook.bigip.model.ltm.Rule> irules() {
+        return readLinks("irules", null, io.github.bitwisecook.bigip.model.ltm.Rule.class);
+    }
+
+    /**
+     * js-inject-exclude-paths.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> jsInjectExcludePaths() {
+        return readList("js-inject-exclude-paths", text -> text);
+    }
+
+    /**
+     * js-inject-include-paths.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> jsInjectIncludePaths() {
+        return readList("js-inject-include-paths", text -> text);
+    }
+
+    /**
+     * js-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<JsMode> jsMode() {
+        return readWord("js-mode", JsMode.values());
+    }
+
+    /**
+     * location-for-shape-js-injection.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LocationForShapeJsInjection> locationForShapeJsInjection() {
+        return readWord("location-for-shape-js-injection", LocationForShapeJsInjection.values());
+    }
+
+    /**
+     * log-level.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LogLevel> logLevel() {
+        return readWord("log-level", LogLevel.values());
+    }
+
+    /**
+     * log-publisher.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher> logPublisher() {
+        return logPublisherLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #logPublisher}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>>
+            logPublisherLink() {
+        return readLink(
+                "log-publisher", io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
+    }
+
+    /**
+     * mitigation-handler.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<MitigationHandler> mitigationHandler() {
+        return readWord("mitigation-handler", MitigationHandler.values());
+    }
+
+    /**
+     * mobile-api-hostname.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mobileApiHostname() {
+        return readText("mobile-api-hostname");
+    }
+
+    /**
+     * mobile-applications-in-scope.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> mobileApplicationsInScope() {
+        return readFlag("mobile-applications-in-scope");
+    }
+
+    /**
+     * mobile-block-response-body.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mobileBlockResponseBody() {
+        return readText("mobile-block-response-body");
+    }
+
+    /**
+     * mobile-block-response-code.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NumberOrWord> mobileBlockResponseCode() {
+        return readNumberOrWord("mobile-block-response-code");
+    }
+
+    /**
+     * mobile-block-response-content-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mobileBlockResponseContentType() {
+        return readText("mobile-block-response-content-type");
+    }
+
+    /**
+     * mobile-identifier-body-keywords.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> mobileIdentifierBodyKeywords() {
+        return readList("mobile-identifier-body-keywords", text -> text);
+    }
+
+    /**
+     * mobile-identifier-request-headers.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> mobileIdentifierRequestHeaders() {
+        return readList("mobile-identifier-request-headers", text -> text);
+    }
+
+    /**
+     * mobile-include-post-body.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> mobileIncludePostBody() {
+        return readFlag("mobile-include-post-body");
+    }
+
+    /**
+     * mobile-mitigation-handler.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<MobileMitigationHandler> mobileMitigationHandler() {
+        return readWord("mobile-mitigation-handler", MobileMitigationHandler.values());
+    }
+
+    /**
+     * mobile-protected-endpoints.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, BdProfileMobileProtectedEndpoint> mobileProtectedEndpoints() {
+        return readParts("mobile-protected-endpoints", BdProfileMobileProtectedEndpoint.class);
+    }
+
+    /**
+     * mobile-proxy-shape-endpoint-url.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mobileProxyShapeEndpointUrl() {
+        return readText("mobile-proxy-shape-endpoint-url");
+    }
+
+    /**
+     * mobile-sdk-config-fetch-url-android.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mobileSdkConfigFetchUrlAndroid() {
+        return readText("mobile-sdk-config-fetch-url-android");
+    }
+
+    /**
+     * mobile-sdk-config-fetch-url-ios.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mobileSdkConfigFetchUrlIos() {
+        return readText("mobile-sdk-config-fetch-url-ios");
+    }
+
+    /**
+     * mobile-sdk-reload-header-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mobileSdkReloadHeaderName() {
+        return readText("mobile-sdk-reload-header-name");
+    }
+
+    /**
+     * mobile-shape-protection-pool.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Pool> mobileShapeProtectionPool() {
+        return mobileShapeProtectionPoolLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #mobileShapeProtectionPool}, with the name of its target. It does not
+     * follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Pool>>
+            mobileShapeProtectionPoolLink() {
+        return readLink(
+                "mobile-shape-protection-pool", io.github.bitwisecook.bigip.model.ltm.Pool.class);
+    }
+
+    /**
+     * mobile-telemetry-header-prefix.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mobileTelemetryHeaderPrefix() {
+        return readText("mobile-telemetry-header-prefix");
+    }
+
+    /**
+     * pool-cookie-persistence.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> poolCookiePersistence() {
+        return readFlag("pool-cookie-persistence");
+    }
+
+    /**
+     * protected-endpoints.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, BdProfileProtectedEndpoint> protectedEndpoints() {
+        return readParts("protected-endpoints", BdProfileProtectedEndpoint.class);
+    }
+
+    /**
+     * proxy-pool.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Pool> proxyPool() {
+        return proxyPoolLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #proxyPool}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Pool>> proxyPoolLink() {
+        return readLink("proxy-pool", io.github.bitwisecook.bigip.model.ltm.Pool.class);
+    }
+
+    /**
+     * proxy-shape-endpoint-url.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> proxyShapeEndpointUrl() {
+        return readText("proxy-shape-endpoint-url");
+    }
+
+    /**
+     * proxy-username.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> proxyUsername() {
+        return readText("proxy-username");
+    }
+
+    /**
+     * redirect-path.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> redirectPath() {
+        return readText("redirect-path");
+    }
+
+    /**
+     * redirect-response-code.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NumberOrWord> redirectResponseCode() {
+        return readNumberOrWord("redirect-response-code");
+    }
+
+    /**
+     * redirect-responses.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, BdProfileRedirectResponse> redirectResponses() {
+        return readParts("redirect-responses", BdProfileRedirectResponse.class);
+    }
+
+    /**
+     * report-transaction-result.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> reportTransactionResult() {
+        return readFlag("report-transaction-result");
+    }
+
+    /**
+     * rewrite-xff-header-with-connecting-ip.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> rewriteXffHeaderWithConnectingIp() {
+        return readFlag("rewrite-xff-header-with-connecting-ip");
+    }
+
+    /**
+     * service-level.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ServiceLevel> serviceLevel() {
+        return readWord("service-level", ServiceLevel.values());
+    }
+
+    /**
+     * shape-api-response-timeout.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NumberOrWord> shapeApiResponseTimeout() {
+        return readNumberOrWord("shape-api-response-timeout");
+    }
+
+    /**
+     * shape-inference-header.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> shapeInferenceHeader() {
+        return readText("shape-inference-header");
+    }
+
+    /**
+     * shape-js-url-or-path.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> shapeJsUrlOrPath() {
+        return readText("shape-js-url-or-path");
+    }
+
+    /**
+     * shape-protection-pool.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Pool> shapeProtectionPool() {
+        return shapeProtectionPoolLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #shapeProtectionPool}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Pool>> shapeProtectionPoolLink() {
+        return readLink("shape-protection-pool", io.github.bitwisecook.bigip.model.ltm.Pool.class);
+    }
+
+    /**
+     * source-of-client-ip-address.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<SourceOfClientIpAddress> sourceOfClientIpAddress() {
+        return readWord("source-of-client-ip-address", SourceOfClientIpAddress.values());
+    }
+
+    /**
+     * ssl-profile.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl> sslProfile() {
+        return sslProfileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #sslProfile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl>> sslProfileLink() {
+        return readLink(
+                "ssl-profile", io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl.class);
+    }
+
+    /**
+     * telemetry-header-prefix.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> telemetryHeaderPrefix() {
+        return readText("telemetry-header-prefix");
+    }
+
+    /**
+     * telemetry-request-body-size.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NumberOrWord> telemetryRequestBodySize() {
+        return readNumberOrWord("telemetry-request-body-size");
+    }
+
+    /**
+     * tenant-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> tenantId() {
+        return readText("tenant-id");
+    }
+
+    /**
+     * tls-fingerprint.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> tlsFingerprint() {
+        return readFlag("tls-fingerprint");
+    }
+
+    /**
+     * use-proxy.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> useProxy() {
+        return readFlag("use-proxy");
+    }
+
+    /**
+     * use-sni.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> useSni() {
+        return readFlag("use-sni");
+    }
+
+    /**
+     * web-applications-in-scope.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> webApplicationsInScope() {
+        return readFlag("web-applications-in-scope");
+    }
+
+    /** The words of <code>deployment-environment</code>. */
+    public enum DeploymentEnvironment implements Word {
+        /** <code>pre-production</code>. */
+        PRE_PRODUCTION("pre-production"),
+        /** <code>production</code>. */
+        PRODUCTION("production"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DeploymentEnvironment(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>js-mode</code>. */
+    public enum JsMode implements Word {
+        /** <code>async-no-caching</code>. */
+        ASYNC_NO_CACHING("async-no-caching"),
+        /** <code>async-with-caching</code>. */
+        ASYNC_WITH_CACHING("async-with-caching"),
+        /** <code>async-and-caching-with-defer-XHR</code>. */
+        ASYNC_AND_CACHING_WITH_DEFER_XHR("async-and-caching-with-defer-XHR"),
+        /** <code>sync</code>. */
+        SYNC("sync"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        JsMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>location-for-shape-js-injection</code>. */
+    public enum LocationForShapeJsInjection implements Word {
+        /** <code>after-head</code>. */
+        AFTER_HEAD("after-head"),
+        /** <code>after-title</code>. */
+        AFTER_TITLE("after-title"),
+        /** <code>before-script</code>. */
+        BEFORE_SCRIPT("before-script"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        LocationForShapeJsInjection(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>log-level</code>. */
+    public enum LogLevel implements Word {
+        /** <code>alert</code>. */
+        ALERT("alert"),
+        /** <code>crit</code>. */
+        CRIT("crit"),
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>default-value</code>. */
+        DEFAULT_VALUE("default-value"),
+        /** <code>emerg</code>. */
+        EMERG("emerg"),
+        /** <code>err</code>. */
+        ERR("err"),
+        /** <code>info</code>. */
+        INFO("info"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        /** <code>warn</code>. */
+        WARN("warn"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        LogLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>mitigation-handler</code>. */
+    public enum MitigationHandler implements Word {
+        /** <code>bigip</code>. */
+        BIGIP("bigip"),
+        /** <code>shape-policy</code>. */
+        SHAPE_POLICY("shape-policy"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        MitigationHandler(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>mobile-mitigation-handler</code>. */
+    public enum MobileMitigationHandler implements Word {
+        /** <code>bigip</code>. */
+        BIGIP("bigip"),
+        /** <code>shape-policy</code>. */
+        SHAPE_POLICY("shape-policy"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        MobileMitigationHandler(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>service-level</code>. */
+    public enum ServiceLevel implements Word {
+        /** <code>standard</code>. */
+        STANDARD("standard"),
+        /** <code>enterprise</code>. */
+        ENTERPRISE("enterprise"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ServiceLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>source-of-client-ip-address</code>. */
+    public enum SourceOfClientIpAddress implements Word {
+        /** <code>connecting-ip</code>. */
+        CONNECTING_IP("connecting-ip"),
+        /** <code>custom</code>. */
+        CUSTOM("custom"),
+        /** <code>x-forwarded-for</code>. */
+        X_FORWARDED_FOR("x-forwarded-for"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SourceOfClientIpAddress(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

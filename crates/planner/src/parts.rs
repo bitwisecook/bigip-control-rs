@@ -7,7 +7,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::{Class, Problem};
-use bigip_object::{FieldState, Kind, ObjectRef, Observation, Presence, Value};
+use bigip_object::{
+    FieldState, Form, Kind, ObjectRef, Observation, Presence, Schema, UnreadReason, Value,
+};
 
 use crate::{Change, Edit, Operation, Plan, blocker, root};
 
@@ -263,6 +265,103 @@ pub(crate) fn check_waf_rules(baselines: &BTreeMap<ObjectRef, Observation>, plan
     plan.blockers.extend(blockers);
 }
 
+/// The profiles of BIG-IP that a virtual server often has and that are not an HTTP
+/// profile.
+const NOT_HTTP: [&str; 17] = [
+    "clientssl",
+    "f5-tcp-lan",
+    "f5-tcp-mobile",
+    "f5-tcp-progressive",
+    "f5-tcp-wan",
+    "fastL4",
+    "http2",
+    "httpcompression",
+    "oneconnect",
+    "serverssl",
+    "stream",
+    "tcp",
+    "tcp-lan-optimized",
+    "tcp-mobile-optimized",
+    "tcp-wan-optimized",
+    "udp",
+    "webacceleration",
+];
+
+/// A blocker for each virtual server that gets the web security profile without an
+/// HTTP profile, which BIG-IP refuses (LAB-123). The name of a profile does not say
+/// its type, so a profile that nothing here knows counts as an HTTP profile.
+pub(crate) fn check_web_security(baselines: &BTreeMap<ObjectRef, Observation>, plan: &mut Plan) {
+    const PROFILES: &str = "ltm/virtual/profiles";
+    const HTTP: &str = "ltm/profile/http";
+    let is_profile = |key: &ObjectRef| key.kind.path() == PROFILES;
+    let changed: BTreeSet<&ObjectRef> = plan
+        .operations
+        .iter()
+        .filter(|op| is_profile(&op.target))
+        .filter_map(|op| op.target.parent.as_deref())
+        .collect();
+    let written = plan.operations.iter().map(|op| &op.target);
+    let known: BTreeSet<&ObjectRef> = baselines
+        .iter()
+        .filter(|(_, seen)| seen.presence == Presence::Present)
+        .map(|(key, _)| key)
+        .chain(written)
+        .filter(|key| key.parent.is_none() && key.kind.path().starts_with("ltm/profile/"))
+        .collect();
+    let can_be_http = |name: &str| {
+        let mut kinds = known
+            .iter()
+            .filter(|key| key.name.as_deref() == Some(name))
+            .map(|key| key.kind.path())
+            .peekable();
+        if kinds.peek().is_some() {
+            return kinds.any(|kind| kind == HTTP);
+        }
+        let supplied = name.strip_prefix("/Common/");
+        !supplied.is_some_and(|name| NOT_HTTP.contains(&name))
+    };
+    let mut blockers = Vec::new();
+    for server in changed {
+        let mut names: BTreeSet<&str> = baselines
+            .get(server)
+            .filter(|seen| seen.presence == Presence::Present)
+            .into_iter()
+            .flat_map(|seen| seen.parts.values())
+            .filter(|part| is_profile(&part.key) && !is_made(part))
+            .filter_map(|part| part.key.name.as_deref())
+            .collect();
+        for op in &plan.operations {
+            if !is_profile(&op.target) || op.target.parent.as_deref() != Some(server) {
+                continue;
+            }
+            let name = op.target.name.as_deref().unwrap_or_default();
+            match op.change {
+                Change::Create(_) => names.insert(name),
+                Change::Delete => names.remove(name),
+                _ => continue,
+            };
+        }
+        let secured = names.remove("/Common/websecurity");
+        // `ASM_<policy>` comes with the WAF policy.
+        let of_waf = |name: &str| {
+            name.rsplit('/')
+                .next()
+                .is_some_and(|n| n.starts_with("ASM_"))
+        };
+        if secured && !names.iter().any(|name| !of_waf(name) && can_be_http(name)) {
+            blockers.push(blocker(
+                Class::Invalid,
+                "bigip.preview.path",
+                format!(
+                    "{server} gets the profile /Common/websecurity, which needs an HTTP profile: add one, such as /Common/http"
+                ),
+                server,
+            ));
+        }
+    }
+    plan.blockers.extend(blockers);
+}
+
 /// One text field of each rule of a policy after the operations, or `None` if the
 /// read did not show one of them.
 fn texts(
@@ -352,6 +451,33 @@ pub(crate) fn hidden<'k>(
         if text.trim_start().starts_with('{') && text.contains(|c: char| c.is_alphanumeric()));
     let shown = owner.parts.values().any(|part| part.key.kind == key.kind);
     (text && !shown).then_some(field)
+}
+
+/// The blocker for an entry that the read does not show, when the read did not
+/// give the list of these entries. Then a missing entry is not an absent one.
+pub(crate) fn unlisted(owner: &Observation, schema: &Schema, key: &ObjectRef) -> Option<Problem> {
+    let mut fields = schema.get(&owner.key.kind)?.fields.iter();
+    let field =
+        fields.find(|field| matches!(&field.form, Form::Parts(kind) if *kind == key.kind))?;
+    let Some(FieldState::Unread(reason)) = owner.fields.get(&*field.name) else {
+        return None;
+    };
+    if owner.presence != Presence::Present || owner.parts.values().any(|part| part.key == *key) {
+        return None;
+    }
+    let why = match reason {
+        UnreadReason::Unsupported => "no driver of the read gives it".into(),
+        reason => reason.to_string(),
+    };
+    Some(blocker(
+        Class::Stale,
+        "bigip.preview.incomplete-baseline",
+        format!(
+            "the read did not prove if {key} is present or absent, because {} {} was not read: {why}",
+            owner.key, field.name
+        ),
+        key,
+    ))
 }
 
 /// The blocker for an entry of an object that is absent and that no edit
@@ -464,6 +590,62 @@ fn names(text: &str) -> Vec<Value> {
     names.map(Value::from).collect()
 }
 
+/// Whether the field of a profile is a list of names, which a read gives as one
+/// text or which the catalogue does not understand.
+fn is_list(kind: &Kind, name: &str) -> bool {
+    match kind.path().as_str() {
+        "ltm/profile/client-ssl" | "ltm/profile/server-ssl" => name == "options",
+        "ltm/profile/http" => matches!(
+            name,
+            "encrypt-cookies"
+                | "fallback-status-codes"
+                | "response-headers-permitted"
+                | "xff-alternative-names"
+        ),
+        _ => false,
+    }
+}
+
+/// Whether the field is a list of the certificate extensions that a made
+/// certificate includes.
+fn is_extension_list(kind: &Kind, name: &str) -> bool {
+    matches!(
+        (kind.path().as_str(), name),
+        ("ltm/profile/client-ssl", "cert-extension-includes")
+            | ("ltm/profile/server-ssl", "c3d-cert-extension-includes")
+    )
+}
+
+/// Whether the state of such a list has the same names as the value. BIG-IP sorts
+/// them. `None` for another field, and for a list that the read did not give.
+pub(crate) fn same_list(kind: &Kind, name: &str, state: &FieldState, want: &Value) -> Option<bool> {
+    let set = |value: &Value| -> BTreeSet<String> {
+        let all = match value {
+            Value::List(all) => all.clone(),
+            other => names(&other.to_string()),
+        };
+        let all = all.iter().map(ToString::to_string);
+        all.filter(|name| name != "none").collect()
+    };
+    let now = match state {
+        FieldState::Known { value, .. } => set(value),
+        FieldState::Opaque(text) => set(&Value::Text(text.clone())),
+        _ => return None,
+    };
+    is_list(kind, name).then(|| now == set(want))
+}
+
+/// The value in the form that a write takes: BIG-IP refuses the text that it
+/// gives for the options of an SSL profile.
+pub(crate) fn writable(kind: &Kind, name: &str, value: Value) -> Value {
+    match &value {
+        Value::Text(text) if is_list(kind, name) && text.starts_with('{') => {
+            Value::List(names(text))
+        }
+        _ => value,
+    }
+}
+
 /// The value of a list or of a block that the catalogue does not describe, if a
 /// create takes it back. The lab has tested each one.
 pub(crate) fn block(kind: &Kind, name: &str, text: &str) -> Option<Value> {
@@ -478,15 +660,9 @@ pub(crate) fn block(kind: &Kind, name: &str, text: &str) -> Option<Value> {
         (path, _) if text == "[]" && path.starts_with("ltm/profile/") => {
             Some(Value::List(Vec::new()))
         }
-        ("ltm/profile/client-ssl", "cert-extension-includes" | "certExtensionIncludes")
-        | (
-            "ltm/profile/client-ssl" | "ltm/profile/server-ssl",
-            "options" | "c3d-cert-extension-includes" | "c3dCertExtensionIncludes",
-        )
-        | (
-            "ltm/profile/http",
-            "encrypt-cookies" | "fallback-status-codes" | "response-headers-permitted",
-        ) => Some(Value::List(names(text))),
+        ("ltm/profile/client-ssl" | "ltm/profile/server-ssl", "options") => {
+            Some(Value::List(names(text)))
+        }
         // Status codes with spaces between them, which tmsh shows in quotes.
         ("ltm/profile/http", "oneconnect-status-reuse" | "oneconnectStatusReuse") => {
             Some(Value::Text(text.trim_matches('"').into()))
@@ -507,13 +683,34 @@ pub(crate) fn block(kind: &Kind, name: &str, text: &str) -> Option<Value> {
     }
 }
 
+/// Whether the text is a name in `/Common` or in the partition of the object,
+/// without its first slash. tmsh shows names so, and does not find them in a
+/// create.
+pub(crate) fn is_short_name(key: &ObjectRef, text: &str) -> bool {
+    let name = root(key).name.as_deref();
+    let own = name.and_then(|name| name.strip_prefix('/')?.split_once('/'));
+    let Some((partition, rest)) = text.split_once('/') else {
+        return false;
+    };
+    !rest.is_empty()
+        && !rest.contains(char::is_whitespace)
+        && (partition == "Common" || own.is_some_and(|(own, _)| own == partition))
+}
+
 /// Whether the option of a profile has a list or a block. A create could need
 /// another form.
-pub(crate) fn is_unknown_list(kind: &Kind, name: &str, text: &str) -> bool {
-    kind.path().starts_with("ltm/profile/")
-        && (text.starts_with("{ ") && text.ends_with('}')
-            // REST gives a list with one name as that name.
-            || name == "helloExtensionIncludes" && text != "none")
+pub(crate) fn is_unknown_list(kind: &Kind, text: &str) -> bool {
+    kind.path().starts_with("ltm/profile/") && text.starts_with("{ ") && text.ends_with('}')
+}
+
+/// Whether the option of a profile is a list with words that no lab run gave to a
+/// create. tmsh takes some lists only with a verb.
+pub(crate) fn is_untested_list(kind: &Kind, name: &str, value: &Value) -> bool {
+    let is_filled = matches!(value, Value::List(words) if !words.is_empty());
+    is_filled
+        && kind.path().starts_with("ltm/profile/")
+        && !is_extension_list(kind, name)
+        && (!is_list(kind, name) || name == "xff-alternative-names")
 }
 
 /// Whether tmsh refuses the property in a create of this kind as read only, or
@@ -578,7 +775,14 @@ pub(crate) fn needed_by_rules(
         | FieldState::Known {
             value: Value::Text(text),
             ..
-        } => text,
+        } => text.to_string(),
+        FieldState::Known {
+            value: Value::List(words),
+            ..
+        } => {
+            let words: Vec<_> = words.iter().map(ToString::to_string).collect();
+            words.join(" ")
+        }
         FieldState::Unset => return Some(true),
         _ => return Some(false),
     };
@@ -607,9 +811,12 @@ pub(crate) fn needed_by_rules(
         .all(|word| match (name, word) {
             ("controls", "asm") => has(&actions, &|word| word == "asm"),
             ("controls", "forwarding") => has(&actions, &|word| word == "forward"),
+            // A `tcp` condition gives both words.
             ("requires", "http") => {
-                has(&conditions, &http) || has(&actions, &|word| http(word) || word == "forward")
+                has(&conditions, &|word| http(word) || word == "tcp")
+                    || has(&actions, &|word| http(word) || word == "forward")
             }
+            ("requires", "tcp") => has(&conditions, &|word| word == "tcp"),
             _ => false,
         });
     Some(known)
@@ -671,9 +878,83 @@ pub fn is_made(object: &Observation) -> bool {
     )
 }
 
+/// Whether the defense attributes of an XML profile are those that the WAF
+/// service gives to a new one (lab reads of 21.1.0.4).
+fn is_new_defense(text: &str) -> bool {
+    let new = serde_json::json!({
+        "allowCDATA": false,
+        "allowDTDs": false,
+        "allowExternalReferences": false,
+        "allowProcessingInstructions": true,
+        "maximumAttributeValueLength": 1024,
+        "maximumAttributesPerElement": 16,
+        "maximumChildrenPerElement": 1024,
+        "maximumDocumentDepth": 32,
+        "maximumDocumentSize": 1_024_000,
+        "maximumElements": 65536,
+        "maximumNSDeclarations": 64,
+        "maximumNameLength": 256,
+        "maximumNamespaceLength": 256,
+        "tolerateCloseTagShorthand": false,
+        "tolerateLeadingWhiteSpace": false,
+        "tolerateNumericNames": false
+    });
+    serde_json::from_str::<serde_json::Value>(text).is_ok_and(|held| held == new)
+}
+
+/// Whether each word in a block is the one that BIG-IP gives to a new object.
+/// tmsh gives a block, and REST gives an object. A setting that is not in the
+/// list, or has another word, makes the block a real choice.
+fn is_new_block(text: &str, new: &[(&str, &str)]) -> bool {
+    let plain = |name: &str| name.replace('-', "").to_ascii_lowercase();
+    let is_new = |name: &str, word: &str| {
+        let name = plain(name);
+        new.iter()
+            .any(|(setting, default)| plain(setting) == name && *default == word)
+    };
+    if let Ok(serde_json::Value::Object(settings)) = serde_json::from_str(text) {
+        return settings.iter().all(|(name, value)| {
+            let word = value.as_str().map_or_else(|| value.to_string(), Into::into);
+            is_new(name, &word)
+        });
+    }
+    let Some(inside) = text
+        .trim()
+        .strip_prefix('{')
+        .and_then(|text| text.strip_suffix('}'))
+    else {
+        return false;
+    };
+    let words: Vec<_> = inside.split_whitespace().collect();
+    words
+        .chunks(2)
+        .all(|pair| matches!(pair, [name, word] if is_new(name, word)))
+}
+
 /// Whether a field that the catalogue does not describe has the value that
-/// the device gives to each new pool member. A create gives it again.
+/// the device gives to each new object. A create gives it again.
 pub(crate) fn implied(kind: &Kind, name: &str, text: &str) -> bool {
+    let new: &[_] = match (kind.path().as_str(), name) {
+        // BIG-IP with AFM gives this block to each virtual server.
+        ("ltm/virtual", "security-nat-policy" | "securityNatPolicy") => &[
+            ("policy", "none"),
+            ("use-device-policy", "no"),
+            ("use-route-domain-policy", "no"),
+        ],
+        ("net/vlan", "sflow") => &[
+            ("poll-interval", "0"),
+            ("poll-interval-global", "yes"),
+            ("sampling-rate", "0"),
+            ("sampling-rate-global", "yes"),
+        ],
+        _ => &[],
+    };
+    if !new.is_empty() {
+        return is_new_block(text, new);
+    }
+    if kind.path() == "asm/policy/xml-profile" {
+        return name == "defenseAttributes" && is_new_defense(text);
+    }
     if kind.path() != "ltm/pool/members" {
         return false;
     }
@@ -743,6 +1024,54 @@ mod tests {
             "{ autopopulate disabled interval 60 }",
         ] {
             assert!(!implied(&member, "fqdn", text), "{text}");
+        }
+    }
+
+    #[test]
+    fn a_block_with_the_words_of_a_new_object_comes_back_with_a_create() {
+        let (listener, vlan) = (Kind::new("ltm/virtual"), Kind::new("net/vlan"));
+        for (kind, name, text, expected) in [
+            (
+                &listener,
+                "securityNatPolicy",
+                r#"{"useDevicePolicy":"no","useRouteDomainPolicy":"no"}"#,
+                true,
+            ),
+            (
+                &listener,
+                "security-nat-policy",
+                "{\n policy none\n use-device-policy no\n use-route-domain-policy no\n}",
+                true,
+            ),
+            (
+                &listener,
+                "securityNatPolicy",
+                r#"{"policy":"/P/nat","useDevicePolicy":"no"}"#,
+                false,
+            ),
+            (
+                &listener,
+                "securityNatPolicy",
+                r#"{"useDevicePolicy":"yes","useRouteDomainPolicy":"no"}"#,
+                false,
+            ),
+            (
+                &listener,
+                "security-nat-policy",
+                "{ use-device-policy no new-setting no }",
+                false,
+            ),
+            (&listener, "security-nat-policy", "no", false),
+            (&listener, "other", "{ use-device-policy no }", false),
+            (
+                &vlan,
+                "sflow",
+                r#"{"pollInterval":0,"pollIntervalGlobal":"yes","samplingRate":0,"samplingRateGlobal":"yes"}"#,
+                true,
+            ),
+            (&vlan, "sflow", r#"{"pollInterval":10}"#, false),
+        ] {
+            assert_eq!(implied(kind, name, text), expected, "{kind} {name} {text}");
         }
     }
 

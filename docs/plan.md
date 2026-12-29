@@ -6,6 +6,9 @@ State on 2026-12-21. The [design](design/layers.md) is the specification, and [t
 
 ## Rearchitecture checklist
 
+The [agent SDK acceptance checklist](design/agent-sdk-acceptance.md) tracks
+which Control Offsite cases must pass through the published SDK and installed bindings.
+
 Use this checklist for status. A checked item has repeatable evidence for the scope named on that line. A parent stays open while a child is open. Update the checkbox and its evidence in the same change. The [design steps](design/layers.md#the-steps) and [milestones](design/layers.md#milestones) define acceptance. The [implementation notes](#relayering) below retain the details and lab evidence.
 
 ### Foundations and the shared model
@@ -21,23 +24,30 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 
 ### Device onboarding and baseline
 
+- [ ] **Device onboarding guides.** Complete [the shared native and DO setup guide](design/device-onboarding.md) with runnable binding examples. Cover first contact and trust, licence and readiness, software, module provisioning, network and management settings, and HA where supported. Show how to verify the ready device before adding it to an estate. For DO, show extension and schema checks, declaration scope and omissions, task tracking and recovery.
+- [ ] **Ansible and Terraform guides.** After the shared onboarding examples are reviewed, add guides in their respective repositories for native onboarding and DO, then native workloads, classic iApps, iApps LX, BIG-IP Declarative API and AS3. Use each tool's normal entry point. Show preview or check mode, apply, verification and recovery where supported. Identify operations the current host can only preview. Verify examples against the pinned SDK and each tool's local workflow.
 - [ ] **Native onboarding**
   - [x] Verify first contact and password replacement with pinned HTTPS and lost-reply recovery. Expose both through the hosts.
   - [x] Read readiness and running licence evidence. Verify Admin and Operator readiness on both lab guests.
   - [x] In fixtures, read service-specific readiness for the next onboarding step. Unrecognised service output stays unknown. A missing right is unknown too, with a diagnosis that names the role (LAB-29). An absent route counts as absent only in a folder that the account can read (LAB-30, LAB-61).
   - [x] In fixtures, activate a registration key or reload a licence text with one send and no replay. Previews, journals and errors hold tokens and digests only.
-  - [ ] Qualify licence activation, offline reload, service-specific readiness and additional role coverage live. The licence file format and the device replies come from documents, not from a device.
+  - [x] In the [lab](lab-results/2026-12-23.md), reload a licence offline with one send and settle a lost reply (LAB-08), check the licence file, the running report and a role without access (LAB-42), and read the readiness of each service as four roles (LAB-29).
+  - [ ] Qualify the activation of a registration key live. It needs a guest that can reach a licence server, and the lab guests stay off the internet.
   - [x] Preview and recover module provisioning and management DNS/NTP edits. Verify the scoped Ansible NTP recovery in the lab.
   - [x] In fixtures, persist tmsh provisioning acknowledgement, require the exact module level and restored device readiness, and recover without resending. Verify that old and lost-ack receipts settle as readback-only.
   - [x] In fixtures, create or modify one VLAN, self IP or static route through a single tmsh command. The receipt names the appliance, and a lost reply is never replayed. Replacements and objects of an application service are refused. The write stays refused until a capability record exists.
-  - [ ] Qualify provisioning, DNS/NTP and network object effects, and verify exclusion across independent writers.
+  - [x] In the lab, change module provisioning (LAB-09), DNS and NTP (LAB-82), and a VLAN, a self IP and a route (LAB-31), with the roles that can do it and the refusal of a Manager. If another writer changes DNS, NTP or the provisioning after the preview, the commit is refused and sends nothing.
+  - [x] Add the public records for a VLAN, a self IP and a static route. In the lab, a change from outside between the preview and the commit is refused, and a lost reply is settled.
   - [x] Preview a digest-bound software install into an inactive slot. Implement checked boot and rollback with a one-send receipt and same-writer recovery in fixtures.
   - [x] Bind an acknowledged install receipt to its original physical member and running build. Fixtures refuse matching volume inventory on a different member and hold legacy or downgraded receipts in doubt without replay.
-  - [ ] Qualify live software install and file custody, an exclusive reboot writer and recovery from an installed alternate slot.
+  - [x] In the lab, install software on an inactive volume with one command, wait for its end, and recover an install that still runs (LAB-11, and the rows of WB-079 and LAB-27). The public record is there.
+  - [ ] Qualify a boot into the installed volume and the way back live, with one writer for the reboot. A connection with a named reboot writer offers the reboot. The boot has no public record, so it is refused, and it has a preview and a recovery in [fixtures](../crates/control/tests/software.rs) only. A staged image that changes after the preview also has a fixture only.
   - [x] Verify manual ConfigSync with peer revision and active-member readback, including loss and recovery through both hosts in the lab.
   - [x] In fixtures, add one peer to the trust domain with a pinned certificate fingerprint, one send and recovery by membership.
   - [x] In fixtures, remove a trusted peer, change a device group, and move or stop failover. Each step has a preview, one send, a readback and read-only recovery. The writes stay refused until the lab confirms the native replies.
-  - [ ] Qualify trust, device groups, failover and recovery beyond the manual ConfigSync path live (LAB-70). The creation of a traffic group and its HA order are not built.
+  - [x] In the lab, remove and add a trusted peer, make a failover group again (LAB-10, LAB-43), and move and stop failover, with the refusal of a Manager (LAB-70).
+  - [x] Create, change and remove a device group and a traffic group with its HA order, with public records and a lost reply in the lab.
+  - [ ] Add the public records for trust and failover. A lost reply of each has a [fixture](../crates/control/tests/device_ha.rs) and no lab row.
 - [ ] **Declarative Onboarding**
   - [x] Separate DO from workload declarations. Expose the hostname/class footprint, possible restores, task queries and protected deployment through the core and both hosts.
   - [x] Require a durable, exclusive authority journal. Preserve the appliance identity and task ID in the receipt. Verify restart recovery and refusal to replay missing or foreign receipts.
@@ -47,12 +57,14 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Reopen the exact-build DO fixture by request ID and verify journal redaction and ownership preview from the stored NTP entry. Omission exposes possible restores, and recovery sends only the original POST.
   - [x] Verify in a public Rust fixture that positive configuration, licence and provisioning readiness cannot supply DO service evidence. The extension query requires its own version and complete schema range.
   - [x] On standalone lab3, submit one checked DO NTP timezone change. Reopen the original journal after a lost acknowledged-task read, settle the same task and attempt without a second POST, and verify native timezone and stored declaration ownership.
-  - [ ] Qualify the complete saved configuration effects and exclusion across independent DO writers. The standalone package evidence covers the reviewed lab3 DO install and removal.
+  - [x] In the lab, the preview names the modules that DO turns off and the SNMP communities that it changes, and an unknown database variable is refused before the send (LAB-07).
+  - [ ] Qualify a deployment while another DO writer changes the device between the preview and the send. Only a [fixture](../crates/control/tests/onboarding.rs) covers it. For a class that the lab did not test, the preview gives a warning and no effects. There is no public record for a deployment.
   - [x] Resolve the original lab1 DO receipt with a supported disposition that prevents a second submission. James recorded it as closed on 2026-12-23 (WB-008).
-- [ ] **Extension packages**
+- [x] **Extension packages**
   - [x] Put RPM install, upgrade and removal in onboarding. Verify staged digests, same-appliance task attribution and the iApps LX dependency gate in fixtures.
   - [x] In fixtures, give the package manager a private copy of the reviewed bytes, and check its identity again after the task.
-  - [ ] Qualify the package lifecycle and the private copy in the lab (LAB-12). Find device evidence for the package that owns a processor or template. Until then the owner stays unknown, and a change that needs it is refused.
+  - [x] In the lab, install, upgrade and remove a package. A staged file that is replaced after the digest check does not change what the device installs (LAB-12).
+  - [x] Look for device evidence of the package that owns a processor or a template. The template loader names its package, but a processor and a block have no field for it (LAB-12). This is a limit of BIG-IP: the owner stays unknown, and a change that needs it is refused.
 
 ### Workload management
 
@@ -69,7 +81,10 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] In fixtures, read and change the rules of an LTM policy, and make the managed bridge of a WAF policy: its rule, its security profile and the LTM policy of the virtual server, each only if it is absent.
   - [x] In the lab, attach and detach the LTM policies of a virtual server (LAB-121), change the rules of an LTM policy under traffic (LAB-122), and use the managed bridge of a WAF policy with real requests (LAB-123). Each revert gives the objects back as before, over REST and tmsh.
   - [x] In fixtures and in the lab, a recovery removes the draft of an LTM policy that a lost connection left, unless another writer changed it.
-  - [ ] Add the public records for the rules of an LTM policy. Qualify the data group records (LAB-124) and the managed DNS bridge (LAB-125) through the SDK, each with a revert. Fixtures pass both over REST and tmsh. LAB-75 and LAB-76 show only the raw forms.
+  - [x] Add the public records for the rules of an LTM policy.
+  - [x] Refuse an entry whose name BIG-IP writes in another form: a record of an address data group, or a pool member with a service name as its port. Add the public records for data groups and the managed DNS bridge (LAB-125).
+  - [x] In the lab, a preview refuses these names over REST and tmsh and gives the form to use (WB-097, WB-098). A record without data gets data and goes back.
+  - [x] Add the public records of `clear-member-field` for `ltm/data-group/internal`, over REST and tmsh, as the lab ran them.
 - [x] **Classic iApps**
   - [x] Preview creation, reconfiguration and retirement from a reviewed template or service. Keep protected inputs out of previews and journals. Verify that creation recovery requires the exact acknowledged service, template and generation, and never repeats the POST.
   - [x] Verify in fixtures that creation and reconfiguration require the installed reviewed template generation, the exact acknowledged service generation and readiness flags. Recovery sends one write and keeps protected values out of the evidence.
@@ -80,7 +95,7 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Verify in fixtures that an input update settles only at the acknowledged generation in its original steady state. A newer generation keeps the receipt in doubt without replay.
   - [x] In fixtures, accept a 202 reply and wait for a steady block. A processor that fails ends the run as refused, and a 4xx reply is a refusal unless the block changed. This follows the replies of LAB-15 and LAB-71.
   - [x] In the lab, run the lifecycle with one processor, with protected inputs and block ownership (LAB-77, LAB-78).
-  - [ ] Qualify a second processor or package live.
+  - [ ] Qualify a second processor or package live. LAB-77 and LAB-78 use one processor. The lab needs a second package with its own processor.
 - [ ] **Declarative API workloads**
   - [x] Put deployment, readback and retirement behind checked workload transactions. Verify retirement and one-DELETE recovery with both hosts on isolated lab1.
   - [x] In the public Python fixture, reopen the original Declarative API run for an identical request. Refuse changed declarations and retirement under the same request ID before sending another write.
@@ -89,28 +104,28 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Bind a Declarative replacement receipt to its original appliance member, release and build. The [public workload fixture](../crates/control/tests/declared_workload.rs) holds mismatched or unbound unresolved receipts in doubt, confirms an original-member readback on both sides of the read and sends one PUT. Completed historical runs remain readable.
   - [x] In fixtures, resolve versioned protected inputs just before the send. Two protected versions with the same public readback stay in doubt after a resolver-free reopen, without replay.
   - [x] In the lab, run the lifecycle as an administrator (LAB-16, LAB-51), protected inputs (LAB-35) and the refusal of outside edits (LAB-80). No reply of BIG-IP names the version of a protected input that it applied, so a run that depends on it stays in doubt. That is a limit of BIG-IP.
-  - [ ] Qualify further builds, other roles, workload effects and restore coverage live.
+  - [ ] Qualify a role other than administrator, traffic through a declared application, and a restore live (LAB-16). A further build needs a guest with another build than 0.0.3.
 
 ### Drivers and checked execution
 
-- [ ] **8. Writes.** Semantic planning, capability checks, stored previews, secret versions and durable execution work through the layered codecs. Finish qualification across the remaining operation families.
+- [ ] **8. Writes.** Semantic planning, capability checks, stored previews, secret versions and durable execution work through the layered codecs. Open: public records for the writes that pass in the lab with private records only, such as the create of a `security/firewall/policy` and the import of `sys/file/ssl-cert` (rows of LAB-27). 11 of them wait for the DNS module on lab2.
   - [x] Mark the values that a program gave in an offline draft, and keep them in its create. This matters for a profile whose parent is not the root profile, because BIG-IP takes other defaults from the parent.
-- [ ] **11. Statistics**
+- [x] **11. Statistics**
   - [x] Join REST, tmsh and saved tmstat samples to canonical views. Verify that saved tmstat merges reordered columns by name and refuses conflicting segment rules.
   - [x] Compare exact pool-member rows from tmctl and the offline driver against the same frozen TMM segments on both lab guests.
   - [x] Verify populated serving-listener statistics on active lab2 after estate failover and ConfigSync. Match the exact virtual and pool-member rows from tmctl and the offline driver against the same frozen segments.
   - [x] Verify five settled listener counters through live REST, tmsh and tmctl and the subsequent frozen TMM sample. Exercise tmsh and tmctl over pinned REST-shell.
   - [x] Verify tmsh and tmctl through the SDK SSH carrier against the same serving listener, pinned REST-shell results and four frozen TMM segments on lab2.
   - [x] On lab2, distinguish tmctl's aggregate label, which advanced with the device read clock, from the stable native TMM segment label. The SDK kept sample time and counter epoch absent on these routes.
-  - [ ] Extend the carrier and role matrix beyond the serving-listener check and qualify device-clock and counter-epoch evidence.
-- [ ] **12a. Access.** Keep the verified session, role, grant and SSH carrier paths. Fixtures refuse empty or ungranted save scopes and reserve full saves for an all-partition grant. In fixtures, a named secret field of an existing object goes once over SSH as tmsh input, inside the fenced transaction, and no record holds it. Finish live role-by-role qualification, scoped saves and these secret writes.
-- [ ] **12b. Content and files.** Keep the layered transfer, digest, snapshot and artefact paths. Fixtures verify bounded shell ranges even when a file grows after sizing, and refuse a REST download whose reported size changes between parts. BIG-IP refuses SFTP reads in its archive folders, so the SSH transport reads them through the shell of the session. Finish field-by-field live evidence and administrator/partition-role coverage (LAB-72).
-- [ ] **12c. Transactions.** Keep unit, receipt, fence and recovery fixtures. The WAF bulk fixture holds an ambiguous attempt mark and settles only after a unique matching task appears, without posting again. Finish the live drop/restart/concurrency matrix, including WAF bulk and access apply.
-- [ ] **12d. Apply cycles.** Verify Access and LTM activation and recovery for the remaining lab routes and field effects.
-- [ ] **12e. Advanced WAF.** Fixtures cover each writable policy field and part on HTTPS and asm over shell, against the exported document. The scan of LAB-45 found 62 controls with a field and 354 without one. Turn on the GUI check with these records and a reviewed list of gaps, then add the missing fields. Finish GUI coverage and lab apply, inverse, and policy comparison across carriers and documents.
-- [ ] **12f. Virtual transactions.** Demonstrate one mixed-policy prepare, switch and finish in the lab with failures in each phase and fence refusal.
+  - [x] In the lab, tmctl, tmsh and REST agree on both members of the pair, and all roles read the traffic and virtual server statistics (LAB-17). A reset of counters shows only as a lower value. So the SDK gives no sample time and no epoch over REST, and a delta stays unknown. This is a stated limit.
+- [ ] **12a. Access.** Keep the verified session, role, grant and SSH carrier paths. Fixtures refuse empty or ungranted save scopes and reserve full saves for an all-partition grant. In fixtures, a named secret field of an existing object goes once over SSH as tmsh input, inside the fenced transaction, and no record holds it. In the lab, a Manager, an Application editor and an Operator write within their rights (LAB-18), and a secret goes over SSH in the fenced transaction with a bash and a tmsh login (LAB-34). Open: a save of one partition that the SDK sends. LAB-18 shows what BIG-IP permits for each role over REST, and does not name an SDK call.
+- [ ] **12b. Content and files.** Keep the layered transfer, digest, snapshot and artefact paths. Fixtures verify bounded shell ranges even when a file grows after sizing, and refuse a REST download whose reported size changes between parts. BIG-IP refuses SFTP reads in its archive folders, so the SSH transport reads them through the shell of the session. In the lab, an administrator sends, reads back and removes a file over SSH with both logins (LAB-19), and gets an encrypted UCS with the digest of the guest (LAB-72). Open: a lab row for a transfer and an encrypted UCS over iControl REST, and for a partition role.
+- [x] **12c. Transactions.** Keep unit, receipt, fence and recovery fixtures. The WAF bulk fixture holds an ambiguous attempt mark and settles only after a unique matching task appears, without posting again. In the lab, lost replies, a restart of the REST service and two writers at the same time give the expected states, also for the WAF bulk task and the Access apply (LAB-20, LAB-46). Cut SSH connections do too (LAB-52, LAB-62).
+- [ ] **12d. Apply cycles.** In the lab, an LTM policy and an Access policy item pass over REST and tmsh with a lost reply (LAB-21), and so does a firewall rule in each compile mode (LAB-89). Open: the other members of each [cycle](../catalogue/cycles.toml): the agents and customization groups of an Access policy, and the rule lists, address lists, port lists and schedules of the firewall.
+- [ ] **12e. Advanced WAF.** Fixtures cover each writable policy field and part on HTTPS and asm over shell, against the exported document. The [GUI check](../crates/adaptor/tests/waf_gui.rs) runs with the records of LAB-45 and a [reviewed list of gaps](lab-results/waf-gui-gaps-21.1.0.4.toml). Of 416 controls, 369 have a field, and no known setting is without one. The other 47 act on the page only, are an option of one action, or are not explained. In the lab, apply, inverse and the comparison of REST, the WAF shell and the JSON document pass (LAB-22, LAB-44). Open: 6 controls that the scan does not explain, the pages of the Security menu outside the WAF policy, and the comparison with the other document forms.
+- [x] **12f. Virtual transactions.** In the lab, one switch of a WAF policy, an Access profile and an LTM virtual server recovers a lost reply in each phase. A refused switch and a lost renew leave the old policies live, and a foreign fence gives `lost-race` (LAB-23). LAB-28 repeats the switch on two guests under traffic, and removes the fences at the end. The loss of a lock has a [fixture](../crates/execution/tests/prepare.rs) only.
 - [ ] **12g. Estate transactions**
-  - [ ] Qualify native following-participant refusal. The standalone pilot stopped at native `UPDATING` before target validation. Acknowledged discard and restoration verified the appliance baseline. James recorded the original SDK receipt as closed on 2026-12-23 (WB-008), so the pilot can be repeated.
+  - [x] In the lab, BIG-IP refuses the transaction of the participant after a synchronized pair. The pair gets one inverse and one second push, and both guests have the old value (LAB-04). James recorded the receipt of the earlier pilot as closed on 2026-12-23 (WB-008).
   - [x] Recover a decided hold-policy release after a dropped ConfigSync reply, with the exact peer revision and serving-member evidence from a reopened coordinator.
   - [x] Kill a prepared coordinator before the durable decision and verify abort and reservation release on the HA pair.
   - [x] Persist and requalify general estate retry intent after coordinator restart. Refuse local reverts of any journaled ConfigSync participant run.
@@ -131,21 +146,38 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] In fixtures, recover Revert past an independent participant whose admitted plan was empty. Verify a fresh no-effect check after restart and hold on drift.
   - [x] On the isolated HA pair, use separately launched SDK processes on one management host and one scoped journal. Verify split-journal refusal, exclusion on both peers before decision and during an unresolved push, one-push recovery, and restored admission after release.
   - [x] Reopen a refused estate fixture after a lost independent inverse reply. Verify reverse switch order, recheck both restored participants before the group inverse, and verify exact peer revision and serving readiness with one forward and one reverse push while DNS stays on its original cohort.
-  - [ ] Qualify grouped retry and revert across independently configured hosts and unmanaged writers. Qualify multiple independent inverses live and cover the other open shapes in the [estate recovery matrix](design/estate-recovery-matrix.md), then qualify live refusal of the following participant.
-  - [ ] Verify delegated live DNS cutover against an eligible writer and the actual serving cohort.
-- [ ] **12h. Retries and errors**
+  - [x] In the lab, two independent inverses run in reverse order after a third device refuses (LAB-05). A group revert stops when an unmanaged writer changed the object before the last read (LAB-03, LAB-92), and a person can close the stage (LAB-107). A change after that read is lost, which is a stated limit.
+  - [ ] Qualify a grouped retry and a grouped revert from two hosts with separate journals. The lab used one host and one journal. A group revert after an independent inverse of more than one unit is outside the qualified shape of the [estate recovery matrix](design/estate-recovery-matrix.md).
+  - [x] In the lab, a delegated zone and a wide IP move clients to the new version after the pair is synchronized. 230 requests give no error, and the revert moves the clients back (LAB-06, with private records).
+- [x] **12h. Retries and errors**
   - [x] Verify that the Go native binding preserves a BIG-IP role denial on HTTP 401, including native status, message ID, answered delivery and no retry.
   - [x] Keep the [Rust error and fault matrix](../fixtures/errors/matrix.json) current in a test: 79 cases on five write and two read routes. Each commit goes once, an error in doubt is never retryable, and recovery sends nothing again.
   - [x] In fixtures, settle a lost create without a fence by its content, for a merge, a GUI form and ZoneRunner. Another writer's object with the same name stays in doubt.
   - [x] Treat a tmsh or shell reply without an exit status as lost. A cut SSH connection could give a false `committed` before (LAB-52). The [errors page](design/errors.md#runs-of-an-older-journal) says how to check an older journal.
-  - [ ] Finish the installed-binding error and fault matrix for the shared taxonomy, retries and durable outcomes.
-- [ ] **12i. Across drivers.** Verify mixed-driver readback in the ordered fixture, including tmsh pool readback before the REST monitor write, REST readback after it and the final digest. The ordered refusal fixture verifies that the preceding tmsh change persists, locks release, and reopening the executor over the same store resends neither write. Live qualification remains open.
-- [ ] **12j. ZoneRunner.** Finish live record, zone, view and option qualification, including a dropped reply on each kind of change.
-- [ ] **12k. tmui.** Finish lab saves for covered items and show recovery after a dropped reply without another save.
+  - [x] The packages of each language run the [error cases](../bindings/tests/test_errors.py) and 22 faults of the [fault matrix](../bindings/tests/test_error_matrix.py), with the class, the delivery, the retry and the state after a recovery. A failure before the send, and the tmsh, WAF and Access routes, are in the Rust test only.
+- [x] **12i. Across drivers.** Verify mixed-driver readback in the ordered fixture, including tmsh pool readback before the REST monitor write, REST readback after it and the final digest. The ordered refusal fixture verifies that the preceding tmsh change persists, locks release, and reopening the executor over the same store resends neither write. In the lab, both orders of the result pass: two groups commit, and a refusal of the second group keeps the first and sends each commit once (LAB-24).
+- [x] **12j. ZoneRunner.** In the lab, a lost reply of a view, zone, option or record change recovers to `committed` with one send (LAB-25), and the object of another client stays in doubt (LAB-54). Both hosts change a view, a zone, a record and the options with the public records (LAB-27).
+- [x] **12k. tmui.** In the lab, the two covered items save through the form. A lost reply recovers to `committed` with no second save (LAB-26), and the item of another client stays in doubt (LAB-53).
 
 ### SDKs, hosts and the remaining compatibility paths
 
-- [ ] **9. Bindings**
+The [binding parity plan](design/binding-parity.md) defines the Rust public API contract, work sequence and release evidence for each language.
+
+#### Control Offsite SDK adoption
+
+The [current engineering handoff](https://github.com/bitwisecook/bigip-estate-reference/blob/90b08d164d2c810dfe427baea0a94ec582351037/docs/engineering-handoff.md) pairs each workflow with its last proved result and remaining evidence. Close SDK gaps against pinned consumer releases, keeping fixture, installed binding and live appliance evidence distinct.
+
+The reference recorded live RRD recovery across local broker and PostgreSQL tracker loss and database promotion. A separate kind test covered tracker Service continuity through tracker pod replacement. Live pool create, modify and delete events reached two regional manager shards with periodic scans disabled, and lab2 monitor state changes had independent device readback. The reference browser passed cross-engine fixtures and an Envoy loopback check with live RRD. Live browser watch recovery through the broker Service and scale qualification remain open.
+
+- [ ] **Inventory and search.** Prove partition, kind and field projections with source-scoped pagination, explicit coverage, named rereads and a pinned revision. Exercise F5Q on that same revision with overlapping names, route domains, unowned resources and incomplete data. Include interrupted scans and continuation refusal after authority or revision changes.
+- [ ] **Support and telemetry.** Qualify translated flows, persistence, priority groups, multi-tier health and RRD watches. Exercise log rotation, gap reporting, cancellation and scoped rereads across carriers. Replay pool configuration and monitor transitions via SDK-backed agent reads with scheduled scans disabled, including a rotation gap and a scoped refresh. Keep structured audit evidence usable with the OpenTelemetry collector down, then verify correlated per-hop latency when export resumes.
+- [ ] **Watch and authority boundaries.** The broker owns the watch lifecycle, upstream coalescing and cadence. Verify cancellation reaches SDK reads and the broker drops a result after a lease epoch changes during that read. Close a watch on navigation, resume through the broker Service, and measure device reads under concurrent load. Keep the existing single-shot exact workload-binding lookup distinct from watch coverage.
+- [ ] **Checked changes and recovery.** Run native and engine-specific acceptance independently. Verify stale readiness, scoped recovery and maintenance across HA, TLS serving paths and encrypted UCS recovery. The [AS3 membership adaptor](https://github.com/bitwisecook/bigip-orchestration/blob/60ee329081815fa918a26694de169c04a0ae1082/docs/as3-membership-adaptor.md) verified the declaration, opaque AS3 revision key and realised member on lab2. The AS3 3.56.0 update, cleanup and current-key dry run hit the internal authentication failure. After the site qualifies a supported AS3 package, prove the exact tenant update using the observed key. Exercise stale-key refusal between the final reread and submission, uncertain submission settlement without a repeat write, and realised pool verification before drain. Use separate acceptance for per-application and Declarative API preconditions.
+- [ ] **TLS renewal evidence.** The reference recovered the original Pebble order after a lost DNS acknowledgement on both lab1 and lab2. The issued serial matched configured identity and fresh handshakes selected by SNI and the reviewed iRule, with independent hostname and chain verification. Carry those proofs through the SDK-backed workflow and exercise drift in the selector or serving target set.
+- [ ] **Cross-stack failure drills.** With the responsible service owners, test mismatched queue and ledger restore, busy-device reassignment and poison offers, revocation during open watches, trust rollover, clock skew and prior-generation evidence, version skew, and contention between bulk reads and urgent changes. Record SDK behavior and the responsible service's evidence for each boundary.
+- [ ] **Release.** Publish a compatibility matrix tied to build, topology, carrier and SDK release. Qualify browser portability and installed native packages independently, then exercise pinned consumers in the reference deployment. The reference CI has checked out all eleven pinned private components and rendered Helm. Full image and chart validation, the isolated K3s deployment and browser ingress checks remain open.
+
+- [x] **9. Bindings**
   - [x] Use the layered connection, driver, view, transaction and secret-provider APIs across native SDKs. Generate models and host schemas from the catalogue.
   - [x] Retire the legacy Rust device/model facades, public direct secret writers, and Python `transport.SCF` and `transport.QKView`. Use the canonical HTTP exchange, raw tmsh driver and archive reader.
   - [x] Retire Python `transport.SSH`, `transport.TMSH` and `transport.IControlRest`. Verify native REST and tmsh drivers through the managed, inspection, raw and connected-estate paths.
@@ -158,42 +190,115 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
   - [x] Retire the C++ sessions, archives, writers and old error classes. Raw operations in C and C++ run on the drivers. The old C session functions are gone too.
   - [x] Retire the Java sessions, archives, exchanges and checked exceptions. Java and Kotlin use the drivers.
   - [x] Stop a cancelled raw tmsh change over SSH before it goes out. A cancel after the send says `maybe-delivered`.
-  - [ ] Retire remaining SDK client, managed and interface names across the other binding entry points.
+  - [x] Retire remaining SDK client, managed and interface names across the other binding entry points. [test_retired_names.py](../tools/tests/test_retired_names.py) keeps them out.
   - [x] Move Python encrypted UCS projections, typed views and connected-estate reads onto native protected resolution. Retire `transport.UCS`.
   - [x] Give the archive driver of every native binding an expected format and a protected passphrase.
   - [x] Retire the connection settings in protocol requests, with the archive settings, the connected estate check and deploy, and `managed_observe`. The bridge is offline only.
-  - [ ] Retire the remaining duplicate managed projections.
+  - [x] Retire the remaining duplicate managed projections. The same test finds a second one.
   - [x] Run a clean installed Node.js ARM64 consumer against the public package. Verify package-name imports, exact integers, callback classification, protected input and redaction, cancellation before send, lifecycle and durable recovery.
   - [x] Run the macOS ARM64 Go native adaptor suite from a downloaded module with its shipped C headers and archive. Verify typed views, lifecycle, structured denial, protected resolution and redaction, cancellation, and checked commit/revert.
   - [x] Verify the native C and Go pool-member endpoint resolver and the managed SCF example against installed artifacts. The example uses the same endpoint semantics as the managed projection and runs without the bridge.
   - [x] Verify explicit archive formats and lazy protected UCS passphrase resolution in installed C and Go bindings. The fixtures cover plain reads without resolution, a format mismatch, repeated encrypted reads and redacted resolver denial.
-  - [ ] Finish installed-package ABI, lifecycle, error, secret and cancellation verification. Hosted Node uses the layered fixtures and a 360-second deadline for the Node management step. The full hosted Management and installed-platform matrices remain open.
+  - [x] The installed packages of each language pass their ABI, lifecycle, error, secret and cancellation tests on Linux x86-64, Linux arm64 and macOS arm64 in the [hosted run](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51557055224) of `83e13517`. The hosted [Management bindings](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51556945532) run of that commit passes too.
 - [ ] **13. Hosts**
   - [x] Give Ansible and Terraform separate onboarding and workload entry points. Run fixture previews, imports and durable apply/recovery paths.
   - [x] Verify both host repositories against the reconciled public SDK and regenerate their matching catalogue digests. Independent installed fixture replay used control `1fac6122`, Terraform `3e431b22`, and Ansible `fd4bf42c`.
   - [x] Verify both hosts on live native workload stages, manual ConfigSync and Declarative API retirement, including lost replies.
-  - [ ] Finish live parity for the original object kinds and remaining onboarding/engine paths. Qualify replacement plans, nested entries and the remaining generated writes.
+  - [x] In the lab, both hosts create, change, import and delete the first object kinds, and Terraform replaces them. Entries of DNS objects, native workloads, the software install, packages, iApps, iApps LX and the push to a pair pass too (LAB-27).
+  - [ ] Run the declared engine from both hosts, which needs the Declarative API on the guest. Qualify the options and kinds that LAB-27 did not run, such as `clear-field` and a change of a `sys/file/ssl-cert`.
   - [ ] Publish the provider and collection from their own repositories once the release prerequisites pass.
-- [ ] Finish the [standard-library and parser migrations](#no-custom-formatters-or-parsers).
+- [ ] Finish the [standard-library and parser migrations](#no-custom-formatters-or-parsers). Only the Markdown patterns of `tools/check-links.py` are left, and they wait for the owner decision on a parser.
 - [ ] Resolve the [owner decisions](#questions-for-the-owner) on Java formatting, credential callbacks and the Markdown parser dependency.
 
 ### Acceptance and release
 
-Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review milestone coverage and verification results for the release candidate. It names the test or the gap of each case. The allocation provider, the naming policy, the release strategy and the traffic control (G4 and G9) have code and fixtures in Rust and Python, and run from the installed wheel. The reset of counters and the firewall policy edit (G6 and G8) have code and fixtures in Rust, and wait for a lab record. The install of a certificate or data group file with a switch (G5) has code and fixtures in Rust, and waits for LAB-94. Each has an owner on the whiteboard.
+Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review milestone coverage and verification results for the release candidate. It names the test or the gap of each case. The allocation provider, the naming policy, the release strategy and the traffic control (G4 and G9) have code and fixtures in Rust and Python, and run from the installed wheel. The program decides which DNS scopes to exclude (G9), as the [release guide](guides/application.md#dns-that-the-release-must-not-move) says. The reset of counters (G6) and the install of a certificate with a switch (G5) pass in the lab. The firewall rule edit passes in the lab too, and has a test from an estate stage and from Python (G8).
 
-- [ ] **Milestone 1.** Sign off contracts, providers, negotiated ABI and protected resolution.
-- [ ] **Milestone 2.** Record complete vertical-slice fault and installed-binding evidence.
-- [ ] **Milestone 3.** Complete all operation shapes in the breadth matrix, including overlapping declarations and mixed-driver refusal.
-- [ ] **Milestone 4.** Qualify a mixed-driver policy release and verify the serving population.
-- [ ] **Milestone 5.** Prove the customer estate extension with placement, allocation and naming in Rust and one binding.
-- [ ] **Milestone 6.** Complete installed-language qualification and its shared runtime checks.
-- [ ] **Milestone 7.** Prove both boundaries at estate scale, including independent peers, sync, delegated traffic and coordinator recovery.
+- [x] **Milestone 1.** Sign off contracts, providers, negotiated ABI and protected resolution. A refused registration releases the callback of the program, with a [test](../bindings/tests/test_refused_registration.py) in each binding over the C ABI.
+- [x] **Milestone 2.** Record complete vertical-slice fault and installed-binding evidence.
+- [x] **Milestone 3.** Complete all operation shapes in the breadth matrix, including overlapping declarations and mixed-driver refusal. A [rename of a pool](../crates/control/tests/rename.rs) is one transaction over REST and tmsh in fixtures: create, new link, delete. The SDK sends no native move, and it does not commit the rename of a `Draft` directly.
+- [x] **Milestone 4.** Qualify a mixed-driver policy release and verify the serving population. The firewall rule edit has a [test from an estate stage](../crates/control/tests/estate_firewall.rs) and one from Python (G8).
+  - [x] Verify that a failover serves the changed WAF and Access policies. It passes on lab1 and lab2 with `asm-sync` disabled. With `asm-sync` enabled, the preview refuses a WAF change by copy, which is a stated limit (WB-111, G16).
+- [x] **Milestone 5.** Prove the customer estate extension with placement, allocation and naming in Rust and one binding.
+- [x] **Milestone 6.** Complete installed-language qualification and its shared runtime checks.
+- [x] **Milestone 7.** Prove both boundaries at estate scale, including independent peers, sync, delegated traffic and coordinator recovery.
 - [x] Publish the matching shared-object revision on shared-model main and pin the integration tag.
 - [x] Bootstrap the published sibling pins and pass a locked, offline workspace check across all features and targets from a clean checkout.
-- [ ] Run the complete acceptance suite from published revisions.
-- [ ] **10. f5q-rs.** Move queries onto adaptor views and shared archives in a separate migration. The [query source inventory and fixtures](https://github.com/bitwisecook/f5q-rs/blob/main/docs/design/f5/f5-query-sources.md) are on f5q-rs main at `de6b4199`. REST has no source for a whole configuration. Confirm published sibling pins, including a control tag at the acceptance gate, before implementation. Verify archive, REST and tmsh projection parity, absent and unknown fields, source metadata, and existing local text mutation behavior.
+- [ ] Run the complete acceptance suite from published revisions. The [evidence matrix](design/acceptance-evidence.md) has the results for `bigip-control-v3`. That tag does not have the correction of WB-111, so the suite must run again on the next tag.
+- [x] **10. f5q-rs.** Move queries onto adaptor views and shared archives in a separate migration. The [query source inventory and fixtures](https://github.com/bitwisecook/f5q-rs/blob/main/docs/design/f5/f5-query-sources.md) are on f5q-rs main. REST has no source for a whole configuration. The migration is on f5q-rs main, with the pin at `bigip-control-v3` (`af450302`), and its hosted Rust run passes. The test `an_archive_and_a_device_give_the_same_projection` compares the value and the state of each field for an archive, REST and tmsh, and `an_edit_keeps_the_rest_of_the_text` covers the local edits. In the lab, one application gives the same answers from an SCF, a UCS and a QKView (LAB-41), and queries over REST and tmsh pass (LAB-100, LAB-101).
+- [ ] **14. F5Q and bigip-report on live devices and estates.** James asked for this on 2026-12-24. Both read a device, an estate or an archive through the adaptor and the estate only, never through a driver. They only read for now. A gap in the SDK goes to the chunk that owns the layer. It uses the model of chunk 15, so its reads of an object start when the core part of that chunk is on main. Its connections to a device and an estate can start before. Both chunks come before chunk 10, which reviews their code too.
+- [ ] **15. A typed and linked model in every binding.** James asked for this on 2026-12-24. The design comes to the steward before the build.
+  - [ ] The adaptor and the estate give a typed object for each kind, with a type for each property. The adaptor knows what `list` and `show` give, and what each object provides. A driver that cannot provide something gives an error.
+  - [ ] Each property of each object has a type, and a link where it names another object. James set this measure on 2026-12-24. It covers everything that the drivers together give, through the adaptor and into the estate, the workloads and DO. A check in the repository counts the open properties of each kind, and fails if a count goes up. At the start, 721 of 3,492 properties from the REST read of 21.1.0.4 have a type or a link. That is only the top level, so the full number is larger. The sign-off needs a count of zero, or a reason for each exception.
+  - [ ] The schema says for each set of words whether it is open or closed, and open is the default. A class with an open set reads and writes a word that it does not know. A list has the type of its items.
+  - [ ] The count covers nested properties at every depth. A nested block without its own type is a gap, and not an exception. James asked for this on 2026-12-24.
+  - [ ] The count also covers statistics, the kinds that have no fields yet, and what only tmsh or an archive gives.
+  - [ ] The documents of DO, AS3 and FAST have the same form of types, from the schemas that F5 publishes. One reader checks a declaration before a preview. An error names the property, and never the value of a secret.
+  - [ ] Every binding gives the installed version, the preview and the result of a task for DO. Rust, C and Node.js have them. The lab has not run them from C and Node.js yet.
+  - [ ] A program follows links with the features of its language. From a virtual server it reaches the certificate and the key, reads the serial number, and sees that the two match. The content is parsed.
+  - [x] Resolve VLAN-group member links to their typed targets. The catalogue accepts both VLANs and tunnels on `members`. Keep the existing tunnel-only accessors and use `member_targets` in Python to read both kinds after following `members`. The [Python archive example](../bindings/python/examples/adaptor/inspect_route_links.py) verifies both VLAN names and tags. Archive and canned REST tests verify a mixed group, and native C, C++, Rust and Python tests verify the existing and mixed accessors.
+  - [ ] A deep review shows that each binding is as a programmer of its language expects.
+  - [ ] Write the page of rules for examples, and bring each example to it. James's rule of 2026-12-24 is for every example in every repository: clear comments in British English, in the manner of ASD-STE100, take the reader through what the example does. Chunk 9 does TypeScript. An example outside the bindings gets its comments when it changes, and chunk 10 checks the rest.
+- [ ] **16. Drivers that nest, with an optional cache.** James asked for this on 2026-12-24, for a program such as F5Q or an agent that can use data that is not current. James widened it the same day: the list of drivers comes out of the adaptor. The changed design comes to the steward before the core changes, and the core of chunk 15 lands first.
+  - [x] A list of drivers is itself a driver, with a rule that says how to use the list. A list and a cache nest in any order, such as a cache in front of a list, a cache on one of its drivers, or a list in a list.
+  - [x] One transaction uses one driver at the end of the tree, and the journal names that driver. Recovery works after a restart, also with a journal of an earlier version.
+  - [ ] Each way to write empties the cache, including onboarding, ConfigSync, workloads, files and a reboot. A partition save currently leaves a warm cache in place. Qualify its invalidation separately.
+  - [x] A small wrapper takes a driver and gives the interface of a driver. It reads the names of objects in bulk, keeps the properties of objects, and removes kept data through the driver.
+  - [x] The program chooses the cache and the age of its data in its code. Without that choice nothing is kept. The Rust view says when its data was read.
+  - [ ] Preserve the optional observation time across the typed-view protocol and native bindings, including older messages which omit it.
+  - [x] The reads that protect a write never come from the cache: the check before the write, the readback, the recovery, the leases and the fences. A test shows it for each one.
+- [ ] **17. Full support for the BigDB variables, `sys db`.** James asked for this on 2026-12-24. The design comes to the steward before the build.
+  - [ ] Each command of tmsh for `sys db` has a call, and the REST driver gives the same.
+  - [ ] Each variable has its type, its default, its permitted values and some basic information, from the `BigDB.dat` of the device or the archive. A variable that the source does not describe says so.
+  - [ ] A preview refuses a value that the definition of that version does not permit, and names the variable. A secret value stays out of errors, previews and the journal.
+  - [ ] A reset to the default, the readback, the recovery and a pair with ConfigSync have a lab record.
+  - [ ] An archive gives the same view as a device, where it has the data. Every binding has the native form.
+- [ ] **18. AS3 and FAST deployment, AS3 first.** James chose this on 2026-12-24. 4b has it, after the types of the documents in chunk 15. The design is in [Engines](design/layers.md#engines).
+  - [ ] The preview of an AS3 declaration is the native difference from the dry run of AS3. It shows the footprint, which is the whole partition of each tenant, and each object there that AS3 would delete.
+  - [ ] A commit goes once, as a task. After a lost reply or a restart of the program, the recovery reads the task and the stored declaration, and sends nothing again.
+  - [ ] The previous declaration is the inverse. `adopt` finds a tenant that is already on the device. A native step into the partition of a tenant is refused.
+  - [ ] The SDK checks the installed version and the declaration before the send. A secret goes as a reference and stays out of errors, previews and the journal.
+  - [ ] FAST gives an AS3 declaration from a template and its parameters, and uses the same path.
+  - [ ] Every binding has the native form, with a commented example.
+  - [ ] The lab repeats the preview, a commit, a refused declaration, a lost reply, the inverse and `adopt` on lab1 or lab2, with the public packages of F5. Someone copies them in by hand, because the devices stay off the internet.
+- [ ] **19. Python, architecture and design documentation.** Roll out the reviewed `ObservedObject` pilot across the Python guides, native manuals and API reference, and the rearchitecture's architecture and design documents. Use the same reviewed layout to finish the documentation for every binding.
+  - [ ] Account for every authored Python manual, architecture and design page and every public Python entity, including generated model and document types. Record coverage against the Python exports and rendered page inventory. Use descriptive headings, put signatures and fields early, and link each entity to its architecture, design and usage guides. Expand a shared glossary and link terms where they are used.
+  - [ ] Provide scenarios and syntax-highlighted examples that use the Python APIs. Share diagram sources, use stable fragments for headings, examples and diagrams, and link code names and diagram nodes to definitions. Add glossary hovers where the native renderer supports them. See [documentation diagrams](design/layers.md#documentation-diagrams).
+  - [ ] Review the documentation in British English with the ASD-STE100 guidance. Use short sentences and consistent terms. Give one action in each step. Preserve the exact names, commands and output.
+  - [ ] Document async and sync behaviour on the relevant methods. State what they read or change, the states they accept and produce, and what timeout, cancellation and recovery mean for a run.
+  - [x] Publish the first general Python documentation revision for owner review independently of the live Getting Started captures. The [published reference](https://bitwisecook.github.io/bigip-control-rs/python-api/) and [architecture and design](https://bitwisecook.github.io/bigip-control-rs/docs/design/layers.html) were verified on Pages revision `da9da78c`. Keep full entity coverage and live captures open.
+  - [x] Verify the 13 downloadable manuals at Pages revision `8dac7a28`. Check archive integrity, the native entry pages, local scripts and styles, and shared design and glossary pages. The [published build](https://github.com/bitwisecook/bigip-control-rs/actions/runs/52055268350) includes the complete Swift DocC reference. The broader browser and page coverage checks remain open.
+  - [x] Verify the online native entries and Getting Started links on Pages revision `648a45d6`. Check all 13 online and download links, all 11 guide pages, and the complete Swift download. A Chrome sample of 16 authored and native pages passed in both colour schemes with Dark Reader enabled. See the [published build](https://github.com/bitwisecook/bigip-control-rs/actions/runs/52066219674).
+  - [ ] Verify light and dark browser preferences on the published and downloadable manuals. Check the stand-alone diagrams and diagrams inside pages. Include the shared guides, design pages and each native reference. Check the live revision and record the results.
+  - [ ] Rebuild the native Python reference and downloadable Python manual from the same revision. Include architecture, design and glossary navigation in the package. Verify runnable examples and local links, fragments and diagram targets in the unpacked manual. Check the full generated catalogue output, including entries whose operations the SDK cannot perform. Record evidence and outstanding gaps by page family. Keep the final cross-repository review in Chunk 10.
+  - [ ] Complete the authored native reference for each binding. The first
+    13-manual batch has shared designs, diagrams and glossary navigation.
+    Count native entity coverage separately from portable builds. Continue
+    from the high-use entry points to generated object and document families.
+    Share example source when it verifies the same workflow. Record an
+    explicit capability gap when a binding has no equivalent operation.
+- [ ] **Getting Started in every binding.** Verify the two Python guides in Chunk 19 first. Build the other guides in parallel. Use the same scenarios and shared diagram sources across bindings.
+  - [ ] **Configure an HTTPS listener with the adaptor.** Create the pool, TLS certificate and key, client SSL profile and virtual server. Read back the result. Change the configuration and verify the change. Remove the example objects and TLS assets in dependency order. Use the adaptor for the complete lifecycle.
+  - [x] Verify the [read-only walkthrough preflight](design/acceptance-evidence.md#standalone-https-walkthrough-preflight). Confirm the same member over both pinned management routes and the exact named absence of the planned objects.
+  - [x] Qualify one [checked SDK certificate install](design/acceptance-evidence.md#checked-sdk-certificate-install) with a pinned carrier and a durable committed receipt on the exact tested build.
+  - [x] Verify [protected public input staging](design/acceptance-evidence.md#protected-public-input-staging) with a bounded 25-byte input, matching readback, owned stage retirement and separate forward closure.
+  - [ ] Verify a positive typed key metadata read for the exact named target.
+  - [ ] Qualify checked certificate removal and private-key installation and removal before the connected HTTPS walkthrough. The [checked certificate removal fixture](design/acceptance-evidence.md#checked-sdk-certificate-removal-fixture) verifies the saved attempt and reply boundaries.
+  - [ ] **Deploy an application to an estate.** Show the GTM participant and the HA LTM pair. Identify the LTM writer and peer. Preview the application deployment. Show LTM readiness, peer convergence and the condition for GTM publication. Verify the application result and show how to retire it.
+  - [ ] Show the resulting objects as syntax-highlighted SCF. Include actual BIG-IP web UI screenshots and a client browser screenshot of the demo page served through the documented endpoint. Verify the objects and screenshots against the same deployment.
+  - [ ] Put both guides in each native manual's Getting Started section. Link short snippets to the complete runnable scripts, expected results and public API definitions. Name the fixture and the connected prerequisites. Verify fixture outcomes and offline links. Record device qualification separately.
+  - [x] Add an offline entry for all 13 manuals to the [language index](../bindings/README.md). Share the Node.js guide between JavaScript and TypeScript, and share the Swift and Kotlin guide. The fixture exercises cover the operations each binding exposes. The Tcl typed archive and TLS association examples passed with a fresh pinned package on Tcl 8.6, 9.0 and 9.1. Keep the connected lifecycle, grouped estate and screenshot checks open.
+- [ ] **Error handling and execution diagrams.** Use the shared execution design and give every language a native errors guide.
+  - [ ] Show how to inspect structured errors and preview blockers. Use runnable examples for a refused change, a lost reply and an incomplete operation. Explain which attempts may have reached the device. Show what can be retried, what must be recovered using the saved run and what can be logged.
+  - [ ] Provide linked state diagrams and time-sequence diagrams for application configuration, planning, orchestration, estate, adaptor, driver, transport and device. Show the data, journal boundary, guards, requests and readback. Cover the normal path, refusals, uncertainty and recovery. Verify transitions and timing against the implementation and fixtures.
+- [ ] **Application and estate definition walkthroughs.** Explain how to define an application and an estate. Follow the application from its input fields and placement rules to specific BIG-IP objects and their devices.
+  - [ ] Cover native workloads, classic iApps, iApps LX, the built-in Declarative API and AS3. Show each input form, the supported deployment scope, which objects the workload owns, and what readback can verify. Identify resources whose identity or ownership the engine does not expose.
+  - [ ] Give the worked example a linked topology, an object-to-device table and an animated deployment timeline. Show preview, readiness, change, publication and recovery as applicable. Include a static step-by-step view and verify both views in the offline documentation.
 - [ ] **TypeScript binding, after the rearchitecture.** Start after the milestones, release gates and f5q-rs migration pass. Use the [existing typed Node.js entry points](../bindings/js/typescript.md) as the baseline.
-  - [ ] Write and review a TypeScript API design before implementation. Use end-to-end onboarding and workload examples to justify names, module boundaries, type inference and narrowing, option objects, and runtime validation. Review promises, cancellation with `AbortSignal`, resource lifetime, structured errors, and precise representations for values such as counters.
+  - [x] Write and review a TypeScript API design before implementation: [typescript.md](design/typescript.md). Use end-to-end onboarding and workload examples to justify names, module boundaries, type inference and narrowing, option objects, and runtime validation. Review promises, cancellation with `AbortSignal`, resource lifetime, structured errors, and precise representations for values such as counters.
+  - [x] Step 1 of the order of work: find the run of an earlier process, closed types for states and errors, and refusal of unknown options.
+  - [x] Step 2: the workloads of a device from Node.js, and `Draft` apart from `Transaction`.
+  - [x] Step 3: the setup of a device from Node.js, and support for Node.js 22, 24 and 26 from 26.15.1.
   - [ ] Verify the installed package in clean TypeScript consumer projects. Check package-name imports, strict compilation, invalid options, narrowing for readiness, previews, outcomes and errors, and counters beyond `2^53`. For onboarding and workloads, verify caller request ID recovery after cancellation or a lost acknowledgement, with device-effect counts and no secret re-resolution where applicable.
 
 ### Final cleanup and documentation review
@@ -202,6 +307,7 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
   - [ ] Find duplicate implementations of the same contract across the rearchitecture. Consolidate them in the layer that owns the behavior when callers can share it safely. Document justified differences and verify affected callers, bindings, and older stored data.
   - [ ] Review changed comments for accuracy. Explain invariants, reasons, and constraints the code cannot express, and remove comments that only restate the code.
   - [ ] Reconcile the design documents, manuals, and reference with the running implementation and verified evidence. Update stale terms, APIs, defaults, examples, limitations, and qualification claims. Edit for clarity and update generator inputs for generated material.
+  - [ ] Review diagram coverage across the design, guides, manuals, and reference. The vast majority of pages should show what the subject is and where it fits in the system. Reuse shared diagram sources across bindings, substituting their public API names. Check generated reference templates as well as handwritten pages, and record any groups that need a separate diagram or can use a linked overview. See [documentation diagrams](design/layers.md#documentation-diagrams).
   - [ ] Rebuild the manuals and reference from clean pinned checkouts, verify links and examples, and rerun affected acceptance checks on the final revisions. Record remaining gaps and the evidence for each reviewed area.
 
 ## Relayering
@@ -389,7 +495,7 @@ The protocol's Declarative API inventory and item reads run through the REST dri
 - Connected protocol observations and estate previews use the adaptor readers for native REST, SSH, shell over REST and archives. The adaptor projects the existing wire fields from canonical views. REST checks the named reply and the member and build, and requires positive absence evidence for the requested resource. C and Python REST observations use the same path over the session's original connection. Fixtures cover wrong-object replies, ambiguous 404s, peer movement, and the existing virtual, pool and monitor projections. The connected tmsh fixture exercises the requested fields and the revision digest through the native protocol.
 - Qualify checked named-field secret writes over SSH.
 - The public Rust `ReadSession` API, the `ReadDriver` trait and the managed tmsh read shim are retired. C and Python read handles use the layered archive, REST and tmsh drivers. Callback failures retain the original exception where the binding exposes it. Reads over shell on REST check the pinned member and software build before and after the operation. Rust archive, REST and tmsh examples use the layered carriers. The archive golden checks preserve omitted fields across SCF, UCS and QKView. SSH and HTTPS fixtures cover the projected topology, query warnings and a peer change. The migrated C reader passed all 8,241 catalogue requests over loopback HTTPS. The raw tmsh command preparation now lives in `driver::tmsh::change`. Protocol writers use the shared HTTP and SSH carriers. Live checked named-field secret writes over SSH still require qualification.
-- Device, protocol and binding code use the shared object, secret and delivery types. The old model aliases for object, secret, LTM, kind and object reference are retired. Draft and view code share the adaptor’s typed pool-member endpoint resolver. The wire adapters still emit the title-case delivery strings used by the legacy SDKs. Rust model, orchestrator and protocol tests and the Python binding suite verify these paths.
+- Device, protocol and binding code use the shared object, secret and delivery types. The old model aliases for object, secret, LTM, kind and object reference are retired. Draft and view code share the adaptor’s typed pool-member endpoint resolver. The wire bindings still emit the title-case delivery strings used by the legacy SDKs. Rust model, orchestrator and protocol tests and the Python binding suite verify these paths.
 
 ### Replacements in the core
 
@@ -424,7 +530,7 @@ The local `codex/verified-rearchitecture-integration` branch contains the indepe
 
 On control main at `5aab2345`, a clean checkout resolved both published dependency tags and passed the locked, offline all-feature and all-target workspace check. The protocol manual coverage guard and GCC 16 C++ transport syntax check passed. The next manuals run exposed a JSDoc 4.0.4 parsing error in the adaptor driver parameter. The corrected type comments generated the JavaScript API reference locally. Full manuals, management bindings and release validation remain open.
 
-The manual coverage guard checks the top-level Rust modules and bridge operations. Rustdoc inventory tracks individual Rust types and methods.
+The manual coverage guard checks the top-level Rust modules and native protocol operations. Rustdoc inventory tracks individual Rust types and methods.
 
 ```bash
 cargo clippy --offline -q --workspace --all-features --all-targets -- -D warnings
@@ -435,7 +541,7 @@ timeout 2400 cargo test --offline -q --workspace --all-features --no-fail-fast
 ```
 
 ```bash
-cargo build --offline -q -p bigip-control-bridge -p bigip-control-c && BIGIP_TCLSH=/opt/homebrew/bin/tclsh bash bindings/tests/test-bindings.sh c cpp go swift java kotlin js ts ruby tcl
+cargo build --offline -q -p bigip-control-c && BIGIP_TCLSH=/opt/homebrew/bin/tclsh bash bindings/tests/test-bindings.sh c cpp go swift java kotlin js ts ruby tcl
 ```
 
 ```bash

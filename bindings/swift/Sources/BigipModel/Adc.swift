@@ -5,27 +5,33 @@
 
 import BigipAdaptor
 import BigipErrors
+import BigipSecret
+import Foundation
 
-/// The kinds of the module `adc`: a struct that reads each kind from an observation, and an
-/// edit struct for each kind that the library can manage.
-public enum Adc {}
+/// The kinds of the module `adc`: a struct for the objects of each kind, and an edit struct
+/// for each kind that the library can manage.
+public enum Adc {
+    static let kinds: [any BigipModel.TypedObject.Type] = [
+        FileobjectSslCert.self,
+        FileobjectSslCrl.self,
+        FileobjectSslCsr.self,
+        FileobjectSslKey.self,
+    ]
+}
 
 extension Adc {
     /// adc/fileobject/ssl-cert.
     ///
     /// Kind `adc/fileobject/ssl-cert`. Access: refer.
-    public struct FileobjectSslCert: BigipModel.ModelObject {
+    public struct FileobjectSslCert: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "adc/fileobject/ssl-cert"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Adc.FileobjectSslCert")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -33,18 +39,15 @@ extension Adc {
     /// adc/fileobject/ssl-crl.
     ///
     /// Kind `adc/fileobject/ssl-crl`. Access: refer.
-    public struct FileobjectSslCrl: BigipModel.ModelObject {
+    public struct FileobjectSslCrl: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "adc/fileobject/ssl-crl"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Adc.FileobjectSslCrl")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -52,18 +55,15 @@ extension Adc {
     /// adc/fileobject/ssl-csr.
     ///
     /// Kind `adc/fileobject/ssl-csr`. Access: refer.
-    public struct FileobjectSslCsr: BigipModel.ModelObject {
+    public struct FileobjectSslCsr: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "adc/fileobject/ssl-csr"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Adc.FileobjectSslCsr")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -71,18 +71,15 @@ extension Adc {
     /// adc/fileobject/ssl-key.
     ///
     /// Kind `adc/fileobject/ssl-key`. Access: refer.
-    public struct FileobjectSslKey: BigipModel.ModelObject {
+    public struct FileobjectSslKey: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "adc/fileobject/ssl-key"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Adc.FileobjectSslKey")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }

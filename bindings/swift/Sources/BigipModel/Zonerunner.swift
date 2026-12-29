@@ -5,289 +5,249 @@
 
 import BigipAdaptor
 import BigipErrors
+import BigipSecret
+import Foundation
 
-/// The kinds of the module `zonerunner`: a struct that reads each kind from an observation, and an
-/// edit struct for each kind that the library can manage.
-public enum Zonerunner {}
+/// The kinds of the module `zonerunner`: a struct for the objects of each kind, and an edit struct
+/// for each kind that the library can manage.
+public enum Zonerunner {
+    static let kinds: [any BigipModel.TypedObject.Type] = [
+        Options.self,
+        Record.self,
+        ViewObject.self,
+        Zone.self,
+    ]
+}
 
 extension Zonerunner {
     /// ZoneRunner options.
     ///
     /// Kind `zonerunner/options`. Access: manage.
-    public struct Options: BigipModel.ModelObject {
+    public struct Options: BigipModel.Editable {
+        public typealias Edit = BigipModel.Zonerunner.OptionsEdit
+        public typealias Object = Self
         public static let kind = "zonerunner/options"
         public static let access = BigipModel.KindAccess.manage
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Zonerunner.Options")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// Recursion.
         public var recursion: Swift.Bool? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "recursion") }
+            get throws(BigipErrors.BigipError) { try _flag("recursion") }
         }
 
         /// Version answer.
         public var version: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "version") }
+            get throws(BigipErrors.BigipError) { try _text("version") }
         }
 
         /// Maximum journal size.
         public var maxJournalSize: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "max-journal-size") }
+            get throws(BigipErrors.BigipError) { try _text("max-journal-size") }
         }
 
         /// Check integrity.
         public var checkIntegrity: Swift.Bool? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "check-integrity") }
+            get throws(BigipErrors.BigipError) { try _flag("check-integrity") }
         }
     }
 
-    /// The changes to one `zonerunner/options` in a transaction. Each `set` sets a field, and each `clear`
-    /// function gives a field back its default. No I/O.
+    /// The changes to one `zonerunner/options`. A property sets a field, and nil gives it its default.
     public struct OptionsEdit: BigipModel.ModelEdit {
         public static let kind = "zonerunner/options"
-        public let _target: BigipModel.EditTarget
+        public let _changes: BigipModel.Changes
 
-        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
-        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
-            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Zonerunner.OptionsEdit")
+        public init(_changes: BigipModel.Changes) { self._changes = _changes }
+
+        /// Recursion.
+        public var recursion: Swift.Bool? {
+            get { _get("recursion") }
+            nonmutating set { _set("recursion", newValue) }
         }
 
-        public init(_target: BigipModel.EditTarget) {
-            self._target = _target
+        /// Version answer.
+        public var version: Swift.String? {
+            get { _get("version") }
+            nonmutating set { _set("version", newValue) }
         }
 
-        /// Sets `recursion`.
-        public func set(recursion value: Swift.Bool) throws(BigipErrors.BigipError) {
-            try _target.set("recursion", .flag(value))
+        /// Maximum journal size.
+        public var maxJournalSize: Swift.String? {
+            get { _get("max-journal-size") }
+            nonmutating set { _set("max-journal-size", newValue) }
         }
-        /// Gives `recursion` back its default.
-        public func clearRecursion() throws(BigipErrors.BigipError) { try _target.clear("recursion") }
 
-        /// Sets `version`.
-        public func set(version value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("version", .text(value))
+        /// Check integrity.
+        public var checkIntegrity: Swift.Bool? {
+            get { _get("check-integrity") }
+            nonmutating set { _set("check-integrity", newValue) }
         }
-        /// Gives `version` back its default.
-        public func clearVersion() throws(BigipErrors.BigipError) { try _target.clear("version") }
-
-        /// Sets `max-journal-size`.
-        public func set(maxJournalSize value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("max-journal-size", .text(value))
-        }
-        /// Gives `max-journal-size` back its default.
-        public func clearMaxJournalSize() throws(BigipErrors.BigipError) { try _target.clear("max-journal-size") }
-
-        /// Sets `check-integrity`.
-        public func set(checkIntegrity value: Swift.Bool) throws(BigipErrors.BigipError) {
-            try _target.set("check-integrity", .flag(value))
-        }
-        /// Gives `check-integrity` back its default.
-        public func clearCheckIntegrity() throws(BigipErrors.BigipError) { try _target.clear("check-integrity") }
     }
 
     /// ZoneRunner record set.
     ///
     /// Kind `zonerunner/record`. Access: manage.
-    public struct Record: BigipModel.ModelObject {
+    public struct Record: BigipModel.Editable {
+        public typealias Edit = BigipModel.Zonerunner.RecordEdit
+        public typealias Object = Self
         public static let kind = "zonerunner/record"
         public static let access = BigipModel.KindAccess.manage
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Zonerunner.Record")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// TTL.
-        public var ttl: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "ttl") }
+        public var ttl: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("ttl") }
         }
 
         /// Data of each record, one on each line, in sorted order.
         public var data: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "data") }
+            get throws(BigipErrors.BigipError) { try _text("data") }
         }
     }
 
-    /// The changes to one `zonerunner/record` in a transaction. Each `set` sets a field, and each `clear`
-    /// function gives a field back its default. No I/O.
+    /// The changes to one `zonerunner/record`. A property sets a field, and nil gives it its default.
     public struct RecordEdit: BigipModel.ModelEdit {
         public static let kind = "zonerunner/record"
-        public let _target: BigipModel.EditTarget
+        public let _changes: BigipModel.Changes
 
-        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
-        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
-            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Zonerunner.RecordEdit")
+        public init(_changes: BigipModel.Changes) { self._changes = _changes }
+
+        /// TTL.
+        public var ttl: Swift.Int? {
+            get { _get("ttl") }
+            nonmutating set { _set("ttl", newValue) }
         }
 
-        public init(_target: BigipModel.EditTarget) {
-            self._target = _target
+        /// Data of each record, one on each line, in sorted order.
+        public var data: Swift.String? {
+            get { _get("data") }
+            nonmutating set { _set("data", newValue) }
         }
-
-        /// Sets `ttl`.
-        public func set(ttl value: Swift.Int64) throws(BigipErrors.BigipError) {
-            try _target.set("ttl", .integer(value))
-        }
-        /// Gives `ttl` back its default.
-        public func clearTtl() throws(BigipErrors.BigipError) { try _target.clear("ttl") }
-
-        /// Sets `data`.
-        public func set(data value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("data", .text(value))
-        }
-        /// Gives `data` back its default.
-        public func clearData() throws(BigipErrors.BigipError) { try _target.clear("data") }
     }
 
     /// ZoneRunner view.
     ///
     /// Kind `zonerunner/view`. Access: manage.
-    public struct ViewObject: BigipModel.ModelObject {
+    public struct ViewObject: BigipModel.Editable {
+        public typealias Edit = BigipModel.Zonerunner.ViewObjectEdit
+        public typealias Object = Self
         public static let kind = "zonerunner/view"
         public static let access = BigipModel.KindAccess.manage
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Zonerunner.ViewObject")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// Clients that the view matches, after its own address.
         public var matchClients: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "match-clients") }
+            get throws(BigipErrors.BigipError) { try _text("match-clients") }
         }
 
         /// Loopback address of the view. The device sets it.
-        public var address: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "address") }
+        public var address: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("address") }
         }
     }
 
-    /// The changes to one `zonerunner/view` in a transaction. Each `set` sets a field, and each `clear`
-    /// function gives a field back its default. No I/O.
+    /// The changes to one `zonerunner/view`. A property sets a field, and nil gives it its default.
     public struct ViewObjectEdit: BigipModel.ModelEdit {
         public static let kind = "zonerunner/view"
-        public let _target: BigipModel.EditTarget
+        public let _changes: BigipModel.Changes
 
-        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
-        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
-            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Zonerunner.ViewObjectEdit")
-        }
+        public init(_changes: BigipModel.Changes) { self._changes = _changes }
 
-        public init(_target: BigipModel.EditTarget) {
-            self._target = _target
+        /// Clients that the view matches, after its own address.
+        public var matchClients: Swift.String? {
+            get { _get("match-clients") }
+            nonmutating set { _set("match-clients", newValue) }
         }
-
-        /// Sets `match-clients`.
-        public func set(matchClients value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("match-clients", .text(value))
-        }
-        /// Gives `match-clients` back its default.
-        public func clearMatchClients() throws(BigipErrors.BigipError) { try _target.clear("match-clients") }
     }
 
     /// ZoneRunner zone.
     ///
     /// Kind `zonerunner/zone`. Access: manage.
-    public struct Zone: BigipModel.ModelObject {
+    public struct Zone: BigipModel.Editable {
+        public typealias Edit = BigipModel.Zonerunner.ZoneEdit
+        public typealias Object = Self
         public static let kind = "zonerunner/zone"
         public static let access = BigipModel.KindAccess.manage
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Zonerunner.Zone")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// Zone type. Default: `master`. Only a replacement of the object changes it.
         public var type: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "type") }
+            get throws(BigipErrors.BigipError) { try _text("type") }
         }
 
         /// Clients that can send a dynamic update.
         public var allowUpdate: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "allow-update") }
+            get throws(BigipErrors.BigipError) { try _text("allow-update") }
         }
 
         /// SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a replacement of the object changes it.
         public var soa: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "soa") }
+            get throws(BigipErrors.BigipError) { try _text("soa") }
         }
 
         /// Name servers of the zone apex, with a space between them. Only a replacement of the object changes it.
         public var nameServers: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "name-servers") }
+            get throws(BigipErrors.BigipError) { try _text("name-servers") }
         }
 
         /// Zone file. The device sets it.
         public var file: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "file") }
+            get throws(BigipErrors.BigipError) { try _text("file") }
         }
     }
 
-    /// The changes to one `zonerunner/zone` in a transaction. Each `set` sets a field, and each `clear`
-    /// function gives a field back its default. No I/O.
+    /// The changes to one `zonerunner/zone`. A property sets a field, and nil gives it its default.
     public struct ZoneEdit: BigipModel.ModelEdit {
         public static let kind = "zonerunner/zone"
-        public let _target: BigipModel.EditTarget
+        public let _changes: BigipModel.Changes
 
-        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
-        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
-            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Zonerunner.ZoneEdit")
+        public init(_changes: BigipModel.Changes) { self._changes = _changes }
+
+        /// Zone type. Default: `master`. Only a replacement of the object changes it.
+        public var type: Swift.String? {
+            get { _get("type") }
+            nonmutating set { _set("type", newValue) }
         }
 
-        public init(_target: BigipModel.EditTarget) {
-            self._target = _target
+        /// Clients that can send a dynamic update.
+        public var allowUpdate: Swift.String? {
+            get { _get("allow-update") }
+            nonmutating set { _set("allow-update", newValue) }
         }
 
-        /// Sets `type`.
-        public func set(type value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("type", .text(value))
+        /// SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a replacement of the object changes it.
+        public var soa: Swift.String? {
+            get { _get("soa") }
+            nonmutating set { _set("soa", newValue) }
         }
-        /// Gives `type` back its default.
-        public func clearType() throws(BigipErrors.BigipError) { try _target.clear("type") }
 
-        /// Sets `allow-update`.
-        public func set(allowUpdate value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("allow-update", .text(value))
+        /// Name servers of the zone apex, with a space between them. Only a replacement of the object changes it.
+        public var nameServers: Swift.String? {
+            get { _get("name-servers") }
+            nonmutating set { _set("name-servers", newValue) }
         }
-        /// Gives `allow-update` back its default.
-        public func clearAllowUpdate() throws(BigipErrors.BigipError) { try _target.clear("allow-update") }
-
-        /// Sets `soa`.
-        public func set(soa value: Swift.String) throws(BigipErrors.BigipError) { try _target.set("soa", .text(value)) }
-        /// Gives `soa` back its default.
-        public func clearSoa() throws(BigipErrors.BigipError) { try _target.clear("soa") }
-
-        /// Sets `name-servers`.
-        public func set(nameServers value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("name-servers", .text(value))
-        }
-        /// Gives `name-servers` back its default.
-        public func clearNameServers() throws(BigipErrors.BigipError) { try _target.clear("name-servers") }
     }
 }

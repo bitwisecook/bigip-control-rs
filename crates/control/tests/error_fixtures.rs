@@ -466,3 +466,27 @@ fn each_error_has_the_io_kind_of_the_table() {
         assert_eq!(format!("{:?}", io.kind()), expected, "{name}");
     }
 }
+
+#[test]
+fn a_network_error_keeps_its_name_in_the_record() {
+    use std::io::ErrorKind;
+    let problem = |kind| {
+        Problem::new(
+            Class::Unavailable,
+            "bigip.transport.not-sent",
+            "no connection",
+        )
+        .os_error(kind)
+    };
+    let refused = Error::from(problem(ErrorKind::ConnectionRefused));
+    let written = record(&refused);
+    assert_eq!(written["native"]["os_error"], "ECONNREFUSED");
+    assert_eq!(error(&written), refused);
+    assert_eq!(
+        std::io::Error::from(refused).kind(),
+        ErrorKind::ConnectionRefused
+    );
+    // A record without a network error has no such field.
+    let other = record(&Error::from(problem(ErrorKind::NotFound)));
+    assert!(other["native"].get("os_error").is_none());
+}

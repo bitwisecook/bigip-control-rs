@@ -1,34 +1,96 @@
 # SPDX-License-Identifier: MIT
 
+"""Show a virtual server's destination, default pool and iRules.
+
+Read a device over HTTPS or supply an SCF with --archive. For a device, set
+BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Use --follow to load the
+linked pool, its nodes and the iRules into the view.
+"""
+
 import argparse
 from os import environ
 
-from bigip_control import Adaptor, Connection, Providers, RestDriver, TmshDriver
+from bigip_control import Adaptor, ArchiveDriver, Connection, Device, Providers, TmshDriver
 from bigip_control.model import ltm
 
-parser = argparse.ArgumentParser(description="Read a BIG-IP virtual server's listener and links")
-parser.add_argument("virtual", help="Qualified virtual server path")
-parser.add_argument("--tmsh", action="store_true", help="Read through tmsh over the HTTPS connection")
-args = parser.parse_args()
-host = environ["BIGIP_HOST"]
-port = int(environ.get("BIGIP_REST_PORT", "443"))
-verify_tls = not (host == "127.0.0.1" and environ.get("BIGIP_REST_TEST_INSECURE") == "1")
-username = environ["BIGIP_USERNAME"]
-authority = f"[{host}]:{port}" if ":" in host and not host.startswith("[") else f"{host}:{port}"
-https = Connection.https(authority, username, verify_tls=verify_tls, ca_file=environ.get("BIGIP_CA_FILE"))
-driver = TmshDriver(Connection.shell_over_rest(https)) if args.tmsh else RestDriver(https)
-providers = Providers(credentials=lambda authority, account: environ["BIGIP_PASSWORD"])
-device = Adaptor.open({"site": driver}, providers).device("site")
 
-key = device.key("ltm/virtual", args.virtual)
-observation = device.load(keys=[key]).get(key)
-if observation is None or observation.presence != "present":
-    raise SystemExit(f"{args.virtual} is not present")
-virtual = ltm.Virtual(observation)
-rules = virtual.rules or ()  # raises if the device gave a rule without its folder
-listener = virtual.destination
-domain = listener.route_domain if listener.route_domain is not None else "-"
-print(listener.ip, domain, listener.port, observation.revision or "-")
-print("pool", virtual.default_pool or "-")
-for rule in rules:
-    print("rule", rule)
+def device_options(args):
+    if args.archive:
+        return ArchiveDriver(Connection.file(args.archive), format="scf"), Providers.in_memory()
+    host = environ["BIGIP_HOST"]
+    port = int(environ.get("BIGIP_REST_PORT", "443"))
+    authority = f"[{host}]:{port}" if ":" in host and not host.startswith("[") else f"{host}:{port}"
+    connection = Connection.https(
+        authority, environ["BIGIP_USERNAME"],
+        verify_tls=not (host == "127.0.0.1" and environ.get("BIGIP_REST_TEST_INSECURE") == "1"),
+        ca_file=environ.get("BIGIP_CA_FILE"),
+    )
+    providers = Providers(credentials=lambda authority, account: environ["BIGIP_PASSWORD"])
+    driver = TmshDriver(Connection.shell_over_rest(connection)) if args.tmsh else connection
+    return driver, providers
+
+
+def read_listener(device: Device, path: str) -> ltm.Virtual:
+    key = device.key(ltm.Virtual, path)
+    view = device.load(keys=[key])
+    virtual = view.get(key)
+    if virtual is None:
+        raise SystemExit(f"{path} is not present")
+
+    rules = virtual.rules.names
+    listener = virtual.destination
+    if listener is None:
+        raise SystemExit(f"{path} has no destination")
+    domain = listener.route_domain if listener.route_domain is not None else "-"
+    revision = virtual.observation.revision if virtual.observation else None
+    links: ltm.VirtualLinks = virtual.links
+    print(listener.ip, domain, listener.port, revision or "-")
+    print("pool", links.default_pool.name or "-")
+    for rule in rules:
+        print("rule", rule)
+    return virtual
+
+
+def read_pool_and_rules(device: Device, path: str) -> None:
+    key = device.key(ltm.Virtual, path)
+    view = device.load(keys=[key], follow=["default_pool.members.node", "rules"])
+    virtual = view.get(key)
+    if virtual is None:
+        raise SystemExit(f"{path} is not present")
+    pool = virtual.default_pool
+    if pool is None:
+        raise SystemExit(f"{path} has no pool")
+    print(f"Followed: {pool.name}")
+    for member in pool.members.values():
+        reference = member.links.node
+        if reference.reason:
+            print(f"Node link: {reference.name} ({reference.reason})")
+        elif reference.name:
+            node: ltm.Node = member.node
+            address = node.address
+            print(f"Node: {node.name} {address.ip if address else '-'}")
+    for rule in virtual.rules:
+        if isinstance(rule, ltm.Rule):
+            definition_state = "available" if rule.definition else "empty"
+            print(f"Rule: {rule.name}, definition {definition_state}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("virtual", help="qualified virtual server path")
+    carrier = parser.add_mutually_exclusive_group()
+    carrier.add_argument("--tmsh", action="store_true", help="read through tmsh over the HTTPS connection")
+    carrier.add_argument("--archive", help="read from a local SCF file")
+    parser.add_argument("--follow", action="store_true", help="read the linked objects too")
+    args = parser.parse_args()
+    driver, providers = device_options(args)
+    with Adaptor.open({"site": driver}, providers) as adaptor:
+        device = adaptor.device("site")
+        virtual = read_listener(device, args.virtual)
+        if args.follow:
+            print(f"Pool link before follow: {virtual.links.default_pool.reason or 'resolved'}")
+            read_pool_and_rules(device, args.virtual)
+
+
+if __name__ == "__main__":
+    main()

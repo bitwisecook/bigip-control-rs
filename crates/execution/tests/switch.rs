@@ -183,6 +183,7 @@ fn unit(kind: &str, name: &str, operation: &str, path: &str) -> Unit {
     Unit {
         key: key.clone(),
         route: format!("route:{kind}:1"),
+        driver: None,
         guarantee: bigip_adaptor::port::Guarantee::AtomicFenced,
         baseline: Some(100),
         baseline_digest: String::new(),

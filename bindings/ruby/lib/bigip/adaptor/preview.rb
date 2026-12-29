@@ -229,6 +229,8 @@ module BigIP
       @document.fetch("units", [])
     end
 
+    # The objects that Transaction#load must read before the change is ready, such as
+    # <tt>ltm pool /P/web</tt>.
     def requirements
       @document.fetch("requirements", [])
     end

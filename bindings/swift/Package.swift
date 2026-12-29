@@ -34,6 +34,8 @@ let package = Package(
         .library(name: "BigipSecret", targets: ["BigipSecret"]),
         .library(name: "BigipDriver", targets: ["BigipDriver"]),
         .library(name: "BigipAdaptor", targets: ["BigipAdaptor"]),
+        .library(name: "BigipApplication", targets: ["BigipApplication"]),
+        .library(name: "BigipEstate", targets: ["BigipEstate"]),
         // The generated structs of each kind of the catalogue, by module.
         .library(name: "BigipModel", targets: ["BigipModel"]),
     ],
@@ -61,7 +63,16 @@ let package = Package(
             name: "BigipAdaptor",
             dependencies: ["CBigip", "BigipErrors", "BigipTransport", "BigipSecret", "BigipDriver"]
         ),
-        .target(name: "BigipModel", dependencies: ["BigipErrors", "BigipAdaptor"]),
+        .target(name: "BigipApplication", dependencies: ["CBigip", "BigipErrors", "BigipTransport"]),
+        .target(
+            name: "BigipEstate",
+            dependencies: ["CBigip", "BigipErrors", "BigipTransport", "BigipDriver", "BigipAdaptor", "BigipApplication"]
+        ),
+        .testTarget(
+            name: "BigipEstateTests",
+            dependencies: ["BigipApplication", "BigipEstate", "BigipAdaptor", "BigipDriver", "BigipErrors", "BigipTransport", "CBigip"]
+        ),
+        .target(name: "BigipModel", dependencies: ["CBigip", "BigipErrors", "BigipSecret", "BigipAdaptor"]),
         .testTarget(name: "BigipErrorsTests", dependencies: ["BigipErrors"]),
         .testTarget(
             name: "BigipAdaptorTests",
@@ -69,7 +80,7 @@ let package = Package(
         ),
         .testTarget(
             name: "BigipModelTests",
-            dependencies: ["BigipErrors", "BigipTransport", "BigipDriver", "BigipAdaptor", "BigipModel"]
+            dependencies: ["BigipErrors", "BigipTransport", "BigipSecret", "BigipDriver", "BigipAdaptor", "BigipModel"]
         ),
     ],
     swiftLanguageModes: [.v6]

@@ -46,7 +46,8 @@ impl Case {
             return ("sys folder /P { }\n".into(), String::new(), 0);
         }
         // `cd / ; list ltm pool /P/gone all-properties`
-        let name = command.split_whitespace().nth(5).unwrap_or_default();
+        let words = command.split_whitespace();
+        let name = words.rev().find(|word| *word != "all-properties").unwrap();
         let error = format!("01020036:3: The requested object ({name}) was not found.\n");
         (String::new(), error, 1)
     }
@@ -372,6 +373,11 @@ pub fn generic() -> Case {
     let saved = "net vlan /Common/external {
     description uplink
     if-index 160
+    interfaces {
+        1.1 {
+            tagged
+        }
+    }
     mtu 9000
     syn-flood-rate-limit 2000
     syncache-threshold 32000
@@ -392,7 +398,13 @@ pub fn generic() -> Case {
     fwd-mode l3
     hardware-syncookie disabled
     if-index 160
-    interfaces none
+    interfaces {
+        1.1 {
+            app-service none
+            tag-mode none
+            tagged
+        }
+    }
     learning enable-forward
     mtu 9000
     partition Common
@@ -414,6 +426,10 @@ pub fn generic() -> Case {
         "dagTunnel": "outer", "description": "uplink", "failsafe": "disabled",
         "failsafeAction": "failover-restart-tm", "failsafeTimeout": 90,
         "fwdMode": "l3", "hardwareSyncookie": "disabled", "ifIndex": 160,
+        "interfacesReference": {"isSubcollection": true, "items": [
+            {"kind": "tm:net:vlan:interfaces:interfacesstate", "name": "1.1",
+             "fullPath": "1.1", "generation": 7, "tagMode": "none", "tagged": true},
+        ]},
         "learning": "enable-forward", "mtu": 9000, "sflow": {"pollInterval": 0,
         "pollIntervalGlobal": "yes", "samplingRate": 0, "samplingRateGlobal": "yes"},
         "sourceChecking": "disabled", "synFloodRateLimit": 2000,

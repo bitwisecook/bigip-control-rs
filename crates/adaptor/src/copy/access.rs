@@ -90,6 +90,7 @@ pub fn access_copy_unit(source: &ObjectRef, copy: &ObjectRef) -> Unit {
     Unit {
         key: copy.clone(),
         route: ACCESS_COPY_ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::Atomic,
         baseline: None,
         baseline_digest: name.into(),

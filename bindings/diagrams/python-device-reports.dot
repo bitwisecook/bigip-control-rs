@@ -1,0 +1,18 @@
+digraph python_device_reports {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    fixture [label="FixtureDevice\nProvides local responses"];
+    device [label="Device\nBlocking read"];
+    async_device [label="AsyncDevice\nAwaited read"];
+    identity [label="DeviceIdentity\nVersion and build"];
+    access [label="Access\nAccount scope"];
+    licence [label="LicenseStatus\nReported licence fields"];
+    ready [label="BaselineReadiness\nConfiguration and readiness"];
+    fixture -> device;
+    fixture -> async_device;
+    device -> identity;
+    device -> access;
+    device -> licence;
+    device -> ready;
+    async_device -> ready;
+}

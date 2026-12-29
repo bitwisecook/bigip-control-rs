@@ -13,7 +13,9 @@ use std::cell::RefCell;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, Condvar, Mutex, PoisonError, Weak};
-use std::time::{Duration, Instant};
+use std::time::Duration;
+
+use bigip_call::clock::Instant;
 
 /// The longest wait for logouts.
 pub const LIMIT: Duration = Duration::from_secs(2);
@@ -94,7 +96,8 @@ impl Drop for Group {
 }
 
 fn settle(logouts: &[Receiver<()>]) {
-    if BACKGROUND.load(Ordering::Relaxed) {
+    // A browser has no clock here, and no logout either.
+    if logouts.is_empty() || BACKGROUND.load(Ordering::Relaxed) {
         return;
     }
     let end = Instant::now() + LIMIT;

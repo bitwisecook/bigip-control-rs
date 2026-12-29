@@ -9,8 +9,8 @@ use bigip_control::Report;
 use wasm_bindgen::prelude::*;
 
 pub use front::{
-    NativeAdaptor, NativeDevice, NativeDrivers, NativeFixture, NativeKey, NativeOutcome, NativeRun,
-    NativeTransaction, NativeView, SavedTmstat, use_browser_clock,
+    NativeAdaptor, NativeDevice, NativeDriver, NativeDrivers, NativeFixture, NativeKey,
+    NativeOutcome, NativeRun, NativeTransaction, NativeView, SavedTmstat, use_browser_clock,
 };
 
 fn js_error(error: impl std::error::Error) -> JsError {

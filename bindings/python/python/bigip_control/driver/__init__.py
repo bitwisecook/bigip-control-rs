@@ -1,7 +1,14 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-"""The drivers: raw layers that mirror the native API of each protocol, with no semantic logic.
+"""Compose drivers for an adaptor or call a native protocol directly.
 
-:mod:`.rest` is iControl REST, :mod:`.tmsh` is tmsh, and :mod:`.declared` is the Declarative API.
+Use :class:`ListDriver` and :class:`CachedDriver` to configure the driver of
+one authority. :mod:`.rest`, :mod:`.tmsh` and :mod:`.declared` expose the
+native protocols.
 """
+
+from bigip_control._native import CachedDriver as CachedDriver
+from bigip_control._native import ListDriver as ListDriver
+
+__all__ = ["CachedDriver", "ListDriver"]

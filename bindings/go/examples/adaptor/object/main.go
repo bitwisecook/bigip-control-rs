@@ -1,7 +1,12 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-// Command object reads one object of any kind, and prints the fields that it has.
+// Command object shows the fields of one object of any kind.
+//
+// The program reads one object from a device or from an archive. It changes nothing. To read
+// a device, set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD, then run:
+//
+//	go run ./adaptor/object -from rest ltm/pool /Common/backend
 package main
 
 import (
@@ -12,8 +17,11 @@ import (
 
 	"example.org/bigip-layers/connect"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor/native"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/objects"
 )
 
+// open makes a driver for the source. Each driver gives the same objects, thus the other
+// steps do not change.
 func open(source string) (native.Driver, error) {
 	switch source {
 	case "rest":
@@ -23,6 +31,7 @@ func open(source string) (native.Driver, error) {
 	case "shell":
 		return connect.TMSH("rest")
 	}
+	// Another word is the path of a file. The library finds the format of the file.
 	file, err := native.File(source)
 	return native.ArchiveDriver{Connection: file}, err
 }
@@ -38,12 +47,23 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	object, err := connect.Object(context.Background(), driver, native.Key{Kind: flag.Arg(0), Name: flag.Arg(1)})
+
+	// Read one object. The kind is a name of the catalogue, such as ltm/pool. The program gets
+	// the kind from its user, thus it cannot use a type such as objects.LTMPool here.
+	key := native.Key{Kind: flag.Arg(0), Name: flag.Arg(1)}
+	view, err := connect.Load(context.Background(), driver, native.LoadOptions{Keys: []native.Key{key}})
 	if err != nil {
-		log.Fatal(err)
+		connect.Fatal(err)
 	}
-	fmt.Println(object.Key())
-	for _, field := range object.Fields() {
+	object, err := objects.Find(view, key)
+	if err != nil {
+		connect.Fatal(err)
+	}
+	fmt.Println(object)
+
+	// Show each field with its state. An unread field is one that the source does not give,
+	// thus the program does not know if the object has a value for it.
+	for _, field := range object.Observation().Fields() {
 		switch field.State {
 		case native.Known, native.Opaque:
 			fmt.Println(field.Name, field.Value)

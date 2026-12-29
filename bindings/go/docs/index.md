@@ -1,13 +1,14 @@
 # BIG-IP Go binding
 
+[Getting started](getting-started.md) · [Read a snapshot](read-a-snapshot.md) · [Check a change](check-a-change.md) · [Errors and recovery](errors-and-recovery.md) · [Shared architecture](../../../docs/design/workspace.md)
+
 [Read-only archive drivers](../../../reference/go/archive/index.html)
 
 [Go package reference](../doc.go)
 
 To read or change a device, use the [front door](reference/adaptor/native.md) of the
 package `adaptor/native`: `native.Open`, `Adaptor.Device`, `Device.Load` and
-`Device.Transaction`. It needs cgo, because the bridge cannot hold a session or
-a run. A `Connection` (`native.HTTPS`, `native.SSH`, `native.Fixture`,
+`Device.Transaction`. It uses cgo to hold sessions and runs in the linked library. A `Connection` (`native.HTTPS`, `native.SSH`, `native.Fixture`,
 `native.Exchange` and others) goes to a driver (`RestDriver`, `TmshDriver` or
 `ArchiveDriver`), and `native.Open` takes the `Drivers` of each authority. The
 `Credentials` function of the `Providers` gives the password at each login.
@@ -34,16 +35,21 @@ of the body.
 
 The examples below that connect to a device use the small package
 [connect](../examples/connect/connect.go). It makes a driver from the environment, and
-loads an object.
+loads objects.
+
+The package [objects](reference/adaptor/objects.md) has a Go type for each kind, with
+typed fields and links. Start with it for a program that reads or changes a device.
 
 [API and driver coverage](../../coverage.md) · [Preview and rehearse an estate](estate-deployment.md)
 
 [Manual index](../../README.md) · [Source](../doc.go)
 
-The packages that do not connect use the bigip-control-bridge program. Put the
-program on PATH, or set `Client.Executable`. Use a `replace` directive to import this module from a
-local folder. Run `go doc` to read the API. Each call accepts a context. If the
-context ends, the bridge process stops.
+The local operations also use the linked library through cgo. The downloadable
+Go module contains the matching headers and native archive. From a source
+checkout, build the C library and
+[make it available to cgo](reference/adaptor/native.md#which-calls-need-the-package).
+Use a `replace` directive to import the module from a local folder.
+Run `go doc` to read the native Go reference.
 
 To run this example, save it as `main.go` in your module and run
 `go run main.go`.
@@ -62,12 +68,14 @@ import (
 )
 
 func main() {
+	// Read a monitor rule in the syntax of tmsh. This step does not connect to a device.
 	policy, err := model.ParseMonitorPolicy(context.Background(), bigip.Client{}, "/Common/tcp")
 	if err != nil {
-	    log.Fatal(err)
+		log.Fatal(err)
 	}
-	result := policy
-	if err := json.NewEncoder(os.Stdout).Encode(result); err != nil {
+
+	// Show the parts of the rule as JSON.
+	if err := json.NewEncoder(os.Stdout).Encode(policy); err != nil {
 		log.Fatal(err)
 	}
 }
@@ -75,7 +83,7 @@ func main() {
 
 Use `Client.Invoke` for an operation that has no typed function. Give it a
 pointer for the result. The [protocol manual](../../protocol/docs/README.md)
-shows the input of each operation. If the bridge rejects a request, the method
+shows the input of each operation. If the library refuses a request, the method
 returns `*APIError`.
 
 ## Reference manuals
@@ -84,6 +92,7 @@ returns `*APIError`.
 - [tmsh commands and topics](../../../reference/go/tmsh/index.html)
 - [Managed BIG-IP objects](../../../reference/go/objects/index.html)
 - [Front door: adaptor, device, view and transaction](reference/adaptor/native.md)
+- [Objects: types for each kind](reference/adaptor/objects.md)
 - [Adaptor and drivers](reference/adaptor/index.md)
 - [Estate previews and transactions](reference/estate/index.md)
 - [Application releases](reference/application/index.md)
@@ -116,7 +125,7 @@ layers. A counter or source range that can be absent is a pointer.
 
 ## Decode a saved timing response
 
-Put `bigip-control-bridge` on PATH. From `bindings/go/examples`, run
+With the native Go SDK installed, run this from `bindings/go/examples`
 `go run ./profile/timing /Common/checkout ../rule-timing.json`. The program prints the
 event, the number of runs, the minimum cycles and the aborts. A dash shows a
 counter that is not in the reply.
@@ -133,7 +142,7 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From
 
 ## Read a pool monitor policy
 
-Put `bigip-control-bridge` on PATH. From `bindings/go/examples`, run
+With the native Go SDK installed, run this from `bindings/go/examples`
 `go run ./model/monitor`. To read your own policy, give a quoted tmsh monitor
 expression as the first argument.
 
@@ -166,7 +175,7 @@ arguments are the component and the full path of an object. To read a device, us
 
 ## Preview a REST request target
 
-Put `bigip-control-bridge` on PATH. From `bindings/go/examples`, run
+With the native Go SDK installed, run this from `bindings/go/examples`
 `go run ./driver/rest-target`. The program prints the encoded request target for a pool
 member. The full path of the pool is an optional argument.
 
@@ -227,12 +236,18 @@ one reads Vault with the `github.com/hashicorp/vault/api` module:
 ```go
 type VaultSecretResolver struct{ KV *vault.KVv2 }
 
+// Resolve gets one secret. The library calls it just before it writes to the device.
 func (resolver VaultSecretResolver) Resolve(ctx context.Context, lookup secret.SecretLookup) ([]byte, error) {
+	// The location has the path in Vault and the name of the field, such as shop/probe#password.
 	path, field, _ := strings.Cut(lookup.Location, "#")
-	version, err := strconv.Atoi(cmp.Or(lookup.Version, "0")) // 0 is the latest version
+
+	// Version 0 is the latest version.
+	version, err := strconv.Atoi(cmp.Or(lookup.Version, "0"))
 	if err != nil {
 		return nil, err
 	}
+
+	// Tell the library that the secret does not exist. Another error is a failed read.
 	stored, err := resolver.KV.GetVersion(ctx, path, version)
 	if errors.Is(err, vault.ErrSecretNotFound) {
 		return nil, secret.ErrSecretNotFound
@@ -246,6 +261,7 @@ func (resolver VaultSecretResolver) Resolve(ctx context.Context, lookup secret.S
 	return []byte(text), nil
 }
 
+// Give the resolver to the adaptor.
 providers.Secrets = VaultSecretResolver{client.KVv2("kv")}
 ```
 
@@ -304,6 +320,8 @@ issued by a private CA. From `bindings/go/examples`, run
 
 - The `adaptor/native` package needs cgo and a C compiler.
   [Build the native library](../../../docs/build-bindings.md#native-modules-for-your-own-driver).
+- On Linux, use Go 1.26.12, Go 1.27.5 or a later release. Go 1.26.11 and 1.27.4
+  refuse to link the static library of the `adaptor/native` package.
 - Keep requests at the configured origin. Send each request once.
 - Treat a transport error as an uncertain delivery. Reopen the journal to inspect the run.
 - Keep request bodies out of logs. The binding clears the request body after the callback returns.
@@ -312,16 +330,16 @@ issued by a private CA. From `bindings/go/examples`, run
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From
 `bindings/go/examples`, run `go run ./adaptor/pool-members /Common/backend` with the
-full path of your pool. Each member is a `Part` of the pool, and
-`Part.PoolMemberEndpoint` gives its address and its port. If the driver cannot
-resolve the address of a member, the address is not valid.
+full path of your pool. `LTMPool.Members` gives the members, and
+`LTMPoolMember.Endpoint` gives the address and the port of one. If the driver cannot
+resolve the address of a member, `Endpoint` returns an error.
 
 Use `--with-monitor` to print the monitor policy and the revision of the same
 load.
 
 <!-- example: source bindings/go/examples/adaptor/pool-members/main.go -->
 
-[Go API reference](../../../go-api/adaptor/native/Observation.html#Parts)
+[Go API reference](../../../go-api/objects/LTMPool.html#Members)
 
 ## Read TCP monitor timing
 
@@ -336,7 +354,7 @@ REST and tmsh drivers read TCP monitors only.
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From
 `bindings/go/examples`, run `go run ./adaptor/virtual-configuration /Common/frontend`.
-The result contains the listener, the optional pool and the iRules in order,
+The result contains the destination, the optional pool and the iRules in order,
 with one revision. If the driver does not establish all the fields, the program
 stops with an error. An empty iRule list and an absent pool are valid results.
 
@@ -348,7 +366,8 @@ To read through tmsh with the same HTTPS account, run
 ## Follow linked objects and plan changes
 
 Each object has links to the objects that it uses, and `UsedBy` gives the
-objects that use it. `View.Model` gives these objects for a loaded view. A
+objects that use it. The [typed objects](reference/adaptor/objects.md) have these links for
+each kind. `View.Model` gives the objects of a loaded view for a `Draft`. A
 `Draft` contains changes to a view, and `Preview` puts them in a safe order. A
 draft does not write to a device.
 

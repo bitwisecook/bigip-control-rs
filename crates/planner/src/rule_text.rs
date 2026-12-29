@@ -8,8 +8,10 @@
 use std::collections::BTreeSet;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
-use bigip_object::{Address, Endpoint, FieldState, Kind, Value};
+use bigip_conf_tree::objects::port_number;
+use bigip_object::{Address, Endpoint, Field, FieldState, Form, Kind, Value};
 
+use crate::baseline::network_objects::{canonical_address, canonical_prefix};
 use crate::policy_text;
 
 /// True when both values are the same text of an iRule or a tmsh script, apart
@@ -28,6 +30,9 @@ pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
         }
         (Value::Text(one), Value::Text(other)) if policy_text::is_policy_text(kind, field) => {
             policy_text::same(field, one, other)
+        }
+        (Value::Text(one), Value::Text(other)) if crate::waf::is_set(kind, field) => {
+            crate::waf::same_lines(one, other)
         }
         // The device gives the first for the second when a monitor tests the
         // member (LAB-86).
@@ -49,14 +54,24 @@ pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
         {
             one == other || addresses(one).is_some_and(|all| Some(all) == addresses(other))
         }
-        (Value::Text(one), Value::Text(other))
-            if field == "destination" && kind.path() == "gtm/server/virtual-servers" =>
-        {
+        // The device writes the service of a destination as its number, and tmsh
+        // prints its name again.
+        (Value::Text(one), Value::Text(other)) if field == "destination" => {
             let endpoint = |text: &str| text.parse::<Endpoint>().ok();
-            one == other || endpoint(one).is_some_and(|it| Some(it) == endpoint(other))
+            let (one, other) = (port_number(one), port_number(other));
+            one == other || endpoint(&one).is_some_and(|it| Some(it) == endpoint(&other))
+        }
+        (Value::Text(one), Value::Text(other))
+            if field == "source" && kind.path() == "ltm/virtual" =>
+        {
+            one == other || prefix(one).is_some_and(|it| Some(it) == prefix(other))
         }
         (Value::List(one), Value::List(other)) if is_set(kind, field) => {
-            let names = |all: &[Value]| all.iter().map(Value::to_string).collect::<BTreeSet<_>>();
+            let names = |all: &[Value]| {
+                all.iter()
+                    .map(|name| short(&name.to_string()))
+                    .collect::<BTreeSet<_>>()
+            };
             names(one) == names(other)
         }
         // The device writes the mask of all addresses as a word.
@@ -77,9 +92,35 @@ pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
             };
             limit(one) == limit(other)
         }
+        // The device gives 09:00 back as 9:00.
+        (Value::Text(one), Value::Text(other)) if is_time_of_day(kind, field) => {
+            one == other || minutes(one).is_some_and(|it| Some(it) == minutes(other))
+        }
         (Value::Text(text), typed) | (typed, Value::Text(text)) => reads_as(text, typed),
         _ => one == other,
     }
+}
+
+/// The fields that hold an hour and a minute.
+fn is_time_of_day(kind: &Kind, field: &str) -> bool {
+    match kind.path().as_str() {
+        "security/firewall/schedule" => matches!(field, "daily-hour-start" | "daily-hour-end"),
+        "sys/url-db/download-schedule" => matches!(field, "start-time" | "end-time"),
+        "apm/oauth/db-instance" => field == "purge-time",
+        _ => false,
+    }
+}
+
+/// The minutes since midnight, up to 24:00.
+fn minutes(text: &str) -> Option<u16> {
+    let (hour, minute) = text.split_once(':')?;
+    let digits = |part: &str| part.bytes().all(|byte| byte.is_ascii_digit());
+    if !(1..=2).contains(&hour.len()) || minute.len() != 2 || !digits(hour) || !digits(minute) {
+        return None;
+    }
+    let (hour, minute): (u16, u16) = (hour.parse().ok()?, minute.parse().ok()?);
+    let all = hour * 60 + minute;
+    (minute < 60 && all <= 24 * 60).then_some(all)
 }
 
 /// Whether the state of a field shows this value. A list that the device leaves
@@ -87,6 +128,9 @@ pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
 /// `none` is a reference that the device leaves out.
 #[must_use]
 pub fn shows(kind: &Kind, field: &str, state: &FieldState, want: &Value) -> bool {
+    if let Some(same) = crate::parts::same_list(kind, field, state, want) {
+        return same;
+    }
     match (state.value(), want) {
         (Some(now), want) => same(kind, field, now, want),
         (None, Value::List(all)) => all.is_empty() && *state == FieldState::Unset,
@@ -94,7 +138,36 @@ pub fn shows(kind: &Kind, field: &str, state: &FieldState, want: &Value) -> bool
             *state == FieldState::Unset && text.trim().is_empty()
         }
         (None, Value::Text(word)) => {
-            &**word == "none" && *state == FieldState::Unset && takes_none(kind, field)
+            &**word == "none"
+                && *state == FieldState::Unset
+                && (takes_none(kind, field) || crate::parents::takes_none(kind, field))
+        }
+        _ => false,
+    }
+}
+
+/// Whether the state is what a clear of the field leaves. A device can show the
+/// default as an ordinary value, and a field without a default as `none` or as
+/// an empty text.
+#[must_use]
+pub fn is_cleared(field: &Field, state: &FieldState) -> bool {
+    let default = field.omitted.as_deref();
+    let none = default.is_none_or(|text| text == "none");
+    let takes_none = none && field.keywords.iter().any(|word| &**word == "none");
+    match (state, state.value()) {
+        (FieldState::ExplicitNull, _) => takes_none,
+        (FieldState::Opaque(text), _) => default == Some(&**text) || none && text.is_empty(),
+        (_, Some(value @ Value::List(items))) => match default {
+            Some(default) if matches!(field.form, Form::List(_)) => {
+                field.form.read(default) == *value
+            }
+            _ => items.is_empty(),
+        },
+        (_, Some(value)) => {
+            let text = value.to_string();
+            default.is_some_and(|default| default == text || field.form.read(default) == *value)
+                || takes_none && text == "none"
+                || none && text.is_empty()
         }
         _ => false,
     }
@@ -123,6 +196,22 @@ pub fn takes_none(kind: &Kind, field: &str) -> bool {
     }
 }
 
+/// An address and its prefix length. Without one, it is the prefix of one address.
+pub(crate) fn prefix(text: &str) -> Option<String> {
+    if text.contains('/') {
+        return canonical_prefix(text);
+    }
+    let address = canonical_address(text)?;
+    let length = if address.contains(':') { 128 } else { 32 };
+    Some(format!("{address}/{length}"))
+}
+
+/// A name whose last word is an address, with the short form of that address.
+fn short(name: &str) -> String {
+    let (folder, leaf) = name.split_at(name.rfind('/').map_or(0, |at| at + 1));
+    canonical_address(leaf).map_or_else(|| name.to_owned(), |leaf| format!("{folder}{leaf}"))
+}
+
 /// Whether the order of a list has no meaning. The device sorts these names.
 /// The order of the rules of a virtual server has a meaning.
 fn is_set(kind: &Kind, field: &str) -> bool {
@@ -141,7 +230,7 @@ fn reads_as(text: &str, typed: &Value) -> bool {
         Value::Text(other) => text == &**other,
         Value::Integer(number) => text.parse() == Ok(*number),
         Value::Address(address) => leaf.parse().as_ref() == Ok(address),
-        Value::Endpoint(endpoint) => text.parse().as_ref() == Ok(endpoint),
+        Value::Endpoint(endpoint) => port_number(text).parse().as_ref() == Ok(endpoint),
         Value::Flag(_) | Value::List(_) => false,
     }
 }
@@ -165,6 +254,44 @@ fn all_of(text: &str) -> Option<BTreeSet<&str>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_destination_and_a_source_compare_by_value() {
+        let server = Kind::new("ltm/virtual");
+        let seen = Value::Endpoint("192.0.2.1:443".parse().unwrap());
+        for (text, equal) in [
+            ("/P/192.0.2.1:https", true),
+            ("192.0.2.1:443", true),
+            ("192.0.2.1:http", false),
+        ] {
+            let found = same(&server, "destination", &text.into(), &seen);
+            assert_eq!(found, equal, "{text}");
+        }
+        let monitor = Kind::new("ltm/monitor/http");
+        for (port, equal) in [("*:80", true), ("*:81", false)] {
+            let found = same(&monitor, "destination", &"*:http".into(), &port.into());
+            assert_eq!(found, equal, "{port}");
+        }
+        for (one, other, equal) in [
+            ("192.0.2.1", "192.0.2.1/32", true),
+            ("2001:0DB8::/32", "2001:db8::/32", true),
+            ("192.0.2.0/24", "192.0.2.0/25", false),
+        ] {
+            let found = same(&server, "source", &one.into(), &other.into());
+            assert_eq!(found, equal, "{one}");
+        }
+    }
+
+    #[test]
+    fn the_form_of_an_address_in_a_snat_pool_has_no_meaning() {
+        let list = |name: &str| Value::List(vec![name.into()]);
+        let eq = |one: &str, other: &str| {
+            let pool = Kind::new("ltm/snatpool");
+            same(&pool, "members", &list(one), &list(other))
+        };
+        assert!(eq("/P/2001:db8::1", "/P/2001:0DB8:0::1"));
+        assert!(!eq("/P/2001:db8::1", "/Q/2001:db8::1"));
+    }
 
     #[test]
     fn the_order_of_required_monitors_has_no_meaning() {
@@ -221,5 +348,25 @@ mod tests {
             &one,
             &other
         ));
+    }
+
+    #[test]
+    fn a_time_of_day_is_the_same_without_its_leading_zero() {
+        let schedule = Kind::new("security/firewall/schedule");
+        let eq = |field: &str, one: &str, other: &str| {
+            same(&schedule, field, &one.into(), &other.into())
+        };
+        for field in ["daily-hour-start", "daily-hour-end"] {
+            assert!(eq(field, "09:00", "9:00"));
+            assert!(eq(field, "00:00", "0:00"));
+            assert!(eq(field, "24:00", "24:00"));
+            for other in [
+                "9:01", "19:00", "9:0", "009:00", "9", "+9:00", "9:00:00", "none",
+            ] {
+                assert!(!eq(field, "09:00", other), "{other}");
+            }
+            assert!(!eq(field, "00:00", "24:00"));
+        }
+        assert!(!eq("description", "09:00", "9:00"));
     }
 }

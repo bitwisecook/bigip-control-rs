@@ -5,7 +5,10 @@
 
 use std::collections::BTreeMap;
 
-use bigip_call::{Class, secret::SecretToken};
+use bigip_call::{
+    Class, Problem,
+    secret::{SecretToken, is_secret_field},
+};
 use bigip_object::{ObjectRef, Observation, Presence, Value};
 use serde::{Deserialize, Serialize};
 
@@ -42,10 +45,14 @@ fn valid_name(name: &str) -> bool {
         && !name.chars().any(char::is_control)
 }
 
-/// Drafts a block creation with no input values in the plan.
+/// Drafts a block creation with no input values in the plan. It also reads the
+/// template, so that the preview can check it.
 #[must_use]
-pub fn creation(key: ObjectRef, review: String, inputs: SecretToken) -> [Edit; 2] {
+pub fn creation(key: ObjectRef, template: &str, review: String, inputs: SecretToken) -> [Edit; 3] {
     [
+        Edit::RequirePresent {
+            key: ObjectRef::new(KIND, &format!("/{template}")),
+        },
         Edit::Set {
             key: key.clone(),
             path: FieldPath::new([REVIEW]),
@@ -247,21 +254,89 @@ fn valid_key(key: &ObjectRef) -> bool {
             .is_some_and(bigip_call::is_uuid)
 }
 
+/// The parts of the block metadata that a plan needs.
+#[derive(Deserialize)]
+struct Metadata {
+    state: State,
+    #[serde(default)]
+    generation: Option<u64>,
+    #[serde(default)]
+    inputs: Option<Vec<String>>,
+}
+
+fn metadata(baseline: &Observation) -> Option<Metadata> {
+    match baseline.field(STATE).value() {
+        Some(Value::Text(text)) => serde_json::from_str(text).ok(),
+        _ => None,
+    }
+}
+
 /// The block state recorded by the source in this observation.
 #[must_use]
 pub fn observed_state(baseline: &Observation) -> Option<State> {
+    metadata(baseline).map(|metadata| metadata.state)
+}
+
+/// The template and its generation, from the review of a creation.
+fn reviewed(review: &str) -> Option<(ObjectRef, u64)> {
     #[derive(Deserialize)]
-    struct Lifecycle {
-        state: State,
+    struct Review {
+        id: String,
+        generation: u64,
     }
-    baseline
-        .field(STATE)
-        .value()
-        .and_then(|value| match value {
-            Value::Text(value) => serde_json::from_str::<Lifecycle>(value).ok(),
+    let review: Review = serde_json::from_str(review).ok()?;
+    let key = ObjectRef::new(KIND, &format!("/{}", review.id));
+    valid_key(&key).then_some((key, review.generation))
+}
+
+/// Whether a creation or an input update can have a secret in its inputs, by
+/// the names that the template or the block gives them. An unknown name counts.
+#[must_use]
+pub fn may_have_secret_inputs(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    operations: &[Operation],
+    key: &ObjectRef,
+) -> bool {
+    let template = operations
+        .iter()
+        .find(|op| op.target == *key && op.field.as_deref() == Some(REVIEW))
+        .and_then(|op| match &op.change {
+            Change::Set(Value::Text(review)) => reviewed(review),
             _ => None,
         })
-        .map(|metadata| metadata.state)
+        .map(|(template, _)| template);
+    baselines
+        .get(template.as_ref().unwrap_or(key))
+        .and_then(metadata)
+        .and_then(|metadata| metadata.inputs)
+        .is_none_or(|inputs| inputs.iter().any(|name| is_secret_field(name)))
+}
+
+/// Why a block in this state does not accept the operation, and the way out.
+fn refused_state(key: &ObjectRef, operation: &str, state: Option<State>) -> Plan {
+    let way = match (operation, state) {
+        ("update-inputs", Some(State::Error)) => {
+            "its processor failed. Deactivate the block, update its inputs, then activate it"
+        }
+        ("delete", Some(State::Bound)) => "deactivate the block first",
+        (_, Some(State::Binding | State::Unbinding)) => {
+            "its processor still works. Load again when the block is BOUND, UNBOUND or ERROR"
+        }
+        (_, Some(State::Template)) => "it is a template and not an instance",
+        _ => "the operation does not start from this state",
+    };
+    let state = state.map_or("UNKNOWN".into(), |state| {
+        format!("{state:?}").to_uppercase()
+    });
+    Plan {
+        blockers: vec![blocker(
+            Class::Conflict,
+            "bigip.preview.state",
+            format!("{operation} of an iApps LX block in the state {state}: {way}"),
+            key,
+        )],
+        ..Plan::default()
+    }
 }
 pub(crate) fn plan(
     baselines: &BTreeMap<ObjectRef, Observation>,
@@ -331,15 +406,7 @@ pub(crate) fn plan(
         return Plan::default();
     }
     if !state.is_some_and(|state| action.accepts(state)) {
-        return blocked(
-            Class::Conflict,
-            "bigip.preview.changed",
-            format!(
-                "iApps LX {} requires a {:?} block",
-                action.operation(),
-                action.before()
-            ),
-        );
+        return refused_state(key, action.operation(), state);
     }
     let effect = match action {
         Lifecycle::Activate => {
@@ -364,6 +431,35 @@ pub(crate) fn plan(
     }
 }
 
+/// Why the reviewed template cannot make this block: it is gone or it changed.
+fn refused_template(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    review: &Value,
+    key: &ObjectRef,
+) -> Option<Problem> {
+    let Value::Text(review) = review else {
+        return None;
+    };
+    let (template, generation) = reviewed(review)?;
+    let found = baselines.get(&template)?;
+    if found.presence == Presence::Absent {
+        return Some(blocker(
+            Class::NotFound,
+            "bigip.preview.absent",
+            "the reviewed iApps LX template is not on the device".into(),
+            key,
+        ));
+    }
+    (metadata(found)?.generation != Some(generation)).then(|| {
+        blocker(
+            Class::Stale,
+            "bigip.preview.changed",
+            "the iApps LX template changed after its review".into(),
+            key,
+        )
+    })
+}
+
 fn plan_creation(
     baselines: &BTreeMap<ObjectRef, Observation>,
     edits: &[Edit],
@@ -373,6 +469,7 @@ fn plan_creation(
         blockers: vec![blocker(class, code, message.into(), key)],
         ..Plan::default()
     };
+    let changes: Vec<&Edit> = edits.iter().filter(|edit| !edit.is_requirement()).collect();
     let [
         Edit::Set {
             key: review_key,
@@ -385,7 +482,7 @@ fn plan_creation(
             token,
             ..
         },
-    ] = edits
+    ] = changes[..]
     else {
         return blocked(
             Class::Invalid,
@@ -428,6 +525,12 @@ fn plan_creation(
             );
         }
         Presence::Absent => {}
+    }
+    if let Some(problem) = refused_template(baselines, value, key) {
+        return Plan {
+            blockers: vec![problem],
+            ..Plan::default()
+        };
     }
     Plan {
         operations: [(REVIEW, Change::Set(value.clone())), (INPUTS, Change::Secret(token.clone()))]
@@ -485,11 +588,7 @@ fn plan_input_update(
         );
     }
     if !observed_state(baseline).is_some_and(can_update) {
-        return blocked(
-            Class::Conflict,
-            "bigip.preview.changed",
-            "iApps LX input update requires a bound or unbound instance",
-        );
+        return refused_state(key, "update-inputs", observed_state(baseline));
     }
     Plan {
         operations: vec![operation],

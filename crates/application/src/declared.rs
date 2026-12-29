@@ -322,8 +322,10 @@ fn check_kind(kind: &str) -> Result<(), DeclarationError> {
     Ok(())
 }
 
-/// An object can be in a folder of the application, such as `Drafts/checkout`.
-fn is_object_name(name: &str) -> bool {
+/// Whether a resource can have this name. An object can be in a folder of the
+/// application, such as `Drafts/checkout`.
+#[must_use]
+pub fn is_object_name(name: &str) -> bool {
     name.split('/').all(|part| {
         !matches!(part, "" | "." | "..")
             && !part

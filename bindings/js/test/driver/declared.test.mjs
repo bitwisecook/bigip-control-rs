@@ -2,7 +2,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Connection, Declaration, RestDriver } from "../../index.mjs";
+import { Connection, Declaration, RestDriver } from "bigip-control";
 
 
 const shop = (description, application = "/Common/shop", settings = {}) =>

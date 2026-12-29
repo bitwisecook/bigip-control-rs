@@ -1,0 +1,17 @@
+digraph python_profiler_disassembly {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    record [label="BytecodeRecord\nSaved hexadecimal values"];
+    binary [label="Bytecode\nCaptured bytes and maps"];
+    decode [label="disassemble\nDecodes locally"];
+    listing [label="Disassembly\nInstructions and control flow"];
+    instruction [label="Instruction\nOperation and continuation"];
+    operand [label="Operand\nDecoded argument"];
+    source [label="SourceRange\nCaptured source span"];
+    flow [label="ControlFlow\nPossible paths"];
+    block [label="BasicBlock\nInstruction boundaries"];
+    branch_edge [label="FlowEdge\nConnects two blocks"];
+    {record binary} -> decode -> listing -> {instruction flow};
+    instruction -> {operand source};
+    flow -> {block branch_edge};
+}

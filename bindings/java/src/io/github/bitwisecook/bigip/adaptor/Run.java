@@ -3,7 +3,32 @@
 
 package io.github.bitwisecook.bigip.adaptor;
 
-/** A durable run. A free of this object does not stop the run. */
+/**
+ * Identifies an admitted change. The run can continue after the caller stops waiting.
+ *
+ * <p>{@link #status()} reads the recorded state from the journal. {@link #outcome()}
+ * continues the named run until it has an outcome or reports that it is still in doubt.
+ * Use {@link Adaptor#run(String)} with the same ID and journal after a lost reply.
+ * A durable journal supports reopening it from another process. {@link #stop()}
+ * requests a stop at a safe point.
+ *
+ * <p>{@link AsyncRun} returns futures for the same operations. A cancelled wait
+ * leaves an admitted run available for inspection.
+ *
+ * <p id="run-recovery-diagram">
+ * <a href="../../../../../../bindings/java/docs/errors.html#java-execution-flow">
+ * <img src="../../../../../../docs/guides/execution-flow.svg" alt="The journal retains the same run through an uncertain attempt">
+ * </a></p>
+ *
+ * <p><a href="../../../../../../python-api/glossary.html#term-Journal">Journal</a> ·
+ * <a href="../../../../../../docs/design/async-calls.html#recovering-an-admitted-run">Same-run recovery contract</a></p>
+ *
+ * <h2 id="run-recovery-example">Resolve a known run in doubt</h2>
+ * <p>The fixture drops the commit reply. The excerpt reopens the existing run and resolves
+ * its outcome. <a href="../../../../../../bindings/java/docs/errors.html#recover-after-a-lost-commit-reply">Run the complete Java example</a>.</p>
+ *
+ * {@snippet file="adaptor/BigipRecoverReply.java" region="recoverNamed"}
+ */
 public final class Run {
     private final AsyncRun run;
 

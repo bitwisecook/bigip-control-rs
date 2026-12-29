@@ -8,11 +8,12 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use bigip_adaptor::{
-    Bound, Read, catalogue, codec::archive::ArchiveCodec, codec::rest::RestCodec, load, schema,
+    Bound, Read, appliance::Capability, catalogue, codec::archive::ArchiveCodec,
+    codec::rest::RestCodec, load, schema,
 };
 use bigip_call::{Call, Problem};
 use bigip_object::catalogue::{Catalogue, Part};
-use bigip_object::{FieldState, Form, Kind, ObjectRef, Origin, Value};
+use bigip_object::{FieldState, Form, Kind, ObjectRef, Origin, UnreadReason, Value};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use bigip_transport_file::Bytes;
 use serde_json::{Value as Json, json};
@@ -62,10 +63,13 @@ fn the_list_of_managed_fields_tells_what_a_change_can_do() {
             .any(|k| k.kind.path() == kind && !k.fields.is_empty());
         // An engine writes these, and not a plan of fields.
         let by_engine = [
+            "cm/device-group/step",
+            "cm/traffic-group/step",
             "sys/application/service",
             "sys/extension-packages",
             "sys/iapps-lx-block",
             "sys/management-network",
+            "sys/network-object",
             "sys/provision",
             "sys/software-install",
         ];
@@ -231,7 +235,7 @@ fn the_approved_writes_are_capability_records() {
         "set-field",
         bigip_adaptor::codec::rest::OBJECT_ROUTE
     ));
-    assert_eq!(routes.len(), 158);
+    assert_eq!(routes.len(), 239);
     // The attach of a WAF policy changes the profiles of a virtual server.
     let effects = catalogue().switch_effects();
     assert!(effects.iter().any(|e| &*e.kind == "asm/policy"
@@ -287,19 +291,141 @@ fn recorded(kind: &str, route: &str) -> Vec<String> {
 #[test]
 fn a_kind_has_only_the_operations_that_a_run_of_the_hosts_showed() {
     let route = bigip_adaptor::codec::rest::OBJECT_ROUTE;
-    for kind in [
-        "ltm/profile/server-ssl",
-        "net/tunnels/tunnel",
-        "ltm/cipher/rule",
-        "gtm/rule",
-    ] {
+    for kind in ["net/tunnels/tunnel", "gtm/rule"] {
         assert_eq!(
             recorded(kind, route),
             ["create", "delete", "set-field"],
             "{kind}"
         );
     }
+    assert_eq!(
+        recorded("ltm/profile/server-ssl", route),
+        ["clear-field", "create", "delete", "set-field"]
+    );
     assert_eq!(recorded("apm/policy/access-policy", route), ["set-field"]);
+}
+
+#[test]
+fn a_write_without_a_whole_lab_run_has_no_record() {
+    let (object, part) = ("route:rest-object:1", "route:rest-part:1");
+    let (replace, tmsh) = ("route:rest-replace:1", "route:tmsh-transaction:1");
+    let whole = ["clear-field", "create", "delete", "set-field"];
+    let come_and_go = ["create", "delete"];
+    let made = ["create", "delete", "set-field"];
+    let merge = "route:tmsh-merge:1";
+    let expected: [(&str, &str, &[&str]); 23] = [
+        ("ltm/cipher/rule", object, &whole),
+        ("ltm/cipher/rule", tmsh, &made),
+        ("ltm/cipher/group", object, &whole),
+        ("ltm/cipher/group", tmsh, &made),
+        ("cli/script", object, &come_and_go),
+        ("cli/script", replace, &["clear-field", "set-field"]),
+        ("cli/script", merge, &["create"]),
+        ("cli/script", tmsh, &["delete", "set-field"]),
+        ("ltm/data-group/internal", object, &come_and_go),
+        ("gtm/pool/a", object, &["set-field"]),
+        ("gtm/wideip/a", object, &[]),
+        ("gtm/wideip/a", tmsh, &[]),
+        ("gtm/server", object, &[]),
+        ("security/firewall/policy", object, &[]),
+        (
+            "ltm/profile/client-ssl",
+            part,
+            &["add-part", "remove-part", "set-member-field"],
+        ),
+        (
+            "ltm/profile/client-ssl",
+            tmsh,
+            &[
+                "add-part",
+                "create",
+                "delete",
+                "remove-part",
+                "set-field",
+                "set-member-field",
+            ],
+        ),
+        ("ltm/profile/server-ssl", tmsh, &whole),
+        ("ltm/node", tmsh, &made),
+        ("auth/radius-server", object, &["set-field"]),
+        ("auth/radius-server", tmsh, &["set-field"]),
+        ("ltm/monitor/radius", object, &["set-field"]),
+        ("ltm/monitor/radius", tmsh, &["set-field"]),
+        ("sys/file/ssl-cert", object, &[]),
+    ];
+    for (kind, route, operations) in expected {
+        assert_eq!(recorded(kind, route), operations, "{kind} over {route}");
+    }
+    let entries = [
+        "add-part",
+        "clear-member-field",
+        "remove-part",
+        "set-member-field",
+    ];
+    assert_eq!(recorded("ltm/data-group/internal", part), entries);
+    let mut both = [&entries[..], &come_and_go].concat();
+    both.sort_unstable();
+    assert_eq!(recorded("ltm/data-group/internal", tmsh), both);
+}
+
+/// The deployments through AS3 that have a record, and no record of the change or
+/// the removal that must come after them on the same build.
+fn deployments_without_a_way_back(records: &[Capability]) -> Vec<String> {
+    let as3: Vec<_> = records
+        .iter()
+        .filter(|one| one.route == "route:rest-as3-tenant:1")
+        .collect();
+    let has = |deployed: &Capability, operation: String| {
+        as3.iter().any(|one| {
+            one.operation == operation
+                && one.kind == deployed.kind
+                && one.version == deployed.version
+                && one.build == deployed.build
+        })
+    };
+    as3.iter()
+        .filter_map(|one| {
+            let (action, version) = one.operation.split_once('@')?;
+            let complete = one.build.is_some()
+                && has(one, format!("restore@{version}"))
+                && has(one, format!("remove@{version}"));
+            (action.starts_with("deploy") && !complete).then(|| one.operation.clone())
+        })
+        .collect()
+}
+
+#[test]
+fn as3_deploys_only_where_it_can_also_change_and_remove() {
+    let record = |operation: &str, build: Option<&str>| Capability {
+        kind: "sys/as3-tenant".into(),
+        operation: operation.into(),
+        route: "route:rest-as3-tenant:1".into(),
+        version: "21.1.0.4".into(),
+        build: build.map(Into::into),
+    };
+    let on = |operation| record(operation, Some("0.0.3"));
+    let whole = [
+        on("deploy@3.56.0-10"),
+        on("deploy-application@3.56.0-10"),
+        on("restore@3.56.0-10"),
+        on("remove@3.56.0-10"),
+    ];
+    assert_eq!(deployments_without_a_way_back(&whole), [""; 0]);
+    assert_eq!(deployments_without_a_way_back(&whole[..3]).len(), 2);
+    for other in [
+        on("remove@3.55.0-1"),
+        record("remove@3.56.0-10", Some("0.0.4")),
+        record("remove@3.56.0-10", None),
+    ] {
+        let mut records = whole.to_vec();
+        records[3] = other;
+        assert_eq!(deployments_without_a_way_back(&records).len(), 2);
+    }
+    let every_build = whole.clone().map(|one| Capability { build: None, ..one });
+    assert_eq!(deployments_without_a_way_back(&every_build).len(), 2);
+
+    let records = bigip_adaptor::appliance::capabilities();
+    assert_eq!(deployments_without_a_way_back(&records), [""; 0]);
 }
 
 #[test]
@@ -312,7 +438,7 @@ fn an_onboarding_engine_is_recorded_for_one_build() {
         "delete",
         "update-inputs",
     ];
-    let expected: [(&str, &str, &[&str]); 10] = [
+    let expected: [(&str, &str, &[&str]); 15] = [
         (
             "sys/management-network",
             "route:tmsh-management-network:1",
@@ -339,6 +465,24 @@ fn an_onboarding_engine_is_recorded_for_one_build() {
             "route:tmsh-software-install:1",
             &["install"],
         ),
+        (
+            "sys/network-object",
+            "route:tmsh-network-object:1",
+            &["ensure-route", "ensure-self", "ensure-vlan"],
+        ),
+        (
+            "cm/device-group/step",
+            "route:tmsh-device-group:1",
+            &["ensure-group", "remove-group"],
+        ),
+        (
+            "cm/traffic-group/step",
+            "route:tmsh-traffic-group:1",
+            &["ensure-traffic-group", "remove-traffic-group"],
+        ),
+        // The lab did not confirm these yet.
+        ("sys/failover/step", "route:tmsh-failover:1", &[]),
+        ("cm/device-trust", "route:tmsh-device-trust:1", &[]),
     ];
     let routes = bigip_adaptor::appliance::capabilities();
     for (kind, route, operations) in expected {
@@ -554,12 +698,8 @@ fn load_accepts_every_catalogued_kind_and_a_generic_object_shows_its_fields() {
         }
     ));
     let known = schema.get(&Kind::new("net/vlan")).unwrap();
-    assert!(
-        known
-            .fields
-            .iter()
-            .all(|f| !matches!(f.form, Form::Parts(_)))
-    );
+    let interfaces = Form::Parts(Kind::new("net/vlan/interfaces"));
+    assert_eq!(known.get("interfaces").unwrap().form, interfaces);
 }
 
 #[test]
@@ -583,8 +723,142 @@ fn an_archive_and_rest_give_the_same_generic_object() {
         from_archive.get(&key).unwrap().field("tag").value(),
         Some(&Value::Integer(4094))
     );
-    assert!(
-        from_archive.same_facts(&from_rest),
-        "{from_archive:#?}\n{from_rest:#?}"
+    let given = from_archive.observation(&key).unwrap();
+    assert!(given.fields.len() > 10);
+    for (name, state) in &given.fields {
+        let rest = from_rest.observation(&key).unwrap().field(name);
+        assert!(rest.same_value(state), "{name}: {state:?}, {rest:?}");
+    }
+    // No public document gives the default, so the text proves nothing.
+    assert!(matches!(
+        given.field("fwd-mode"),
+        FieldState::Unread(UnreadReason::NotRequested)
+    ));
+}
+
+#[test]
+fn a_type_that_the_lab_proves_adds_to_the_captured_fields() {
+    let (catalogue, schema) = (catalogue(), schema());
+    let has_kind = |kind: &str| {
+        let family = kind.strip_suffix('*');
+        let mut kinds = catalogue.records_of(Part::Model, "kind");
+        kinds.any(|known| family.map_or(*known.id == *kind, |family| known.id.starts_with(family)))
+    };
+    let mut unstated = 0;
+    for record in ["field", "member"] {
+        for field in catalogue.records_of(Part::Model, record) {
+            let targets = field.get("to").unwrap_or_default().split_terminator(',');
+            let missing: Vec<_> = targets.filter(|kind| !has_kind(kind)).collect();
+            if record == "member" || field.get("unstated").is_some() {
+                assert!(missing.is_empty(), "{}: {missing:?}", field.id);
+            }
+            if field.get("unstated").is_none() {
+                continue;
+            }
+            unstated += 1;
+            let (kind, name) = field.id.split_once('#').unwrap();
+            // A type alone does not make a kind a reviewed one, which would hide
+            // its captured fields.
+            let mut fields = catalogue.records_of(Part::Model, "field");
+            let by_hand = fields.any(|other| {
+                other.id.split_once('#').unwrap().0 == kind
+                    && other.get("reviewed").is_some()
+                    && other.get("unstated").is_none()
+            });
+            assert!(field.get("reviewed").is_none() || by_hand, "{}", field.id);
+            let known = schema.get(&Kind::new(kind)).unwrap();
+            assert!(known.get(name).is_some(), "{}", field.id);
+        }
+    }
+    assert!(unstated > 500, "{unstated}");
+    // A captured field stays beside the types of the lab.
+    let vlan = schema.get(&Kind::new("net/vlan")).unwrap();
+    for name in ["mtu", "tag", "failsafe-timeout", "fwd-mode"] {
+        assert!(vlan.get(name).is_some(), "{name}");
+    }
+    let tunnel = "ltm/profile/http#explicit-proxy/tunnel-name";
+    let mut members = catalogue.records_of(Part::Model, "member");
+    let member = members.find(|member| *member.id == *tunnel).unwrap();
+    assert_eq!(member.get("form"), Some("link"));
+    assert_eq!(member.get("to"), Some("net/tunnels/tunnel"));
+}
+
+#[test]
+fn a_link_of_a_page_wins_over_the_one_kind_of_the_rest_reference() {
+    let targets = |kind: &str, field: &str| {
+        let known = schema().get(&Kind::new(kind)).unwrap();
+        let targets = known.get(field).unwrap().form.targets().iter();
+        targets.map(Kind::path).collect::<Vec<_>>()
+    };
+    let vlans = ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"];
+    for (kind, field) in [
+        ("gtm/listener", "vlans"),
+        ("ltm/lsn-pool", "egress-interfaces"),
+        ("ltm/nat", "vlans"),
+        ("ltm/snat", "vlans"),
+    ] {
+        assert_eq!(targets(kind, field), vlans, "{kind}");
+    }
+    assert_eq!(
+        targets("net/vlan-group", "members"),
+        ["net/tunnels/tunnel", "net/vlan"]
     );
+    assert_eq!(targets("ltm/profile/html", "rules"), ["ltm/html-rule/*"]);
+    let radius = targets("ltm/auth/radius", "servers");
+    assert_eq!(radius, ["ltm/auth/radius-server"]);
+}
+
+#[test]
+fn certificates_and_signed_scripts_have_their_links_and_words() {
+    let field = |kind: &str, name: &str| schema().get(&Kind::new(kind)).unwrap().get(name).unwrap();
+    let cert = "sys/file/ssl-cert";
+    for (kind, name, to) in [
+        (cert, "issuer-cert", cert),
+        (cert, "cert-validators", "sys/crypto/cert-validator/ocsp"),
+        ("ltm/rule", "signing-key", "sys/file/ssl-key"),
+        ("cli/script", "signing-key", "sys/file/ssl-key"),
+    ] {
+        let to = [Kind::new(to)];
+        match &field(kind, name).form {
+            Form::Link(kinds) | Form::Links(kinds) => assert_eq!(kinds[..], to, "{kind} {name}"),
+            other => panic!("{kind} {name}: {other:?}"),
+        }
+    }
+    for (kind, name, word) in [
+        (cert, "key-type", "ec-public"),
+        (cert, "cert-validation-options", "ocsp"),
+        ("cli/script", "total-signing-status", "one-cert-signed"),
+        ("cli/script", "verification-status", "checksum-verified"),
+    ] {
+        let field = field(kind, name);
+        assert!(
+            field.keywords.iter().any(|known| &**known == word),
+            "{kind} {name}"
+        );
+        assert!(!field.closed, "{kind} {name}");
+    }
+}
+
+/// A closed set refuses every other word, so its default is one of its words.
+#[test]
+fn a_closed_set_of_words_has_its_default_and_an_open_set_is_not_marked() {
+    let mut closed = 0;
+    for kind in schema().kinds() {
+        for field in kind.fields.iter().filter(|field| field.closed) {
+            closed += 1;
+            let what = format!("{} {}", kind.kind, field.name);
+            assert!(matches!(field.form, Form::Text | Form::List(_)), "{what}");
+            assert!(field.keywords.len() > 1, "{what}");
+            let default = field.omitted.as_ref();
+            assert!(
+                default.is_none_or(|word| field.keywords.contains(word)),
+                "{what}"
+            );
+        }
+    }
+    assert!(closed > 50, "{closed}");
+    let field = |kind: &str, name: &str| schema().get(&Kind::new(kind)).unwrap().get(name).unwrap();
+    assert!(field("ltm/pool", "service-down-action").closed);
+    // `any` and `any6` are short forms of two masks.
+    assert!(!field("ltm/virtual", "mask").closed);
 }

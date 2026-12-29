@@ -17,6 +17,11 @@
 //! BIGIP_SHELL='ssh lab bash -s' cargo run -p bigip-control --example live_waf -- JOURNAL
 //! ```
 
+#![expect(
+    clippy::disallowed_methods,
+    reason = "this program runs on a host with a clock and threads"
+)]
+
 mod support;
 
 use std::sync::{Arc, Mutex};
@@ -24,7 +29,7 @@ use std::time::Duration;
 
 use bigip_adaptor::codec::rest::RestCodec;
 use bigip_adaptor::port::{Outcome, Receipt, Recorder, Step, Transactions};
-use bigip_control::blocking::{Adaptor, Device, Driver, Drivers, Providers, Transaction};
+use bigip_control::blocking::{Adaptor, Device, Driver, Providers, Transaction};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
@@ -149,7 +154,7 @@ fn waf_state(shell: &Shell) -> Json {
         .as_array()
         .into_iter()
         .flatten()
-        .map(|u| json!([u["protocol"], u["name"], u["isAllowed"]]))
+        .map(|u| json!([u["protocol"], u["name"], u["performStaging"]]))
         .collect();
     json!({
         "enforcement_mode": policy["enforcementMode"],
@@ -449,13 +454,12 @@ fn main() {
         [
             (
                 "lab",
-                Drivers::from(RestDriver::new(Connection::exchange(exchange.clone()))),
+                Driver::from(RestDriver::new(Connection::exchange(exchange.clone()))),
             ),
             (
                 "lab-shell",
                 Driver::from(TmshDriver::new(Connection::tmsh(carrier)))
-                    .with_asm(Connection::exchange(AsmShell::new(shell.clone(), "admin")))
-                    .into(),
+                    .with_asm(Connection::exchange(AsmShell::new(shell.clone(), "admin"))),
             ),
         ],
         Providers::journal(&journal).expect("journal"),
@@ -485,8 +489,8 @@ fn main() {
                 );
                 tx.set(
                     &policy,
-                    &["urls", "http:/a", "is-allowed"],
-                    Value::Flag(false),
+                    &["urls", "http:/a", "perform-staging"],
+                    Value::Flag(true),
                 );
             },
         );

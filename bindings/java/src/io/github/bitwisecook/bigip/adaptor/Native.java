@@ -34,13 +34,38 @@ final class Native {
     static native long adaptorRun(long adaptor, byte[] id, long call);
     static native Object[] adaptorRecover(long adaptor, long call);
 
+    static native long estateOpen(long adaptor);
+    static native void estateFree(long estate);
+    static native long estateStage(long estate, byte[] release, byte[] name, byte[][] authorities, byte[] policy);
+    static native void estateStageFree(long stage);
+    static native byte[] estateStageId(long stage);
+    static native void estateStageUseDraft(long stage, long draft);
+    static native byte[] estateStagePreview(long stage, long call);
+    static native long estateStagePrepare(long stage, long call);
+    static native void estatePreparedFree(long prepared);
+    static native byte[] estatePreparedCommit(long prepared, long call);
+    static native byte[] estatePreparedStop(long prepared, long call);
+    static native byte[] estateStatus(long estate, byte[] id, long call);
+    static native byte[] estateRecover(long estate, long call);
+
     static native void deviceFree(long device);
     static native byte[][] deviceKey(long device, byte[][] key);
-    static native Object[] deviceLoad(long device, byte[] kind, byte[][][] keys,
-                                      byte[][] follow, boolean whole, long call);
+    static native Object[] deviceLoad(long device, byte[][] kinds, byte[][][] keys,
+                                      byte[][] follow, boolean whole, boolean partial, long call);
+    static native Object[] deviceLoadKept(long device, byte[][] kinds, byte[][][] keys, byte[][] follow,
+                                          boolean whole, boolean partial, long maxAgeMillis, long call);
+    static native byte[] deviceIdentity(long device, long call);
+    static native byte[] deviceAccess(long device, long call);
     static native byte[] deviceStatistics(long device, long view, byte[] kind, long call);
     static native long deviceTransaction(long device, byte[] requestId);
+    static native byte[] deviceOnboardingExtension(long device, long call);
+    static native byte[] deviceOnboardingPreview(long device, byte[] document, long call);
+    static native byte[] deviceOnboardingChanges(long device, byte[] document, long call);
+    static native byte[] deviceOnboardingTask(long device, byte[] id, long call);
+    static native long deviceOnboarding(long device, byte[] reviewed, byte[] secret, byte[] source,
+                                        byte[] version, byte[] requestId);
     static native long deviceDeclaredWorkload(long device, byte[] document, byte[] owner, byte[] requestId);
+    static native long deviceAs3Workload(long device, byte[] document, byte[] tenant, byte[] owner, byte[] requestId);
     static native long deviceRestore(long device, byte[] stored);
     static native Object[] deviceAdopt(long device, byte[][][] keys, byte[] owner,
                                        byte[][] managed, byte[] actor, byte[] approval, long view, long call);
@@ -49,6 +74,15 @@ final class Native {
                                             byte[] actor, byte[] approval);
 
     static native void viewFree(long view);
+    static native Object[] viewLinks(long view, byte[][] key, byte[] field, byte[] through, byte[] kind);
+    static native Object[] viewUsers(long view, byte[][] key);
+    static native void viewCheckField(long view, byte[][] key, byte[] field);
+    static native void viewCheckParts(long view, byte[][] key, byte[] field, byte[] kind);
+    static native void viewCheckKind(long view, byte[] kind);
+    static native void viewCheckObject(long view, byte[] kind, byte[] name);
+    static native boolean viewIsPair(long view, byte[][] certificate, long keyView, byte[][] key);
+    static native Object[] viewVariable(long view, byte[][] key, int part);
+    static native Object[] viewRefused(long view);
 
     static native void transactionFree(long tx);
     static native byte[] transactionRequestId(long tx);
@@ -67,6 +101,7 @@ final class Native {
                                          byte[] secret, byte[] source, byte[] version);
     static native byte[] transactionStored(long tx);
     static native void transactionLoad(long tx, long call);
+    static native void transactionCompare(long tx, long call);
     static native Object[] transactionPreview(long tx);
     static native Object[] transactionCheck(long tx);
     static native void transactionAcceptIrreversible(long tx);

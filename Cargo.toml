@@ -1,13 +1,13 @@
 [workspace]
 resolver = "3"
-members = ["crates/application", "crates/control", "crates/estate", "crates/orchestrator", "crates/journal", "crates/secrets", "crates/profiler", "crates/call", "crates/adaptor", "crates/planner", "crates/execution", "crates/transports/*", "crates/drivers/*", "bindings/protocol", "bindings/generator", "bindings/bridge", "bindings/tcl/native", "bindings/c/native"]
+members = ["crates/application", "crates/control", "crates/estate", "crates/orchestrator", "crates/journal", "crates/secrets", "crates/profiler", "crates/call", "crates/adaptor", "crates/planner", "crates/execution", "crates/transports/*", "crates/drivers/*", "bindings/protocol", "bindings/generator", "bindings/tcl/native", "bindings/c/native"]
 exclude = ["bindings/python", "bindings/wasm"]
 
 [workspace.package]
 publish = false
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.100.1"
+rust-version = "1.101.0"
 license = "MIT"
 repository = "https://github.com/bitwisecook/bigip-control-rs"
 authors = ["tcl-lsp contributors", "bigip-control-rs contributors"]

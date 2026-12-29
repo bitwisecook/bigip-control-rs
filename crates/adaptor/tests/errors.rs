@@ -61,7 +61,11 @@ fn each_status_has_the_class_and_the_delivery_of_the_catalogue() {
             number => number.parse().expect("a status"),
         };
         let problem = match driver {
-            "rest" => bigip_driver_rest::native_error(status, b"{}", RetryClass::Once),
+            "rest" => bigip_driver_rest::native_error(
+                status,
+                br#"{"message":"a reason"}"#,
+                RetryClass::Once,
+            ),
             other => panic!("no driver {other}"),
         };
         assert_eq!(

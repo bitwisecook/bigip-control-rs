@@ -6,8 +6,8 @@
 package io.github.bitwisecook.bigip.model.sys;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>sys/app-service</code> in a transaction. A setter sets a field, and a
@@ -21,11 +21,10 @@ public final class AppServiceEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public AppServiceEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public AppServiceEdit(Draft tx, Named<AppService> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -42,14 +41,21 @@ public final class AppServiceEdit extends Edit {
     /**
      * Sets: Declaration.
      *
-     * @param value the value. Null is refused: call <code>clearDeclaration</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDeclaration(String value) {
-        change("declaration", value, "clearDeclaration");
+    public AppServiceEdit setDeclaration(String value) {
+        change("declaration", value);
+        return this;
     }
 
-    /** Clears <code>declaration</code>: the field takes its default. */
-    public void clearDeclaration() {
+    /**
+     * Clears <code>declaration</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public AppServiceEdit clearDeclaration() {
         clearField("declaration");
+        return this;
     }
 }

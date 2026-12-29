@@ -8,9 +8,14 @@ package io.github.bitwisecook.bigip.model.cm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +24,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>cm/device</code>. Access: read.
  */
-public final class DeviceObject extends TypedObject {
+public final class DeviceObject extends TypedObject implements Named<DeviceObject> {
     /** The kind. */
     public static final String KIND = "cm/device";
 
@@ -27,50 +32,57 @@ public final class DeviceObject extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DeviceObject(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, DeviceObject> allIn(View view) {
-        return all(view, KIND, DeviceObject::new);
+    public DeviceObject(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * active-modules.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> activeModules() {
-        return readText("active-modules");
+    public Optional<List<String>> activeModules() {
+        return readList("active-modules", text -> text);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * base-mac.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> baseMac() {
         return readText("base-mac");
@@ -79,8 +91,9 @@ public final class DeviceObject extends TypedObject {
     /**
      * build.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> build() {
         return readText("build");
@@ -89,18 +102,31 @@ public final class DeviceObject extends TypedObject {
     /**
      * cert.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> cert() {
-        return readText("cert");
+    public Optional<Cert> cert() {
+        return certLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #cert}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Cert>> certLink() {
+        return readLink("cert", Cert.class);
     }
 
     /**
      * chassis-id.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> chassisId() {
         return readText("chassis-id");
@@ -109,18 +135,20 @@ public final class DeviceObject extends TypedObject {
     /**
      * chassis-type. Default: <code>individual</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> chassisType() {
-        return readText("chassis-type");
+    public Optional<ValueOrText<ChassisType>> chassisType() {
+        return readOpenWord("chassis-type", ChassisType.values());
     }
 
     /**
      * comment.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> comment() {
         return readText("comment");
@@ -129,18 +157,20 @@ public final class DeviceObject extends TypedObject {
     /**
      * configsync-ip.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> configsyncIp() {
-        return readText("configsync-ip");
+    public Optional<Address> configsyncIp() {
+        return readAddress("configsync-ip");
     }
 
     /**
      * contact.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> contact() {
         return readText("contact");
@@ -149,8 +179,9 @@ public final class DeviceObject extends TypedObject {
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -159,8 +190,9 @@ public final class DeviceObject extends TypedObject {
     /**
      * edition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> edition() {
         return readText("edition");
@@ -169,18 +201,20 @@ public final class DeviceObject extends TypedObject {
     /**
      * failover-state. Default: <code>unknown</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> failoverState() {
-        return readText("failover-state");
+    public Optional<ValueOrText<FailoverState>> failoverState() {
+        return readOpenWord("failover-state", FailoverState.values());
     }
 
     /**
      * ha-capacity. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong haCapacity() {
         return readInteger("ha-capacity");
@@ -189,8 +223,9 @@ public final class DeviceObject extends TypedObject {
     /**
      * hostname.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> hostname() {
         return readText("hostname");
@@ -199,8 +234,9 @@ public final class DeviceObject extends TypedObject {
     /**
      * inactive-modules.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> inactiveModules() {
         return readText("inactive-modules");
@@ -209,18 +245,31 @@ public final class DeviceObject extends TypedObject {
     /**
      * key.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> keyValue() {
-        return readText("key");
+    public Optional<KeyObject> key() {
+        return keyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #key}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<KeyObject>> keyLink() {
+        return readLink("key", KeyObject.class);
     }
 
     /**
      * location.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> location() {
         return readText("location");
@@ -229,18 +278,20 @@ public final class DeviceObject extends TypedObject {
     /**
      * management-ip.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> managementIp() {
-        return readText("management-ip");
+    public Optional<Address> managementIp() {
+        return readAddress("management-ip");
     }
 
     /**
      * marketing-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> marketingName() {
         return readText("marketing-name");
@@ -249,28 +300,31 @@ public final class DeviceObject extends TypedObject {
     /**
      * mirror-ip.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> mirrorIp() {
-        return readText("mirror-ip");
+    public Optional<Address> mirrorIp() {
+        return readAddress("mirror-ip");
     }
 
     /**
      * mirror-secondary-ip.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> mirrorSecondaryIp() {
-        return readText("mirror-secondary-ip");
+    public Optional<Address> mirrorSecondaryIp() {
+        return readAddress("mirror-secondary-ip");
     }
 
     /**
      * multicast-interface.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> multicastInterface() {
         return readText("multicast-interface");
@@ -279,18 +333,20 @@ public final class DeviceObject extends TypedObject {
     /**
      * multicast-ip.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> multicastIp() {
-        return readText("multicast-ip");
+    public Optional<Address> multicastIp() {
+        return readAddress("multicast-ip");
     }
 
     /**
      * multicast-port.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong multicastPort() {
         return readInteger("multicast-port");
@@ -299,28 +355,42 @@ public final class DeviceObject extends TypedObject {
     /**
      * optional-modules.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> optionalModules() {
-        return readText("optional-modules");
+    public Optional<List<String>> optionalModules() {
+        return readList("optional-modules", text -> text);
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * platform-id.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> platformId() {
         return readText("platform-id");
@@ -329,8 +399,9 @@ public final class DeviceObject extends TypedObject {
     /**
      * product.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> product() {
         return readText("product");
@@ -339,28 +410,31 @@ public final class DeviceObject extends TypedObject {
     /**
      * self-device. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> selfDevice() {
-        return readText("self-device");
+    public Optional<ValueOrText<SelfDevice>> selfDevice() {
+        return readOpenWord("self-device", SelfDevice.values());
     }
 
     /**
      * time-limited-modules.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> timeLimitedModules() {
-        return readText("time-limited-modules");
+    public Optional<List<String>> timeLimitedModules() {
+        return readList("time-limited-modules", text -> text);
     }
 
     /**
      * time-zone.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> timeZone() {
         return readText("time-zone");
@@ -369,8 +443,9 @@ public final class DeviceObject extends TypedObject {
     /**
      * unicast-address.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> unicastAddress() {
         return readText("unicast-address");
@@ -379,10 +454,118 @@ public final class DeviceObject extends TypedObject {
     /**
      * version.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> version() {
         return readText("version");
+    }
+
+    /**
+     * alternate-ip.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> alternateIp() {
+        return readText("alternate-ip");
+    }
+
+    /**
+     * mgmt-unicast-mode. Default: <code>both</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<MgmtUnicastMode> mgmtUnicastMode() {
+        return readWord("mgmt-unicast-mode", MgmtUnicastMode.values());
+    }
+
+    /** The words of <code>chassis-type</code>. */
+    public enum ChassisType implements Word {
+        /** <code>individual</code>. */
+        INDIVIDUAL("individual"),
+        /** <code>viprion</code>. */
+        VIPRION("viprion"),
+        ;
+
+        private final String text;
+
+        ChassisType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>failover-state</code>. */
+    public enum FailoverState implements Word {
+        /** <code>active</code>. */
+        ACTIVE("active"),
+        /** <code>standby</code>. */
+        STANDBY("standby"),
+        /** <code>unknown</code>. */
+        UNKNOWN("unknown"),
+        ;
+
+        private final String text;
+
+        FailoverState(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>self-device</code>. */
+    public enum SelfDevice implements Word {
+        /** <code>true</code>. */
+        TRUE("true"),
+        /** <code>false</code>. */
+        FALSE("false"),
+        ;
+
+        private final String text;
+
+        SelfDevice(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>mgmt-unicast-mode</code>. */
+    public enum MgmtUnicastMode implements Word {
+        /** <code>both</code>. */
+        BOTH("both"),
+        /** <code>ipv4</code>. */
+        IPV4("ipv4"),
+        /** <code>ipv6</code>. */
+        IPV6("ipv6"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        MgmtUnicastMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

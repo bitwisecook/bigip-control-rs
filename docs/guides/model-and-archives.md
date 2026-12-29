@@ -8,6 +8,26 @@ graph. Managed reads give only the fields that a caller must have. Queries,
 reports, the editor and archive readers can use the same configuration model
 and references.
 
+## Use an archive as starting evidence
+
+Select an archive that contains the required folders and parts. Load the objects and track missing fields. Use the resulting [observation coverage](../glossary.rst#term-Observation-coverage) to decide whether you can plan a change.
+
+<a id="guide-model-and-archives-flow-diagram"></a>
+
+<!-- diagram: linked observation-flow -->
+
+![The saved archive supplies an explicit load. The view and a draft can feed a preview.](observation-flow.svg)
+
+[Object model](../design/object-model.md) · [Python archive workflow](../../bindings/python/docs/reference/adaptor/archive.md) · [Diagram source](observation-flow.dot)
+
+<a id="guide-model-and-archives-flow-example"></a>
+
+Run the Python example with the binding installed. Check the printed listener address and default pool name.
+
+```bash
+python bindings/python/examples/adaptor/observe.py /Common/checkout --scf fixtures/checkout.scf
+```
+
 ## Values and identities
 
 | Concept | Use |
@@ -67,6 +87,21 @@ durations have separate inputs.
 In Python, load the archive through a device, and build the typed view with
 `View.from_observations`. A link to an object that the view does not contain keeps its
 path and has a `reason`.
+
+### Pool entry settings on an HTTPS or SVCB Wide IP
+
+A ratio on a Wide IP's pool entry belongs to that Wide IP. The same pool
+can have a different ratio in another Wide IP.
+
+In a REST fixture, an inline pool entry with its identity and ratio supplies
+a typed child in the view. The SCF fixture keeps the pool names but omits
+the typed entry settings. Check the names and the source before treating
+an empty typed pool mapping as absence.
+
+The custom observation source rejects the same nested entry with
+`bigip.observation.invalid` in the fixture. The underlying [registry](../../catalogue/types/gtm.toml)
+describes the parent field as a list of links, and the REST adaptor projects
+the entry settings into child observations.
 
 ## Queries, reports and source positions
 

@@ -1,0 +1,7 @@
+# A browser has no clock and no thread that can sleep, and these calls stop the
+# program there.
+disallowed-methods = [
+    { path = "std::time::Instant::now", reason = "it panics in a browser: use bigip_call::clock::Instant" },
+    { path = "std::time::SystemTime::now", reason = "it panics in a browser: use bigip_call::clock::wall_time" },
+    { path = "std::thread::sleep", reason = "it panics in a browser: use Call::sleep or bigip_call::clock::sleep" },
+]

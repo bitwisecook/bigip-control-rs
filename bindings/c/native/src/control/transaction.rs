@@ -678,6 +678,43 @@ pub unsafe extern "C" fn bigip_device_declared_workload(
     })
 }
 
+/// Drafts deployment for one AS3 tenant. No I/O.
+///
+/// # Safety
+/// The document, tenant, owner and any non-null request ID are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_as3_workload(
+    device: Option<&DeviceHandle>,
+    document: *const c_char,
+    tenant: *const c_char,
+    owner: *const c_char,
+    request_id: *const c_char,
+    out: Out<'_, Option<Box<TransactionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        // SAFETY: the caller promises readable text.
+        let (document, tenant, owner, id) = unsafe {
+            (
+                text_in(document, "AS3 declaration")?,
+                text_in(tenant, "AS3 tenant")?,
+                text_in(owner, "owner")?,
+                request_id_of(request_id)?,
+            )
+        };
+        let json = serde_json::from_str(document).map_err(|_| invalid("invalid AS3 JSON"))?;
+        let declaration = bigip_control::application::as3::Declaration::from_json(json)
+            .map_err(|_| invalid("invalid AS3 declaration"))?;
+        Ok(TransactionHandle::new(device.device.as3_workload(
+            &declaration,
+            tenant,
+            owner,
+            id,
+        )?))
+    })
+}
+
 /// Plans irreversible retirement of a Declarative API application. No I/O.
 ///
 /// # Safety
@@ -1112,6 +1149,16 @@ pub extern "C" fn bigip_transaction_load(
     done(error, || io(tx, call, |tx, call| draft(tx)?.load(call)))
 }
 
+/// Runs native AS3 comparison, which can record state on the device, then loads the baseline.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_transaction_compare(
+    tx: Option<&TransactionHandle>,
+    call: Option<&CallHandle>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    done(error, || io(tx, call, |tx, call| draft(tx)?.compare(call)))
+}
+
 /// The pure preview. It does no I/O.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_transaction_preview(
@@ -1199,6 +1246,36 @@ pub extern "C" fn bigip_transaction_qualify(
         let preview = io(tx, call, |tx, call| draft(tx)?.qualify(call))?;
         Ok(PreviewHandle::new(&preview))
     })
+}
+
+/// Finds the run that the request ID already has for the same change. The
+/// output is NULL if the journal has none.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_transaction_find_run(
+    tx: Option<&TransactionHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<RunHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let mut found = None;
+    let result = done(error, || {
+        found = io(tx, call, |tx, _| {
+            let run = draft(tx)?.find_run()?;
+            if run.is_some() {
+                tx.run
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .clone_from(&run);
+            }
+            Ok(run)
+        })?
+        .map(|run| Box::new(RunHandle::new(run)));
+        Ok(())
+    });
+    if let Some(out) = out {
+        out.write(found);
+    }
+    result
 }
 
 /// Qualifies, admits with the request ID, and gives the run without a wait.

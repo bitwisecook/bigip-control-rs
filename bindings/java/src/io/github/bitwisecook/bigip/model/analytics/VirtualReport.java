@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.analytics;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +23,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>analytics/virtual/report</code>. Access: read.
  */
-public final class VirtualReport extends TypedObject {
+public final class VirtualReport extends TypedObject implements Named<VirtualReport> {
     /** The kind. */
     public static final String KIND = "analytics/virtual/report";
 
@@ -27,30 +31,22 @@ public final class VirtualReport extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public VirtualReport(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, VirtualReport> allIn(View view) {
-        return all(view, KIND, VirtualReport::new);
+    public VirtualReport(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * device.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> device() {
         return readText("device");
@@ -59,8 +55,9 @@ public final class VirtualReport extends TypedObject {
     /**
      * device-group.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> deviceGroup() {
         return readText("device-group");
@@ -69,8 +66,9 @@ public final class VirtualReport extends TypedObject {
     /**
      * device-list.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> deviceList() {
         return readText("device-list");
@@ -79,8 +77,9 @@ public final class VirtualReport extends TypedObject {
     /**
      * displayed-measure.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> displayedMeasure() {
         return readText("displayed-measure");
@@ -89,8 +88,9 @@ public final class VirtualReport extends TypedObject {
     /**
      * drilldown.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> drilldown() {
         return readText("drilldown");
@@ -99,18 +99,20 @@ public final class VirtualReport extends TypedObject {
     /**
      * email-addresses.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> emailAddresses() {
-        return readText("email-addresses");
+    public Optional<List<String>> emailAddresses() {
+        return readList("email-addresses", text -> text);
     }
 
     /**
      * file.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> file() {
         return readText("file");
@@ -119,18 +121,20 @@ public final class VirtualReport extends TypedObject {
     /**
      * format. Default: <code>csv-aggregated</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> format() {
-        return readText("format");
+    public Optional<Format> format() {
+        return readWord("format", Format.values());
     }
 
     /**
      * limit.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong limit() {
         return readInteger("limit");
@@ -139,18 +143,20 @@ public final class VirtualReport extends TypedObject {
     /**
      * measures.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> measures() {
-        return readText("measures");
+    public Optional<List<ValueOrText<Measures>>> measures() {
+        return readList("measures", text -> openWord(text, Measures.values()));
     }
 
     /**
      * order-by.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> orderBy() {
         return readText("order-by");
@@ -159,8 +165,9 @@ public final class VirtualReport extends TypedObject {
     /**
      * range.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> range() {
         return readText("range");
@@ -169,20 +176,113 @@ public final class VirtualReport extends TypedObject {
     /**
      * smtp-config-override.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> smtpConfigOverride() {
-        return readText("smtp-config-override");
+    public Optional<io.github.bitwisecook.bigip.model.sys.SmtpServer> smtpConfigOverride() {
+        return smtpConfigOverrideLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #smtpConfigOverride}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>>
+            smtpConfigOverrideLink() {
+        return readLink(
+                "smtp-config-override", io.github.bitwisecook.bigip.model.sys.SmtpServer.class);
     }
 
     /**
      * view-by.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> viewBy() {
         return readText("view-by");
+    }
+
+    /** The words of <code>format</code>. */
+    public enum Format implements Word {
+        /** <code>csv-aggregated</code>. */
+        CSV_AGGREGATED("csv-aggregated"),
+        /** <code>csv-time-series</code>. */
+        CSV_TIME_SERIES("csv-time-series"),
+        /** <code>pdf</code>. */
+        PDF("pdf"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Format(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>measures</code>. */
+    public enum Measures implements Word {
+        /** <code>total-client-packets-in</code>. */
+        TOTAL_CLIENT_PACKETS_IN("total-client-packets-in"),
+        /** <code>total-client-packets-out</code>. */
+        TOTAL_CLIENT_PACKETS_OUT("total-client-packets-out"),
+        /** <code>total-server-packets-in</code>. */
+        TOTAL_SERVER_PACKETS_IN("total-server-packets-in"),
+        /** <code>total-server-packets-out</code>. */
+        TOTAL_SERVER_PACKETS_OUT("total-server-packets-out"),
+        /** <code>total-client-bits-in</code>. */
+        TOTAL_CLIENT_BITS_IN("total-client-bits-in"),
+        /** <code>total-client-bits-out</code>. */
+        TOTAL_CLIENT_BITS_OUT("total-client-bits-out"),
+        /** <code>total-server-bits-in</code>. */
+        TOTAL_SERVER_BITS_IN("total-server-bits-in"),
+        /** <code>total-server-bits-out</code>. */
+        TOTAL_SERVER_BITS_OUT("total-server-bits-out"),
+        /** <code>total-client-conns</code>. */
+        TOTAL_CLIENT_CONNS("total-client-conns"),
+        /** <code>avg-client-concurrent-conns</code>. */
+        AVG_CLIENT_CONCURRENT_CONNS("avg-client-concurrent-conns"),
+        /** <code>max-client-concurrent-conns</code>. */
+        MAX_CLIENT_CONCURRENT_CONNS("max-client-concurrent-conns"),
+        /** <code>total-server-conns</code>. */
+        TOTAL_SERVER_CONNS("total-server-conns"),
+        /** <code>avg-server-concurrent-conns</code>. */
+        AVG_SERVER_CONCURRENT_CONNS("avg-server-concurrent-conns"),
+        /** <code>max-server-concurrent-conns</code>. */
+        MAX_SERVER_CONCURRENT_CONNS("max-server-concurrent-conns"),
+        /** <code>total-syncookies</code>. */
+        TOTAL_SYNCOOKIES("total-syncookies"),
+        /** <code>total-syncookies-accepts</code>. */
+        TOTAL_SYNCOOKIES_ACCEPTS("total-syncookies-accepts"),
+        /** <code>total-syncookies-rejects</code>. */
+        TOTAL_SYNCOOKIES_REJECTS("total-syncookies-rejects"),
+        /** <code>total-hw-syncookies</code>. */
+        TOTAL_HW_SYNCOOKIES("total-hw-syncookies"),
+        /** <code>total-hw-syncookies-accepts</code>. */
+        TOTAL_HW_SYNCOOKIES_ACCEPTS("total-hw-syncookies-accepts"),
+        ;
+
+        private final String text;
+
+        Measures(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

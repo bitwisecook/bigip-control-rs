@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>asm/policy/header</code> in a transaction. A setter sets a field, and a
@@ -22,11 +21,10 @@ public final class PolicyHeaderEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyHeaderEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyHeaderEdit(Draft tx, Named<PolicyHeader> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,168 +41,252 @@ public final class PolicyHeaderEdit extends Edit {
     /**
      * Sets: Header name. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setNameValue(String value) {
-        change("name", value, "clearName");
+    public PolicyHeaderEdit setNameValue(String value) {
+        change("name", value);
+        return this;
     }
 
-    /** Clears <code>name</code>: the field takes its default. */
-    public void clearName() {
+    /**
+     * Clears <code>name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyHeaderEdit clearName() {
         clearField("name");
+        return this;
     }
 
     /**
      * Sets: Type. Default: <code>explicit</code>. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setType(String value) {
-        change("type", value, "clearType");
+    public PolicyHeaderEdit setType(PolicyHeader.Type value) {
+        change("type", value);
+        return this;
     }
 
-    /** Clears <code>type</code>: the field takes its default. */
-    public void clearType() {
+    /**
+     * Clears <code>type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyHeaderEdit clearType() {
         clearField("type");
+        return this;
     }
 
     /**
      * Sets: Mandatory. Default: <code>false</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMandatory(boolean value) {
-        change("mandatory", Value.of(value));
+    public PolicyHeaderEdit setMandatory(boolean value) {
+        change("mandatory", value);
+        return this;
     }
 
-    /** Clears <code>mandatory</code>: the field takes its default. */
-    public void clearMandatory() {
+    /**
+     * Clears <code>mandatory</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyHeaderEdit clearMandatory() {
         clearField("mandatory");
+        return this;
     }
 
     /**
      * Sets: Check signatures. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCheckSignatures(boolean value) {
-        change("check-signatures", Value.of(value));
+    public PolicyHeaderEdit setCheckSignatures(boolean value) {
+        change("check-signatures", value);
+        return this;
     }
 
-    /** Clears <code>check-signatures</code>: the field takes its default. */
-    public void clearCheckSignatures() {
+    /**
+     * Clears <code>check-signatures</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyHeaderEdit clearCheckSignatures() {
         clearField("check-signatures");
+        return this;
     }
 
     /**
      * Sets: Allow repeated occurrences.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAllowRepeatedOccurrences(boolean value) {
-        change("allow-repeated-occurrences", Value.of(value));
+    public PolicyHeaderEdit setAllowRepeatedOccurrences(boolean value) {
+        change("allow-repeated-occurrences", value);
+        return this;
     }
 
-    /** Clears <code>allow-repeated-occurrences</code>: the field takes its default. */
-    public void clearAllowRepeatedOccurrences() {
+    /**
+     * Clears <code>allow-repeated-occurrences</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyHeaderEdit clearAllowRepeatedOccurrences() {
         clearField("allow-repeated-occurrences");
+        return this;
     }
 
     /**
      * Sets: Mask value in logs. Default: <code>false</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setMaskValueInLogs(boolean value) {
-        change("mask-value-in-logs", Value.of(value));
+    public PolicyHeaderEdit setMaskValueInLogs(boolean value) {
+        change("mask-value-in-logs", value);
+        return this;
     }
 
-    /** Clears <code>mask-value-in-logs</code>: the field takes its default. */
-    public void clearMaskValueInLogs() {
+    /**
+     * Clears <code>mask-value-in-logs</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyHeaderEdit clearMaskValueInLogs() {
         clearField("mask-value-in-logs");
+        return this;
     }
 
     /**
      * Sets: Detect a binary value.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAutoDetectBinaryValue(boolean value) {
-        change("auto-detect-binary-value", Value.of(value));
+    public PolicyHeaderEdit setAutoDetectBinaryValue(boolean value) {
+        change("auto-detect-binary-value", value);
+        return this;
     }
 
-    /** Clears <code>auto-detect-binary-value</code>: the field takes its default. */
-    public void clearAutoDetectBinaryValue() {
+    /**
+     * Clears <code>auto-detect-binary-value</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyHeaderEdit clearAutoDetectBinaryValue() {
         clearField("auto-detect-binary-value");
+        return this;
     }
 
     /**
      * Sets: Base64 decoding of the value.
      *
-     * @param value the value. Null is refused: call <code>clearDecodeValueAsBase64</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDecodeValueAsBase64(String value) {
-        change("decode-value-as-base64", value, "clearDecodeValueAsBase64");
+    public PolicyHeaderEdit setDecodeValueAsBase64(String value) {
+        change("decode-value-as-base64", value);
+        return this;
     }
 
-    /** Clears <code>decode-value-as-base64</code>: the field takes its default. */
-    public void clearDecodeValueAsBase64() {
+    /**
+     * Clears <code>decode-value-as-base64</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyHeaderEdit clearDecodeValueAsBase64() {
         clearField("decode-value-as-base64");
+        return this;
     }
 
     /**
      * Sets: HTML normalisation.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setHtmlNormalization(boolean value) {
-        change("html-normalization", Value.of(value));
+    public PolicyHeaderEdit setHtmlNormalization(boolean value) {
+        change("html-normalization", value);
+        return this;
     }
 
-    /** Clears <code>html-normalization</code>: the field takes its default. */
-    public void clearHtmlNormalization() {
+    /**
+     * Clears <code>html-normalization</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyHeaderEdit clearHtmlNormalization() {
         clearField("html-normalization");
+        return this;
     }
 
     /**
      * Sets: Violations of normalisation.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setNormalizationViolations(boolean value) {
-        change("normalization-violations", Value.of(value));
+    public PolicyHeaderEdit setNormalizationViolations(boolean value) {
+        change("normalization-violations", value);
+        return this;
     }
 
-    /** Clears <code>normalization-violations</code>: the field takes its default. */
-    public void clearNormalizationViolations() {
+    /**
+     * Clears <code>normalization-violations</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyHeaderEdit clearNormalizationViolations() {
         clearField("normalization-violations");
+        return this;
     }
 
     /**
      * Sets: Percent decoding.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setPercentDecoding(boolean value) {
-        change("percent-decoding", Value.of(value));
+    public PolicyHeaderEdit setPercentDecoding(boolean value) {
+        change("percent-decoding", value);
+        return this;
     }
 
-    /** Clears <code>percent-decoding</code>: the field takes its default. */
-    public void clearPercentDecoding() {
+    /**
+     * Clears <code>percent-decoding</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyHeaderEdit clearPercentDecoding() {
         clearField("percent-decoding");
+        return this;
     }
 
     /**
      * Sets: URL normalisation.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setUrlNormalization(boolean value) {
-        change("url-normalization", Value.of(value));
+    public PolicyHeaderEdit setUrlNormalization(boolean value) {
+        change("url-normalization", value);
+        return this;
     }
 
-    /** Clears <code>url-normalization</code>: the field takes its default. */
-    public void clearUrlNormalization() {
+    /**
+     * Clears <code>url-normalization</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyHeaderEdit clearUrlNormalization() {
         clearField("url-normalization");
+        return this;
     }
 }

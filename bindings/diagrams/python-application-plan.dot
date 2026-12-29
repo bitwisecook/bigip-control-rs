@@ -1,0 +1,24 @@
+digraph python_application_plan {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    release [label="Release names topology and revisions"];
+    ingress [label="Ingress ties a listener to two pools"];
+    bluegreen [label="BlueGreen promotes directly"];
+    canary [label="Canary gives intermediate shares"];
+    validate [label="Validate and plan"];
+    plan [label="ReleasePlan orders the stages"];
+    stage [label="ReleaseStage records shifts and steps"];
+    allocation [label="TrafficAllocation compares weights"];
+    weight [label="WeightedTarget names one share"];
+    step [label="StageStep gives prerequisites"];
+    ingress -> release;
+    bluegreen -> release;
+    canary -> release;
+    release -> validate;
+    validate -> plan;
+    plan -> stage;
+    stage -> allocation;
+    allocation -> weight;
+    stage -> step;
+}

@@ -8,39 +8,152 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * asm/action-items.
  *
- * <p>Kind <code>asm/action-items</code>. Access: refer.
+ * <p>Kind <code>asm/action-items</code>. Access: read.
  */
-public final class ActionItems extends TypedObject {
+public final class ActionItems extends TypedObject implements Named<ActionItems> {
     /** The kind. */
     public static final String KIND = "asm/action-items";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ActionItems(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public ActionItems(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * created-date-time. Unit: seconds since 1970. The device sets it.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, ActionItems> allIn(View view) {
-        return all(view, KIND, ActionItems::new);
+    public Optional<Instant> createdDateTime() {
+        return readTime("created-date-time");
+    }
+
+    /**
+     * id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> id() {
+        return readText("id");
+    }
+
+    /**
+     * message.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> message() {
+        return readText("message");
+    }
+
+    /**
+     * severity. Default: <code>low</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Severity>> severity() {
+        return readOpenWord("severity", Severity.values());
+    }
+
+    /**
+     * severity-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> severityEnums() {
+        return readList("severity-enums", text -> text);
+    }
+
+    /**
+     * type. Default: <code>policy-summary</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Type>> type() {
+        return readOpenWord("type", Type.values());
+    }
+
+    /**
+     * type-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> typeEnums() {
+        return readList("type-enums", text -> text);
+    }
+
+    /** The words of <code>severity</code>. */
+    public enum Severity implements Word {
+        /** <code>high</code>. */
+        HIGH("high"),
+        /** <code>low</code>. */
+        LOW("low"),
+        ;
+
+        private final String text;
+
+        Severity(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>missing-sync-group</code>. */
+        MISSING_SYNC_GROUP("missing-sync-group"),
+        /** <code>policy-summary</code>. */
+        POLICY_SUMMARY("policy-summary"),
+        ;
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

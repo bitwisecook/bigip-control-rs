@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: MIT
 
-// Checks that an agent can supply the secrets of a plan.
+// Make sure that an agent can supply the secrets of a plan.
+//
+// The program shows the size of each secret, and never its value. It does not connect to a device.
+//
+//   ./secrets agent.toml manifest.json
 
 #include "c/bigip.h"
 
@@ -22,7 +26,7 @@ static char *read_file(const char *path, size_t *length) {
     return text;
 }
 
-// Reads a secret that another program, such as Vault Agent, writes to a file.
+// Reads a secret that another program, for example Vault Agent, writes to a file.
 static bool mounted_file(void *context, const bigip_secret_lookup *lookup, bigip_secret_answer *answer) {
     (void)context;
     const char *directory = bigip_secret_lookup_setting(lookup, "directory");
@@ -55,6 +59,7 @@ static int fail(char *error) {
     return EXIT_FAILURE;
 }
 
+// Gets the secrets that the plan needs, for each device.
 static int check(const bigip_secret_agent *agent, const char *manifest, size_t length) {
     char *error = NULL;
     const bigip_estate_secrets *secrets =
@@ -65,6 +70,7 @@ static int check(const bigip_secret_agent *agent, const char *manifest, size_t l
     for (size_t i = 0; bigip_estate_secret_at(secrets, i, &item); ++i) {
         printf("%s ", item.authority);
         print_token(&item.token);
+        // Ask the agent for the value. A refusal has a reason, for example "denied".
         bigip_secret_reason reason;
         const bigip_secret_value *value =
             bigip_secret_agent_get(agent, application, &item.token, &reason, NULL);
@@ -91,11 +97,13 @@ int main(int argc, char **argv) {
     if (!text || !manifest) {
         perror("cannot read the files");
     } else {
+        // The map of names tells which source has each secret.
         char *error = NULL;
         const bigip_secret_map *map = bigip_secret_map_parse(text, &error);
         if (!map) {
             fail(error);
         } else {
+            // Make an agent from the map. It uses this program's function for the source "file".
             const bigip_secret_resolver *files = bigip_secret_resolver_new(mounted_file, NULL, NULL, &error);
             const bigip_secret_agent_resolver resolver = {"file", files};
             const bigip_secret_agent *agent = files ? bigip_secret_agent_new(map, &resolver, 1, &error) : NULL;

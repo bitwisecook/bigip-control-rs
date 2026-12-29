@@ -69,6 +69,33 @@ pub(super) fn declared(pointer: &str, token: &SecretToken, value: &str) -> Resul
     .delivered(Delivery::NotSent))
 }
 
+/// Refuses an encrypted secret of an AS3 declaration with a double quote or a
+/// backslash. BIG-IP adds a backslash before each one in the password of an HTTP
+/// monitor, and no lab result shows that AS3 prevents this.
+///
+/// # Errors
+/// As [`check`].
+#[cfg(feature = "document-types")]
+pub(super) fn as3(
+    protected: &bigip_application::as3::deployment::Protected,
+    value: &[u8],
+) -> Result<(), Problem> {
+    use bigip_application::as3::deployment::Form;
+    if protected.form != Form::Ciphertext || !value.iter().any(|byte| matches!(byte, b'"' | b'\\'))
+    {
+        return Ok(());
+    }
+    Err(secret::problem(
+        "invalid_value",
+        format!(
+            "the value for {} in {} has a double quote or a backslash, and BIG-IP can store \
+             a different value, so the declaration was not sent",
+            protected.token, protected.path
+        ),
+    )
+    .delivered(Delivery::NotSent))
+}
+
 /// Refuses a Declarative Onboarding document that has a secret with a double
 /// quote or a backslash. DO 1.47.0 accepts a double quote, or a backslash at the
 /// end, with 202, and then rolls the task back (LAB-74). No device has shown

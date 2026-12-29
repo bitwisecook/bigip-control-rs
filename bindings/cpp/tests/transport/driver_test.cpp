@@ -28,6 +28,13 @@ public:
         if (request.target == "/mgmt/tm/cm/device") {
             return answer(R"({"items":[{"selfDevice":true,"machineId":"lab"}]})");
         }
+        if (request.target == "/mgmt/tm/ltm/monitor/http?"
+            "%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition"
+            "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0") {
+            return answer(R"({"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":1,)"
+                          R"("items":[{"name":"probe","partition":"Common","fullPath":"/Common/probe",)"
+                          R"("generation":12,"interval":5}]})");
+        }
         throw std::invalid_argument("Unexpected request");
     }
 
@@ -98,6 +105,24 @@ int main() {
         assert(refused && sent == 0);
         device->before_answer = [] {};
     }
+    const auto inventory = [&] {
+        const auto driver = bigip::Driver::rest(Connection::exchange(device));
+        return driver.inventory({"site", "ltm/monitor/http", "Common", {"interval"}, 2, 2});
+    }();
+    assert(inventory.authority() == "site" && inventory.member() == "machineId:lab");
+    assert(inventory.version() == "21.1.0.1" && inventory.build() == "0.0.26");
+    assert(inventory.size() == 1 && inventory.read_at_ms() > 0);
+    const auto row = inventory.at(0);
+    assert(row.key().name() == "/Common/probe" && row.revision() == 12);
+    assert(row.fields().size() == 1 && row.differences().empty());
+    assert(std::get<std::int64_t>(row.at("interval").value.variant()) == 5);
+    bool outside = false;
+    try {
+        inventory.at(1);
+    } catch (const std::out_of_range &) {
+        outside = true;
+    }
+    assert(outside);
     assert(device.use_count() == 1); // the library released the driver
     bool refused = false;
     try {

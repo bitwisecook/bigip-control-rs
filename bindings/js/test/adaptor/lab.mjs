@@ -5,7 +5,7 @@
 // the tests of the C binding in bindings/c/tests/adaptor.
 
 import assert from "node:assert/strict";
-import { Adaptor, BigipError, Connection, FixtureDevice, RestDriver } from "../../index.mjs";
+import { Adaptor, BigipError, Connection, FixtureDevice, RestDriver } from "bigip-control";
 
 // The adaptor needs the native module, which tools/node_binding.py builds.
 export let skip = false;
@@ -33,3 +33,6 @@ export async function rejectsWith(promise, code) {
     return true;
   });
 }
+
+/** Whether a request asks for the folder that AS3 makes. A device without AS3 answers 404. */
+export const asksForAs3 = ({ target }) => target.split("?")[0] === "/mgmt/tm/sys/folder/~Common~appsvcs";

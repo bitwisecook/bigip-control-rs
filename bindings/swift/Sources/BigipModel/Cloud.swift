@@ -5,27 +5,35 @@
 
 import BigipAdaptor
 import BigipErrors
+import BigipSecret
+import Foundation
 
-/// The kinds of the module `cloud`: a struct that reads each kind from an observation, and an
-/// edit struct for each kind that the library can manage.
-public enum Cloud {}
+/// The kinds of the module `cloud`: a struct for the objects of each kind, and an edit struct
+/// for each kind that the library can manage.
+public enum Cloud {
+    static let kinds: [any BigipModel.TypedObject.Type] = [
+        CmDeviceGroup.self,
+        LtmNodeAddresses.self,
+        LtmPoolMembers.self,
+        LtmPools.self,
+        LtmVirtualServers.self,
+        ServicesIapp.self,
+    ]
+}
 
 extension Cloud {
     /// cloud/cm/device-group.
     ///
     /// Kind `cloud/cm/device-group`. Access: refer.
-    public struct CmDeviceGroup: BigipModel.ModelObject {
+    public struct CmDeviceGroup: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "cloud/cm/device-group"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Cloud.CmDeviceGroup")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -33,18 +41,15 @@ extension Cloud {
     /// cloud/ltm/node-addresses.
     ///
     /// Kind `cloud/ltm/node-addresses`. Access: refer.
-    public struct LtmNodeAddresses: BigipModel.ModelObject {
+    public struct LtmNodeAddresses: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "cloud/ltm/node-addresses"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Cloud.LtmNodeAddresses")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -52,76 +57,149 @@ extension Cloud {
     /// cloud/ltm/pool-members.
     ///
     /// Kind `cloud/ltm/pool-members`. Access: refer.
-    public struct LtmPoolMembers: BigipModel.ModelObject {
+    public struct LtmPoolMembers: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "cloud/ltm/pool-members"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Cloud.LtmPoolMembers")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
 
     /// cloud/ltm/pools.
     ///
-    /// Kind `cloud/ltm/pools`. Access: refer.
-    public struct LtmPools: BigipModel.ModelObject {
+    /// Kind `cloud/ltm/pools`. Access: read.
+    public struct LtmPools: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "cloud/ltm/pools"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Cloud.LtmPools")
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
+        /// auth-partition.
+        public var authPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try authPartitionLink?.target }
+        }
+
+        /// The link of `authPartition`, with the name of its target. It does not follow the link.
+        public var authPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("auth-partition") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// last-update-micros.
+        public var lastUpdateMicros: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
+        }
+
+        /// object-id.
+        public var objectId: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("object-id") }
+        }
+
+        /// pool-member-references.
+        public var poolMemberReferences: BigipModel.Links<BigipModel.Cloud.LtmPoolMembers> {
+            get throws(BigipErrors.BigipError) { try _links("pool-member-references") }
         }
     }
 
     /// cloud/ltm/virtual-servers.
     ///
-    /// Kind `cloud/ltm/virtual-servers`. Access: refer.
-    public struct LtmVirtualServers: BigipModel.ModelObject {
+    /// Kind `cloud/ltm/virtual-servers`. Access: read.
+    public struct LtmVirtualServers: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "cloud/ltm/virtual-servers"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Cloud.LtmVirtualServers")
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
+        /// address.
+        public var address: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("address") }
+        }
+
+        /// auth-partition.
+        public var authPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try authPartitionLink?.target }
+        }
+
+        /// The link of `authPartition`, with the name of its target. It does not follow the link.
+        public var authPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("auth-partition") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// last-update-micros.
+        public var lastUpdateMicros: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
+        }
+
+        /// object-id.
+        public var objectId: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("object-id") }
+        }
+
+        /// pool-reference.
+        public var poolReference: BigipModel.Cloud.LtmPools? {
+            get throws(BigipErrors.BigipError) { try poolReferenceLink?.target }
+        }
+
+        /// The link of `poolReference`, with the name of its target. It does not follow the link.
+        public var poolReferenceLink: BigipModel.Link<BigipModel.Cloud.LtmPools>? {
+            get throws(BigipErrors.BigipError) { try _link("pool-reference") }
+        }
+
+        /// port.
+        public var port: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("port") }
         }
     }
 
     /// cloud/services/iapp.
     ///
-    /// Kind `cloud/services/iapp`. Access: refer.
-    public struct ServicesIapp: BigipModel.ModelObject {
+    /// Kind `cloud/services/iapp`. Access: read.
+    public struct ServicesIapp: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "cloud/services/iapp"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Cloud.ServicesIapp")
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
+        /// items.
+        public var items: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("items") }
+        }
+
+        /// last-update-micros.
+        public var lastUpdateMicros: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
         }
     }
 }

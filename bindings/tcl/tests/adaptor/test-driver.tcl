@@ -118,9 +118,9 @@ proc ::adaptor_test::a_secret_write_example_uses_the_native_transaction {root} {
     }
 }
 
-# A device with no iApp service, and a folder for it.
+# A device with no iApp service and no AS3, and a folder for the service.
 proc ::adaptor_test::iapp_reply {request} {
-    set status [expr {[string first /application/service/ [dict get $request target]] < 0 ? 200 : 404}]
+    set status [expr {[regexp {/application/service/|~appsvcs} [dict get $request target]] ? 404 : 200}]
     return [dict create status $status headers {Content-Type application/json} body {{"fullPath":"/P"}}]
 }
 
@@ -128,7 +128,7 @@ proc ::adaptor_test::the_inputs_of_an_iapp_give_a_warning {} {
     set adaptor [::bigip::Adaptor open [dict create east-a [exchange_driver ::adaptor_test::iapp_reply]]]
     try {
         set device [$adaptor device east-a]
-        set service [$device key sys/application/service /P/shop.app/shop]
+        set service [$device ref sys/application/service /P/shop.app/shop]
         set tx [$device transaction]
         $tx set $service review {{"path":"/P/web","generation":5}}
         $tx secret $service parameters [::bigip::SecretToken new inputs {version v1}]
@@ -157,7 +157,7 @@ proc ::adaptor_test::an_exchange_in_tcl_carries_a_secret {} {
         -providers [dict create secrets ::adaptor_test::resolve]]
     try {
         set device [$adaptor device east-a]
-        set probe [$device key ltm/monitor/http /P/probe]
+        set probe [$device ref ltm/monitor/http /P/probe]
         set tx [$device transaction]
         $tx secret $probe password [::bigip::SecretToken new probe-v1]
         $tx load
@@ -195,12 +195,12 @@ proc ::adaptor_test::an_exchange_in_tcl_carries_a_secret {} {
 
         # The library refuses a second call while it waits for the exchange.
         proc ::adaptor_test::reenter {device request} {
-            $device load -kind ltm/pool
+            $device load -kinds ltm/pool
         }
         set nested [::bigip::Adaptor open [dict create east-a \
             [exchange_driver [list ::adaptor_test::reenter $device]]]]
         try {
-            set options [refused {BIGIP} {[$nested device east-a] load -kind ltm/pool}]
+            set options [refused {BIGIP} {[$nested device east-a] load -kinds ltm/pool}]
             same [dict get [lindex [dict get $options -errorcode] 3] delivery] maybe-delivered \
                 "delivery of an exchange without an answer"
         } finally {
@@ -230,7 +230,7 @@ proc ::adaptor_test::a_limit_ends_a_held_wait_and_not_the_run {} {
     try {
         set device [$adaptor device east-a]
         set tx [$device transaction -request-id held-1]
-        $tx set [$device key ltm/pool $pool] [list members $web1 ratio] 6
+        $tx set [$device ref ltm/pool $pool] [list members $web1 ratio] 6
         $tx load
         set before [clock milliseconds]
         set options [refused {BIGIP CANCELLED bigip.wait.timeout} {$tx commit -timeout 300}]
@@ -276,14 +276,14 @@ proc ::adaptor_test::an_interp_cancel_ends_a_wait {} {
     set adaptor [::bigip::Adaptor open [dict create east-a [exchange_driver [list ::adaptor_test::cancel $lab]]]]
     try {
         set device [$adaptor device east-a]
-        set key [$device key ltm/pool $pool]
+        set key [$device ref ltm/pool $pool]
         set tx [$device transaction -request-id cancelled-1]
         $tx set $key [list members $web1 ratio] 9
         refused {TCL CANCEL} {$tx commit}
         same $cancelled 1 "the exchange cancelled"
         if {[$tx run] eq {}} {error "the cancel left no run"}
         # The cancel ended: the interpreter goes on.
-        same [dict get [$device load -keys [list $key]] authority] east-a "a load after the cancel"
+        same [[$device load -keys [list $key]] authority] east-a "a load after the cancel"
     } finally {
         $adaptor destroy
         $lab destroy

@@ -1,0 +1,23 @@
+digraph python_log_forwarding {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    filter [label="LogConfigFilter
+Read saved level and source"];
+    filter_link [label="LogConfigFilterLinks.publisher
+Read the named publisher link"];
+    publisher [label="LogConfigPublisher
+Read the identity and description"];
+    syslog [label="Remote syslog destination
+Read message format and defaults"];
+    syslog_link [label="Remote syslog links
+Read the named transport link"];
+    transport [label="Remote logging transport
+Read protocol and distribution"];
+    pool_link [label="Remote transport links
+Read the named pool link"];
+    pool [label="Pool
+Read the collector configuration"];
+    { rank=same; filter; syslog; }
+    filter -> filter_link -> publisher;
+    syslog -> syslog_link -> transport -> pool_link -> pool;
+}

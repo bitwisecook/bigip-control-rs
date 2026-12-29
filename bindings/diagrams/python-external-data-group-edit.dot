@@ -1,0 +1,13 @@
+digraph python_external_data_group_edit {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    observed [label="DataGroupExternal\nExisting object with a file reference"];
+    draft [label="DataGroupExternalEdit\nProposed file name in the draft"];
+    load [label="Transaction.load\nRead the existing file reference"];
+    preview [label="Transaction.preview\nCheck the requested field change"];
+    blockers [label="Preview.blockers\nThe field can only be set at creation"];
+    observed -> draft [label="select existing key"];
+    draft -> load;
+    load -> preview;
+    preview -> blockers [label="no run or write"];
+}

@@ -8,9 +8,12 @@ package io.github.bitwisecook.bigip.model.auth;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.LinkOrWord;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +21,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>auth/remote-user</code>. Access: read.
  */
-public final class RemoteUser extends TypedObject {
+public final class RemoteUser extends TypedObject implements Named<RemoteUser> {
     /** The kind. */
     public static final String KIND = "auth/remote-user";
 
@@ -26,50 +29,44 @@ public final class RemoteUser extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public RemoteUser(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, RemoteUser> allIn(View view) {
-        return all(view, KIND, RemoteUser::new);
+    public RemoteUser(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * default-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultPartition() {
-        return readText("default-partition");
+    public Optional<LinkOrWord<Partition>> defaultPartition() {
+        return readLinkOrWord("default-partition", Partition.class);
     }
 
     /**
      * default-role.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultRole() {
-        return readText("default-role");
+    public Optional<ValueOrText<DefaultRole>> defaultRole() {
+        return readOpenWord("default-role", DefaultRole.values());
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -78,10 +75,83 @@ public final class RemoteUser extends TypedObject {
     /**
      * remote-console-access.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> remoteConsoleAccess() {
-        return readText("remote-console-access");
+    public Optional<RemoteConsoleAccess> remoteConsoleAccess() {
+        return readWord("remote-console-access", RemoteConsoleAccess.values());
+    }
+
+    /** The words of <code>default-role</code>. */
+    public enum DefaultRole implements Word {
+        /** <code>acceleration-policy-editor</code>. */
+        ACCELERATION_POLICY_EDITOR("acceleration-policy-editor"),
+        /** <code>admin</code>. */
+        ADMIN("admin"),
+        /** <code>fraud-protection-manager</code>. */
+        FRAUD_PROTECTION_MANAGER("fraud-protection-manager"),
+        /** <code>application-editor</code>. */
+        APPLICATION_EDITOR("application-editor"),
+        /** <code>auditor</code>. */
+        AUDITOR("auditor"),
+        /** <code>firewall-manager</code>. */
+        FIREWALL_MANAGER("firewall-manager"),
+        /** <code>guest</code>. */
+        GUEST("guest"),
+        /** <code>irule-manager</code>. */
+        IRULE_MANAGER("irule-manager"),
+        /** <code>log-manager</code>. */
+        LOG_MANAGER("log-manager"),
+        /** <code>manager</code>. */
+        MANAGER("manager"),
+        /** <code>no-access</code>. */
+        NO_ACCESS("no-access"),
+        /** <code>operator</code>. */
+        OPERATOR("operator"),
+        /** <code>resource-admin</code>. */
+        RESOURCE_ADMIN("resource-admin"),
+        /** <code>user-manager</code>. */
+        USER_MANAGER("user-manager"),
+        /** <code>web-application-security-administrator</code>. */
+        WEB_APPLICATION_SECURITY_ADMINISTRATOR("web-application-security-administrator"),
+        /** <code>web-application-security-editor</code>. */
+        WEB_APPLICATION_SECURITY_EDITOR("web-application-security-editor"),
+        /** <code>web-application-security-operations-administrator</code>. */
+        WEB_APPLICATION_SECURITY_OPERATIONS_ADMINISTRATOR(
+                "web-application-security-operations-administrator"),
+        ;
+
+        private final String text;
+
+        DefaultRole(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>remote-console-access</code>. */
+    public enum RemoteConsoleAccess implements Word {
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>tmsh</code>. */
+        TMSH("tmsh"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RemoteConsoleAccess(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

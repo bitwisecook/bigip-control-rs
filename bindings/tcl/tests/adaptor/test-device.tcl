@@ -13,13 +13,13 @@ proc ::adaptor_test::a_load_gives_a_typed_view {} {
         set device [$adaptor device east-a]
         same [$device authority] east-a authority
         same [$adaptor device east-a] $device "cached device"
-        set key [$device key ltm/pool $pool]
+        set key [$device ref ltm/pool $pool]
         same $key [list ltm/pool $pool] key
 
         set view [$device load -keys [list $key]]
-        same [dict get $view authority] east-a "view authority"
-        same [dict size [dict get $view objects]] 1 "view size"
-        set observed [dict get $view objects $key]
+        same [dict get [$view to_dict] authority] east-a "view authority"
+        same [dict size [dict get [$view to_dict] objects]] 1 "view size"
+        set observed [dict get [$view to_dict] objects $key]
         same [dict get $observed presence] present presence
         same [dict get $observed source] rest source
         set mode [dict get $observed fields load-balancing-mode]
@@ -31,14 +31,14 @@ proc ::adaptor_test::a_load_gives_a_typed_view {} {
         set members [dict get $observed fields members]
         same [dict get $members type] list "members type"
         same [lindex [dict get $members value] 0] $web1 "first member"
-        same [dict get [$device load -keys [list $key] -timeout 5000] objects] [dict get $view objects] "load with a limit"
+        same [dict get [[$device load -keys [list $key] -timeout 5000] to_dict] objects] [dict get [$view to_dict] objects] "load with a limit"
 
         set options [refused {BIGIP INVALID bigip.c.argument} {$device load}]
         set fields [lindex [dict get $options -errorcode] 3]
         same [dict get $fields class] invalid class
         same [dict get $fields retryable] 0 retryable
         same [::bigip::retryable $options] 0 "retry rule"
-        refused {BIGIP INVALID bigip.key.invalid} {$device key ltm/no-such-kind /P/x}
+        refused {BIGIP INVALID bigip.key.invalid} {$device ref ltm/no-such-kind /P/x}
         refused {BIGIP INVALID bigip.tcl.argument} {$device load -colour blue}
     } finally {
         $adaptor destroy
@@ -61,7 +61,7 @@ proc ::adaptor_test::an_adoption_is_a_claim_in_the_journal_and_writes_nothing {}
     set later {}
     try {
         set device [$adaptor device east-a]
-        set key [$device key ltm/pool $pool]
+        set key [$device ref ltm/pool $pool]
         set review [$device load -keys [list $key]]
         set claims [adopt $device $key shop -expected $review]
         same [llength $claims] 1 "number of claims"
@@ -91,7 +91,7 @@ proc ::adaptor_test::a_claim_blocks_another_owner_until_it_is_relinquished {} {
     set adaptor [open_fixture $lab]
     try {
         set device [$adaptor device east-a]
-        set key [$device key ltm/pool $pool]
+        set key [$device ref ltm/pool $pool]
         adopt $device $key shop
         foreach owner {{} billing} {
             set tx [$device transaction -owner $owner]
@@ -130,19 +130,19 @@ proc ::adaptor_test::an_adoption_needs_the_object_as_reviewed {} {
     set adaptor [open_fixture $lab]
     try {
         set device [$adaptor device east-a]
-        set key [$device key ltm/pool $pool]
+        set key [$device ref ltm/pool $pool]
         set review [$device load -keys [list $key]]
         set tx [$device transaction]
         $tx set $key [list members $web1 ratio] 7
         $tx commit
         refused {BIGIP STALE bigip.adopt.changed} {adopt $device $key shop -expected $review}
         refused {BIGIP NOT-FOUND bigip.adopt.absent} {
-            $device adopt [list [$device key ltm/pool /P/none]] -owner shop -actor ops -approval CHG-1
+            $device adopt [list [$device ref ltm/pool /P/none]] -owner shop -actor ops -approval CHG-1
         }
         refused {BIGIP INVALID bigip.adopt.invalid} {$device adopt [list $key] -owner shop -actor ops}
         # A view read back from its text has no view of the library.
         refused {BIGIP INVALID bigip.tcl.argument} {
-            adopt $device $key shop -expected [dict replace $review native [dict get $review native]x]
+            adopt $device $key shop -expected $key
         }
     } finally {
         $adaptor destroy

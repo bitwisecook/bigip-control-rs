@@ -8,39 +8,42 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
+import java.util.OptionalLong;
 
 /**
  * net/lacp-globals.
  *
- * <p>Kind <code>net/lacp-globals</code>. Access: refer.
+ * <p>Kind <code>net/lacp-globals</code>. Access: read.
  */
-public final class LacpGlobals extends TypedObject {
+public final class LacpGlobals extends TypedObject implements Named<LacpGlobals> {
     /** The kind. */
     public static final String KIND = "net/lacp-globals";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public LacpGlobals(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public LacpGlobals(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * system-priority. Default: <code>32768</code>.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, LacpGlobals> allIn(View view) {
-        return all(view, KIND, LacpGlobals::new);
+    public OptionalLong systemPriority() {
+        return readInteger("system-priority");
     }
 }

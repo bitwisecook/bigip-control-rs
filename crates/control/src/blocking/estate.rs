@@ -10,7 +10,7 @@
 //! with one it resolves each switch and continues.
 
 use std::{
-    collections::BTreeSet,
+    collections::{BTreeMap, BTreeSet},
     fmt::Write as _,
     panic::{AssertUnwindSafe, catch_unwind},
     sync::{Arc, Mutex, PoisonError},
@@ -18,6 +18,7 @@ use std::{
 
 use bigip_adaptor::baseline::ha::{Convergence, GroupAudit, GroupKind, GroupSync};
 use bigip_adaptor::port::Unit;
+use bigip_adaptor::{Read, View};
 use bigip_call::{Call, Class, Error, Problem, RunRef};
 use bigip_execution::RunState;
 use bigip_execution::estate::{
@@ -26,7 +27,8 @@ use bigip_execution::estate::{
 };
 
 use super::{
-    Adaptor, CommitOutcome, Estate, EstateTransaction, Irreversible, Place, Prepared, outcome_of,
+    Adaptor, CommitOutcome, Device, Estate, EstateTransaction, Irreversible, Place, Prepared,
+    outcome_of,
 };
 
 /// A checked estate preview and its prior group evidence.
@@ -40,6 +42,7 @@ pub struct EstatePreview {
 
 /// The code of a stage that ended with a refusal after its decision.
 const STAGE_PARTIAL: &str = "bigip.estate.partial";
+const NOTHING_LEFT: &str = "no device keeps the change";
 
 /// The status of an estate transaction, from the journal.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -63,7 +66,10 @@ pub struct EstateStatus {
 
     /// The shares of traffic that the stage gives, for a stage of a release.
     pub release_stage: Option<ReleaseStage>,
-    /// The first failure: the authority, the code and the message.
+    /// The first failure: the authority, the code and the message. When a stage
+    /// ends and a device keeps a change, the message also names that device,
+    /// with the objects that changed before the switch. A stage that was stopped
+    /// without a failure has its own name here in place of an authority.
     pub first_failure: Option<(String, String, String)>,
     /// The person who ended the stage with [`Estate::close`].
     pub closed: Option<Closure>,
@@ -126,14 +132,28 @@ fn prepare_each(
     {
         return transactions.iter_mut().enumerate().map(prepare).collect();
     }
-    let mut results: Vec<_> = transactions.iter().map(|_| None).collect();
-    let work = Mutex::new(transactions.iter_mut().enumerate().zip(&mut results));
-    let next = || work.lock().unwrap_or_else(PoisonError::into_inner).next();
+    let parallel = parallel.min(deferred.len());
+    each(transactions.iter_mut().enumerate(), parallel, prepare)
+}
+
+/// Does the work for each item, with at most `parallel` at the same time. A
+/// panic is the error of its item only.
+fn each<T: Send, R: Send>(
+    items: impl ExactSizeIterator<Item = T> + Send,
+    parallel: usize,
+    work: impl Fn(T) -> Result<R, Error> + Sync,
+) -> Vec<Result<R, Error>> {
+    if parallel <= 1 || cfg!(target_family = "wasm") {
+        return items.map(work).collect();
+    }
+    let mut results: Vec<_> = (0..items.len()).map(|_| None).collect();
+    let left = Mutex::new(items.zip(&mut results));
+    let next = || left.lock().unwrap_or_else(PoisonError::into_inner).next();
     std::thread::scope(|scope| {
-        for _ in 0..parallel.min(deferred.len()) {
+        for _ in 0..parallel {
             scope.spawn(|| {
-                while let Some((participant, result)) = next() {
-                    *result = catch_unwind(AssertUnwindSafe(|| prepare(participant))).ok();
+                while let Some((item, result)) = next() {
+                    *result = catch_unwind(AssertUnwindSafe(|| work(item))).ok();
                 }
             });
         }
@@ -145,7 +165,7 @@ fn prepare_each(
                 Err(Problem::new(
                     Class::Internal,
                     "bigip.estate.panic",
-                    "the prepare of a participant panicked",
+                    "the work for a device panicked",
                 )
                 .into())
             })
@@ -170,8 +190,79 @@ fn record_retry_intents<'a>(
             accept_irreversible: tx.irreversible == Irreversible::Accept,
             forbid_irreversible: tx.call_for(call).forbids_irreversible(),
             hold_limit: tx.hold_limit,
+            settings: reviewed_settings(tx, tx.preview().units_for_execution()),
         });
     }
+}
+
+fn reviewed_settings(tx: &super::Transaction, units: &[Unit]) -> BTreeMap<String, String> {
+    let view = tx.baseline.as_ref();
+    view.map_or_else(BTreeMap::new, |view| {
+        bigip_adaptor::reviewed::settings(view, units, &tx.edits)
+    })
+}
+
+/// Plans a second try from what the device has now, if the settings and the plan
+/// are still as reviewed. The first try gives an object, such as an LTM policy, a
+/// new revision, so the stored units do not fit any more.
+///
+/// # Errors
+/// `stale` with the objects that another writer changed.
+fn replan(
+    tx: &mut super::Transaction,
+    intent: &RetryIntent,
+    first: Option<&bigip_execution::RunRecord>,
+    call: &Call,
+) -> Result<(), Error> {
+    if intent.settings.is_empty() {
+        return Ok(());
+    }
+    let Some(reviewed) = tx.approved.take() else {
+        return Ok(());
+    };
+    tx.load(call)?;
+    let preview = tx.preview();
+    if !preview.is_ready() {
+        // The qualification gives the blocker.
+        return Ok(());
+    }
+    let fresh = preview.units_for_execution();
+    let changed = bigip_adaptor::reviewed::changed(&intent.settings, &reviewed_settings(tx, fresh));
+    let units = first.map_or(&[][..], |run| run.units.get(..run.done).unwrap_or_default());
+    let done = units
+        .iter()
+        .map(Unit::from_json)
+        .collect::<Result<Vec<_>, _>>()?;
+    // The copies are new, and the plan shows each field that the first try set in
+    // place and that is different now. A draft leaves its owner as it was.
+    let in_place = done
+        .iter()
+        .filter(|unit| bigip_adaptor::copy::made_draft(unit).is_none());
+    let own: BTreeSet<String> = reviewed
+        .iter()
+        .chain(fresh)
+        .filter_map(bigip_adaptor::copy::staged)
+        .map(|(_, copy)| copy)
+        .chain(in_place.flat_map(Unit::each).map(|unit| unit.key.clone()))
+        .map(|key| key.to_string())
+        .collect();
+    let changed: Vec<_> = changed
+        .into_iter()
+        .filter(|key| !own.contains(key))
+        .collect();
+    let what = if !changed.is_empty() {
+        format!(
+            "another writer changed {} after the review",
+            changed.join(", ")
+        )
+    } else if !bigip_adaptor::reviewed::is_rest(fresh, &reviewed, &done) {
+        "the device needs other steps than the reviewed ones".into()
+    } else {
+        return Ok(());
+    };
+    Err(Problem::new(Class::Stale, "bigip.preview.changed", what)
+        .device(&tx.device.authority)
+        .into())
 }
 
 fn admit_deferred(tx: &mut super::Transaction, call: &Call, estate: &str) -> Result<RunRef, Error> {
@@ -544,12 +635,15 @@ impl EstateTransaction {
             drop(prepared);
             // An uncertain prepare retains the group reservation until its
             // native effects can be resolved and the prepared run stopped.
-            if let Err(abort_error) = abort(&adaptor, &mut record, call, false)
-                && !matches!(abort_error, Error::InDoubt(_))
-            {
-                return Err(abort_error);
-            }
-            return Err(error);
+            return Err(match abort(&adaptor, &mut record, None) {
+                Ok(left) => with_left(error, left),
+                Err(pending @ Error::InDoubt(_)) => {
+                    let why = pending.problem().explained();
+                    let left = format!("the abort is not complete, call recover(): {why}");
+                    with_left(error, Some(left))
+                }
+                Err(abort_error) => abort_error,
+            });
         }
         record.state = EstateState::Prepared;
         store.put_estate(&record)?;
@@ -768,11 +862,7 @@ impl PreparedEstate {
             let run = handle.run();
             let held = self.adaptor.with_executor(&run.authority, |e| {
                 let record = e.for_estate(Some(&self.record.id)).keep(call, &run.id)?;
-                Ok(record.state == RunState::Prepared
-                    && record
-                        .locks
-                        .iter()
-                        .all(|l| l.state == bigip_execution::LockState::Held))
+                Ok(record.state == RunState::Prepared && record.holds_each_lock())
             })?;
             if !held && lost.is_none() {
                 lost = Some(run.authority.clone());
@@ -783,8 +873,9 @@ impl PreparedEstate {
             self.record
                 .failed(&authority, "bigip.estate.lock-lost", &message);
             self.prepared.clear();
-            abort(&self.adaptor, &mut self.record, call, false)?;
-            return Err(Problem::new(Class::Conflict, "bigip.estate.lock-lost", message).into());
+            let left = abort(&self.adaptor, &mut self.record, None)?;
+            let lost = Problem::new(Class::Conflict, "bigip.estate.lock-lost", message);
+            return Err(with_left(lost.into(), left));
         }
         self.review_group_decision(call)?;
         self.commit_allocations(call)?;
@@ -814,8 +905,8 @@ impl PreparedEstate {
                 self.record
                     .failed(&label, &problem.code, &problem.explained());
                 self.prepared.clear();
-                abort(&self.adaptor, &mut self.record, call, false)?;
-                return Err(error);
+                let left = abort(&self.adaptor, &mut self.record, None)?;
+                return Err(with_left(error, left));
             }
         }
         Ok(())
@@ -827,27 +918,31 @@ impl PreparedEstate {
         let kept = self
             .adaptor
             .commit_allocations(call, &self.record.allocations);
-        if let Err(error) = &kept {
+        if let Err(error) = kept {
             let problem = error.problem();
             self.record
                 .failed("allocation", &problem.code, &problem.explained());
             self.prepared.clear();
-            abort(&self.adaptor, &mut self.record, call, false)?;
+            let left = abort(&self.adaptor, &mut self.record, None)?;
+            return Err(with_left(error, left));
         }
-        kept
+        Ok(())
     }
 
     /// Aborts before the decision: each participant removes what it staged
-    /// and gives up its locks.
+    /// and gives up its locks. With the policy `revert`, it also undoes what it
+    /// changed in place. The first failure of the status names each device that
+    /// keeps such a change, with its objects.
     ///
     /// # Errors
-    /// The problem of the journal.
+    /// The problem of the journal, or `in-doubt` for an undo without a known
+    /// result: [`Estate::recover`] goes on with it.
     pub fn stop(mut self) -> Result<EstateStatus, Error> {
         let store = Arc::clone(&self.adaptor.0.store);
         let _coordinator = store.estate_lock(&Call::new(), &self.record.id)?;
         self.check_prepared(store.as_ref())?;
         self.prepared.clear();
-        abort(&self.adaptor, &mut self.record, &Call::new(), false)?;
+        abort(&self.adaptor, &mut self.record, None)?;
         Ok(EstateStatus::from(&self.record))
     }
 
@@ -867,6 +962,27 @@ impl PreparedEstate {
 }
 
 impl Estate {
+    /// Loads the same read from every device of the estate, some at the same
+    /// time. Each device has its own result, so one that does not answer hides
+    /// no other.
+    #[must_use]
+    pub fn load(
+        &self,
+        call: &Call,
+        read: impl Into<Read>,
+    ) -> BTreeMap<String, Result<View, Error>> {
+        let read = read.into();
+        let devices = self.adaptor.devices();
+        let load = |device: &Device| device.load(call, read.clone());
+        let views = if devices.iter().any(|device| device.place() == Place::Caller) {
+            devices.iter().map(load).collect()
+        } else {
+            each(devices.iter(), self.parallel.min(devices.len()), load)
+        };
+        let names = devices.iter().map(|device| device.authority().to_owned());
+        names.zip(views).collect()
+    }
+
     /// Takes each estate transaction of the journal that has no final
     /// state, with a higher epoch. Without a decision it aborts every
     /// participant. With one it resolves each switch, switches the
@@ -907,7 +1023,7 @@ impl Estate {
             return Ok(());
         }
         if record.decision.is_none() {
-            if let Err(error) = abort(&self.adaptor, record, call, true)
+            if let Err(error) = abort(&self.adaptor, record, Some(call))
                 && !matches!(error, Error::InDoubt(_))
             {
                 return Err(error);
@@ -918,8 +1034,9 @@ impl Estate {
         Ok(())
     }
 
-    /// Ends a decided stage that no recovery can finish, such as one whose
-    /// revert stopped because another writer changed the device. The state
+    /// Ends a stage that no recovery can finish, such as one whose revert
+    /// stopped because another writer changed the device, or one whose abort is
+    /// in doubt because a device does not answer. The state
     /// becomes [`EstateState::Partial`], and other work can change the devices
     /// again. It changes no value and switches nothing: it only stops the runs
     /// that sent no change, which removes their locks and copies. So call
@@ -927,10 +1044,15 @@ impl Estate {
     /// journal keeps the actor and the reason. A stage that is final stays as
     /// it is.
     ///
+    /// For a stage without a decision, the first failure of the status names
+    /// each device whose result is not known and each device that keeps a change
+    /// in place, with the objects. A run in doubt still holds its own device,
+    /// until [`Adaptor::recover`] settles it without a new change.
+    ///
     /// # Errors
     /// `invalid` without an actor or a reason; `not-found` for an ID that the
-    /// journal does not have; `conflict` while a run or a push of the stage is
-    /// not settled, or for a stage without a decision.
+    /// journal does not have; `conflict` while a push of the stage is not
+    /// settled, or a run of a decided stage.
     pub fn close(
         &self,
         call: &Call,
@@ -963,6 +1085,11 @@ impl Estate {
                 reason: reason.into(),
                 at: super::now_seconds(),
             };
+            if record.decision.is_none() {
+                let errors = vec![None; record.participants.len()];
+                let left = left_changed(store.as_ref(), &record, &[], &errors)?;
+                note_left(&mut record, left.as_deref());
+            }
             bigip_execution::estate::close(store.as_ref(), &mut record, closure)?;
         }
         Ok(EstateStatus::from(&record))
@@ -987,14 +1114,21 @@ fn not_found(id: &str) -> Problem {
     )
 }
 
-/// Aborts every participant of a run without a decision: a prepare that
-/// a stopped coordinator left goes on to its hold, then stops.
+/// Aborts every participant of a run without a decision, and gives what the
+/// devices keep. A recovery gives its call: a prepare that a stopped
+/// coordinator left then goes on to its hold, and stops. Without one, the abort
+/// has a call of its own, because that of the program can be over.
+///
+/// With the policy `revert`, each participant then undoes what it changed in
+/// place. Until that is complete the stage is not final, so a recovery comes
+/// back here.
 fn abort(
     adaptor: &Adaptor,
     record: &mut EstateRecord,
-    call: &Call,
-    resolve: bool,
-) -> Result<(), Error> {
+    recovery: Option<&Call>,
+) -> Result<Option<String>, Error> {
+    let own = Call::new();
+    let call = recovery.unwrap_or(&own);
     let mut pending = None;
     for participant in &mut record.participants {
         if let Some(id) = &participant.run {
@@ -1002,7 +1136,7 @@ fn abort(
             let status = adaptor.with_executor(&participant.authority, |e| {
                 let e = e.for_estate(Some(&record.id));
                 let mut status = e.status(&run)?;
-                if resolve
+                if recovery.is_some()
                     && status.deferred_estate.is_none()
                     && !status.state.is_final()
                     && status.state != RunState::Prepared
@@ -1022,12 +1156,12 @@ fn abort(
         }
         participant.phase = Phase::Aborted;
     }
-    if pending.is_none() {
-        record.state = EstateState::Aborted;
-    }
-    adaptor.0.store.put_estate(record)?;
+    let store = Arc::clone(&adaptor.0.store);
+    store.put_estate(record)?;
+    let mut errors = vec![None; record.participants.len()];
     if let Some(run) = pending {
-        return Err(Error::in_doubt(
+        let left = left_changed(store.as_ref(), record, &[], &errors)?;
+        let doubt = Error::in_doubt(
             run,
             "",
             Problem::new(
@@ -1035,9 +1169,90 @@ fn abort(
                 "bigip.run.in-doubt",
                 "the estate still has an unresolved preparation",
             ),
-        ));
+        );
+        return Err(with_left(doubt, left));
     }
-    Ok(())
+    if record.policy == ReleasePolicy::Revert {
+        let sources = sources_before_switch(adaptor, &record.participants)?;
+        if let Err(error) = switch_back(adaptor, record, call, &sources, 0, &mut errors) {
+            let left = left_changed(store.as_ref(), record, &[], &errors)?;
+            return Err(with_left(error, left));
+        }
+    }
+    let left = left_changed(store.as_ref(), record, &[], &errors)?;
+    record.state = EstateState::Aborted;
+    note_left(record, left.as_deref());
+    store.put_estate(record)?;
+    Ok(left)
+}
+
+/// Keeps in the journal what the devices keep, with the first failure, so that
+/// the status gives it after a restart.
+fn note_left(record: &mut EstateRecord, left: Option<&str>) {
+    let Some(left) = left else { return };
+    if let Some((_, _, message)) = &mut record.first_failure {
+        *message = format!("{message}; {left}");
+    } else {
+        record.failed(&record.stage.clone(), STAGE_PARTIAL, left);
+    }
+}
+
+/// Adds the result of a second try to the first failure, so that the status shows
+/// both tries.
+fn note_second_try(record: &mut EstateRecord, label: &str, outcome: &Result<CommitOutcome, Error>) {
+    let result = match outcome {
+        Ok(_) => "committed".into(),
+        Err(Error::InDoubt(_)) => return,
+        Err(error) => {
+            let problem = error.problem();
+            format!("stopped: {}: {}", problem.code, problem.explained())
+        }
+    };
+    if let Some((_, _, message)) = &mut record.first_failure {
+        *message = format!("{message}; the second try on {label} {result}");
+    }
+}
+
+/// The error of a stage with what the devices keep in its message.
+fn with_left(error: Error, left: Option<String>) -> Error {
+    let Some(left) = left else { return error };
+    let mut problem = error.problem().clone();
+    problem.message = format!("{}; {left}", problem.explained());
+    match error {
+        Error::Conflict(mut conflict) => {
+            conflict.problem = problem;
+            Error::Conflict(conflict)
+        }
+        Error::InDoubt(mut doubt) => {
+            doubt.last_attempt = problem;
+            Error::InDoubt(doubt)
+        }
+        Error::Partial(mut partial) => {
+            partial.problem = problem;
+            Error::Partial(partial)
+        }
+        Error::Refused(mut refused) => {
+            refused.problem = problem;
+            Error::Refused(refused)
+        }
+        _ => problem.into(),
+    }
+}
+
+/// The runs that changed a device in place and did not switch it, one place for
+/// each participant.
+fn sources_before_switch(
+    adaptor: &Adaptor,
+    participants: &[bigip_execution::estate::Participant],
+) -> Result<Vec<Option<CommitOutcome>>, Error> {
+    let store = adaptor.0.store.as_ref();
+    let source = |participant: &bigip_execution::estate::Participant| match &participant.run {
+        Some(run) if !changed_before_switch(store, participant)?.is_empty() => {
+            Ok(Some(CommitOutcome::before_switch(adaptor.run(run)?)))
+        }
+        _ => Ok(None),
+    };
+    participants.iter().map(source).collect()
 }
 
 /// Switches each participant that has not switched, in the order of the
@@ -1083,6 +1298,7 @@ fn switch_all(
                 matches!(status.state, RunState::Refused | RunState::NotCommitted)
             });
         let mut outcome = switched.and_then(|status| outcome_of(adaptor, &authority, &status));
+        let mut second = !participant.retries.is_empty();
         if let Err(error) = &outcome
             && !matches!(error, Error::InDoubt(_))
             && record.policy == ReleasePolicy::Retry
@@ -1094,6 +1310,10 @@ fn switch_all(
             record.participants[index].phase = Phase::Refused;
             store.put_estate(record)?;
             outcome = retry(adaptor, record, index, call);
+            second = true;
+        }
+        if second {
+            note_second_try(record, &label, &outcome);
         }
         match outcome {
             Ok(outcome) => {
@@ -1272,7 +1492,7 @@ fn finish_group(
             .expect("group reservation");
         entry.expected = Some(expected.clone());
         // Recovery uses the reviewed revision even if the writer changes later.
-        adaptor.0.store.put_estate(record).map_err(&hold)?;
+        adaptor.0.store.put_estate(record).map_err(hold)?;
     }
     if target.expected != sync.before.expected {
         let intent = GroupSync {
@@ -1325,7 +1545,7 @@ fn begin_group_restore(
         refused_participant: index,
     });
     store.put_estate(record)?;
-    recover_group_restore(adaptor, record, call)?;
+    let waits = recover_group_restore(adaptor, record, call)?;
     if record.state == EstateState::Partial {
         let outcomes = record
             .participants
@@ -1351,7 +1571,10 @@ fn begin_group_restore(
             problem: Problem::new(
                 problem.class,
                 "bigip.estate.partial",
-                "the independent participant refused and the group reverted",
+                format!(
+                    "{label} refused, and the group went back: {}",
+                    problem.message
+                ),
             ),
             outcomes,
         })));
@@ -1376,28 +1599,33 @@ fn begin_group_restore(
         .filter(|run| matches!(run.state, RunState::NotCommitted | RunState::Refused))
         .filter(|run| run.id != failed_run)
         .and_then(|run| bigip_execution::problem_of(&run))
+        .or(waits)
         .unwrap_or_else(|| {
             Problem::new(
                 Class::Unavailable,
                 "bigip.estate.run",
-                "the estate is recovering group compensation after refusal",
+                format!(
+                    "{label} refused, and the group did not go back yet: {}",
+                    problem.message
+                ),
             )
         });
     Err(Error::in_doubt(RunRef(recovery_id), "", cause))
 }
 
 /// Settles the `ConfigSync` leg of a durably bound, committed group inverse.
+/// Gives the reason if a device cannot go back now.
 fn recover_group_restore(
     adaptor: &Adaptor,
     record: &mut EstateRecord,
     call: &Call,
-) -> Result<(), Error> {
+) -> Result<Option<Problem>, Error> {
     let Some(refused_index) = record
         .compensation
         .as_ref()
         .map(|choice| choice.refused_participant)
     else {
-        return Ok(());
+        return Ok(None);
     };
     if record.policy != ReleasePolicy::Revert
         || record.decision.is_none()
@@ -1407,7 +1635,7 @@ fn recover_group_restore(
             .is_none_or(|participant| participant.phase != Phase::Refused)
         || !stop_compensation_tail(adaptor, record, refused_index + 1, call)?
     {
-        return Ok(());
+        return Ok(None);
     }
     let before = &record.participants[..refused_index];
     let Some(index) = before
@@ -1421,14 +1649,14 @@ fn recover_group_restore(
             record.state = EstateState::Partial;
             adaptor.0.store.put_estate(record)?;
         }
-        return Ok(());
+        return Ok(None);
     };
     for participant in &before[index + 1..] {
         if participant.sync.is_none()
             && participant.phase == Phase::Reverted
             && !independent_inverse_verified(adaptor, record, participant, call)?
         {
-            return Ok(());
+            return Ok(None);
         }
     }
     if record.participants[index].sync.is_none() {
@@ -1436,27 +1664,27 @@ fn recover_group_restore(
     }
     let participant = record.participants[index].clone();
     let (Some(source), Some(forward)) = (&participant.run, &participant.sync) else {
-        return Ok(());
+        return Ok(None);
     };
     let Some(mut group) = reverse_group(forward, participant.revert_sync)? else {
-        return Ok(());
+        return Ok(None);
     };
     let store = adaptor.0.store.as_ref();
     let authority = &participant.authority;
     if let Err(error) = finish_deferred_inverse(adaptor, record, index, call, &group) {
-        if matches!(error, Error::InDoubt(_)) {
-            return Ok(());
-        }
-        return Err(error);
+        return match error {
+            Error::InDoubt(doubt) => Ok(Some(doubt.last_attempt)),
+            error => Err(error),
+        };
     }
     let Some(inverse) = record.participants[index].revert.as_deref() else {
-        return Ok(());
+        return Ok(None);
     };
     if !store
         .get(inverse)?
         .is_some_and(|run| run.authority == *authority && run.state == RunState::Committed)
     {
-        return Ok(());
+        return Ok(None);
     }
     let inverse_request = format!("revert-{source}");
     let outcome = restore_group_push(adaptor, record, index, call, &inverse_request, &mut group);
@@ -1473,10 +1701,10 @@ fn recover_group_restore(
 
             store.put_estate(record)?;
         }
-        Err(Error::InDoubt(_)) => {}
+        Err(Error::InDoubt(doubt)) => return Ok(Some(doubt.last_attempt)),
         Err(error) => return Err(error),
     }
-    Ok(())
+    Ok(None)
 }
 
 /// Stops the unstarted tail without driving any participant toward its switch.
@@ -1530,35 +1758,36 @@ fn recover_independent_inverse(
     record: &mut EstateRecord,
     index: usize,
     call: &Call,
-) -> Result<(), Error> {
+) -> Result<Option<Problem>, Error> {
     let store = adaptor.0.store.as_ref();
     let participant = record.participants[index].clone();
     if participant.traffic.is_some() {
-        return Ok(());
+        return Ok(None);
     }
     let Some(source) = participant.run.as_deref() else {
-        return Ok(());
+        return Ok(None);
     };
     let request = format!("revert-{source}");
     let inverse_id = bigip_execution::run_id(&request);
     let authority = &participant.authority;
     if participant.revert.is_none() {
         let Some(source) = store.get(source)?.filter(|run| run.authority == *authority) else {
-            return Ok(());
+            return Ok(None);
         };
         if source.state == RunState::Satisfied {
             if independent_no_effect_verified(adaptor, &participant, &source, call)? {
                 record.participants[index].phase = Phase::Reverted;
                 store.put_estate(record)?;
             }
-            return Ok(());
+            return Ok(None);
         }
         if source.state != RunState::Committed {
-            return Ok(());
+            return Ok(None);
         }
         let mut tx = outcome_of(adaptor, authority, &source)?.inverse_draft()?;
-        let Ok(preview) = tx.qualify(call) else {
-            return Ok(());
+        let preview = match tx.qualify(call) {
+            Ok(preview) => preview,
+            Err(error) => return Ok(Some(error.problem().clone())),
         };
         let inverse = adaptor.with_executor(authority, |executor| {
             Ok(executor
@@ -1567,14 +1796,15 @@ fn recover_independent_inverse(
                 .for_estate(Some(&record.id))
                 .admit_deferred_independent_inverse(call, index, &request, &preview, &tx.edits)?)
         });
-        let Ok(inverse) = inverse else {
-            return Ok(());
+        let inverse = match inverse {
+            Ok(inverse) => inverse,
+            Err(error) => return Ok(Some(error.problem().clone())),
         };
         bigip_execution::estate::record_independent_inverse(store, record, index, &inverse.0)?;
     }
     let bound = &record.participants[index];
     if bound.revert.as_deref() != Some(&inverse_id) {
-        return Ok(());
+        return Ok(None);
     }
     let inverse = RunRef(inverse_id);
     let driven = adaptor.with_executor(authority, |executor| {
@@ -1582,13 +1812,17 @@ fn recover_independent_inverse(
             .for_estate(Some(&record.id))
             .drive(call, &inverse)?)
     });
-    if driven.is_ok_and(|run| run.state == RunState::Committed)
+    let driven = match driven {
+        Ok(run) => run,
+        Err(error) => return Ok(Some(error.problem().clone())),
+    };
+    if driven.state == RunState::Committed
         && independent_inverse_verified(adaptor, record, bound, call)?
     {
         record.participants[index].phase = Phase::Reverted;
         store.put_estate(record)?;
     }
-    Ok(())
+    Ok(None)
 }
 
 fn independent_inverse_verified(
@@ -1879,7 +2113,7 @@ fn restore_group_push(
             .ok_or_else(|| hold(stale()))?;
         // The revision can also hold a later change of another writer. The
         // push must not carry that change as the revert.
-        check_inverse_stays(adaptor, &record.participants[index], call).map_err(&hold)?;
+        check_inverse_stays(adaptor, &record.participants[index], call).map_err(hold)?;
         group.expected = Some(expected.clone());
         record.participants[index].revert_sync = Some(group.clone());
         adaptor.0.store.put_estate(record)?;
@@ -2143,15 +2377,16 @@ fn retry(
     };
     tx.hold_limit = intent.hold_limit;
     let estate_id = record.id.clone();
-    let deferred = if let Some(run) = &participant.run {
-        adaptor
-            .0
-            .store
-            .get(run)?
-            .is_some_and(|run| run.deferred_estate.is_some())
-    } else {
-        false
+    let first = match &participant.run {
+        Some(run) => adaptor.0.store.get(run)?,
+        None => None,
     };
+    let deferred = first
+        .as_ref()
+        .is_some_and(|run| run.deferred_estate.is_some());
+    if group.is_none() && !deferred {
+        replan(&mut tx, intent, first.as_ref(), call)?;
+    }
     let result = if deferred {
         let run = admit_deferred(&mut tx, call, &estate_id)?;
         record.participants[index].retries.push(run.0.clone());
@@ -2237,15 +2472,10 @@ fn refuse(
             .iter()
             .map(|(_, outcome)| outcome.is_committed().then(|| outcome.clone()))
             .collect();
-        for participant in &record.participants[done.len()..] {
-            let run = participant.run.as_deref();
-            sources.push(match run {
-                Some(run) if !changed_before_switch(store.as_ref(), participant)?.is_empty() => {
-                    Some(CommitOutcome::before_switch(adaptor.run(run)?))
-                }
-                _ => None,
-            });
-        }
+        sources.extend(sources_before_switch(
+            adaptor,
+            &record.participants[done.len()..],
+        )?);
         switch_back(adaptor, record, call, &sources, done.len(), &mut errors)?;
     }
     let left = left_changed(store.as_ref(), record, done, &errors)?;
@@ -2257,7 +2487,9 @@ fn refuse(
     outcomes.push((record.participants[index].label(), Some(error.clone())));
     outcomes.extend(stopped);
     record.state = EstateState::Partial;
+    note_left(record, left.as_deref());
     store.put_estate(record)?;
+    let left = left.unwrap_or_else(|| NOTHING_LEFT.into());
     let problem = error.problem();
     Err(Error::Partial(Box::new(bigip_call::Partial {
         problem: Problem::new(
@@ -2275,19 +2507,21 @@ fn refuse(
 
 /// Names each participant that keeps a change, and gives the reason of each
 /// switch back that failed or did not stay. A participant that did not switch
-/// can keep what its run changed in place before the switch.
+/// can keep what its run changed in place before the switch. None when no device
+/// keeps anything and nothing failed.
 fn left_changed(
     store: &dyn bigip_execution::Store,
     record: &EstateRecord,
     done: &[(String, CommitOutcome)],
     errors: &[Option<Error>],
-) -> Result<String, Error> {
+) -> Result<Option<String>, Error> {
     let mut kept = Vec::new();
     let mut before = Vec::new();
     let mut reasons = String::new();
     for (index, (participant, error)) in record.participants.iter().zip(errors).enumerate() {
         let label = participant.label();
         let is_back = participant.phase == Phase::Reverted;
+        let unknown = not_known(store, participant)?;
         if is_back {
             // It keeps nothing.
         } else if let Some((_, outcome)) = done.get(index) {
@@ -2296,13 +2530,20 @@ fn left_changed(
             }
         } else {
             let objects = changed_before_switch(store, participant)?;
+            let objects: Vec<_> = objects.difference(&unknown).cloned().collect();
             if !objects.is_empty() {
-                let objects: Vec<_> = objects.into_iter().collect();
                 before.push(format!(
                     "{label} keeps the changes from before its switch: {}",
                     objects.join(", ")
                 ));
             }
+        }
+        if !unknown.is_empty() {
+            let unknown: Vec<_> = unknown.into_iter().collect();
+            before.push(format!(
+                "the result on {label} is not known: {}",
+                unknown.join(", ")
+            ));
         }
         let problem = error.as_ref().map(Error::problem);
         if let Some(problem) = problem.filter(|problem| problem.code != STAGE_PARTIAL) {
@@ -2325,9 +2566,33 @@ fn left_changed(
     }
     left.append(&mut before);
     if left.is_empty() {
-        left.push("no device keeps the change".into());
+        if reasons.is_empty() {
+            return Ok(None);
+        }
+        left.push(NOTHING_LEFT.into());
     }
-    Ok(left.join("; ") + &reasons)
+    Ok(Some(left.join("; ") + &reasons))
+}
+
+/// The objects of a participant whose state is not known, because a change of
+/// its run or of the undo has no result yet.
+fn not_known(
+    store: &dyn bigip_execution::Store,
+    participant: &bigip_execution::estate::Participant,
+) -> Result<BTreeSet<String>, Error> {
+    let mut objects = BTreeSet::new();
+    for id in participant.run.iter().chain(&participant.retries) {
+        let inverse = bigip_execution::run_id(&format!("revert-{id}"));
+        for id in [id, &inverse] {
+            let Some(run) = store.get(id)? else { continue };
+            let Some(unit) = run.in_question()? else {
+                continue;
+            };
+            let targets = unit.each().flat_map(|unit| &unit.operations);
+            objects.extend(targets.map(|op| op.target.to_string()));
+        }
+    }
+    Ok(objects)
 }
 
 /// The objects that the runs of a participant changed and that stay changed
@@ -2387,7 +2652,17 @@ fn switch_back(
                 }
                 Err(error) => {
                     record.participants[position].revert = None;
+                    // A step without a way back stays, and its undo sent
+                    // nothing. When no device switched, the others go back.
+                    let one_way = switched == 0
+                        && matches!(
+                            error.problem().code.as_str(),
+                            "bigip.qualify.irreversible" | "bigip.revert.irreversible"
+                        );
                     errors[position] = Some(error);
+                    if one_way {
+                        continue;
+                    }
                     Some(position)
                 }
             }

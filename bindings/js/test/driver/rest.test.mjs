@@ -2,12 +2,12 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Connection, Providers, RestDriver, Route } from "../../index.mjs";
-import { RestDriver as SyncRestDriver } from "../../sync/index.mjs";
+import { Connection, RestDriver, Route } from "bigip-control";
+import { RestDriver as SyncRestDriver } from "bigip-control/sync";
 
-test("a REST route refuses a repeated query name before it opens a connection", () => {
+test("a REST route refuses a repeated query name before it opens a connection", async () => {
   const route = new RestDriver(Connection.https("invalid.example", "reader")).route("/mgmt/tm/ltm/virtual");
-  assert.throws(() => route.get(new URLSearchParams("$top=1&$top=2")), TypeError);
+  await assert.rejects(route.get(new URLSearchParams("$top=1&$top=2")), TypeError);
   assert.throws(() => route.requestTarget(new URLSearchParams("$top=1&$top=2")), TypeError);
   assert.equal(route.requestTarget(new URLSearchParams({ name: "a & b" })), "/mgmt/tm/ltm/virtual?name=a%20%26%20b");
   assert.throws(() => Route.requestTarget("/mgmt/tm/not/a/route"), { code: "bigip.protocol.invalid-request" });
@@ -17,7 +17,7 @@ for (const [form, Driver] of [["async", RestDriver], ["sync", SyncRestDriver]]) 
   test(`the ${form} HTTPS connection preserves route and response fields`,
     { skip: !process.env.BIGIP_REST_FIXTURE_PORT }, async () => {
       const connection = Connection.https(`127.0.0.1:${process.env.BIGIP_REST_FIXTURE_PORT}`, "reader", { verifyTls: false });
-      const options = { providers: Providers.inMemory().credentials(() => "fixture") };
+      const options = { credentials: () => "fixture" };
       const path = "/mgmt/tm/ltm/virtual";
       const key = "/Tenant/Apps/checkout";
       const driver = new Driver(connection);

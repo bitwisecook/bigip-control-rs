@@ -453,7 +453,7 @@ fn created(owner: Option<&Observation>, unit: &Unit) -> Vec<Vec<FieldAudit>> {
                     field: Some(name.clone()),
                     expected: Expected::Value(value.clone()),
                 };
-                let secret = bigip_call::secret::is_secret_field(name);
+                let secret = bigip_call::secret::is_secret(&op.target.kind.path(), name);
                 let standing = if secret {
                     Standing::NotProven
                 } else if shows(owner, &after) {
@@ -611,6 +611,7 @@ mod tests {
         Unit {
             key,
             route: "route:test:1".into(),
+            driver: None,
             guarantee: crate::port::Guarantee::AtomicFenced,
             baseline: None,
             baseline_digest: String::new(),

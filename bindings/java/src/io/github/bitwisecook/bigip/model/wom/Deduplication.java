@@ -8,9 +8,10 @@ package io.github.bitwisecook.bigip.model.wom;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +20,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>wom/deduplication</code>. Access: read.
  */
-public final class Deduplication extends TypedObject {
+public final class Deduplication extends TypedObject implements Named<Deduplication> {
     /** The kind. */
     public static final String KIND = "wom/deduplication";
 
@@ -27,30 +28,22 @@ public final class Deduplication extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Deduplication(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, Deduplication> allIn(View view) {
-        return all(view, KIND, Deduplication::new);
+    public Deduplication(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * active-codec. Default: <code>sdd-v2</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> activeCodec() {
         return readText("active-codec");
@@ -59,18 +52,20 @@ public final class Deduplication extends TypedObject {
     /**
      * codec. Default: <code>sdd-v2</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> codec() {
-        return readText("codec");
+    public Optional<Codec> codec() {
+        return readWord("codec", Codec.values());
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -79,8 +74,9 @@ public final class Deduplication extends TypedObject {
     /**
      * dictionary-size. Default: <code>128</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong dictionarySize() {
         return readInteger("dictionary-size");
@@ -89,8 +85,9 @@ public final class Deduplication extends TypedObject {
     /**
      * disabled. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> disabled() {
         return readFlag("disabled");
@@ -99,8 +96,9 @@ public final class Deduplication extends TypedObject {
     /**
      * disk-cache-size. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong diskCacheSize() {
         return readInteger("disk-cache-size");
@@ -109,8 +107,9 @@ public final class Deduplication extends TypedObject {
     /**
      * enabled. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> enabled() {
         return readFlag("enabled");
@@ -119,10 +118,32 @@ public final class Deduplication extends TypedObject {
     /**
      * max-endpoint-count. Default: <code>1</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong maxEndpointCount() {
         return readInteger("max-endpoint-count");
+    }
+
+    /** The words of <code>codec</code>. */
+    public enum Codec implements Word {
+        /** <code>sdd-v2</code>. */
+        SDD_V2("sdd-v2"),
+        /** <code>sdd-v3</code>. */
+        SDD_V3("sdd-v3"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Codec(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

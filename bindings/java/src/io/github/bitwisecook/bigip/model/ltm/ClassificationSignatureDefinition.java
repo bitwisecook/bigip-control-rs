@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.time.Instant;
 import java.util.Optional;
 
 /**
@@ -18,7 +22,8 @@ import java.util.Optional;
  *
  * <p>Kind <code>ltm/classification/signature-definition</code>. Access: read.
  */
-public final class ClassificationSignatureDefinition extends TypedObject {
+public final class ClassificationSignatureDefinition extends TypedObject
+        implements Named<ClassificationSignatureDefinition> {
     /** The kind. */
     public static final String KIND = "ltm/classification/signature-definition";
 
@@ -26,50 +31,44 @@ public final class ClassificationSignatureDefinition extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ClassificationSignatureDefinition(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, ClassificationSignatureDefinition> allIn(View view) {
-        return all(view, KIND, ClassificationSignatureDefinition::new);
+    public ClassificationSignatureDefinition(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * last-attempt-automatic-mode.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> lastAttemptAutomaticMode() {
         return readText("last-attempt-automatic-mode");
     }
 
     /**
-     * last-attempt-datetime.
+     * last-attempt-datetime. Unit: seconds since 1970. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> lastAttemptDatetime() {
-        return readText("last-attempt-datetime");
+    public Optional<Instant> lastAttemptDatetime() {
+        return readTime("last-attempt-datetime");
     }
 
     /**
      * last-attempt-user.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> lastAttemptUser() {
         return readText("last-attempt-user");
@@ -78,38 +77,54 @@ public final class ClassificationSignatureDefinition extends TypedObject {
     /**
      * last-update-automatic-mode.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> lastUpdateAutomaticMode() {
         return readText("last-update-automatic-mode");
     }
 
     /**
-     * last-update-datetime.
+     * last-update-datetime. Unit: seconds since 1970. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> lastUpdateDatetime() {
-        return readText("last-update-datetime");
+    public Optional<Instant> lastUpdateDatetime() {
+        return readTime("last-update-datetime");
     }
 
     /**
-     * last-update-user.
+     * last-update-user. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> lastUpdateUser() {
-        return readText("last-update-user");
+    public Optional<io.github.bitwisecook.bigip.model.auth.User> lastUpdateUser() {
+        return lastUpdateUserLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #lastUpdateUser}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.User>> lastUpdateUserLink() {
+        return readLink("last-update-user", io.github.bitwisecook.bigip.model.auth.User.class);
     }
 
     /**
      * message.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> message() {
         return readText("message");
@@ -118,20 +133,55 @@ public final class ClassificationSignatureDefinition extends TypedObject {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * progress-status. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> progressStatus() {
-        return readText("progress-status");
+    public Optional<ValueOrText<ProgressStatus>> progressStatus() {
+        return readOpenWord("progress-status", ProgressStatus.values());
+    }
+
+    /** The words of <code>progress-status</code>. */
+    public enum ProgressStatus implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>success</code>. */
+        SUCCESS("success"),
+        /** <code>failure</code>. */
+        FAILURE("failure"),
+        ;
+
+        private final String text;
+
+        ProgressStatus(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

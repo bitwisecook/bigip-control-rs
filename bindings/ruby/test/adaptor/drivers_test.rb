@@ -14,7 +14,7 @@ class DriversTest < AdaptorCase
     sources.each do |source|
       device = device_of(BigIP::ArchiveDriver.new(source))
       backend = device.key("ltm/pool", "/Tenant/App/backend")
-      observed = device.load(keys: [backend]).fetch(backend)
+      observed = device.load(backend).observation(backend)
       assert_equal [:present, "archive"], [observed.presence, observed.source]
       tx = device.transaction
       tx.set(backend, ["description"], "changed")
@@ -43,21 +43,22 @@ class DriversTest < AdaptorCase
       { "plain" => BigIP::ArchiveDriver.new(plain, format: :ucs, passphrase: token),
         "file" => BigIP::ArchiveDriver.new(encrypted, format: "ucs", passphrase: token),
         "bytes" => BigIP::ArchiveDriver.new(bytes, passphrase: token),
+        "later" => BigIP::ArchiveDriver.new(encrypted, passphrase: token),
         "wrong" => BigIP::ArchiveDriver.new(encrypted, format: :qkview, passphrase: token) },
       providers: BigIP::Providers.in_memory(secrets: resolver)
     )
     load = lambda do |authority|
       device = adaptor.device(authority)
       pool = device.key("ltm/pool", "/Common/web_pool")
-      device.load(keys: [pool]).fetch(pool).presence
+      device.load(pool).observation(pool).presence
     end
     assert_equal :present, load.call("plain")
     assert_equal "bigip.archive.format", assert_raises(BigIP::Error) { load.call("wrong") }.code
     assert_empty asked
     %w[file bytes file].each { |authority| assert_equal :present, load.call(authority) }
-    assert_equal [["archive-passphrase", "v1"]] * 3, asked
+    assert_equal [["archive-passphrase", "v1"]] * 2, asked
     deny = true
-    refused = assert_raises(BigIP::Error) { load.call("bytes") }
+    refused = assert_raises(BigIP::Error) { load.call("later") }
     assert_equal "bigip.archive.decrypt", refused.code
     refute_includes refused.message, "private resolver message"
 
@@ -72,8 +73,8 @@ class DriversTest < AdaptorCase
     drivers = [BigIP::TmshDriver.new(BigIP::Connection.fixture(lab)), rest_over(exchange)]
     device = device_of(drivers)
     pool = device.key("ltm/pool", POOL)
-    view = device.load(keys: [pool])
-    observed = view.fetch(pool)
+    view = device.load(pool)
+    observed = view.observation(pool)
     # tmsh answers first and gives each field that it reads.
     assert_equal "tmsh", observed.source
     name = observed.fields.keys.first
@@ -98,6 +99,72 @@ class DriversTest < AdaptorCase
     assert outcome.committed?
     assert_equal 5, lab.ratio(POOL, WEB1)
     assert_same outcome, outcome.accept_ordered
+  end
+
+  def test_explicit_and_legacy_lists_have_the_same_primary_driver
+    lab = fixture
+    connection = BigIP::Connection.fixture(lab)
+    children = [BigIP::TmshDriver.new(connection), BigIP::RestDriver.new(connection)]
+    composed = BigIP::ListDriver.new(children, rule: :ordered)
+    [children, composed].each do |driver|
+      device = device_of(driver)
+      assert_instance_of BigIP::Adaptor::Device, device
+      pool = device.key("ltm/pool", POOL)
+      assert_equal "tmsh", device.load(pool).observation(pool).source
+    end
+    children.clear
+    assert_equal 2, composed.children.size
+    assert_predicate composed.children, :frozen?
+    assert_equal 0, lab.commits
+  end
+
+  def test_cached_reads_opt_in_without_weakening_qualification
+    lab = fixture
+    exchange = Forward.new(lab)
+    rest = rest_over(exchange)
+    tree = BigIP::CachedDriver.new(BigIP::ListDriver.new([rest], rule: :ordered), max_age: 60)
+    device = device_of(tree)
+    writer = device_of(rest)
+    pool = device.key("ltm/pool", POOL)
+    writer_pool = writer.key("ltm/pool", POOL)
+    ratio = ->(view) { view.observation(pool).parts.fetch(WEB1).field("ratio").value }
+    assert_equal 2, ratio.call(device.load_kept(pool, max_age: 60))
+
+    change = writer.transaction(request_id: "outside-change")
+    change.set(writer_pool, ratio_path, 3)
+    assert_predicate change.commit, :committed?
+    assert_equal 2, ratio.call(device.load_kept(pool, max_age: 60))
+    assert_equal 3, ratio.call(device.load(pool))
+
+    tx = device.transaction(request_id: "cache-qualification")
+    tx.set(pool, ratio_path, 4)
+    tx.load
+    later = writer.transaction(request_id: "outside-later")
+    later.set(writer_pool, ratio_path, 5)
+    assert_predicate later.commit, :committed?
+    refused = assert_raises(BigIP::StaleError) { tx.qualify }
+    assert_equal "bigip.preview.changed", refused.code
+    assert_nil tx.run
+    assert_equal 5, ratio.call(device.load_kept(pool, max_age: 0))
+    assert_equal 2, lab.commits
+  end
+
+  def test_composed_drivers_validate_limits_and_do_not_gain_raw_methods
+    lab = fixture
+    connection = BigIP::Connection.fixture(lab)
+    leaf = BigIP::RestDriver.new(connection)
+    assert_raises(ArgumentError) { BigIP::ListDriver.new([], rule: :ordered) }
+    assert_raises(ArgumentError) { BigIP::ListDriver.new([leaf], rule: :parallel) }
+    assert_raises(TypeError) { BigIP::ListDriver.new([BigIP::TmuiDriver.new(BigIP::Connection.https("east.example", "reader"))], rule: :ordered) }
+    assert_raises(ArgumentError) { BigIP::CachedDriver.new(leaf, max_age: -1) }
+    assert_raises(TypeError) { BigIP::CachedDriver.new(leaf, max_age: Float::INFINITY) }
+    assert_raises(ArgumentError) { BigIP::CachedDriver.new(leaf, max_age: 60, max_bytes: -1) }
+
+    tree = BigIP::CachedDriver.new(leaf, max_age: 60)
+    refute_respond_to tree, :route
+    input = JSON.generate(version: 1, operation: "monitor_policy", input: "/Common/tcp")
+    assert_raises(ArgumentError) { BigIP::AdaptorNative.native_invoke(tree.to_native, nil, input, nil) }
+    assert_equal 0, lab.writes
   end
 
   def test_statistics_use_the_view_and_the_configured_tmctl_driver
@@ -129,7 +196,7 @@ class DriversTest < AdaptorCase
     adaptor = BigIP::Adaptor.open({ "east-a" => [tmctl, rest], "east-b" => rest })
     device = adaptor.device("east-a")
     kind = "ltm/virtual"
-    view = device.load(keys: [device.key(kind, "/P/service")])
+    view = device.load(device.key(kind, "/P/service"))
     assert_raises(TypeError) { device.statistics({}, kind) }
     refused = assert_raises(BigIP::InvalidError) { adaptor.device("east-b").statistics(view, kind) }
     assert_equal "bigip.key.invalid", refused.code
@@ -200,7 +267,7 @@ class DriversTest < AdaptorCase
     lab = fixture
     device = device_of(BigIP::RestDriver.new(BigIP::Connection.exchange(Forward.new(lab)).with_account("tenant-op")))
     pool = device.key("ltm/pool", POOL)
-    assert_equal 1, device.load(keys: [pool]).size
+    assert_equal 1, device.load(pool).size
   end
 
   # An HTTPS server on 127.0.0.1 that refuses each login, and keeps each request.
@@ -253,7 +320,7 @@ class DriversTest < AdaptorCase
     https = BigIP::Connection.https("127.0.0.1:#{port}", "admin", verify_tls: false)
     device = device_of(BigIP::RestDriver.new(https), providers: providers)
     pool = device.key("ltm/pool", POOL)
-    refused = assert_raises(BigIP::UnauthenticatedError) { device.load(keys: [pool], timeout: 10) }
+    refused = assert_raises(BigIP::UnauthenticatedError) { device.load(pool, timeout: 10) }
     assert_equal "bigip.rest.401", refused.code
     assert_equal [["127.0.0.1:#{port}", "admin"]], asked
     login = requests.pop
@@ -261,7 +328,7 @@ class DriversTest < AdaptorCase
     assert_includes login, "dummy-one"
 
     tenant = device_of(BigIP::RestDriver.new(https.with_account("tenant-op")), providers: providers)
-    failed = assert_raises(BigIP::UnauthenticatedError) { tenant.load(keys: [pool], timeout: 10) }
+    failed = assert_raises(BigIP::UnauthenticatedError) { tenant.load(pool, timeout: 10) }
     assert_equal "bigip.credentials.failed", failed.code
     assert_nil failed.cause
     assert_equal ["127.0.0.1:#{port}", "tenant-op"], asked.last
@@ -300,7 +367,7 @@ class DriversTest < AdaptorCase
     [block, object, Forward.new(lab)].each do |exchange|
       device = device_of(BigIP::RestDriver.new(BigIP::Connection.exchange(exchange)))
       pool = device.key("ltm/pool", POOL)
-      assert_equal 1, device.load(keys: [pool]).size
+      assert_equal 1, device.load(pool).size
     end
     assert_raises(ArgumentError) { BigIP::Exchange.new }
     assert_raises(ArgumentError) { BigIP::Exchange.new(Forward.new(lab)) { nil } }

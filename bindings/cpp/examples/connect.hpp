@@ -2,15 +2,15 @@
 
 #pragma once
 
-// Opens a driver for the device in the environment.
+// Opens a driver for the device in the environment. The other examples use these functions.
+// Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD.
 
 #include "cpp/bigip.hpp"
-
-#include <arpa/inet.h>
 
 #include <cstdlib>
 #include <iostream>
 
+// A value of the environment. Without a fallback, a missing value stops the program.
 inline std::string setting(const char *name, const char *fallback = nullptr) {
     const auto *value = std::getenv(name);
     if (value && *value) return value;
@@ -25,6 +25,8 @@ inline std::string authority(const std::string &port) {
     return (bare ? "[" + host + "]" : host) + ":" + port;
 }
 
+// An HTTPS connection. It verifies the certificate of the device. Only the test device on this computer
+// can be without a certificate that the program can verify.
 inline bigip::transport::Connection open_https() {
     const bool fixture = setting("BIGIP_HOST") == "127.0.0.1" && setting("BIGIP_REST_TEST_INSECURE", "0") == "1";
     const auto host = authority(setting("BIGIP_REST_PORT", "443"));
@@ -36,6 +38,7 @@ inline bigip::transport::Connection open_https() {
     return bigip::transport::Connection::https(host, setting("BIGIP_USERNAME"), !fixture);
 }
 
+// A driver for iControl REST.
 inline bigip::Driver open_rest() { return bigip::Driver::rest(open_https()); }
 
 // tmsh over "ssh", or over "rest": the shell of iControl REST.
@@ -63,15 +66,14 @@ inline bigip::Device open_device(const bigip::Driver &driver) {
     return bigip::Adaptor::open(drivers, open_providers()).device("site");
 }
 
+// The IP address or the DNS name of an endpoint, without its port.
 inline std::string address_text(const bigip::Endpoint &endpoint) {
     if (const auto *name = std::get_if<std::string>(&endpoint.address)) return *name;
-    char text[INET6_ADDRSTRLEN];
-    const auto *ipv4 = std::get_if<bigip::IPv4Address>(&endpoint.address);
-    const auto *bytes = ipv4 ? ipv4->data() : std::get<bigip::IPv6Address>(endpoint.address).data();
-    if (!inet_ntop(ipv4 ? AF_INET : AF_INET6, bytes, text, sizeof text)) throw std::runtime_error("Cannot format an address");
-    return text;
+    if (const auto *ipv4 = std::get_if<bigip::IPv4Address>(&endpoint.address)) return bigip::to_string(*ipv4);
+    return bigip::to_string(std::get<bigip::IPv6Address>(endpoint.address));
 }
 
+// The name of the way in which a pool uses its monitors.
 inline const char *mode_text(bigip::MonitorMode mode) {
     switch (mode) {
     case bigip::MonitorMode::inherit: return "inherit";
@@ -82,6 +84,7 @@ inline const char *mode_text(bigip::MonitorMode mode) {
     return "";
 }
 
+// Runs an example. An error of the library has a code, for example "bigip.view.not-found".
 template <typename Main>
 int run_example(Main main) {
     try {

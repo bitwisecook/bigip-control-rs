@@ -24,6 +24,9 @@ struct Reads(Mutex<Vec<String>>);
 
 impl HttpExchange for Reads {
     fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        if let Some(reply) = bigip_transport_fixture::without_as3(request) {
+            return Ok(reply);
+        }
         assert_eq!(request.method, "GET");
         let path = request.path.split('?').next().unwrap();
         self.0.lock().unwrap().push(path.into());
@@ -159,6 +162,10 @@ struct Shell;
 
 impl TmshCarrier for Shell {
     fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        let as3 = bigip_transport_fixture::without_as3_tmsh;
+        if let Some(reply) = request.command.as_deref().and_then(as3) {
+            return Ok(reply);
+        }
         let command = request.command.as_deref().unwrap();
         let folder = |name: &str, owner: &str| {
             format!("sys folder {name} {{\n    app-service {owner}\n    device-group none\n}}\n")

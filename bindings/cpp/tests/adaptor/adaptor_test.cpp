@@ -19,6 +19,7 @@
 #include <optional>
 #include <string>
 #include <thread>
+#include <tuple>
 #include <type_traits>
 #include <vector>
 
@@ -28,9 +29,10 @@ static const std::string POOL = "/P/checkout";
 static const std::string WEB1 = "/P/web1:8443";
 static const std::string WEB2 = "/P/web2:8443";
 
+static_assert(std::is_same_v<bigip::adaptor::Device, bigip::Device>);
 static_assert(!std::is_copy_constructible_v<bigip::Adaptor> && std::is_move_constructible_v<bigip::Adaptor>);
 static_assert(!std::is_copy_constructible_v<bigip::Transaction> && std::is_move_constructible_v<bigip::Transaction>);
-static_assert(!std::is_copy_constructible_v<bigip::Run> && !std::is_copy_constructible_v<bigip::View>);
+static_assert(!std::is_copy_constructible_v<bigip::Run> && std::is_copy_constructible_v<bigip::View>);
 static_assert(!std::is_copy_constructible_v<bigip::Prepared> && std::is_move_constructible_v<bigip::Prepared>);
 static_assert(std::is_base_of_v<std::invalid_argument, bigip::invalid_error>);
 static_assert(std::is_base_of_v<bigip::error, bigip::invalid_error>);
@@ -80,6 +82,28 @@ static Error expect(Call call, const std::string &code) {
     std::cerr << "expected " << code << ", got no error\n";
     assert(false);
     std::abort();
+}
+
+static void a_composition_owns_its_drivers() {
+    const auto lab = fixture();
+    const auto composed = [&] {
+        const auto connection = bigip::transport::Connection::fixture(lab);
+        const auto rest = bigip::Driver::rest(connection);
+        const auto tmsh = bigip::Driver::tmsh(connection);
+        return bigip::Driver::ordered({rest, tmsh}).cached(1s, 1024 * 1024);
+    }();
+    bigip::Drivers drivers;
+    drivers.add("east-a", composed);
+    const auto adaptor = bigip::Adaptor::open(drivers);
+    const auto device = device_of(adaptor);
+    const auto pool = device.key("ltm/pool", POOL);
+    const auto view = device.load(pool);
+    assert(view.at(pool).presence() == bigip::Presence::present);
+    bigip::LoadOptions scope;
+    scope.keys = {pool};
+    assert(device.load_kept(scope, 1s).at(pool).presence() == bigip::Presence::present);
+    expect<bigip::invalid_error>([] { (void)bigip::Driver::ordered({}); }, "bigip.c.argument");
+    expect<bigip::invalid_error>([&] { (void)composed.cached(-1ms, 1); }, "bigip.c.argument");
 }
 
 static void a_load_gives_a_typed_view() {
@@ -137,6 +161,10 @@ static void a_transaction_commits_and_reverts() {
     set_ratio(tx, pool, WEB1, 5);
     expect<bigip::invalid_error>([&] { tx.set(pool, {"members", WEB1, "ratio"}, bigip::Value()); },
                                  "bigip.c.argument");
+
+    const auto unread = tx.preview();
+    assert(!unread.ready() && unread.blockers().empty());
+    assert(unread.json().find(R"("requirements":["ltm pool )" + std::string(POOL) + R"("])") != std::string_view::npos);
 
     tx.load();
     const auto preview = tx.preview();
@@ -295,12 +323,13 @@ static void a_driver_of_the_program_carries_a_secret() {
     assert(!error.retryable());
 }
 
-// A device with no iApp service, and a folder for it.
+// A device with no iApp service and no AS3, and a folder for the service.
 class IappDevice : public bigip::Exchange {
   public:
     bigip::RestAnswer send(const bigip::RestMessage &request) override {
-        const bool service = std::string_view(request.target).find("/application/service/") != std::string_view::npos;
-        return {static_cast<std::uint16_t>(service ? 404 : 200),
+        const std::string_view target = request.target;
+        const bool absent = target.find("/application/service/") != target.npos || target.find("~appsvcs") != target.npos;
+        return {static_cast<std::uint16_t>(absent ? 404 : 200),
                 {{"Content-Type", "application/json"}},
                 R"({"fullPath":"/P"})"};
     }
@@ -466,7 +495,8 @@ static void a_prepared_transaction_switches_on_commit_or_stops() {
     // A stop gives up the locks and leaves traffic alone.
     auto second = switch_transaction(device, "Again", 3);
     auto held = second.prepare();
-    assert(held.stop().state == "stopped");
+    const auto stopped = held.stop();
+    assert(stopped.state == "stopped" && stopped.cause);
     assert(ratio(lab, WEB1) == 7 && lab.locks() == 0);
 }
 
@@ -539,8 +569,8 @@ static void an_ordered_list_reads_and_writes_through_its_first_driver() {
     tx.accept_ordered();
     const auto outcome = tx.commit();
     assert(outcome.committed() && ratio(lab, WEB1) == 5);
-    // REST only read the identity, which each driver gives, to compare.
-    assert(rest->calls == 1);
+    // REST only read the version and the base MAC, to prove that both reach one device.
+    assert(rest->calls == 2);
     outcome.accept_ordered();
 
     // A list holds only REST and tmsh drivers, and a tmui driver goes to with_tmui().
@@ -683,6 +713,7 @@ static void an_archive_resolves_its_passphrase_only_for_an_encrypted_read() {
     drivers.add("plain", bigip::Driver::archive(plain, {"ucs", token}));
     drivers.add("file", bigip::Driver::archive(encrypted, {"ucs", token}));
     drivers.add("bytes", bigip::Driver::archive(Connection::bytes("snapshot", content), {std::nullopt, token}));
+    drivers.add("later", bigip::Driver::archive(encrypted, {"ucs", token}));
     drivers.add("wrong", bigip::Driver::archive(encrypted, {"qkview", token}));
     const auto adaptor = bigip::Adaptor::open(drivers, providers);
     const auto load = [&](const char *authority) {
@@ -695,9 +726,9 @@ static void an_archive_resolves_its_passphrase_only_for_an_encrypted_read() {
     expect<bigip::error>([&] { load("wrong"); }, "bigip.archive.format");
     assert(asked == 0);
     for (const auto *authority : {"file", "bytes", "file"}) load(authority);
-    assert(asked == 3);
+    assert(asked == 2);
     deny = true;
-    const auto refused = expect<bigip::error>([&] { load("bytes"); }, "bigip.archive.decrypt");
+    const auto refused = expect<bigip::error>([&] { load("later"); }, "bigip.archive.decrypt");
     assert(refused.message().find("private resolver message") == std::string::npos);
     expect<bigip::invalid_error>([&] { (void)bigip::Driver::archive(plain, {"zip"}); }, "bigip.archive.format");
 }
@@ -726,7 +757,120 @@ static void an_exchange_can_load_from_the_device_that_calls_it() {
     assert(alive.use_count() == 1);
 }
 
+static void workload_constructors_return_unadmitted_drafts() {
+    const auto lab = fixture();
+    const auto adaptor = open_fixture(lab);
+    const auto device = device_of(adaptor);
+    const bigip::SecretToken inputs{"inputs", std::nullopt, "v1"};
+    const auto classic = device.iapp_creation("/P/shop", "/P/web", 5, inputs, "payments", "classic");
+    assert(classic.request_id() == "classic" && !classic.run());
+    const auto lx = device.iapps_lx_creation("shop", "91f50c46-cbc2-45cc-a086-e9ef9383eb3e", 6,
+                                            inputs, "payments", "lx");
+    assert(lx.request_id() == "lx" && !lx.run());
+    const auto native = device.workload(
+        R"({"version":1,"application":"shop","owner":"payments","components":{"web":{"kind":"ltm/pool","role":"east","name":"/P/web"}}})",
+        R"({"east":"east-a"})", "native");
+    assert(native.request_id() == "native" && !native.run());
+    assert(lab.writes() == 0);
+}
+
+static void onboarding_refuses_invalid_or_unavailable_inputs_without_writes() {
+    const auto lab = fixture();
+    const auto adaptor = open_fixture(lab);
+    const auto device = device_of(adaptor);
+    expect<bigip::error>([&] { (void)device.onboarding_extension(); }, "bigip.rest.400");
+    const auto error = expect<bigip::error>(
+        [&] { (void)device.onboarding_preview(R"({"password": fixture-secret})"); },
+        "bigip.c.argument");
+    assert(error.message().find("fixture-secret") == std::string::npos);
+    expect<bigip::invalid_error>([&] { (void)device.onboarding_task("../info"); }, "bigip.key.invalid");
+    assert(lab.writes() == 0);
+}
+
+static void onboarding_results_own_their_values() {
+    const std::string id = "d7b29a78-374f-4d15-ae25-90e23bfc312c";
+    const std::string root = "/mgmt/shared/declarative-onboarding";
+    unsigned reads = 0;
+    const auto connection = bigip::transport::Connection::exchange(
+        [&](const bigip::RestMessage &request) -> bigip::RestAnswer {
+            assert(request.method == "GET" && request.body.empty());
+            ++reads;
+            if (request.target == root + "/info") {
+                return {200, {}, R"({"version":"1.49.0","schemaCurrent":"1.47.0","schemaMinimum":"1.0.0"})"};
+            }
+            assert(request.target == root + "/task/" + id);
+            if (reads == 4) return {200, {}, "{\"id\":\"" + id + "\"}"};
+            return {200, {}, "{\"id\":\"" + id + "\",\"result\":{\"status\":\"OK\",\"code\":200}}"};
+        });
+    const auto [extension, completed, unknown] = [&] {
+        bigip::Drivers drivers;
+        drivers.add("east-a", bigip::Driver::rest(connection));
+        const auto adaptor = bigip::Adaptor::open(drivers);
+        const auto device = device_of(adaptor);
+        auto installed = device.onboarding_extension();
+        assert(device.onboarding_extension_json().find("\"schema_current\":\"1.47.0\"") != std::string::npos);
+        auto done = device.onboarding_task(id);
+        auto absent = device.onboarding_task(id);
+        assert(device.onboarding_task_json(id).find("\"state\":\"succeeded\"") != std::string::npos);
+        assert(reads == 5);
+        return std::tuple{std::move(installed), std::move(done), std::move(absent)};
+    }();
+    assert(extension.version == "1.49.0" && extension.schema_current == "1.47.0");
+    assert(extension.schema_minimum == "1.0.0");
+    assert(completed.id == id && completed.state == bigip::OnboardingTaskState::succeeded);
+    assert(completed.result_code == 200 && !completed.rolled_back && !completed.message_id);
+    assert(unknown.id == id && unknown.state == bigip::OnboardingTaskState::unknown);
+    assert(!unknown.result_code && !unknown.rolled_back && !unknown.message_id);
+}
+
+static void an_estate_stage_prepares_stops_and_commits() {
+    const auto east = fixture();
+    const auto west = fixture();
+    bigip::Drivers drivers;
+    drivers.add("east-a", bigip::Driver::rest(bigip::transport::Connection::fixture(east)));
+    drivers.add("west-a", bigip::Driver::rest(bigip::transport::Connection::fixture(west)));
+    const auto adaptor = bigip::Adaptor::open(drivers);
+    const auto estate = bigip::Estate::open(adaptor);
+    expect<bigip::invalid_error>(
+        [&] { (void)estate.transaction("checkout", "duplicate", {"east-a", "east-a"}); },
+        "bigip.c.argument");
+
+    for (const bool stop : {true, false}) {
+        auto stage = estate.transaction("checkout", stop ? "stop" : "apply", {"east-a", "west-a"},
+                                        bigip::EstateFailurePolicy::hold);
+        const auto id = stage.id();
+        for (const auto authority : {"east-a", "west-a"}) {
+            const auto device = adaptor.device(authority);
+            auto draft = device.transaction();
+            set_ratio(draft, device.key("ltm/pool", POOL), WEB1, 6);
+            stage.use_draft(draft);
+        }
+        const auto preview = stage.preview();
+        assert(preview.find("east-a") != std::string::npos && preview.find("west-a") != std::string::npos);
+        auto prepared = stage.prepare();
+        assert(prepared.id() == id);
+        auto status = estate.status(id);
+        assert(status.find("\"state\":\"prepared\"") != std::string::npos);
+        assert(status.find("\"decided\":false") != std::string::npos);
+        assert(ratio(east, WEB1) == 2 && ratio(west, WEB1) == 2);
+        if (stop) {
+            assert(prepared.stop().find("\"state\":\"aborted\"") != std::string::npos);
+            assert(ratio(east, WEB1) == 2 && ratio(west, WEB1) == 2);
+        } else {
+            const auto outcomes = prepared.commit();
+            assert(outcomes.find("east-a") != std::string::npos && outcomes.find("west-a") != std::string::npos);
+            assert(ratio(east, WEB1) == 6 && ratio(west, WEB1) == 6);
+        }
+    }
+    assert(estate.recover() == "[]");
+}
+
 int main() {
+    workload_constructors_return_unadmitted_drafts();
+    onboarding_refuses_invalid_or_unavailable_inputs_without_writes();
+    onboarding_results_own_their_values();
+    an_estate_stage_prepares_stops_and_commits();
+    a_composition_owns_its_drivers();
     a_load_gives_a_typed_view();
     a_transaction_commits_and_reverts();
     a_named_entry_is_added_or_deleted();

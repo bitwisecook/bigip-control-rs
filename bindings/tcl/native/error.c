@@ -112,6 +112,17 @@ error_type(const bigip_error *error)
     return upper(class != NULL ? class : "internal");
 }
 
+/* The value of -errorcode for an error. */
+Tcl_Obj *
+error_code(State *state, const bigip_error *error)
+{
+    Tcl_Obj *parts[] = {
+        Tcl_NewStringObj("BIGIP", -1), error_type(error), new_text(state, bigip_error_code(error)),
+        error_fields(state, error),
+    };
+    return Tcl_NewListObj(4, parts);
+}
+
 /* Frees the error. The message and the detail can be NULL. */
 static int
 fail_with(Tcl_Interp *interp, State *state, bigip_error *error, Tcl_Obj *message, Tcl_Obj *detail)

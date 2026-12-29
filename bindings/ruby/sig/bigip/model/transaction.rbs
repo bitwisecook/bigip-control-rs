@@ -18,7 +18,7 @@ module BigIP
       # transaction/commands.
       #
       # Kind <tt>transaction/commands</tt>. Access: refer.
-      class Commands < ::BigIP::Model::KindObject
+      class Command < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end

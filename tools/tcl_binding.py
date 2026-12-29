@@ -11,6 +11,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 
 
 def shells():
@@ -35,6 +36,14 @@ def has_tcllib(shell):
         [shell], input="exit [catch {package require json; package require json::write; package require ip}]",
         text=True, check=False,
     ).returncode == 0
+
+
+def test_shells(abi):
+    """The interpreters that can run the tests, and the installed ones without Tcllib whose ABI no other can test."""
+    found = [(shell, family) for shell, family in shells() if family in abi]
+    ready = [(shell, family) for shell, family in found if has_tcllib(shell)]
+    tested = {family for _, family in ready}
+    return ready, [shell for shell, family in found if family not in tested]
 
 
 def _config_file(path):
@@ -87,7 +96,8 @@ def sdks():
     return configs
 
 
-def build(root, out, env, *, release=False):
+def build(root, out, env, *, release=False, change=lambda library: library):
+    """Build the package in OUT. CHANGE gives the native archive to link in place of the one that Rust made."""
     configs = sdks()
     if not configs:
         raise RuntimeError("No Tcl SDK found. Set BIGIP_TCL86_CONFIG or BIGIP_TCL90_CONFIG.")
@@ -117,6 +127,7 @@ def build(root, out, env, *, release=False):
     library = target / host / profile / "libbigip_control_tcl.a" if "--target" in flags else target / profile / "libbigip_control_tcl.a"
     if not library.is_file():
         raise RuntimeError(f"Native Rust archive missing: {library}")
+    library = change(library)
     if platform.system() == "Darwin":
         shared = ["-dynamiclib", "-Wl,-dead_strip", "-Wl,-exported_symbol,_Bigipnative_Init"]
     else:
@@ -142,10 +153,12 @@ def build(root, out, env, *, release=False):
 
 
 def test(root, package, env, abi):
-    tested = False
-    for shell, family in shells():
-        if family not in abi:
-            continue
+    ready, lacking = test_shells(abi)
+    if lacking:
+        raise RuntimeError(f"Tcllib is missing for {', '.join(lacking)}")
+    if not ready:
+        raise RuntimeError("No Tcl interpreter available for an installed ABI")
+    for shell, _ in ready:
         test_env = dict(env, BIGIP_TCL_PACKAGE_DIR=str(package))
         subprocess.run(
             [shell, root / "bindings/tcl/tests/test-tcl-binding.tcl"], cwd=root, env=test_env, check=True,
@@ -166,6 +179,18 @@ def test(root, package, env, abi):
                       ["test_private_ca.py", "--", shell, root / "bindings/tcl/examples/driver/inspect_rest.tcl"]):
             subprocess.run([sys.executable, root / "bindings/tests" / check[0], *check[1:]], cwd=root, env=test_env,
                            check=True)
-        tested = True
-    if not tested:
-        raise RuntimeError("No Tcl interpreter available for an installed ABI")
+
+
+def test_refused_registration(root, env):
+    """A refused callback stays with no holder. The library that refuses it needs GNU objcopy."""
+    with tempfile.TemporaryDirectory() as scratch:
+        def refusing(library):
+            subprocess.run([sys.executable, root / "bindings/tests/refusing_library.py", library, scratch], check=True)
+            return Path(scratch) / library.name
+
+        package = Path(scratch) / "bigip-binding"
+        ready, _ = test_shells(build(root, package, env, change=refusing))
+        for shell, _ in ready:
+            subprocess.run([sys.executable, root / "bindings/tests/test_refused_registration.py", "--", shell,
+                            root / "bindings/tcl/tests/adaptor/refused.tcl"], cwd=root,
+                           env=dict(env, BIGIP_TCL_PACKAGE_DIR=str(package)), check=True)

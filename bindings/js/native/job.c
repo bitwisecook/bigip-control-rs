@@ -25,7 +25,9 @@
 enum {
     OP_OPEN = 1, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE,
     OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER, OP_PREPARED_COMMIT, OP_PREPARED_STOP,
-    OP_ADOPT, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS
+    OP_ADOPT, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_FIND_RUN, OP_RUN_FOR_REQUEST,
+    OP_WORKLOAD_STATUS, OP_READINESS, OP_LICENSE, OP_FIRST_CONTACT, OP_NETWORK, OP_SOFTWARE,
+    OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE
 };
 
 /*
@@ -55,10 +57,22 @@ typedef struct {
     char *request;
     /* OP_LOAD */
     bigip_load_options load;
+    uint64_t max_age_ms;
+    const char *kind;
     bigip_key **keys;
     size_t key_count;
-    /* OP_RUN */
+    /* OP_RUN has a run ID, OP_RUN_FOR_REQUEST has a request ID, and OP_DO_TASK has a task ID. */
     const char *id;
+    /* OP_CLOSE */
+    const char *digest;
+    const char *actor;
+    const char *reason;
+    /* OP_WORKLOAD_STATUS. OP_DO_PREVIEW and OP_DO_CHANGES have only a document. */
+    const char *document;
+    const char *placement;
+    /* OP_FIRST_CONTACT and OP_NETWORK */
+    bigip_secret_token token;
+    const char *service;
     /* OP_ADOPT and OP_STATISTICS share the retained view. */
     bigip_adoption adoption;
     const char *statistics_kind;
@@ -67,6 +81,7 @@ typedef struct {
     /* the result */
     bigip_result result;
     bigip_error *error;
+    const char *refused; /* what the library did not take, when it gave no error */
     void *out;
     /* the async form */
     way *way;
@@ -76,6 +91,17 @@ typedef struct {
     bool done;
 } job;
 
+/* True if the output is a text of the library: JSON, or the reply of a raw operation. */
+static bool gives_text(int op) {
+    switch (op) {
+    case OP_STATISTICS: case OP_INVOKE: case OP_INVOKE_DRIVERS: case OP_WORKLOAD_STATUS:
+    case OP_READINESS: case OP_LICENSE: case OP_FIRST_CONTACT: case OP_NETWORK: case OP_SOFTWARE:
+    case OP_DO_EXTENSION: case OP_DO_PREVIEW: case OP_DO_CHANGES: case OP_DO_TASK:
+    case OP_REVIEW: return true;
+    default: return false;
+    }
+}
+
 /* The providers of a job: its journal, or one in memory, with its resolver and its credentials function. */
 static bool job_providers(job *self, bigip_providers **providers) {
     if (self->journal != NULL) {
@@ -84,12 +110,20 @@ static bool job_providers(job *self, bigip_providers **providers) {
     } else {
         *providers = bigip_providers_in_memory();
     }
-    if (self->resolver != NULL) bigip_providers_set_secrets(*providers, self->resolver);
-    if (self->credentials != NULL &&
-        bigip_providers_set_credentials(*providers, program_credentials, self->credentials, library_release)) {
-        self->credentials = NULL;
+    if (self->resolver != NULL && !bigip_providers_set_secrets(*providers, self->resolver)) {
+        self->refused = "the providers refused the secret resolver";
+    } else if (self->credentials != NULL) {
+        if (bigip_providers_set_credentials(*providers, program_credentials, self->credentials, library_release)) {
+            self->credentials = NULL;
+        } else {
+            self->refused = "the providers refused the credentials function";
+        }
     }
-    return true;
+    if (self->refused == NULL) return true;
+    bigip_providers_free(*providers);
+    *providers = NULL;
+    self->result = BIGIP_FAILED;
+    return false;
 }
 
 static void execute(job *self) {
@@ -116,11 +150,43 @@ static void execute(job *self) {
         break;
     }
     case OP_LOAD:
-        self->result = bigip_device_load(subject, &self->load, (bigip_view **)&self->out, error);
+        self->result = bigip_device_load_kept(subject, &self->load, self->max_age_ms,
+                                              (bigip_view **)&self->out, error);
         break;
     case OP_STATISTICS:
         self->result = bigip_device_statistics_tagged(subject, self->view->ptr, self->statistics_kind, call,
                                                      (char **)&self->out, error);
+        break;
+    case OP_WORKLOAD_STATUS:
+        self->result = bigip_device_workload_status(subject, self->document, self->placement, call,
+                                                    (char **)&self->out, error);
+        break;
+    case OP_READINESS:
+        self->result = bigip_device_baseline_readiness(subject, call, (char **)&self->out, error);
+        break;
+    case OP_LICENSE:
+        self->result = bigip_device_license_status(subject, call, (char **)&self->out, error);
+        break;
+    case OP_FIRST_CONTACT:
+        self->result = bigip_device_first_contact(subject, &self->token, call, (char **)&self->out, error);
+        break;
+    case OP_NETWORK:
+        self->result = bigip_device_network_settings(subject, self->service, call, (char **)&self->out, error);
+        break;
+    case OP_SOFTWARE:
+        self->result = bigip_device_software_inventory(subject, call, (char **)&self->out, error);
+        break;
+    case OP_DO_EXTENSION:
+        self->result = bigip_device_onboarding_extension(subject, call, (char **)&self->out, error);
+        break;
+    case OP_DO_PREVIEW:
+        self->result = bigip_device_onboarding_preview(subject, self->document, call, (char **)&self->out, error);
+        break;
+    case OP_DO_CHANGES:
+        self->result = bigip_device_onboarding_changes(subject, self->document, call, (char **)&self->out, error);
+        break;
+    case OP_DO_TASK:
+        self->result = bigip_device_onboarding_task(subject, self->id, call, (char **)&self->out, error);
         break;
     case OP_TX_LOAD:
         self->result = bigip_transaction_load(subject, call, error);
@@ -152,11 +218,24 @@ static void execute(job *self) {
     case OP_STOP:
         self->result = bigip_run_stop(subject, call, (bigip_run_status **)&self->out, error);
         break;
+    case OP_REVIEW:
+        self->result = bigip_run_review(subject, call, (char **)&self->out, error);
+        break;
+    case OP_CLOSE:
+        self->result = bigip_run_close(subject, self->digest, self->actor, self->reason, call,
+                                       (bigip_run_status **)&self->out, error);
+        break;
     case OP_REVERT:
         self->result = bigip_outcome_revert(subject, call, (bigip_outcome **)&self->out, error);
         break;
     case OP_RUN:
         self->result = bigip_adaptor_run(subject, self->id, call, (bigip_run **)&self->out, error);
+        break;
+    case OP_RUN_FOR_REQUEST:
+        self->result = bigip_adaptor_run_for_request(subject, self->id, call, (bigip_run **)&self->out, error);
+        break;
+    case OP_FIND_RUN:
+        self->result = bigip_transaction_find_run(subject, call, (bigip_run **)&self->out, error);
         break;
     case OP_RECOVER:
         self->result = bigip_adaptor_recover(subject, call, (bigip_run_statuses **)&self->out, error);
@@ -166,6 +245,14 @@ static void execute(job *self) {
         self->adoption.expected = self->view != NULL ? self->view->ptr : NULL;
         self->result = bigip_device_adopt(subject, (const bigip_key *const *)self->keys, self->key_count,
                                           &self->adoption, (bigip_claims **)&self->out, error);
+        break;
+    case OP_CLAIMS:
+        self->result = bigip_device_claims(subject, (const bigip_key *const *)self->keys, self->key_count,
+                                           (bigip_claims **)&self->out, error);
+        break;
+    case OP_RELINQUISH:
+        self->result = bigip_device_relinquish(subject, (const bigip_key *const *)self->keys, self->key_count,
+                                               &self->adoption, (bigip_claims **)&self->out, error);
         break;
     default:
         break;
@@ -192,7 +279,7 @@ static void job_free(napi_env env, job *self) {
     if (self->credentials != NULL) library_release(self->credentials);
     bigip_secret_resolver_free(self->resolver);
     bigip_error_free(self->error);
-    if (self->op == OP_STATISTICS || self->op == OP_INVOKE || self->op == OP_INVOKE_DRIVERS) bigip_text_free(self->out);
+    if (gives_text(self->op)) bigip_text_free(self->out);
     arena_free(&self->texts);
     free(self);
 }
@@ -203,15 +290,19 @@ static napi_value job_value(napi_env env, job *self) {
         bigip_error *error = self->error;
         self->error = NULL;
         if (error == NULL) {
-            napi_value nothing;
-            napi_get_null(env, &nothing);
-            return pair(env, nothing, NULL);
+            return pair(env, refusal_value(env, self->refused != NULL ? self->refused : "the library gave no error"),
+                        NULL);
         }
         return failed(env, error);
     }
     void *out = self->out;
     self->out = NULL;
     napi_value value = NULL;
+    if (gives_text(self->op)) {
+        value = string_or_null(env, out);
+        bigip_text_free(out);
+        return pair(env, NULL, value);
+    }
     switch (self->op) {
     case OP_OPEN: value = wrap(env, H_ADAPTOR, out); break;
     case OP_LOAD: {
@@ -221,13 +312,9 @@ static napi_value job_value(napi_env env, job *self) {
         if (kept != NULL) napi_set_named_property(env, value, "handle", kept);
         break;
     }
-    case OP_INVOKE:
-    case OP_INVOKE_DRIVERS:
-    case OP_STATISTICS:
-        value = string_or_null(env, out);
-        bigip_text_free(out);
-        break;
     case OP_ADOPT:
+    case OP_CLAIMS:
+    case OP_RELINQUISH:
         value = claims_value(env, out);
         bigip_claims_free(out);
         break;
@@ -236,7 +323,12 @@ static napi_value job_value(napi_env env, job *self) {
         bigip_preview_free(out);
         break;
     case OP_SUBMIT:
-    case OP_RUN: value = run_value(env, out); break;
+    case OP_RUN:
+    case OP_RUN_FOR_REQUEST: value = run_value(env, out); break;
+    case OP_FIND_RUN:
+        if (out != NULL) value = run_value(env, out);
+        else napi_get_null(env, &value);
+        break;
     case OP_PREPARE: value = prepared_value(env, out); break;
     case OP_COMMIT:
     case OP_OUTCOME:
@@ -244,6 +336,7 @@ static napi_value job_value(napi_env env, job *self) {
     case OP_PREPARED_COMMIT: value = outcome_value(env, out); break;
     case OP_STATUS:
     case OP_STOP:
+    case OP_CLOSE:
     case OP_PREPARED_STOP:
         value = status_value(env, out);
         bigip_run_status_free(out);
@@ -484,6 +577,15 @@ static napi_value call_new(napi_env env, napi_callback_info info) {
     pthread_mutex_init(&self->lock, NULL);
     self->refs = 1;
     return wrap(env, H_CALL, self);
+}
+
+/* callId(call): the number of the call, which slotFail() also gives. */
+static napi_value call_id(napi_env env, napi_callback_info info) {
+    ARGS(1)
+    napi_value id;
+    handle *held = handle_of(env, args[0], H_CALL);
+    if (held == NULL || napi_create_double(env, (double)bigip_call_id(call_of(held->ptr)), &id) != napi_ok) return NULL;
+    return id;
 }
 
 /* callCancel(call): ends each wait that uses the call, now and later. */

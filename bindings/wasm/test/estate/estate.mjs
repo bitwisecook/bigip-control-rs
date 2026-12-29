@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 const [moduleUrl, browserUrl, exampleUrl, estatePath, releasePath] = process.argv.slice(2);
 const { initSync } = await import(moduleUrl);
-const { BindingError } = await import(browserUrl);
+const { BigipError } = await import(browserUrl);
 initSync({ module: readFileSync(new URL("index_bg.wasm", moduleUrl)) });
 
 const { planCanary, runEstate } = await import(exampleUrl);
@@ -40,5 +40,5 @@ assert.deepEqual([...promotion.allocations.values()].map(value => value.after.at
 
 release.rollout.stages[0].west = 0;
 await assert.rejects(planCanary(release), error =>
-  error instanceof BindingError && error.code === "bigip.protocol.invalid-request");
+  error instanceof BigipError && error.code === "bigip.protocol.invalid-request");
 console.log("Browser estate preview, deployment, compensation and canary planning verified");

@@ -10,9 +10,18 @@
 
 /**
  * @file
- * The kinds of the module `auth`: a class that reads each kind from an observation, and an
- * edit class for each kind that the library can manage. kinds.hpp has the rules.
+ * The kinds of the module `auth`: a class for the objects of each kind, and an edit class for
+ * each kind that the library can manage. kinds.hpp has the rules.
  */
+
+namespace bigip::model::apm {
+class ProfileAccess;
+}
+namespace bigip::model::sys {
+class ApplicationService;
+class FileSslCert;
+class FileSslKey;
+} // namespace bigip::model::sys
 
 /** The kinds of the module `auth`. */
 namespace bigip::model::auth {
@@ -39,14 +48,15 @@ class User;
  *
  * Kind `auth`. Access: refer.
  */
-class Auth : public ::bigip::model::Object {
+class Auth : public ::bigip::model::Typed<Auth> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Auth(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Auth") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Auth(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Auth>(::std::move(view), observation) {}
 };
 
 /**
@@ -54,178 +64,283 @@ class Auth : public ::bigip::model::Object {
  *
  * Kind `auth/apm-auth`. Access: read.
  */
-class ApmAuth : public ::bigip::model::Object {
+class ApmAuth : public ::bigip::model::Typed<ApmAuth> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/apm-auth";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ApmAuth(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ApmAuth") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** debug. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApmAuth(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApmAuth>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** debug. Default: `disabled`. */
     ::std::optional<::std::string> debug() const { return text_("debug"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** profile-access. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> profile_access() const { return text_("profile-access"); }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** profile-access. */
+    ::bigip::model::Link<::bigip::model::apm::ProfileAccess> profile_access() const {
+        return link_<::bigip::model::apm::ProfileAccess>("profile-access");
+    }
 };
+
+/** The words of `scope` of `auth/cert-ldap`. A field gives them as a bigip::model::Word. */
+enum class CertLdapScope {
+    base,        /**< `base` */
+    one,         /**< `one` */
+    sub,         /**< `sub` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(CertLdapScope) noexcept {
+    return {{"base", "one", "sub"}};
+}
+
+/** The words of `ssl` of `auth/cert-ldap`. A field gives them as a bigip::model::Word. */
+enum class CertLdapSsl {
+    disabled,    /**< `disabled` */
+    enabled,     /**< `enabled` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(CertLdapSsl) noexcept {
+    return {{"disabled", "enabled"}};
+}
+
+/** The words of `ssl-cname-field` of `auth/cert-ldap`. A field gives them as a bigip::model::Word. */
+enum class CertLdapSslCnameField {
+    subjectname_cn, /**< `subjectname-cn` */
+    san_other,      /**< `san-other` */
+    san_x400,       /**< `san-x400` */
+    san_dirname,    /**< `san-dirname` */
+    san_ipadd,      /**< `san-ipadd` */
+    san_rid,        /**< `san-rid` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6> catalogue_words(CertLdapSslCnameField) noexcept {
+    return {{"subjectname-cn", "san-other", "san-x400", "san-dirname", "san-ipadd", "san-rid"}};
+}
+
+/** The words of `sso` of `auth/cert-ldap`. A field gives them as a bigip::model::Word. */
+enum class CertLdapSso {
+    on,          /**< `on` */
+    off,         /**< `off` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(CertLdapSso) noexcept { return {{"on", "off"}}; }
 
 /**
  * auth/cert-ldap.
  *
  * Kind `auth/cert-ldap`. Access: read.
  */
-class CertLdap : public ::bigip::model::Object {
+class CertLdap : public ::bigip::model::Typed<CertLdap> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/cert-ldap";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit CertLdap(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "CertLdap") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** bind-dn. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    CertLdap(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<CertLdap>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** bind-dn. */
     ::std::optional<::std::string> bind_dn() const { return text_("bind-dn"); }
-    /** bind-pw. @throws bigip::not_loaded_error If the load did not read it. */
+    /** bind-pw. */
     ::std::optional<::std::string> bind_pw() const { return text_("bind-pw"); }
-    /** bind-timeout. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** bind-timeout. Default: `30`. */
     ::std::optional<::std::int64_t> bind_timeout() const { return integer_("bind-timeout"); }
-    /** check-host-attr. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> check_host_attr() const { return text_("check-host-attr"); }
-    /** check-roles-group. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> check_roles_group() const { return text_("check-roles-group"); }
-    /** debug. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> debug() const { return text_("debug"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** check-host-attr. Default: `disabled`. */
+    ::std::optional<bool> check_host_attr() const { return flag_("check-host-attr"); }
+    /** check-roles-group. Default: `disabled`. */
+    ::std::optional<bool> check_roles_group() const { return flag_("check-roles-group"); }
+    /** debug. Default: `disabled`. */
+    ::std::optional<bool> debug() const { return flag_("debug"); }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** filter. @throws bigip::not_loaded_error If the load did not read it. */
+    /** filter. */
     ::std::optional<::std::string> filter() const { return text_("filter"); }
-    /** idle-timeout. Default: `3600`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** idle-timeout. Default: `3600`. */
     ::std::optional<::std::int64_t> idle_timeout() const { return integer_("idle-timeout"); }
-    /** ignore-auth-info-unavail. Default: `no`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_auth_info_unavail() const { return text_("ignore-auth-info-unavail"); }
-    /** ignore-unknown-user. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_unknown_user() const { return text_("ignore-unknown-user"); }
-    /** login-attribute. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-auth-info-unavail. Default: `no`. */
+    ::std::optional<bool> ignore_auth_info_unavail() const { return flag_("ignore-auth-info-unavail"); }
+    /** ignore-unknown-user. Default: `disabled`. */
+    ::std::optional<bool> ignore_unknown_user() const { return flag_("ignore-unknown-user"); }
+    /** login-attribute. */
     ::std::optional<::std::string> login_attribute() const { return text_("login-attribute"); }
-    /** login-filter. @throws bigip::not_loaded_error If the load did not read it. */
+    /** login-filter. */
     ::std::optional<::std::string> login_filter() const { return text_("login-filter"); }
-    /** login-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** login-name. */
     ::std::optional<::std::string> login_name() const { return text_("login-name"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** port. Default: `389`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** port. Default: `389`. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
-    /** scope. Default: `sub`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> scope() const { return text_("scope"); }
-    /** search-base-dn. @throws bigip::not_loaded_error If the load did not read it. */
+    /** scope. Default: `sub`. */
+    ::std::optional<::bigip::model::Word<CertLdapScope>> scope() const { return word_<CertLdapScope>("scope"); }
+    /** search-base-dn. */
     ::std::optional<::std::string> search_base_dn() const { return text_("search-base-dn"); }
-    /** search-timeout. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** search-timeout. Default: `30`. */
     ::std::optional<::std::int64_t> search_timeout() const { return integer_("search-timeout"); }
-    /** servers. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> servers() const { return text_("servers"); }
-    /** ssl. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ssl() const { return text_("ssl"); }
-    /** ssl-ca-cert-file. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ssl_ca_cert_file() const { return text_("ssl-ca-cert-file"); }
-    /** ssl-check-peer. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ssl_check_peer() const { return text_("ssl-check-peer"); }
-    /** ssl-ciphers. @throws bigip::not_loaded_error If the load did not read it. */
+    /** servers. */
+    ::std::optional<::std::vector<::std::string>> servers() const { return list_<::std::string>("servers"); }
+    /** ssl. Default: `disabled`. */
+    ::std::optional<::bigip::model::Word<CertLdapSsl>> ssl() const { return word_<CertLdapSsl>("ssl"); }
+    /** ssl-ca-cert-file. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> ssl_ca_cert_file() const {
+        return link_<::bigip::model::sys::FileSslCert>("ssl-ca-cert-file");
+    }
+    /** ssl-check-peer. Default: `disabled`. */
+    ::std::optional<bool> ssl_check_peer() const { return flag_("ssl-check-peer"); }
+    /** ssl-ciphers. */
     ::std::optional<::std::string> ssl_ciphers() const { return text_("ssl-ciphers"); }
-    /** ssl-client-cert. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ssl_client_cert() const { return text_("ssl-client-cert"); }
-    /** ssl-client-key. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ssl_client_key() const { return text_("ssl-client-key"); }
-    /** ssl-cname-field. Default: `subjectname-cn`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ssl_cname_field() const { return text_("ssl-cname-field"); }
-    /** ssl-cname-otheroid. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ssl-client-cert. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> ssl_client_cert() const {
+        return link_<::bigip::model::sys::FileSslCert>("ssl-client-cert");
+    }
+    /** ssl-client-key. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslKey> ssl_client_key() const {
+        return link_<::bigip::model::sys::FileSslKey>("ssl-client-key");
+    }
+    /** ssl-cname-field. Default: `subjectname-cn`. */
+    ::std::optional<::bigip::model::Word<CertLdapSslCnameField>> ssl_cname_field() const {
+        return word_<CertLdapSslCnameField>("ssl-cname-field");
+    }
+    /** ssl-cname-otheroid. */
     ::std::optional<::std::string> ssl_cname_otheroid() const { return text_("ssl-cname-otheroid"); }
-    /** sso. Default: `off`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> sso() const { return text_("sso"); }
-    /** version. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sso. Default: `off`. */
+    ::std::optional<::bigip::model::Word<CertLdapSso>> sso() const { return word_<CertLdapSso>("sso"); }
+    /** version. Default: `3`. */
     ::std::optional<::std::int64_t> version() const { return integer_("version"); }
-    /** warnings. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> warnings() const { return text_("warnings"); }
+    /** warnings. Default: `enabled`. */
+    ::std::optional<bool> warnings() const { return flag_("warnings"); }
+    /** referrals. Default: `yes`. */
+    ::std::optional<bool> referrals() const { return flag_("referrals"); }
 };
+
+/** The words of `scope` of `auth/ldap`. A field gives them as a bigip::model::Word. */
+enum class LdapScope {
+    base,        /**< `base` */
+    one,         /**< `one` */
+    sub,         /**< `sub` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(LdapScope) noexcept { return {{"base", "one", "sub"}}; }
+
+/** The words of `ssl` of `auth/ldap`. A field gives them as a bigip::model::Word. */
+enum class LdapSsl {
+    disabled,    /**< `disabled` */
+    enabled,     /**< `enabled` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(LdapSsl) noexcept { return {{"disabled", "enabled"}}; }
 
 /**
  * auth/ldap.
  *
  * Kind `auth/ldap`. Access: read.
  */
-class Ldap : public ::bigip::model::Object {
+class Ldap : public ::bigip::model::Typed<Ldap> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/ldap";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Ldap(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Ldap") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** bind-dn. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Ldap(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Ldap>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** bind-dn. */
     ::std::optional<::std::string> bind_dn() const { return text_("bind-dn"); }
-    /** bind-pw. @throws bigip::not_loaded_error If the load did not read it. */
+    /** bind-pw. */
     ::std::optional<::std::string> bind_pw() const { return text_("bind-pw"); }
-    /** bind-timeout. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** bind-timeout. Default: `30`. */
     ::std::optional<::std::int64_t> bind_timeout() const { return integer_("bind-timeout"); }
-    /** check-host-attr. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> check_host_attr() const { return text_("check-host-attr"); }
-    /** check-roles-group. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> check_roles_group() const { return text_("check-roles-group"); }
-    /** debug. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> debug() const { return text_("debug"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** check-host-attr. Default: `disabled`. */
+    ::std::optional<bool> check_host_attr() const { return flag_("check-host-attr"); }
+    /** check-roles-group. Default: `disabled`. */
+    ::std::optional<bool> check_roles_group() const { return flag_("check-roles-group"); }
+    /** debug. Default: `disabled`. */
+    ::std::optional<bool> debug() const { return flag_("debug"); }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** filter. @throws bigip::not_loaded_error If the load did not read it. */
+    /** filter. */
     ::std::optional<::std::string> filter() const { return text_("filter"); }
-    /** group-dn. @throws bigip::not_loaded_error If the load did not read it. */
+    /** group-dn. */
     ::std::optional<::std::string> group_dn() const { return text_("group-dn"); }
-    /** group-member-attribute. @throws bigip::not_loaded_error If the load did not read it. */
+    /** group-member-attribute. */
     ::std::optional<::std::string> group_member_attribute() const { return text_("group-member-attribute"); }
-    /** idle-timeout. Default: `3600`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** idle-timeout. Default: `3600`. */
     ::std::optional<::std::int64_t> idle_timeout() const { return integer_("idle-timeout"); }
-    /** ignore-auth-info-unavail. Default: `no`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_auth_info_unavail() const { return text_("ignore-auth-info-unavail"); }
-    /** ignore-unknown-user. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_unknown_user() const { return text_("ignore-unknown-user"); }
-    /** login-attribute. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-auth-info-unavail. Default: `no`. */
+    ::std::optional<bool> ignore_auth_info_unavail() const { return flag_("ignore-auth-info-unavail"); }
+    /** ignore-unknown-user. Default: `disabled`. */
+    ::std::optional<bool> ignore_unknown_user() const { return flag_("ignore-unknown-user"); }
+    /** login-attribute. */
     ::std::optional<::std::string> login_attribute() const { return text_("login-attribute"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** port. Default: `389`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** port. Default: `389`. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
-    /** scope. Default: `sub`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> scope() const { return text_("scope"); }
-    /** search-base-dn. @throws bigip::not_loaded_error If the load did not read it. */
+    /** scope. Default: `sub`. */
+    ::std::optional<::bigip::model::Word<LdapScope>> scope() const { return word_<LdapScope>("scope"); }
+    /** search-base-dn. */
     ::std::optional<::std::string> search_base_dn() const { return text_("search-base-dn"); }
-    /** search-timeout. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** search-timeout. Default: `30`. */
     ::std::optional<::std::int64_t> search_timeout() const { return integer_("search-timeout"); }
-    /** servers. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> servers() const { return text_("servers"); }
-    /** ssl. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ssl() const { return text_("ssl"); }
-    /** ssl-ca-cert-file. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ssl_ca_cert_file() const { return text_("ssl-ca-cert-file"); }
-    /** ssl-check-peer. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ssl_check_peer() const { return text_("ssl-check-peer"); }
-    /** ssl-ciphers. @throws bigip::not_loaded_error If the load did not read it. */
+    /** servers. */
+    ::std::optional<::std::vector<::std::string>> servers() const { return list_<::std::string>("servers"); }
+    /** ssl. Default: `disabled`. */
+    ::std::optional<::bigip::model::Word<LdapSsl>> ssl() const { return word_<LdapSsl>("ssl"); }
+    /** ssl-ca-cert-file. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> ssl_ca_cert_file() const {
+        return link_<::bigip::model::sys::FileSslCert>("ssl-ca-cert-file");
+    }
+    /** ssl-check-peer. Default: `disabled`. */
+    ::std::optional<bool> ssl_check_peer() const { return flag_("ssl-check-peer"); }
+    /** ssl-ciphers. */
     ::std::optional<::std::string> ssl_ciphers() const { return text_("ssl-ciphers"); }
-    /** ssl-client-cert. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ssl_client_cert() const { return text_("ssl-client-cert"); }
-    /** ssl-client-key. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ssl_client_key() const { return text_("ssl-client-key"); }
-    /** user-template. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ssl-client-cert. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> ssl_client_cert() const {
+        return link_<::bigip::model::sys::FileSslCert>("ssl-client-cert");
+    }
+    /** ssl-client-key. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslKey> ssl_client_key() const {
+        return link_<::bigip::model::sys::FileSslKey>("ssl-client-key");
+    }
+    /** user-template. */
     ::std::optional<::std::string> user_template() const { return text_("user-template"); }
-    /** version. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** version. Default: `3`. */
     ::std::optional<::std::int64_t> version() const { return integer_("version"); }
-    /** warnings. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> warnings() const { return text_("warnings"); }
+    /** warnings. Default: `enabled`. */
+    ::std::optional<bool> warnings() const { return flag_("warnings"); }
+    /** group-member-attr. */
+    ::std::optional<::std::string> group_member_attr() const { return text_("group-member-attr"); }
+    /** include. */
+    ::std::optional<::std::string> include() const { return text_("include"); }
+    /** referrals. Default: `yes`. */
+    ::std::optional<bool> referrals() const { return flag_("referrals"); }
 };
 
 /**
@@ -233,17 +348,19 @@ class Ldap : public ::bigip::model::Object {
  *
  * Kind `auth/login-failures`. Access: read.
  */
-class LoginFailures : public ::bigip::model::Object {
+class LoginFailures : public ::bigip::model::Typed<LoginFailures> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/login-failures";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LoginFailures(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "LoginFailures") {}
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LoginFailures(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LoginFailures>(::std::move(view), observation) {}
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -251,17 +368,18 @@ class LoginFailures : public ::bigip::model::Object {
  *
  * Kind `auth/partition`. Access: read.
  */
-class Partition : public ::bigip::model::Object {
+class Partition : public ::bigip::model::Typed<Partition> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/partition";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Partition(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Partition") {}
-    /** default-route-domain. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Partition(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Partition>(::std::move(view), observation) {}
+    /** default-route-domain. Default: `0`. */
     ::std::optional<::std::int64_t> default_route_domain() const { return integer_("default-route-domain"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
@@ -270,16 +388,19 @@ class Partition : public ::bigip::model::Object {
  *
  * Kind `auth/password`. Access: read.
  */
-class Password : public ::bigip::model::Object {
+class Password : public ::bigip::model::Typed<Password> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/password";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Password(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Password") {}
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Password(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Password>(::std::move(view), observation) {}
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
 };
 
 /**
@@ -287,72 +408,104 @@ class Password : public ::bigip::model::Object {
  *
  * Kind `auth/password-policy`. Access: read.
  */
-class PasswordPolicy : public ::bigip::model::Object {
+class PasswordPolicy : public ::bigip::model::Typed<PasswordPolicy> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/password-policy";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PasswordPolicy(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PasswordPolicy") {}
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PasswordPolicy(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PasswordPolicy>(::std::move(view), observation) {}
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** expiration-warning. @throws bigip::not_loaded_error If the load did not read it. */
+    /** expiration-warning. */
     ::std::optional<::std::int64_t> expiration_warning() const { return integer_("expiration-warning"); }
-    /** max-duration. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-duration. */
     ::std::optional<::std::int64_t> max_duration() const { return integer_("max-duration"); }
-    /** max-login-failures. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-login-failures. */
     ::std::optional<::std::int64_t> max_login_failures() const { return integer_("max-login-failures"); }
-    /** min-duration. @throws bigip::not_loaded_error If the load did not read it. */
+    /** min-duration. */
     ::std::optional<::std::int64_t> min_duration() const { return integer_("min-duration"); }
-    /** minimum-length. @throws bigip::not_loaded_error If the load did not read it. */
+    /** minimum-length. */
     ::std::optional<::std::int64_t> minimum_length() const { return integer_("minimum-length"); }
-    /** password-memory. @throws bigip::not_loaded_error If the load did not read it. */
+    /** password-memory. */
     ::std::optional<::std::int64_t> password_memory() const { return integer_("password-memory"); }
-    /** policy-enforcement. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> policy_enforcement() const { return text_("policy-enforcement"); }
-    /** required-lowercase. @throws bigip::not_loaded_error If the load did not read it. */
+    /** policy-enforcement. */
+    ::std::optional<bool> policy_enforcement() const { return flag_("policy-enforcement"); }
+    /** required-lowercase. */
     ::std::optional<::std::int64_t> required_lowercase() const { return integer_("required-lowercase"); }
-    /** required-numeric. @throws bigip::not_loaded_error If the load did not read it. */
+    /** required-numeric. */
     ::std::optional<::std::int64_t> required_numeric() const { return integer_("required-numeric"); }
-    /** required-special. @throws bigip::not_loaded_error If the load did not read it. */
+    /** required-special. */
     ::std::optional<::std::int64_t> required_special() const { return integer_("required-special"); }
-    /** required-uppercase. @throws bigip::not_loaded_error If the load did not read it. */
+    /** required-uppercase. */
     ::std::optional<::std::int64_t> required_uppercase() const { return integer_("required-uppercase"); }
+    /** lockout-duration. Unit: seconds. Default: `0`. */
+    ::std::optional<::std::int64_t> lockout_duration() const { return integer_("lockout-duration"); }
 };
+
+/** The words of `service-type` of `auth/radius`. A field gives them as a bigip::model::Word. */
+enum class RadiusServiceType {
+    default_,                /**< `default` */
+    login,                   /**< `login` */
+    framed,                  /**< `framed` */
+    callback_login,          /**< `callback-login` */
+    callback_framed,         /**< `callback-framed` */
+    outbound,                /**< `outbound` */
+    administrative,          /**< `administrative` */
+    nas_prompt,              /**< `nas-prompt` */
+    authenticate_only,       /**< `authenticate-only` */
+    call_check,              /**< `call-check` */
+    callback_administrative, /**< `callback-administrative` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 11> catalogue_words(RadiusServiceType) noexcept {
+    return {{"default", "login", "framed", "callback-login", "callback-framed", "outbound", "administrative",
+             "nas-prompt", "authenticate-only", "call-check", "callback-administrative"}};
+}
 
 /**
  * auth/radius.
  *
  * Kind `auth/radius`. Access: read.
  */
-class Radius : public ::bigip::model::Object {
+class Radius : public ::bigip::model::Typed<Radius> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/radius";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Radius(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Radius") {}
-    /** accounting-bug. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> accounting_bug() const { return text_("accounting-bug"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** client-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Radius(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Radius>(::std::move(view), observation) {}
+    /** accounting-bug. Default: `disabled`. */
+    ::std::optional<bool> accounting_bug() const { return flag_("accounting-bug"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** client-id. */
     ::std::optional<::std::string> client_id() const { return text_("client-id"); }
-    /** debug. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> debug() const { return text_("debug"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** debug. Default: `disabled`. */
+    ::std::optional<bool> debug() const { return flag_("debug"); }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** retries. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** retries. Default: `3`. */
     ::std::optional<::std::int64_t> retries() const { return integer_("retries"); }
-    /** service-type. Default: `authenticate-only`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> service_type() const { return text_("service-type"); }
-    /** servers. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> servers() const { return links_("servers"); }
+    /** service-type. Default: `authenticate-only`. */
+    ::std::optional<::bigip::model::Word<RadiusServiceType>> service_type() const {
+        return word_<RadiusServiceType>("service-type");
+    }
+    /** servers. */
+    ::bigip::model::Links<::bigip::model::auth::RadiusServer> servers() const {
+        return links_<::bigip::model::auth::RadiusServer>("servers");
+    }
 };
 
 /**
@@ -360,28 +513,32 @@ class Radius : public ::bigip::model::Object {
  *
  * Kind `auth/radius-server`. Access: read.
  */
-class RadiusServer : public ::bigip::model::Object {
+class RadiusServer : public ::bigip::model::Typed<RadiusServer> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/radius-server";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RadiusServer(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "RadiusServer") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RadiusServer(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RadiusServer>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** port. Default: `1812`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** port. Default: `1812`. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
-    /** secret. @throws bigip::not_loaded_error If the load did not read it. */
+    /** secret. */
     ::std::optional<::std::string> secret() const { return text_("secret"); }
-    /** server. @throws bigip::not_loaded_error If the load did not read it. */
+    /** server. */
     ::std::optional<::std::string> server() const { return text_("server"); }
-    /** timeout. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. Default: `3`. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
 };
 
@@ -390,158 +547,320 @@ class RadiusServer : public ::bigip::model::Object {
  *
  * Kind `auth/remote-role`. Access: read.
  */
-class RemoteRole : public ::bigip::model::Object {
+class RemoteRole : public ::bigip::model::Typed<RemoteRole> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/remote-role";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RemoteRole(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "RemoteRole") {}
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RemoteRole(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RemoteRole>(::std::move(view), observation) {}
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** role-info. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> role_info() const { return text_("role-info"); }
+    /** role-info. */
+    ::bigip::model::Parts<::bigip::model::auth::RemoteRoleRoleInfo> role_info() const {
+        return parts_<::bigip::model::auth::RemoteRoleRoleInfo>("role-info", "auth/remote-role/role-info");
+    }
 };
+
+/** The words of `console` of `auth/remote-role/role-info`. A field gives them as a bigip::model::Word. */
+enum class RemoteRoleRoleInfoConsole {
+    disabled,    /**< `disabled` */
+    tmsh,        /**< `tmsh` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(RemoteRoleRoleInfoConsole) noexcept {
+    return {{"disabled", "tmsh"}};
+}
+
+/** The words of `role` of `auth/remote-role/role-info`. A field gives them as a bigip::model::Word. */
+enum class RemoteRoleRoleInfoRole {
+    acceleration_policy_editor,                        /**< `acceleration-policy-editor` */
+    admin,                                             /**< `admin` */
+    fraud_protection_manager,                          /**< `fraud-protection-manager` */
+    application_editor,                                /**< `application-editor` */
+    auditor,                                           /**< `auditor` */
+    certificate_manager,                               /**< `certificate-manager` */
+    firewall_manager,                                  /**< `firewall-manager` */
+    guest,                                             /**< `guest` */
+    irule_manager,                                     /**< `irule-manager` */
+    log_manager,                                       /**< `log-manager` */
+    manager,                                           /**< `manager` */
+    no_access,                                         /**< `no-access` */
+    operator_,                                         /**< `operator` */
+    resource_admin,                                    /**< `resource-admin` */
+    user_manager,                                      /**< `user-manager` */
+    web_application_security_administrator,            /**< `web-application-security-administrator` */
+    web_application_security_editor,                   /**< `web-application-security-editor` */
+    web_application_security_operations_administrator, /**< `web-application-security-operations-administrator` */
+    unrecognised                                       /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 18> catalogue_words(RemoteRoleRoleInfoRole) noexcept {
+    return {{"acceleration-policy-editor", "admin", "fraud-protection-manager", "application-editor", "auditor",
+             "certificate-manager", "firewall-manager", "guest", "irule-manager", "log-manager", "manager", "no-access",
+             "operator", "resource-admin", "user-manager", "web-application-security-administrator",
+             "web-application-security-editor", "web-application-security-operations-administrator"}};
+}
 
 /**
  * auth/remote-role/role-info.
  *
  * Kind `auth/remote-role/role-info`. Access: read.
  */
-class RemoteRoleRoleInfo : public ::bigip::model::Object {
+class RemoteRoleRoleInfo : public ::bigip::model::Typed<RemoteRoleRoleInfo> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/remote-role/role-info";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RemoteRoleRoleInfo(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "RemoteRoleRoleInfo") {}
-    /** attribute. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RemoteRoleRoleInfo(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RemoteRoleRoleInfo>(::std::move(view), observation) {}
+    /** attribute. */
     ::std::optional<::std::string> attribute() const { return text_("attribute"); }
-    /** console. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> console() const { return text_("console"); }
-    /** deny. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> deny() const { return text_("deny"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** console. */
+    ::std::optional<::bigip::model::Word<RemoteRoleRoleInfoConsole>> console() const {
+        return word_<RemoteRoleRoleInfoConsole>("console");
+    }
+    /** deny. */
+    ::std::optional<bool> deny() const { return flag_("deny"); }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** line-order. @throws bigip::not_loaded_error If the load did not read it. */
+    /** line-order. */
     ::std::optional<::std::int64_t> line_order() const { return integer_("line-order"); }
-    /** role. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> role() const { return text_("role"); }
-    /** user-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> user_partition() const { return text_("user-partition"); }
+    /** role. */
+    ::std::optional<::bigip::model::Word<RemoteRoleRoleInfoRole>> role() const {
+        return word_<RemoteRoleRoleInfoRole>("role");
+    }
+    /** user-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> user_partition() const {
+        return link_<::bigip::model::auth::Partition>("user-partition");
+    }
 };
+
+/** The words of `default-role` of `auth/remote-user`. A field gives them as a bigip::model::Word. */
+enum class RemoteUserDefaultRole {
+    acceleration_policy_editor,                        /**< `acceleration-policy-editor` */
+    admin,                                             /**< `admin` */
+    fraud_protection_manager,                          /**< `fraud-protection-manager` */
+    application_editor,                                /**< `application-editor` */
+    auditor,                                           /**< `auditor` */
+    firewall_manager,                                  /**< `firewall-manager` */
+    guest,                                             /**< `guest` */
+    irule_manager,                                     /**< `irule-manager` */
+    log_manager,                                       /**< `log-manager` */
+    manager,                                           /**< `manager` */
+    no_access,                                         /**< `no-access` */
+    operator_,                                         /**< `operator` */
+    resource_admin,                                    /**< `resource-admin` */
+    user_manager,                                      /**< `user-manager` */
+    web_application_security_administrator,            /**< `web-application-security-administrator` */
+    web_application_security_editor,                   /**< `web-application-security-editor` */
+    web_application_security_operations_administrator, /**< `web-application-security-operations-administrator` */
+    unrecognised                                       /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 17> catalogue_words(RemoteUserDefaultRole) noexcept {
+    return {{"acceleration-policy-editor", "admin", "fraud-protection-manager", "application-editor", "auditor",
+             "firewall-manager", "guest", "irule-manager", "log-manager", "manager", "no-access", "operator",
+             "resource-admin", "user-manager", "web-application-security-administrator",
+             "web-application-security-editor", "web-application-security-operations-administrator"}};
+}
+
+/** The words of `remote-console-access` of `auth/remote-user`. A field gives them as a bigip::model::Word. */
+enum class RemoteUserRemoteConsoleAccess {
+    disabled,    /**< `disabled` */
+    tmsh,        /**< `tmsh` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(RemoteUserRemoteConsoleAccess) noexcept {
+    return {{"disabled", "tmsh"}};
+}
 
 /**
  * auth/remote-user.
  *
  * Kind `auth/remote-user`. Access: read.
  */
-class RemoteUser : public ::bigip::model::Object {
+class RemoteUser : public ::bigip::model::Typed<RemoteUser> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/remote-user";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RemoteUser(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "RemoteUser") {}
-    /** default-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> default_partition() const { return text_("default-partition"); }
-    /** default-role. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> default_role() const { return text_("default-role"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RemoteUser(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RemoteUser>(::std::move(view), observation) {}
+    /** default-partition. */
+    ::bigip::model::LinkOrWord<::bigip::model::auth::Partition> default_partition() const {
+        return link_or_word_<::bigip::model::auth::Partition>("default-partition");
+    }
+    /** default-role. */
+    ::std::optional<::bigip::model::Word<RemoteUserDefaultRole>> default_role() const {
+        return word_<RemoteUserDefaultRole>("default-role");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** remote-console-access. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> remote_console_access() const { return text_("remote-console-access"); }
+    /** remote-console-access. */
+    ::std::optional<::bigip::model::Word<RemoteUserRemoteConsoleAccess>> remote_console_access() const {
+        return word_<RemoteUserRemoteConsoleAccess>("remote-console-access");
+    }
 };
+
+/** The words of `type` of `auth/source`. A field gives them as a bigip::model::Word. */
+enum class SourceType {
+    active_directory, /**< `active-directory` */
+    ldap,             /**< `ldap` */
+    local,            /**< `local` */
+    radius,           /**< `radius` */
+    tacacs,           /**< `tacacs` */
+    cert_ldap,        /**< `cert-ldap` */
+    apm_auth,         /**< `apm-auth` */
+    unrecognised      /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 7> catalogue_words(SourceType) noexcept {
+    return {{"active-directory", "ldap", "local", "radius", "tacacs", "cert-ldap", "apm-auth"}};
+}
 
 /**
  * auth/source.
  *
  * Kind `auth/source`. Access: read.
  */
-class Source : public ::bigip::model::Object {
+class Source : public ::bigip::model::Typed<Source> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/source";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Source(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Source") {}
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Source(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Source>(::std::move(view), observation) {}
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** fallback. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> fallback() const { return text_("fallback"); }
-    /** type. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
+    /** fallback. */
+    ::std::optional<bool> fallback() const { return flag_("fallback"); }
+    /** type. */
+    ::std::optional<::bigip::model::Word<SourceType>> type() const { return word_<SourceType>("type"); }
 };
+
+/** The words of `accounting` of `auth/tacacs`. A field gives them as a bigip::model::Word. */
+enum class TacacsAccounting {
+    send_to_first_server, /**< `send-to-first-server` */
+    send_to_all_servers,  /**< `send-to-all-servers` */
+    unrecognised          /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(TacacsAccounting) noexcept {
+    return {{"send-to-first-server", "send-to-all-servers"}};
+}
+
+/** The words of `authentication` of `auth/tacacs`. A field gives them as a bigip::model::Word. */
+enum class TacacsAuthentication {
+    use_first_server, /**< `use-first-server` */
+    use_all_servers,  /**< `use-all-servers` */
+    unrecognised      /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(TacacsAuthentication) noexcept {
+    return {{"use-first-server", "use-all-servers"}};
+}
 
 /**
  * auth/tacacs.
  *
  * Kind `auth/tacacs`. Access: read.
  */
-class Tacacs : public ::bigip::model::Object {
+class Tacacs : public ::bigip::model::Typed<Tacacs> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/tacacs";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Tacacs(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Tacacs") {}
-    /** accounting. Default: `send-to-first-server`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> accounting() const { return text_("accounting"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** authentication. Default: `use-first-server`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> authentication() const { return text_("authentication"); }
-    /** debug. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> debug() const { return text_("debug"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Tacacs(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Tacacs>(::std::move(view), observation) {}
+    /** accounting. Default: `send-to-first-server`. */
+    ::std::optional<::bigip::model::Word<TacacsAccounting>> accounting() const {
+        return word_<TacacsAccounting>("accounting");
+    }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** authentication. Default: `use-first-server`. */
+    ::std::optional<::bigip::model::Word<TacacsAuthentication>> authentication() const {
+        return word_<TacacsAuthentication>("authentication");
+    }
+    /** debug. Default: `disabled`. */
+    ::std::optional<bool> debug() const { return flag_("debug"); }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** encryption. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> encryption() const { return text_("encryption"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** protocol. @throws bigip::not_loaded_error If the load did not read it. */
+    /** encryption. Default: `enabled`. */
+    ::std::optional<bool> encryption() const { return flag_("encryption"); }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** protocol. */
     ::std::optional<::std::string> protocol() const { return text_("protocol"); }
-    /** secret. @throws bigip::not_loaded_error If the load did not read it. */
+    /** secret. */
     ::std::optional<::std::string> secret() const { return text_("secret"); }
-    /** servers. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> servers() const { return text_("servers"); }
-    /** service. @throws bigip::not_loaded_error If the load did not read it. */
+    /** servers. */
+    ::std::optional<::std::vector<::std::string>> servers() const { return list_<::std::string>("servers"); }
+    /** service. */
     ::std::optional<::std::string> service() const { return text_("service"); }
-    /** timeout. Default: `10`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. Default: `10`. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
 };
+
+/** The words of `shell` of `auth/user`. A field gives them as a bigip::model::Word. */
+enum class UserShell {
+    bash,        /**< `bash` */
+    none,        /**< `none` */
+    tmsh,        /**< `tmsh` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(UserShell) noexcept { return {{"bash", "none", "tmsh"}}; }
 
 /**
  * auth/user.
  *
  * Kind `auth/user`. Access: read.
  */
-class User : public ::bigip::model::Object {
+class User : public ::bigip::model::Typed<User> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "auth/user";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit User(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "User") {}
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    User(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<User>(::std::move(view), observation) {}
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** encrypted-password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** encrypted-password. */
     ::std::optional<::std::string> encrypted_password() const { return text_("encrypted-password"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
-    /** prompt-for-password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** prompt-for-password. */
     ::std::optional<bool> prompt_for_password() const { return flag_("prompt-for-password"); }
-    /** shell. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> shell() const { return text_("shell"); }
+    /** shell. */
+    ::std::optional<::bigip::model::Word<UserShell>> shell() const { return word_<UserShell>("shell"); }
+    /** session-limit. Default: `0`. */
+    ::std::optional<::std::int64_t> session_limit() const { return integer_("session-limit"); }
+    /** where. */
+    ::std::optional<::std::string> where() const { return text_("where"); }
 };
 
 } // namespace bigip::model::auth

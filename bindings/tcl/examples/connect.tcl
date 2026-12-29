@@ -1,7 +1,9 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-# Opens a driver for the device in the environment. The other examples use it.
+# Opens a driver for the device in the environment. The other examples use this file.
+#
+# Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. For SSH, set BIGIP_KNOWN_HOSTS also.
 
 if {[info exists ::env(BIGIP_TCL_PACKAGE_DIR)]} {
     lappend auto_path $::env(BIGIP_TCL_PACKAGE_DIR)
@@ -43,51 +45,28 @@ proc connect::tmsh {{carrier ssh}} {
         $::env(BIGIP_HOST):[setting BIGIP_SSH_PORT 22] $::env(BIGIP_USERNAME) $::env(BIGIP_KNOWN_HOSTS)]]
 }
 
-# Reads objects of one device. The options are those of `$device load`.
-proc connect::load {driver args} {
+# Opens an adaptor for one driver, and returns its device. The adaptor stays open until the program
+# ends, because it owns the device and the views.
+proc connect::device {driver} {
     variable providers
     set adaptor [::bigip::Adaptor open [dict create site $driver] -providers $providers]
-    try {
-        return [[$adaptor device site] load {*}$args]
-    } finally {
-        $adaptor destroy
-    }
+    return [$adaptor device site]
 }
 
-# Reads one object of a device.
-proc connect::object {driver kind name} {
-    set key [list $kind $name]
-    return [get [load $driver -keys [list $key]] $key]
+# Reads one object, with the objects at the end of the links to follow.
+proc connect::object {driver class name {follow {}}} {
+    set device [device $driver]
+    set view [$device load -keys [list [$device ref $class $name]] -follow $follow]
+    return [$view get $class $name]
 }
 
-# Finds an object that the device has.
-proc connect::get {view key} {
-    if {![dict exists $view objects $key] || [dict get $view objects $key presence] ne "present"} {
-        error "$key is not available"
-    }
-    return [dict get $view objects $key]
-}
-
-# The value of a field that the object must have.
-proc connect::value {object name} {
-    set value [optional $object $name]
-    if {$value eq {}} {error "[dict get $object key] has no $name"}
-    return $value
-}
-
-# The value of a field, or an empty value if the object has none. A field that the driver did not
-# read is an error.
-proc connect::optional {object name} {
-    if {[dict exists $object fields $name]} {
-        switch -- [dict get $object fields $name state] {
-            known {return [dict get $object fields $name value]}
-            null - unset {return {}}
-        }
-    }
-    error "[dict get $object key]: the $name is not known"
-}
-
-# The generation of an object.
+# The generation of an object, or a hyphen if the driver does not give it.
 proc connect::revision {object} {
-    return [expr {[dict exists $object revision] ? [dict get $object revision] : "-"}]
+    set facts [$object to_dict]
+    return [expr {[dict exists $facts revision] ? [dict get $facts revision] : "-"}]
+}
+
+# The text of a value, or a hyphen if it is not set.
+proc connect::or_dash {value} {
+    return [expr {$value eq {} ? "-" : $value}]
 }

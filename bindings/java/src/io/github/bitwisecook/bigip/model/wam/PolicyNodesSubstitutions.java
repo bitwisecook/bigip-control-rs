@@ -8,9 +8,12 @@ package io.github.bitwisecook.bigip.model.wam;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +22,8 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>wam/policy/nodes/substitutions</code>. Access: read.
  */
-public final class PolicyNodesSubstitutions extends TypedObject {
+public final class PolicyNodesSubstitutions extends TypedObject
+        implements Named<PolicyNodesSubstitutions> {
     /** The kind. */
     public static final String KIND = "wam/policy/nodes/substitutions";
 
@@ -27,40 +31,46 @@ public final class PolicyNodesSubstitutions extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyNodesSubstitutions(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PolicyNodesSubstitutions> allIn(View view) {
-        return all(view, KIND, PolicyNodesSubstitutions::new);
+    public PolicyNodesSubstitutions(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -69,8 +79,9 @@ public final class PolicyNodesSubstitutions extends TypedObject {
     /**
      * dst-alias.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> dstAlias() {
         return readText("dst-alias");
@@ -79,18 +90,20 @@ public final class PolicyNodesSubstitutions extends TypedObject {
     /**
      * dst-direction. Default: <code>left-to-right</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> dstDirection() {
-        return readText("dst-direction");
+    public Optional<DstDirection> dstDirection() {
+        return readWord("dst-direction", DstDirection.values());
     }
 
     /**
      * dst-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> dstName() {
         return readText("dst-name");
@@ -99,8 +112,9 @@ public final class PolicyNodesSubstitutions extends TypedObject {
     /**
      * dst-ordinal. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong dstOrdinal() {
         return readInteger("dst-ordinal");
@@ -109,28 +123,31 @@ public final class PolicyNodesSubstitutions extends TypedObject {
     /**
      * dst-type.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> dstType() {
-        return readText("dst-type");
+    public Optional<DstType> dstType() {
+        return readWord("dst-type", DstType.values());
     }
 
     /**
      * dst-urls.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> dstUrls() {
-        return readText("dst-urls");
+    public Optional<List<String>> dstUrls() {
+        return readList("dst-urls", text -> text);
     }
 
     /**
      * src-alias.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> srcAlias() {
         return readText("src-alias");
@@ -139,18 +156,20 @@ public final class PolicyNodesSubstitutions extends TypedObject {
     /**
      * src-direction. Default: <code>left-to-right</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> srcDirection() {
-        return readText("src-direction");
+    public Optional<SrcDirection> srcDirection() {
+        return readWord("src-direction", SrcDirection.values());
     }
 
     /**
      * src-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> srcName() {
         return readText("src-name");
@@ -159,8 +178,9 @@ public final class PolicyNodesSubstitutions extends TypedObject {
     /**
      * src-ordinal. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong srcOrdinal() {
         return readInteger("src-ordinal");
@@ -169,20 +189,135 @@ public final class PolicyNodesSubstitutions extends TypedObject {
     /**
      * src-type.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> srcType() {
-        return readText("src-type");
+    public Optional<SrcType> srcType() {
+        return readWord("src-type", SrcType.values());
     }
 
     /**
      * src-url. Default: <code>absolute</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> srcUrl() {
-        return readText("src-url");
+    public Optional<SrcUrl> srcUrl() {
+        return readWord("src-url", SrcUrl.values());
+    }
+
+    /** The words of <code>dst-direction</code>. */
+    public enum DstDirection implements Word {
+        /** <code>left-to-right</code>. */
+        LEFT_TO_RIGHT("left-to-right"),
+        /** <code>right-to-left</code>. */
+        RIGHT_TO_LEFT("right-to-left"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DstDirection(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>dst-type</code>. */
+    public enum DstType implements Word {
+        /** <code>query-param</code>. */
+        QUERY_PARAM("query-param"),
+        /** <code>unnamed-query-param</code>. */
+        UNNAMED_QUERY_PARAM("unnamed-query-param"),
+        /** <code>path-segment</code>. */
+        PATH_SEGMENT("path-segment"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DstType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>src-direction</code>. */
+    public enum SrcDirection implements Word {
+        /** <code>left-to-right</code>. */
+        LEFT_TO_RIGHT("left-to-right"),
+        /** <code>right-to-left</code>. */
+        RIGHT_TO_LEFT("right-to-left"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SrcDirection(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>src-type</code>. */
+    public enum SrcType implements Word {
+        /** <code>randomizer</code>. */
+        RANDOMIZER("randomizer"),
+        /** <code>request-url</code>. */
+        REQUEST_URL("request-url"),
+        /** <code>query-param</code>. */
+        QUERY_PARAM("query-param"),
+        /** <code>unnamed-query-param</code>. */
+        UNNAMED_QUERY_PARAM("unnamed-query-param"),
+        /** <code>path-segment</code>. */
+        PATH_SEGMENT("path-segment"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SrcType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>src-url</code>. */
+    public enum SrcUrl implements Word {
+        /** <code>absolute</code>. */
+        ABSOLUTE("absolute"),
+        /** <code>relative</code>. */
+        RELATIVE("relative"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SrcUrl(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

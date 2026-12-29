@@ -1,0 +1,21 @@
+{
+ "properties": {
+  "*.serviceMain": {"why": "The schema gives only a text for it. The user guide of AS3 gives a service class in every example.", "type": {"type": "block", "by": "class", "classes": {"Service_Forwarding": "Service_Forwarding", "Service_Generic": "Service_Generic", "Service_HTTP": "Service_HTTP", "Service_HTTPS": "Service_HTTPS", "Service_L4": "Service_L4", "Service_SCTP": "Service_SCTP", "Service_TCP": "Service_TCP", "Service_UDP": "Service_UDP"}}},
+  "*.allowVlans": {"why": "The title in the schema is BIG-IP VLAN.", "kinds": ["net/vlan"]},
+  "*.rejectVlans": {"why": "The title in the schema is BIG-IP VLAN.", "kinds": ["net/vlan"]},
+  "Pool_Member.bigip": {"why": "The schema has the query of ltm node beside the field.", "kinds": ["ltm/node"]},
+  "PPTP_Profile.publisherName": {"why": "The text in the schema is analytics publisher for logging events.", "kinds": ["sys/log-config/publisher"]},
+  "Service_HTTP_profileTCP.bigip": {"why": "The schema has the query of ltm profile tcp beside the field.", "kinds": ["ltm/profile/tcp"]},
+  "Service_HTTPS_profileTCP.bigip": {"why": "The schema has the query of ltm profile tcp beside the field.", "kinds": ["ltm/profile/tcp"]},
+  "Service_TCP_profileTCP.bigip": {"why": "The schema has the query of ltm profile tcp beside the field.", "kinds": ["ltm/profile/tcp"]},
+  "Certificate.certificate": {"why": "The class makes a certificate file.", "kinds": ["sys/file/ssl-cert"]},
+  "Certificate.privateKey": {"why": "The schema has the query of sys file ssl-key beside the field.", "kinds": ["sys/file/ssl-key"], "secret": true},
+  "Certificate.pkcs12": {"why": "The file has the private key.", "secret": true},
+  "AS3.targetPassphrase": {"why": "The password for the target device.", "secret": true},
+  "AS3.targetTokens": {"why": "The headers can have the token for the target device.", "secret": true},
+  "Pool.monitors": {"why": "The class makes an LTM pool, so a path is an LTM monitor.", "kinds": ["ltm/monitor/*"]},
+  "Pool_Member.monitors": {"why": "The class makes an LTM pool member, so a path is an LTM monitor.", "kinds": ["ltm/monitor/*"]},
+  "Constants.*": {"why": "A constant can be any JSON value.", "type": {"type": "any"}},
+  "Sender_Tag_Mapping.tagDataGroup": {"why": "The link has the property isExternal beside the path, and it selects the kind.", "type": {"type": "block", "properties": {"isExternal": {"type": "flag", "default": false}}, "link": {"by": ["use", "bigip"], "classes": ["Data_Group"], "kinds": ["ltm/data-group/internal", "ltm/data-group/external"]}}}
+ }
+}

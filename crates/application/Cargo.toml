@@ -12,7 +12,13 @@ license.workspace = true
 repository.workspace = true
 authors.workspace = true
 
+[features]
+# The types and the classes of AS3 and FAST documents, `as3` and `fast`, with
+# 0.8 MB of types in the binary.
+document-types = ["dep:base64"]
+
 [dependencies]
+base64 = { workspace = true, optional = true }
 bigip-call.workspace = true
 bigip-object.workspace = true
 bigip-planner.workspace = true
@@ -20,6 +26,14 @@ serde.workspace = true
 serde_json.workspace = true
 serde_yaml_ng.workspace = true
 thiserror.workspace = true
+
+[[example]]
+name = "as3_declaration"
+required-features = ["document-types"]
+
+[[example]]
+name = "fast_request"
+required-features = ["document-types"]
 
 [lints]
 workspace = true

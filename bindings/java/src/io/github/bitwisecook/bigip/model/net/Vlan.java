@@ -8,7 +8,11 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Map;
 import java.util.Optional;
@@ -19,7 +23,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>net/vlan</code>. Access: read.
  */
-public final class Vlan extends TypedObject {
+public final class Vlan extends TypedObject implements Named<Vlan> {
     /** The kind. */
     public static final String KIND = "net/vlan";
 
@@ -27,90 +31,101 @@ public final class Vlan extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Vlan(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, Vlan> allIn(View view) {
-        return all(view, KIND, Vlan::new);
+    public Vlan(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * auto-lasthop. Default: <code>default</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> autoLasthop() {
-        return readText("auto-lasthop");
+    public Optional<AutoLasthop> autoLasthop() {
+        return readWord("auto-lasthop", AutoLasthop.values());
     }
 
     /**
      * cmp-hash. Default: <code>default</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> cmpHash() {
-        return readText("cmp-hash");
+    public Optional<CmpHash> cmpHash() {
+        return readWord("cmp-hash", CmpHash.values());
     }
 
     /**
-     * customer-tag.
+     * customer-tag. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> customerTag() {
-        return readText("customer-tag");
+    public Optional<NumberOrWord> customerTag() {
+        return readNumberOrWord("customer-tag");
     }
 
     /**
      * dag-round-robin. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> dagRoundRobin() {
-        return readText("dag-round-robin");
+    public Optional<Boolean> dagRoundRobin() {
+        return readFlag("dag-round-robin");
     }
 
     /**
      * dag-tunnel. Default: <code>outer</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> dagTunnel() {
-        return readText("dag-tunnel");
+    public Optional<DagTunnel> dagTunnel() {
+        return readWord("dag-tunnel", DagTunnel.values());
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -119,28 +134,31 @@ public final class Vlan extends TypedObject {
     /**
      * failsafe. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> failsafe() {
-        return readText("failsafe");
+    public Optional<Boolean> failsafe() {
+        return readFlag("failsafe");
     }
 
     /**
      * failsafe-action. Default: <code>failover-restart-tm</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> failsafeAction() {
-        return readText("failsafe-action");
+    public Optional<FailsafeAction> failsafeAction() {
+        return readWord("failsafe-action", FailsafeAction.values());
     }
 
     /**
      * failsafe-timeout. Default: <code>90</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong failsafeTimeout() {
         return readInteger("failsafe-timeout");
@@ -149,18 +167,20 @@ public final class Vlan extends TypedObject {
     /**
      * hardware-syncookie. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> hardwareSyncookie() {
-        return readText("hardware-syncookie");
+    public Optional<Boolean> hardwareSyncookie() {
+        return readFlag("hardware-syncookie");
     }
 
     /**
      * if-index. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong ifIndex() {
         return readInteger("if-index");
@@ -169,18 +189,20 @@ public final class Vlan extends TypedObject {
     /**
      * learning. Default: <code>enable-forward</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> learning() {
-        return readText("learning");
+    public Optional<Learning> learning() {
+        return readWord("learning", Learning.values());
     }
 
     /**
      * mtu. Default: <code>1500</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong mtu() {
         return readInteger("mtu");
@@ -189,28 +211,42 @@ public final class Vlan extends TypedObject {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * source-checking. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> sourceChecking() {
-        return readText("source-checking");
+    public Optional<Boolean> sourceChecking() {
+        return readFlag("source-checking");
     }
 
     /**
      * syn-flood-rate-limit. Default: <code>1000</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong synFloodRateLimit() {
         return readInteger("syn-flood-rate-limit");
@@ -219,8 +255,9 @@ public final class Vlan extends TypedObject {
     /**
      * syncache-threshold. Default: <code>6000</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong syncacheThreshold() {
         return readInteger("syncache-threshold");
@@ -229,20 +266,233 @@ public final class Vlan extends TypedObject {
     /**
      * tag. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public OptionalLong tag() {
-        return readInteger("tag");
+    public Optional<NumberOrWord> tag() {
+        return readNumberOrWord("tag");
     }
 
     /**
      * interfaces.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> interfaces() {
-        return readText("interfaces");
+    public Map<String, VlanInterface> interfaces() {
+        return readParts("interfaces", VlanInterface.class);
+    }
+
+    /**
+     * dag-adjustment. Default: <code>xor-5mid-xor-5low</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DagAdjustment> dagAdjustment() {
+        return readWord("dag-adjustment", DagAdjustment.values());
+    }
+
+    /**
+     * fwd-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FwdMode> fwdMode() {
+        return readWord("fwd-mode", FwdMode.values());
+    }
+
+    /**
+     * ipv6-prefix-len. Default: <code>128</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong ipv6PrefixLen() {
+        return readInteger("ipv6-prefix-len");
+    }
+
+    /**
+     * nti. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong nti() {
+        return readInteger("nti");
+    }
+
+    /** The words of <code>auto-lasthop</code>. */
+    public enum AutoLasthop implements Word {
+        /** <code>default</code>. */
+        DEFAULT("default"),
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AutoLasthop(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>cmp-hash</code>. */
+    public enum CmpHash implements Word {
+        /** <code>default</code>. */
+        DEFAULT("default"),
+        /** <code>dst-ip</code>. */
+        DST_IP("dst-ip"),
+        /** <code>src-ip</code>. */
+        SRC_IP("src-ip"),
+        /** <code>ipport</code>. */
+        IPPORT("ipport"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        CmpHash(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>dag-tunnel</code>. */
+    public enum DagTunnel implements Word {
+        /** <code>outer</code>. */
+        OUTER("outer"),
+        /** <code>inner</code>. */
+        INNER("inner"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DagTunnel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>failsafe-action</code>. */
+    public enum FailsafeAction implements Word {
+        /** <code>failover</code>. */
+        FAILOVER("failover"),
+        /** <code>failover-restart-tm</code>. */
+        FAILOVER_RESTART_TM("failover-restart-tm"),
+        /** <code>reboot</code>. */
+        REBOOT("reboot"),
+        /** <code>restart-all</code>. */
+        RESTART_ALL("restart-all"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        FailsafeAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>learning</code>. */
+    public enum Learning implements Word {
+        /** <code>disable-drop</code>. */
+        DISABLE_DROP("disable-drop"),
+        /** <code>disable-forward</code>. */
+        DISABLE_FORWARD("disable-forward"),
+        /** <code>enable-forward</code>. */
+        ENABLE_FORWARD("enable-forward"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Learning(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>dag-adjustment</code>. */
+    public enum DagAdjustment implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>bit-roll</code>. */
+        BIT_ROLL("bit-roll"),
+        /** <code>xor-5mid-xor-5low</code>. */
+        XOR_5MID_XOR_5LOW("xor-5mid-xor-5low"),
+        /** <code>nibble-roll</code>. */
+        NIBBLE_ROLL("nibble-roll"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DagAdjustment(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>fwd-mode</code>. */
+    public enum FwdMode implements Word {
+        /** <code>l3</code>. */
+        L3("l3"),
+        /** <code>passive</code>. */
+        PASSIVE("passive"),
+        /** <code>virtual-wire</code>. */
+        VIRTUAL_WIRE("virtual-wire"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        FwdMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

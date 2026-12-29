@@ -1,0 +1,11 @@
+digraph python_saved_management_services {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    select [label="Device.key\nSelect a kind with an empty path"];
+    archive [label="Device.load\nRead saved management settings"];
+    ssh [label="Sshd\nRead SSH address and session settings"];
+    https [label="Httpd\nRead HTTPS address and authentication settings"];
+    select -> archive;
+    archive -> ssh;
+    archive -> https;
+}

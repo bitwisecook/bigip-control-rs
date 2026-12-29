@@ -1,0 +1,20 @@
+digraph python_raw_tmsh {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    action [label="Action selects a read"];
+    query [label="Query identifies the object"];
+    reader [label="Read through tmsh driver"];
+    output [label="Output contains text and entries"];
+    entry [label="Entry contains one stanza"];
+    verb [label="Verb selects a native command"];
+    command [label="Command supplies object and arguments"];
+    mode [label="Mode selects validation or apply"];
+    writer [label="Writer sends the command"];
+    failure [label="ChangeError records a failure"];
+    delivery [label="Delivery describes the command send"];
+    action -> query -> reader -> output -> entry;
+    verb -> command -> writer;
+    mode -> writer;
+    writer -> failure -> delivery;
+}

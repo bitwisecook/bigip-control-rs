@@ -61,6 +61,8 @@ pub struct Switch {
 /// Evidence obtained together from the same verified appliance and boot instance.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Evidence {
+    /// The base MAC address of the appliance, which a boot does not change.
+    pub appliance: String,
     /// The operating system's per-boot UUID.
     pub boot_id: String,
     /// Positive evidence that the appliance is single-slot and outside HA.
@@ -206,6 +208,7 @@ impl Switch {
     #[must_use]
     pub fn settled(&self, before: &Evidence, after: &Evidence) -> bool {
         self.review(before).is_ok()
+            && before.appliance == after.appliance
             && !before.boot_id.eq_ignore_ascii_case(&after.boot_id)
             && after.default_volume == self.target.volume
             && after.allowed_volumes.contains(&self.target.volume)
@@ -353,6 +356,7 @@ mod tests {
             status: Some("complete".into()),
         };
         Evidence {
+            appliance: "02:00:00:00:00:01".into(),
             boot_id: if after {
                 "02417473-b35a-4b13-9740-bee1d23cab07"
             } else {
@@ -442,6 +446,9 @@ mod tests {
         let after = evidence(&request, true);
         assert!(request.settled(&before, &after));
         let mut same_boot = after.clone();
+        let mut other = after.clone();
+        other.appliance = "02:00:00:00:00:02".into();
+        assert!(!request.settled(&before, &other));
         same_boot.boot_id = before.boot_id.to_ascii_uppercase();
         assert!(!request.settled(&before, &same_boot));
         let mut still_on_source = before.clone();

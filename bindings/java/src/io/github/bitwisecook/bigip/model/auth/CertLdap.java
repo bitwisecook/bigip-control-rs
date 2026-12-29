@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.auth;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +23,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>auth/cert-ldap</code>. Access: read.
  */
-public final class CertLdap extends TypedObject {
+public final class CertLdap extends TypedObject implements Named<CertLdap> {
     /** The kind. */
     public static final String KIND = "auth/cert-ldap";
 
@@ -27,40 +31,46 @@ public final class CertLdap extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public CertLdap(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, CertLdap> allIn(View view) {
-        return all(view, KIND, CertLdap::new);
+    public CertLdap(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * bind-dn.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> bindDn() {
         return readText("bind-dn");
@@ -69,8 +79,9 @@ public final class CertLdap extends TypedObject {
     /**
      * bind-pw.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> bindPw() {
         return readText("bind-pw");
@@ -79,8 +90,9 @@ public final class CertLdap extends TypedObject {
     /**
      * bind-timeout. Default: <code>30</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong bindTimeout() {
         return readInteger("bind-timeout");
@@ -89,38 +101,42 @@ public final class CertLdap extends TypedObject {
     /**
      * check-host-attr. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> checkHostAttr() {
-        return readText("check-host-attr");
+    public Optional<Boolean> checkHostAttr() {
+        return readFlag("check-host-attr");
     }
 
     /**
      * check-roles-group. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> checkRolesGroup() {
-        return readText("check-roles-group");
+    public Optional<Boolean> checkRolesGroup() {
+        return readFlag("check-roles-group");
     }
 
     /**
      * debug. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> debug() {
-        return readText("debug");
+    public Optional<Boolean> debug() {
+        return readFlag("debug");
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -129,8 +145,9 @@ public final class CertLdap extends TypedObject {
     /**
      * filter.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> filter() {
         return readText("filter");
@@ -139,8 +156,9 @@ public final class CertLdap extends TypedObject {
     /**
      * idle-timeout. Default: <code>3600</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong idleTimeout() {
         return readInteger("idle-timeout");
@@ -149,28 +167,31 @@ public final class CertLdap extends TypedObject {
     /**
      * ignore-auth-info-unavail. Default: <code>no</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> ignoreAuthInfoUnavail() {
-        return readText("ignore-auth-info-unavail");
+    public Optional<Boolean> ignoreAuthInfoUnavail() {
+        return readFlag("ignore-auth-info-unavail");
     }
 
     /**
      * ignore-unknown-user. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> ignoreUnknownUser() {
-        return readText("ignore-unknown-user");
+    public Optional<Boolean> ignoreUnknownUser() {
+        return readFlag("ignore-unknown-user");
     }
 
     /**
      * login-attribute.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> loginAttribute() {
         return readText("login-attribute");
@@ -179,8 +200,9 @@ public final class CertLdap extends TypedObject {
     /**
      * login-filter.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> loginFilter() {
         return readText("login-filter");
@@ -189,8 +211,9 @@ public final class CertLdap extends TypedObject {
     /**
      * login-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> loginName() {
         return readText("login-name");
@@ -199,18 +222,31 @@ public final class CertLdap extends TypedObject {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Partition>> tmPartitionLink() {
+        return readLink("tm-partition", Partition.class);
     }
 
     /**
      * port. Default: <code>389</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong port() {
         return readInteger("port");
@@ -219,18 +255,20 @@ public final class CertLdap extends TypedObject {
     /**
      * scope. Default: <code>sub</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> scope() {
-        return readText("scope");
+    public Optional<Scope> scope() {
+        return readWord("scope", Scope.values());
     }
 
     /**
      * search-base-dn.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> searchBaseDn() {
         return readText("search-base-dn");
@@ -239,8 +277,9 @@ public final class CertLdap extends TypedObject {
     /**
      * search-timeout. Default: <code>30</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong searchTimeout() {
         return readInteger("search-timeout");
@@ -249,48 +288,65 @@ public final class CertLdap extends TypedObject {
     /**
      * servers.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> servers() {
-        return readText("servers");
+    public Optional<List<String>> servers() {
+        return readList("servers", text -> text);
     }
 
     /**
      * ssl. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> ssl() {
-        return readText("ssl");
+    public Optional<ValueOrText<Ssl>> ssl() {
+        return readOpenWord("ssl", Ssl.values());
     }
 
     /**
      * ssl-ca-cert-file.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> sslCaCertFile() {
-        return readText("ssl-ca-cert-file");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> sslCaCertFile() {
+        return sslCaCertFileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #sslCaCertFile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> sslCaCertFileLink() {
+        return readLink(
+                "ssl-ca-cert-file", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**
      * ssl-check-peer. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> sslCheckPeer() {
-        return readText("ssl-check-peer");
+    public Optional<Boolean> sslCheckPeer() {
+        return readFlag("ssl-check-peer");
     }
 
     /**
      * ssl-ciphers.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> sslCiphers() {
         return readText("ssl-ciphers");
@@ -299,38 +355,64 @@ public final class CertLdap extends TypedObject {
     /**
      * ssl-client-cert.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> sslClientCert() {
-        return readText("ssl-client-cert");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> sslClientCert() {
+        return sslClientCertLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #sslClientCert}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> sslClientCertLink() {
+        return readLink("ssl-client-cert", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**
      * ssl-client-key.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> sslClientKey() {
-        return readText("ssl-client-key");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslKey> sslClientKey() {
+        return sslClientKeyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #sslClientKey}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>> sslClientKeyLink() {
+        return readLink("ssl-client-key", io.github.bitwisecook.bigip.model.sys.FileSslKey.class);
     }
 
     /**
      * ssl-cname-field. Default: <code>subjectname-cn</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> sslCnameField() {
-        return readText("ssl-cname-field");
+    public Optional<ValueOrText<SslCnameField>> sslCnameField() {
+        return readOpenWord("ssl-cname-field", SslCnameField.values());
     }
 
     /**
      * ssl-cname-otheroid.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> sslCnameOtheroid() {
         return readText("ssl-cname-otheroid");
@@ -339,18 +421,20 @@ public final class CertLdap extends TypedObject {
     /**
      * sso. Default: <code>off</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> sso() {
-        return readText("sso");
+    public Optional<Sso> sso() {
+        return readWord("sso", Sso.values());
     }
 
     /**
      * version. Default: <code>3</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong version() {
         return readInteger("version");
@@ -359,10 +443,114 @@ public final class CertLdap extends TypedObject {
     /**
      * warnings. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> warnings() {
-        return readText("warnings");
+    public Optional<Boolean> warnings() {
+        return readFlag("warnings");
+    }
+
+    /**
+     * referrals. Default: <code>yes</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> referrals() {
+        return readFlag("referrals");
+    }
+
+    /** The words of <code>scope</code>. */
+    public enum Scope implements Word {
+        /** <code>base</code>. */
+        BASE("base"),
+        /** <code>one</code>. */
+        ONE("one"),
+        /** <code>sub</code>. */
+        SUB("sub"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Scope(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ssl</code>. */
+    public enum Ssl implements Word {
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        ;
+
+        private final String text;
+
+        Ssl(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ssl-cname-field</code>. */
+    public enum SslCnameField implements Word {
+        /** <code>subjectname-cn</code>. */
+        SUBJECTNAME_CN("subjectname-cn"),
+        /** <code>san-other</code>. */
+        SAN_OTHER("san-other"),
+        /** <code>san-x400</code>. */
+        SAN_X400("san-x400"),
+        /** <code>san-dirname</code>. */
+        SAN_DIRNAME("san-dirname"),
+        /** <code>san-ipadd</code>. */
+        SAN_IPADD("san-ipadd"),
+        /** <code>san-rid</code>. */
+        SAN_RID("san-rid"),
+        ;
+
+        private final String text;
+
+        SslCnameField(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>sso</code>. */
+    public enum Sso implements Word {
+        /** <code>on</code>. */
+        ON("on"),
+        /** <code>off</code>. */
+        OFF("off"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Sso(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

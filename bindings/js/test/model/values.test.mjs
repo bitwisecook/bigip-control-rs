@@ -2,7 +2,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Endpoint, MonitorPolicy } from "../../index.mjs";
+import { Endpoint, MonitorPolicy } from "bigip-control";
 
 test("an endpoint keeps its route domain, its port spelling and its folder", () => {
   const endpoint = Endpoint.parse("/Common/App/[2001:db8::1%0]:any");

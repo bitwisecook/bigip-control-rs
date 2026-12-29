@@ -8,39 +8,325 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Links;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/message-routing/diameter/profile/router.
  *
- * <p>Kind <code>ltm/message-routing/diameter/profile/router</code>. Access: refer.
+ * <p>Kind <code>ltm/message-routing/diameter/profile/router</code>. Access: read.
  */
-public final class MessageRoutingDiameterProfileRouter extends TypedObject {
+public final class MessageRoutingDiameterProfileRouter extends TypedObject
+        implements Named<MessageRoutingDiameterProfileRouter> {
     /** The kind. */
     public static final String KIND = "ltm/message-routing/diameter/profile/router";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public MessageRoutingDiameterProfileRouter(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public MessageRoutingDiameterProfileRouter(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * app-service.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, MessageRoutingDiameterProfileRouter> allIn(View view) {
-        return all(view, KIND, MessageRoutingDiameterProfileRouter::new);
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * associate-clientside-to-poolmember.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> associateClientsideToPoolmember() {
+        return readFlag("associate-clientside-to-poolmember");
+    }
+
+    /**
+     * defaults-from.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<MessageRoutingDiameterProfileRouter> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<MessageRoutingDiameterProfileRouter>> defaultsFromLink() {
+        return readLink("defaults-from", MessageRoutingDiameterProfileRouter.class);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * dictionary-name.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DataGroupInternal> dictionaryName() {
+        return dictionaryNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #dictionaryName}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<DataGroupInternal>> dictionaryNameLink() {
+        return readLink("dictionary-name", DataGroupInternal.class);
+    }
+
+    /**
+     * ha-message-sweeper-interval.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong haMessageSweeperInterval() {
+        return readInteger("ha-message-sweeper-interval");
+    }
+
+    /**
+     * ignore-peer-port.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> ignorePeerPort() {
+        return readFlag("ignore-peer-port");
+    }
+
+    /**
+     * inherited-traffic-group.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> inheritedTrafficGroup() {
+        return readText("inherited-traffic-group");
+    }
+
+    /**
+     * irule-scope-message.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> iruleScopeMessage() {
+        return readFlag("irule-scope-message");
+    }
+
+    /**
+     * max-pending-bytes.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong maxPendingBytes() {
+        return readInteger("max-pending-bytes");
+    }
+
+    /**
+     * max-pending-messages.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong maxPendingMessages() {
+        return readInteger("max-pending-messages");
+    }
+
+    /**
+     * max-retries.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong maxRetries() {
+        return readInteger("max-retries");
+    }
+
+    /**
+     * mirror.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> mirror() {
+        return readFlag("mirror");
+    }
+
+    /**
+     * mirrored.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> mirrored() {
+        return readFlag("mirrored");
+    }
+
+    /**
+     * mirrored-message-sweeper-interval.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong mirroredMessageSweeperInterval() {
+        return readInteger("mirrored-message-sweeper-interval");
+    }
+
+    /**
+     * pending-request-sweeper-interval.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong pendingRequestSweeperInterval() {
+        return readInteger("pending-request-sweeper-interval");
+    }
+
+    /**
+     * per-peer-stats.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> perPeerStats() {
+        return readFlag("per-peer-stats");
+    }
+
+    /**
+     * routes.
+     *
+     * @return the object at the end of each link, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Links<MessageRoutingDiameterRoute> routes() {
+        return readLinks("routes", null, MessageRoutingDiameterRoute.class);
+    }
+
+    /**
+     * supported-applications.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> supportedApplications() {
+        return readList("supported-applications", text -> text);
+    }
+
+    /**
+     * traffic-group.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.cm.TrafficGroup> trafficGroup() {
+        return trafficGroupLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #trafficGroup}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.cm.TrafficGroup>> trafficGroupLink() {
+        return readLink("traffic-group", io.github.bitwisecook.bigip.model.cm.TrafficGroup.class);
+    }
+
+    /**
+     * transaction-timeout.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong transactionTimeout() {
+        return readInteger("transaction-timeout");
+    }
+
+    /**
+     * use-local-connection.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> useLocalConnection() {
+        return readFlag("use-local-connection");
     }
 }

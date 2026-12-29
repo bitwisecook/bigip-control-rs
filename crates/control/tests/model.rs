@@ -34,23 +34,73 @@ fn code<T: std::fmt::Debug>(result: Result<T, Error>) -> String {
     result.expect_err("an error").problem().code.clone()
 }
 
+#[cfg(feature = "model-net")]
+#[test]
+fn a_vlan_group_keeps_typed_tunnel_members_and_exposes_mixed_targets() -> Result<(), Error> {
+    use bigip_control::Read;
+    use bigip_control::driver::archive::{ArchiveDriver, Format};
+    use bigip_control::model::{Any, Links, net};
+
+    let archive = ArchiveDriver::new(Connection::bytes(
+        "members.scf",
+        include_bytes!("../../../fixtures/objects/vlan-group-members.scf").to_vec(),
+    ));
+    let driver = blocking::Driver::archive(&archive, Some(Format::Scf), None);
+    let adaptor = blocking::Adaptor::open([("archive", driver)], Providers::in_memory())?;
+    let view = adaptor.device("archive")?.load(
+        &Call::new(),
+        Read::kind("net/vlan-group").follow("members").whole(),
+    )?;
+    let groups = model::all::<net::VlanGroup>(&view)?;
+    let group = groups["/Common/mixed"];
+    let tunnels: Links<'_, net::TunnelsTunnel<'_>> = group.members()?;
+    let [tunnel] = tunnels
+        .iter()
+        .collect::<Result<Vec<_>, _>>()?
+        .try_into()
+        .unwrap();
+    assert_eq!(tunnel.name(), Some("/Common/offline-vxlan"));
+    assert_eq!(tunnel.key()?, Some(801));
+    assert_eq!(
+        tunnels.names().map(String::from).collect::<Vec<_>>(),
+        ["/Common/offline-vxlan"]
+    );
+
+    let mixed: Links<'_, Any<'_>> = group.member_targets()?;
+    let [vlan] = mixed
+        .of::<net::Vlan>()
+        .collect::<Result<Vec<_>, _>>()?
+        .try_into()
+        .unwrap();
+    assert_eq!(vlan.name(), Some("/Common/application"));
+    assert_eq!(vlan.tag()?.and_then(model::OrKeyword::value), Some(230));
+    assert_eq!(
+        mixed.names().map(String::from).collect::<Vec<_>>(),
+        ["/Common/application", "/Common/offline-vxlan"]
+    );
+    Ok(())
+}
+
 #[test]
 fn a_type_reads_typed_fields_of_an_observation() -> Result<(), Error> {
     let view = loaded()?;
     let checkout: ltm::Pool = model::get(&view, &pool(POOL))?;
     assert_eq!(checkout.name(), Some(POOL));
     assert_eq!(
-        checkout.load_balancing_mode()?.as_deref(),
+        checkout
+            .load_balancing_mode()?
+            .as_ref()
+            .map(ltm::PoolLoadBalancingMode::as_str),
         Some("round-robin")
     );
     assert_eq!(checkout.description()?, None);
     let members = checkout.members();
     assert_eq!(members.keys().copied().collect::<Vec<_>>(), [WEB1, WEB2]);
-    let member: ltm::PoolMembers = members[WEB1];
+    let member: ltm::PoolMember = members[WEB1];
     assert_eq!(member.ratio()?, Some(2));
     assert_eq!(members[WEB2].ratio()?, Some(3));
-    assert_eq!(member.node()?.as_deref(), Some("/P/web1"));
-    let all = model::all::<ltm::Pool>(&view);
+    assert_eq!(member.node_name()?.as_deref(), Some("/P/web1"));
+    let all = model::all::<ltm::Pool>(&view).unwrap();
     assert_eq!(all.into_iter().collect::<Vec<_>>(), [(POOL, checkout)]);
     Ok(())
 }
@@ -79,9 +129,9 @@ fn a_field_that_the_load_did_not_read_is_an_error_not_none() -> Result<(), Error
 #[test]
 fn a_type_refuses_an_observation_of_another_kind() -> Result<(), Error> {
     let view = loaded()?;
-    let observation = view.observation(&pool(POOL)).expect("the pool");
-    assert_eq!(code(ltm::Virtual::try_from(observation)), "bigip.view.kind");
-    assert!(ltm::Pool::try_from(observation).is_ok());
+    let object = view.get(&pool(POOL)).expect("the pool");
+    assert_eq!(code(ltm::Virtual::try_from(object)), "bigip.view.kind");
+    assert!(ltm::Pool::try_from(object).is_ok());
     let (_, device) = opened()?;
     let mut tx = device.transaction(None);
     let virtual_key = device.key(ltm::Virtual::KIND, "/P/checkout")?;

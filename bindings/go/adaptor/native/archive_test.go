@@ -71,6 +71,7 @@ func TestArchiveDriverOptionsResolveProtectedInputOnlyOnEncryptedRead(t *testing
 		"plain":  {plain.WithOptions(configured)},
 		"file":   {file.WithOptions(configured)},
 		"bytes":  {memory.WithOptions(native.ArchiveOptions{Passphrase: &token})},
+		"later":  {file.WithOptions(configured)},
 		"wrong":  {file.WithOptions(native.ArchiveOptions{Format: "qkview", Passphrase: &token})},
 	}
 	token.Secret = "changed-after-configuration"
@@ -122,13 +123,13 @@ func TestArchiveDriverOptionsResolveProtectedInputOnlyOnEncryptedRead(t *testing
 		}
 		view.Close()
 	}
-	if calls.Load() != 3 {
-		t.Fatalf("expected one protected lookup per read, got %d", calls.Load())
+	if calls.Load() != 2 {
+		t.Fatalf("expected one protected lookup per archive, got %d", calls.Load())
 	}
 	deny.Store(true)
-	_, err = load("bytes")
+	_, err = load("later")
 	problem := expectCode(t, err, "bigip.archive.decrypt")
-	if strings.Contains(string(problem.Record), privateError) || errors.Unwrap(problem) != nil || calls.Load() != 4 {
+	if strings.Contains(string(problem.Record), privateError) || errors.Unwrap(problem) != nil || calls.Load() != 3 {
 		t.Fatal("resolver denial was not redacted or did not settle once")
 	}
 }

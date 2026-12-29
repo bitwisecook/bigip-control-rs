@@ -1,0 +1,34 @@
+digraph gtm_monitor_database {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+
+    load [label="Device.load\nRead monitor definitions"];
+    get [label="View.get\nSelect the native kind"];
+
+    mssql [label="MonitorMssql"];
+    mssql_database [label="database"];
+    mssql_send [label="send"];
+    mssql_recv [label="recv"];
+
+    mysql [label="MonitorMysql"];
+    mysql_database [label="database"];
+    mysql_send [label="send"];
+    mysql_recv_row [label="recv_row"];
+
+    oracle [label="MonitorOracle"];
+    oracle_database [label="database"];
+    oracle_recv_column [label="recv_column"];
+    oracle_probe_timeout [label="probe_timeout"];
+
+    postgresql [label="MonitorPostgresql"];
+    postgresql_database [label="database"];
+    postgresql_recv_row [label="recv_row"];
+    postgresql_recv_column [label="recv_column"];
+
+    load -> get;
+    get -> { mssql mysql oracle postgresql };
+    mssql -> { mssql_database mssql_send mssql_recv };
+    mysql -> { mysql_database mysql_send mysql_recv_row };
+    oracle -> { oracle_database oracle_recv_column oracle_probe_timeout };
+    postgresql -> { postgresql_database postgresql_recv_row postgresql_recv_column };
+}

@@ -9,13 +9,18 @@
  */
 
 import * as $kinds from "./_kinds.mjs";
+import type * as $auth from "./auth.mjs";
+import type * as $cm from "./cm.mjs";
+import type * as $sys from "./sys.mjs";
 
 /**
  * analytics.
  *
  * Kind `analytics`. Access: refer.
  */
-export class Analytics extends $kinds.KindObject {
+export class Analytics extends $kinds.KindObject<
+  "analytics"
+> {
   static readonly KIND: "analytics";
   static readonly ACCESS: "refer";
 }
@@ -25,7 +30,9 @@ export class Analytics extends $kinds.KindObject {
  *
  * Kind `analytics/afm-sweeper/report`. Access: read.
  */
-export class AfmSweeperReport extends $kinds.KindObject {
+export class AfmSweeperReport extends $kinds.KindObject<
+  "analytics/afm-sweeper/report"
+> {
   static readonly KIND: "analytics/afm-sweeper/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -39,23 +46,42 @@ export class AfmSweeperReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "avg-connections-age"
+      | "evicted-connections"
+      | "total-bytes-in"
+      | "total-bytes-out"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<
+      | "context-type"
+      | "eviction-reason"
+      | "client-ip"
+      | "policy-name"
+      | "context-name"
+    >
+    | null;
 }
 
 /**
@@ -63,33 +89,87 @@ export class AfmSweeperReport extends $kinds.KindObject {
  *
  * Kind `analytics/afm-sweeper/scheduled-report`. Access: read.
  */
-export class AfmSweeperScheduledReport extends $kinds.KindObject {
+export class AfmSweeperScheduledReport extends $kinds.KindObject<
+  "analytics/afm-sweeper/scheduled-report"
+> {
   static readonly KIND: "analytics/afm-sweeper/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
+  /** frequency. */
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
+  /** include-total. Default: `disabled`. */
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
+  /** last-run-error-message. */
+  get lastRunErrorMessage(): string | null;
+  /** last-run-status. Default: `none`. */
+  get lastRunStatus(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
+  /** module-name. */
+  get moduleName(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
+  /** tm-partition. */
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
+  /** predefined-report-name. */
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
+  /** smtp-config. */
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
+}
+
+/**
+ * analytics/apm-api-protection/scheduled-report.
+ *
+ * Kind `analytics/apm-api-protection/scheduled-report`. Access: read.
+ */
+export class ApmApiProtectionScheduledReport extends $kinds.KindObject<
+  "analytics/apm-api-protection/scheduled-report"
+> {
+  static readonly KIND: "analytics/apm-api-protection/scheduled-report";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
+  /** email-addresses. */
+  get emailAddresses(): readonly string[] | null;
   /** first-time. */
   get firstTime(): string | null;
   /** frequency. */
   get frequency(): string | null;
   /** include-total. Default: `disabled`. */
   get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
-  /** last-run-error-message. */
-  get lastRunErrorMessage(): string | null;
-  /** last-run-status. Default: `none`. */
-  get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
-  /** module-name. */
-  get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
-  /** tm-partition. */
-  get tmPartition(): string | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
   /** smtp-config. */
@@ -97,21 +177,13 @@ export class AfmSweeperScheduledReport extends $kinds.KindObject {
 }
 
 /**
- * analytics/apm-api-protection/scheduled-report.
- *
- * Kind `analytics/apm-api-protection/scheduled-report`. Access: refer.
- */
-export class ApmApiProtectionScheduledReport extends $kinds.KindObject {
-  static readonly KIND: "analytics/apm-api-protection/scheduled-report";
-  static readonly ACCESS: "refer";
-}
-
-/**
  * analytics/application-security-anomalies/report.
  *
  * Kind `analytics/application-security-anomalies/report`. Access: read.
  */
-export class ApplicationSecurityAnomaliesReport extends $kinds.KindObject {
+export class ApplicationSecurityAnomaliesReport extends $kinds.KindObject<
+  "analytics/application-security-anomalies/report"
+> {
   static readonly KIND: "analytics/application-security-anomalies/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -125,23 +197,33 @@ export class ApplicationSecurityAnomaliesReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      "rejected-requests" | "total-attacks" | "total-violations"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<"anomaly-type" | "application" | "policy" | "virtual">
+    | null;
 }
 
 /**
@@ -150,38 +232,60 @@ export class ApplicationSecurityAnomaliesReport extends $kinds.KindObject {
  * Kind `analytics/application-security-anomalies/scheduled-report`. Access: read.
  */
 export class ApplicationSecurityAnomaliesScheduledReport
-  extends $kinds.KindObject {
+  extends $kinds.KindObject<
+    "analytics/application-security-anomalies/scheduled-report"
+  > {
   static readonly KIND:
     "analytics/application-security-anomalies/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -189,7 +293,9 @@ export class ApplicationSecurityAnomaliesScheduledReport
  *
  * Kind `analytics/application-security-incidents/report`. Access: read.
  */
-export class ApplicationSecurityIncidentsReport extends $kinds.KindObject {
+export class ApplicationSecurityIncidentsReport extends $kinds.KindObject<
+  "analytics/application-security-incidents/report"
+> {
   static readonly KIND: "analytics/application-security-incidents/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -203,23 +309,33 @@ export class ApplicationSecurityIncidentsReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      "rejected-requests" | "total-attacks" | "total-violations"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<"anomaly-type" | "application" | "policy" | "virtual">
+    | null;
 }
 
 /**
@@ -227,7 +343,9 @@ export class ApplicationSecurityIncidentsReport extends $kinds.KindObject {
  *
  * Kind `analytics/application-security-network/report`. Access: read.
  */
-export class ApplicationSecurityNetworkReport extends $kinds.KindObject {
+export class ApplicationSecurityNetworkReport extends $kinds.KindObject<
+  "analytics/application-security-network/report"
+> {
   static readonly KIND: "analytics/application-security-network/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -241,23 +359,31 @@ export class ApplicationSecurityNetworkReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<"events" | "throughput" | "tps">[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<"application" | "virtual" | "request-type" | "policy">
+    | null;
 }
 
 /**
@@ -266,38 +392,60 @@ export class ApplicationSecurityNetworkReport extends $kinds.KindObject {
  * Kind `analytics/application-security-network/scheduled-report`. Access: read.
  */
 export class ApplicationSecurityNetworkScheduledReport
-  extends $kinds.KindObject {
+  extends $kinds.KindObject<
+    "analytics/application-security-network/scheduled-report"
+  > {
   static readonly KIND:
     "analytics/application-security-network/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -305,7 +453,9 @@ export class ApplicationSecurityNetworkScheduledReport
  *
  * Kind `analytics/application-security/report`. Access: read.
  */
-export class ApplicationSecurityReport extends $kinds.KindObject {
+export class ApplicationSecurityReport extends $kinds.KindObject<
+  "analytics/application-security/report"
+> {
   static readonly KIND: "analytics/application-security/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -319,23 +469,48 @@ export class ApplicationSecurityReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures(): readonly $kinds.Word<"requests" | "occurrences">[] | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<
+      | "application"
+      | "virtual"
+      | "request-type"
+      | "severity"
+      | "rating"
+      | "attack-type"
+      | "ip-address-intelligence"
+      | "ip"
+      | "violation"
+      | "country"
+      | "method"
+      | "protocol"
+      | "session-id"
+      | "url"
+      | "virus"
+      | "username"
+      | "policy"
+      | "response-code"
+    >
+    | null;
 }
 
 /**
@@ -343,37 +518,59 @@ export class ApplicationSecurityReport extends $kinds.KindObject {
  *
  * Kind `analytics/application-security/scheduled-report`. Access: read.
  */
-export class ApplicationSecurityScheduledReport extends $kinds.KindObject {
+export class ApplicationSecurityScheduledReport extends $kinds.KindObject<
+  "analytics/application-security/scheduled-report"
+> {
   static readonly KIND: "analytics/application-security/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -381,7 +578,9 @@ export class ApplicationSecurityScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/asm-bypass/report`. Access: read.
  */
-export class AsmBypassReport extends $kinds.KindObject {
+export class AsmBypassReport extends $kinds.KindObject<
+  "analytics/asm-bypass/report"
+> {
   static readonly KIND: "analytics/asm-bypass/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -395,23 +594,31 @@ export class AsmBypassReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      "backlog-messages" | "http-requests" | "transactions-bypass"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy(): $kinds.Word<"slot" | "memory"> | null;
 }
 
 /**
@@ -419,37 +626,59 @@ export class AsmBypassReport extends $kinds.KindObject {
  *
  * Kind `analytics/asm-bypass/scheduled-report`. Access: read.
  */
-export class AsmBypassScheduledReport extends $kinds.KindObject {
+export class AsmBypassScheduledReport extends $kinds.KindObject<
+  "analytics/asm-bypass/scheduled-report"
+> {
   static readonly KIND: "analytics/asm-bypass/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -457,7 +686,9 @@ export class AsmBypassScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/asm-cpu/report`. Access: read.
  */
-export class AsmCpuReport extends $kinds.KindObject {
+export class AsmCpuReport extends $kinds.KindObject<
+  "analytics/asm-cpu/report"
+> {
   static readonly KIND: "analytics/asm-cpu/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -471,23 +702,29 @@ export class AsmCpuReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<"bd-cpu-utilization" | "tmm-cpu-utilization">[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy(): $kinds.Word<"virtual" | "slot"> | null;
 }
 
 /**
@@ -495,37 +732,59 @@ export class AsmCpuReport extends $kinds.KindObject {
  *
  * Kind `analytics/asm-cpu/scheduled-report`. Access: read.
  */
-export class AsmCpuScheduledReport extends $kinds.KindObject {
+export class AsmCpuScheduledReport extends $kinds.KindObject<
+  "analytics/asm-cpu/scheduled-report"
+> {
   static readonly KIND: "analytics/asm-cpu/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -533,7 +792,9 @@ export class AsmCpuScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/asm-enforced-entities/report`. Access: read.
  */
-export class AsmEnforcedEntitiesReport extends $kinds.KindObject {
+export class AsmEnforcedEntitiesReport extends $kinds.KindObject<
+  "analytics/asm-enforced-entities/report"
+> {
   static readonly KIND: "analytics/asm-enforced-entities/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -547,21 +808,29 @@ export class AsmEnforcedEntitiesReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      "enforced-entities-count" | "not-enforced-entities-count"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -571,7 +840,9 @@ export class AsmEnforcedEntitiesReport extends $kinds.KindObject {
  *
  * Kind `analytics/asm-learning-suggestions/report`. Access: read.
  */
-export class AsmLearningSuggestionsReport extends $kinds.KindObject {
+export class AsmLearningSuggestionsReport extends $kinds.KindObject<
+  "analytics/asm-learning-suggestions/report"
+> {
   static readonly KIND: "analytics/asm-learning-suggestions/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -585,21 +856,32 @@ export class AsmLearningSuggestionsReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "accepted-suggestions-count"
+      | "ignored-suggestions-count"
+      | "pending-high-score-suggestions-count"
+      | "pending-low-score-suggestions-count"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -609,7 +891,9 @@ export class AsmLearningSuggestionsReport extends $kinds.KindObject {
  *
  * Kind `analytics/asm-memory/report`. Access: read.
  */
-export class AsmMemoryReport extends $kinds.KindObject {
+export class AsmMemoryReport extends $kinds.KindObject<
+  "analytics/asm-memory/report"
+> {
   static readonly KIND: "analytics/asm-memory/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -623,21 +907,32 @@ export class AsmMemoryReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "bd-memory-utilization"
+      | "tmm-memory-util"
+      | "bd-swap-size"
+      | "total-swap-size"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -647,37 +942,59 @@ export class AsmMemoryReport extends $kinds.KindObject {
  *
  * Kind `analytics/asm-memory/scheduled-report`. Access: read.
  */
-export class AsmMemoryScheduledReport extends $kinds.KindObject {
+export class AsmMemoryScheduledReport extends $kinds.KindObject<
+  "analytics/asm-memory/scheduled-report"
+> {
   static readonly KIND: "analytics/asm-memory/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -685,7 +1002,9 @@ export class AsmMemoryScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/asm-policy-changes/report`. Access: read.
  */
-export class AsmPolicyChangesReport extends $kinds.KindObject {
+export class AsmPolicyChangesReport extends $kinds.KindObject<
+  "analytics/asm-policy-changes/report"
+> {
   static readonly KIND: "analytics/asm-policy-changes/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -699,63 +1018,208 @@ export class AsmPolicyChangesReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures(): readonly $kinds.Word<"policy-changes-count">[] | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy(): $kinds.Word<"policy" | "user"> | null;
 }
 
 /**
  * analytics/asm-violation/report.
  *
- * Kind `analytics/asm-violation/report`. Access: refer.
+ * Kind `analytics/asm-violation/report`. Access: read.
  */
-export class AsmViolationReport extends $kinds.KindObject {
+export class AsmViolationReport extends $kinds.KindObject<
+  "analytics/asm-violation/report"
+> {
   static readonly KIND: "analytics/asm-violation/report";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** device. */
+  get device(): string | null;
+  /** device-group. */
+  get deviceGroup(): string | null;
+  /** device-list. */
+  get deviceList(): string | null;
+  /** displayed-measure. */
+  get displayedMeasure(): string | null;
+  /** email-addresses. */
+  get emailAddresses(): readonly string[] | null;
+  /** file. */
+  get file(): string | null;
+  /** format. */
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
+  /** limit. Default: `0`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly $kinds.Word<"occurrences" | "requests">[] | null;
+  /** range. */
+  get range(): string | null;
+  /** smtp-config-override. */
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
+  /** view-by. */
+  get viewBy():
+    | $kinds.Word<
+      | "application"
+      | "attack-type"
+      | "microservice"
+      | "policy"
+      | "protocol"
+      | "request-type"
+      | "severity"
+      | "violation"
+      | "violation-rating"
+      | "virtual"
+      | "virus"
+    >
+    | null;
 }
 
 /**
  * analytics/asm-violation/scheduled-report.
  *
- * Kind `analytics/asm-violation/scheduled-report`. Access: refer.
+ * Kind `analytics/asm-violation/scheduled-report`. Access: read.
  */
-export class AsmViolationScheduledReport extends $kinds.KindObject {
+export class AsmViolationScheduledReport extends $kinds.KindObject<
+  "analytics/asm-violation/scheduled-report"
+> {
   static readonly KIND: "analytics/asm-violation/scheduled-report";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
+  /** frequency. */
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
+  /** include-total. Default: `disabled`. */
+  get includeTotal(): boolean | null;
+  /** predefined-report-name. */
+  get predefinedReportName(): string | null;
+  /** smtp-config. */
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
 }
 
 /**
  * analytics/bot-defense-event/report.
  *
- * Kind `analytics/bot-defense-event/report`. Access: refer.
+ * Kind `analytics/bot-defense-event/report`. Access: read.
  */
-export class BotDefenseEventReport extends $kinds.KindObject {
+export class BotDefenseEventReport extends $kinds.KindObject<
+  "analytics/bot-defense-event/report"
+> {
   static readonly KIND: "analytics/bot-defense-event/report";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** device. */
+  get device(): string | null;
+  /** device-group. */
+  get deviceGroup(): string | null;
+  /** device-list. */
+  get deviceList(): string | null;
+  /** displayed-measure. */
+  get displayedMeasure(): string | null;
+  /** email-addresses. */
+  get emailAddresses(): readonly string[] | null;
+  /** file. */
+  get file(): string | null;
+  /** format. */
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
+  /** limit. Default: `0`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly $kinds.Word<"occurrences">[] | null;
+  /** range. */
+  get range(): string | null;
+  /** smtp-config-override. */
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
+  /** view-by. */
+  get viewBy():
+    | $kinds.Word<
+      | "bot-category"
+      | "bot-classification"
+      | "implied-mitigation-action"
+      | "micro-service-type"
+      | "mobile-app-emulation-mode"
+      | "mobile-app-jailbroken"
+      | "mobile-app-version"
+      | "mobile-is-human-behavior"
+      | "profile"
+      | "virtual"
+      | "micro-service-name"
+      | "mobile-app-name"
+    >
+    | null;
 }
 
 /**
  * analytics/cpu-per-vip/report.
  *
- * Kind `analytics/cpu-per-vip/report`. Access: refer.
+ * Kind `analytics/cpu-per-vip/report`. Access: read.
  */
-export class CpuPerVipReport extends $kinds.KindObject {
+export class CpuPerVipReport extends $kinds.KindObject<
+  "analytics/cpu-per-vip/report"
+> {
   static readonly KIND: "analytics/cpu-per-vip/report";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** email-addresses. */
+  get emailAddresses(): readonly string[] | null;
+  /** file. */
+  get file(): string | null;
+  /** format. */
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
+  /** limit. */
+  get limit(): string | null;
+  /** measures. */
+  get measures():
+    | readonly $kinds.Word<"avg-1min" | "avg-5min" | "avg-5sec">[]
+    | null;
+  /** range. */
+  get range(): string | null;
+  /** smtp-config-override. */
+  get smtpConfigOverride(): string | null;
+  /** view-by. */
+  get viewBy(): $kinds.Word<"slot" | "virtual"> | null;
 }
 
 /**
@@ -763,7 +1227,9 @@ export class CpuPerVipReport extends $kinds.KindObject {
  *
  * Kind `analytics/cpu/report`. Access: read.
  */
-export class CpuReport extends $kinds.KindObject {
+export class CpuReport extends $kinds.KindObject<
+  "analytics/cpu/report"
+> {
   static readonly KIND: "analytics/cpu/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -777,23 +1243,27 @@ export class CpuReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures(): readonly $kinds.Word<"cpu-usage" | "io" | "stolen">[] | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy(): $kinds.Word<"slot" | "cpu"> | null;
 }
 
 /**
@@ -801,57 +1271,143 @@ export class CpuReport extends $kinds.KindObject {
  *
  * Kind `analytics/cpu/scheduled-report`. Access: read.
  */
-export class CpuScheduledReport extends $kinds.KindObject {
+export class CpuScheduledReport extends $kinds.KindObject<
+  "analytics/cpu/scheduled-report"
+> {
   static readonly KIND: "analytics/cpu/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
  * analytics/device-traffic/report.
  *
- * Kind `analytics/device-traffic/report`. Access: refer.
+ * Kind `analytics/device-traffic/report`. Access: read.
  */
-export class DeviceTrafficReport extends $kinds.KindObject {
+export class DeviceTrafficReport extends $kinds.KindObject<
+  "analytics/device-traffic/report"
+> {
   static readonly KIND: "analytics/device-traffic/report";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** email-addresses. */
+  get emailAddresses(): readonly string[] | null;
+  /** file. */
+  get file(): string | null;
+  /** format. */
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
+  /** limit. */
+  get limit(): string | null;
+  /** measures. */
+  get measures():
+    | readonly $kinds.Word<
+      | "avg-client-concurrent-connections"
+      | "avg-server-concurrent-connections"
+      | "client-bits-in"
+      | "client-bits-out"
+      | "client-connections"
+      | "client-packets-in"
+      | "client-packets-out"
+      | "max-client-concurrent-connections"
+      | "max-server-concurrent-connections"
+      | "requests"
+      | "server-bits-in"
+      | "server-bits-out"
+      | "server-connections"
+      | "server-packets-in"
+      | "server-packets-out"
+    >[]
+    | null;
+  /** range. */
+  get range(): string | null;
+  /** smtp-config-override. */
+  get smtpConfigOverride(): string | null;
+  /** view-by. */
+  get viewBy(): $kinds.Word<"cpu-num" | "slot-id"> | null;
 }
 
 /**
  * analytics/device-traffic/scheduled-report.
  *
- * Kind `analytics/device-traffic/scheduled-report`. Access: refer.
+ * Kind `analytics/device-traffic/scheduled-report`. Access: read.
  */
-export class DeviceTrafficScheduledReport extends $kinds.KindObject {
+export class DeviceTrafficScheduledReport extends $kinds.KindObject<
+  "analytics/device-traffic/scheduled-report"
+> {
   static readonly KIND: "analytics/device-traffic/scheduled-report";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
+  /** frequency. */
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
+  /** include-total. */
+  get includeTotal(): boolean | null;
+  /** predefined-report-name. */
+  get predefinedReportName(): string | null;
+  /** smtp-config. */
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
 }
 
 /**
@@ -859,7 +1415,9 @@ export class DeviceTrafficScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/disk-info/report`. Access: read.
  */
-export class DiskInfoReport extends $kinds.KindObject {
+export class DiskInfoReport extends $kinds.KindObject<
+  "analytics/disk-info/report"
+> {
   static readonly KIND: "analytics/disk-info/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -873,21 +1431,37 @@ export class DiskInfoReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "total-ios"
+      | "read-operations"
+      | "read-merged"
+      | "write-operations"
+      | "write-merged"
+      | "read-bytes"
+      | "write-bytes"
+      | "max-read-latency"
+      | "average-read-latency"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -897,37 +1471,59 @@ export class DiskInfoReport extends $kinds.KindObject {
  *
  * Kind `analytics/disk-info/scheduled-report`. Access: read.
  */
-export class DiskInfoScheduledReport extends $kinds.KindObject {
+export class DiskInfoScheduledReport extends $kinds.KindObject<
+  "analytics/disk-info/scheduled-report"
+> {
   static readonly KIND: "analytics/disk-info/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -935,7 +1531,9 @@ export class DiskInfoScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/dns-cache-resolver/report`. Access: read.
  */
-export class DnsCacheResolverReport extends $kinds.KindObject {
+export class DnsCacheResolverReport extends $kinds.KindObject<
+  "analytics/dns-cache-resolver/report"
+> {
   static readonly KIND: "analytics/dns-cache-resolver/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -949,21 +1547,25 @@ export class DnsCacheResolverReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures(): readonly $kinds.Word<"hit-ratio" | "rpz-rewrite">[] | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -973,7 +1575,9 @@ export class DnsCacheResolverReport extends $kinds.KindObject {
  *
  * Kind `analytics/dns-dos/report`. Access: read.
  */
-export class DnsDosReport extends $kinds.KindObject {
+export class DnsDosReport extends $kinds.KindObject<
+  "analytics/dns-dos/report"
+> {
   static readonly KIND: "analytics/dns-dos/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -987,13 +1591,13 @@ export class DnsDosReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
@@ -1001,7 +1605,9 @@ export class DnsDosReport extends $kinds.KindObject {
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -1011,7 +1617,9 @@ export class DnsDosReport extends $kinds.KindObject {
  *
  * Kind `analytics/dns-profile/report`. Access: read.
  */
-export class DnsProfileReport extends $kinds.KindObject {
+export class DnsProfileReport extends $kinds.KindObject<
+  "analytics/dns-profile/report"
+> {
   static readonly KIND: "analytics/dns-profile/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1025,23 +1633,73 @@ export class DnsProfileReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "average-a-reqs"
+      | "average-aaaa-reqs"
+      | "average-any-reqs"
+      | "average-cname-reqs"
+      | "average-dns64fails"
+      | "average-dns64reqs"
+      | "average-dns64trans"
+      | "average-drops"
+      | "average-fast-dns-allowed"
+      | "average-fast-dns-drops"
+      | "average-fast-dns-queries"
+      | "average-fast-dns-resp-ne"
+      | "average-fast-dns-resp-nx"
+      | "average-fast-dns-resp-rf"
+      | "average-fast-dns-resp-tc"
+      | "average-fast-dns-responses"
+      | "average-hdr-aa"
+      | "average-hdr-ad"
+      | "average-hdr-ra"
+      | "average-hdr-tc"
+      | "average-hints"
+      | "average-hit-ratio"
+      | "average-hw-inspected"
+      | "average-improperly-formatted"
+      | "average-invalid-authority"
+      | "average-malformed"
+      | "average-mx-reqs"
+      | "average-naptr-reqs"
+      | "average-ns-reqs"
+      | "average-other-reqs"
+      | "average-ptr-reqs"
+      | "average-queries"
+      | "average-r-noerror"
+      | "average-r-nxdomain"
+      | "average-r-refused"
+      | "average-r-servfail"
+      | "average-rejects"
+      | "average-responses"
+      | "average-soa-reqs"
+      | "average-srv-reqs"
+      | "average-success-queries"
+      | "average-todns"
+      | "average-txt-reqs"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy(): $kinds.Word<"name" | "vs-name"> | null;
 }
 
 /**
@@ -1049,7 +1707,9 @@ export class DnsProfileReport extends $kinds.KindObject {
  *
  * Kind `analytics/dns-protocol/report`. Access: read.
  */
-export class DnsProtocolReport extends $kinds.KindObject {
+export class DnsProtocolReport extends $kinds.KindObject<
+  "analytics/dns-protocol/report"
+> {
   static readonly KIND: "analytics/dns-protocol/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1063,17 +1723,85 @@ export class DnsProtocolReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
   get format(): string | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
   get measures(): string | null;
   /** order-by. */
   get orderBy(): string | null;
+  /** range. */
+  get range(): string | null;
+  /** smtp-config-override. */
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
+  /** view-by. */
+  get viewBy(): string | null;
+}
+
+/**
+ * analytics/dns-protocol/scheduled-report.
+ *
+ * Kind `analytics/dns-protocol/scheduled-report`. Access: read.
+ */
+export class DnsProtocolScheduledReport extends $kinds.KindObject<
+  "analytics/dns-protocol/scheduled-report"
+> {
+  static readonly KIND: "analytics/dns-protocol/scheduled-report";
+  static readonly ACCESS: "read";
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
+  /** frequency. */
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
+  /** include-total. */
+  get includeTotal(): boolean | null;
+  /** predefined-report-name. */
+  get predefinedReportName(): string | null;
+  /** smtp-config. */
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+}
+
+/**
+ * analytics/dns-rpz/report.
+ *
+ * Kind `analytics/dns-rpz/report`. Access: read.
+ */
+export class DnsRpzReport extends $kinds.KindObject<
+  "analytics/dns-rpz/report"
+> {
+  static readonly KIND: "analytics/dns-rpz/report";
+  static readonly ACCESS: "read";
+  /** email-addresses. */
+  get emailAddresses(): readonly string[] | null;
+  /** file. */
+  get file(): string | null;
+  /** format. */
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
+  /** limit. */
+  get limit(): string | null;
+  /** measures. */
+  get measures(): readonly $kinds.Word<"queries" | "rpz-queries">[] | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
@@ -1083,31 +1811,13 @@ export class DnsProtocolReport extends $kinds.KindObject {
 }
 
 /**
- * analytics/dns-protocol/scheduled-report.
- *
- * Kind `analytics/dns-protocol/scheduled-report`. Access: refer.
- */
-export class DnsProtocolScheduledReport extends $kinds.KindObject {
-  static readonly KIND: "analytics/dns-protocol/scheduled-report";
-  static readonly ACCESS: "refer";
-}
-
-/**
- * analytics/dns-rpz/report.
- *
- * Kind `analytics/dns-rpz/report`. Access: refer.
- */
-export class DnsRpzReport extends $kinds.KindObject {
-  static readonly KIND: "analytics/dns-rpz/report";
-  static readonly ACCESS: "refer";
-}
-
-/**
  * analytics/dns/report.
  *
  * Kind `analytics/dns/report`. Access: read.
  */
-export class DnsReport extends $kinds.KindObject {
+export class DnsReport extends $kinds.KindObject<
+  "analytics/dns/report"
+> {
   static readonly KIND: "analytics/dns/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1121,23 +1831,47 @@ export class DnsReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<"attacks-count" | "packets" | "packets-per-second">[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<
+      | "activity-type"
+      | "application"
+      | "attack-id"
+      | "client-ip"
+      | "country"
+      | "country-code"
+      | "dns-transaction-outcome"
+      | "dos-profile"
+      | "mitigation"
+      | "query-type"
+      | "suspected-ip"
+      | "trigger"
+      | "vector"
+      | "virtual"
+      | "domain-name"
+    >
+    | null;
 }
 
 /**
@@ -1145,37 +1879,59 @@ export class DnsReport extends $kinds.KindObject {
  *
  * Kind `analytics/dns/scheduled-report`. Access: read.
  */
-export class DnsScheduledReport extends $kinds.KindObject {
+export class DnsScheduledReport extends $kinds.KindObject<
+  "analytics/dns/scheduled-report"
+> {
   static readonly KIND: "analytics/dns/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -1183,7 +1939,9 @@ export class DnsScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/dos-l3/report`. Access: read.
  */
-export class DosL3Report extends $kinds.KindObject {
+export class DosL3Report extends $kinds.KindObject<
+  "analytics/dos-l3/report"
+> {
   static readonly KIND: "analytics/dos-l3/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1197,23 +1955,59 @@ export class DosL3Report extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "allowed-requests"
+      | "allowed-requests-per-second"
+      | "attacks-count"
+      | "dropped-requests"
+      | "dropped-requests-per-second"
+      | "total-requests"
+      | "total-requests-per-second"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<
+      | "action"
+      | "activity-type"
+      | "application"
+      | "attack-id"
+      | "category"
+      | "client-ip"
+      | "country"
+      | "country-code"
+      | "dest-country"
+      | "dest-country-code"
+      | "dos-profile"
+      | "mitigation"
+      | "server-ip"
+      | "suspected-ip"
+      | "trigger"
+      | "vector"
+      | "virtual"
+      | "vlan"
+      | "vlan-group"
+    >
+    | null;
 }
 
 /**
@@ -1221,37 +2015,59 @@ export class DosL3Report extends $kinds.KindObject {
  *
  * Kind `analytics/dos-l3/scheduled-report`. Access: read.
  */
-export class DosL3ScheduledReport extends $kinds.KindObject {
+export class DosL3ScheduledReport extends $kinds.KindObject<
+  "analytics/dos-l3/scheduled-report"
+> {
   static readonly KIND: "analytics/dos-l3/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -1259,7 +2075,9 @@ export class DosL3ScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/dos-l7/report`. Access: read.
  */
-export class DosL7Report extends $kinds.KindObject {
+export class DosL7Report extends $kinds.KindObject<
+  "analytics/dos-l7/report"
+> {
   static readonly KIND: "analytics/dos-l7/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1273,23 +2091,100 @@ export class DosL7Report extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "average-concurrent-sessions"
+      | "average-new-sessions"
+      | "average-page-load-time"
+      | "average-request-throughput"
+      | "average-response-throughput"
+      | "average-server-latency"
+      | "average-tps"
+      | "client-side-sampled-transactions"
+      | "max-page-load-time"
+      | "max-request-throughput"
+      | "max-response-throughput"
+      | "max-server-latency"
+      | "max-tps"
+      | "transactions"
+      | "min-server-latency"
+      | "average-request-size"
+      | "average-response-size"
+      | "average-application-response-time"
+      | "min-application-response-time"
+      | "max-application-response-time"
+      | "average-client-ttfb"
+      | "min-client-ttfb"
+      | "max-client-ttfb"
+      | "average-clientside-network-latency"
+      | "min-clientside-network-latency"
+      | "max-clientside-network-latency"
+      | "average-serverside-network-latency"
+      | "min-serverside-network-latency"
+      | "max-serverside-network-latency"
+      | "average-request-duration"
+      | "min-request-duration"
+      | "max-request-duration"
+      | "average-response-duration"
+      | "min-response-duration"
+      | "max-response-duration"
+      | "attacks-count"
+      | "valid"
+      | "average-valid-tps"
+      | "mitigated"
+      | "average-mitigated-tps"
+      | "blocked"
+      | "average-blocked-tps"
+      | "incomplete"
+      | "average-incomplete-tps"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<
+      | "activity-type"
+      | "application"
+      | "attack-id"
+      | "behavioral-signature"
+      | "browser"
+      | "client-ip"
+      | "client-subnet"
+      | "country"
+      | "country-code"
+      | "device-id"
+      | "dos-profile"
+      | "http-method"
+      | "http-transaction-outcome"
+      | "mitigation"
+      | "os"
+      | "pool-member"
+      | "response-code"
+      | "suspected-ip"
+      | "trigger"
+      | "url"
+      | "user-agent"
+      | "vector"
+      | "virtual"
+    >
+    | null;
 }
 
 /**
@@ -1297,7 +2192,9 @@ export class DosL7Report extends $kinds.KindObject {
  *
  * Kind `analytics/dos-vis-attacks/report`. Access: read.
  */
-export class DosVisAttacksReport extends $kinds.KindObject {
+export class DosVisAttacksReport extends $kinds.KindObject<
+  "analytics/dos-vis-attacks/report"
+> {
   static readonly KIND: "analytics/dos-vis-attacks/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1311,23 +2208,46 @@ export class DosVisAttacksReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "event-start"
+      | "event-end"
+      | "total-blocked"
+      | "concurrent-ips"
+      | "severity"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<
+      | "attack-id"
+      | "event-idx"
+      | "protocol"
+      | "virtual"
+      | "dos-profile"
+      | "trigger"
+      | "vector"
+      | "mitigation"
+    >
+    | null;
 }
 
 /**
@@ -1335,7 +2255,9 @@ export class DosVisAttacksReport extends $kinds.KindObject {
  *
  * Kind `analytics/dos-vis-common/report`. Access: read.
  */
-export class DosVisCommonReport extends $kinds.KindObject {
+export class DosVisCommonReport extends $kinds.KindObject<
+  "analytics/dos-vis-common/report"
+> {
   static readonly KIND: "analytics/dos-vis-common/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1349,23 +2271,59 @@ export class DosVisCommonReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "attacks-count"
+      | "average-tps"
+      | "dns-hits-count"
+      | "http-transactions"
+      | "network-allowed-requests"
+      | "network-allowed-requests-per-second"
+      | "network-dropped-requests"
+      | "network-dropped-requests-per-second"
+      | "network-total-requests"
+      | "network-total-requests-per-second"
+      | "packets-per-second"
+      | "sip-hits-count"
+      | "sip-requests-per-sec"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<
+      | "activity-type"
+      | "application"
+      | "attack-id"
+      | "client-ip"
+      | "country"
+      | "country-code"
+      | "dos-profile"
+      | "mitigation"
+      | "protocol"
+      | "suspected-ip"
+      | "trigger"
+      | "vector"
+      | "virtual"
+    >
+    | null;
 }
 
 /**
@@ -1373,7 +2331,9 @@ export class DosVisCommonReport extends $kinds.KindObject {
  *
  * Kind `analytics/dos-vis-vips/report`. Access: read.
  */
-export class DosVisVipsReport extends $kinds.KindObject {
+export class DosVisVipsReport extends $kinds.KindObject<
+  "analytics/dos-vis-vips/report"
+> {
   static readonly KIND: "analytics/dos-vis-vips/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1387,17 +2347,112 @@ export class DosVisVipsReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "avg-abandoned-conns"
+      | "avg-client-in-pps"
+      | "avg-client-in-throughput"
+      | "avg-client-out-pps"
+      | "avg-client-out-throughput"
+      | "avg-client-side-concurrent-conns"
+      | "avg-expired-conns"
+      | "avg-failed-conns"
+      | "avg-new-client-conns"
+      | "avg-new-server-conns"
+      | "avg-server-in-pps"
+      | "avg-server-in-throughput"
+      | "avg-server-latency"
+      | "avg-server-latency-health"
+      | "avg-server-out-pps"
+      | "avg-server-out-throughput"
+      | "avg-server-side-concurrent-conns"
+      | "avg-throughput-health"
+      | "concurrent-attacking-ips"
+      | "concurrent-blocked-ips"
+      | "concurrent-conns-health"
+      | "concurrent-ips"
+      | "max-concurrent-attacks"
+      | "max-concurrent-attacks-overtime"
+      | "max-concurrent-client-conns"
+      | "max-concurrent-server-conns"
+      | "special-concurrent-ips-for-all-vips"
+      | "total-abandoned-conns"
+      | "total-client-in-bytes"
+      | "total-client-out-bytes"
+      | "total-expired-conns"
+      | "total-failed-conns"
+      | "total-health"
+      | "total-new-client-conns"
+      | "total-new-server-conns"
+      | "total-server-in-bytes"
+      | "total-server-out-bytes"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
+  /** range. */
+  get range(): string | null;
+  /** smtp-config-override. */
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
+  /** view-by. */
+  get viewBy(): string | null;
+}
+
+/**
+ * analytics/fw-nat/report.
+ *
+ * Kind `analytics/fw-nat/report`. Access: read.
+ */
+export class FwNatReport extends $kinds.KindObject<
+  "analytics/fw-nat/report"
+> {
+  static readonly KIND: "analytics/fw-nat/report";
+  static readonly ACCESS: "read";
+  /** email-addresses. */
+  get emailAddresses(): readonly string[] | null;
+  /** file. */
+  get file(): string | null;
+  /** format. */
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
+  /** limit. */
+  get limit(): string | null;
+  /** measures. */
+  get measures():
+    | readonly $kinds.Word<
+      | "avg-source-translation-requests"
+      | "avg-source-translation-request-failures"
+      | "avg-destination-translation-requests"
+      | "avg-destination-translation-request-failures"
+      | "avg-active-translations"
+      | "avg-backup-pool-translations"
+      | "avg-log-attempts"
+      | "avg-log-failures"
+      | "avg-active-port-blocks"
+      | "avg-port-block-allocations"
+      | "avg-port-block-deallocations"
+      | "avg-zombie-port-blocks-created"
+      | "avg-zombie-port-blocks-deleted"
+      | "avg-active-clients-reached-limit"
+      | "avg-clients-reached-limit"
+      | "avg-pcp-request"
+      | "avg-pcp-response"
+      | "avg-pcp-error"
+    >[]
+    | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
@@ -1407,23 +2462,39 @@ export class DosVisVipsReport extends $kinds.KindObject {
 }
 
 /**
- * analytics/fw-nat/report.
- *
- * Kind `analytics/fw-nat/report`. Access: refer.
- */
-export class FwNatReport extends $kinds.KindObject {
-  static readonly KIND: "analytics/fw-nat/report";
-  static readonly ACCESS: "refer";
-}
-
-/**
  * analytics/fw-nat/scheduled-report.
  *
- * Kind `analytics/fw-nat/scheduled-report`. Access: refer.
+ * Kind `analytics/fw-nat/scheduled-report`. Access: read.
  */
-export class FwNatScheduledReport extends $kinds.KindObject {
+export class FwNatScheduledReport extends $kinds.KindObject<
+  "analytics/fw-nat/scheduled-report"
+> {
   static readonly KIND: "analytics/fw-nat/scheduled-report";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
+  /** frequency. */
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
+  /** include-total. */
+  get includeTotal(): boolean | null;
+  /** predefined-report-name. */
+  get predefinedReportName(): string | null;
+  /** smtp-config. */
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
 }
 
 /**
@@ -1431,31 +2502,49 @@ export class FwNatScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/global-settings`. Access: read.
  */
-export class GlobalSettings extends $kinds.KindObject {
+export class GlobalSettings extends $kinds.KindObject<
+  "analytics/global-settings"
+> {
   static readonly KIND: "analytics/global-settings";
   static readonly ACCESS: "read";
   /** avrd-debug-mode. Default: `disabled`. */
-  get avrdDebugMode(): string | null;
+  get avrdDebugMode(): $kinds.Word<"disabled"> | null;
   /** avrd-interval. Default: `300`. */
-  get avrdInterval(): bigint | null;
+  get avrdInterval(): number | null;
   /** disable-all-internal-logging. Default: `disabled`. */
-  get disableAllInternalLogging(): string | null;
+  get disableAllInternalLogging(): $kinds.Word<"disabled"> | null;
   /** ecm-address. */
   get ecmAddress(): string | null;
   /** ecm-port. */
-  get ecmPort(): bigint | null;
+  get ecmPort(): number | null;
   /** external-logging-publisher. */
   get externalLoggingPublisher(): string | null;
   /** tm-name. */
   get tmName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** use-ecm. Default: `disabled`. */
-  get useEcm(): string | null;
+  get useEcm(): $kinds.Word<"disabled"> | null;
   /** use-hsl. Default: `disabled`. */
-  get useHsl(): string | null;
+  get useHsl(): $kinds.Word<"disabled"> | null;
   /** use-offbox. Default: `disabled`. */
-  get useOffbox(): string | null;
+  get useOffbox(): $kinds.Word<"disabled"> | null;
+  /** enable-bigiq-configuration. Default: `disabled`. */
+  get enableBigiqConfiguration(): $kinds.Word<"disabled"> | null;
+  /** offbox-protocol. Default: `none`. */
+  get offboxProtocol(): string | null;
+  /** offbox-tcp-addresses. */
+  get offboxTcpAddresses(): readonly string[] | null;
+  /** offbox-tcp-port. Default: `0`. */
+  get offboxTcpPort(): number | null;
+  /** source-id. */
+  get sourceId(): string | null;
+  /** tenant-id. Default: `default`. */
+  get tenantId(): string | null;
+  /** trigger-configuration-update. Default: `disabled`. */
+  get triggerConfigurationUpdate(): $kinds.Word<"disabled"> | null;
 }
 
 /**
@@ -1463,7 +2552,9 @@ export class GlobalSettings extends $kinds.KindObject {
  *
  * Kind `analytics/gtm-wideip/report`. Access: read.
  */
-export class GtmWideipReport extends $kinds.KindObject {
+export class GtmWideipReport extends $kinds.KindObject<
+  "analytics/gtm-wideip/report"
+> {
   static readonly KIND: "analytics/gtm-wideip/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1477,21 +2568,37 @@ export class GtmWideipReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "alternate"
+      | "cname-resolutions"
+      | "dropped"
+      | "fallback"
+      | "preferred"
+      | "requests"
+      | "resolutions"
+      | "return-from-dns"
+      | "return-to-dns"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -1501,11 +2608,15 @@ export class GtmWideipReport extends $kinds.KindObject {
  *
  * Kind `analytics/gui-widget`. Access: read.
  */
-export class GuiWidget extends $kinds.KindObject {
+export class GuiWidget extends $kinds.KindObject<
+  "analytics/gui-widget"
+> {
   static readonly KIND: "analytics/gui-widget";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cent-report-destination-id. */
   get centReportDestinationId(): string | null;
   /** cent-report-destination-type. Default: `none`. */
@@ -1515,7 +2626,7 @@ export class GuiWidget extends $kinds.KindObject {
   /** drilldown-values. */
   get drilldownValues(): string | null;
   /** entity-show-count. Default: `10`. */
-  get entityShowCount(): bigint | null;
+  get entityShowCount(): number | null;
   /** gui-pagecode. */
   get guiPagecode(): string | null;
   /** metrics. */
@@ -1523,15 +2634,15 @@ export class GuiWidget extends $kinds.KindObject {
   /** module. */
   get module(): string | null;
   /** order-on-page. */
-  get orderOnPage(): bigint | null;
+  get orderOnPage(): number | null;
   /** period. */
-  get period(): bigint | null;
+  get period(): number | null;
   /** username. */
   get username(): string | null;
   /** view-by. */
   get viewBy(): string | null;
   /** widget-type. */
-  get widgetType(): bigint | null;
+  get widgetType(): number | null;
 }
 
 /**
@@ -1539,7 +2650,9 @@ export class GuiWidget extends $kinds.KindObject {
  *
  * Kind `analytics/http/report`. Access: read.
  */
-export class HttpReport extends $kinds.KindObject {
+export class HttpReport extends $kinds.KindObject<
+  "analytics/http/report"
+> {
   static readonly KIND: "analytics/http/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1553,23 +2666,100 @@ export class HttpReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "average-concurrent-sessions"
+      | "average-new-sessions"
+      | "average-page-load-time"
+      | "average-request-throughput"
+      | "average-response-throughput"
+      | "average-server-latency"
+      | "average-tps"
+      | "client-side-sampled-transactions"
+      | "max-page-load-time"
+      | "max-request-throughput"
+      | "max-response-throughput"
+      | "max-server-latency"
+      | "max-tps"
+      | "transactions"
+      | "min-server-latency"
+      | "average-request-size"
+      | "average-response-size"
+      | "average-application-response-time"
+      | "min-application-response-time"
+      | "max-application-response-time"
+      | "average-client-ttfb"
+      | "min-client-ttfb"
+      | "max-client-ttfb"
+      | "average-clientside-network-latency"
+      | "min-clientside-network-latency"
+      | "max-clientside-network-latency"
+      | "average-serverside-network-latency"
+      | "min-serverside-network-latency"
+      | "max-serverside-network-latency"
+      | "average-request-duration"
+      | "min-request-duration"
+      | "max-request-duration"
+      | "average-response-duration"
+      | "min-response-duration"
+      | "max-response-duration"
+      | "attacks-count"
+      | "valid"
+      | "average-valid-tps"
+      | "mitigated"
+      | "average-mitigated-tps"
+      | "blocked"
+      | "average-blocked-tps"
+      | "incomplete"
+      | "average-incomplete-tps"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<
+      | "activity-type"
+      | "application"
+      | "attack-id"
+      | "behavioral-signature"
+      | "browser"
+      | "client-ip"
+      | "client-subnet"
+      | "country"
+      | "country-code"
+      | "device-id"
+      | "dos-profile"
+      | "http-method"
+      | "http-transaction-outcome"
+      | "mitigation"
+      | "os"
+      | "pool-member"
+      | "response-code"
+      | "suspected-ip"
+      | "trigger"
+      | "url"
+      | "user-agent"
+      | "vector"
+      | "virtual"
+    >
+    | null;
 }
 
 /**
@@ -1577,37 +2767,59 @@ export class HttpReport extends $kinds.KindObject {
  *
  * Kind `analytics/http/scheduled-report`. Access: read.
  */
-export class HttpScheduledReport extends $kinds.KindObject {
+export class HttpScheduledReport extends $kinds.KindObject<
+  "analytics/http/scheduled-report"
+> {
   static readonly KIND: "analytics/http/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -1615,7 +2827,9 @@ export class HttpScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/ip-intelligence/report`. Access: read.
  */
-export class IpIntelligenceReport extends $kinds.KindObject {
+export class IpIntelligenceReport extends $kinds.KindObject<
+  "analytics/ip-intelligence/report"
+> {
   static readonly KIND: "analytics/ip-intelligence/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1629,23 +2843,41 @@ export class IpIntelligenceReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<"count-class" | "request-count">[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<
+      | "actions"
+      | "context-type"
+      | "hit-type"
+      | "policy"
+      | "protocol"
+      | "source-ip"
+      | "vlan"
+      | "class-name"
+      | "context-name"
+    >
+    | null;
 }
 
 /**
@@ -1653,37 +2885,59 @@ export class IpIntelligenceReport extends $kinds.KindObject {
  *
  * Kind `analytics/ip-intelligence/scheduled-report`. Access: read.
  */
-export class IpIntelligenceScheduledReport extends $kinds.KindObject {
+export class IpIntelligenceScheduledReport extends $kinds.KindObject<
+  "analytics/ip-intelligence/scheduled-report"
+> {
   static readonly KIND: "analytics/ip-intelligence/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -1691,7 +2945,9 @@ export class IpIntelligenceScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/ip-layer/report`. Access: read.
  */
-export class IpLayerReport extends $kinds.KindObject {
+export class IpLayerReport extends $kinds.KindObject<
+  "analytics/ip-layer/report"
+> {
   static readonly KIND: "analytics/ip-layer/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1705,21 +2961,43 @@ export class IpLayerReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "transmitted-pkts"
+      | "received-pkts"
+      | "dropped-pkts"
+      | "err-invalid-len"
+      | "err-memory"
+      | "err-retransmitted"
+      | "err-protocol"
+      | "err-options"
+      | "err-checksum"
+      | "received-frags"
+      | "received_dropped_frags"
+      | "transmitted-frags"
+      | "transmitted-dropped-frags"
+      | "reassembled-frags"
+      | "reassembled-dropped-frags"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -1729,37 +3007,59 @@ export class IpLayerReport extends $kinds.KindObject {
  *
  * Kind `analytics/ip-layer/scheduled-report`. Access: read.
  */
-export class IpLayerScheduledReport extends $kinds.KindObject {
+export class IpLayerScheduledReport extends $kinds.KindObject<
+  "analytics/ip-layer/scheduled-report"
+> {
   static readonly KIND: "analytics/ip-layer/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -1767,7 +3067,9 @@ export class IpLayerScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/lsn-pool/report`. Access: read.
  */
-export class LsnPoolReport extends $kinds.KindObject {
+export class LsnPoolReport extends $kinds.KindObject<
+  "analytics/lsn-pool/report"
+> {
   static readonly KIND: "analytics/lsn-pool/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1781,21 +3083,44 @@ export class LsnPoolReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "active-translations"
+      | "translation-request"
+      | "translation-failure"
+      | "translation-from-backup"
+      | "active-pb"
+      | "pb-allocations"
+      | "pb-freed"
+      | "zombie-block-created"
+      | "zombie-block-deleted"
+      | "active-pb-clients-reached-limit"
+      | "pb-client-reached-limit"
+      | "pcp-requests"
+      | "pcp-responses"
+      | "pcp-errors"
+      | "log-attempts"
+      | "log-failures"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -1805,47 +3130,89 @@ export class LsnPoolReport extends $kinds.KindObject {
  *
  * Kind `analytics/lsn-pool/scheduled-report`. Access: read.
  */
-export class LsnPoolScheduledReport extends $kinds.KindObject {
+export class LsnPoolScheduledReport extends $kinds.KindObject<
+  "analytics/lsn-pool/scheduled-report"
+> {
   static readonly KIND: "analytics/lsn-pool/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
  * analytics/memory-per-process/report.
  *
- * Kind `analytics/memory-per-process/report`. Access: refer.
+ * Kind `analytics/memory-per-process/report`. Access: read.
  */
-export class MemoryPerProcessReport extends $kinds.KindObject {
+export class MemoryPerProcessReport extends $kinds.KindObject<
+  "analytics/memory-per-process/report"
+> {
   static readonly KIND: "analytics/memory-per-process/report";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** email-addresses. */
+  get emailAddresses(): readonly string[] | null;
+  /** file. */
+  get file(): string | null;
+  /** format. */
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
+  /** limit. */
+  get limit(): string | null;
+  /** measures. */
+  get measures(): readonly $kinds.Word<"rss" | "vsz">[] | null;
+  /** range. */
+  get range(): string | null;
+  /** smtp-config-override. */
+  get smtpConfigOverride(): string | null;
+  /** view-by. */
+  get viewBy(): $kinds.Word<"pid" | "slot" | "proc-name"> | null;
 }
 
 /**
@@ -1853,7 +3220,9 @@ export class MemoryPerProcessReport extends $kinds.KindObject {
  *
  * Kind `analytics/memory/report`. Access: read.
  */
-export class MemoryReport extends $kinds.KindObject {
+export class MemoryReport extends $kinds.KindObject<
+  "analytics/memory/report"
+> {
   static readonly KIND: "analytics/memory/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1867,21 +3236,25 @@ export class MemoryReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures(): readonly string[] | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -1891,37 +3264,59 @@ export class MemoryReport extends $kinds.KindObject {
  *
  * Kind `analytics/memory/scheduled-report`. Access: read.
  */
-export class MemoryScheduledReport extends $kinds.KindObject {
+export class MemoryScheduledReport extends $kinds.KindObject<
+  "analytics/memory/scheduled-report"
+> {
   static readonly KIND: "analytics/memory/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -1929,7 +3324,9 @@ export class MemoryScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/network/report`. Access: read.
  */
-export class NetworkReport extends $kinds.KindObject {
+export class NetworkReport extends $kinds.KindObject<
+  "analytics/network/report"
+> {
   static readonly KIND: "analytics/network/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -1943,23 +3340,74 @@ export class NetworkReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures(): readonly $kinds.Word<"acl-matches" | "errors">[] | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<
+      | "l3l4-errors-error-reason"
+      | "l3l4-errors-network-protocol"
+      | "l3l4-errors-action"
+      | "l3l4-errors-source-ip"
+      | "l3l4-errors-destination-ip"
+      | "l3l4-errors-vlan"
+      | "acl-enforced-application"
+      | "acl-enforced-destination-ip"
+      | "acl-enforced-destination-port"
+      | "acl-enforced-policy"
+      | "acl-enforced-rule"
+      | "acl-enforced-rule-action"
+      | "acl-enforced-rule-context"
+      | "acl-enforced-rule-context-type"
+      | "acl-enforced-self-ip"
+      | "acl-enforced-server-ip"
+      | "acl-enforced-source-ip"
+      | "acl-enforced-source-port"
+      | "acl-enforced-translation-pool"
+      | "acl-enforced-translation-type"
+      | "acl-enforced-vlan"
+      | "acl-mgmt-application"
+      | "acl-mgmt-destination-ip"
+      | "acl-mgmt-destination-port"
+      | "acl-mgmt-rule"
+      | "acl-mgmt-rule-action"
+      | "acl-mgmt-rule-context"
+      | "acl-mgmt-source-ip"
+      | "acl-mgmt-source-port"
+      | "acl-staged-application"
+      | "acl-staged-destination-ip"
+      | "acl-staged-destination-port"
+      | "acl-staged-policy"
+      | "acl-staged-rule"
+      | "acl-staged-rule-action"
+      | "acl-staged-rule-context"
+      | "acl-staged-rule-context-type"
+      | "acl-staged-self-ip"
+      | "acl-staged-server-ip"
+      | "acl-staged-source-ip"
+      | "acl-staged-source-port"
+      | "acl-staged-translation-pool"
+      | "acl-staged-translation-type"
+      | "acl-staged-vlan"
+    >
+    | null;
 }
 
 /**
@@ -1967,37 +3415,59 @@ export class NetworkReport extends $kinds.KindObject {
  *
  * Kind `analytics/network/scheduled-report`. Access: read.
  */
-export class NetworkScheduledReport extends $kinds.KindObject {
+export class NetworkScheduledReport extends $kinds.KindObject<
+  "analytics/network/scheduled-report"
+> {
   static readonly KIND: "analytics/network/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -2005,15 +3475,17 @@ export class NetworkScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/network/stale-rules`. Access: read.
  */
-export class NetworkStaleRules extends $kinds.KindObject {
+export class NetworkStaleRules extends $kinds.KindObject<
+  "analytics/network/stale-rules"
+> {
   static readonly KIND: "analytics/network/stale-rules";
   static readonly ACCESS: "read";
   /** drilldown. */
   get drilldown(): string | null;
   /** first-rule-number. */
-  get firstRuleNumber(): bigint | null;
+  get firstRuleNumber(): number | null;
   /** number-of-rules. */
-  get numberOfRules(): bigint | null;
+  get numberOfRules(): number | null;
   /** range. */
   get range(): string | null;
   /** type. Default: `enforced`. */
@@ -2025,7 +3497,9 @@ export class NetworkStaleRules extends $kinds.KindObject {
  *
  * Kind `analytics/pem/report`. Access: read.
  */
-export class PemReport extends $kinds.KindObject {
+export class PemReport extends $kinds.KindObject<
+  "analytics/pem/report"
+> {
   static readonly KIND: "analytics/pem/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2039,23 +3513,58 @@ export class PemReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "hitcount"
+      | "total-bytes-in"
+      | "total-bytes-out"
+      | "total-flows-opened"
+      | "total-flows-closed"
+      | "total-subscribers-login"
+      | "total-subscribers-logout"
+      | "avg-distinct-apps"
+      | "avg-distinct-categories"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<
+      | "application"
+      | "category"
+      | "url-category"
+      | "policy"
+      | "service"
+      | "action"
+      | "tower"
+      | "subscribers"
+      | "ip-list"
+      | "device-os"
+      | "called-station"
+      | "calling-station"
+      | "subscriber-type"
+      | "subscriber-name"
+      | "device-name"
+      | "user-name"
+    >
+    | null;
 }
 
 /**
@@ -2063,37 +3572,59 @@ export class PemReport extends $kinds.KindObject {
  *
  * Kind `analytics/pem/scheduled-report`. Access: read.
  */
-export class PemScheduledReport extends $kinds.KindObject {
+export class PemScheduledReport extends $kinds.KindObject<
+  "analytics/pem/scheduled-report"
+> {
   static readonly KIND: "analytics/pem/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -2101,7 +3632,9 @@ export class PemScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/pool-traffic/report`. Access: read.
  */
-export class PoolTrafficReport extends $kinds.KindObject {
+export class PoolTrafficReport extends $kinds.KindObject<
+  "analytics/pool-traffic/report"
+> {
   static readonly KIND: "analytics/pool-traffic/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2115,23 +3648,37 @@ export class PoolTrafficReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "max-server-concurrent-connections"
+      | "server-bits-in"
+      | "server-bits-out"
+      | "server-concurrent-connections"
+      | "server-connections"
+      | "server-packets-in"
+      | "server-packets-out"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy(): $kinds.Word<"pool-address" | "pool-name"> | null;
 }
 
 /**
@@ -2139,37 +3686,59 @@ export class PoolTrafficReport extends $kinds.KindObject {
  *
  * Kind `analytics/pool-traffic/scheduled-report`. Access: read.
  */
-export class PoolTrafficScheduledReport extends $kinds.KindObject {
+export class PoolTrafficScheduledReport extends $kinds.KindObject<
+  "analytics/pool-traffic/scheduled-report"
+> {
   static readonly KIND: "analytics/pool-traffic/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -2177,13 +3746,17 @@ export class PoolTrafficScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/predefined-report`. Access: read.
  */
-export class PredefinedReport extends $kinds.KindObject {
+export class PredefinedReport extends $kinds.KindObject<
+  "analytics/predefined-report"
+> {
   static readonly KIND: "analytics/predefined-report";
   static readonly ACCESS: "read";
   /** absolute-time-range. */
   get absoluteTimeRange(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** drilldown. */
@@ -2191,15 +3764,15 @@ export class PredefinedReport extends $kinds.KindObject {
   /** filters. */
   get filters(): string | null;
   /** has-irrelevant-proxy-log-fields. Default: `disabled`. */
-  get hasIrrelevantProxyLogFields(): string | null;
+  get hasIrrelevantProxyLogFields(): $kinds.Word<"disabled"> | null;
   /** irrelevant-fields-msg. */
   get irrelevantFieldsMsg(): string | null;
   /** is-proxy-log-filter. Default: `disabled`. */
-  get isProxyLogFilter(): string | null;
+  get isProxyLogFilter(): $kinds.Word<"disabled"> | null;
   /** limit. Default: `10`. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures(): readonly string[] | null;
   /** module. Default: `asm`. */
   get module(): string | null;
   /** module-name. */
@@ -2207,9 +3780,11 @@ export class PredefinedReport extends $kinds.KindObject {
   /** order-by. */
   get orderBy(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** relative-time-range. Default: `0`. */
-  get relativeTimeRange(): bigint | null;
+  get relativeTimeRange(): number | null;
   /** request-type. Default: `regular`. */
   get requestType(): string | null;
   /** view-by. */
@@ -2221,7 +3796,9 @@ export class PredefinedReport extends $kinds.KindObject {
  *
  * Kind `analytics/proc-cpu/report`. Access: read.
  */
-export class ProcCpuReport extends $kinds.KindObject {
+export class ProcCpuReport extends $kinds.KindObject<
+  "analytics/proc-cpu/report"
+> {
   static readonly KIND: "analytics/proc-cpu/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2235,23 +3812,27 @@ export class ProcCpuReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures(): readonly $kinds.Word<"cpu-usage">[] | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy(): $kinds.Word<"blade-num" | "process-id" | "process-name"> | null;
 }
 
 /**
@@ -2259,47 +3840,119 @@ export class ProcCpuReport extends $kinds.KindObject {
  *
  * Kind `analytics/proc-cpu/scheduled-report`. Access: read.
  */
-export class ProcCpuScheduledReport extends $kinds.KindObject {
+export class ProcCpuScheduledReport extends $kinds.KindObject<
+  "analytics/proc-cpu/scheduled-report"
+> {
   static readonly KIND: "analytics/proc-cpu/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
  * analytics/protocol-inspection/report.
  *
- * Kind `analytics/protocol-inspection/report`. Access: refer.
+ * Kind `analytics/protocol-inspection/report`. Access: read.
  */
-export class ProtocolInspectionReport extends $kinds.KindObject {
+export class ProtocolInspectionReport extends $kinds.KindObject<
+  "analytics/protocol-inspection/report"
+> {
   static readonly KIND: "analytics/protocol-inspection/report";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** email-addresses. */
+  get emailAddresses(): readonly string[] | null;
+  /** file. */
+  get file(): string | null;
+  /** format. */
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
+  /** limit. */
+  get limit(): string | null;
+  /** measures. */
+  get measures():
+    | readonly $kinds.Word<
+      | "dest-ip-count"
+      | "last-updated"
+      | "occurrences"
+      | "source-ip-count"
+      | "virtual-count"
+    >[]
+    | null;
+  /** range. */
+  get range(): string | null;
+  /** smtp-config-override. */
+  get smtpConfigOverride(): string | null;
+  /** view-by. */
+  get viewBy():
+    | $kinds.Word<
+      | "accuracy"
+      | "action"
+      | "attack-type"
+      | "dest-ip"
+      | "dest-port"
+      | "inspection-id"
+      | "perfimpact"
+      | "profile"
+      | "protocol"
+      | "reference"
+      | "risk"
+      | "service"
+      | "source-country"
+      | "src-ip"
+      | "subscriber"
+      | "support-id"
+      | "virtual"
+      | "vlan"
+      | "inspection-name"
+    >
+    | null;
 }
 
 /**
@@ -2307,7 +3960,9 @@ export class ProtocolInspectionReport extends $kinds.KindObject {
  *
  * Kind `analytics/protocol-security-http/report`. Access: read.
  */
-export class ProtocolSecurityHttpReport extends $kinds.KindObject {
+export class ProtocolSecurityHttpReport extends $kinds.KindObject<
+  "analytics/protocol-security-http/report"
+> {
   static readonly KIND: "analytics/protocol-security-http/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2321,23 +3976,31 @@ export class ProtocolSecurityHttpReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures(): readonly $kinds.Word<"occurrences" | "requests">[] | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<
+      "action" | "application" | "client-ip" | "url" | "violation" | "virtual"
+    >
+    | null;
 }
 
 /**
@@ -2345,37 +4008,59 @@ export class ProtocolSecurityHttpReport extends $kinds.KindObject {
  *
  * Kind `analytics/protocol-security-http/scheduled-report`. Access: read.
  */
-export class ProtocolSecurityHttpScheduledReport extends $kinds.KindObject {
+export class ProtocolSecurityHttpScheduledReport extends $kinds.KindObject<
+  "analytics/protocol-security-http/scheduled-report"
+> {
   static readonly KIND: "analytics/protocol-security-http/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -2383,7 +4068,9 @@ export class ProtocolSecurityHttpScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/protocol-security/report`. Access: read.
  */
-export class ProtocolSecurityReport extends $kinds.KindObject {
+export class ProtocolSecurityReport extends $kinds.KindObject<
+  "analytics/protocol-security/report"
+> {
   static readonly KIND: "analytics/protocol-security/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2397,23 +4084,36 @@ export class ProtocolSecurityReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures(): readonly $kinds.Word<"requests" | "occurrences">[] | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<
+      | "application"
+      | "virtual-server"
+      | "ip"
+      | "violation"
+      | "request-type"
+      | "protocol-type"
+    >
+    | null;
 }
 
 /**
@@ -2421,37 +4121,59 @@ export class ProtocolSecurityReport extends $kinds.KindObject {
  *
  * Kind `analytics/protocol-security/scheduled-report`. Access: read.
  */
-export class ProtocolSecurityScheduledReport extends $kinds.KindObject {
+export class ProtocolSecurityScheduledReport extends $kinds.KindObject<
+  "analytics/protocol-security/scheduled-report"
+> {
   static readonly KIND: "analytics/protocol-security/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -2459,7 +4181,9 @@ export class ProtocolSecurityScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/report`. Access: read.
  */
-export class Report extends $kinds.KindObject {
+export class Report extends $kinds.KindObject<
+  "analytics/report"
+> {
   static readonly KIND: "analytics/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2473,23 +4197,100 @@ export class Report extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "average-concurrent-sessions"
+      | "average-new-sessions"
+      | "average-page-load-time"
+      | "average-request-throughput"
+      | "average-response-throughput"
+      | "average-server-latency"
+      | "average-tps"
+      | "client-side-sampled-transactions"
+      | "max-page-load-time"
+      | "max-request-throughput"
+      | "max-response-throughput"
+      | "max-server-latency"
+      | "max-tps"
+      | "transactions"
+      | "min-server-latency"
+      | "average-request-size"
+      | "average-response-size"
+      | "average-application-response-time"
+      | "min-application-response-time"
+      | "max-application-response-time"
+      | "average-client-ttfb"
+      | "min-client-ttfb"
+      | "max-client-ttfb"
+      | "average-clientside-network-latency"
+      | "min-clientside-network-latency"
+      | "max-clientside-network-latency"
+      | "average-serverside-network-latency"
+      | "min-serverside-network-latency"
+      | "max-serverside-network-latency"
+      | "average-request-duration"
+      | "min-request-duration"
+      | "max-request-duration"
+      | "average-response-duration"
+      | "min-response-duration"
+      | "max-response-duration"
+      | "attacks-count"
+      | "valid"
+      | "average-valid-tps"
+      | "mitigated"
+      | "average-mitigated-tps"
+      | "blocked"
+      | "average-blocked-tps"
+      | "incomplete"
+      | "average-incomplete-tps"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<
+      | "activity-type"
+      | "application"
+      | "attack-id"
+      | "behavioral-signature"
+      | "browser"
+      | "client-ip"
+      | "client-subnet"
+      | "country"
+      | "country-code"
+      | "device-id"
+      | "dos-profile"
+      | "http-method"
+      | "http-transaction-outcome"
+      | "mitigation"
+      | "os"
+      | "pool-member"
+      | "response-code"
+      | "suspected-ip"
+      | "trigger"
+      | "url"
+      | "user-agent"
+      | "vector"
+      | "virtual"
+    >
+    | null;
 }
 
 /**
@@ -2497,7 +4298,9 @@ export class Report extends $kinds.KindObject {
  *
  * Kind `analytics/sip-dos/report`. Access: read.
  */
-export class SipDosReport extends $kinds.KindObject {
+export class SipDosReport extends $kinds.KindObject<
+  "analytics/sip-dos/report"
+> {
   static readonly KIND: "analytics/sip-dos/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2511,23 +4314,51 @@ export class SipDosReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      "attacks-count" | "requests-count" | "requests-per-sec"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<
+      | "activity-type"
+      | "application"
+      | "attack-id"
+      | "callee"
+      | "caller"
+      | "client-ip"
+      | "country"
+      | "country-code"
+      | "dos-profile"
+      | "mitigation"
+      | "sip-method"
+      | "sip-transaction-outcome"
+      | "suspected-ip"
+      | "trigger"
+      | "vector"
+      | "virtual"
+      | "vlan"
+    >
+    | null;
 }
 
 /**
@@ -2535,37 +4366,59 @@ export class SipDosReport extends $kinds.KindObject {
  *
  * Kind `analytics/sip-dos/scheduled-report`. Access: read.
  */
-export class SipDosScheduledReport extends $kinds.KindObject {
+export class SipDosScheduledReport extends $kinds.KindObject<
+  "analytics/sip-dos/scheduled-report"
+> {
   static readonly KIND: "analytics/sip-dos/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -2573,7 +4426,9 @@ export class SipDosScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/sip/report`. Access: read.
  */
-export class SipReport extends $kinds.KindObject {
+export class SipReport extends $kinds.KindObject<
+  "analytics/sip/report"
+> {
   static readonly KIND: "analytics/sip/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2587,17 +4442,143 @@ export class SipReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      "attacks-count" | "requests-count" | "requests-per-sec"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
+  /** range. */
+  get range(): string | null;
+  /** smtp-config-override. */
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
+  /** view-by. */
+  get viewBy():
+    | $kinds.Word<
+      | "activity-type"
+      | "application"
+      | "attack-id"
+      | "callee"
+      | "caller"
+      | "client-ip"
+      | "country"
+      | "country-code"
+      | "dos-profile"
+      | "mitigation"
+      | "sip-method"
+      | "sip-transaction-outcome"
+      | "suspected-ip"
+      | "trigger"
+      | "vector"
+      | "virtual"
+      | "vlan"
+    >
+    | null;
+}
+
+/**
+ * analytics/sip/scheduled-report.
+ *
+ * Kind `analytics/sip/scheduled-report`. Access: read.
+ */
+export class SipScheduledReport extends $kinds.KindObject<
+  "analytics/sip/scheduled-report"
+> {
+  static readonly KIND: "analytics/sip/scheduled-report";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** email-addresses. */
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
+  /** frequency. */
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
+  /** include-total. Default: `disabled`. */
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
+  /** last-run-error-message. */
+  get lastRunErrorMessage(): string | null;
+  /** last-run-status. Default: `none`. */
+  get lastRunStatus(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
+  /** module-name. */
+  get moduleName(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
+  /** tm-partition. */
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
+  /** predefined-report-name. */
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
+  /** smtp-config. */
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
+}
+
+/**
+ * analytics/ssl-orchestrator-service-virtual/report.
+ *
+ * Kind `analytics/ssl-orchestrator-service-virtual/report`. Access: read.
+ */
+export class SslOrchestratorServiceVirtualReport extends $kinds.KindObject<
+  "analytics/ssl-orchestrator-service-virtual/report"
+> {
+  static readonly KIND: "analytics/ssl-orchestrator-service-virtual/report";
+  static readonly ACCESS: "read";
+  /** email-addresses. */
+  get emailAddresses(): readonly string[] | null;
+  /** file. */
+  get file(): string | null;
+  /** format. */
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
+  /** limit. */
+  get limit(): string | null;
+  /** measures. */
+  get measures():
+    | readonly $kinds.Word<
+      | "avg-server-side-concurrent-conns"
+      | "max-server-side-concurrent-conns"
+      | "server-side-bits-in"
+      | "server-side-bits-out"
+      | "server-side-conns"
+    >[]
+    | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
@@ -2607,63 +4588,41 @@ export class SipReport extends $kinds.KindObject {
 }
 
 /**
- * analytics/sip/scheduled-report.
+ * analytics/ssl-orchestrator-service-virtual/scheduled-report.
  *
- * Kind `analytics/sip/scheduled-report`. Access: read.
+ * Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report`. Access: read.
  */
-export class SipScheduledReport extends $kinds.KindObject {
-  static readonly KIND: "analytics/sip/scheduled-report";
+export class SslOrchestratorServiceVirtualScheduledReport
+  extends $kinds.KindObject<
+    "analytics/ssl-orchestrator-service-virtual/scheduled-report"
+  > {
+  static readonly KIND:
+    "analytics/ssl-orchestrator-service-virtual/scheduled-report";
   static readonly ACCESS: "read";
-  /** app-service. */
-  get appService(): string | null;
-  /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
-  /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
-  /** last-run-error-message. */
-  get lastRunErrorMessage(): string | null;
-  /** last-run-status. Default: `none`. */
-  get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
-  /** module-name. */
-  get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
-  /** tm-partition. */
-  get tmPartition(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
+  /** include-total. */
+  get includeTotal(): boolean | null;
   /** predefined-report-name. */
   get predefinedReportName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
-}
-
-/**
- * analytics/ssl-orchestrator-service-virtual/report.
- *
- * Kind `analytics/ssl-orchestrator-service-virtual/report`. Access: refer.
- */
-export class SslOrchestratorServiceVirtualReport extends $kinds.KindObject {
-  static readonly KIND: "analytics/ssl-orchestrator-service-virtual/report";
-  static readonly ACCESS: "refer";
-}
-
-/**
- * analytics/ssl-orchestrator-service-virtual/scheduled-report.
- *
- * Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report`. Access: refer.
- */
-export class SslOrchestratorServiceVirtualScheduledReport
-  extends $kinds.KindObject {
-  static readonly KIND:
-    "analytics/ssl-orchestrator-service-virtual/scheduled-report";
-  static readonly ACCESS: "refer";
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
 }
 
 /**
@@ -2671,7 +4630,9 @@ export class SslOrchestratorServiceVirtualScheduledReport
  *
  * Kind `analytics/ssl-orchestrator/report`. Access: read.
  */
-export class SslOrchestratorReport extends $kinds.KindObject {
+export class SslOrchestratorReport extends $kinds.KindObject<
+  "analytics/ssl-orchestrator/report"
+> {
   static readonly KIND: "analytics/ssl-orchestrator/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2685,23 +4646,59 @@ export class SslOrchestratorReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "client-bytes-in"
+      | "client-bytes-in-per-sec"
+      | "client-bytes-out"
+      | "client-bytes-per-sec"
+      | "duration"
+      | "hits-count"
+      | "hits-count-per-sec"
+      | "server-bytes-in"
+      | "server-bytes-in-per-sec"
+      | "server-bytes-out"
+      | "server-bytes-out-per-sec"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<
+      | "application"
+      | "application-family"
+      | "client-cipher-version"
+      | "decryption-status"
+      | "dest-country"
+      | "ip-reputation"
+      | "policy-action"
+      | "server-cipher-version"
+      | "service-path"
+      | "site-ip"
+      | "traffic-type"
+      | "url-category"
+      | "virtual"
+      | "client-cipher-name"
+      | "server-cipher-name"
+    >
+    | null;
 }
 
 /**
@@ -2709,37 +4706,59 @@ export class SslOrchestratorReport extends $kinds.KindObject {
  *
  * Kind `analytics/ssl-orchestrator/scheduled-report`. Access: read.
  */
-export class SslOrchestratorScheduledReport extends $kinds.KindObject {
+export class SslOrchestratorScheduledReport extends $kinds.KindObject<
+  "analytics/ssl-orchestrator/scheduled-report"
+> {
   static readonly KIND: "analytics/ssl-orchestrator/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -2747,7 +4766,9 @@ export class SslOrchestratorScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/swg-blocked/report`. Access: read.
  */
-export class SwgBlockedReport extends $kinds.KindObject {
+export class SwgBlockedReport extends $kinds.KindObject<
+  "analytics/swg-blocked/report"
+> {
   static readonly KIND: "analytics/swg-blocked/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2761,23 +4782,39 @@ export class SwgBlockedReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures(): readonly $kinds.Word<"blocked-count">[] | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<
+      | "ssl_bypass"
+      | "client_ip"
+      | "url"
+      | "category"
+      | "url_filter"
+      | "filter_policy"
+      | "security-category"
+      | "username"
+      | "host-name"
+    >
+    | null;
 }
 
 /**
@@ -2785,37 +4822,59 @@ export class SwgBlockedReport extends $kinds.KindObject {
  *
  * Kind `analytics/swg-blocked/scheduled-report`. Access: read.
  */
-export class SwgBlockedScheduledReport extends $kinds.KindObject {
+export class SwgBlockedScheduledReport extends $kinds.KindObject<
+  "analytics/swg-blocked/scheduled-report"
+> {
   static readonly KIND: "analytics/swg-blocked/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -2823,7 +4882,9 @@ export class SwgBlockedScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/swg/report`. Access: read.
  */
-export class SwgReport extends $kinds.KindObject {
+export class SwgReport extends $kinds.KindObject<
+  "analytics/swg/report"
+> {
   static readonly KIND: "analytics/swg/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2837,23 +4898,39 @@ export class SwgReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures(): readonly $kinds.Word<"request-count">[] | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<
+      | "action"
+      | "ssl_bypass"
+      | "client_ip"
+      | "url"
+      | "category"
+      | "url_filter"
+      | "filter_policy"
+      | "username"
+      | "host-name"
+    >
+    | null;
 }
 
 /**
@@ -2861,37 +4938,59 @@ export class SwgReport extends $kinds.KindObject {
  *
  * Kind `analytics/swg/scheduled-report`. Access: read.
  */
-export class SwgScheduledReport extends $kinds.KindObject {
+export class SwgScheduledReport extends $kinds.KindObject<
+  "analytics/swg/scheduled-report"
+> {
   static readonly KIND: "analytics/swg/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -2899,7 +4998,9 @@ export class SwgScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/system-monitor/report`. Access: read.
  */
-export class SystemMonitorReport extends $kinds.KindObject {
+export class SystemMonitorReport extends $kinds.KindObject<
+  "analytics/system-monitor/report"
+> {
   static readonly KIND: "analytics/system-monitor/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2913,21 +5014,40 @@ export class SystemMonitorReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "avg-concurrent-connections"
+      | "avg-cpu"
+      | "avg-memory"
+      | "avg-throughput"
+      | "concurrent-connections-health"
+      | "cpu-health"
+      | "max-concurrent-connections"
+      | "max-cpu"
+      | "max-memory"
+      | "max-throughput"
+      | "memory-health"
+      | "throughput-health"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -2937,7 +5057,9 @@ export class SystemMonitorReport extends $kinds.KindObject {
  *
  * Kind `analytics/tcp-analytics/report`. Access: read.
  */
-export class TcpAnalyticsReport extends $kinds.KindObject {
+export class TcpAnalyticsReport extends $kinds.KindObject<
+  "analytics/tcp-analytics/report"
+> {
   static readonly KIND: "analytics/tcp-analytics/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -2951,23 +5073,72 @@ export class TcpAnalyticsReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "avg-connection-goodput-received"
+      | "avg-connection-goodput-sent"
+      | "connections-closed"
+      | "connections-length-mean"
+      | "connections-opened"
+      | "delaystate-3whs"
+      | "delaystate-app"
+      | "delaystate-closing"
+      | "delaystate-cwnd"
+      | "delaystate-nagle"
+      | "delaystate-ratepace"
+      | "delaystate-retx"
+      | "delaystate-rwnd"
+      | "delaystate-sndbuf"
+      | "delaystate-waitforack"
+      | "goodput-received"
+      | "goodput-sent"
+      | "max-connection-goodput-received"
+      | "max-connection-goodput-sent"
+      | "min-connection-goodput-received"
+      | "min-connection-goodput-sent"
+      | "packet-loss-rate"
+      | "packets-lost"
+      | "packets-received"
+      | "packets-sent"
+      | "rtt-avg"
+      | "rtt-max"
+      | "rtt-min"
+      | "rttvar-mean"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<
+      | "application"
+      | "city-postcode"
+      | "continent-code"
+      | "country-region"
+      | "nexthop"
+      | "remote-address"
+      | "request-side"
+      | "subnet"
+      | "user-key"
+      | "virtual"
+    >
+    | null;
 }
 
 /**
@@ -2975,37 +5146,59 @@ export class TcpAnalyticsReport extends $kinds.KindObject {
  *
  * Kind `analytics/tcp-analytics/scheduled-report`. Access: read.
  */
-export class TcpAnalyticsScheduledReport extends $kinds.KindObject {
+export class TcpAnalyticsScheduledReport extends $kinds.KindObject<
+  "analytics/tcp-analytics/scheduled-report"
+> {
   static readonly KIND: "analytics/tcp-analytics/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -3013,7 +5206,9 @@ export class TcpAnalyticsScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/tcp/report`. Access: read.
  */
-export class TcpReport extends $kinds.KindObject {
+export class TcpReport extends $kinds.KindObject<
+  "analytics/tcp/report"
+> {
   static readonly KIND: "analytics/tcp/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -3027,23 +5222,47 @@ export class TcpReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "avg-active-conns"
+      | "max-active-conns"
+      | "total-accepts"
+      | "total-accept_fails"
+      | "total-new-conns"
+      | "total-failed-conns"
+      | "total-expired-conns"
+      | "total-abandoned-connections"
+      | "total-rst-packets"
+      | "total-malformed-segments"
+      | "total-oo-segs"
+      | "total-rx-cookie"
+      | "total-rxbadcookies"
+      | "total-hw-cookies"
+      | "total-syncacheover"
+      | "total-txrexmits"
+      | "total-sndpack"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy(): $kinds.Word<"virtual" | "tcp"> | null;
 }
 
 /**
@@ -3051,37 +5270,59 @@ export class TcpReport extends $kinds.KindObject {
  *
  * Kind `analytics/tcp/scheduled-report`. Access: read.
  */
-export class TcpScheduledReport extends $kinds.KindObject {
+export class TcpScheduledReport extends $kinds.KindObject<
+  "analytics/tcp/scheduled-report"
+> {
   static readonly KIND: "analytics/tcp/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -3089,7 +5330,9 @@ export class TcpScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/tmm-dns-zone/report`. Access: read.
  */
-export class TmmDnsZoneReport extends $kinds.KindObject {
+export class TmmDnsZoneReport extends $kinds.KindObject<
+  "analytics/tmm-dns-zone/report"
+> {
   static readonly KIND: "analytics/tmm-dns-zone/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -3103,21 +5346,48 @@ export class TmmDnsZoneReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "a-queries"
+      | "aaaa-queries"
+      | "any-queries"
+      | "axfr-queries"
+      | "cname-queries"
+      | "ixfr-queries"
+      | "mx-queries"
+      | "ns-queries"
+      | "other-queries"
+      | "queries"
+      | "responses"
+      | "soa-queries"
+      | "srv-queries"
+      | "tsig-bad-key"
+      | "tsig-bad-sig"
+      | "tsig-bad-time"
+      | "tsig-missing"
+      | "tsig-not-required"
+      | "tsig-verified"
+      | "txt-queries"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -3127,7 +5397,9 @@ export class TmmDnsZoneReport extends $kinds.KindObject {
  *
  * Kind `analytics/traffic-classification/report`. Access: read.
  */
-export class TrafficClassificationReport extends $kinds.KindObject {
+export class TrafficClassificationReport extends $kinds.KindObject<
+  "analytics/traffic-classification/report"
+> {
   static readonly KIND: "analytics/traffic-classification/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -3141,23 +5413,53 @@ export class TrafficClassificationReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "average-throughput"
+      | "average-throughput-in"
+      | "average-throughput-out"
+      | "flows"
+      | "total-bytes"
+      | "total-bytes-in"
+      | "total-bytes-out"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<
+      | "application"
+      | "application-category"
+      | "destination-country"
+      | "destination-ip"
+      | "destination-port"
+      | "profiles"
+      | "risk"
+      | "source-country"
+      | "source-ip"
+      | "url-category"
+      | "virtual"
+      | "action-name"
+      | "user-name"
+    >
+    | null;
 }
 
 /**
@@ -3165,37 +5467,59 @@ export class TrafficClassificationReport extends $kinds.KindObject {
  *
  * Kind `analytics/traffic-classification/scheduled-report`. Access: read.
  */
-export class TrafficClassificationScheduledReport extends $kinds.KindObject {
+export class TrafficClassificationScheduledReport extends $kinds.KindObject<
+  "analytics/traffic-classification/scheduled-report"
+> {
   static readonly KIND: "analytics/traffic-classification/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -3203,7 +5527,9 @@ export class TrafficClassificationScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/udp/report`. Access: read.
  */
-export class UdpReport extends $kinds.KindObject {
+export class UdpReport extends $kinds.KindObject<
+  "analytics/udp/report"
+> {
   static readonly KIND: "analytics/udp/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -3217,23 +5543,43 @@ export class UdpReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "avg-active-conns"
+      | "max-active-conns"
+      | "total-accepts"
+      | "total-accept_fails"
+      | "total-new-conns"
+      | "total-failed-conns"
+      | "total-expired-conns"
+      | "total-received-datagrams"
+      | "total-malformed-datagrams"
+      | "total-icmp-unreachable"
+      | "total-bad-sum-datagrams"
+      | "total-no-sum-datagrams"
+      | "total-transmitted-datagrams"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy(): $kinds.Word<"virtual" | "udp"> | null;
 }
 
 /**
@@ -3241,47 +5587,77 @@ export class UdpReport extends $kinds.KindObject {
  *
  * Kind `analytics/udp/scheduled-report`. Access: read.
  */
-export class UdpScheduledReport extends $kinds.KindObject {
+export class UdpScheduledReport extends $kinds.KindObject<
+  "analytics/udp/scheduled-report"
+> {
   static readonly KIND: "analytics/udp/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
  * analytics/uri-type.
  *
- * Kind `analytics/uri-type`. Access: refer.
+ * Kind `analytics/uri-type`. Access: read.
  */
-export class UriType extends $kinds.KindObject {
+export class UriType extends $kinds.KindObject<
+  "analytics/uri-type"
+> {
   static readonly KIND: "analytics/uri-type";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** file-extensions. */
+  get fileExtensions(): readonly string[] | null;
 }
 
 /**
@@ -3289,7 +5665,9 @@ export class UriType extends $kinds.KindObject {
  *
  * Kind `analytics/vcmp/report`. Access: read.
  */
-export class VcmpReport extends $kinds.KindObject {
+export class VcmpReport extends $kinds.KindObject<
+  "analytics/vcmp/report"
+> {
   static readonly KIND: "analytics/vcmp/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -3303,23 +5681,84 @@ export class VcmpReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "network-bytes-in"
+      | "network-bytes-out"
+      | "network-average-in-throughput"
+      | "network-average-out-throughput"
+      | "average-guest-cpu-usage"
+      | "diskio-bytes-read"
+      | "diskio-bytes-written"
+      | "diskio-requests-read"
+      | "diskio-requests-written"
+      | "average-process-cpu-usage"
+      | "traffic-client-new-connections"
+      | "traffic-client-avg-connections"
+      | "traffic-client-packets-in"
+      | "traffic-client-packets-out"
+      | "traffic-client-bytes-in"
+      | "traffic-client-bytes-out"
+      | "traffic-server-new-connections"
+      | "traffic-server-avg-connections"
+      | "traffic-server-packets-in"
+      | "traffic-server-packets-out"
+      | "traffic-server-bytes-in"
+      | "traffic-server-bytes-out"
+      | "total-assisted-connections"
+      | "current-assisted-connections"
+      | "hardware-syncookies-generated"
+      | "hardware-syncookies-detected"
+      | "hw-accel-client-packets-in"
+      | "hw-accel-client-packets-out"
+      | "hw-accel-client-bytes-in"
+      | "hw-accel-client-bytes-out"
+      | "hw-accel-client-max-connections"
+      | "hw-accel-client-new-connections"
+      | "hw-accel-client-current-connections"
+      | "hw-accel-server-packets-in"
+      | "hw-accel-server-packets-out"
+      | "hw-accel-server-bytes-in"
+      | "hw-accel-server-bytes-out"
+      | "hw-accel-server-max-connections"
+      | "hw-accel-server-new-connections"
+      | "hw-accel-server-current-connections"
+      | "tmm-total-ram"
+      | "tmm-used-ram"
+      | "tmm-free-ram"
+      | "other-total-ram"
+      | "other-used-ram"
+      | "other-free-ram"
+      | "system-total-ram"
+      | "system-used-ram"
+      | "system-free-ram"
+      | "swap-total-ram"
+      | "swap-used-ram"
+      | "swap-free-ram"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
-  get viewBy(): string | null;
+  get viewBy():
+    | $kinds.Word<"guest" | "slot" | "interface" | "process-name">
+    | null;
 }
 
 /**
@@ -3327,37 +5766,59 @@ export class VcmpReport extends $kinds.KindObject {
  *
  * Kind `analytics/vcmp/scheduled-report`. Access: read.
  */
-export class VcmpScheduledReport extends $kinds.KindObject {
+export class VcmpScheduledReport extends $kinds.KindObject<
+  "analytics/vcmp/scheduled-report"
+> {
   static readonly KIND: "analytics/vcmp/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -3365,7 +5826,9 @@ export class VcmpScheduledReport extends $kinds.KindObject {
  *
  * Kind `analytics/virtual/report`. Access: read.
  */
-export class VirtualReport extends $kinds.KindObject {
+export class VirtualReport extends $kinds.KindObject<
+  "analytics/virtual/report"
+> {
   static readonly KIND: "analytics/virtual/report";
   static readonly ACCESS: "read";
   /** device. */
@@ -3379,21 +5842,47 @@ export class VirtualReport extends $kinds.KindObject {
   /** drilldown. */
   get drilldown(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
+  get emailAddresses(): readonly string[] | null;
   /** file. */
   get file(): string | null;
   /** format. Default: `csv-aggregated`. */
-  get format(): string | null;
+  get format():
+    | $kinds.Word<"csv-aggregated" | "csv-time-series" | "pdf">
+    | null;
   /** limit. */
-  get limit(): bigint | null;
+  get limit(): number | null;
   /** measures. */
-  get measures(): string | null;
+  get measures():
+    | readonly $kinds.Word<
+      | "total-client-packets-in"
+      | "total-client-packets-out"
+      | "total-server-packets-in"
+      | "total-server-packets-out"
+      | "total-client-bits-in"
+      | "total-client-bits-out"
+      | "total-server-bits-in"
+      | "total-server-bits-out"
+      | "total-client-conns"
+      | "avg-client-concurrent-conns"
+      | "max-client-concurrent-conns"
+      | "total-server-conns"
+      | "avg-server-concurrent-conns"
+      | "max-server-concurrent-conns"
+      | "total-syncookies"
+      | "total-syncookies-accepts"
+      | "total-syncookies-rejects"
+      | "total-hw-syncookies"
+      | "total-hw-syncookies-accepts"
+    >[]
+    | null;
   /** order-by. */
   get orderBy(): string | null;
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -3403,35 +5892,57 @@ export class VirtualReport extends $kinds.KindObject {
  *
  * Kind `analytics/virtual/scheduled-report`. Access: read.
  */
-export class VirtualScheduledReport extends $kinds.KindObject {
+export class VirtualScheduledReport extends $kinds.KindObject<
+  "analytics/virtual/scheduled-report"
+> {
   static readonly KIND: "analytics/virtual/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** email-addresses. */
-  get emailAddresses(): string | null;
-  /** first-time. */
-  get firstTime(): string | null;
+  get emailAddresses(): readonly string[] | null;
+  /** first-time. Unit: seconds since 1970. */
+  get firstTime(): Date | null;
   /** frequency. */
-  get frequency(): string | null;
+  get frequency():
+    | $kinds.Word<
+      | "every-6-hours"
+      | "every-12-hours"
+      | "every-24-hours"
+      | "every-week"
+      | "every-month"
+    >
+    | null;
   /** include-total. Default: `disabled`. */
-  get includeTotal(): string | null;
-  /** last-failure-time. Default: `0`. */
-  get lastFailureTime(): string | null;
+  get includeTotal(): boolean | null;
+  /** last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastFailureTime(): Date | null;
   /** last-run-error-message. */
   get lastRunErrorMessage(): string | null;
   /** last-run-status. Default: `none`. */
   get lastRunStatus(): string | null;
-  /** last-sent-time. Default: `0`. */
-  get lastSentTime(): string | null;
+  /** last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it. */
+  get lastSentTime(): Date | null;
   /** module-name. */
   get moduleName(): string | null;
-  /** next-time. */
-  get nextTime(): string | null;
+  /** next-time. Unit: seconds since 1970. The device sets it. */
+  get nextTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined-report-name. */
-  get predefinedReportName(): string | null;
+  get predefinedReportName(): PredefinedReport | null;
+  /** The full path that `predefinedReportName` gives, also if the load did not read the object. */
+  get predefinedReportNameName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** device-group. */
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }

@@ -12,6 +12,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
+use bigip_call::RetryPolicy;
 use bigip_control::blocking::{self, Driver, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
@@ -115,13 +116,21 @@ const ROUTES: [Route; 5] = [
     },
 ];
 
+/// The message of a 400 to a write that takes longer than the REST service waits.
+const SLOW: &str = "remoteSender:192.0.2.1, method:PATCH ";
+
 /// The failures of one exchange.
-const FAILURES: [(&str, Point); 14] = [
+const FAILURES: [(&str, Point); 16] = [
     ("not-sent", Point::BeforeSend),
     ("lost-before-apply", Point::AfterSend),
     ("lost-after-apply", Point::AfterApply),
     ("deadline", Point::Delay(Duration::from_secs(5))),
     ("status-400", Point::Reply(400, "01070734:3: not valid")),
+    ("status-400-no-reason", Point::Reply(400, SLOW)),
+    (
+        "status-400-no-reason-after-apply",
+        Point::ReplyAfterApply(400, SLOW),
+    ),
     ("status-401", Point::Reply(401, "Authentication required!")),
     ("status-403", Point::Reply(403, "Operation is not allowed")),
     ("status-404", Point::Reply(404, "01020036:3: not found")),
@@ -248,6 +257,9 @@ fn read_case(driver: &str, failure: &str, point: Point) -> Json {
         Point::Delay(_) => 400,
         _ => 20_000,
     }));
+    // One second try after a 429, not 30 s of them.
+    let policy = RetryPolicy::default().limit_wait(Duration::from_secs(2));
+    let call = call.retry(policy);
     let loaded = adaptor.device("east-a").unwrap().load(&call, &[pool(POOL)]);
     let tries = sent(&device, at);
     match loaded {

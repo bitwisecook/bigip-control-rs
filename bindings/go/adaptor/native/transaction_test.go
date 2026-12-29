@@ -27,11 +27,17 @@ func TestATransactionCommitsAndReverts(t *testing.T) {
 	setRatio(t, tx, poolKey, web1, 5)
 	expectCode(t, tx.Set(poolKey, []string{"members", web1, "ratio"}, native.Value{}), "bigip.c.argument")
 
+	preview, err := tx.Preview()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if preview.Ready() || !bytes.Contains(preview.JSON(), []byte(`"requirements":["ltm pool `+pool+`"]`)) {
+		t.Fatalf("preview before the load: ready %v, %s", preview.Ready(), preview.JSON())
+	}
 	if err := tx.Load(ctx); err != nil {
 		t.Fatal(err)
 	}
-	preview, err := tx.Preview()
-	if err != nil {
+	if preview, err = tx.Preview(); err != nil {
 		t.Fatal(err)
 	}
 	changes := preview.Changes()

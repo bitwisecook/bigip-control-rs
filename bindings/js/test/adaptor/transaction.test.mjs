@@ -6,7 +6,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BigipError, ConflictError, InvalidError, Pending, Prepared } from "../../index.mjs";
+import { BigipError, ConflictError, InvalidError, Pending, Prepared } from "bigip-control";
 import { skip, POOL, WEB1, WEB2, fixture, open, setRatio, rejectsWith } from "./lab.mjs";
 
 test("a transaction commits and reverts", { skip }, async () => {
@@ -19,9 +19,15 @@ test("a transaction commits and reverts", { skip }, async () => {
   setRatio(tx, pool, WEB1, 5);
   assert.throws(() => tx.set(pool, ["members", WEB1, "ratio"], null), { code: "bigip.c.argument" });
 
+  const unread = tx.preview();
+  assert.equal(unread.ready, false);
+  assert.deepEqual(unread.blockers, []);
+  assert.deepEqual(unread.requirements, [`ltm pool ${POOL}`]);
+
   await tx.load();
   const preview = tx.preview();
   assert.equal(preview.ready, true);
+  assert.deepEqual(preview.requirements, []);
   assert.equal(preview.changes.length, 1);
   const [change] = preview.changes;
   assert.equal(change.classification, "managed_change");
@@ -45,6 +51,7 @@ test("a transaction commits and reverts", { skip }, async () => {
   const found = await adaptor.run(run.id);
   const status = await found.status();
   assert.equal(status.state, "committed");
+  assert.equal(status.cause, null);
   assert.equal(status.id, run.id);
 
   const reverted = await outcome.revert();
@@ -124,7 +131,7 @@ test("a prepared transaction switches on commit, or stops", { skip }, async () =
   const tx = device.transaction();
   tx.set(item, ["caption"], "Begin");
   setRatio(tx, pool, WEB1, 7);
-  tx.setHoldLimit(120);
+  tx.setHoldLimitMs(120_000);
   const prepared = await tx.prepare();
   assert.ok(prepared instanceof Prepared);
   assert.ok(Object.isFrozen(prepared));
@@ -152,10 +159,11 @@ test("a prepared transaction switches on commit, or stops", { skip }, async () =
   const held = await second.prepare();
   const status = await held.stop();
   assert.equal(status.state, "stopped");
+  assert.equal(status.cause.class, "cancelled");
   assert.equal(lab.ratio(POOL, WEB1), 7n);
   assert.equal(lab.locks, 0);
   await held[Symbol.asyncDispose ?? Symbol.for("nodejs.asyncDispose")]();
-  assert.throws(() => second.setHoldLimit(-1), RangeError);
+  assert.throws(() => second.setHoldLimitMs(-1), RangeError);
   await second.close();
   await adaptor.close();
 });

@@ -1,0 +1,23 @@
+digraph python_onboarding_traffic_groups {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    document [label="onboarding.parse
+Read the traffic group settings"];
+    group [label="TrafficGroup
+Read requested failback and peer order"];
+    native [label="cm.TrafficGroup
+Read the local native projection"];
+    peers [label="TrafficGroup.ha_order
+Read the named device references"];
+    projected_peers [label="TrafficGroupLinks.ha_order
+Read the projected peer evidence"];
+    mac [label="MAC_Masquerade
+Read its target traffic group"];
+    interface [label="MacMasqueradeSource
+Read the named source interface"];
+    document -> group -> native;
+    group -> peers;
+    native -> projected_peers;
+    document -> mac -> interface;
+    mac -> native;
+}

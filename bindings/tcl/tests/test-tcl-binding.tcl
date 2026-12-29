@@ -57,11 +57,23 @@ proc prepare_manifest {manifest} {
 # The native package must not start a process, so a call to exec is an error.
 rename ::exec {}
 set request {{"version":1,"operation":"monitor_policy","input":"/Common/tcp"}}
-set native [::bigip::Bridge new]
+set native [::bigip::Client new]
 if {[dict get [::json::json2dict [$native invoke $request]] result mode] ne "all_of"} {
     error "native JSON compatibility failed"
 }
 $native destroy
+
+set legacy [::bigip::Bridge new]
+if {[dict get [::json::json2dict [$legacy invoke $request]] result mode] ne "all_of"} {
+    error "legacy Tcl client name did not call the native extension"
+}
+$legacy destroy
+foreach class {::bigip::Client ::bigip::Bridge} {
+    if {![catch {$class new /does-not-exist} message options] ||
+        [lrange [dict get $options -errorcode] 0 2] ne {BIGIP INVALID bigip.tcl.argument}} {
+        error "the client must refuse an executable override: $message"
+    }
+}
 
 set unicode [encoding convertfrom utf-8 [binary format H* f09f9a8000c3a9]]
 if {![catch {::bigip::_native_call $unicode {{0 {}}}} message options] ||
@@ -71,12 +83,12 @@ if {![catch {::bigip::_native_call $unicode {{0 {}}}} message options] ||
 }
 
 set source [::bigip::ArchiveDriver new [::bigip::Connection file [file join $root fixtures estate checkout.scf]]]
-set bridge [::bigip::Bridge new]
-set planner [::bigip::Estate new $bridge]
-set app [::bigip::Application new $bridge]
-set profiler [::bigip::Profiler new $bridge]
+set client [::bigip::Client new]
+set planner [::bigip::Estate new $client]
+set app [::bigip::Application new $client]
+set profiler [::bigip::Profiler new $client]
 
-set policy [::bigip::MonitorPolicy parse /Common/tcp $bridge]
+set policy [::bigip::MonitorPolicy parse /Common/tcp $client]
 if {[$policy mode] ne "all_of" || [$policy monitors] ne "/Common/tcp"} {
     error "unexpected monitor policy: [$policy to_dict]"
 }
@@ -122,7 +134,7 @@ if {![llength [dict get $disassembly instructions]]} {
 
 if {![catch {::bigip::MonitorPolicy parse {invalid monitor expression}} message options] ||
     [lrange [dict get $options -errorcode] 0 2] ne {BIGIP INVALID bigip.protocol.invalid-request}} {
-    error "expected a structured bridge rejection"
+    error "expected a structured native rejection"
 }
 set rehearsal [::json::json2dict [fixture fixtures/estate/checkout-rehearsal.json]]
 dict set rehearsal manifest [prepare_manifest [dict get $rehearsal manifest]]
@@ -176,7 +188,7 @@ if {[llength [dict get $preview diagnostics]] != 3 ||
 }
 
 
-set scoped [::bigip::Endpoint new {/Common/App/nested/[2001:db8::21%0]:any} $bridge]
+set scoped [::bigip::Endpoint new {/Common/App/nested/[2001:db8::21%0]:any} $client]
 if {[$scoped family] != 6 || [$scoped ip] ne "2001:db8::21" ||
     [[$scoped route_domain_object] id] != 0 || [$scoped route_domain] ne "0" || [$scoped port] ne "0" || [$scoped port_spelling] ne "any" ||
     [[[$scoped folder] parent] path] ne "/Common/App" ||
@@ -375,10 +387,10 @@ $check destroy
 foreach object [list $scoped $fqdn $profiler $app $planner] {
     $object destroy
 }
-if {![info object isa object $bridge] || ![info object isa object $source]} {
+if {![info object isa object $client] || ![info object isa object $source]} {
     error "destroying a client destroyed a shared object"
 }
-$bridge destroy
+$client destroy
 $source destroy
 
 set v4 [::bigip::IPAddress new 192.0.2.10 0]
@@ -583,6 +595,9 @@ puts "Tcl [info patchlevel]: native operations and estate compensation verified"
 source [file join [file dirname [info script]] adaptor test-adaptor.tcl]
 source [file join [file dirname [info script]] driver test-raw.tcl]
 source [file join [file dirname [info script]] model test-kinds.tcl]
+source [file join [file dirname [info script]] model test-links.tcl]
+source [file join [file dirname [info script]] model test-lists.tcl]
+source [file join [file dirname [info script]] model test-variables.tcl]
 
 if {[info object isa object $result] || [info object isa object $dis]} {
     error "destroying TclOO owners left child commands"

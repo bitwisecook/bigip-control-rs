@@ -1,0 +1,12 @@
+digraph python_pending_draft {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    pool [label="pool()\nConstruct the target locally"];
+    key [label="Key\nIdentifies the pool"];
+    pending [label="Pending\nNames the dependency"];
+    draft [label="Transaction\nHolds the proposed edit"];
+    preview [label="Preview\nShows the pending field"];
+    qualify [label="qualify()\nNeeds a concrete value"];
+    pool -> key -> draft -> preview -> qualify;
+    pending -> draft;
+}

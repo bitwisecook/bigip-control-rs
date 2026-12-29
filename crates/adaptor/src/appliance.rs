@@ -4,15 +4,18 @@
 //! One device: its sources, its routes for writes and its capability records.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
+use std::time::Duration;
 
+use bigip_call::clock::Instant;
 use bigip_call::{Call, Class, Problem};
-use bigip_object::{Kind, ObjectRef, Observation};
-use bigip_planner::{Edit, plan_with};
+use bigip_object::{Kind, ObjectRef, Observation, Presence, Value};
+use bigip_planner::{Edit, parents, plan_with};
 
 use crate::access::Access;
+use crate::cache::Changes;
 use crate::files::{
-    FileSession, Transfer,
+    FileSession, Permit, Transfer,
     artefact::{Artefact, ArtefactRef},
 };
 use crate::port::{ChangeSet, Need, Transactions, Unit};
@@ -97,7 +100,9 @@ pub struct Appliance {
     access: Arc<OnceLock<Access>>,
     reader: Option<AccessReader>,
     files: Option<FileSession>,
+    changes: Changes,
     first_contact: Option<crate::baseline::first_contact::Probe>,
+    without_as3: Arc<Mutex<Option<Instant>>>,
 }
 
 impl std::fmt::Debug for Appliance {
@@ -106,6 +111,72 @@ impl std::fmt::Debug for Appliance {
             .field("authority", &self.authority)
             .finish_non_exhaustive()
     }
+}
+
+/// How long a device without AS3 counts as one without a new read.
+const WITHOUT_AS3: Duration = Duration::from_mins(10);
+
+/// What AS3 on the device means for the native changes of a plan.
+#[derive(Clone, Debug, Default)]
+pub struct As3Partitions {
+    pub blockers: Vec<Problem>,
+    pub warnings: Vec<Problem>,
+}
+
+/// Whether the device has an object, or why nothing shows it.
+fn is_present(
+    call: &Call,
+    authority: &str,
+    writes: &Writes,
+    key: &ObjectRef,
+) -> Result<bool, Problem> {
+    let read = Read::key(key.clone());
+    let view = crate::read_with(&call.fresh(), authority, writes.source.as_ref(), &read)?;
+    match view.observation(key).map(|found| &found.presence) {
+        Some(Presence::Present) => Ok(true),
+        Some(Presence::Absent) => Ok(false),
+        // The device does not have the service that answers.
+        Some(Presence::Unknown(_)) => Err(Problem::new(
+            Class::Unsupported,
+            "bigip.rest.no-kind",
+            "no service answers",
+        )),
+        None => Err(Problem::new(
+            Class::Integrity,
+            "bigip.rest.reply",
+            "the read has no proof",
+        )),
+    }
+}
+
+/// Whether a repeat gives the same: the route or the account cannot ask AS3. A
+/// refused login counts only after another read of the same session.
+fn cannot_ask(problem: &Problem, has_session: bool) -> bool {
+    match problem.class {
+        Class::Unsupported | Class::Denied => true,
+        Class::Unauthenticated => has_session,
+        _ => false,
+    }
+}
+
+/// The fields that an object has from its parent, by object.
+pub type Following = BTreeMap<ObjectRef, BTreeSet<Box<str>>>;
+
+/// What a load reads for a preview besides the baseline.
+#[derive(Clone, Debug, Default)]
+pub struct Facts {
+    /// The software of the device, if a record that the change needs is for one
+    /// build.
+    pub software: Option<DeviceIdentity>,
+    /// The parents of the profiles and monitors that the change deletes, and of
+    /// those with a changed field.
+    pub parents: Vec<Observation>,
+    /// The fields of each deleted profile that have the value of its parent and
+    /// no own one, if the device shows them.
+    pub following: Following,
+    /// Why the device must not have a copy of a WAF policy, if the change makes
+    /// one.
+    pub waf_sync: Option<Problem>,
 }
 
 impl Appliance {
@@ -120,7 +191,9 @@ impl Appliance {
             access: Arc::new(OnceLock::new()),
             reader: None,
             files: None,
+            changes: Changes::default(),
             first_contact: None,
+            without_as3: Arc::default(),
         }
     }
 
@@ -165,6 +238,22 @@ impl Appliance {
         };
         let access = reader(call)?;
         Ok(Some(self.access.get_or_init(|| access)))
+    }
+
+    /// The version and the build of the device, from the source of the reads.
+    ///
+    /// # Errors
+    /// `unavailable` for a device that does not answer, and `unsupported` for
+    /// an archive or a source of the customer.
+    pub fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
+        match &self.reads {
+            Bound::Codec(source) => source.identity(call),
+            Bound::Observations(source) => Err(Problem::new(
+                Class::Unsupported,
+                "bigip.archive.identity",
+                format!("the source {} has no live identity", source.name()),
+            )),
+        }
     }
 
     /// Attaches a probe for the account of the management connection.
@@ -235,6 +324,20 @@ impl Appliance {
         self
     }
 
+    /// Sets the record of the writes of the device, which the caches in front of
+    /// its reads use. The file operations of this appliance are in it too.
+    #[must_use]
+    pub fn with_changes(mut self, changes: Changes) -> Self {
+        self.changes = changes;
+        self
+    }
+
+    /// The record of the writes of the device.
+    #[must_use]
+    pub fn changes(&self) -> &Changes {
+        &self.changes
+    }
+
     fn file_session(&self, call: &Call) -> Result<(&FileSession, &Access), Problem> {
         let session = self.files.as_ref().ok_or_else(|| {
             Problem::new(
@@ -259,7 +362,7 @@ impl Appliance {
     /// No file carrier is attached or its roles could not be read.
     pub fn files(&self, call: &Call) -> Result<Transfer, Problem> {
         let (session, access) = self.file_session(call)?;
-        Ok(session.transfer(access))
+        Ok(session.transfer(access).watched_by(&self.changes))
     }
 
     /// Reads statistics for the objects of `kind` in this device's loaded view.
@@ -304,10 +407,25 @@ impl Appliance {
         &self,
         call: &Call,
         request: &Artefact,
-        permit_save: bool,
+        permit: impl Into<Permit>,
     ) -> Result<ArtefactRef, Problem> {
         let (session, access) = self.file_session(call)?;
-        session.make(call, request, access, permit_save)
+        let _writes = self.changes.during("artefact");
+        session.make(call, request, access, permit.into())
+    }
+
+    /// Saves the running configuration of the named partitions.
+    ///
+    /// # Errors
+    /// No partition or `Common`, a partition that the roles of the account do
+    /// not cover, or a problem of the driver.
+    pub fn save_partitions(
+        &self,
+        call: &Call,
+        partitions: &BTreeSet<Box<str>>,
+    ) -> Result<(), Problem> {
+        let (session, access) = self.file_session(call)?;
+        session.save(call, access, partitions)
     }
 
     /// The authority.
@@ -644,6 +762,150 @@ impl Appliance {
             .collect()
     }
 
+    /// The objects that a request of a workload engine without a known result
+    /// can have made or changed, as the device shows them now. For a new iApps
+    /// LX block these are the blocks with its name and its template, because
+    /// only the lost answer had its ID.
+    ///
+    /// # Errors
+    /// The problem of the codec, or an incomplete observation.
+    pub fn engine_objects(&self, call: &Call, unit: &Unit) -> Result<Vec<Observation>, Problem> {
+        use bigip_application::iapps_lx as model;
+        if let Some((name, template)) = crate::codec::iapps_lx::new_block(unit) {
+            let view = self.engine_load(call, &Read::kind(model::KIND))?;
+            let mut found = Vec::new();
+            for observation in view.observations().values() {
+                let block: model::Block = engine_evidence(observation, model::STATE)?;
+                if block.name == name && block.base.as_ref() == Some(&template) {
+                    found.push(observation.clone());
+                }
+            }
+            return Ok(found);
+        }
+        let view = self.engine_load(call, &Read::key(unit.key.clone()))?;
+        match view.observation(&unit.key) {
+            Some(seen) if seen.presence == Presence::Present => Ok(vec![seen.clone()]),
+            Some(seen) if seen.presence == Presence::Absent => Ok(vec![]),
+            _ => Err(missing_engine_evidence(&unit.key)),
+        }
+    }
+
+    /// Compares a request for an AS3 tenant with the device, through the route for
+    /// writes.
+    ///
+    /// # Errors
+    /// `unsupported` for a device without a route for writes or without AS3, or
+    /// the refusal of AS3.
+    pub fn compare_tenant(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+        action: &bigip_planner::as3::Action,
+    ) -> Result<bigip_planner::as3::Review, Problem> {
+        let writes = self.writes.as_ref().ok_or_else(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.qualify.read-only",
+                "this device has no route for writes, and AS3 compares a declaration only for an account that can deploy it",
+            )
+            .device(&self.authority)
+        })?;
+        writes.transactions.compare_tenant(call, key, action)
+    }
+
+    /// Renders a template of FAST on the device, through the route for writes.
+    ///
+    /// # Errors
+    /// `unsupported` for a device without a route for writes or without FAST, or
+    /// the refusal of FAST.
+    #[cfg(feature = "document-types")]
+    pub fn render_fast(
+        &self,
+        call: &Call,
+        request: &bigip_application::fast::deployment::RenderRequest,
+    ) -> Result<bigip_application::fast::deployment::Rendered, Problem> {
+        let writes = self.writes.as_ref().ok_or_else(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.qualify.read-only",
+                "this device has no route for writes, and FAST renders a template only for an account that can deploy it",
+            )
+            .device(&self.authority)
+        })?;
+        writes.transactions.render_fast(call, request)
+    }
+
+    /// What AS3 on the device means for a native change: a blocker for a partition
+    /// that it has, and a warning if nothing can ask it. The keys are the tenants,
+    /// each with an object of the change.
+    ///
+    /// A device without AS3 gets one read in ten minutes at most, and only for a
+    /// change outside of `/Common`.
+    #[must_use]
+    pub fn as3_partitions(
+        &self,
+        call: &Call,
+        partitions: &BTreeMap<ObjectRef, ObjectRef>,
+    ) -> As3Partitions {
+        let mut found = As3Partitions::default();
+        let Some(writes) = &self.writes else {
+            return found;
+        };
+        let seen = || {
+            let seen = self.without_as3.lock();
+            seen.unwrap_or_else(PoisonError::into_inner)
+        };
+        if partitions.is_empty() || seen().is_some_and(|at| at.elapsed() < WITHOUT_AS3) {
+            return found;
+        }
+        // AS3 makes this folder when it starts for the first time.
+        let folder = ObjectRef::new("sys/folder", "/Common/appsvcs");
+        let folder = is_present(call, &self.authority, writes, &folder);
+        if matches!(folder, Ok(false)) {
+            *seen() = Some(Instant::now());
+            return found;
+        }
+        for (tenant, object) in partitions {
+            let name = tenant.name.as_deref().unwrap_or_default();
+            let has = match &folder {
+                Ok(_) => is_present(call, &self.authority, writes, tenant),
+                Err(problem) => Err(problem.clone()),
+            };
+            let problem = match has {
+                Ok(false) => continue,
+                Ok(true) => Problem::new(
+                    Class::Conflict,
+                    "bigip.ownership.other",
+                    format!(
+                        "AS3 has the partition {name}, and deletes each object there that its declaration does not have: change the declaration, not {object}"
+                    ),
+                ),
+                Err(problem) if cannot_ask(&problem, folder.is_ok()) => Problem::new(
+                    Class::Invalid,
+                    "bigip.preview.as3-unchecked",
+                    format!(
+                        "the library could not check whether AS3 has the partition {name}. If it does, its next deployment deletes or changes back {object}"
+                    ),
+                ),
+                Err(problem) => Problem::new(
+                    Class::Stale,
+                    "bigip.preview.incomplete-baseline",
+                    format!(
+                        "the read did not show if AS3 has the partition {name} ({}): load again",
+                        problem.code
+                    ),
+                ),
+            };
+            let list = if problem.code == "bigip.preview.as3-unchecked" {
+                &mut found.warnings
+            } else {
+                &mut found.blockers
+            };
+            list.push(problem.target(object.to_string()).device(&self.authority));
+        }
+        found
+    }
+
     fn engine_evidence<T: serde::de::DeserializeOwned>(
         &self,
         call: &Call,
@@ -654,10 +916,32 @@ impl Appliance {
         let observation = view
             .observation(key)
             .ok_or_else(|| missing_engine_evidence(key))?;
-        if observation.presence == bigip_object::Presence::Absent {
+        if observation.presence == Presence::Absent {
             return Ok(None);
         }
         engine_evidence(observation, field).map(Some)
+    }
+
+    /// How long after its send a request of a workload engine can still take
+    /// effect. For an iApp service, the device gives the limit of a template
+    /// that runs, and the time in the queue comes before it.
+    ///
+    /// # Errors
+    /// The problem of the codec, or a device that does not give its limit.
+    pub fn late_engine_request(&self, call: &Call, unit: &Unit) -> Result<Duration, Problem> {
+        if unit.route != crate::codec::iapps::ROUTE {
+            return Ok(LATE_BLOCK_REQUEST);
+        }
+        let kind = "sys/scriptd";
+        let view = self.engine_load(call, &Read::kind(kind))?;
+        let limit = view.observations().values().find_map(|scriptd| {
+            match scriptd.field("max-script-run-time").value()? {
+                bigip_object::Value::Integer(seconds) => u64::try_from(*seconds).ok(),
+                _ => None,
+            }
+        });
+        let limit = limit.ok_or_else(|| missing_engine_evidence(&ObjectRef::new(kind, "")))?;
+        Ok(Duration::from_secs(limit).saturating_add(TEMPLATE_QUEUE))
     }
 
     fn engine_load(&self, call: &Call, read: &Read) -> Result<View, Problem> {
@@ -677,7 +961,57 @@ impl Appliance {
         )
     }
 
-    /// Loads a read into an immutable view.
+    /// The key of each object of a kind, sorted. The device answers.
+    ///
+    /// # Errors
+    /// The problem of the driver. `unsupported` for a source of the customer,
+    /// which observes keys only.
+    pub fn names(&self, call: &Call, kind: &Kind) -> Result<Vec<ObjectRef>, Problem> {
+        self.names_with(&call.fresh(), kind)
+    }
+
+    /// As [`Self::names`], and a cache can give an answer that is less than
+    /// `max_age` old.
+    ///
+    /// # Errors
+    /// As [`Self::names`].
+    pub fn names_kept(
+        &self,
+        call: &Call,
+        kind: &Kind,
+        max_age: std::time::Duration,
+    ) -> Result<Vec<ObjectRef>, Problem> {
+        self.names_with(&call.accept_kept(max_age), kind)
+    }
+
+    fn names_with(&self, call: &Call, kind: &Kind) -> Result<Vec<ObjectRef>, Problem> {
+        match &self.reads {
+            Bound::Codec(source) => crate::names(call, source.as_ref(), kind),
+            Bound::Observations(_) => Err(Problem::new(
+                Class::Unsupported,
+                "bigip.load.observations",
+                "a source of the customer observes keys, not whole kinds",
+            )),
+        }
+    }
+
+    /// As [`Self::load`], and a cache can give an answer that is less than
+    /// `max_age` old. With zero, the device answers and the caches keep the
+    /// answer. Never use it for a read that protects a write.
+    ///
+    /// # Errors
+    /// As [`crate::load`].
+    pub fn load_kept(
+        &self,
+        call: &Call,
+        read: impl Into<Read>,
+        max_age: std::time::Duration,
+    ) -> Result<View, Problem> {
+        crate::load_kept(call, &self.authority, &self.reads, &read.into(), max_age)
+    }
+
+    /// Loads a read into an immutable view. The device answers, also if the call
+    /// has [`Call::accept_kept`].
     ///
     /// # Errors
     /// As [`crate::load`].
@@ -693,14 +1027,84 @@ impl Appliance {
     /// another version.
     #[must_use]
     pub fn preview(&self, baseline: &View, edits: &[Edit]) -> Preview {
-        self.preview_on(baseline, edits, None)
+        self.preview_on(baseline, edits, &Facts::default())
+    }
+
+    /// Reads what [`Self::preview_on`] needs and the baseline does not have. No
+    /// failure is an error here: the preview then says less.
+    #[must_use]
+    pub fn facts(&self, call: &Call, baseline: &View, preview: &Preview) -> Facts {
+        let parents = self.parents_of(call, baseline, preview);
+        Facts {
+            software: self.software_of(call, preview),
+            following: self.following(call, baseline, &parents, preview),
+            parents,
+            waf_sync: self.writes.as_ref().and_then(|writes| {
+                crate::copy::waf_sync_problem(call, writes.source.as_ref(), preview)
+                    .ok()
+                    .flatten()
+            }),
+        }
+    }
+
+    /// The fields that the revert of each delete leaves out, so that the object
+    /// follows its parent again. A value that differs from that of the parent is
+    /// always an own one.
+    fn following(
+        &self,
+        call: &Call,
+        baseline: &View,
+        parents: &[Observation],
+        preview: &Preview,
+    ) -> Following {
+        let Some(writes) = &self.writes else {
+            return Following::new();
+        };
+        let written = written_back(baseline, preview).into_iter();
+        let deleted =
+            written.filter(|(_, (object, deleted, _))| *deleted && parents::follows(object));
+        let following = deleted.filter_map(|(key, (object, _, fields))| {
+            let parent = known_parent(baseline, parents, parents::parent(object).as_ref())?;
+            let own = writes.source.own_fields(call, key).ok()??;
+            // A reply without the name of the parent is not such a list.
+            own.contains("defaults-from").then(|| {
+                let same = parents::followed(object, Some(parent), fields).into_iter();
+                let same = same.filter(|field| !own.contains(*field));
+                (key.clone(), same.map(Into::into).collect())
+            })
+        });
+        following.collect()
+    }
+
+    /// The parent of each object that has other values from it, or no longer
+    /// follows it, after a revert.
+    fn parents_of(&self, call: &Call, baseline: &View, preview: &Preview) -> Vec<Observation> {
+        let deleted = given_back(baseline, preview).into_iter();
+        let written = written_back(baseline, preview);
+        let followers = written.values().filter(|(object, _, fields)| {
+            !parents::followed(object, None, fields.iter().copied()).is_empty()
+        });
+        let keys: BTreeSet<_> = deleted
+            .map(|(object, _)| object)
+            .chain(followers.map(|(object, ..)| *object))
+            .filter_map(parents::parent)
+            .filter(|key| baseline.observation(key).is_none())
+            .collect();
+        if keys.is_empty() {
+            return Vec::new();
+        }
+        let keys: Vec<_> = keys.into_iter().collect();
+        let view = self.load(call, &keys);
+        view.map_or_else(
+            |_| Vec::new(),
+            |view| view.observations().values().cloned().collect(),
+        )
     }
 
     /// The software of the device, if the preview needs a record that is for one
     /// build. `None` if it does not, or if the device does not tell: then the
     /// commit checks it.
-    #[must_use]
-    pub fn software_of(&self, call: &Call, preview: &Preview) -> Option<DeviceIdentity> {
+    fn software_of(&self, call: &Call, preview: &Preview) -> Option<DeviceIdentity> {
         let mut needs = preview
             .units_for_execution()
             .iter()
@@ -714,27 +1118,31 @@ impl Appliance {
         (!identity.version.is_empty() && !identity.build.is_empty()).then_some(identity)
     }
 
-    /// As [`Self::preview`], for a device whose software is known: a record for
-    /// another version or build is then no record.
+    /// As [`Self::preview`], with facts that a load read: a record for another
+    /// version or build is then no record.
     #[must_use]
-    pub fn preview_on(
-        &self,
-        baseline: &View,
-        edits: &[Edit],
-        software: Option<&DeviceIdentity>,
-    ) -> Preview {
+    pub fn preview_on(&self, baseline: &View, edits: &[Edit], facts: &Facts) -> Preview {
         let mut preview = preview(
             baseline.observations(),
             edits,
             self.writes.as_ref().map(|w| w.transactions.as_ref()),
         );
+        leave_followed(&mut preview.raw, &facts.following);
         if self.writes.is_some() {
-            let unproven = self.unproven(&preview, software);
+            let unproven = self.unproven(&preview, facts.software.as_ref());
             preview.blockers.extend(unproven);
+            let waf_sync = facts.waf_sync.iter();
+            let stops = waf_sync.filter(|one| crate::copy::waf_sync_stops(one, edits));
+            preview.blockers.extend(stops.cloned());
             let one_way = self.unproven_reverts(&preview);
             preview.warnings.extend(one_way);
+            preview.warnings.extend(sealed_creates(&preview));
             let lost = self.lost_objects(baseline, &preview);
             preview.irreversible.extend(lost);
+            let inherited = inherited(baseline, &facts.parents, &preview);
+            preview.warnings.extend(inherited);
+            let unfollowed = unfollowed(baseline, facts, &preview);
+            preview.warnings.extend(unfollowed);
         }
         preview
     }
@@ -792,7 +1200,7 @@ impl Appliance {
                 return None;
             }
             let mut absent = baseline.observation(&unit.key)?.clone();
-            absent.presence = bigip_object::Presence::Absent;
+            absent.presence = Presence::Absent;
             absent.fields.clear();
             absent.parts.clear();
             let content = crate::content::content();
@@ -931,7 +1339,7 @@ impl Appliance {
             unit.operations
                 .iter()
                 .any(|op| matches!(op.change, bigip_planner::Change::Secret(_)))
-                || crate::codec::declared::is_protected(unit)
+                || crate::codec::is_protected(unit)
         };
         for unit in preview.units_for_execution().iter().filter(|u| secret(u)) {
             writes
@@ -979,7 +1387,10 @@ impl Appliance {
             }
         }
         let fresh = self.read_again(call, preview, edits)?;
-        if unfenced(fresh.units_for_execution()) != unfenced(preview.units_for_execution())
+        if let Some(problem) = waf_sync(&fresh) {
+            return Err(problem.clone().operation("adaptor.qualify"));
+        }
+        if !same_units(fresh.units_for_execution(), preview.units_for_execution())
             || !fresh.is_ready()
         {
             return Err(Problem::new(
@@ -1035,7 +1446,7 @@ impl Appliance {
             let present = self
                 .load(call, std::slice::from_ref(&group))?
                 .observation(&group)
-                .is_some_and(|o| o.presence == bigip_object::Presence::Present);
+                .is_some_and(|o| o.presence == Presence::Present);
             if !present {
                 return Err(Problem::new(
                     Class::NotFound,
@@ -1121,6 +1532,17 @@ impl Appliance {
         )?;
         let observations = fresh.observations();
         let mut preview = preview_with(observations, edits, writes.transactions.as_ref());
+        if written_back(&fresh, &preview)
+            .values()
+            .any(|(object, deleted, _)| *deleted && parents::follows(object))
+        {
+            let parents = self.parents_of(call, &fresh, &preview);
+            let following = self.following(call, &fresh, &parents, &preview);
+            leave_followed(&mut preview.raw, &following);
+        }
+        let refused = crate::copy::waf_sync_problem(call, writes.source.as_ref(), &preview)?;
+        let refused = refused.filter(|one| crate::copy::waf_sync_stops(one, edits));
+        preview.blockers.extend(refused);
         // Each fence from the facts of its scope and the epoch of its key, so
         // that every driver with the same baseline makes the same fence.
         let mut seen: Vec<ObjectRef> = Vec::new();
@@ -1137,13 +1559,33 @@ impl Appliance {
             {
                 let baseline = observations
                     .get(&unit.key)
-                    .filter(|o| o.presence == bigip_object::Presence::Present);
+                    .filter(|o| o.presence == Presence::Present);
                 unit.fence = crate::port::scope_fence_at(&unit.key, baseline, epoch, position);
             }
         }
         Ok(preview)
     }
 }
+
+/// The blocker of a change of a WAF policy on a device that synchronises them.
+fn waf_sync(preview: &Preview) -> Option<&Problem> {
+    let codes = [
+        "bigip.copy.synchronised",
+        "bigip.copy.sync-unread",
+        "bigip.activation.synchronised",
+        "bigip.activation.sync-unread",
+    ];
+    let mut blockers = preview.blockers.iter();
+    blockers.find(|one| codes.contains(&&*one.code))
+}
+
+/// How long a template can wait before it runs, with a margin of 30 s. On
+/// 21.1.0.4 a template still ran after a wait of 55 s, and never after 62 s or more.
+const TEMPLATE_QUEUE: Duration = Duration::from_secs(90);
+
+/// How long a request of an iApps LX block can still take effect. This value is
+/// provisional: no test has a processor that is slow.
+const LATE_BLOCK_REQUEST: Duration = Duration::from_secs(300);
 
 fn missing_engine_evidence(key: &ObjectRef) -> Problem {
     Problem::new(
@@ -1166,18 +1608,23 @@ fn engine_evidence<T: serde::de::DeserializeOwned>(
     Err(missing_engine_evidence(&observation.key))
 }
 
-/// The units without the names of their fences: the pure preview cannot
-/// read the epoch of a fence, so the names do not count when `qualify`
-/// compares it with a fresh read.
-fn unfenced(units: &[Unit]) -> Vec<Unit> {
-    units
-        .iter()
-        .cloned()
-        .map(|mut unit| {
+/// Whether a fresh read gives the units of the preview. The names of the fences do
+/// not count, because the pure preview cannot read the epoch of a fence. A read of
+/// a whole kind over tmsh gives no revision, so that a fresh read by name has one
+/// is no change.
+fn same_units(fresh: &[Unit], old: &[Unit]) -> bool {
+    let plain = |units: &[Unit], other: &[Unit]| -> Vec<Unit> {
+        let each = units.iter().cloned().enumerate();
+        each.map(|(at, mut unit)| {
             unit.fence.clear();
+            if other.get(at).is_some_and(|other| other.baseline.is_none()) {
+                unit.baseline = None;
+            }
             unit
         })
         .collect()
+    };
+    plain(fresh, old) == plain(old, &[])
 }
 
 /// The pure preview: the planner, then the units of the codec.
@@ -1214,6 +1661,168 @@ pub fn preview(
     }
 }
 
+/// One warning for each new secret: the revert deletes it with its object, and
+/// that delete is one that cannot be undone.
+fn sealed_creates(preview: &Preview) -> Vec<Problem> {
+    use bigip_planner::Change;
+    let units = preview.units_for_execution().iter().flat_map(Unit::each);
+    let sealed = units
+        .flat_map(|unit| &unit.operations)
+        .filter(|op| matches!(op.change, Change::Secret(_)) && op.inverse == Change::Delete);
+    sealed
+        .map(|op| {
+            let field = op.field.as_deref().unwrap_or_default();
+            let text = format!(
+                "a revert deletes {} with its {field}, which nothing can read back, so the revert needs accept_irreversible()",
+                op.target
+            );
+            Problem::new(Class::Invalid, "bigip.qualify.irreversible", text)
+                .target(op.target.to_string())
+                .operation("adaptor.preview")
+        })
+        .collect()
+}
+
+/// Each deleted object that a revert would give back without some of its fields,
+/// with the fields of that create.
+fn given_back<'v>(
+    baseline: &'v View,
+    preview: &'v Preview,
+) -> Vec<(&'v Observation, &'v BTreeMap<Box<str>, Value>)> {
+    use bigip_planner::Change;
+    let units = preview.units_for_execution().iter().flat_map(Unit::each);
+    let deleted = units.flat_map(|unit| &unit.operations).filter_map(|op| {
+        let (Change::Delete, Change::Create(fields)) = (&op.change, &op.inverse) else {
+            return None;
+        };
+        let object = baseline.observation(&op.target)?;
+        parents::can_inherit(object, fields).then_some((object, fields))
+    });
+    deleted.collect()
+}
+
+/// Each object that exists now and that a revert writes: whether the change
+/// deletes it, and the fields that get their old values.
+fn written_back<'v>(
+    baseline: &'v View,
+    preview: &'v Preview,
+) -> BTreeMap<&'v ObjectRef, (&'v Observation, bool, Vec<&'v str>)> {
+    use bigip_planner::Change;
+    let mut out = BTreeMap::new();
+    let units = preview.units_for_execution().iter().flat_map(Unit::each);
+    for op in units.flat_map(|unit| &unit.operations) {
+        let Some(object) = baseline.observation(&op.target) else {
+            continue;
+        };
+        let fields: Vec<&str> = match (&op.inverse, op.field.as_deref()) {
+            (Change::Irreversible, _) => continue,
+            (Change::Create(fields), None) => fields.keys().map(AsRef::as_ref).collect(),
+            (_, Some(field)) => vec![field],
+            _ => continue,
+        };
+        let one = out.entry(&op.target).or_insert((object, false, vec![]));
+        one.1 |= op.change == Change::Delete;
+        one.2.extend(fields);
+    }
+    out
+}
+
+/// Takes the fields that an object has from its parent out of the revert of its
+/// delete.
+fn leave_followed(units: &mut [Unit], following: &Following) {
+    use bigip_planner::Change;
+    for unit in units {
+        for op in &mut unit.operations {
+            if let (Change::Delete, Change::Create(fields)) = (&op.change, &mut op.inverse)
+                && let Some(following) = following.get(&op.target)
+            {
+                fields.retain(|name, _| !following.contains(name));
+            }
+        }
+        leave_followed(&mut unit.joined, following);
+    }
+}
+
+/// One warning for each profile that no longer follows its parent after a revert.
+fn unfollowed(baseline: &View, facts: &Facts, preview: &Preview) -> Vec<Problem> {
+    let mut out = Vec::new();
+    for (key, (object, is_deleted, fields)) in written_back(baseline, preview) {
+        let lost = Some(key.to_string().into_boxed_str());
+        let is_exact = facts.following.contains_key(key);
+        if is_deleted && (is_exact || preview.irreversible.iter().any(|one| one.target == lost)) {
+            continue;
+        }
+        let name = parents::parent(object);
+        let parent = known_parent(baseline, &facts.parents, name.as_ref());
+        let fields = parents::followed(object, parent, fields);
+        if fields.is_empty() {
+            continue;
+        }
+        let what = if is_deleted {
+            format!("a revert of the delete of {key} makes each value an own one")
+        } else {
+            format!(
+                "a revert of the change of {key} makes the old value of {} an own one",
+                fields.join(", ")
+            )
+        };
+        let text =
+            format!("{what}, so the profile does not get a later change of its parent there");
+        let problem = Problem::new(Class::Unsupported, "bigip.preview.inherited", text);
+        out.push(problem.target(key.to_string()).operation("adaptor.preview"));
+    }
+    out
+}
+
+/// The parent with this name, if a read found it.
+fn known_parent<'v>(
+    baseline: &'v View,
+    read: &'v [Observation],
+    name: Option<&ObjectRef>,
+) -> Option<&'v Observation> {
+    let name = name?;
+    let own = baseline.observation(name);
+    own.or_else(|| read.iter().find(|one| one.key == *name))
+        .filter(|one| one.presence == Presence::Present)
+}
+
+/// One warning for each field that has the value of the parent after a revert, and
+/// one for each object whose parent is not known.
+fn inherited(baseline: &View, read: &[Observation], preview: &Preview) -> Vec<Problem> {
+    let mut out = Vec::new();
+    for (object, fields) in given_back(baseline, preview) {
+        let key = &object.key;
+        // This object does not come back, and the preview says so.
+        let lost = Some(key.to_string().into_boxed_str());
+        if preview.irreversible.iter().any(|one| one.target == lost) {
+            continue;
+        }
+        let mut warn = |text: String| {
+            let what = format!("a revert of the delete of {key} {text}");
+            let problem = Problem::new(Class::Unsupported, "bigip.preview.inherited", what);
+            out.push(problem.target(key.to_string()).operation("adaptor.preview"));
+        };
+        let name = parents::parent(object);
+        match known_parent(baseline, read, name.as_ref()) {
+            Some(parent) => {
+                for (field, value) in
+                    parents::inherited(object, parent, fields, Some(crate::schema()))
+                {
+                    let value = value.map_or_else(String::new, |value| format!(": {value}"));
+                    warn(format!(
+                        "leaves {field} out, so it gets the value of the parent {}{value}",
+                        parent.key
+                    ));
+                }
+            }
+            None => warn(
+                "leaves out each field without a value, and its parent is not known, so such a field can get the value of the parent".into(),
+            ),
+        }
+    }
+    out
+}
+
 /// The plan with the rules of BIG-IP on top of those of the planner, its
 /// warnings, and the choices of the program.
 fn planned(
@@ -1225,6 +1834,7 @@ fn planned(
     let edits = crate::codec::listener::one_translation(&edits, baselines);
     let edits = crate::codec::node::with_parts(&edits, baselines);
     let edits = crate::codec::node::without_made(&edits, baselines);
+    let (edits, kept) = crate::copy::successor::keep_copies(&edits, baselines);
     let mut plan = plan_with(baselines, &edits, Some(crate::schema()));
     let kinds: BTreeSet<&Kind> = edits.iter().map(|edit| &edit.key().kind).collect();
     let runtime = kinds
@@ -1235,6 +1845,7 @@ fn planned(
     crate::codec::listener::leave_out(&mut plan);
     refuse_fixed(&mut plan);
     refuse_device_set(&mut plan);
+    refuse_account(&mut plan);
     let switch_back = crate::copy::successor::settle(&mut plan, baselines, &edits);
     let choices = crate::cycle::Choices {
         activations: activations(&edits, &mut plan),
@@ -1247,9 +1858,135 @@ fn planned(
     plan.blockers
         .extend(crate::codec::node::refuse_made(&edits, baselines));
     crate::codec::ssl::check(&edits, baselines, &mut plan);
+    crate::codec::firewall::check_schedules(&mut plan, baselines);
+    if !tmsh {
+        crate::codec::ssl::repeat_tokens(&edits, &mut plan);
+    }
     crate::new_secrets::refuse_missing(&mut plan, baselines);
-    let warnings = crate::codec::listener::excluded_vlans(&plan.operations, baselines);
+    let mut warnings = crate::codec::listener::excluded_vlans(&plan.operations, baselines);
+    warnings.extend(kept.warnings);
+    warnings.extend(protected_inputs(&plan.operations, baselines));
+    warnings.extend(crate::codec::ssl::unchecked_names(
+        &plan.operations,
+        baselines,
+    ));
+    warnings.extend(doubtful_variables(&plan.operations, baselines));
+    warnings.extend(plan.operations.iter().filter_map(as3_warning));
+    plan.blockers.extend(kept.blockers);
     (plan, warnings, choices)
+}
+
+/// A warning for each value of a database variable that only the device can
+/// check, such as a list of ports, and for each variable that can be a state.
+fn doubtful_variables(
+    operations: &[bigip_planner::Operation],
+    baselines: &BTreeMap<ObjectRef, Observation>,
+) -> Vec<Problem> {
+    let unproven = operations.iter().filter_map(|op| {
+        let bigip_planner::Change::Set(value) = &op.change else {
+            return None;
+        };
+        let variable = baselines
+            .get(&op.target)
+            .filter(|_| bigip_planner::variables::is_variable(&op.target.kind))?;
+        let range = bigip_planner::variables::range(variable)?;
+        bigip_planner::variables::is_unproven(variable, value).then(|| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.preview.variable-unproven",
+                format!(
+                    "the plan cannot check the value of {}: the device permits {range}",
+                    op.target
+                ),
+            )
+            .target(op.target.to_string())
+        })
+    });
+    let state = operations
+        .iter()
+        .filter(|op| bigip_planner::variables::may_be_state(&op.target))
+        .map(|op| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.preview.variable-state",
+                format!(
+                    "{} is possibly a state that the device writes, so a change can have no \
+                     effect or a wrong one",
+                    op.target
+                ),
+            )
+            .target(op.target.to_string())
+        });
+    unproven.chain(state).collect()
+}
+
+/// A warning for the protected inputs of an iApp. The plan has only their token,
+/// because a driver gets the value immediately before the write. The template
+/// decides where a value goes, so the driver cannot refuse it either. An iApps LX
+/// template names its inputs, so one without a name of a secret has no warning.
+fn protected_inputs(
+    operations: &[bigip_planner::Operation],
+    baselines: &BTreeMap<ObjectRef, Observation>,
+) -> Option<Problem> {
+    use bigip_planner::{Change, iapps, iapps_lx};
+    operations.iter().find_map(|op| {
+        let Change::Secret(token) = &op.change else {
+            return None;
+        };
+        let engine = match op.target.kind.path().as_str() {
+            iapps::SERVICE => "iApp",
+            iapps_lx::KIND
+                if iapps_lx::may_have_secret_inputs(baselines, operations, &op.target) =>
+            {
+                "iApps LX"
+            }
+            _ => return None,
+        };
+        Some(
+            bigip_call::secret::problem(
+                "invalid_value",
+                format!(
+                    "the plan cannot read the inputs in {token}. If a secret input has a double \
+                     quote or a backslash, and the {engine} template puts it in a monitor, \
+                     BIG-IP can store a different value and report no error"
+                ),
+            )
+            .target(op.target.to_string()),
+        )
+    })
+}
+
+/// What an AS3 request leaves on the device, or leaves to the program.
+fn as3_warning(operation: &bigip_planner::Operation) -> Option<Problem> {
+    let request = bigip_planner::as3::of_operation(operation)?;
+    let mut message = String::from(
+        "AS3 does not save the configuration, and does not send it to a device group: do each as a step of its own. AS3 keeps a record of each comparison and of each request, and a request can make temporary files on the device. The library removes only those that no other request can use",
+    );
+    let names = request.file_names(&operation.target);
+    let shared: Vec<_> = names.shared().collect();
+    if !shared.is_empty() {
+        message.push_str(
+            ", and not those of these items, because AS3 names them without the tenant: ",
+        );
+        message.push_str(&shared.join(", "));
+    }
+    let secrets: Vec<_> = request
+        .review
+        .iter()
+        .flat_map(|review| &review.changes)
+        .filter(|one| one.is_only_secrets())
+        .map(|one| one.path.as_str())
+        .collect();
+    if !secrets.is_empty() {
+        message.push_str(
+            ". AS3 writes each secret again, and no comparison shows if it is another one: ",
+        );
+        message.push_str(&secrets.join(", "));
+    }
+    Some(
+        Problem::new(Class::Invalid, "bigip.preview.as3", message)
+            .target(operation.target.to_string()),
+    )
 }
 
 /// Refuses a change of a field that the device takes only at creation. REST
@@ -1299,6 +2036,26 @@ fn refuse_device_set(plan: &mut bigip_planner::Plan) {
         }
     }
     plan.blockers.extend(refused);
+}
+
+/// Refuses a change of a user account that can lock the user out, such as a new
+/// role or password. Only a change of the description has evidence.
+fn refuse_account(plan: &mut bigip_planner::Plan) {
+    let accounts = plan.operations.iter().filter_map(|op| {
+        let field = op.field.as_deref()?;
+        (op.target.kind.path() == "auth/user" && field != "description").then(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.qualify.capability",
+                format!(
+                    "{} {field} has no evidence of a live write, and it can lock the user out",
+                    op.target
+                ),
+            )
+            .target(op.target.to_string())
+        })
+    });
+    plan.blockers.extend(accounts);
 }
 
 /// Refuses the text of an iRule that no BIG-IP takes.
@@ -1420,6 +2177,9 @@ fn preview_with(
             vec![]
         }
     };
+    let refused = units.iter().flat_map(Unit::each);
+    let refused = refused.filter_map(|unit| crate::codec::tmsh::check_merge(unit).err());
+    plan.blockers.extend(refused);
     let groups = groups(&units, codec);
     let mut preview = in_place(Preview::new(plan, units), baselines, &choices.activations);
     preview.groups = groups;

@@ -10,30 +10,30 @@
 
 /**
  * @file
- * The kinds of the module `transaction`: a class that reads each kind from an observation, and an
- * edit class for each kind that the library can manage. kinds.hpp has the rules.
+ * The kinds of the module `transaction`: a class for the objects of each kind, and an edit class for
+ * each kind that the library can manage. kinds.hpp has the rules.
  */
 
 /** The kinds of the module `transaction`. */
 namespace bigip::model::transaction {
 
 class TransactionObject;
-class Commands;
+class Command;
 
 /**
  * transaction.
  *
  * Kind `transaction`. Access: refer.
  */
-class TransactionObject : public ::bigip::model::Object {
+class TransactionObject : public ::bigip::model::Typed<TransactionObject> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "transaction";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TransactionObject(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TransactionObject") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TransactionObject(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TransactionObject>(::std::move(view), observation) {}
 };
 
 /**
@@ -41,14 +41,15 @@ class TransactionObject : public ::bigip::model::Object {
  *
  * Kind `transaction/commands`. Access: refer.
  */
-class Commands : public ::bigip::model::Object {
+class Command : public ::bigip::model::Typed<Command> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "transaction/commands";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Commands(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Commands") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Command(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Command>(::std::move(view), observation) {}
 };
 
 } // namespace bigip::model::transaction

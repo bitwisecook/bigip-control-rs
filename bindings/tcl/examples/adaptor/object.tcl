@@ -1,12 +1,18 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-# Reads one object of any kind, and prints the fields that the source has.
+# Show the fields of one object of any kind.
+#
+# The program reads a device, or an archive if the first argument is a file. It changes nothing.
+#
+#   tclsh object.tcl rest ltm/pool /Common/web
 
 source [file join [file dirname [info script]] .. connect.tcl]
 
 if {$argc != 3} {error "usage: object.tcl rest|ssh|shell|FILE KIND NAME"}
 lassign $argv from kind name
+
+# Open a driver for the source.
 switch -- $from {
     rest {set driver [connect::rest]}
     ssh {set driver [connect::tmsh ssh]}
@@ -15,8 +21,11 @@ switch -- $from {
 }
 try {
     set object [connect::object $driver $kind $name]
-    puts [dict get $object key]
-    dict for {field content} [dict get $object fields] {
+    puts [$object ref]
+
+    # Show each field that has a value, as the source gave it. The state tells if the source did not
+    # give a field.
+    dict for {field content} [dict get [$object to_dict] fields] {
         switch -- [dict get $content state] {
             known - opaque {puts [list $field [dict get $content value]]}
             unread {puts "$field is not known"}

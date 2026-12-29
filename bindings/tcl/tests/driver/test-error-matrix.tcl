@@ -50,7 +50,7 @@ proc ::matrix::write {adaptor lab} {
     variable web1
     set device [$adaptor device east-a]
     set tx [$device transaction]
-    $tx set [$device key ltm/pool $pool] [list members $web1 ratio] 5
+    $tx set [$device ref ltm/pool $pool] [list members $web1 ratio] 5
     $tx load
     dict set out result [result {ended [$tx commit]}]
     dict set out applied [expr {[$lab ratio $pool $web1] == 5 ? "true" : "false"}]
@@ -68,9 +68,9 @@ proc ::matrix::write {adaptor lab} {
 proc ::matrix::read {adaptor} {
     variable pool
     set device [$adaptor device east-a]
-    set key [$device key ltm/pool $pool]
+    set key [$device ref ltm/pool $pool]
     return [dict create result [result {
-        dict get [$device load -keys [list $key]] objects $key presence
+        dict get [[$device load -keys [list $key]] to_dict] objects $key presence
     }]]
 }
 

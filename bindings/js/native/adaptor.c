@@ -1,13 +1,13 @@
 /* Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
  * SPDX-License-Identifier: MIT
  *
- * An adaptor: open, a device, a run by its ID, and recover.
+ * An adaptor: open, a device, a run by its ID or its request ID, and recover.
  */
 
 SUBJECT_CALL(adaptor_recover, OP_RECOVER, H_ADAPTOR)
 
-/* adaptorRun(sync, call, adaptor, id) */
-static napi_value adaptor_run(napi_env env, napi_callback_info info) {
+/* adaptorRun(sync, call, adaptor, id) and adaptorRunForRequest(sync, call, adaptor, requestId) */
+static napi_value run_by(napi_env env, napi_callback_info info, int op) {
     size_t count = 4;
     napi_value args[4];
     bool sync;
@@ -16,7 +16,7 @@ static napi_value adaptor_run(napi_env env, napi_callback_info info) {
         !form_of(env, args, &sync, &call)) {
         return NULL;
     }
-    job *self = new_job(env, OP_RUN, args[2], H_ADAPTOR);
+    job *self = new_job(env, op, args[2], H_ADAPTOR);
     if (self == NULL) return NULL;
     self->call = wait_call_retain(call);
     if ((self->id = text_arg(env, args[3], &self->texts)) == NULL) {
@@ -24,6 +24,11 @@ static napi_value adaptor_run(napi_env env, napi_callback_info info) {
         return NULL;
     }
     return run_job(env, self, sync);
+}
+
+static napi_value adaptor_run(napi_env env, napi_callback_info info) { return run_by(env, info, OP_RUN); }
+static napi_value adaptor_run_for_request(napi_env env, napi_callback_info info) {
+    return run_by(env, info, OP_RUN_FOR_REQUEST);
 }
 
 /* Gives a job its resolver and its credentials function, each of them or null. */
@@ -42,7 +47,7 @@ static bool provider_args(napi_env env, job *self, napi_value resolver, napi_val
            (self->credentials = new_callback(env, credentials, CREDENTIALS, sync)) != NULL;
 }
 
-/* Gives a job its drivers, from a list of [authority, driver] in order. */
+/* Gives a job its drivers by authority. Only the managed adaptor takes driver trees. */
 static bool driver_args(napi_env env, job *self, napi_value list, bool sync, bigip_error **error) {
     uint32_t length = 0;
     if (napi_get_array_length(env, list, &length) != napi_ok) {
@@ -53,7 +58,7 @@ static bool driver_args(napi_env env, job *self, napi_value list, bool sync, big
     for (uint32_t i = 0; i < length; ++i) {
         napi_value entry;
         if (napi_get_element(env, list, i, &entry) != napi_ok ||
-            !add_driver(env, self->drivers, entry, sync, &self->texts, error)) {
+            !add_driver(env, self->drivers, entry, sync, self->op == OP_OPEN, &self->texts, error)) {
             return false;
         }
     }
@@ -124,7 +129,7 @@ static napi_value invoke_over(napi_env env, napi_callback_info info, int op) {
     if (self == NULL) return NULL;
     self->call = wait_call_retain(call);
     bigip_error *error = NULL;
-    const bool driven = op == OP_INVOKE ? driver_arg(env, args[2], sync, &self->texts, &self->driver, &error)
+    const bool driven = op == OP_INVOKE ? driver_arg(env, args[2], sync, false, &self->texts, &self->driver, &error)
                                         : driver_args(env, self, args[2], sync, &error);
     if (!driven || !provider_args(env, self, args[3], args[4], sync)) {
         job_free(env, self);

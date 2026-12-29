@@ -10,9 +10,23 @@
 
 /**
  * @file
- * The kinds of the module `gtm`: a class that reads each kind from an observation, and an
- * edit class for each kind that the library can manage. kinds.hpp has the rules.
+ * The kinds of the module `gtm`: a class for the objects of each kind, and an edit class for
+ * each kind that the library can manage. kinds.hpp has the rules.
  */
+
+namespace bigip::model::auth {
+class Partition;
+}
+namespace bigip::model::ltm {
+class Pool;
+class Rule;
+} // namespace bigip::model::ltm
+namespace bigip::model::sys {
+class ApplicationService;
+class FileExternalMonitor;
+class FileSslCert;
+class FileSslKey;
+} // namespace bigip::model::sys
 
 /** The kinds of the module `gtm`. */
 namespace bigip::model::gtm {
@@ -29,10 +43,10 @@ class Ldns;
 class LinkObject;
 class Listener;
 class ListenerDohProxy;
-class ListenerDohProxyProfiles;
+class ListenerDohProxyProfile;
 class ListenerDohServer;
-class ListenerDohServerProfiles;
-class ListenerProfiles;
+class ListenerDohServerProfile;
+class ListenerProfile;
 class MonitorBigip;
 class MonitorBigipLink;
 class MonitorExternal;
@@ -68,282 +82,509 @@ class MonitorWmi;
 class Path;
 class Persist;
 class PoolA;
-class PoolAMembers;
+class PoolAMember;
 class PoolAaaa;
-class PoolAaaaMembers;
+class PoolAaaaMember;
 class PoolCname;
-class PoolCnameMembers;
+class PoolCnameMember;
 class PoolHttps;
-class PoolHttpsMembers;
+class PoolHttpsMember;
 class PoolMx;
-class PoolMxMembers;
+class PoolMxMember;
 class PoolNaptr;
-class PoolNaptrMembers;
+class PoolNaptrMember;
 class PoolSrv;
-class PoolSrvMembers;
+class PoolSrvMember;
 class PoolSvcb;
-class PoolSvcbMembers;
+class PoolSvcbMember;
 class ProberPool;
-class ProberPoolMembers;
+class ProberPoolMember;
 class Region;
 class Rule;
 class RuleEdit;
 class Server;
-class ServerDevices;
-class ServerVirtualServers;
+class ServerDevice;
+class ServerVirtualServer;
 class Topology;
 class Traffic;
 class WideipA;
+class WideipAPool;
 class WideipAaaa;
+class WideipAaaaPool;
 class WideipCname;
+class WideipCnamePool;
 class WideipHttps;
+class WideipHttpsPool;
 class WideipMx;
+class WideipMxPool;
 class WideipNaptr;
+class WideipNaptrPool;
 class WideipSrv;
+class WideipSrvPool;
 class WideipSvcb;
+class WideipSvcbPool;
 
 /**
  * gtm.
  *
  * Kind `gtm`. Access: refer.
  */
-class Gtm : public ::bigip::model::Object {
+class Gtm : public ::bigip::model::Typed<Gtm> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Gtm(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Gtm") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Gtm(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Gtm>(::std::move(view), observation) {}
 };
+
+/** The words of `prober-fallback` of `gtm/datacenter`. A field gives them as a bigip::model::Word. */
+enum class DatacenterProberFallback {
+    any_available,      /**< `any-available` */
+    inside_datacenter,  /**< `inside-datacenter` */
+    outside_datacenter, /**< `outside-datacenter` */
+    pool,               /**< `pool` */
+    none,               /**< `none` */
+    unrecognised        /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(DatacenterProberFallback) noexcept {
+    return {{"any-available", "inside-datacenter", "outside-datacenter", "pool", "none"}};
+}
+
+/** The words of `prober-preference` of `gtm/datacenter`. A field gives them as a bigip::model::Word. */
+enum class DatacenterProberPreference {
+    inside_datacenter,  /**< `inside-datacenter` */
+    outside_datacenter, /**< `outside-datacenter` */
+    pool,               /**< `pool` */
+    unrecognised        /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(DatacenterProberPreference) noexcept {
+    return {{"inside-datacenter", "outside-datacenter", "pool"}};
+}
 
 /**
  * gtm/datacenter.
  *
  * Kind `gtm/datacenter`. Access: read.
  */
-class Datacenter : public ::bigip::model::Object {
+class Datacenter : public ::bigip::model::Typed<Datacenter> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/datacenter";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Datacenter(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Datacenter") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** contact. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Datacenter(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Datacenter>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** contact. */
     ::std::optional<::std::string> contact() const { return text_("contact"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** disabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** disabled. Default: `true`. */
     ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** enabled. Default: `true`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** location. @throws bigip::not_loaded_error If the load did not read it. */
+    /** location. */
     ::std::optional<::std::string> location() const { return text_("location"); }
-    /** prober-fallback. Default: `any-available`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> prober_fallback() const { return text_("prober-fallback"); }
-    /** prober-pool. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> prober_pool() const { return text_("prober-pool"); }
-    /** prober-preference. Default: `inside-datacenter`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> prober_preference() const { return text_("prober-preference"); }
+    /** prober-fallback. Default: `any-available`. */
+    ::std::optional<::bigip::model::Word<DatacenterProberFallback>> prober_fallback() const {
+        return word_<DatacenterProberFallback>("prober-fallback");
+    }
+    /** prober-pool. */
+    ::bigip::model::Link<::bigip::model::gtm::ProberPool> prober_pool() const {
+        return link_<::bigip::model::gtm::ProberPool>("prober-pool");
+    }
+    /** prober-preference. Default: `inside-datacenter`. */
+    ::std::optional<::bigip::model::Word<DatacenterProberPreference>> prober_preference() const {
+        return word_<DatacenterProberPreference>("prober-preference");
+    }
 };
+
+/** The words of `dependency-level` of `gtm/distributed-app`. A field gives them as a bigip::model::Word. */
+enum class DistributedAppDependencyLevel {
+    datacenter,  /**< `datacenter` */
+    link,        /**< `link` */
+    none,        /**< `none` */
+    server,      /**< `server` */
+    wideip,      /**< `wideip` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(DistributedAppDependencyLevel) noexcept {
+    return {{"datacenter", "link", "none", "server", "wideip"}};
+}
 
 /**
  * gtm/distributed-app.
  *
  * Kind `gtm/distributed-app`. Access: read.
  */
-class DistributedApp : public ::bigip::model::Object {
+class DistributedApp : public ::bigip::model::Typed<DistributedApp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/distributed-app";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DistributedApp(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DistributedApp") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** dependency-level. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> dependency_level() const { return text_("dependency-level"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DistributedApp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DistributedApp>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** dependency-level. Default: `none`. */
+    ::std::optional<::bigip::model::Word<DistributedAppDependencyLevel>> dependency_level() const {
+        return word_<DistributedAppDependencyLevel>("dependency-level");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** persist-cidr-ipv4. Default: `32`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** persist-cidr-ipv4. Default: `32`. */
     ::std::optional<::std::int64_t> persist_cidr_ipv4() const { return integer_("persist-cidr-ipv4"); }
-    /** persist-cidr-ipv6. Default: `128`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** persist-cidr-ipv6. Default: `128`. */
     ::std::optional<::std::int64_t> persist_cidr_ipv6() const { return integer_("persist-cidr-ipv6"); }
-    /** persistence. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> persistence() const { return text_("persistence"); }
-    /** ttl-persistence. Default: `3600`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** persistence. Default: `disabled`. */
+    ::std::optional<bool> persistence() const { return flag_("persistence"); }
+    /** ttl-persistence. Default: `3600`. */
     ::std::optional<::std::int64_t> ttl_persistence() const { return integer_("ttl-persistence"); }
 };
+
+/** The words of `domain-name-check` of `gtm/global-settings/general`. A field gives them as a bigip::model::Word. */
+enum class GlobalSettingsGeneralDomainNameCheck {
+    allow_underscore, /**< `allow-underscore` */
+    none,             /**< `none` */
+    unrecognised      /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(GlobalSettingsGeneralDomainNameCheck) noexcept {
+    return {{"allow-underscore", "none"}};
+}
+
+/** The words of `allow-nxdomain-override` of `gtm/global-settings/general`. A field gives them as a bigip::model::Word.
+ */
+enum class GlobalSettingsGeneralAllowNxdomainOverride {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(GlobalSettingsGeneralAllowNxdomainOverride) noexcept {
+    return {{"enable", "disable"}};
+}
+
+/** The words of `ignore-ltm-rate-limit-modes` of `gtm/global-settings/general`. A field gives them as a
+ * bigip::model::Word. */
+enum class GlobalSettingsGeneralIgnoreLtmRateLimitModes {
+    destination,               /**< `destination` */
+    object,                    /**< `object` */
+    object_destination,        /**< `object-destination` */
+    object_source,             /**< `object-source` */
+    object_source_destination, /**< `object-source-destination` */
+    source,                    /**< `source` */
+    source_destination,        /**< `source-destination` */
+    unrecognised               /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 7> catalogue_words(GlobalSettingsGeneralIgnoreLtmRateLimitModes) noexcept {
+    return {{"destination", "object", "object-destination", "object-source", "object-source-destination", "source",
+             "source-destination"}};
+}
+
+/** The words of `iquery-crl-validation-depth` of `gtm/global-settings/general`. A field gives them as a
+ * bigip::model::Word. */
+enum class GlobalSettingsGeneralIqueryCrlValidationDepth {
+    full,        /**< `full` */
+    device,      /**< `device` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(GlobalSettingsGeneralIqueryCrlValidationDepth) noexcept {
+    return {{"full", "device"}};
+}
+
+/** The words of `iquery-use-revoked-certs` of `gtm/global-settings/general`. A field gives them as a
+ * bigip::model::Word. */
+enum class GlobalSettingsGeneralIqueryUseRevokedCerts {
+    never,       /**< `never` */
+    existing,    /**< `existing` */
+    always,      /**< `always` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(GlobalSettingsGeneralIqueryUseRevokedCerts) noexcept {
+    return {{"never", "existing", "always"}};
+}
+
+/** The words of `nsec3-types-bitmap-strict` of `gtm/global-settings/general`. A field gives them as a
+ * bigip::model::Word. */
+enum class GlobalSettingsGeneralNsec3TypesBitmapStrict {
+    enable,      /**< `enable` */
+    disable,     /**< `disable` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(GlobalSettingsGeneralNsec3TypesBitmapStrict) noexcept {
+    return {{"enable", "disable"}};
+}
 
 /**
  * gtm/global-settings/general.
  *
  * Kind `gtm/global-settings/general`. Access: read.
  */
-class GlobalSettingsGeneral : public ::bigip::model::Object {
+class GlobalSettingsGeneral : public ::bigip::model::Typed<GlobalSettingsGeneral> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/global-settings/general";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit GlobalSettingsGeneral(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "GlobalSettingsGeneral") {}
-    /** auto-discovery. Default: `yes`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> auto_discovery() const { return text_("auto-discovery"); }
-    /** auto-discovery-interval. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    GlobalSettingsGeneral(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<GlobalSettingsGeneral>(::std::move(view), observation) {}
+    /** auto-discovery. Default: `yes`. */
+    ::std::optional<bool> auto_discovery() const { return flag_("auto-discovery"); }
+    /** auto-discovery-interval. Default: `30`. */
     ::std::optional<::std::int64_t> auto_discovery_interval() const { return integer_("auto-discovery-interval"); }
-    /** automatic-configuration-save-timeout. Default: `15`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** automatic-configuration-save-timeout. Default: `15`. */
     ::std::optional<::std::int64_t> automatic_configuration_save_timeout() const {
         return integer_("automatic-configuration-save-timeout");
     }
-    /** cache-ldns-servers. Default: `yes`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> cache_ldns_servers() const { return text_("cache-ldns-servers"); }
-    /** domain-name-check. Default: `allow-underscore`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> domain_name_check() const { return text_("domain-name-check"); }
-    /** drain-persistent-requests. Default: `yes`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> drain_persistent_requests() const { return text_("drain-persistent-requests"); }
-    /** forward-status. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** cache-ldns-servers. Default: `yes`. */
+    ::std::optional<bool> cache_ldns_servers() const { return flag_("cache-ldns-servers"); }
+    /** domain-name-check. Default: `allow-underscore`. */
+    ::std::optional<::bigip::model::Word<GlobalSettingsGeneralDomainNameCheck>> domain_name_check() const {
+        return word_<GlobalSettingsGeneralDomainNameCheck>("domain-name-check");
+    }
+    /** drain-persistent-requests. Default: `yes`. */
+    ::std::optional<bool> drain_persistent_requests() const { return flag_("drain-persistent-requests"); }
+    /** forward-status. Default: `disabled`. */
     ::std::optional<::std::string> forward_status() const { return text_("forward-status"); }
-    /** gtm-sets-recursion. Default: `no`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> gtm_sets_recursion() const { return text_("gtm-sets-recursion"); }
-    /** heartbeat-interval. Default: `10`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** gtm-sets-recursion. Default: `no`. */
+    ::std::optional<bool> gtm_sets_recursion() const { return flag_("gtm-sets-recursion"); }
+    /** heartbeat-interval. Default: `10`. */
     ::std::optional<::std::int64_t> heartbeat_interval() const { return integer_("heartbeat-interval"); }
-    /** monitor-disabled-objects. Default: `no`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> monitor_disabled_objects() const { return text_("monitor-disabled-objects"); }
-    /** nethsm-timeout. Default: `20`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** monitor-disabled-objects. Default: `no`. */
+    ::std::optional<bool> monitor_disabled_objects() const { return flag_("monitor-disabled-objects"); }
+    /** nethsm-timeout. Default: `20`. */
     ::std::optional<::std::int64_t> nethsm_timeout() const { return integer_("nethsm-timeout"); }
-    /** peer-leader. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> peer_leader() const { return text_("peer-leader"); }
-    /** send-wildcard-rrs. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** peer-leader. */
+    ::bigip::model::Link<::bigip::model::gtm::Server> peer_leader() const {
+        return link_<::bigip::model::gtm::Server>("peer-leader");
+    }
+    /** send-wildcard-rrs. Default: `disabled`. */
     ::std::optional<::std::string> send_wildcard_rrs() const { return text_("send-wildcard-rrs"); }
-    /** static-persist-cidr-ipv4. Default: `32`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** static-persist-cidr-ipv4. Default: `32`. */
     ::std::optional<::std::int64_t> static_persist_cidr_ipv4() const { return integer_("static-persist-cidr-ipv4"); }
-    /** static-persist-cidr-ipv6. Default: `128`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** static-persist-cidr-ipv6. Default: `128`. */
     ::std::optional<::std::int64_t> static_persist_cidr_ipv6() const { return integer_("static-persist-cidr-ipv6"); }
-    /** synchronization. Default: `no`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> synchronization() const { return text_("synchronization"); }
-    /** synchronization-group-name. Default: `default`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** synchronization. Default: `no`. */
+    ::std::optional<bool> synchronization() const { return flag_("synchronization"); }
+    /** synchronization-group-name. Default: `default`. */
     ::std::optional<::std::string> synchronization_group_name() const { return text_("synchronization-group-name"); }
-    /** synchronization-time-tolerance. Default: `10`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** synchronization-time-tolerance. Default: `10`. */
     ::std::optional<::std::int64_t> synchronization_time_tolerance() const {
         return integer_("synchronization-time-tolerance");
     }
-    /** synchronization-timeout. Default: `180`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** synchronization-timeout. Default: `180`. */
     ::std::optional<::std::int64_t> synchronization_timeout() const { return integer_("synchronization-timeout"); }
-    /** synchronize-zone-files. Default: `no`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> synchronize_zone_files() const { return text_("synchronize-zone-files"); }
-    /** synchronize-zone-files-timeout. Default: `300`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** synchronize-zone-files. Default: `no`. */
+    ::std::optional<bool> synchronize_zone_files() const { return flag_("synchronize-zone-files"); }
+    /** synchronize-zone-files-timeout. Default: `300`. */
     ::std::optional<::std::int64_t> synchronize_zone_files_timeout() const {
         return integer_("synchronize-zone-files-timeout");
     }
-    /** virtuals-depend-on-server-state. Default: `yes`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> virtuals_depend_on_server_state() const {
-        return text_("virtuals-depend-on-server-state");
+    /** virtuals-depend-on-server-state. Default: `yes`. */
+    ::std::optional<bool> virtuals_depend_on_server_state() const { return flag_("virtuals-depend-on-server-state"); }
+    /** allow-nxdomain-override. */
+    ::std::optional<::bigip::model::Word<GlobalSettingsGeneralAllowNxdomainOverride>> allow_nxdomain_override() const {
+        return word_<GlobalSettingsGeneralAllowNxdomainOverride>("allow-nxdomain-override");
     }
+    /** ignore-ltm-rate-limit-modes. */
+    ::std::optional<::std::vector<::bigip::model::Word<GlobalSettingsGeneralIgnoreLtmRateLimitModes>>>
+    ignore_ltm_rate_limit_modes() const {
+        return list_<::bigip::model::Word<GlobalSettingsGeneralIgnoreLtmRateLimitModes>>("ignore-ltm-rate-limit-modes");
+    }
+    /** iquery-cipher-list. */
+    ::std::optional<::std::string> iquery_cipher_list() const { return text_("iquery-cipher-list"); }
+    /** iquery-crl-validation-depth. */
+    ::std::optional<::bigip::model::Word<GlobalSettingsGeneralIqueryCrlValidationDepth>>
+    iquery_crl_validation_depth() const {
+        return word_<GlobalSettingsGeneralIqueryCrlValidationDepth>("iquery-crl-validation-depth");
+    }
+    /** iquery-minimum-tls-version. */
+    ::std::optional<::std::string> iquery_minimum_tls_version() const { return text_("iquery-minimum-tls-version"); }
+    /** iquery-reverify-on-crl-becoming-active. */
+    ::std::optional<bool> iquery_reverify_on_crl_becoming_active() const {
+        return flag_("iquery-reverify-on-crl-becoming-active");
+    }
+    /** iquery-reverify-on-crl-expiring. */
+    ::std::optional<bool> iquery_reverify_on_crl_expiring() const { return flag_("iquery-reverify-on-crl-expiring"); }
+    /** iquery-reverify-on-crl-file-update. */
+    ::std::optional<bool> iquery_reverify_on_crl_file_update() const {
+        return flag_("iquery-reverify-on-crl-file-update");
+    }
+    /** iquery-use-expired-crls. */
+    ::std::optional<bool> iquery_use_expired_crls() const { return flag_("iquery-use-expired-crls"); }
+    /** iquery-use-not-yet-active-crls. */
+    ::std::optional<bool> iquery_use_not_yet_active_crls() const { return flag_("iquery-use-not-yet-active-crls"); }
+    /** iquery-use-revoked-certs. */
+    ::std::optional<::bigip::model::Word<GlobalSettingsGeneralIqueryUseRevokedCerts>> iquery_use_revoked_certs() const {
+        return word_<GlobalSettingsGeneralIqueryUseRevokedCerts>("iquery-use-revoked-certs");
+    }
+    /** nsec3-types-bitmap-strict. */
+    ::std::optional<::bigip::model::Word<GlobalSettingsGeneralNsec3TypesBitmapStrict>>
+    nsec3_types_bitmap_strict() const {
+        return word_<GlobalSettingsGeneralNsec3TypesBitmapStrict>("nsec3-types-bitmap-strict");
+    }
+    /** topology-allow-zero-scores. */
+    ::std::optional<bool> topology_allow_zero_scores() const { return flag_("topology-allow-zero-scores"); }
+    /** wideip-zone-nameserver. */
+    ::std::optional<::std::string> wideip_zone_nameserver() const { return text_("wideip-zone-nameserver"); }
 };
+
+/** The words of `failure-rcode` of `gtm/global-settings/load-balancing`. A field gives them as a bigip::model::Word. */
+enum class GlobalSettingsLoadBalancingFailureRcode {
+    noerror,     /**< `noerror` */
+    formerr,     /**< `formerr` */
+    servfail,    /**< `servfail` */
+    nxdomain,    /**< `nxdomain` */
+    notimpl,     /**< `notimpl` */
+    refused,     /**< `refused` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6> catalogue_words(GlobalSettingsLoadBalancingFailureRcode) noexcept {
+    return {{"noerror", "formerr", "servfail", "nxdomain", "notimpl", "refused"}};
+}
 
 /**
  * gtm/global-settings/load-balancing.
  *
  * Kind `gtm/global-settings/load-balancing`. Access: read.
  */
-class GlobalSettingsLoadBalancing : public ::bigip::model::Object {
+class GlobalSettingsLoadBalancing : public ::bigip::model::Typed<GlobalSettingsLoadBalancing> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/global-settings/load-balancing";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit GlobalSettingsLoadBalancing(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "GlobalSettingsLoadBalancing") {}
-    /** failure-rcode. Default: `noerror`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> failure_rcode() const { return text_("failure-rcode"); }
-    /** failure-rcode-response. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> failure_rcode_response() const { return text_("failure-rcode-response"); }
-    /** failure-rcode-ttl. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    GlobalSettingsLoadBalancing(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<GlobalSettingsLoadBalancing>(::std::move(view), observation) {}
+    /** failure-rcode. Default: `noerror`. */
+    ::std::optional<::bigip::model::Word<GlobalSettingsLoadBalancingFailureRcode>> failure_rcode() const {
+        return word_<GlobalSettingsLoadBalancingFailureRcode>("failure-rcode");
+    }
+    /** failure-rcode-response. Default: `disabled`. */
+    ::std::optional<bool> failure_rcode_response() const { return flag_("failure-rcode-response"); }
+    /** failure-rcode-ttl. Default: `0`. */
     ::std::optional<::std::int64_t> failure_rcode_ttl() const { return integer_("failure-rcode-ttl"); }
-    /** ignore-path-ttl. Default: `no`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_path_ttl() const { return text_("ignore-path-ttl"); }
-    /** qos-factor-bps. Default: `1000000`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-path-ttl. Default: `no`. */
+    ::std::optional<bool> ignore_path_ttl() const { return flag_("ignore-path-ttl"); }
+    /** qos-factor-bps. Default: `1000000`. */
     ::std::optional<::std::int64_t> qos_factor_bps() const { return integer_("qos-factor-bps"); }
-    /** qos-factor-hit-ratio. Default: `10000`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-factor-hit-ratio. Default: `10000`. */
     ::std::optional<::std::int64_t> qos_factor_hit_ratio() const { return integer_("qos-factor-hit-ratio"); }
-    /** qos-factor-hops. Default: `25`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-factor-hops. Default: `25`. */
     ::std::optional<::std::int64_t> qos_factor_hops() const { return integer_("qos-factor-hops"); }
-    /** qos-factor-link-capacity. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-factor-link-capacity. Default: `1`. */
     ::std::optional<::std::int64_t> qos_factor_link_capacity() const { return integer_("qos-factor-link-capacity"); }
-    /** qos-factor-packet-rate. Default: `10000`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-factor-packet-rate. Default: `10000`. */
     ::std::optional<::std::int64_t> qos_factor_packet_rate() const { return integer_("qos-factor-packet-rate"); }
-    /** qos-factor-rtt. Default: `10000`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-factor-rtt. Default: `10000`. */
     ::std::optional<::std::int64_t> qos_factor_rtt() const { return integer_("qos-factor-rtt"); }
-    /** qos-factor-topology. Default: `10`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-factor-topology. Default: `10`. */
     ::std::optional<::std::int64_t> qos_factor_topology() const { return integer_("qos-factor-topology"); }
-    /** qos-factor-vs-capacity. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-factor-vs-capacity. Default: `1`. */
     ::std::optional<::std::int64_t> qos_factor_vs_capacity() const { return integer_("qos-factor-vs-capacity"); }
-    /** qos-factor-vs-score. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-factor-vs-score. Default: `1`. */
     ::std::optional<::std::int64_t> qos_factor_vs_score() const { return integer_("qos-factor-vs-score"); }
-    /** respect-fallback-dependency. Default: `no`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> respect_fallback_dependency() const { return text_("respect-fallback-dependency"); }
-    /** topology-allow-zero-scores. Default: `yes`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** respect-fallback-dependency. Default: `no`. */
+    ::std::optional<bool> respect_fallback_dependency() const { return flag_("respect-fallback-dependency"); }
+    /** topology-allow-zero-scores. Default: `yes`. */
     ::std::optional<::std::string> topology_allow_zero_scores() const { return text_("topology-allow-zero-scores"); }
-    /** topology-longest-match. Default: `yes`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> topology_longest_match() const { return text_("topology-longest-match"); }
-    /** verify-vs-availability. Default: `yes`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> verify_vs_availability() const { return text_("verify-vs-availability"); }
+    /** topology-longest-match. Default: `yes`. */
+    ::std::optional<bool> topology_longest_match() const { return flag_("topology-longest-match"); }
+    /** verify-vs-availability. Default: `yes`. */
+    ::std::optional<bool> verify_vs_availability() const { return flag_("verify-vs-availability"); }
+    /** topology-prefer-edns0-client-subnet. */
+    ::std::optional<bool> topology_prefer_edns0_client_subnet() const {
+        return flag_("topology-prefer-edns0-client-subnet");
+    }
 };
+
+/** The words of `metrics-collection-protocols` of `gtm/global-settings/metrics`. A field gives them as a
+ * bigip::model::Word. */
+enum class GlobalSettingsMetricsMetricsCollectionProtocols {
+    dns_dot,     /**< `dns-dot` */
+    dns_rev,     /**< `dns-rev` */
+    icmp,        /**< `icmp` */
+    tcp,         /**< `tcp` */
+    udp,         /**< `udp` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5>
+catalogue_words(GlobalSettingsMetricsMetricsCollectionProtocols) noexcept {
+    return {{"dns-dot", "dns-rev", "icmp", "tcp", "udp"}};
+}
 
 /**
  * gtm/global-settings/metrics.
  *
  * Kind `gtm/global-settings/metrics`. Access: read.
  */
-class GlobalSettingsMetrics : public ::bigip::model::Object {
+class GlobalSettingsMetrics : public ::bigip::model::Typed<GlobalSettingsMetrics> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/global-settings/metrics";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit GlobalSettingsMetrics(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "GlobalSettingsMetrics") {}
-    /** default-probe-limit. Default: `12`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    GlobalSettingsMetrics(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<GlobalSettingsMetrics>(::std::move(view), observation) {}
+    /** default-probe-limit. Default: `12`. */
     ::std::optional<::std::int64_t> default_probe_limit() const { return integer_("default-probe-limit"); }
-    /** hops-packet-length. Default: `64`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** hops-packet-length. Default: `64`. */
     ::std::optional<::std::int64_t> hops_packet_length() const { return integer_("hops-packet-length"); }
-    /** hops-sample-count. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** hops-sample-count. Default: `3`. */
     ::std::optional<::std::int64_t> hops_sample_count() const { return integer_("hops-sample-count"); }
-    /** hops-timeout. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** hops-timeout. Default: `3`. */
     ::std::optional<::std::int64_t> hops_timeout() const { return integer_("hops-timeout"); }
-    /** hops-ttl. Default: `604800`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** hops-ttl. Default: `604800`. */
     ::std::optional<::std::int64_t> hops_ttl() const { return integer_("hops-ttl"); }
-    /** inactive-ldns-ttl. Default: `2419200`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** inactive-ldns-ttl. Default: `2419200`. */
     ::std::optional<::std::int64_t> inactive_ldns_ttl() const { return integer_("inactive-ldns-ttl"); }
-    /** inactive-paths-ttl. Default: `604800`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** inactive-paths-ttl. Default: `604800`. */
     ::std::optional<::std::int64_t> inactive_paths_ttl() const { return integer_("inactive-paths-ttl"); }
-    /** ldns-update-interval. Default: `20`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ldns-update-interval. Default: `20`. */
     ::std::optional<::std::int64_t> ldns_update_interval() const { return integer_("ldns-update-interval"); }
-    /** max-synchronous-monitor-requests. Default: `20`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-synchronous-monitor-requests. Default: `20`. */
     ::std::optional<::std::int64_t> max_synchronous_monitor_requests() const {
         return integer_("max-synchronous-monitor-requests");
     }
-    /** metrics-caching. Default: `3600`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** metrics-caching. Default: `3600`. */
     ::std::optional<::std::int64_t> metrics_caching() const { return integer_("metrics-caching"); }
-    /** metrics-collection-protocols. Default: `icmp`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> metrics_collection_protocols() const {
-        return text_("metrics-collection-protocols");
+    /** metrics-collection-protocols. Default: `icmp`. */
+    ::std::optional<::std::vector<::bigip::model::Word<GlobalSettingsMetricsMetricsCollectionProtocols>>>
+    metrics_collection_protocols() const {
+        return list_<::bigip::model::Word<GlobalSettingsMetricsMetricsCollectionProtocols>>(
+            "metrics-collection-protocols");
     }
-    /** path-ttl. Default: `2400`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** path-ttl. Default: `2400`. */
     ::std::optional<::std::int64_t> path_ttl() const { return integer_("path-ttl"); }
-    /** paths-retry. Default: `120`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** paths-retry. Default: `120`. */
     ::std::optional<::std::int64_t> paths_retry() const { return integer_("paths-retry"); }
 };
 
@@ -352,17 +593,19 @@ class GlobalSettingsMetrics : public ::bigip::model::Object {
  *
  * Kind `gtm/global-settings/metrics-exclusions`. Access: read.
  */
-class GlobalSettingsMetricsExclusions : public ::bigip::model::Object {
+class GlobalSettingsMetricsExclusions : public ::bigip::model::Typed<GlobalSettingsMetricsExclusions> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/global-settings/metrics-exclusions";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit GlobalSettingsMetricsExclusions(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "GlobalSettingsMetricsExclusions") {}
-    /** addresses. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> addresses() const { return text_("addresses"); }
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    GlobalSettingsMetricsExclusions(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<GlobalSettingsMetricsExclusions>(::std::move(view), observation) {}
+    /** addresses. */
+    ::std::optional<::std::vector<::bigip::model::ValueOrText<::bigip::Address>>> addresses() const {
+        return list_<::bigip::model::ValueOrText<::bigip::Address>>("addresses");
+    }
 };
 
 /**
@@ -370,14 +613,15 @@ class GlobalSettingsMetricsExclusions : public ::bigip::model::Object {
  *
  * Kind `gtm/iquery`. Access: refer.
  */
-class Iquery : public ::bigip::model::Object {
+class Iquery : public ::bigip::model::Typed<Iquery> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/iquery";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Iquery(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Iquery") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Iquery(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Iquery>(::std::move(view), observation) {}
 };
 
 /**
@@ -385,248 +629,522 @@ class Iquery : public ::bigip::model::Object {
  *
  * Kind `gtm/ldns`. Access: refer.
  */
-class Ldns : public ::bigip::model::Object {
+class Ldns : public ::bigip::model::Typed<Ldns> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/ldns";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Ldns(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Ldns") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Ldns(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Ldns>(::std::move(view), observation) {}
 };
+
+/** The words of `weighting` of `gtm/link`. A field gives them as a bigip::model::Word. */
+enum class LinkWeighting {
+    price,       /**< `price` */
+    ratio,       /**< `ratio` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(LinkWeighting) noexcept { return {{"price", "ratio"}}; }
 
 /**
  * gtm/link.
  *
  * Kind `gtm/link`. Access: read.
  */
-class LinkObject : public ::bigip::model::Object {
+class LinkObject : public ::bigip::model::Typed<LinkObject> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/link";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit LinkObject(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "LinkObject") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** cost-segments. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LinkObject(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LinkObject>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** cost-segments. */
     ::std::optional<::std::string> cost_segments() const { return text_("cost-segments"); }
-    /** datacenter. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> datacenter() const { return text_("datacenter"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** datacenter. */
+    ::bigip::model::Link<::bigip::model::gtm::Datacenter> datacenter() const {
+        return link_<::bigip::model::gtm::Datacenter>("datacenter");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** disabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** disabled. Default: `true`. */
     ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** duplex-billing. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> duplex_billing() const { return text_("duplex-billing"); }
-    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** duplex-billing. Default: `enabled`. */
+    ::std::optional<bool> duplex_billing() const { return flag_("duplex-billing"); }
+    /** enabled. Default: `true`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** limit-max-inbound-bps. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit-max-inbound-bps. */
     ::std::optional<::std::int64_t> limit_max_inbound_bps() const { return integer_("limit-max-inbound-bps"); }
-    /** limit-max-inbound-bps-status. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<::std::string> limit_max_inbound_bps_status() const {
-        return text_("limit-max-inbound-bps-status");
-    }
-    /** limit-max-outbound-bps. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit-max-inbound-bps-status. Default: `disabled`. */
+    ::std::optional<bool> limit_max_inbound_bps_status() const { return flag_("limit-max-inbound-bps-status"); }
+    /** limit-max-outbound-bps. */
     ::std::optional<::std::int64_t> limit_max_outbound_bps() const { return integer_("limit-max-outbound-bps"); }
-    /** limit-max-outbound-bps-status. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<::std::string> limit_max_outbound_bps_status() const {
-        return text_("limit-max-outbound-bps-status");
-    }
-    /** limit-max-total-bps. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit-max-outbound-bps-status. Default: `disabled`. */
+    ::std::optional<bool> limit_max_outbound_bps_status() const { return flag_("limit-max-outbound-bps-status"); }
+    /** limit-max-total-bps. */
     ::std::optional<::std::int64_t> limit_max_total_bps() const { return integer_("limit-max-total-bps"); }
-    /** limit-max-total-bps-status. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> limit_max_total_bps_status() const { return text_("limit-max-total-bps-status"); }
-    /** link-ratio. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit-max-total-bps-status. Default: `disabled`. */
+    ::std::optional<bool> limit_max_total_bps_status() const { return flag_("limit-max-total-bps-status"); }
+    /** link-ratio. Default: `1`. */
     ::std::optional<::std::int64_t> link_ratio() const { return integer_("link-ratio"); }
-    /** monitor. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> monitor() const { return text_("monitor"); }
-    /** prepaid-segment. @throws bigip::not_loaded_error If the load did not read it. */
+    /** monitor. */
+    ::std::optional<::bigip::model::MonitorRule> monitor() const { return monitors_("monitor"); }
+    /** prepaid-segment. */
     ::std::optional<::std::int64_t> prepaid_segment() const { return integer_("prepaid-segment"); }
-    /** service-provider. @throws bigip::not_loaded_error If the load did not read it. */
+    /** service-provider. */
     ::std::optional<::std::string> service_provider() const { return text_("service-provider"); }
-    /** uplink-address. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> uplink_address() const { return text_("uplink-address"); }
-    /** weighting. Default: `ratio`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> weighting() const { return text_("weighting"); }
+    /** uplink-address. */
+    ::std::optional<::bigip::Address> uplink_address() const { return address_("uplink-address"); }
+    /** weighting. Default: `ratio`. */
+    ::std::optional<::bigip::model::Word<LinkWeighting>> weighting() const { return word_<LinkWeighting>("weighting"); }
+    /** min. */
+    ::std::optional<::std::int64_t> min() const { return integer_("min"); }
+    /** of. */
+    ::std::optional<::std::vector<::std::string>> of() const { return list_<::std::string>("of"); }
 };
+
+/** The words of `auto-lasthop` of `gtm/listener`. A field gives them as a bigip::model::Word. */
+enum class ListenerAutoLasthop {
+    default_,    /**< `default` */
+    enabled,     /**< `enabled` */
+    disabled,    /**< `disabled` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ListenerAutoLasthop) noexcept {
+    return {{"default", "enabled", "disabled"}};
+}
+
+/** The words of `ip-protocol` of `gtm/listener`. A field gives them as a bigip::model::Word. */
+enum class ListenerIpProtocol {
+    tcp,         /**< `tcp` */
+    udp,         /**< `udp` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ListenerIpProtocol) noexcept { return {{"tcp", "udp"}}; }
+
+/** The words of `source-port` of `gtm/listener`. A field gives them as a bigip::model::Word. */
+enum class ListenerSourcePort {
+    change,          /**< `change` */
+    preserve,        /**< `preserve` */
+    preserve_strict, /**< `preserve-strict` */
+    unrecognised     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ListenerSourcePort) noexcept {
+    return {{"change", "preserve", "preserve-strict"}};
+}
 
 /**
  * gtm/listener.
  *
  * Kind `gtm/listener`. Access: read.
  */
-class Listener : public ::bigip::model::Object {
+class Listener : public ::bigip::model::Typed<Listener> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/listener";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Listener(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Listener") {}
-    /** address. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> address() const { return text_("address"); }
-    /** advertise. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> advertise() const { return text_("advertise"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** auto-lasthop. Default: `default`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> auto_lasthop() const { return text_("auto-lasthop"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Listener(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Listener>(::std::move(view), observation) {}
+    /** address. */
+    ::std::optional<::bigip::Address> address() const { return address_("address"); }
+    /** advertise. */
+    ::std::optional<bool> advertise() const { return flag_("advertise"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** auto-lasthop. Default: `default`. */
+    ::std::optional<::bigip::model::Word<ListenerAutoLasthop>> auto_lasthop() const {
+        return word_<ListenerAutoLasthop>("auto-lasthop");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** disabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** disabled. Default: `true`. */
     ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** enabled. Default: `true`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** fallback-persistence. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> fallback_persistence() const { return text_("fallback-persistence"); }
-    /** ip-protocol. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ip_protocol() const { return text_("ip-protocol"); }
-    /** last-hop-pool. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> last_hop_pool() const { return text_("last-hop-pool"); }
-    /** mask. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. @throws bigip::not_loaded_error If the load did not
-     * read it. */
-    ::std::optional<::std::string> mask() const { return text_("mask"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** pool. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> pool() const { return text_("pool"); }
-    /** port. @throws bigip::not_loaded_error If the load did not read it. */
+    /** fallback-persistence. */
+    ::bigip::model::Link<::bigip::model::Object> fallback_persistence() const {
+        return link_<::bigip::model::Object>("fallback-persistence");
+    }
+    /** ip-protocol. */
+    ::std::optional<::bigip::model::Word<ListenerIpProtocol>> ip_protocol() const {
+        return word_<ListenerIpProtocol>("ip-protocol");
+    }
+    /** last-hop-pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Pool> last_hop_pool() const {
+        return link_<::bigip::model::ltm::Pool>("last-hop-pool");
+    }
+    /** mask. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
+    ::std::optional<::bigip::Address> mask() const { return address_("mask"); }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
+    /** port. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
-    /** source-port. Default: `preserve`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> source_port() const { return text_("source-port"); }
-    /** translate-address. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> translate_address() const { return text_("translate-address"); }
-    /** translate-port. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> translate_port() const { return text_("translate-port"); }
-    /** vlans-disabled. @throws bigip::not_loaded_error If the load did not read it. */
+    /** source-port. Default: `preserve`. */
+    ::std::optional<::bigip::model::Word<ListenerSourcePort>> source_port() const {
+        return word_<ListenerSourcePort>("source-port");
+    }
+    /** translate-address. Default: `enabled`. */
+    ::std::optional<bool> translate_address() const { return flag_("translate-address"); }
+    /** translate-port. Default: `enabled`. */
+    ::std::optional<bool> translate_port() const { return flag_("translate-port"); }
+    /** vlans-disabled. */
     ::std::optional<bool> vlans_disabled() const { return flag_("vlans-disabled"); }
-    /** vlans-enabled. @throws bigip::not_loaded_error If the load did not read it. */
+    /** vlans-enabled. */
     ::std::optional<bool> vlans_enabled() const { return flag_("vlans-enabled"); }
-    /** profiles. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> profiles() const { return text_("profiles"); }
-    /** rules. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> rules() const { return links_("rules"); }
-    /** vlans. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> vlans() const { return links_("vlans"); }
+    /** profiles. */
+    ::bigip::model::Parts<::bigip::model::gtm::ListenerProfile> profiles() const {
+        return parts_<::bigip::model::gtm::ListenerProfile>("profiles", "gtm/listener/profiles");
+    }
+    /** rules. */
+    ::bigip::model::Links<::bigip::model::ltm::Rule> rules() const {
+        return links_<::bigip::model::ltm::Rule>("rules");
+    }
+    /** vlans. */
+    ::bigip::model::Links<::bigip::model::Object> vlans() const { return links_<::bigip::model::Object>("vlans"); }
 };
+
+/** The words of `auto-lasthop` of `gtm/listener-doh-proxy`. A field gives them as a bigip::model::Word. */
+enum class ListenerDohProxyAutoLasthop {
+    default_,    /**< `default` */
+    enabled,     /**< `enabled` */
+    disabled,    /**< `disabled` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ListenerDohProxyAutoLasthop) noexcept {
+    return {{"default", "enabled", "disabled"}};
+}
+
+/** The words of `source-port` of `gtm/listener-doh-proxy`. A field gives them as a bigip::model::Word. */
+enum class ListenerDohProxySourcePort {
+    change,      /**< `change` */
+    preserve,    /**< `preserve` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ListenerDohProxySourcePort) noexcept {
+    return {{"change", "preserve"}};
+}
 
 /**
  * gtm/listener-doh-proxy.
  *
- * Kind `gtm/listener-doh-proxy`. Access: refer.
+ * Kind `gtm/listener-doh-proxy`. Access: read.
  */
-class ListenerDohProxy : public ::bigip::model::Object {
+class ListenerDohProxy : public ::bigip::model::Typed<ListenerDohProxy> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/listener-doh-proxy";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ListenerDohProxy(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ListenerDohProxy") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ListenerDohProxy(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ListenerDohProxy>(::std::move(view), observation) {}
+    /** address. */
+    ::std::optional<::bigip::Address> address() const { return address_("address"); }
+    /** advertise. */
+    ::std::optional<bool> advertise() const { return flag_("advertise"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** auto-lasthop. */
+    ::std::optional<::bigip::model::Word<ListenerDohProxyAutoLasthop>> auto_lasthop() const {
+        return word_<ListenerDohProxyAutoLasthop>("auto-lasthop");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** fallback-persistence. */
+    ::bigip::model::Link<::bigip::model::Object> fallback_persistence() const {
+        return link_<::bigip::model::Object>("fallback-persistence");
+    }
+    /** last-hop-pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Pool> last_hop_pool() const {
+        return link_<::bigip::model::ltm::Pool>("last-hop-pool");
+    }
+    /** mask. */
+    ::std::optional<::bigip::Address> mask() const { return address_("mask"); }
+    /** persist. */
+    ::bigip::model::Links<::bigip::model::Object> persist() const { return links_<::bigip::model::Object>("persist"); }
+    /** pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
+    /** port. */
+    ::std::optional<::std::string> port() const { return text_("port"); }
+    /** profiles. */
+    ::bigip::model::Parts<::bigip::model::gtm::ListenerDohProxyProfile> profiles() const {
+        return parts_<::bigip::model::gtm::ListenerDohProxyProfile>("profiles", "gtm/listener-doh-proxy/profiles");
+    }
+    /** rules. */
+    ::bigip::model::Links<::bigip::model::ltm::Rule> rules() const {
+        return links_<::bigip::model::ltm::Rule>("rules");
+    }
+    /** source-port. */
+    ::std::optional<::bigip::model::Word<ListenerDohProxySourcePort>> source_port() const {
+        return word_<ListenerDohProxySourcePort>("source-port");
+    }
+    /** translate-address. */
+    ::std::optional<bool> translate_address() const { return flag_("translate-address"); }
+    /** translate-port. */
+    ::std::optional<bool> translate_port() const { return flag_("translate-port"); }
+    /** vlans. */
+    ::bigip::model::Links<::bigip::model::Object> vlans() const { return links_<::bigip::model::Object>("vlans"); }
 };
+
+/** The words of `context` of `gtm/listener-doh-proxy/profiles`. A field gives them as a bigip::model::Word. */
+enum class ListenerDohProxyProfileContext {
+    all,         /**< `all` */
+    clientside,  /**< `clientside` */
+    serverside,  /**< `serverside` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ListenerDohProxyProfileContext) noexcept {
+    return {{"all", "clientside", "serverside"}};
+}
 
 /**
  * gtm/listener-doh-proxy/profiles.
  *
- * Kind `gtm/listener-doh-proxy/profiles`. Access: refer.
+ * Kind `gtm/listener-doh-proxy/profiles`. Access: read.
  */
-class ListenerDohProxyProfiles : public ::bigip::model::Object {
+class ListenerDohProxyProfile : public ::bigip::model::Typed<ListenerDohProxyProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/listener-doh-proxy/profiles";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ListenerDohProxyProfiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ListenerDohProxyProfiles") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ListenerDohProxyProfile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ListenerDohProxyProfile>(::std::move(view), observation) {}
+    /** context. */
+    ::std::optional<::bigip::model::Word<ListenerDohProxyProfileContext>> context() const {
+        return word_<ListenerDohProxyProfileContext>("context");
+    }
 };
+
+/** The words of `auto-lasthop` of `gtm/listener-doh-server`. A field gives them as a bigip::model::Word. */
+enum class ListenerDohServerAutoLasthop {
+    default_,    /**< `default` */
+    enabled,     /**< `enabled` */
+    disabled,    /**< `disabled` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ListenerDohServerAutoLasthop) noexcept {
+    return {{"default", "enabled", "disabled"}};
+}
+
+/** The words of `source-port` of `gtm/listener-doh-server`. A field gives them as a bigip::model::Word. */
+enum class ListenerDohServerSourcePort {
+    change,      /**< `change` */
+    preserve,    /**< `preserve` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ListenerDohServerSourcePort) noexcept {
+    return {{"change", "preserve"}};
+}
 
 /**
  * gtm/listener-doh-server.
  *
- * Kind `gtm/listener-doh-server`. Access: refer.
+ * Kind `gtm/listener-doh-server`. Access: read.
  */
-class ListenerDohServer : public ::bigip::model::Object {
+class ListenerDohServer : public ::bigip::model::Typed<ListenerDohServer> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/listener-doh-server";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ListenerDohServer(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ListenerDohServer") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ListenerDohServer(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ListenerDohServer>(::std::move(view), observation) {}
+    /** address. */
+    ::std::optional<::bigip::Address> address() const { return address_("address"); }
+    /** advertise. */
+    ::std::optional<bool> advertise() const { return flag_("advertise"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** auto-lasthop. */
+    ::std::optional<::bigip::model::Word<ListenerDohServerAutoLasthop>> auto_lasthop() const {
+        return word_<ListenerDohServerAutoLasthop>("auto-lasthop");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** fallback-persistence. */
+    ::bigip::model::Link<::bigip::model::Object> fallback_persistence() const {
+        return link_<::bigip::model::Object>("fallback-persistence");
+    }
+    /** last-hop-pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Pool> last_hop_pool() const {
+        return link_<::bigip::model::ltm::Pool>("last-hop-pool");
+    }
+    /** mask. */
+    ::std::optional<::bigip::Address> mask() const { return address_("mask"); }
+    /** persist. */
+    ::bigip::model::Links<::bigip::model::Object> persist() const { return links_<::bigip::model::Object>("persist"); }
+    /** pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
+    /** port. */
+    ::std::optional<::std::string> port() const { return text_("port"); }
+    /** profiles. */
+    ::bigip::model::Parts<::bigip::model::gtm::ListenerDohServerProfile> profiles() const {
+        return parts_<::bigip::model::gtm::ListenerDohServerProfile>("profiles", "gtm/listener-doh-server/profiles");
+    }
+    /** rules. */
+    ::bigip::model::Links<::bigip::model::ltm::Rule> rules() const {
+        return links_<::bigip::model::ltm::Rule>("rules");
+    }
+    /** source-port. */
+    ::std::optional<::bigip::model::Word<ListenerDohServerSourcePort>> source_port() const {
+        return word_<ListenerDohServerSourcePort>("source-port");
+    }
+    /** translate-address. */
+    ::std::optional<bool> translate_address() const { return flag_("translate-address"); }
+    /** translate-port. */
+    ::std::optional<bool> translate_port() const { return flag_("translate-port"); }
+    /** vlans. */
+    ::bigip::model::Links<::bigip::model::Object> vlans() const { return links_<::bigip::model::Object>("vlans"); }
 };
+
+/** The words of `context` of `gtm/listener-doh-server/profiles`. A field gives them as a bigip::model::Word. */
+enum class ListenerDohServerProfileContext {
+    all,         /**< `all` */
+    clientside,  /**< `clientside` */
+    serverside,  /**< `serverside` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ListenerDohServerProfileContext) noexcept {
+    return {{"all", "clientside", "serverside"}};
+}
 
 /**
  * gtm/listener-doh-server/profiles.
  *
- * Kind `gtm/listener-doh-server/profiles`. Access: refer.
+ * Kind `gtm/listener-doh-server/profiles`. Access: read.
  */
-class ListenerDohServerProfiles : public ::bigip::model::Object {
+class ListenerDohServerProfile : public ::bigip::model::Typed<ListenerDohServerProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/listener-doh-server/profiles";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ListenerDohServerProfiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ListenerDohServerProfiles") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ListenerDohServerProfile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ListenerDohServerProfile>(::std::move(view), observation) {}
+    /** context. */
+    ::std::optional<::bigip::model::Word<ListenerDohServerProfileContext>> context() const {
+        return word_<ListenerDohServerProfileContext>("context");
+    }
 };
+
+/** The words of `context` of `gtm/listener/profiles`. A field gives them as a bigip::model::Word. */
+enum class ListenerProfileContext {
+    all,         /**< `all` */
+    clientside,  /**< `clientside` */
+    serverside,  /**< `serverside` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ListenerProfileContext) noexcept {
+    return {{"all", "clientside", "serverside"}};
+}
 
 /**
  * gtm/listener/profiles.
  *
  * Kind `gtm/listener/profiles`. Access: read.
  */
-class ListenerProfiles : public ::bigip::model::Object {
+class ListenerProfile : public ::bigip::model::Typed<ListenerProfile> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/listener/profiles";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ListenerProfiles(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ListenerProfiles") {}
-    /** context. Default: `all`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> context() const { return text_("context"); }
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ListenerProfile(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ListenerProfile>(::std::move(view), observation) {}
+    /** context. Default: `all`. */
+    ::std::optional<::bigip::model::Word<ListenerProfileContext>> context() const {
+        return word_<ListenerProfileContext>("context");
+    }
 };
+
+/** The words of `aggregate-dynamic-ratios` of `gtm/monitor/bigip`. A field gives them as a bigip::model::Word. */
+enum class MonitorBigipAggregateDynamicRatios {
+    average_members, /**< `average-members` */
+    average_nodes,   /**< `average-nodes` */
+    none,            /**< `none` */
+    sum_members,     /**< `sum-members` */
+    sum_nodes,       /**< `sum-nodes` */
+    unrecognised     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(MonitorBigipAggregateDynamicRatios) noexcept {
+    return {{"average-members", "average-nodes", "none", "sum-members", "sum-nodes"}};
+}
 
 /**
  * gtm/monitor/bigip.
  *
  * Kind `gtm/monitor/bigip`. Access: read.
  */
-class MonitorBigip : public ::bigip::model::Object {
+class MonitorBigip : public ::bigip::model::Typed<MonitorBigip> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/bigip";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorBigip(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MonitorBigip") {}
-    /** aggregate-dynamic-ratios. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> aggregate_dynamic_ratios() const { return text_("aggregate-dynamic-ratios"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorBigip(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorBigip>(::std::move(view), observation) {}
+    /** aggregate-dynamic-ratios. Default: `none`. */
+    ::std::optional<::bigip::model::Word<MonitorBigipAggregateDynamicRatios>> aggregate_dynamic_ratios() const {
+        return word_<MonitorBigipAggregateDynamicRatios>("aggregate-dynamic-ratios");
+    }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorBigip> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorBigip>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
 };
 
@@ -635,30 +1153,36 @@ class MonitorBigip : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/bigip-link`. Access: read.
  */
-class MonitorBigipLink : public ::bigip::model::Object {
+class MonitorBigipLink : public ::bigip::model::Typed<MonitorBigipLink> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/bigip-link";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorBigipLink(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MonitorBigipLink") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorBigipLink(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorBigipLink>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorBigipLink> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorBigipLink>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
 };
 
@@ -667,38 +1191,46 @@ class MonitorBigipLink : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/external`. Access: read.
  */
-class MonitorExternal : public ::bigip::model::Object {
+class MonitorExternal : public ::bigip::model::Typed<MonitorExternal> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/external";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorExternal(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MonitorExternal") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** args. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorExternal(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorExternal>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** args. */
     ::std::optional<::std::string> args() const { return text_("args"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorExternal> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorExternal>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** run. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> run() const { return text_("run"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** run. */
+    ::bigip::model::Link<::bigip::model::sys::FileExternalMonitor> run() const {
+        return link_<::bigip::model::sys::FileExternalMonitor>("run");
+    }
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** user-defined. @throws bigip::not_loaded_error If the load did not read it. */
+    /** user-defined. */
     ::std::optional<::std::string> user_defined() const { return text_("user-defined"); }
 };
 
@@ -707,42 +1239,48 @@ class MonitorExternal : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/firepass`. Access: read.
  */
-class MonitorFirepass : public ::bigip::model::Object {
+class MonitorFirepass : public ::bigip::model::Typed<MonitorFirepass> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/firepass";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorFirepass(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MonitorFirepass") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** cipherlist. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorFirepass(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorFirepass>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** cipherlist. */
     ::std::optional<::std::string> cipherlist() const { return text_("cipherlist"); }
-    /** concurrency-limit. @throws bigip::not_loaded_error If the load did not read it. */
+    /** concurrency-limit. */
     ::std::optional<::std::int64_t> concurrency_limit() const { return integer_("concurrency-limit"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorFirepass> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorFirepass>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** max-load-average. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-load-average. */
     ::std::optional<::std::string> max_load_average() const { return text_("max-load-average"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
 };
 
@@ -751,41 +1289,48 @@ class MonitorFirepass : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/ftp`. Access: read.
  */
-class MonitorFtp : public ::bigip::model::Object {
+class MonitorFtp : public ::bigip::model::Typed<MonitorFtp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/ftp";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorFtp(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "MonitorFtp") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** debug. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> debug() const { return text_("debug"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorFtp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorFtp>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** debug. */
+    ::std::optional<bool> debug() const { return flag_("debug"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorFtp> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorFtp>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** filename. @throws bigip::not_loaded_error If the load did not read it. */
+    /** filename. */
     ::std::optional<::std::string> filename() const { return text_("filename"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** mode. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mode. */
     ::std::optional<::std::string> mode() const { return text_("mode"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
 };
 
@@ -794,39 +1339,45 @@ class MonitorFtp : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/gateway-icmp`. Access: read.
  */
-class MonitorGatewayIcmp : public ::bigip::model::Object {
+class MonitorGatewayIcmp : public ::bigip::model::Typed<MonitorGatewayIcmp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/gateway-icmp";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorGatewayIcmp(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MonitorGatewayIcmp") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorGatewayIcmp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorGatewayIcmp>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorGatewayIcmp> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorGatewayIcmp>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** probe-attempts. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** probe-attempts. */
     ::std::optional<::std::int64_t> probe_attempts() const { return integer_("probe-attempts"); }
-    /** probe-interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-interval. */
     ::std::optional<::std::int64_t> probe_interval() const { return integer_("probe-interval"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** transparent. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> transparent() const { return text_("transparent"); }
+    /** transparent. */
+    ::std::optional<bool> transparent() const { return flag_("transparent"); }
 };
 
 /**
@@ -834,37 +1385,44 @@ class MonitorGatewayIcmp : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/gtp`. Access: read.
  */
-class MonitorGtp : public ::bigip::model::Object {
+class MonitorGtp : public ::bigip::model::Typed<MonitorGtp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/gtp";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorGtp(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "MonitorGtp") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorGtp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorGtp>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorGtp> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorGtp>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** probe-attempts. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** probe-attempts. */
     ::std::optional<::std::int64_t> probe_attempts() const { return integer_("probe-attempts"); }
-    /** probe-interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-interval. */
     ::std::optional<::std::int64_t> probe_interval() const { return integer_("probe-interval"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** protocol-version. @throws bigip::not_loaded_error If the load did not read it. */
+    /** protocol-version. */
     ::std::optional<::std::int64_t> protocol_version() const { return integer_("protocol-version"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
 };
 
@@ -873,44 +1431,53 @@ class MonitorGtp : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/http`. Access: read.
  */
-class MonitorHttp : public ::bigip::model::Object {
+class MonitorHttp : public ::bigip::model::Typed<MonitorHttp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/http";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorHttp(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "MonitorHttp") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorHttp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorHttp>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorHttp> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorHttp>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** recv. @throws bigip::not_loaded_error If the load did not read it. */
+    /** recv. */
     ::std::optional<::std::string> recv() const { return text_("recv"); }
-    /** reverse. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> reverse() const { return text_("reverse"); }
-    /** send. @throws bigip::not_loaded_error If the load did not read it. */
+    /** reverse. */
+    ::std::optional<bool> reverse() const { return flag_("reverse"); }
+    /** send. */
     ::std::optional<::std::string> send() const { return text_("send"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** transparent. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> transparent() const { return text_("transparent"); }
-    /** username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** transparent. */
+    ::std::optional<bool> transparent() const { return flag_("transparent"); }
+    /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
+    /** recv-status-code. */
+    ::std::optional<::std::string> recv_status_code() const { return text_("recv-status-code"); }
 };
 
 /**
@@ -918,53 +1485,67 @@ class MonitorHttp : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/https`. Access: read.
  */
-class MonitorHttps : public ::bigip::model::Object {
+class MonitorHttps : public ::bigip::model::Typed<MonitorHttps> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/https";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorHttps(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MonitorHttps") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** cert. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> cert() const { return text_("cert"); }
-    /** cipherlist. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorHttps(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorHttps>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** cert. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> cert() const {
+        return link_<::bigip::model::sys::FileSslCert>("cert");
+    }
+    /** cipherlist. */
     ::std::optional<::std::string> cipherlist() const { return text_("cipherlist"); }
-    /** compatibility. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> compatibility() const { return text_("compatibility"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** compatibility. */
+    ::std::optional<bool> compatibility() const { return flag_("compatibility"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorHttps> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorHttps>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** key. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> key_value() const { return text_("key"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** key. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslKey> key() const {
+        return link_<::bigip::model::sys::FileSslKey>("key");
+    }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** recv. @throws bigip::not_loaded_error If the load did not read it. */
+    /** recv. */
     ::std::optional<::std::string> recv() const { return text_("recv"); }
-    /** reverse. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> reverse() const { return text_("reverse"); }
-    /** send. @throws bigip::not_loaded_error If the load did not read it. */
+    /** reverse. */
+    ::std::optional<bool> reverse() const { return flag_("reverse"); }
+    /** send. */
     ::std::optional<::std::string> send() const { return text_("send"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** transparent. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> transparent() const { return text_("transparent"); }
-    /** username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** transparent. */
+    ::std::optional<bool> transparent() const { return flag_("transparent"); }
+    /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
+    /** recv-status-code. */
+    ::std::optional<::std::string> recv_status_code() const { return text_("recv-status-code"); }
+    /** sni-server-name. */
+    ::std::optional<::std::string> sni_server_name() const { return text_("sni-server-name"); }
 };
 
 /**
@@ -972,192 +1553,252 @@ class MonitorHttps : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/imap`. Access: read.
  */
-class MonitorImap : public ::bigip::model::Object {
+class MonitorImap : public ::bigip::model::Typed<MonitorImap> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/imap";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorImap(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "MonitorImap") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** debug. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> debug() const { return text_("debug"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorImap(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorImap>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** debug. */
+    ::std::optional<bool> debug() const { return flag_("debug"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorImap> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorImap>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** folder. @throws bigip::not_loaded_error If the load did not read it. */
+    /** folder. */
     ::std::optional<::std::string> folder() const { return text_("folder"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
+    /** transparent. */
+    ::std::optional<bool> transparent() const { return flag_("transparent"); }
 };
+
+/** The words of `security` of `gtm/monitor/ldap`. A field gives them as a bigip::model::Word. */
+enum class MonitorLdapSecurity {
+    none,        /**< `none` */
+    ssl,         /**< `ssl` */
+    tls,         /**< `tls` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(MonitorLdapSecurity) noexcept {
+    return {{"none", "ssl", "tls"}};
+}
 
 /**
  * gtm/monitor/ldap.
  *
  * Kind `gtm/monitor/ldap`. Access: read.
  */
-class MonitorLdap : public ::bigip::model::Object {
+class MonitorLdap : public ::bigip::model::Typed<MonitorLdap> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/ldap";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorLdap(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "MonitorLdap") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** base. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorLdap(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorLdap>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** base. */
     ::std::optional<::std::string> base() const { return text_("base"); }
-    /** chase-referrals. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> chase_referrals() const { return text_("chase-referrals"); }
-    /** debug. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> debug() const { return text_("debug"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** chase-referrals. */
+    ::std::optional<bool> chase_referrals() const { return flag_("chase-referrals"); }
+    /** debug. */
+    ::std::optional<bool> debug() const { return flag_("debug"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorLdap> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorLdap>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** filter. @throws bigip::not_loaded_error If the load did not read it. */
+    /** filter. */
     ::std::optional<::std::string> filter() const { return text_("filter"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** mandatory-attributes. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> mandatory_attributes() const { return text_("mandatory-attributes"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mandatory-attributes. */
+    ::std::optional<bool> mandatory_attributes() const { return flag_("mandatory-attributes"); }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** security. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> security() const { return text_("security"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** security. */
+    ::std::optional<::bigip::model::Word<MonitorLdapSecurity>> security() const {
+        return word_<MonitorLdapSecurity>("security");
+    }
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
 };
+
+/** The words of `count` of `gtm/monitor/mssql`. A field gives them as a bigip::model::Word. */
+enum class MonitorMssqlCount {
+    n0,          /**< `0` */
+    n1,          /**< `1` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(MonitorMssqlCount) noexcept { return {{"0", "1"}}; }
 
 /**
  * gtm/monitor/mssql.
  *
  * Kind `gtm/monitor/mssql`. Access: read.
  */
-class MonitorMssql : public ::bigip::model::Object {
+class MonitorMssql : public ::bigip::model::Typed<MonitorMssql> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/mssql";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorMssql(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MonitorMssql") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** count. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> count() const { return text_("count"); }
-    /** database. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorMssql(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorMssql>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** count. */
+    ::std::optional<::bigip::model::Word<MonitorMssqlCount>> count() const { return word_<MonitorMssqlCount>("count"); }
+    /** database. */
     ::std::optional<::std::string> database() const { return text_("database"); }
-    /** debug. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> debug() const { return text_("debug"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** debug. */
+    ::std::optional<bool> debug() const { return flag_("debug"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorMssql> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorMssql>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** recv. @throws bigip::not_loaded_error If the load did not read it. */
+    /** recv. */
     ::std::optional<::std::string> recv() const { return text_("recv"); }
-    /** recv-column. @throws bigip::not_loaded_error If the load did not read it. */
+    /** recv-column. */
     ::std::optional<::std::string> recv_column() const { return text_("recv-column"); }
-    /** recv-row. @throws bigip::not_loaded_error If the load did not read it. */
+    /** recv-row. */
     ::std::optional<::std::string> recv_row() const { return text_("recv-row"); }
-    /** send. @throws bigip::not_loaded_error If the load did not read it. */
+    /** send. */
     ::std::optional<::std::string> send() const { return text_("send"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
 };
+
+/** The words of `count` of `gtm/monitor/mysql`. A field gives them as a bigip::model::Word. */
+enum class MonitorMysqlCount {
+    n0,          /**< `0` */
+    n1,          /**< `1` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(MonitorMysqlCount) noexcept { return {{"0", "1"}}; }
 
 /**
  * gtm/monitor/mysql.
  *
  * Kind `gtm/monitor/mysql`. Access: read.
  */
-class MonitorMysql : public ::bigip::model::Object {
+class MonitorMysql : public ::bigip::model::Typed<MonitorMysql> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/mysql";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorMysql(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MonitorMysql") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** count. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> count() const { return text_("count"); }
-    /** database. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorMysql(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorMysql>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** count. */
+    ::std::optional<::bigip::model::Word<MonitorMysqlCount>> count() const { return word_<MonitorMysqlCount>("count"); }
+    /** database. */
     ::std::optional<::std::string> database() const { return text_("database"); }
-    /** debug. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> debug() const { return text_("debug"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** debug. */
+    ::std::optional<bool> debug() const { return flag_("debug"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorMysql> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorMysql>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** recv. @throws bigip::not_loaded_error If the load did not read it. */
+    /** recv. */
     ::std::optional<::std::string> recv() const { return text_("recv"); }
-    /** recv-column. @throws bigip::not_loaded_error If the load did not read it. */
+    /** recv-column. */
     ::std::optional<::std::string> recv_column() const { return text_("recv-column"); }
-    /** recv-row. @throws bigip::not_loaded_error If the load did not read it. */
+    /** recv-row. */
     ::std::optional<::std::string> recv_row() const { return text_("recv-row"); }
-    /** send. @throws bigip::not_loaded_error If the load did not read it. */
+    /** send. */
     ::std::optional<::std::string> send() const { return text_("send"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
 };
 
@@ -1166,126 +1807,170 @@ class MonitorMysql : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/nntp`. Access: read.
  */
-class MonitorNntp : public ::bigip::model::Object {
+class MonitorNntp : public ::bigip::model::Typed<MonitorNntp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/nntp";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorNntp(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "MonitorNntp") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** debug. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> debug() const { return text_("debug"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorNntp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorNntp>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** debug. */
+    ::std::optional<bool> debug() const { return flag_("debug"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorNntp> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorNntp>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** newsgroup. @throws bigip::not_loaded_error If the load did not read it. */
+    /** newsgroup. */
     ::std::optional<::std::string> newsgroup() const { return text_("newsgroup"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
 };
+
+/** The words of `ignore-down-response` of `gtm/monitor/none`. A field gives them as a bigip::model::Word. */
+enum class MonitorNoneIgnoreDownResponse {
+    enabled,     /**< `enabled` */
+    disabled,    /**< `disabled` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(MonitorNoneIgnoreDownResponse) noexcept {
+    return {{"enabled", "disabled"}};
+}
 
 /**
  * gtm/monitor/none.
  *
  * Kind `gtm/monitor/none`. Access: read.
  */
-class MonitorNone : public ::bigip::model::Object {
+class MonitorNone : public ::bigip::model::Typed<MonitorNone> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/none";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorNone(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "MonitorNone") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorNone(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorNone>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorNone> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorNone>("defaults-from");
+    }
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<::bigip::model::Word<MonitorNoneIgnoreDownResponse>> ignore_down_response() const {
+        return word_<MonitorNoneIgnoreDownResponse>("ignore-down-response");
+    }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** time-until-up. @throws bigip::not_loaded_error If the load did not read it. */
+    /** time-until-up. */
     ::std::optional<::std::int64_t> time_until_up() const { return integer_("time-until-up"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** up-interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** up-interval. */
     ::std::optional<::std::int64_t> up_interval() const { return integer_("up-interval"); }
 };
+
+/** The words of `count` of `gtm/monitor/oracle`. A field gives them as a bigip::model::Word. */
+enum class MonitorOracleCount {
+    n0,          /**< `0` */
+    n1,          /**< `1` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(MonitorOracleCount) noexcept { return {{"0", "1"}}; }
 
 /**
  * gtm/monitor/oracle.
  *
  * Kind `gtm/monitor/oracle`. Access: read.
  */
-class MonitorOracle : public ::bigip::model::Object {
+class MonitorOracle : public ::bigip::model::Typed<MonitorOracle> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/oracle";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorOracle(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MonitorOracle") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** count. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> count() const { return text_("count"); }
-    /** database. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorOracle(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorOracle>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** count. */
+    ::std::optional<::bigip::model::Word<MonitorOracleCount>> count() const {
+        return word_<MonitorOracleCount>("count");
+    }
+    /** database. */
     ::std::optional<::std::string> database() const { return text_("database"); }
-    /** debug. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> debug() const { return text_("debug"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** debug. */
+    ::std::optional<bool> debug() const { return flag_("debug"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorOracle> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorOracle>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** recv. @throws bigip::not_loaded_error If the load did not read it. */
+    /** recv. */
     ::std::optional<::std::string> recv() const { return text_("recv"); }
-    /** recv-column. @throws bigip::not_loaded_error If the load did not read it. */
+    /** recv-column. */
     ::std::optional<::std::string> recv_column() const { return text_("recv-column"); }
-    /** recv-row. @throws bigip::not_loaded_error If the load did not read it. */
+    /** recv-row. */
     ::std::optional<::std::string> recv_row() const { return text_("recv-row"); }
-    /** send. @throws bigip::not_loaded_error If the load did not read it. */
+    /** send. */
     ::std::optional<::std::string> send() const { return text_("send"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
 };
 
@@ -1294,89 +1979,113 @@ class MonitorOracle : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/pop3`. Access: read.
  */
-class MonitorPop3 : public ::bigip::model::Object {
+class MonitorPop3 : public ::bigip::model::Typed<MonitorPop3> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/pop3";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorPop3(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "MonitorPop3") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** debug. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> debug() const { return text_("debug"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorPop3(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorPop3>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** debug. */
+    ::std::optional<bool> debug() const { return flag_("debug"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorPop3> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorPop3>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
 };
+
+/** The words of `count` of `gtm/monitor/postgresql`. A field gives them as a bigip::model::Word. */
+enum class MonitorPostgresqlCount {
+    n0,          /**< `0` */
+    n1,          /**< `1` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(MonitorPostgresqlCount) noexcept { return {{"0", "1"}}; }
 
 /**
  * gtm/monitor/postgresql.
  *
  * Kind `gtm/monitor/postgresql`. Access: read.
  */
-class MonitorPostgresql : public ::bigip::model::Object {
+class MonitorPostgresql : public ::bigip::model::Typed<MonitorPostgresql> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/postgresql";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorPostgresql(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MonitorPostgresql") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** count. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> count() const { return text_("count"); }
-    /** database. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorPostgresql(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorPostgresql>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** count. */
+    ::std::optional<::bigip::model::Word<MonitorPostgresqlCount>> count() const {
+        return word_<MonitorPostgresqlCount>("count");
+    }
+    /** database. */
     ::std::optional<::std::string> database() const { return text_("database"); }
-    /** debug. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> debug() const { return text_("debug"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** debug. */
+    ::std::optional<bool> debug() const { return flag_("debug"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorPostgresql> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorPostgresql>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** recv. @throws bigip::not_loaded_error If the load did not read it. */
+    /** recv. */
     ::std::optional<::std::string> recv() const { return text_("recv"); }
-    /** recv-column. @throws bigip::not_loaded_error If the load did not read it. */
+    /** recv-column. */
     ::std::optional<::std::string> recv_column() const { return text_("recv-column"); }
-    /** recv-row. @throws bigip::not_loaded_error If the load did not read it. */
+    /** recv-row. */
     ::std::optional<::std::string> recv_row() const { return text_("recv-row"); }
-    /** send. @throws bigip::not_loaded_error If the load did not read it. */
+    /** send. */
     ::std::optional<::std::string> send() const { return text_("send"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
 };
 
@@ -1385,42 +2094,48 @@ class MonitorPostgresql : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/radius`. Access: read.
  */
-class MonitorRadius : public ::bigip::model::Object {
+class MonitorRadius : public ::bigip::model::Typed<MonitorRadius> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/radius";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorRadius(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MonitorRadius") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** debug. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> debug() const { return text_("debug"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorRadius(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorRadius>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** debug. */
+    ::std::optional<bool> debug() const { return flag_("debug"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorRadius> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorRadius>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** nas-ip-address. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> nas_ip_address() const { return text_("nas-ip-address"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** nas-ip-address. */
+    ::std::optional<::bigip::Address> nas_ip_address() const { return address_("nas-ip-address"); }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** secret. @throws bigip::not_loaded_error If the load did not read it. */
+    /** secret. */
     ::std::optional<::std::string> secret() const { return text_("secret"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
 };
 
@@ -1429,41 +2144,53 @@ class MonitorRadius : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/radius-accounting`. Access: read.
  */
-class MonitorRadiusAccounting : public ::bigip::model::Object {
+class MonitorRadiusAccounting : public ::bigip::model::Typed<MonitorRadiusAccounting> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/radius-accounting";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorRadiusAccounting(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MonitorRadiusAccounting") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** debug. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> debug() const { return text_("debug"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorRadiusAccounting(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorRadiusAccounting>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** debug. */
+    ::std::optional<bool> debug() const { return flag_("debug"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorRadiusAccounting> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorRadiusAccounting>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
     ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** nas-ip-address. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> nas_ip_address() const { return text_("nas-ip-address"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** nas-ip-address. */
+    ::std::optional<::bigip::Address> nas_ip_address() const { return address_("nas-ip-address"); }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** secret. @throws bigip::not_loaded_error If the load did not read it. */
+    /** secret. */
     ::std::optional<::std::string> secret() const { return text_("secret"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
+    /** check-until-up. */
+    ::std::optional<bool> check_until_up() const { return flag_("check-until-up"); }
+    /** manual-resume. */
+    ::std::optional<bool> manual_resume() const { return flag_("manual-resume"); }
+    /** time-until-up. */
+    ::std::optional<::std::int64_t> time_until_up() const { return integer_("time-until-up"); }
 };
 
 /**
@@ -1471,40 +2198,46 @@ class MonitorRadiusAccounting : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/real-server`. Access: read.
  */
-class MonitorRealServer : public ::bigip::model::Object {
+class MonitorRealServer : public ::bigip::model::Typed<MonitorRealServer> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/real-server";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorRealServer(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MonitorRealServer") {}
-    /** agent. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorRealServer(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorRealServer>(::std::move(view), observation) {}
+    /** agent. */
     ::std::optional<::std::string> agent() const { return text_("agent"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-command. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** tm-command. */
     ::std::optional<::std::string> tm_command() const { return text_("tm-command"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorRealServer> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorRealServer>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** method. @throws bigip::not_loaded_error If the load did not read it. */
+    /** method. */
     ::std::optional<::std::string> method() const { return text_("method"); }
-    /** metrics. @throws bigip::not_loaded_error If the load did not read it. */
+    /** metrics. */
     ::std::optional<::std::string> metrics() const { return text_("metrics"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
 };
 
@@ -1513,90 +2246,148 @@ class MonitorRealServer : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/scripted`. Access: read.
  */
-class MonitorScripted : public ::bigip::model::Object {
+class MonitorScripted : public ::bigip::model::Typed<MonitorScripted> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/scripted";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorScripted(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MonitorScripted") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** debug. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> debug() const { return text_("debug"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorScripted(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorScripted>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** debug. */
+    ::std::optional<bool> debug() const { return flag_("debug"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorScripted> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorScripted>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** filename. @throws bigip::not_loaded_error If the load did not read it. */
+    /** filename. */
     ::std::optional<::std::string> filename() const { return text_("filename"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
 };
+
+/** The words of `filter` of `gtm/monitor/sip`. A field gives them as a bigip::model::Word. */
+enum class MonitorSipFilter {
+    any,         /**< `any` */
+    none,        /**< `none` */
+    status,      /**< `status` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(MonitorSipFilter) noexcept {
+    return {{"any", "none", "status"}};
+}
+
+/** The words of `filter-neg` of `gtm/monitor/sip`. A field gives them as a bigip::model::Word. */
+enum class MonitorSipFilterNeg {
+    any,         /**< `any` */
+    none,        /**< `none` */
+    status,      /**< `status` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(MonitorSipFilterNeg) noexcept {
+    return {{"any", "none", "status"}};
+}
+
+/** The words of `mode` of `gtm/monitor/sip`. A field gives them as a bigip::model::Word. */
+enum class MonitorSipMode {
+    sips,        /**< `sips` */
+    tcp,         /**< `tcp` */
+    tls,         /**< `tls` */
+    udp,         /**< `udp` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(MonitorSipMode) noexcept {
+    return {{"sips", "tcp", "tls", "udp"}};
+}
 
 /**
  * gtm/monitor/sip.
  *
  * Kind `gtm/monitor/sip`. Access: read.
  */
-class MonitorSip : public ::bigip::model::Object {
+class MonitorSip : public ::bigip::model::Typed<MonitorSip> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/sip";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorSip(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "MonitorSip") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** cert. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> cert() const { return text_("cert"); }
-    /** cipherlist. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorSip(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorSip>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** cert. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> cert() const {
+        return link_<::bigip::model::sys::FileSslCert>("cert");
+    }
+    /** cipherlist. */
     ::std::optional<::std::string> cipherlist() const { return text_("cipherlist"); }
-    /** compatibility. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> compatibility() const { return text_("compatibility"); }
-    /** debug. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> debug() const { return text_("debug"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** compatibility. */
+    ::std::optional<bool> compatibility() const { return flag_("compatibility"); }
+    /** debug. */
+    ::std::optional<bool> debug() const { return flag_("debug"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorSip> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorSip>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** filter. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> filter() const { return text_("filter"); }
-    /** filter-neg. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> filter_neg() const { return text_("filter-neg"); }
-    /** headers. @throws bigip::not_loaded_error If the load did not read it. */
+    /** filter. */
+    ::std::optional<::bigip::model::Word<MonitorSipFilter>> filter() const { return word_<MonitorSipFilter>("filter"); }
+    /** filter-neg. */
+    ::std::optional<::bigip::model::Word<MonitorSipFilterNeg>> filter_neg() const {
+        return word_<MonitorSipFilterNeg>("filter-neg");
+    }
+    /** headers. */
     ::std::optional<::std::string> headers() const { return text_("headers"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** key. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> key_value() const { return text_("key"); }
-    /** mode. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> mode() const { return text_("mode"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** key. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslKey> key() const {
+        return link_<::bigip::model::sys::FileSslKey>("key");
+    }
+    /** mode. */
+    ::std::optional<::bigip::model::Word<MonitorSipMode>> mode() const { return word_<MonitorSipMode>("mode"); }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** request. @throws bigip::not_loaded_error If the load did not read it. */
+    /** request. */
     ::std::optional<::std::string> request() const { return text_("request"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
+    /** username. */
+    ::std::optional<::std::string> username() const { return text_("username"); }
 };
 
 /**
@@ -1604,35 +2395,42 @@ class MonitorSip : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/smtp`. Access: read.
  */
-class MonitorSmtp : public ::bigip::model::Object {
+class MonitorSmtp : public ::bigip::model::Typed<MonitorSmtp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/smtp";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorSmtp(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "MonitorSmtp") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** debug. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> debug() const { return text_("debug"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorSmtp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorSmtp>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** debug. */
+    ::std::optional<bool> debug() const { return flag_("debug"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorSmtp> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorSmtp>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** domain. @throws bigip::not_loaded_error If the load did not read it. */
+    /** domain. */
     ::std::optional<::std::string> domain() const { return text_("domain"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
 };
 
@@ -1641,42 +2439,51 @@ class MonitorSmtp : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/snmp`. Access: read.
  */
-class MonitorSnmp : public ::bigip::model::Object {
+class MonitorSnmp : public ::bigip::model::Typed<MonitorSnmp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/snmp";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorSnmp(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "MonitorSnmp") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** community. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorSnmp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorSnmp>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** community. */
     ::std::optional<::std::string> community() const { return text_("community"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorSnmp> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorSnmp>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** port. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** port. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
-    /** probe-attempts. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-attempts. */
     ::std::optional<::std::int64_t> probe_attempts() const { return integer_("probe-attempts"); }
-    /** probe-interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-interval. */
     ::std::optional<::std::int64_t> probe_interval() const { return integer_("probe-interval"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** version. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> version() const { return text_("version"); }
+    /** version. */
+    ::std::optional<::bigip::model::NumberOrWord> version() const { return number_("version"); }
+    /** attempts. */
+    ::std::optional<::std::int64_t> attempts() const { return integer_("attempts"); }
 };
 
 /**
@@ -1684,103 +2491,147 @@ class MonitorSnmp : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/snmp-link`. Access: read.
  */
-class MonitorSnmpLink : public ::bigip::model::Object {
+class MonitorSnmpLink : public ::bigip::model::Typed<MonitorSnmpLink> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/snmp-link";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorSnmpLink(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MonitorSnmpLink") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** community. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorSnmpLink(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorSnmpLink>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** community. */
     ::std::optional<::std::string> community() const { return text_("community"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorSnmpLink> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorSnmpLink>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** port. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> port() const { return integer_("port"); }
-    /** probe-attempts. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** port. */
+    ::std::optional<::bigip::model::NumberOrWord> port() const { return number_("port"); }
+    /** probe-attempts. */
     ::std::optional<::std::int64_t> probe_attempts() const { return integer_("probe-attempts"); }
-    /** probe-interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-interval. */
     ::std::optional<::std::int64_t> probe_interval() const { return integer_("probe-interval"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** version. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> version() const { return text_("version"); }
+    /** version. */
+    ::std::optional<::bigip::model::NumberOrWord> version() const { return number_("version"); }
+    /** attempts. */
+    ::std::optional<::std::int64_t> attempts() const { return integer_("attempts"); }
 };
+
+/** The words of `parameter-type` of `gtm/monitor/soap`. A field gives them as a bigip::model::Word. */
+enum class MonitorSoapParameterType {
+    bool_,       /**< `bool` */
+    long_,       /**< `long` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(MonitorSoapParameterType) noexcept {
+    return {{"bool", "long"}};
+}
+
+/** The words of `return-type` of `gtm/monitor/soap`. A field gives them as a bigip::model::Word. */
+enum class MonitorSoapReturnType {
+    bool_,       /**< `bool` */
+    char_,       /**< `char` */
+    double_,     /**< `double` */
+    long_,       /**< `long` */
+    short_,      /**< `short` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(MonitorSoapReturnType) noexcept {
+    return {{"bool", "char", "double", "long", "short"}};
+}
 
 /**
  * gtm/monitor/soap.
  *
  * Kind `gtm/monitor/soap`. Access: read.
  */
-class MonitorSoap : public ::bigip::model::Object {
+class MonitorSoap : public ::bigip::model::Typed<MonitorSoap> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/soap";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorSoap(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "MonitorSoap") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** debug. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> debug() const { return text_("debug"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorSoap(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorSoap>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** debug. */
+    ::std::optional<bool> debug() const { return flag_("debug"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorSoap> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorSoap>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** expect-fault. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> expect_fault() const { return text_("expect-fault"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** expect-fault. */
+    ::std::optional<bool> expect_fault() const { return flag_("expect-fault"); }
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** method. @throws bigip::not_loaded_error If the load did not read it. */
+    /** method. */
     ::std::optional<::std::string> method() const { return text_("method"); }
-    /** namespace. @throws bigip::not_loaded_error If the load did not read it. */
+    /** namespace. */
     ::std::optional<::std::string> namespace_() const { return text_("namespace"); }
-    /** parameter-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** parameter-name. */
     ::std::optional<::std::string> parameter_name() const { return text_("parameter-name"); }
-    /** parameter-type. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> parameter_type() const { return text_("parameter-type"); }
-    /** parameter-value. @throws bigip::not_loaded_error If the load did not read it. */
+    /** parameter-type. */
+    ::std::optional<::bigip::model::Word<MonitorSoapParameterType>> parameter_type() const {
+        return word_<MonitorSoapParameterType>("parameter-type");
+    }
+    /** parameter-value. */
     ::std::optional<::std::string> parameter_value() const { return text_("parameter-value"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** protocol. @throws bigip::not_loaded_error If the load did not read it. */
+    /** protocol. */
     ::std::optional<::std::string> protocol() const { return text_("protocol"); }
-    /** return-type. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> return_type() const { return text_("return-type"); }
-    /** return-value. @throws bigip::not_loaded_error If the load did not read it. */
+    /** return-type. */
+    ::std::optional<::bigip::model::Word<MonitorSoapReturnType>> return_type() const {
+        return word_<MonitorSoapReturnType>("return-type");
+    }
+    /** return-value. */
     ::std::optional<::std::string> return_value() const { return text_("return-value"); }
-    /** soap-action. @throws bigip::not_loaded_error If the load did not read it. */
+    /** soap-action. */
     ::std::optional<::std::string> soap_action() const { return text_("soap-action"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** url-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** url-path. */
     ::std::optional<::std::string> url_path() const { return text_("url-path"); }
-    /** username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
 };
 
@@ -1789,40 +2640,47 @@ class MonitorSoap : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/tcp`. Access: read.
  */
-class MonitorTcp : public ::bigip::model::Object {
+class MonitorTcp : public ::bigip::model::Typed<MonitorTcp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/tcp";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorTcp(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "MonitorTcp") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorTcp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorTcp>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorTcp> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorTcp>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** recv. @throws bigip::not_loaded_error If the load did not read it. */
+    /** recv. */
     ::std::optional<::std::string> recv() const { return text_("recv"); }
-    /** reverse. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> reverse() const { return text_("reverse"); }
-    /** send. @throws bigip::not_loaded_error If the load did not read it. */
+    /** reverse. */
+    ::std::optional<bool> reverse() const { return flag_("reverse"); }
+    /** send. */
     ::std::optional<::std::string> send() const { return text_("send"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** transparent. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> transparent() const { return text_("transparent"); }
+    /** transparent. */
+    ::std::optional<bool> transparent() const { return flag_("transparent"); }
 };
 
 /**
@@ -1830,39 +2688,45 @@ class MonitorTcp : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/tcp-half-open`. Access: read.
  */
-class MonitorTcpHalfOpen : public ::bigip::model::Object {
+class MonitorTcpHalfOpen : public ::bigip::model::Typed<MonitorTcpHalfOpen> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/tcp-half-open";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorTcpHalfOpen(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "MonitorTcpHalfOpen") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorTcpHalfOpen(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorTcpHalfOpen>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorTcpHalfOpen> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorTcpHalfOpen>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** probe-attempts. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** probe-attempts. */
     ::std::optional<::std::int64_t> probe_attempts() const { return integer_("probe-attempts"); }
-    /** probe-interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-interval. */
     ::std::optional<::std::int64_t> probe_interval() const { return integer_("probe-interval"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** transparent. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> transparent() const { return text_("transparent"); }
+    /** transparent. */
+    ::std::optional<bool> transparent() const { return flag_("transparent"); }
 };
 
 /**
@@ -1870,44 +2734,53 @@ class MonitorTcpHalfOpen : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/udp`. Access: read.
  */
-class MonitorUdp : public ::bigip::model::Object {
+class MonitorUdp : public ::bigip::model::Typed<MonitorUdp> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/udp";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorUdp(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "MonitorUdp") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** debug. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> debug() const { return text_("debug"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorUdp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorUdp>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** debug. */
+    ::std::optional<bool> debug() const { return flag_("debug"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorUdp> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorUdp>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** probe-attempts. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** probe-attempts. */
     ::std::optional<::std::int64_t> probe_attempts() const { return integer_("probe-attempts"); }
-    /** probe-interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-interval. */
     ::std::optional<::std::int64_t> probe_interval() const { return integer_("probe-interval"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** reverse. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> reverse() const { return text_("reverse"); }
-    /** send. @throws bigip::not_loaded_error If the load did not read it. */
+    /** reverse. */
+    ::std::optional<bool> reverse() const { return flag_("reverse"); }
+    /** send. */
     ::std::optional<::std::string> send() const { return text_("send"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** transparent. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> transparent() const { return text_("transparent"); }
+    /** transparent. */
+    ::std::optional<bool> transparent() const { return flag_("transparent"); }
+    /** recv. */
+    ::std::optional<::std::string> recv() const { return text_("recv"); }
 };
 
 /**
@@ -1915,52 +2788,61 @@ class MonitorUdp : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/wap`. Access: read.
  */
-class MonitorWap : public ::bigip::model::Object {
+class MonitorWap : public ::bigip::model::Typed<MonitorWap> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/wap";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorWap(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "MonitorWap") {}
-    /** accounting-node. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorWap(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorWap>(::std::move(view), observation) {}
+    /** accounting-node. */
     ::std::optional<::std::string> accounting_node() const { return text_("accounting-node"); }
-    /** accounting-port. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> accounting_port() const { return text_("accounting-port"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** call-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** accounting-port. */
+    ::std::optional<::bigip::model::NumberOrWord> accounting_port() const { return number_("accounting-port"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** call-id. */
     ::std::optional<::std::string> call_id() const { return text_("call-id"); }
-    /** debug. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> debug() const { return text_("debug"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** debug. */
+    ::std::optional<bool> debug() const { return flag_("debug"); }
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorWap> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorWap>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** framed-address. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> framed_address() const { return text_("framed-address"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** framed-address. */
+    ::std::optional<::bigip::Address> framed_address() const { return address_("framed-address"); }
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** recv. @throws bigip::not_loaded_error If the load did not read it. */
+    /** recv. */
     ::std::optional<::std::string> recv() const { return text_("recv"); }
-    /** secret. @throws bigip::not_loaded_error If the load did not read it. */
+    /** secret. */
     ::std::optional<::std::string> secret() const { return text_("secret"); }
-    /** send. @throws bigip::not_loaded_error If the load did not read it. */
+    /** send. */
     ::std::optional<::std::string> send() const { return text_("send"); }
-    /** server-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** server-id. */
     ::std::optional<::std::string> server_id() const { return text_("server-id"); }
-    /** session-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** session-id. */
     ::std::optional<::std::string> session_id() const { return text_("session-id"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
+    /** check-until-up. */
+    ::std::optional<bool> check_until_up() const { return flag_("check-until-up"); }
 };
 
 /**
@@ -1968,48 +2850,57 @@ class MonitorWap : public ::bigip::model::Object {
  *
  * Kind `gtm/monitor/wmi`. Access: read.
  */
-class MonitorWmi : public ::bigip::model::Object {
+class MonitorWmi : public ::bigip::model::Typed<MonitorWmi> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/monitor/wmi";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit MonitorWmi(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "MonitorWmi") {}
-    /** agent. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorWmi(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorWmi>(::std::move(view), observation) {}
+    /** agent. */
     ::std::optional<::std::string> agent() const { return text_("agent"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-command. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** tm-command. */
     ::std::optional<::std::string> tm_command() const { return text_("tm-command"); }
-    /** defaults-from. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> defaults_from() const { return text_("defaults-from"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** defaults-from. */
+    ::bigip::model::Link<::bigip::model::gtm::MonitorWmi> defaults_from() const {
+        return link_<::bigip::model::gtm::MonitorWmi>("defaults-from");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** ignore-down-response. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
-    /** interval. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ignore-down-response. */
+    ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
+    /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
-    /** method. @throws bigip::not_loaded_error If the load did not read it. */
+    /** method. */
     ::std::optional<::std::string> method() const { return text_("method"); }
-    /** metrics. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> metrics() const { return text_("metrics"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** metrics. */
+    ::std::optional<::bigip::model::NumberOrWord> metrics() const { return number_("metrics"); }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
-    /** post. @throws bigip::not_loaded_error If the load did not read it. */
+    /** post. */
     ::std::optional<::std::string> post() const { return text_("post"); }
-    /** probe-timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** probe-timeout. */
     ::std::optional<::std::int64_t> probe_timeout() const { return integer_("probe-timeout"); }
-    /** timeout. @throws bigip::not_loaded_error If the load did not read it. */
+    /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
-    /** url. @throws bigip::not_loaded_error If the load did not read it. */
+    /** url. */
     ::std::optional<::std::string> url() const { return text_("url"); }
-    /** username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
+    /** command. */
+    ::std::optional<::std::string> command() const { return text_("command"); }
 };
 
 /**
@@ -2017,14 +2908,15 @@ class MonitorWmi : public ::bigip::model::Object {
  *
  * Kind `gtm/path`. Access: refer.
  */
-class Path : public ::bigip::model::Object {
+class Path : public ::bigip::model::Typed<Path> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/path";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Path(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Path") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Path(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Path>(::std::move(view), observation) {}
 };
 
 /**
@@ -2032,626 +2924,1611 @@ class Path : public ::bigip::model::Object {
  *
  * Kind `gtm/persist`. Access: read.
  */
-class Persist : public ::bigip::model::Object {
+class Persist : public ::bigip::model::Typed<Persist> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/persist";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Persist(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Persist") {}
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Persist(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Persist>(::std::move(view), observation) {}
+    /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** key. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> key_value() const { return text_("key"); }
-    /** level. Default: `datacenter`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** key. */
+    ::std::optional<::std::string> key() const { return text_("key"); }
+    /** level. Default: `datacenter`. */
     ::std::optional<::std::string> level() const { return text_("level"); }
-    /** max-results. Default: `1000`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** max-results. Default: `1000`. */
     ::std::optional<::std::int64_t> max_results() const { return integer_("max-results"); }
-    /** target-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** target-name. */
     ::std::optional<::std::string> target_name() const { return text_("target-name"); }
-    /** target-type. Default: `datacenter`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** target-type. Default: `datacenter`. */
     ::std::optional<::std::string> target_type() const { return text_("target-type"); }
 };
+
+/** The words of `alternate-mode` of `gtm/pool/a`. A field gives them as a bigip::model::Word. */
+enum class PoolAAlternateMode {
+    drop_packet,             /**< `drop-packet` */
+    fallback_ip,             /**< `fallback-ip` */
+    global_availability,     /**< `global-availability` */
+    none,                    /**< `none` */
+    packet_rate,             /**< `packet-rate` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 12> catalogue_words(PoolAAlternateMode) noexcept {
+    return {{"drop-packet", "fallback-ip", "global-availability", "none", "packet-rate", "ratio", "return-to-dns",
+             "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"}};
+}
+
+/** The words of `fallback-mode` of `gtm/pool/a`. A field gives them as a bigip::model::Word. */
+enum class PoolAFallbackMode {
+    completion_rate,         /**< `completion-rate` */
+    cpu,                     /**< `cpu` */
+    drop_packet,             /**< `drop-packet` */
+    fallback_ip,             /**< `fallback-ip` */
+    fewest_hops,             /**< `fewest-hops` */
+    global_availability,     /**< `global-availability` */
+    kilobytes_per_second,    /**< `kilobytes-per-second` */
+    least_connections,       /**< `least-connections` */
+    lowest_round_trip_time,  /**< `lowest-round-trip-time` */
+    none,                    /**< `none` */
+    packet_rate,             /**< `packet-rate` */
+    quality_of_service,      /**< `quality-of-service` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 19> catalogue_words(PoolAFallbackMode) noexcept {
+    return {{"completion-rate", "cpu", "drop-packet", "fallback-ip", "fewest-hops", "global-availability",
+             "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "none", "packet-rate",
+             "quality-of-service", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology",
+             "virtual-server-capacity", "virtual-server-score"}};
+}
+
+/** The words of `load-balancing-mode` of `gtm/pool/a`. A field gives them as a bigip::model::Word. */
+enum class PoolALoadBalancingMode {
+    completion_rate,         /**< `completion-rate` */
+    cpu,                     /**< `cpu` */
+    drop_packet,             /**< `drop-packet` */
+    fallback_ip,             /**< `fallback-ip` */
+    fewest_hops,             /**< `fewest-hops` */
+    global_availability,     /**< `global-availability` */
+    kilobytes_per_second,    /**< `kilobytes-per-second` */
+    least_connections,       /**< `least-connections` */
+    lowest_round_trip_time,  /**< `lowest-round-trip-time` */
+    packet_rate,             /**< `packet-rate` */
+    quality_of_service,      /**< `quality-of-service` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 18> catalogue_words(PoolALoadBalancingMode) noexcept {
+    return {{"completion-rate", "cpu", "drop-packet", "fallback-ip", "fewest-hops", "global-availability",
+             "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "packet-rate", "quality-of-service",
+             "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity",
+             "virtual-server-score"}};
+}
+
+/** The words of `min-members-up-mode` of `gtm/pool/a`. A field gives them as a bigip::model::Word. */
+enum class PoolAMinMembersUpMode {
+    off,         /**< `off` */
+    percent,     /**< `percent` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PoolAMinMembersUpMode) noexcept {
+    return {{"off", "percent"}};
+}
 
 /**
  * gtm/pool/a.
  *
  * Kind `gtm/pool/a`. Access: read.
  */
-class PoolA : public ::bigip::model::Object {
+class PoolA : public ::bigip::model::Typed<PoolA> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/a";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoolA(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PoolA") {}
-    /** alternate-mode. Default: `round-robin`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> alternate_mode() const { return text_("alternate-mode"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> description() const { return text_("description"); }
-    /** disabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** dynamic-ratio. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> dynamic_ratio() const { return text_("dynamic-ratio"); }
-    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** fallback-ip. Default: `any`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> fallback_ip() const { return text_("fallback-ip"); }
-    /** fallback-mode. Default: `return-to-dns`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> fallback_mode() const { return text_("fallback-mode"); }
-    /** limit-max-bps. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> limit_max_bps() const { return integer_("limit-max-bps"); }
-    /** limit-max-bps-status. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> limit_max_bps_status() const { return text_("limit-max-bps-status"); }
-    /** limit-max-connections. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> limit_max_connections() const { return integer_("limit-max-connections"); }
-    /** limit-max-connections-status. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<::std::string> limit_max_connections_status() const {
-        return text_("limit-max-connections-status");
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolA(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolA>(::std::move(view), observation) {}
+    /** alternate-mode. Default: `round-robin`. */
+    ::std::optional<::bigip::model::Word<PoolAAlternateMode>> alternate_mode() const {
+        return word_<PoolAAlternateMode>("alternate-mode");
     }
-    /** limit-max-pps. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** disabled. Default: `true`. */
+    ::std::optional<bool> disabled() const { return flag_("disabled"); }
+    /** dynamic-ratio. Default: `disabled`. */
+    ::std::optional<::std::string> dynamic_ratio() const { return text_("dynamic-ratio"); }
+    /** enabled. Default: `true`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** fallback-ip. Default: `any`. */
+    ::std::optional<::bigip::Address> fallback_ip() const { return address_("fallback-ip"); }
+    /** fallback-mode. Default: `return-to-dns`. */
+    ::std::optional<::bigip::model::Word<PoolAFallbackMode>> fallback_mode() const {
+        return word_<PoolAFallbackMode>("fallback-mode");
+    }
+    /** limit-max-bps. */
+    ::std::optional<::std::int64_t> limit_max_bps() const { return integer_("limit-max-bps"); }
+    /** limit-max-bps-status. Default: `disabled`. */
+    ::std::optional<bool> limit_max_bps_status() const { return flag_("limit-max-bps-status"); }
+    /** limit-max-connections. */
+    ::std::optional<::std::int64_t> limit_max_connections() const { return integer_("limit-max-connections"); }
+    /** limit-max-connections-status. Default: `disabled`. */
+    ::std::optional<bool> limit_max_connections_status() const { return flag_("limit-max-connections-status"); }
+    /** limit-max-pps. */
     ::std::optional<::std::int64_t> limit_max_pps() const { return integer_("limit-max-pps"); }
-    /** limit-max-pps-status. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> limit_max_pps_status() const { return text_("limit-max-pps-status"); }
-    /** load-balancing-mode. Default: `round-robin`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> load_balancing_mode() const { return text_("load-balancing-mode"); }
-    /** manual-resume. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> manual_resume() const { return text_("manual-resume"); }
-    /** max-answers-returned. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit-max-pps-status. Default: `disabled`. */
+    ::std::optional<bool> limit_max_pps_status() const { return flag_("limit-max-pps-status"); }
+    /** load-balancing-mode. Default: `round-robin`. */
+    ::std::optional<::bigip::model::Word<PoolALoadBalancingMode>> load_balancing_mode() const {
+        return word_<PoolALoadBalancingMode>("load-balancing-mode");
+    }
+    /** manual-resume. Default: `disabled`. */
+    ::std::optional<bool> manual_resume() const { return flag_("manual-resume"); }
+    /** max-answers-returned. Default: `1`. */
     ::std::optional<::std::int64_t> max_answers_returned() const { return integer_("max-answers-returned"); }
-    /** monitor. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> monitor() const { return text_("monitor"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** qos-hit-ratio. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** monitor. */
+    ::std::optional<::bigip::model::MonitorRule> monitor() const { return monitors_("monitor"); }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** qos-hit-ratio. Default: `5`. */
     ::std::optional<::std::int64_t> qos_hit_ratio() const { return integer_("qos-hit-ratio"); }
-    /** qos-hops. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-hops. Default: `0`. */
     ::std::optional<::std::int64_t> qos_hops() const { return integer_("qos-hops"); }
-    /** qos-kilobytes-second. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-kilobytes-second. Default: `3`. */
     ::std::optional<::std::int64_t> qos_kilobytes_second() const { return integer_("qos-kilobytes-second"); }
-    /** qos-lcs. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-lcs. Default: `30`. */
     ::std::optional<::std::int64_t> qos_lcs() const { return integer_("qos-lcs"); }
-    /** qos-packet-rate. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-packet-rate. Default: `1`. */
     ::std::optional<::std::int64_t> qos_packet_rate() const { return integer_("qos-packet-rate"); }
-    /** qos-rtt. Default: `50`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-rtt. Default: `50`. */
     ::std::optional<::std::int64_t> qos_rtt() const { return integer_("qos-rtt"); }
-    /** qos-topology. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-topology. Default: `0`. */
     ::std::optional<::std::int64_t> qos_topology() const { return integer_("qos-topology"); }
-    /** qos-vs-capacity. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-vs-capacity. Default: `0`. */
     ::std::optional<::std::int64_t> qos_vs_capacity() const { return integer_("qos-vs-capacity"); }
-    /** qos-vs-score. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-vs-score. Default: `0`. */
     ::std::optional<::std::int64_t> qos_vs_score() const { return integer_("qos-vs-score"); }
-    /** ttl. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ttl. Default: `30`. */
     ::std::optional<::std::int64_t> ttl() const { return integer_("ttl"); }
-    /** type. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** verify-member-availability. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> verify_member_availability() const { return text_("verify-member-availability"); }
-    /** members. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> members() const { return text_("members"); }
+    /** verify-member-availability. Default: `enabled`. */
+    ::std::optional<bool> verify_member_availability() const { return flag_("verify-member-availability"); }
+    /** members. */
+    ::bigip::model::Parts<::bigip::model::gtm::PoolAMember> members() const {
+        return parts_<::bigip::model::gtm::PoolAMember>("members", "gtm/pool/a/members");
+    }
+    /** from. */
+    ::std::optional<::std::vector<::std::string>> from() const { return list_<::std::string>("from"); }
+    /** min. */
+    ::std::optional<::std::int64_t> min() const { return integer_("min"); }
+    /** min-members-up-mode. */
+    ::std::optional<::bigip::model::Word<PoolAMinMembersUpMode>> min_members_up_mode() const {
+        return word_<PoolAMinMembersUpMode>("min-members-up-mode");
+    }
+    /** of. */
+    ::std::optional<::std::vector<::std::string>> of() const { return list_<::std::string>("of"); }
+    /** ratio. */
+    ::std::optional<bool> ratio() const { return flag_("ratio"); }
+    /** require. */
+    ::std::optional<::std::int64_t> require() const { return integer_("require"); }
 };
 
 /**
  * gtm/pool/a/members.
  *
- * Kind `gtm/pool/a/members`. Access: refer.
+ * Kind `gtm/pool/a/members`. Access: read.
  */
-class PoolAMembers : public ::bigip::model::Object {
+class PoolAMember : public ::bigip::model::Typed<PoolAMember> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/a/members";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoolAMembers(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoolAMembers") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolAMember(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolAMember>(::std::move(view), observation) {}
+    /** member-order. */
+    ::std::optional<::std::int64_t> member_order() const { return integer_("member-order"); }
+    /** ratio. Default: `1`. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+    /** enabled. Default: `true`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** monitor. Default: `default`. */
+    ::std::optional<::std::string> monitor() const { return text_("monitor"); }
 };
+
+/** The words of `alternate-mode` of `gtm/pool/aaaa`. A field gives them as a bigip::model::Word. */
+enum class PoolAaaaAlternateMode {
+    drop_packet,             /**< `drop-packet` */
+    fallback_ip,             /**< `fallback-ip` */
+    global_availability,     /**< `global-availability` */
+    none,                    /**< `none` */
+    packet_rate,             /**< `packet-rate` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 12> catalogue_words(PoolAaaaAlternateMode) noexcept {
+    return {{"drop-packet", "fallback-ip", "global-availability", "none", "packet-rate", "ratio", "return-to-dns",
+             "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"}};
+}
+
+/** The words of `fallback-mode` of `gtm/pool/aaaa`. A field gives them as a bigip::model::Word. */
+enum class PoolAaaaFallbackMode {
+    completion_rate,         /**< `completion-rate` */
+    cpu,                     /**< `cpu` */
+    drop_packet,             /**< `drop-packet` */
+    fallback_ip,             /**< `fallback-ip` */
+    fewest_hops,             /**< `fewest-hops` */
+    global_availability,     /**< `global-availability` */
+    kilobytes_per_second,    /**< `kilobytes-per-second` */
+    least_connections,       /**< `least-connections` */
+    lowest_round_trip_time,  /**< `lowest-round-trip-time` */
+    none,                    /**< `none` */
+    packet_rate,             /**< `packet-rate` */
+    quality_of_service,      /**< `quality-of-service` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 19> catalogue_words(PoolAaaaFallbackMode) noexcept {
+    return {{"completion-rate", "cpu", "drop-packet", "fallback-ip", "fewest-hops", "global-availability",
+             "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "none", "packet-rate",
+             "quality-of-service", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology",
+             "virtual-server-capacity", "virtual-server-score"}};
+}
+
+/** The words of `load-balancing-mode` of `gtm/pool/aaaa`. A field gives them as a bigip::model::Word. */
+enum class PoolAaaaLoadBalancingMode {
+    completion_rate,         /**< `completion-rate` */
+    cpu,                     /**< `cpu` */
+    drop_packet,             /**< `drop-packet` */
+    fallback_ip,             /**< `fallback-ip` */
+    fewest_hops,             /**< `fewest-hops` */
+    global_availability,     /**< `global-availability` */
+    kilobytes_per_second,    /**< `kilobytes-per-second` */
+    least_connections,       /**< `least-connections` */
+    lowest_round_trip_time,  /**< `lowest-round-trip-time` */
+    packet_rate,             /**< `packet-rate` */
+    quality_of_service,      /**< `quality-of-service` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 18> catalogue_words(PoolAaaaLoadBalancingMode) noexcept {
+    return {{"completion-rate", "cpu", "drop-packet", "fallback-ip", "fewest-hops", "global-availability",
+             "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "packet-rate", "quality-of-service",
+             "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity",
+             "virtual-server-score"}};
+}
 
 /**
  * gtm/pool/aaaa.
  *
  * Kind `gtm/pool/aaaa`. Access: read.
  */
-class PoolAaaa : public ::bigip::model::Object {
+class PoolAaaa : public ::bigip::model::Typed<PoolAaaa> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/aaaa";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoolAaaa(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PoolAaaa") {}
-    /** alternate-mode. Default: `round-robin`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> alternate_mode() const { return text_("alternate-mode"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> description() const { return text_("description"); }
-    /** disabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** dynamic-ratio. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> dynamic_ratio() const { return text_("dynamic-ratio"); }
-    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** fallback-ip. Default: `any`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> fallback_ip() const { return text_("fallback-ip"); }
-    /** fallback-mode. Default: `return-to-dns`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> fallback_mode() const { return text_("fallback-mode"); }
-    /** limit-max-bps. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> limit_max_bps() const { return integer_("limit-max-bps"); }
-    /** limit-max-bps-status. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> limit_max_bps_status() const { return text_("limit-max-bps-status"); }
-    /** limit-max-connections. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> limit_max_connections() const { return integer_("limit-max-connections"); }
-    /** limit-max-connections-status. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<::std::string> limit_max_connections_status() const {
-        return text_("limit-max-connections-status");
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolAaaa(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolAaaa>(::std::move(view), observation) {}
+    /** alternate-mode. Default: `round-robin`. */
+    ::std::optional<::bigip::model::Word<PoolAaaaAlternateMode>> alternate_mode() const {
+        return word_<PoolAaaaAlternateMode>("alternate-mode");
     }
-    /** limit-max-pps. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** disabled. Default: `true`. */
+    ::std::optional<bool> disabled() const { return flag_("disabled"); }
+    /** dynamic-ratio. Default: `disabled`. */
+    ::std::optional<::std::string> dynamic_ratio() const { return text_("dynamic-ratio"); }
+    /** enabled. Default: `true`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** fallback-ip. Default: `any`. */
+    ::std::optional<::bigip::Address> fallback_ip() const { return address_("fallback-ip"); }
+    /** fallback-mode. Default: `return-to-dns`. */
+    ::std::optional<::bigip::model::Word<PoolAaaaFallbackMode>> fallback_mode() const {
+        return word_<PoolAaaaFallbackMode>("fallback-mode");
+    }
+    /** limit-max-bps. */
+    ::std::optional<::std::int64_t> limit_max_bps() const { return integer_("limit-max-bps"); }
+    /** limit-max-bps-status. Default: `disabled`. */
+    ::std::optional<bool> limit_max_bps_status() const { return flag_("limit-max-bps-status"); }
+    /** limit-max-connections. */
+    ::std::optional<::std::int64_t> limit_max_connections() const { return integer_("limit-max-connections"); }
+    /** limit-max-connections-status. Default: `disabled`. */
+    ::std::optional<bool> limit_max_connections_status() const { return flag_("limit-max-connections-status"); }
+    /** limit-max-pps. */
     ::std::optional<::std::int64_t> limit_max_pps() const { return integer_("limit-max-pps"); }
-    /** limit-max-pps-status. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> limit_max_pps_status() const { return text_("limit-max-pps-status"); }
-    /** load-balancing-mode. Default: `round-robin`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> load_balancing_mode() const { return text_("load-balancing-mode"); }
-    /** manual-resume. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> manual_resume() const { return text_("manual-resume"); }
-    /** max-answers-returned. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit-max-pps-status. Default: `disabled`. */
+    ::std::optional<bool> limit_max_pps_status() const { return flag_("limit-max-pps-status"); }
+    /** load-balancing-mode. Default: `round-robin`. */
+    ::std::optional<::bigip::model::Word<PoolAaaaLoadBalancingMode>> load_balancing_mode() const {
+        return word_<PoolAaaaLoadBalancingMode>("load-balancing-mode");
+    }
+    /** manual-resume. Default: `disabled`. */
+    ::std::optional<bool> manual_resume() const { return flag_("manual-resume"); }
+    /** max-answers-returned. Default: `1`. */
     ::std::optional<::std::int64_t> max_answers_returned() const { return integer_("max-answers-returned"); }
-    /** monitor. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> monitor() const { return text_("monitor"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** qos-hit-ratio. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** monitor. */
+    ::std::optional<::bigip::model::MonitorRule> monitor() const { return monitors_("monitor"); }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** qos-hit-ratio. Default: `5`. */
     ::std::optional<::std::int64_t> qos_hit_ratio() const { return integer_("qos-hit-ratio"); }
-    /** qos-hops. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-hops. Default: `0`. */
     ::std::optional<::std::int64_t> qos_hops() const { return integer_("qos-hops"); }
-    /** qos-kilobytes-second. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-kilobytes-second. Default: `3`. */
     ::std::optional<::std::int64_t> qos_kilobytes_second() const { return integer_("qos-kilobytes-second"); }
-    /** qos-lcs. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-lcs. Default: `30`. */
     ::std::optional<::std::int64_t> qos_lcs() const { return integer_("qos-lcs"); }
-    /** qos-packet-rate. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-packet-rate. Default: `1`. */
     ::std::optional<::std::int64_t> qos_packet_rate() const { return integer_("qos-packet-rate"); }
-    /** qos-rtt. Default: `50`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-rtt. Default: `50`. */
     ::std::optional<::std::int64_t> qos_rtt() const { return integer_("qos-rtt"); }
-    /** qos-topology. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-topology. Default: `0`. */
     ::std::optional<::std::int64_t> qos_topology() const { return integer_("qos-topology"); }
-    /** qos-vs-capacity. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-vs-capacity. Default: `0`. */
     ::std::optional<::std::int64_t> qos_vs_capacity() const { return integer_("qos-vs-capacity"); }
-    /** qos-vs-score. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-vs-score. Default: `0`. */
     ::std::optional<::std::int64_t> qos_vs_score() const { return integer_("qos-vs-score"); }
-    /** ttl. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ttl. Default: `30`. */
     ::std::optional<::std::int64_t> ttl() const { return integer_("ttl"); }
-    /** type. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** verify-member-availability. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> verify_member_availability() const { return text_("verify-member-availability"); }
-    /** members. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> members() const { return text_("members"); }
+    /** verify-member-availability. Default: `enabled`. */
+    ::std::optional<bool> verify_member_availability() const { return flag_("verify-member-availability"); }
+    /** members. */
+    ::bigip::model::Parts<::bigip::model::gtm::PoolAaaaMember> members() const {
+        return parts_<::bigip::model::gtm::PoolAaaaMember>("members", "gtm/pool/aaaa/members");
+    }
+    /** from. */
+    ::std::optional<::std::vector<::std::string>> from() const { return list_<::std::string>("from"); }
+    /** min. */
+    ::std::optional<::std::int64_t> min() const { return integer_("min"); }
+    /** of. */
+    ::std::optional<::std::vector<::std::string>> of() const { return list_<::std::string>("of"); }
+    /** ratio. */
+    ::std::optional<bool> ratio() const { return flag_("ratio"); }
+    /** require. */
+    ::std::optional<::std::int64_t> require() const { return integer_("require"); }
 };
 
 /**
  * gtm/pool/aaaa/members.
  *
- * Kind `gtm/pool/aaaa/members`. Access: refer.
+ * Kind `gtm/pool/aaaa/members`. Access: read.
  */
-class PoolAaaaMembers : public ::bigip::model::Object {
+class PoolAaaaMember : public ::bigip::model::Typed<PoolAaaaMember> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/aaaa/members";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoolAaaaMembers(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoolAaaaMembers") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolAaaaMember(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolAaaaMember>(::std::move(view), observation) {}
+    /** member-order. */
+    ::std::optional<::std::int64_t> member_order() const { return integer_("member-order"); }
+    /** ratio. Default: `1`. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+    /** enabled. Default: `true`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** monitor. Default: `default`. */
+    ::std::optional<::std::string> monitor() const { return text_("monitor"); }
 };
+
+/** The words of `alternate-mode` of `gtm/pool/cname`. A field gives them as a bigip::model::Word. */
+enum class PoolCnameAlternateMode {
+    drop_packet,             /**< `drop-packet` */
+    global_availability,     /**< `global-availability` */
+    none,                    /**< `none` */
+    packet_rate,             /**< `packet-rate` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 11> catalogue_words(PoolCnameAlternateMode) noexcept {
+    return {{"drop-packet", "global-availability", "none", "packet-rate", "ratio", "return-to-dns", "round-robin",
+             "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"}};
+}
+
+/** The words of `fallback-mode` of `gtm/pool/cname`. A field gives them as a bigip::model::Word. */
+enum class PoolCnameFallbackMode {
+    completion_rate,         /**< `completion-rate` */
+    cpu,                     /**< `cpu` */
+    drop_packet,             /**< `drop-packet` */
+    fewest_hops,             /**< `fewest-hops` */
+    global_availability,     /**< `global-availability` */
+    kilobytes_per_second,    /**< `kilobytes-per-second` */
+    least_connections,       /**< `least-connections` */
+    lowest_round_trip_time,  /**< `lowest-round-trip-time` */
+    none,                    /**< `none` */
+    packet_rate,             /**< `packet-rate` */
+    quality_of_service,      /**< `quality-of-service` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 18> catalogue_words(PoolCnameFallbackMode) noexcept {
+    return {{"completion-rate", "cpu", "drop-packet", "fewest-hops", "global-availability", "kilobytes-per-second",
+             "least-connections", "lowest-round-trip-time", "none", "packet-rate", "quality-of-service", "ratio",
+             "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity",
+             "virtual-server-score"}};
+}
+
+/** The words of `load-balancing-mode` of `gtm/pool/cname`. A field gives them as a bigip::model::Word. */
+enum class PoolCnameLoadBalancingMode {
+    completion_rate,         /**< `completion-rate` */
+    cpu,                     /**< `cpu` */
+    drop_packet,             /**< `drop-packet` */
+    fewest_hops,             /**< `fewest-hops` */
+    global_availability,     /**< `global-availability` */
+    kilobytes_per_second,    /**< `kilobytes-per-second` */
+    least_connections,       /**< `least-connections` */
+    lowest_round_trip_time,  /**< `lowest-round-trip-time` */
+    packet_rate,             /**< `packet-rate` */
+    quality_of_service,      /**< `quality-of-service` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 17> catalogue_words(PoolCnameLoadBalancingMode) noexcept {
+    return {{"completion-rate", "cpu", "drop-packet", "fewest-hops", "global-availability", "kilobytes-per-second",
+             "least-connections", "lowest-round-trip-time", "packet-rate", "quality-of-service", "ratio",
+             "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity",
+             "virtual-server-score"}};
+}
 
 /**
  * gtm/pool/cname.
  *
  * Kind `gtm/pool/cname`. Access: read.
  */
-class PoolCname : public ::bigip::model::Object {
+class PoolCname : public ::bigip::model::Typed<PoolCname> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/cname";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoolCname(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PoolCname") {}
-    /** alternate-mode. Default: `round-robin`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> alternate_mode() const { return text_("alternate-mode"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolCname(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolCname>(::std::move(view), observation) {}
+    /** alternate-mode. Default: `round-robin`. */
+    ::std::optional<::bigip::model::Word<PoolCnameAlternateMode>> alternate_mode() const {
+        return word_<PoolCnameAlternateMode>("alternate-mode");
+    }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** disabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** disabled. Default: `true`. */
     ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** dynamic-ratio. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** dynamic-ratio. Default: `disabled`. */
     ::std::optional<::std::string> dynamic_ratio() const { return text_("dynamic-ratio"); }
-    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** enabled. Default: `true`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** fallback-mode. Default: `return-to-dns`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> fallback_mode() const { return text_("fallback-mode"); }
-    /** load-balancing-mode. Default: `round-robin`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> load_balancing_mode() const { return text_("load-balancing-mode"); }
-    /** manual-resume. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> manual_resume() const { return text_("manual-resume"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** qos-hit-ratio. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** fallback-mode. Default: `return-to-dns`. */
+    ::std::optional<::bigip::model::Word<PoolCnameFallbackMode>> fallback_mode() const {
+        return word_<PoolCnameFallbackMode>("fallback-mode");
+    }
+    /** load-balancing-mode. Default: `round-robin`. */
+    ::std::optional<::bigip::model::Word<PoolCnameLoadBalancingMode>> load_balancing_mode() const {
+        return word_<PoolCnameLoadBalancingMode>("load-balancing-mode");
+    }
+    /** manual-resume. Default: `disabled`. */
+    ::std::optional<bool> manual_resume() const { return flag_("manual-resume"); }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** qos-hit-ratio. Default: `5`. */
     ::std::optional<::std::int64_t> qos_hit_ratio() const { return integer_("qos-hit-ratio"); }
-    /** qos-hops. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-hops. Default: `0`. */
     ::std::optional<::std::int64_t> qos_hops() const { return integer_("qos-hops"); }
-    /** qos-kilobytes-second. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-kilobytes-second. Default: `3`. */
     ::std::optional<::std::int64_t> qos_kilobytes_second() const { return integer_("qos-kilobytes-second"); }
-    /** qos-lcs. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-lcs. Default: `30`. */
     ::std::optional<::std::int64_t> qos_lcs() const { return integer_("qos-lcs"); }
-    /** qos-packet-rate. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-packet-rate. Default: `1`. */
     ::std::optional<::std::int64_t> qos_packet_rate() const { return integer_("qos-packet-rate"); }
-    /** qos-rtt. Default: `50`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-rtt. Default: `50`. */
     ::std::optional<::std::int64_t> qos_rtt() const { return integer_("qos-rtt"); }
-    /** qos-topology. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-topology. Default: `0`. */
     ::std::optional<::std::int64_t> qos_topology() const { return integer_("qos-topology"); }
-    /** qos-vs-capacity. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-vs-capacity. Default: `0`. */
     ::std::optional<::std::int64_t> qos_vs_capacity() const { return integer_("qos-vs-capacity"); }
-    /** qos-vs-score. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-vs-score. Default: `0`. */
     ::std::optional<::std::int64_t> qos_vs_score() const { return integer_("qos-vs-score"); }
-    /** ttl. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ttl. Default: `30`. */
     ::std::optional<::std::int64_t> ttl() const { return integer_("ttl"); }
-    /** type. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** verify-member-availability. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> verify_member_availability() const { return text_("verify-member-availability"); }
-    /** members. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> members() const { return text_("members"); }
+    /** verify-member-availability. Default: `enabled`. */
+    ::std::optional<bool> verify_member_availability() const { return flag_("verify-member-availability"); }
+    /** members. */
+    ::bigip::model::Parts<::bigip::model::gtm::PoolCnameMember> members() const {
+        return parts_<::bigip::model::gtm::PoolCnameMember>("members", "gtm/pool/cname/members");
+    }
+    /** ratio. */
+    ::std::optional<bool> ratio() const { return flag_("ratio"); }
 };
 
 /**
  * gtm/pool/cname/members.
  *
- * Kind `gtm/pool/cname/members`. Access: refer.
+ * Kind `gtm/pool/cname/members`. Access: read.
  */
-class PoolCnameMembers : public ::bigip::model::Object {
+class PoolCnameMember : public ::bigip::model::Typed<PoolCnameMember> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/cname/members";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoolCnameMembers(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoolCnameMembers") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolCnameMember(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolCnameMember>(::std::move(view), observation) {}
+    /** member-order. */
+    ::std::optional<::std::int64_t> member_order() const { return integer_("member-order"); }
+    /** ratio. Default: `1`. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+    /** enabled. Default: `true`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
+
+/** The words of `alternate-mode` of `gtm/pool/https`. A field gives them as a bigip::model::Word. */
+enum class PoolHttpsAlternateMode {
+    drop_packet,             /**< `drop-packet` */
+    fallback_ip,             /**< `fallback-ip` */
+    global_availability,     /**< `global-availability` */
+    none,                    /**< `none` */
+    packet_rate,             /**< `packet-rate` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 12> catalogue_words(PoolHttpsAlternateMode) noexcept {
+    return {{"drop-packet", "fallback-ip", "global-availability", "none", "packet-rate", "ratio", "return-to-dns",
+             "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"}};
+}
+
+/** The words of `fallback-mode` of `gtm/pool/https`. A field gives them as a bigip::model::Word. */
+enum class PoolHttpsFallbackMode {
+    completion_rate,         /**< `completion-rate` */
+    cpu,                     /**< `cpu` */
+    drop_packet,             /**< `drop-packet` */
+    fallback_ip,             /**< `fallback-ip` */
+    fewest_hops,             /**< `fewest-hops` */
+    global_availability,     /**< `global-availability` */
+    kilobytes_per_second,    /**< `kilobytes-per-second` */
+    least_connections,       /**< `least-connections` */
+    lowest_round_trip_time,  /**< `lowest-round-trip-time` */
+    none,                    /**< `none` */
+    packet_rate,             /**< `packet-rate` */
+    quality_of_service,      /**< `quality-of-service` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 19> catalogue_words(PoolHttpsFallbackMode) noexcept {
+    return {{"completion-rate", "cpu", "drop-packet", "fallback-ip", "fewest-hops", "global-availability",
+             "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "none", "packet-rate",
+             "quality-of-service", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology",
+             "virtual-server-capacity", "virtual-server-score"}};
+}
+
+/** The words of `load-balancing-mode` of `gtm/pool/https`. A field gives them as a bigip::model::Word. */
+enum class PoolHttpsLoadBalancingMode {
+    completion_rate,         /**< `completion-rate` */
+    cpu,                     /**< `cpu` */
+    drop_packet,             /**< `drop-packet` */
+    fallback_ip,             /**< `fallback-ip` */
+    fewest_hops,             /**< `fewest-hops` */
+    global_availability,     /**< `global-availability` */
+    kilobytes_per_second,    /**< `kilobytes-per-second` */
+    least_connections,       /**< `least-connections` */
+    lowest_round_trip_time,  /**< `lowest-round-trip-time` */
+    packet_rate,             /**< `packet-rate` */
+    quality_of_service,      /**< `quality-of-service` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 18> catalogue_words(PoolHttpsLoadBalancingMode) noexcept {
+    return {{"completion-rate", "cpu", "drop-packet", "fallback-ip", "fewest-hops", "global-availability",
+             "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "packet-rate", "quality-of-service",
+             "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity",
+             "virtual-server-score"}};
+}
+
+/** The words of `min-members-up-mode` of `gtm/pool/https`. A field gives them as a bigip::model::Word. */
+enum class PoolHttpsMinMembersUpMode {
+    off,         /**< `off` */
+    percent,     /**< `percent` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PoolHttpsMinMembersUpMode) noexcept {
+    return {{"off", "percent"}};
+}
 
 /**
  * gtm/pool/https.
  *
- * Kind `gtm/pool/https`. Access: refer.
+ * Kind `gtm/pool/https`. Access: read.
  */
-class PoolHttps : public ::bigip::model::Object {
+class PoolHttps : public ::bigip::model::Typed<PoolHttps> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/https";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoolHttps(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PoolHttps") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolHttps(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolHttps>(::std::move(view), observation) {}
+    /** alternate-mode. */
+    ::std::optional<::bigip::model::Word<PoolHttpsAlternateMode>> alternate_mode() const {
+        return word_<PoolHttpsAlternateMode>("alternate-mode");
+    }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** fallback-mode. */
+    ::std::optional<::bigip::model::Word<PoolHttpsFallbackMode>> fallback_mode() const {
+        return word_<PoolHttpsFallbackMode>("fallback-mode");
+    }
+    /** load-balancing-mode. */
+    ::std::optional<::bigip::model::Word<PoolHttpsLoadBalancingMode>> load_balancing_mode() const {
+        return word_<PoolHttpsLoadBalancingMode>("load-balancing-mode");
+    }
+    /** manual-resume. */
+    ::std::optional<bool> manual_resume() const { return flag_("manual-resume"); }
+    /** max-answers-returned. */
+    ::std::optional<::std::int64_t> max_answers_returned() const { return integer_("max-answers-returned"); }
+    /** min-members-up-mode. */
+    ::std::optional<::bigip::model::Word<PoolHttpsMinMembersUpMode>> min_members_up_mode() const {
+        return word_<PoolHttpsMinMembersUpMode>("min-members-up-mode");
+    }
+    /** qos-hit-ratio. */
+    ::std::optional<::std::int64_t> qos_hit_ratio() const { return integer_("qos-hit-ratio"); }
+    /** qos-hops. */
+    ::std::optional<::std::int64_t> qos_hops() const { return integer_("qos-hops"); }
+    /** qos-kilobytes-second. */
+    ::std::optional<::std::int64_t> qos_kilobytes_second() const { return integer_("qos-kilobytes-second"); }
+    /** qos-lcs. */
+    ::std::optional<::std::int64_t> qos_lcs() const { return integer_("qos-lcs"); }
+    /** qos-packet-rate. */
+    ::std::optional<::std::int64_t> qos_packet_rate() const { return integer_("qos-packet-rate"); }
+    /** qos-rtt. */
+    ::std::optional<::std::int64_t> qos_rtt() const { return integer_("qos-rtt"); }
+    /** qos-topology. */
+    ::std::optional<::std::int64_t> qos_topology() const { return integer_("qos-topology"); }
+    /** qos-vs-capacity. */
+    ::std::optional<::std::int64_t> qos_vs_capacity() const { return integer_("qos-vs-capacity"); }
+    /** qos-vs-score. */
+    ::std::optional<::std::int64_t> qos_vs_score() const { return integer_("qos-vs-score"); }
+    /** ratio. */
+    ::std::optional<bool> ratio() const { return flag_("ratio"); }
+    /** ttl. */
+    ::std::optional<::std::int64_t> ttl() const { return integer_("ttl"); }
+    /** verify-member-availability. */
+    ::std::optional<bool> verify_member_availability() const { return flag_("verify-member-availability"); }
+    /** members. */
+    ::bigip::model::Parts<::bigip::model::gtm::PoolHttpsMember> members() const {
+        return parts_<::bigip::model::gtm::PoolHttpsMember>("members", "gtm/pool/https/members");
+    }
 };
 
 /**
  * gtm/pool/https/members.
  *
- * Kind `gtm/pool/https/members`. Access: refer.
+ * Kind `gtm/pool/https/members`. Access: read.
  */
-class PoolHttpsMembers : public ::bigip::model::Object {
+class PoolHttpsMember : public ::bigip::model::Typed<PoolHttpsMember> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/https/members";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoolHttpsMembers(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoolHttpsMembers") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolHttpsMember(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolHttpsMember>(::std::move(view), observation) {}
+    /** member-order. */
+    ::std::optional<::std::int64_t> member_order() const { return integer_("member-order"); }
+    /** ratio. Default: `1`. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+    /** enabled. Default: `true`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
+
+/** The words of `alternate-mode` of `gtm/pool/mx`. A field gives them as a bigip::model::Word. */
+enum class PoolMxAlternateMode {
+    drop_packet,             /**< `drop-packet` */
+    global_availability,     /**< `global-availability` */
+    none,                    /**< `none` */
+    packet_rate,             /**< `packet-rate` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 11> catalogue_words(PoolMxAlternateMode) noexcept {
+    return {{"drop-packet", "global-availability", "none", "packet-rate", "ratio", "return-to-dns", "round-robin",
+             "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"}};
+}
+
+/** The words of `fallback-mode` of `gtm/pool/mx`. A field gives them as a bigip::model::Word. */
+enum class PoolMxFallbackMode {
+    completion_rate,         /**< `completion-rate` */
+    cpu,                     /**< `cpu` */
+    drop_packet,             /**< `drop-packet` */
+    fewest_hops,             /**< `fewest-hops` */
+    global_availability,     /**< `global-availability` */
+    kilobytes_per_second,    /**< `kilobytes-per-second` */
+    least_connections,       /**< `least-connections` */
+    lowest_round_trip_time,  /**< `lowest-round-trip-time` */
+    none,                    /**< `none` */
+    packet_rate,             /**< `packet-rate` */
+    quality_of_service,      /**< `quality-of-service` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 18> catalogue_words(PoolMxFallbackMode) noexcept {
+    return {{"completion-rate", "cpu", "drop-packet", "fewest-hops", "global-availability", "kilobytes-per-second",
+             "least-connections", "lowest-round-trip-time", "none", "packet-rate", "quality-of-service", "ratio",
+             "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity",
+             "virtual-server-score"}};
+}
+
+/** The words of `load-balancing-mode` of `gtm/pool/mx`. A field gives them as a bigip::model::Word. */
+enum class PoolMxLoadBalancingMode {
+    completion_rate,         /**< `completion-rate` */
+    cpu,                     /**< `cpu` */
+    drop_packet,             /**< `drop-packet` */
+    fewest_hops,             /**< `fewest-hops` */
+    global_availability,     /**< `global-availability` */
+    kilobytes_per_second,    /**< `kilobytes-per-second` */
+    least_connections,       /**< `least-connections` */
+    lowest_round_trip_time,  /**< `lowest-round-trip-time` */
+    packet_rate,             /**< `packet-rate` */
+    quality_of_service,      /**< `quality-of-service` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 17> catalogue_words(PoolMxLoadBalancingMode) noexcept {
+    return {{"completion-rate", "cpu", "drop-packet", "fewest-hops", "global-availability", "kilobytes-per-second",
+             "least-connections", "lowest-round-trip-time", "packet-rate", "quality-of-service", "ratio",
+             "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity",
+             "virtual-server-score"}};
+}
 
 /**
  * gtm/pool/mx.
  *
  * Kind `gtm/pool/mx`. Access: read.
  */
-class PoolMx : public ::bigip::model::Object {
+class PoolMx : public ::bigip::model::Typed<PoolMx> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/mx";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoolMx(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PoolMx") {}
-    /** alternate-mode. Default: `round-robin`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> alternate_mode() const { return text_("alternate-mode"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolMx(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolMx>(::std::move(view), observation) {}
+    /** alternate-mode. Default: `round-robin`. */
+    ::std::optional<::bigip::model::Word<PoolMxAlternateMode>> alternate_mode() const {
+        return word_<PoolMxAlternateMode>("alternate-mode");
+    }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** disabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** disabled. Default: `true`. */
     ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** dynamic-ratio. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** dynamic-ratio. Default: `disabled`. */
     ::std::optional<::std::string> dynamic_ratio() const { return text_("dynamic-ratio"); }
-    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** enabled. Default: `true`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** fallback-mode. Default: `return-to-dns`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> fallback_mode() const { return text_("fallback-mode"); }
-    /** load-balancing-mode. Default: `round-robin`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> load_balancing_mode() const { return text_("load-balancing-mode"); }
-    /** manual-resume. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> manual_resume() const { return text_("manual-resume"); }
-    /** max-answers-returned. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** fallback-mode. Default: `return-to-dns`. */
+    ::std::optional<::bigip::model::Word<PoolMxFallbackMode>> fallback_mode() const {
+        return word_<PoolMxFallbackMode>("fallback-mode");
+    }
+    /** load-balancing-mode. Default: `round-robin`. */
+    ::std::optional<::bigip::model::Word<PoolMxLoadBalancingMode>> load_balancing_mode() const {
+        return word_<PoolMxLoadBalancingMode>("load-balancing-mode");
+    }
+    /** manual-resume. Default: `disabled`. */
+    ::std::optional<bool> manual_resume() const { return flag_("manual-resume"); }
+    /** max-answers-returned. Default: `1`. */
     ::std::optional<::std::int64_t> max_answers_returned() const { return integer_("max-answers-returned"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** qos-hit-ratio. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** qos-hit-ratio. Default: `5`. */
     ::std::optional<::std::int64_t> qos_hit_ratio() const { return integer_("qos-hit-ratio"); }
-    /** qos-hops. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-hops. Default: `0`. */
     ::std::optional<::std::int64_t> qos_hops() const { return integer_("qos-hops"); }
-    /** qos-kilobytes-second. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-kilobytes-second. Default: `3`. */
     ::std::optional<::std::int64_t> qos_kilobytes_second() const { return integer_("qos-kilobytes-second"); }
-    /** qos-lcs. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-lcs. Default: `30`. */
     ::std::optional<::std::int64_t> qos_lcs() const { return integer_("qos-lcs"); }
-    /** qos-packet-rate. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-packet-rate. Default: `1`. */
     ::std::optional<::std::int64_t> qos_packet_rate() const { return integer_("qos-packet-rate"); }
-    /** qos-rtt. Default: `50`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-rtt. Default: `50`. */
     ::std::optional<::std::int64_t> qos_rtt() const { return integer_("qos-rtt"); }
-    /** qos-topology. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-topology. Default: `0`. */
     ::std::optional<::std::int64_t> qos_topology() const { return integer_("qos-topology"); }
-    /** qos-vs-capacity. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-vs-capacity. Default: `0`. */
     ::std::optional<::std::int64_t> qos_vs_capacity() const { return integer_("qos-vs-capacity"); }
-    /** qos-vs-score. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-vs-score. Default: `0`. */
     ::std::optional<::std::int64_t> qos_vs_score() const { return integer_("qos-vs-score"); }
-    /** ttl. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ttl. Default: `30`. */
     ::std::optional<::std::int64_t> ttl() const { return integer_("ttl"); }
-    /** type. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** verify-member-availability. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> verify_member_availability() const { return text_("verify-member-availability"); }
-    /** members. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> members() const { return text_("members"); }
+    /** verify-member-availability. Default: `enabled`. */
+    ::std::optional<bool> verify_member_availability() const { return flag_("verify-member-availability"); }
+    /** members. */
+    ::bigip::model::Parts<::bigip::model::gtm::PoolMxMember> members() const {
+        return parts_<::bigip::model::gtm::PoolMxMember>("members", "gtm/pool/mx/members");
+    }
+    /** ratio. */
+    ::std::optional<bool> ratio() const { return flag_("ratio"); }
 };
 
 /**
  * gtm/pool/mx/members.
  *
- * Kind `gtm/pool/mx/members`. Access: refer.
+ * Kind `gtm/pool/mx/members`. Access: read.
  */
-class PoolMxMembers : public ::bigip::model::Object {
+class PoolMxMember : public ::bigip::model::Typed<PoolMxMember> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/mx/members";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoolMxMembers(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoolMxMembers") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolMxMember(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolMxMember>(::std::move(view), observation) {}
+    /** member-order. */
+    ::std::optional<::std::int64_t> member_order() const { return integer_("member-order"); }
+    /** ratio. Default: `1`. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+    /** enabled. Default: `true`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
+
+/** The words of `alternate-mode` of `gtm/pool/naptr`. A field gives them as a bigip::model::Word. */
+enum class PoolNaptrAlternateMode {
+    drop_packet,             /**< `drop-packet` */
+    global_availability,     /**< `global-availability` */
+    none,                    /**< `none` */
+    packet_rate,             /**< `packet-rate` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 11> catalogue_words(PoolNaptrAlternateMode) noexcept {
+    return {{"drop-packet", "global-availability", "none", "packet-rate", "ratio", "return-to-dns", "round-robin",
+             "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"}};
+}
+
+/** The words of `fallback-mode` of `gtm/pool/naptr`. A field gives them as a bigip::model::Word. */
+enum class PoolNaptrFallbackMode {
+    completion_rate,         /**< `completion-rate` */
+    cpu,                     /**< `cpu` */
+    drop_packet,             /**< `drop-packet` */
+    fewest_hops,             /**< `fewest-hops` */
+    global_availability,     /**< `global-availability` */
+    kilobytes_per_second,    /**< `kilobytes-per-second` */
+    least_connections,       /**< `least-connections` */
+    lowest_round_trip_time,  /**< `lowest-round-trip-time` */
+    none,                    /**< `none` */
+    packet_rate,             /**< `packet-rate` */
+    quality_of_service,      /**< `quality-of-service` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 18> catalogue_words(PoolNaptrFallbackMode) noexcept {
+    return {{"completion-rate", "cpu", "drop-packet", "fewest-hops", "global-availability", "kilobytes-per-second",
+             "least-connections", "lowest-round-trip-time", "none", "packet-rate", "quality-of-service", "ratio",
+             "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity",
+             "virtual-server-score"}};
+}
+
+/** The words of `load-balancing-mode` of `gtm/pool/naptr`. A field gives them as a bigip::model::Word. */
+enum class PoolNaptrLoadBalancingMode {
+    completion_rate,         /**< `completion-rate` */
+    cpu,                     /**< `cpu` */
+    drop_packet,             /**< `drop-packet` */
+    fewest_hops,             /**< `fewest-hops` */
+    global_availability,     /**< `global-availability` */
+    kilobytes_per_second,    /**< `kilobytes-per-second` */
+    least_connections,       /**< `least-connections` */
+    lowest_round_trip_time,  /**< `lowest-round-trip-time` */
+    packet_rate,             /**< `packet-rate` */
+    quality_of_service,      /**< `quality-of-service` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 17> catalogue_words(PoolNaptrLoadBalancingMode) noexcept {
+    return {{"completion-rate", "cpu", "drop-packet", "fewest-hops", "global-availability", "kilobytes-per-second",
+             "least-connections", "lowest-round-trip-time", "packet-rate", "quality-of-service", "ratio",
+             "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity",
+             "virtual-server-score"}};
+}
 
 /**
  * gtm/pool/naptr.
  *
  * Kind `gtm/pool/naptr`. Access: read.
  */
-class PoolNaptr : public ::bigip::model::Object {
+class PoolNaptr : public ::bigip::model::Typed<PoolNaptr> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/naptr";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoolNaptr(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PoolNaptr") {}
-    /** alternate-mode. Default: `round-robin`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> alternate_mode() const { return text_("alternate-mode"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolNaptr(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolNaptr>(::std::move(view), observation) {}
+    /** alternate-mode. Default: `round-robin`. */
+    ::std::optional<::bigip::model::Word<PoolNaptrAlternateMode>> alternate_mode() const {
+        return word_<PoolNaptrAlternateMode>("alternate-mode");
+    }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** disabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** disabled. Default: `true`. */
     ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** dynamic-ratio. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** dynamic-ratio. Default: `disabled`. */
     ::std::optional<::std::string> dynamic_ratio() const { return text_("dynamic-ratio"); }
-    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** enabled. Default: `true`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** fallback-mode. Default: `return-to-dns`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> fallback_mode() const { return text_("fallback-mode"); }
-    /** load-balancing-mode. Default: `round-robin`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> load_balancing_mode() const { return text_("load-balancing-mode"); }
-    /** manual-resume. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> manual_resume() const { return text_("manual-resume"); }
-    /** max-answers-returned. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** fallback-mode. Default: `return-to-dns`. */
+    ::std::optional<::bigip::model::Word<PoolNaptrFallbackMode>> fallback_mode() const {
+        return word_<PoolNaptrFallbackMode>("fallback-mode");
+    }
+    /** load-balancing-mode. Default: `round-robin`. */
+    ::std::optional<::bigip::model::Word<PoolNaptrLoadBalancingMode>> load_balancing_mode() const {
+        return word_<PoolNaptrLoadBalancingMode>("load-balancing-mode");
+    }
+    /** manual-resume. Default: `disabled`. */
+    ::std::optional<bool> manual_resume() const { return flag_("manual-resume"); }
+    /** max-answers-returned. Default: `1`. */
     ::std::optional<::std::int64_t> max_answers_returned() const { return integer_("max-answers-returned"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** qos-hit-ratio. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** qos-hit-ratio. Default: `5`. */
     ::std::optional<::std::int64_t> qos_hit_ratio() const { return integer_("qos-hit-ratio"); }
-    /** qos-hops. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-hops. Default: `0`. */
     ::std::optional<::std::int64_t> qos_hops() const { return integer_("qos-hops"); }
-    /** qos-kilobytes-second. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-kilobytes-second. Default: `3`. */
     ::std::optional<::std::int64_t> qos_kilobytes_second() const { return integer_("qos-kilobytes-second"); }
-    /** qos-lcs. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-lcs. Default: `30`. */
     ::std::optional<::std::int64_t> qos_lcs() const { return integer_("qos-lcs"); }
-    /** qos-packet-rate. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-packet-rate. Default: `1`. */
     ::std::optional<::std::int64_t> qos_packet_rate() const { return integer_("qos-packet-rate"); }
-    /** qos-rtt. Default: `50`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-rtt. Default: `50`. */
     ::std::optional<::std::int64_t> qos_rtt() const { return integer_("qos-rtt"); }
-    /** qos-topology. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-topology. Default: `0`. */
     ::std::optional<::std::int64_t> qos_topology() const { return integer_("qos-topology"); }
-    /** qos-vs-capacity. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-vs-capacity. Default: `0`. */
     ::std::optional<::std::int64_t> qos_vs_capacity() const { return integer_("qos-vs-capacity"); }
-    /** qos-vs-score. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-vs-score. Default: `0`. */
     ::std::optional<::std::int64_t> qos_vs_score() const { return integer_("qos-vs-score"); }
-    /** ttl. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ttl. Default: `30`. */
     ::std::optional<::std::int64_t> ttl() const { return integer_("ttl"); }
-    /** type. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** verify-member-availability. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> verify_member_availability() const { return text_("verify-member-availability"); }
-    /** members. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> members() const { return text_("members"); }
+    /** verify-member-availability. Default: `enabled`. */
+    ::std::optional<bool> verify_member_availability() const { return flag_("verify-member-availability"); }
+    /** members. */
+    ::bigip::model::Parts<::bigip::model::gtm::PoolNaptrMember> members() const {
+        return parts_<::bigip::model::gtm::PoolNaptrMember>("members", "gtm/pool/naptr/members");
+    }
+    /** ratio. */
+    ::std::optional<bool> ratio() const { return flag_("ratio"); }
 };
 
 /**
  * gtm/pool/naptr/members.
  *
- * Kind `gtm/pool/naptr/members`. Access: refer.
+ * Kind `gtm/pool/naptr/members`. Access: read.
  */
-class PoolNaptrMembers : public ::bigip::model::Object {
+class PoolNaptrMember : public ::bigip::model::Typed<PoolNaptrMember> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/naptr/members";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoolNaptrMembers(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoolNaptrMembers") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolNaptrMember(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolNaptrMember>(::std::move(view), observation) {}
+    /** member-order. */
+    ::std::optional<::std::int64_t> member_order() const { return integer_("member-order"); }
+    /** ratio. Default: `1`. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+    /** enabled. Default: `true`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
+
+/** The words of `alternate-mode` of `gtm/pool/srv`. A field gives them as a bigip::model::Word. */
+enum class PoolSrvAlternateMode {
+    drop_packet,             /**< `drop-packet` */
+    global_availability,     /**< `global-availability` */
+    none,                    /**< `none` */
+    packet_rate,             /**< `packet-rate` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 11> catalogue_words(PoolSrvAlternateMode) noexcept {
+    return {{"drop-packet", "global-availability", "none", "packet-rate", "ratio", "return-to-dns", "round-robin",
+             "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"}};
+}
+
+/** The words of `fallback-mode` of `gtm/pool/srv`. A field gives them as a bigip::model::Word. */
+enum class PoolSrvFallbackMode {
+    completion_rate,         /**< `completion-rate` */
+    cpu,                     /**< `cpu` */
+    drop_packet,             /**< `drop-packet` */
+    fewest_hops,             /**< `fewest-hops` */
+    global_availability,     /**< `global-availability` */
+    kilobytes_per_second,    /**< `kilobytes-per-second` */
+    least_connections,       /**< `least-connections` */
+    lowest_round_trip_time,  /**< `lowest-round-trip-time` */
+    none,                    /**< `none` */
+    packet_rate,             /**< `packet-rate` */
+    quality_of_service,      /**< `quality-of-service` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 18> catalogue_words(PoolSrvFallbackMode) noexcept {
+    return {{"completion-rate", "cpu", "drop-packet", "fewest-hops", "global-availability", "kilobytes-per-second",
+             "least-connections", "lowest-round-trip-time", "none", "packet-rate", "quality-of-service", "ratio",
+             "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity",
+             "virtual-server-score"}};
+}
+
+/** The words of `load-balancing-mode` of `gtm/pool/srv`. A field gives them as a bigip::model::Word. */
+enum class PoolSrvLoadBalancingMode {
+    completion_rate,         /**< `completion-rate` */
+    cpu,                     /**< `cpu` */
+    drop_packet,             /**< `drop-packet` */
+    fewest_hops,             /**< `fewest-hops` */
+    global_availability,     /**< `global-availability` */
+    kilobytes_per_second,    /**< `kilobytes-per-second` */
+    least_connections,       /**< `least-connections` */
+    lowest_round_trip_time,  /**< `lowest-round-trip-time` */
+    packet_rate,             /**< `packet-rate` */
+    quality_of_service,      /**< `quality-of-service` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 17> catalogue_words(PoolSrvLoadBalancingMode) noexcept {
+    return {{"completion-rate", "cpu", "drop-packet", "fewest-hops", "global-availability", "kilobytes-per-second",
+             "least-connections", "lowest-round-trip-time", "packet-rate", "quality-of-service", "ratio",
+             "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity",
+             "virtual-server-score"}};
+}
 
 /**
  * gtm/pool/srv.
  *
  * Kind `gtm/pool/srv`. Access: read.
  */
-class PoolSrv : public ::bigip::model::Object {
+class PoolSrv : public ::bigip::model::Typed<PoolSrv> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/srv";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoolSrv(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PoolSrv") {}
-    /** alternate-mode. Default: `round-robin`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> alternate_mode() const { return text_("alternate-mode"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolSrv(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolSrv>(::std::move(view), observation) {}
+    /** alternate-mode. Default: `round-robin`. */
+    ::std::optional<::bigip::model::Word<PoolSrvAlternateMode>> alternate_mode() const {
+        return word_<PoolSrvAlternateMode>("alternate-mode");
+    }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** disabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** disabled. Default: `true`. */
     ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** dynamic-ratio. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** dynamic-ratio. Default: `disabled`. */
     ::std::optional<::std::string> dynamic_ratio() const { return text_("dynamic-ratio"); }
-    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** enabled. Default: `true`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** fallback-mode. Default: `return-to-dns`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> fallback_mode() const { return text_("fallback-mode"); }
-    /** load-balancing-mode. Default: `round-robin`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> load_balancing_mode() const { return text_("load-balancing-mode"); }
-    /** manual-resume. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> manual_resume() const { return text_("manual-resume"); }
-    /** max-answers-returned. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** fallback-mode. Default: `return-to-dns`. */
+    ::std::optional<::bigip::model::Word<PoolSrvFallbackMode>> fallback_mode() const {
+        return word_<PoolSrvFallbackMode>("fallback-mode");
+    }
+    /** load-balancing-mode. Default: `round-robin`. */
+    ::std::optional<::bigip::model::Word<PoolSrvLoadBalancingMode>> load_balancing_mode() const {
+        return word_<PoolSrvLoadBalancingMode>("load-balancing-mode");
+    }
+    /** manual-resume. Default: `disabled`. */
+    ::std::optional<bool> manual_resume() const { return flag_("manual-resume"); }
+    /** max-answers-returned. Default: `1`. */
     ::std::optional<::std::int64_t> max_answers_returned() const { return integer_("max-answers-returned"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** qos-hit-ratio. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** qos-hit-ratio. Default: `5`. */
     ::std::optional<::std::int64_t> qos_hit_ratio() const { return integer_("qos-hit-ratio"); }
-    /** qos-hops. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-hops. Default: `0`. */
     ::std::optional<::std::int64_t> qos_hops() const { return integer_("qos-hops"); }
-    /** qos-kilobytes-second. Default: `3`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-kilobytes-second. Default: `3`. */
     ::std::optional<::std::int64_t> qos_kilobytes_second() const { return integer_("qos-kilobytes-second"); }
-    /** qos-lcs. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-lcs. Default: `30`. */
     ::std::optional<::std::int64_t> qos_lcs() const { return integer_("qos-lcs"); }
-    /** qos-packet-rate. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-packet-rate. Default: `1`. */
     ::std::optional<::std::int64_t> qos_packet_rate() const { return integer_("qos-packet-rate"); }
-    /** qos-rtt. Default: `50`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-rtt. Default: `50`. */
     ::std::optional<::std::int64_t> qos_rtt() const { return integer_("qos-rtt"); }
-    /** qos-topology. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-topology. Default: `0`. */
     ::std::optional<::std::int64_t> qos_topology() const { return integer_("qos-topology"); }
-    /** qos-vs-capacity. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-vs-capacity. Default: `0`. */
     ::std::optional<::std::int64_t> qos_vs_capacity() const { return integer_("qos-vs-capacity"); }
-    /** qos-vs-score. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** qos-vs-score. Default: `0`. */
     ::std::optional<::std::int64_t> qos_vs_score() const { return integer_("qos-vs-score"); }
-    /** ttl. Default: `30`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ttl. Default: `30`. */
     ::std::optional<::std::int64_t> ttl() const { return integer_("ttl"); }
-    /** type. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** verify-member-availability. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> verify_member_availability() const { return text_("verify-member-availability"); }
-    /** members. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> members() const { return text_("members"); }
+    /** verify-member-availability. Default: `enabled`. */
+    ::std::optional<bool> verify_member_availability() const { return flag_("verify-member-availability"); }
+    /** members. */
+    ::bigip::model::Parts<::bigip::model::gtm::PoolSrvMember> members() const {
+        return parts_<::bigip::model::gtm::PoolSrvMember>("members", "gtm/pool/srv/members");
+    }
+    /** ratio. */
+    ::std::optional<bool> ratio() const { return flag_("ratio"); }
 };
 
 /**
  * gtm/pool/srv/members.
  *
- * Kind `gtm/pool/srv/members`. Access: refer.
+ * Kind `gtm/pool/srv/members`. Access: read.
  */
-class PoolSrvMembers : public ::bigip::model::Object {
+class PoolSrvMember : public ::bigip::model::Typed<PoolSrvMember> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/srv/members";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoolSrvMembers(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoolSrvMembers") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolSrvMember(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolSrvMember>(::std::move(view), observation) {}
+    /** member-order. */
+    ::std::optional<::std::int64_t> member_order() const { return integer_("member-order"); }
+    /** ratio. Default: `1`. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+    /** enabled. Default: `true`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
+
+/** The words of `alternate-mode` of `gtm/pool/svcb`. A field gives them as a bigip::model::Word. */
+enum class PoolSvcbAlternateMode {
+    drop_packet,             /**< `drop-packet` */
+    fallback_ip,             /**< `fallback-ip` */
+    global_availability,     /**< `global-availability` */
+    none,                    /**< `none` */
+    packet_rate,             /**< `packet-rate` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 12> catalogue_words(PoolSvcbAlternateMode) noexcept {
+    return {{"drop-packet", "fallback-ip", "global-availability", "none", "packet-rate", "ratio", "return-to-dns",
+             "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"}};
+}
+
+/** The words of `fallback-mode` of `gtm/pool/svcb`. A field gives them as a bigip::model::Word. */
+enum class PoolSvcbFallbackMode {
+    completion_rate,         /**< `completion-rate` */
+    cpu,                     /**< `cpu` */
+    drop_packet,             /**< `drop-packet` */
+    fallback_ip,             /**< `fallback-ip` */
+    fewest_hops,             /**< `fewest-hops` */
+    global_availability,     /**< `global-availability` */
+    kilobytes_per_second,    /**< `kilobytes-per-second` */
+    least_connections,       /**< `least-connections` */
+    lowest_round_trip_time,  /**< `lowest-round-trip-time` */
+    none,                    /**< `none` */
+    packet_rate,             /**< `packet-rate` */
+    quality_of_service,      /**< `quality-of-service` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 19> catalogue_words(PoolSvcbFallbackMode) noexcept {
+    return {{"completion-rate", "cpu", "drop-packet", "fallback-ip", "fewest-hops", "global-availability",
+             "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "none", "packet-rate",
+             "quality-of-service", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology",
+             "virtual-server-capacity", "virtual-server-score"}};
+}
+
+/** The words of `load-balancing-mode` of `gtm/pool/svcb`. A field gives them as a bigip::model::Word. */
+enum class PoolSvcbLoadBalancingMode {
+    completion_rate,         /**< `completion-rate` */
+    cpu,                     /**< `cpu` */
+    drop_packet,             /**< `drop-packet` */
+    fallback_ip,             /**< `fallback-ip` */
+    fewest_hops,             /**< `fewest-hops` */
+    global_availability,     /**< `global-availability` */
+    kilobytes_per_second,    /**< `kilobytes-per-second` */
+    least_connections,       /**< `least-connections` */
+    lowest_round_trip_time,  /**< `lowest-round-trip-time` */
+    packet_rate,             /**< `packet-rate` */
+    quality_of_service,      /**< `quality-of-service` */
+    ratio,                   /**< `ratio` */
+    return_to_dns,           /**< `return-to-dns` */
+    round_robin,             /**< `round-robin` */
+    static_persistence,      /**< `static-persistence` */
+    topology,                /**< `topology` */
+    virtual_server_capacity, /**< `virtual-server-capacity` */
+    virtual_server_score,    /**< `virtual-server-score` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 18> catalogue_words(PoolSvcbLoadBalancingMode) noexcept {
+    return {{"completion-rate", "cpu", "drop-packet", "fallback-ip", "fewest-hops", "global-availability",
+             "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "packet-rate", "quality-of-service",
+             "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity",
+             "virtual-server-score"}};
+}
+
+/** The words of `min-members-up-mode` of `gtm/pool/svcb`. A field gives them as a bigip::model::Word. */
+enum class PoolSvcbMinMembersUpMode {
+    off,         /**< `off` */
+    percent,     /**< `percent` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PoolSvcbMinMembersUpMode) noexcept {
+    return {{"off", "percent"}};
+}
 
 /**
  * gtm/pool/svcb.
  *
- * Kind `gtm/pool/svcb`. Access: refer.
+ * Kind `gtm/pool/svcb`. Access: read.
  */
-class PoolSvcb : public ::bigip::model::Object {
+class PoolSvcb : public ::bigip::model::Typed<PoolSvcb> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/svcb";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoolSvcb(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PoolSvcb") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolSvcb(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolSvcb>(::std::move(view), observation) {}
+    /** alternate-mode. */
+    ::std::optional<::bigip::model::Word<PoolSvcbAlternateMode>> alternate_mode() const {
+        return word_<PoolSvcbAlternateMode>("alternate-mode");
+    }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** fallback-mode. */
+    ::std::optional<::bigip::model::Word<PoolSvcbFallbackMode>> fallback_mode() const {
+        return word_<PoolSvcbFallbackMode>("fallback-mode");
+    }
+    /** load-balancing-mode. */
+    ::std::optional<::bigip::model::Word<PoolSvcbLoadBalancingMode>> load_balancing_mode() const {
+        return word_<PoolSvcbLoadBalancingMode>("load-balancing-mode");
+    }
+    /** manual-resume. */
+    ::std::optional<bool> manual_resume() const { return flag_("manual-resume"); }
+    /** max-answers-returned. */
+    ::std::optional<::std::int64_t> max_answers_returned() const { return integer_("max-answers-returned"); }
+    /** min-members-up-mode. */
+    ::std::optional<::bigip::model::Word<PoolSvcbMinMembersUpMode>> min_members_up_mode() const {
+        return word_<PoolSvcbMinMembersUpMode>("min-members-up-mode");
+    }
+    /** qos-hit-ratio. */
+    ::std::optional<::std::int64_t> qos_hit_ratio() const { return integer_("qos-hit-ratio"); }
+    /** qos-hops. */
+    ::std::optional<::std::int64_t> qos_hops() const { return integer_("qos-hops"); }
+    /** qos-kilobytes-second. */
+    ::std::optional<::std::int64_t> qos_kilobytes_second() const { return integer_("qos-kilobytes-second"); }
+    /** qos-lcs. */
+    ::std::optional<::std::int64_t> qos_lcs() const { return integer_("qos-lcs"); }
+    /** qos-packet-rate. */
+    ::std::optional<::std::int64_t> qos_packet_rate() const { return integer_("qos-packet-rate"); }
+    /** qos-rtt. */
+    ::std::optional<::std::int64_t> qos_rtt() const { return integer_("qos-rtt"); }
+    /** qos-topology. */
+    ::std::optional<::std::int64_t> qos_topology() const { return integer_("qos-topology"); }
+    /** qos-vs-capacity. */
+    ::std::optional<::std::int64_t> qos_vs_capacity() const { return integer_("qos-vs-capacity"); }
+    /** qos-vs-score. */
+    ::std::optional<::std::int64_t> qos_vs_score() const { return integer_("qos-vs-score"); }
+    /** ratio. */
+    ::std::optional<bool> ratio() const { return flag_("ratio"); }
+    /** ttl. */
+    ::std::optional<::std::int64_t> ttl() const { return integer_("ttl"); }
+    /** verify-member-availability. */
+    ::std::optional<bool> verify_member_availability() const { return flag_("verify-member-availability"); }
+    /** members. */
+    ::bigip::model::Parts<::bigip::model::gtm::PoolSvcbMember> members() const {
+        return parts_<::bigip::model::gtm::PoolSvcbMember>("members", "gtm/pool/svcb/members");
+    }
 };
 
 /**
  * gtm/pool/svcb/members.
  *
- * Kind `gtm/pool/svcb/members`. Access: refer.
+ * Kind `gtm/pool/svcb/members`. Access: read.
  */
-class PoolSvcbMembers : public ::bigip::model::Object {
+class PoolSvcbMember : public ::bigip::model::Typed<PoolSvcbMember> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/svcb/members";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PoolSvcbMembers(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PoolSvcbMembers") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolSvcbMember(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolSvcbMember>(::std::move(view), observation) {}
+    /** member-order. */
+    ::std::optional<::std::int64_t> member_order() const { return integer_("member-order"); }
+    /** ratio. Default: `1`. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+    /** enabled. Default: `true`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
+
+/** The words of `load-balancing-mode` of `gtm/prober-pool`. A field gives them as a bigip::model::Word. */
+enum class ProberPoolLoadBalancingMode {
+    global_availability, /**< `global-availability` */
+    round_robin,         /**< `round-robin` */
+    unrecognised         /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ProberPoolLoadBalancingMode) noexcept {
+    return {{"global-availability", "round-robin"}};
+}
 
 /**
  * gtm/prober-pool.
  *
  * Kind `gtm/prober-pool`. Access: read.
  */
-class ProberPool : public ::bigip::model::Object {
+class ProberPool : public ::bigip::model::Typed<ProberPool> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/prober-pool";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProberPool(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProberPool") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProberPool(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProberPool>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** disabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** disabled. Default: `true`. */
     ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** enabled. Default: `true`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** load-balancing-mode. Default: `global-availability`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<::std::string> load_balancing_mode() const { return text_("load-balancing-mode"); }
-    /** members. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> members() const { return text_("members"); }
+    /** load-balancing-mode. Default: `global-availability`. */
+    ::std::optional<::bigip::model::Word<ProberPoolLoadBalancingMode>> load_balancing_mode() const {
+        return word_<ProberPoolLoadBalancingMode>("load-balancing-mode");
+    }
+    /** members. */
+    ::bigip::model::Parts<::bigip::model::gtm::ProberPoolMember> members() const {
+        return parts_<::bigip::model::gtm::ProberPoolMember>("members", "gtm/prober-pool/members");
+    }
 };
 
 /**
@@ -2659,46 +4536,122 @@ class ProberPool : public ::bigip::model::Object {
  *
  * Kind `gtm/prober-pool/members`. Access: read.
  */
-class ProberPoolMembers : public ::bigip::model::Object {
+class ProberPoolMember : public ::bigip::model::Typed<ProberPoolMember> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/prober-pool/members";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ProberPoolMembers(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ProberPoolMembers") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProberPoolMember(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProberPoolMember>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** disabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** disabled. Default: `true`. */
     ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** enabled. Default: `true`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** order. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order. */
     ::std::optional<::std::int64_t> order() const { return integer_("order"); }
 };
+
+/** The words of `continent` of `gtm/region`. A field gives them as a bigip::model::Word. */
+enum class RegionContinent {
+    africa,      /**< `Africa` */
+    antarctica,  /**< `Antarctica` */
+    asia,        /**< `Asia` */
+    australia,   /**< `Australia` */
+    europe,      /**< `Europe` */
+    unknown,     /**< `unknown` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6> catalogue_words(RegionContinent) noexcept {
+    return {{"Africa", "Antarctica", "Asia", "Australia", "Europe", "unknown"}};
+}
+
+/** The words of `isp` of `gtm/region`. A field gives them as a bigip::model::Word. */
+enum class RegionIsp {
+    aol,             /**< `AOL` */
+    beijingcnc,      /**< `BeijingCNC` */
+    cnc,             /**< `CNC` */
+    chinatelecom,    /**< `ChinaTelecom` */
+    comcast,         /**< `Comcast` */
+    earthlink,       /**< `Earthlink` */
+    shanghaicnc,     /**< `ShanghaiCNC` */
+    shanghaitelecom, /**< `ShanghaiTelecom` */
+    unrecognised     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 8> catalogue_words(RegionIsp) noexcept {
+    return {{"AOL", "BeijingCNC", "CNC", "ChinaTelecom", "Comcast", "Earthlink", "ShanghaiCNC", "ShanghaiTelecom"}};
+}
+
+/** The words of `not` of `gtm/region`. A field gives them as a bigip::model::Word. */
+enum class RegionNot {
+    continent,   /**< `continent` */
+    country,     /**< `country` */
+    datacenter,  /**< `datacenter` */
+    isp,         /**< `isp` */
+    pool,        /**< `pool` */
+    subnet,      /**< `subnet` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6> catalogue_words(RegionNot) noexcept {
+    return {{"continent", "country", "datacenter", "isp", "pool", "subnet"}};
+}
 
 /**
  * gtm/region.
  *
  * Kind `gtm/region`. Access: read.
  */
-class Region : public ::bigip::model::Object {
+class Region : public ::bigip::model::Typed<Region> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/region";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Region(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Region") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** db-type. Default: `user`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Region(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Region>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** db-type. Default: `user`. */
     ::std::optional<::std::string> db_type() const { return text_("db-type"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
+    /** continent. */
+    ::std::optional<::bigip::model::Word<RegionContinent>> continent() const {
+        return word_<RegionContinent>("continent");
+    }
+    /** country. */
+    ::std::optional<::std::string> country() const { return text_("country"); }
+    /** datacenter. */
+    ::bigip::model::Link<::bigip::model::gtm::Datacenter> datacenter() const {
+        return link_<::bigip::model::gtm::Datacenter>("datacenter");
+    }
+    /** geoip-isp. */
+    ::std::optional<::std::string> geoip_isp() const { return text_("geoip-isp"); }
+    /** isp. */
+    ::std::optional<::bigip::model::Word<RegionIsp>> isp() const { return word_<RegionIsp>("isp"); }
+    /** not. */
+    ::std::optional<::bigip::model::Word<RegionNot>> not_() const { return word_<RegionNot>("not"); }
+    /** pool. */
+    ::bigip::model::Link<::bigip::model::Object> pool() const { return link_<::bigip::model::Object>("pool"); }
+    /** region-name. */
+    ::bigip::model::Link<::bigip::model::gtm::Region> region_name() const {
+        return link_<::bigip::model::gtm::Region>("region-name");
+    }
+    /** state. */
+    ::std::optional<::std::string> state() const { return text_("state"); }
 };
 
 /**
@@ -2706,29 +4659,36 @@ class Region : public ::bigip::model::Object {
  *
  * Kind `gtm/rule`. Access: manage.
  */
-class Rule : public ::bigip::model::Object {
+class Rule : public ::bigip::model::Typed<Rule> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/rule";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Rule(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Rule") {}
-    /** Definition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** The class that changes an object of the kind. */
+    using Edit = RuleEdit;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Rule(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Rule>(::std::move(view), observation) {}
+    /** Definition. */
     ::std::optional<::std::string> definition() const { return text_("code"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** check. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** check. */
     ::std::optional<::std::string> check() const { return text_("check"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** when. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** when. */
     ::std::optional<::std::string> when() const { return text_("when"); }
 };
 
 /**
- * The changes to one `gtm/rule` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
+ * The changes to one `gtm/rule` in a transaction, from Transaction::edit(). Call a field to set it, and
+ * its `clear_` function to give it back its default. It borrows the transaction.
  */
 class RuleEdit : public ::bigip::model::Edit {
   public:
@@ -2738,118 +4698,231 @@ class RuleEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    RuleEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "RuleEdit", ::std::move(path)) {}
-    /** Sets `definition`. */
-    void definition(::std::string_view value) { assign_("code", ::bigip::Value(value)); }
+    RuleEdit(::bigip::Transaction &transaction, ::bigip::Key key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, ::std::move(key), kind, ::std::move(path)) {}
+    /** Definition. */
+    RuleEdit &definition(::std::string_view value) {
+        assign_("code", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `definition` back its default. */
-    void clear_definition() { unset_("code"); }
-    /** Sets `app-service`. */
-    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    RuleEdit &clear_definition() {
+        unset_("code");
+        return *this;
+    }
+    /** app-service. */
+    RuleEdit &app_service(const ::bigip::model::Named<::bigip::model::sys::ApplicationService> &target) {
+        assign_("app-service", ::bigip::Value(target.name()));
+        return *this;
+    }
     /** Gives `app-service` back its default. */
-    void clear_app_service() { unset_("app-service"); }
-    /** Sets `check`. */
-    void check(::std::string_view value) { assign_("check", ::bigip::Value(value)); }
+    RuleEdit &clear_app_service() {
+        unset_("app-service");
+        return *this;
+    }
+    /** check. */
+    RuleEdit &check(::std::string_view value) {
+        assign_("check", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `check` back its default. */
-    void clear_check() { unset_("check"); }
-    /** Sets `tm-partition`. */
-    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
+    RuleEdit &clear_check() {
+        unset_("check");
+        return *this;
+    }
+    /** tm-partition. */
+    RuleEdit &tm_partition(const ::bigip::model::Named<::bigip::model::auth::Partition> &target) {
+        assign_("tm-partition", ::bigip::Value(target.name()));
+        return *this;
+    }
     /** Gives `tm-partition` back its default. */
-    void clear_tm_partition() { unset_("tm-partition"); }
-    /** Sets `when`. */
-    void when(::std::string_view value) { assign_("when", ::bigip::Value(value)); }
+    RuleEdit &clear_tm_partition() {
+        unset_("tm-partition");
+        return *this;
+    }
+    /** when. */
+    RuleEdit &when(::std::string_view value) {
+        assign_("when", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `when` back its default. */
-    void clear_when() { unset_("when"); }
+    RuleEdit &clear_when() {
+        unset_("when");
+        return *this;
+    }
 };
+
+/** The words of `link-discovery` of `gtm/server`. A field gives them as a bigip::model::Word. */
+enum class ServerLinkDiscovery {
+    disabled,    /**< `disabled` */
+    enabled,     /**< `enabled` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ServerLinkDiscovery) noexcept {
+    return {{"disabled", "enabled"}};
+}
+
+/** The words of `prober-fallback` of `gtm/server`. A field gives them as a bigip::model::Word. */
+enum class ServerProberFallback {
+    inherit,            /**< `inherit` */
+    any_available,      /**< `any-available` */
+    inside_datacenter,  /**< `inside-datacenter` */
+    outside_datacenter, /**< `outside-datacenter` */
+    pool,               /**< `pool` */
+    none,               /**< `none` */
+    unrecognised        /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6> catalogue_words(ServerProberFallback) noexcept {
+    return {{"inherit", "any-available", "inside-datacenter", "outside-datacenter", "pool", "none"}};
+}
+
+/** The words of `prober-preference` of `gtm/server`. A field gives them as a bigip::model::Word. */
+enum class ServerProberPreference {
+    inherit,            /**< `inherit` */
+    inside_datacenter,  /**< `inside-datacenter` */
+    outside_datacenter, /**< `outside-datacenter` */
+    pool,               /**< `pool` */
+    unrecognised        /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(ServerProberPreference) noexcept {
+    return {{"inherit", "inside-datacenter", "outside-datacenter", "pool"}};
+}
+
+/** The words of `virtual-server-discovery` of `gtm/server`. A field gives them as a bigip::model::Word. */
+enum class ServerVirtualServerDiscovery {
+    disabled,          /**< `disabled` */
+    enabled,           /**< `enabled` */
+    enabled_no_delete, /**< `enabled-no-delete` */
+    unrecognised       /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ServerVirtualServerDiscovery) noexcept {
+    return {{"disabled", "enabled", "enabled-no-delete"}};
+}
 
 /**
  * gtm/server.
  *
  * Kind `gtm/server`. Access: read.
  */
-class Server : public ::bigip::model::Object {
+class Server : public ::bigip::model::Typed<Server> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/server";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Server(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Server") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** datacenter. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> datacenter() const { return text_("datacenter"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> description() const { return text_("description"); }
-    /** disabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** expose-route-domains. Default: `no`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> expose_route_domains() const { return text_("expose-route-domains"); }
-    /** iq-allow-path. Default: `yes`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> iq_allow_path() const { return text_("iq-allow-path"); }
-    /** iq-allow-service-check. Default: `yes`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> iq_allow_service_check() const { return text_("iq-allow-service-check"); }
-    /** iq-allow-snmp. Default: `yes`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> iq_allow_snmp() const { return text_("iq-allow-snmp"); }
-    /** limit-cpu-usage. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> limit_cpu_usage() const { return integer_("limit-cpu-usage"); }
-    /** limit-cpu-usage-status. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> limit_cpu_usage_status() const { return text_("limit-cpu-usage-status"); }
-    /** limit-max-bps. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> limit_max_bps() const { return integer_("limit-max-bps"); }
-    /** limit-max-bps-status. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> limit_max_bps_status() const { return text_("limit-max-bps-status"); }
-    /** limit-max-connections. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> limit_max_connections() const { return integer_("limit-max-connections"); }
-    /** limit-max-connections-status. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<::std::string> limit_max_connections_status() const {
-        return text_("limit-max-connections-status");
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Server(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Server>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
-    /** limit-max-pps. @throws bigip::not_loaded_error If the load did not read it. */
+    /** datacenter. */
+    ::bigip::model::Link<::bigip::model::gtm::Datacenter> datacenter() const {
+        return link_<::bigip::model::gtm::Datacenter>("datacenter");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** disabled. Default: `true`. */
+    ::std::optional<bool> disabled() const { return flag_("disabled"); }
+    /** enabled. Default: `true`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** expose-route-domains. Default: `no`. */
+    ::std::optional<bool> expose_route_domains() const { return flag_("expose-route-domains"); }
+    /** iq-allow-path. Default: `yes`. */
+    ::std::optional<bool> iq_allow_path() const { return flag_("iq-allow-path"); }
+    /** iq-allow-service-check. Default: `yes`. */
+    ::std::optional<bool> iq_allow_service_check() const { return flag_("iq-allow-service-check"); }
+    /** iq-allow-snmp. Default: `yes`. */
+    ::std::optional<bool> iq_allow_snmp() const { return flag_("iq-allow-snmp"); }
+    /** limit-cpu-usage. */
+    ::std::optional<::std::int64_t> limit_cpu_usage() const { return integer_("limit-cpu-usage"); }
+    /** limit-cpu-usage-status. Default: `disabled`. */
+    ::std::optional<bool> limit_cpu_usage_status() const { return flag_("limit-cpu-usage-status"); }
+    /** limit-max-bps. */
+    ::std::optional<::std::int64_t> limit_max_bps() const { return integer_("limit-max-bps"); }
+    /** limit-max-bps-status. Default: `disabled`. */
+    ::std::optional<bool> limit_max_bps_status() const { return flag_("limit-max-bps-status"); }
+    /** limit-max-connections. */
+    ::std::optional<::std::int64_t> limit_max_connections() const { return integer_("limit-max-connections"); }
+    /** limit-max-connections-status. Default: `disabled`. */
+    ::std::optional<bool> limit_max_connections_status() const { return flag_("limit-max-connections-status"); }
+    /** limit-max-pps. */
     ::std::optional<::std::int64_t> limit_max_pps() const { return integer_("limit-max-pps"); }
-    /** limit-max-pps-status. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> limit_max_pps_status() const { return text_("limit-max-pps-status"); }
-    /** limit-mem-avail. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit-max-pps-status. Default: `disabled`. */
+    ::std::optional<bool> limit_max_pps_status() const { return flag_("limit-max-pps-status"); }
+    /** limit-mem-avail. */
     ::std::optional<::std::int64_t> limit_mem_avail() const { return integer_("limit-mem-avail"); }
-    /** limit-mem-avail-status. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> limit_mem_avail_status() const { return text_("limit-mem-avail-status"); }
-    /** link-discovery. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> link_discovery() const { return text_("link-discovery"); }
-    /** monitor. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> monitor() const { return text_("monitor"); }
-    /** prober-fallback. Default: `inherit`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> prober_fallback() const { return text_("prober-fallback"); }
-    /** prober-pool. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> prober_pool() const { return text_("prober-pool"); }
-    /** prober-preference. Default: `inherit`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> prober_preference() const { return text_("prober-preference"); }
-    /** product. Default: `single-bigip`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit-mem-avail-status. Default: `disabled`. */
+    ::std::optional<bool> limit_mem_avail_status() const { return flag_("limit-mem-avail-status"); }
+    /** link-discovery. Default: `disabled`. */
+    ::std::optional<::bigip::model::Word<ServerLinkDiscovery>> link_discovery() const {
+        return word_<ServerLinkDiscovery>("link-discovery");
+    }
+    /** monitor. */
+    ::std::optional<::bigip::model::MonitorRule> monitor() const { return monitors_("monitor"); }
+    /** prober-fallback. Default: `inherit`. */
+    ::std::optional<::bigip::model::Word<ServerProberFallback>> prober_fallback() const {
+        return word_<ServerProberFallback>("prober-fallback");
+    }
+    /** prober-pool. */
+    ::bigip::model::Link<::bigip::model::gtm::ProberPool> prober_pool() const {
+        return link_<::bigip::model::gtm::ProberPool>("prober-pool");
+    }
+    /** prober-preference. Default: `inherit`. */
+    ::std::optional<::bigip::model::Word<ServerProberPreference>> prober_preference() const {
+        return word_<ServerProberPreference>("prober-preference");
+    }
+    /** product. Default: `single-bigip`. */
     ::std::optional<::std::string> product() const { return text_("product"); }
-    /** virtual-server-discovery. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> virtual_server_discovery() const { return text_("virtual-server-discovery"); }
-    /** devices. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> devices() const { return text_("devices"); }
-    /** virtual-servers. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> virtual_servers() const { return text_("virtual-servers"); }
+    /** virtual-server-discovery. Default: `disabled`. */
+    ::std::optional<::bigip::model::Word<ServerVirtualServerDiscovery>> virtual_server_discovery() const {
+        return word_<ServerVirtualServerDiscovery>("virtual-server-discovery");
+    }
+    /** devices. */
+    ::bigip::model::Parts<::bigip::model::gtm::ServerDevice> devices() const {
+        return parts_<::bigip::model::gtm::ServerDevice>("devices", "gtm/server/devices");
+    }
+    /** virtual-servers. */
+    ::bigip::model::Parts<::bigip::model::gtm::ServerVirtualServer> virtual_servers() const {
+        return parts_<::bigip::model::gtm::ServerVirtualServer>("virtual-servers", "gtm/server/virtual-servers");
+    }
+    /** from. */
+    ::std::optional<::std::vector<::std::string>> from() const { return list_<::std::string>("from"); }
+    /** iquery-cipher-list. */
+    ::std::optional<::std::string> iquery_cipher_list() const { return text_("iquery-cipher-list"); }
+    /** iquery-minimum-tls-version. */
+    ::std::optional<::std::string> iquery_minimum_tls_version() const { return text_("iquery-minimum-tls-version"); }
+    /** min. */
+    ::std::optional<::std::int64_t> min() const { return integer_("min"); }
+    /** of. */
+    ::std::optional<::std::vector<::std::string>> of() const { return list_<::std::string>("of"); }
+    /** require. */
+    ::std::optional<::std::int64_t> require() const { return integer_("require"); }
 };
 
 /**
  * gtm/server/devices.
  *
- * Kind `gtm/server/devices`. Access: refer.
+ * Kind `gtm/server/devices`. Access: read.
  */
-class ServerDevices : public ::bigip::model::Object {
+class ServerDevice : public ::bigip::model::Typed<ServerDevice> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/server/devices";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ServerDevices(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ServerDevices") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ServerDevice(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ServerDevice>(::std::move(view), observation) {}
+    /** addresses. */
+    ::std::optional<::std::string> addresses() const { return text_("addresses"); }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
@@ -2857,50 +4930,59 @@ class ServerDevices : public ::bigip::model::Object {
  *
  * Kind `gtm/server/virtual-servers`. Access: read.
  */
-class ServerVirtualServers : public ::bigip::model::Object {
+class ServerVirtualServer : public ::bigip::model::Typed<ServerVirtualServer> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/server/virtual-servers";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ServerVirtualServers(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "ServerVirtualServers") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> description() const { return text_("description"); }
-    /** destination. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
-    /** disabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** explicit-link-name. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> explicit_link_name() const { return text_("explicit-link-name"); }
-    /** limit-max-bps. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> limit_max_bps() const { return integer_("limit-max-bps"); }
-    /** limit-max-bps-status. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> limit_max_bps_status() const { return text_("limit-max-bps-status"); }
-    /** limit-max-connections. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> limit_max_connections() const { return integer_("limit-max-connections"); }
-    /** limit-max-connections-status. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<::std::string> limit_max_connections_status() const {
-        return text_("limit-max-connections-status");
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ServerVirtualServer(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ServerVirtualServer>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
-    /** limit-max-pps. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** destination. */
+    ::std::optional<::bigip::Endpoint> destination() const { return endpoint_("destination"); }
+    /** disabled. Default: `true`. */
+    ::std::optional<bool> disabled() const { return flag_("disabled"); }
+    /** enabled. Default: `true`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** explicit-link-name. */
+    ::bigip::model::Link<::bigip::model::gtm::LinkObject> explicit_link_name() const {
+        return link_<::bigip::model::gtm::LinkObject>("explicit-link-name");
+    }
+    /** limit-max-bps. */
+    ::std::optional<::std::int64_t> limit_max_bps() const { return integer_("limit-max-bps"); }
+    /** limit-max-bps-status. Default: `disabled`. */
+    ::std::optional<bool> limit_max_bps_status() const { return flag_("limit-max-bps-status"); }
+    /** limit-max-connections. */
+    ::std::optional<::std::int64_t> limit_max_connections() const { return integer_("limit-max-connections"); }
+    /** limit-max-connections-status. Default: `disabled`. */
+    ::std::optional<bool> limit_max_connections_status() const { return flag_("limit-max-connections-status"); }
+    /** limit-max-pps. */
     ::std::optional<::std::int64_t> limit_max_pps() const { return integer_("limit-max-pps"); }
-    /** limit-max-pps-status. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> limit_max_pps_status() const { return text_("limit-max-pps-status"); }
-    /** ltm-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** limit-max-pps-status. Default: `disabled`. */
+    ::std::optional<bool> limit_max_pps_status() const { return flag_("limit-max-pps-status"); }
+    /** ltm-name. */
     ::std::optional<::std::string> ltm_name() const { return text_("ltm-name"); }
-    /** monitor. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> monitor() const { return text_("monitor"); }
-    /** translation-address. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> translation_address() const { return text_("translation-address"); }
-    /** translation-port. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** monitor. */
+    ::std::optional<::bigip::model::MonitorRule> monitor() const { return monitors_("monitor"); }
+    /** translation-address. */
+    ::std::optional<::bigip::Address> translation_address() const { return address_("translation-address"); }
+    /** translation-port. Default: `0`. */
     ::std::optional<::std::int64_t> translation_port() const { return integer_("translation-port"); }
+    /** from. */
+    ::std::optional<::std::vector<::std::string>> from() const { return list_<::std::string>("from"); }
+    /** min. */
+    ::std::optional<::std::int64_t> min() const { return integer_("min"); }
+    /** of. */
+    ::std::optional<::std::vector<::std::string>> of() const { return list_<::std::string>("of"); }
+    /** require. */
+    ::std::optional<::std::int64_t> require() const { return integer_("require"); }
 };
 
 /**
@@ -2908,21 +4990,24 @@ class ServerVirtualServers : public ::bigip::model::Object {
  *
  * Kind `gtm/topology`. Access: read.
  */
-class Topology : public ::bigip::model::Object {
+class Topology : public ::bigip::model::Typed<Topology> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/topology";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Topology(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Topology") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Topology(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Topology>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** order. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** order. Default: `0`. */
     ::std::optional<::std::int64_t> order() const { return integer_("order"); }
-    /** score. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** score. Default: `1`. */
     ::std::optional<::std::int64_t> score() const { return integer_("score"); }
 };
 
@@ -2931,380 +5016,1015 @@ class Topology : public ::bigip::model::Object {
  *
  * Kind `gtm/traffic`. Access: refer.
  */
-class Traffic : public ::bigip::model::Object {
+class Traffic : public ::bigip::model::Typed<Traffic> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/traffic";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Traffic(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Traffic") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Traffic(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Traffic>(::std::move(view), observation) {}
 };
+
+/** The words of `failure-rcode` of `gtm/wideip/a`. A field gives them as a bigip::model::Word. */
+enum class WideipAFailureRcode {
+    formerr,     /**< `formerr` */
+    noerror,     /**< `noerror` */
+    notimpl,     /**< `notimpl` */
+    nxdomain,    /**< `nxdomain` */
+    refused,     /**< `refused` */
+    servfail,    /**< `servfail` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6> catalogue_words(WideipAFailureRcode) noexcept {
+    return {{"formerr", "noerror", "notimpl", "nxdomain", "refused", "servfail"}};
+}
+
+/** The words of `pool-lb-mode` of `gtm/wideip/a`. A field gives them as a bigip::model::Word. */
+enum class WideipAPoolLbMode {
+    global_availability, /**< `global-availability` */
+    ratio,               /**< `ratio` */
+    round_robin,         /**< `round-robin` */
+    topology,            /**< `topology` */
+    unrecognised         /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(WideipAPoolLbMode) noexcept {
+    return {{"global-availability", "ratio", "round-robin", "topology"}};
+}
 
 /**
  * gtm/wideip/a.
  *
  * Kind `gtm/wideip/a`. Access: read.
  */
-class WideipA : public ::bigip::model::Object {
+class WideipA : public ::bigip::model::Typed<WideipA> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/wideip/a";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit WideipA(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "WideipA") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipA(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipA>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** disabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** disabled. Default: `true`. */
     ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** enabled. Default: `true`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** failure-rcode. Default: `noerror`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> failure_rcode() const { return text_("failure-rcode"); }
-    /** failure-rcode-response. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> failure_rcode_response() const { return text_("failure-rcode-response"); }
-    /** failure-rcode-ttl. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** failure-rcode. Default: `noerror`. */
+    ::std::optional<::bigip::model::Word<WideipAFailureRcode>> failure_rcode() const {
+        return word_<WideipAFailureRcode>("failure-rcode");
+    }
+    /** failure-rcode-response. Default: `disabled`. */
+    ::std::optional<bool> failure_rcode_response() const { return flag_("failure-rcode-response"); }
+    /** failure-rcode-ttl. Default: `0`. */
     ::std::optional<::std::int64_t> failure_rcode_ttl() const { return integer_("failure-rcode-ttl"); }
-    /** last-resort-pool. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-resort-pool. */
     ::std::optional<::std::string> last_resort_pool() const { return text_("last-resort-pool"); }
-    /** load-balancing-decision-log-verbosity. Default: `0`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** load-balancing-decision-log-verbosity. Default: `0`. */
     ::std::optional<::std::string> load_balancing_decision_log_verbosity() const {
         return text_("load-balancing-decision-log-verbosity");
     }
-    /** minimal-response. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> minimal_response() const { return text_("minimal-response"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** persist-cidr-ipv4. Default: `32`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** minimal-response. Default: `enabled`. */
+    ::std::optional<bool> minimal_response() const { return flag_("minimal-response"); }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** persist-cidr-ipv4. Default: `32`. */
     ::std::optional<::std::int64_t> persist_cidr_ipv4() const { return integer_("persist-cidr-ipv4"); }
-    /** persist-cidr-ipv6. Default: `128`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** persist-cidr-ipv6. Default: `128`. */
     ::std::optional<::std::int64_t> persist_cidr_ipv6() const { return integer_("persist-cidr-ipv6"); }
-    /** persistence. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> persistence() const { return text_("persistence"); }
-    /** pool-lb-mode. Default: `round-robin`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> pool_lb_mode() const { return text_("pool-lb-mode"); }
-    /** ttl-persistence. Default: `3600`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** persistence. Default: `disabled`. */
+    ::std::optional<bool> persistence() const { return flag_("persistence"); }
+    /** pool-lb-mode. Default: `round-robin`. */
+    ::std::optional<::bigip::model::Word<WideipAPoolLbMode>> pool_lb_mode() const {
+        return word_<WideipAPoolLbMode>("pool-lb-mode");
+    }
+    /** ttl-persistence. Default: `3600`. */
     ::std::optional<::std::int64_t> ttl_persistence() const { return integer_("ttl-persistence"); }
-    /** type. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** undefined. @throws bigip::not_loaded_error If the load did not read it. */
+    /** undefined. */
     ::std::optional<::std::string> undefined() const { return text_("undefined"); }
-    /** rules. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> rules() const { return links_("rules"); }
+    /** rules. */
+    ::bigip::model::Links<::bigip::model::gtm::Rule> rules() const {
+        return links_<::bigip::model::gtm::Rule>("rules");
+    }
+    /** aliases. */
+    ::std::optional<::std::string> aliases() const { return text_("aliases"); }
+    /** topology-prefer-edns0-client-subnet. */
+    ::std::optional<bool> topology_prefer_edns0_client_subnet() const {
+        return flag_("topology-prefer-edns0-client-subnet");
+    }
+    /** pools. */
+    ::bigip::model::Parts<::bigip::model::gtm::WideipAPool> pools() const {
+        return parts_<::bigip::model::gtm::WideipAPool>("pools", "gtm/wideip/a/pools");
+    }
 };
+
+/**
+ * gtm/wideip/a/pools.
+ *
+ * Kind `gtm/wideip/a/pools`. Access: read.
+ */
+class WideipAPool : public ::bigip::model::Typed<WideipAPool> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/a/pools";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipAPool(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipAPool>(::std::move(view), observation) {}
+    /** order. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** ratio. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+};
+
+/** The words of `failure-rcode` of `gtm/wideip/aaaa`. A field gives them as a bigip::model::Word. */
+enum class WideipAaaaFailureRcode {
+    formerr,     /**< `formerr` */
+    noerror,     /**< `noerror` */
+    notimpl,     /**< `notimpl` */
+    nxdomain,    /**< `nxdomain` */
+    refused,     /**< `refused` */
+    servfail,    /**< `servfail` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6> catalogue_words(WideipAaaaFailureRcode) noexcept {
+    return {{"formerr", "noerror", "notimpl", "nxdomain", "refused", "servfail"}};
+}
+
+/** The words of `pool-lb-mode` of `gtm/wideip/aaaa`. A field gives them as a bigip::model::Word. */
+enum class WideipAaaaPoolLbMode {
+    global_availability, /**< `global-availability` */
+    ratio,               /**< `ratio` */
+    round_robin,         /**< `round-robin` */
+    topology,            /**< `topology` */
+    unrecognised         /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(WideipAaaaPoolLbMode) noexcept {
+    return {{"global-availability", "ratio", "round-robin", "topology"}};
+}
 
 /**
  * gtm/wideip/aaaa.
  *
  * Kind `gtm/wideip/aaaa`. Access: read.
  */
-class WideipAaaa : public ::bigip::model::Object {
+class WideipAaaa : public ::bigip::model::Typed<WideipAaaa> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/wideip/aaaa";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit WideipAaaa(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "WideipAaaa") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipAaaa(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipAaaa>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** disabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** disabled. Default: `true`. */
     ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** enabled. Default: `true`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** failure-rcode. Default: `noerror`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> failure_rcode() const { return text_("failure-rcode"); }
-    /** failure-rcode-response. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> failure_rcode_response() const { return text_("failure-rcode-response"); }
-    /** failure-rcode-ttl. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** failure-rcode. Default: `noerror`. */
+    ::std::optional<::bigip::model::Word<WideipAaaaFailureRcode>> failure_rcode() const {
+        return word_<WideipAaaaFailureRcode>("failure-rcode");
+    }
+    /** failure-rcode-response. Default: `disabled`. */
+    ::std::optional<bool> failure_rcode_response() const { return flag_("failure-rcode-response"); }
+    /** failure-rcode-ttl. Default: `0`. */
     ::std::optional<::std::int64_t> failure_rcode_ttl() const { return integer_("failure-rcode-ttl"); }
-    /** last-resort-pool. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-resort-pool. */
     ::std::optional<::std::string> last_resort_pool() const { return text_("last-resort-pool"); }
-    /** load-balancing-decision-log-verbosity. Default: `0`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** load-balancing-decision-log-verbosity. Default: `0`. */
     ::std::optional<::std::string> load_balancing_decision_log_verbosity() const {
         return text_("load-balancing-decision-log-verbosity");
     }
-    /** minimal-response. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> minimal_response() const { return text_("minimal-response"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** persist-cidr-ipv4. Default: `32`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** minimal-response. Default: `enabled`. */
+    ::std::optional<bool> minimal_response() const { return flag_("minimal-response"); }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** persist-cidr-ipv4. Default: `32`. */
     ::std::optional<::std::int64_t> persist_cidr_ipv4() const { return integer_("persist-cidr-ipv4"); }
-    /** persist-cidr-ipv6. Default: `128`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** persist-cidr-ipv6. Default: `128`. */
     ::std::optional<::std::int64_t> persist_cidr_ipv6() const { return integer_("persist-cidr-ipv6"); }
-    /** persistence. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> persistence() const { return text_("persistence"); }
-    /** pool-lb-mode. Default: `round-robin`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> pool_lb_mode() const { return text_("pool-lb-mode"); }
-    /** ttl-persistence. Default: `3600`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** persistence. Default: `disabled`. */
+    ::std::optional<bool> persistence() const { return flag_("persistence"); }
+    /** pool-lb-mode. Default: `round-robin`. */
+    ::std::optional<::bigip::model::Word<WideipAaaaPoolLbMode>> pool_lb_mode() const {
+        return word_<WideipAaaaPoolLbMode>("pool-lb-mode");
+    }
+    /** ttl-persistence. Default: `3600`. */
     ::std::optional<::std::int64_t> ttl_persistence() const { return integer_("ttl-persistence"); }
-    /** type. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** undefined. @throws bigip::not_loaded_error If the load did not read it. */
+    /** undefined. */
     ::std::optional<::std::string> undefined() const { return text_("undefined"); }
-    /** rules. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> rules() const { return links_("rules"); }
+    /** rules. */
+    ::bigip::model::Links<::bigip::model::gtm::Rule> rules() const {
+        return links_<::bigip::model::gtm::Rule>("rules");
+    }
+    /** aliases. */
+    ::std::optional<::std::string> aliases() const { return text_("aliases"); }
+    /** topology-prefer-edns0-client-subnet. */
+    ::std::optional<bool> topology_prefer_edns0_client_subnet() const {
+        return flag_("topology-prefer-edns0-client-subnet");
+    }
+    /** pools. */
+    ::bigip::model::Parts<::bigip::model::gtm::WideipAaaaPool> pools() const {
+        return parts_<::bigip::model::gtm::WideipAaaaPool>("pools", "gtm/wideip/aaaa/pools");
+    }
 };
+
+/**
+ * gtm/wideip/aaaa/pools.
+ *
+ * Kind `gtm/wideip/aaaa/pools`. Access: read.
+ */
+class WideipAaaaPool : public ::bigip::model::Typed<WideipAaaaPool> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/aaaa/pools";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipAaaaPool(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipAaaaPool>(::std::move(view), observation) {}
+    /** order. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** ratio. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+};
+
+/** The words of `failure-rcode` of `gtm/wideip/cname`. A field gives them as a bigip::model::Word. */
+enum class WideipCnameFailureRcode {
+    formerr,     /**< `formerr` */
+    noerror,     /**< `noerror` */
+    notimpl,     /**< `notimpl` */
+    nxdomain,    /**< `nxdomain` */
+    refused,     /**< `refused` */
+    servfail,    /**< `servfail` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6> catalogue_words(WideipCnameFailureRcode) noexcept {
+    return {{"formerr", "noerror", "notimpl", "nxdomain", "refused", "servfail"}};
+}
+
+/** The words of `pool-lb-mode` of `gtm/wideip/cname`. A field gives them as a bigip::model::Word. */
+enum class WideipCnamePoolLbMode {
+    global_availability, /**< `global-availability` */
+    ratio,               /**< `ratio` */
+    round_robin,         /**< `round-robin` */
+    topology,            /**< `topology` */
+    unrecognised         /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(WideipCnamePoolLbMode) noexcept {
+    return {{"global-availability", "ratio", "round-robin", "topology"}};
+}
 
 /**
  * gtm/wideip/cname.
  *
  * Kind `gtm/wideip/cname`. Access: read.
  */
-class WideipCname : public ::bigip::model::Object {
+class WideipCname : public ::bigip::model::Typed<WideipCname> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/wideip/cname";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit WideipCname(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "WideipCname") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipCname(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipCname>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** disabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** disabled. Default: `true`. */
     ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** enabled. Default: `true`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** failure-rcode. Default: `noerror`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> failure_rcode() const { return text_("failure-rcode"); }
-    /** failure-rcode-response. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> failure_rcode_response() const { return text_("failure-rcode-response"); }
-    /** failure-rcode-ttl. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** failure-rcode. Default: `noerror`. */
+    ::std::optional<::bigip::model::Word<WideipCnameFailureRcode>> failure_rcode() const {
+        return word_<WideipCnameFailureRcode>("failure-rcode");
+    }
+    /** failure-rcode-response. Default: `disabled`. */
+    ::std::optional<bool> failure_rcode_response() const { return flag_("failure-rcode-response"); }
+    /** failure-rcode-ttl. Default: `0`. */
     ::std::optional<::std::int64_t> failure_rcode_ttl() const { return integer_("failure-rcode-ttl"); }
-    /** last-resort-pool. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-resort-pool. */
     ::std::optional<::std::string> last_resort_pool() const { return text_("last-resort-pool"); }
-    /** load-balancing-decision-log-verbosity. Default: `0`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** load-balancing-decision-log-verbosity. Default: `0`. */
     ::std::optional<::std::string> load_balancing_decision_log_verbosity() const {
         return text_("load-balancing-decision-log-verbosity");
     }
-    /** minimal-response. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> minimal_response() const { return text_("minimal-response"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** persist-cidr-ipv4. Default: `32`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** minimal-response. Default: `enabled`. */
+    ::std::optional<bool> minimal_response() const { return flag_("minimal-response"); }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** persist-cidr-ipv4. Default: `32`. */
     ::std::optional<::std::int64_t> persist_cidr_ipv4() const { return integer_("persist-cidr-ipv4"); }
-    /** persist-cidr-ipv6. Default: `128`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** persist-cidr-ipv6. Default: `128`. */
     ::std::optional<::std::int64_t> persist_cidr_ipv6() const { return integer_("persist-cidr-ipv6"); }
-    /** persistence. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> persistence() const { return text_("persistence"); }
-    /** pool-lb-mode. Default: `round-robin`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> pool_lb_mode() const { return text_("pool-lb-mode"); }
-    /** ttl-persistence. Default: `3600`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** persistence. Default: `disabled`. */
+    ::std::optional<bool> persistence() const { return flag_("persistence"); }
+    /** pool-lb-mode. Default: `round-robin`. */
+    ::std::optional<::bigip::model::Word<WideipCnamePoolLbMode>> pool_lb_mode() const {
+        return word_<WideipCnamePoolLbMode>("pool-lb-mode");
+    }
+    /** ttl-persistence. Default: `3600`. */
     ::std::optional<::std::int64_t> ttl_persistence() const { return integer_("ttl-persistence"); }
-    /** type. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** undefined. @throws bigip::not_loaded_error If the load did not read it. */
+    /** undefined. */
     ::std::optional<::std::string> undefined() const { return text_("undefined"); }
-    /** rules. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> rules() const { return links_("rules"); }
+    /** rules. */
+    ::bigip::model::Links<::bigip::model::gtm::Rule> rules() const {
+        return links_<::bigip::model::gtm::Rule>("rules");
+    }
+    /** aliases. */
+    ::std::optional<::std::string> aliases() const { return text_("aliases"); }
+    /** topology-prefer-edns0-client-subnet. */
+    ::std::optional<bool> topology_prefer_edns0_client_subnet() const {
+        return flag_("topology-prefer-edns0-client-subnet");
+    }
+    /** pools. */
+    ::bigip::model::Parts<::bigip::model::gtm::WideipCnamePool> pools() const {
+        return parts_<::bigip::model::gtm::WideipCnamePool>("pools", "gtm/wideip/cname/pools");
+    }
 };
+
+/**
+ * gtm/wideip/cname/pools.
+ *
+ * Kind `gtm/wideip/cname/pools`. Access: read.
+ */
+class WideipCnamePool : public ::bigip::model::Typed<WideipCnamePool> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/cname/pools";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipCnamePool(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipCnamePool>(::std::move(view), observation) {}
+    /** order. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** ratio. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+};
+
+/** The words of `failure-rcode` of `gtm/wideip/https`. A field gives them as a bigip::model::Word. */
+enum class WideipHttpsFailureRcode {
+    formerr,     /**< `formerr` */
+    noerror,     /**< `noerror` */
+    notimpl,     /**< `notimpl` */
+    nxdomain,    /**< `nxdomain` */
+    refused,     /**< `refused` */
+    servfail,    /**< `servfail` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6> catalogue_words(WideipHttpsFailureRcode) noexcept {
+    return {{"formerr", "noerror", "notimpl", "nxdomain", "refused", "servfail"}};
+}
+
+/** The words of `load-balancing-decision-log-verbosity` of `gtm/wideip/https`. A field gives them as a
+ * bigip::model::Word. */
+enum class WideipHttpsLoadBalancingDecisionLogVerbosity {
+    pool_member_selection, /**< `pool-member-selection` */
+    pool_member_traversal, /**< `pool-member-traversal` */
+    pool_selection,        /**< `pool-selection` */
+    pool_traversal,        /**< `pool-traversal` */
+    none,                  /**< `none` */
+    unrecognised           /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(WideipHttpsLoadBalancingDecisionLogVerbosity) noexcept {
+    return {{"pool-member-selection", "pool-member-traversal", "pool-selection", "pool-traversal", "none"}};
+}
+
+/** The words of `pool-lb-mode` of `gtm/wideip/https`. A field gives them as a bigip::model::Word. */
+enum class WideipHttpsPoolLbMode {
+    global_availability, /**< `global-availability` */
+    ratio,               /**< `ratio` */
+    round_robin,         /**< `round-robin` */
+    topology,            /**< `topology` */
+    unrecognised         /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(WideipHttpsPoolLbMode) noexcept {
+    return {{"global-availability", "ratio", "round-robin", "topology"}};
+}
 
 /**
  * gtm/wideip/https.
  *
- * Kind `gtm/wideip/https`. Access: refer.
+ * Kind `gtm/wideip/https`. Access: read.
  */
-class WideipHttps : public ::bigip::model::Object {
+class WideipHttps : public ::bigip::model::Typed<WideipHttps> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/wideip/https";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit WideipHttps(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "WideipHttps") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipHttps(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipHttps>(::std::move(view), observation) {}
+    /** aliases. */
+    ::std::optional<::std::string> aliases() const { return text_("aliases"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** failure-rcode. */
+    ::std::optional<::bigip::model::Word<WideipHttpsFailureRcode>> failure_rcode() const {
+        return word_<WideipHttpsFailureRcode>("failure-rcode");
+    }
+    /** failure-rcode-response. */
+    ::std::optional<bool> failure_rcode_response() const { return flag_("failure-rcode-response"); }
+    /** failure-rcode-ttl. */
+    ::std::optional<::std::int64_t> failure_rcode_ttl() const { return integer_("failure-rcode-ttl"); }
+    /** last-resort-pool. */
+    ::std::optional<::std::string> last_resort_pool() const { return text_("last-resort-pool"); }
+    /** load-balancing-decision-log-verbosity. */
+    ::std::optional<::bigip::model::Word<WideipHttpsLoadBalancingDecisionLogVerbosity>>
+    load_balancing_decision_log_verbosity() const {
+        return word_<WideipHttpsLoadBalancingDecisionLogVerbosity>("load-balancing-decision-log-verbosity");
+    }
+    /** minimal-response. */
+    ::std::optional<bool> minimal_response() const { return flag_("minimal-response"); }
+    /** persist-cidr-ipv4. */
+    ::std::optional<::std::int64_t> persist_cidr_ipv4() const { return integer_("persist-cidr-ipv4"); }
+    /** persist-cidr-ipv6. */
+    ::std::optional<::std::int64_t> persist_cidr_ipv6() const { return integer_("persist-cidr-ipv6"); }
+    /** persistence. */
+    ::std::optional<bool> persistence() const { return flag_("persistence"); }
+    /** pool-lb-mode. */
+    ::std::optional<::bigip::model::Word<WideipHttpsPoolLbMode>> pool_lb_mode() const {
+        return word_<WideipHttpsPoolLbMode>("pool-lb-mode");
+    }
+    /** rules. */
+    ::bigip::model::Links<::bigip::model::gtm::Rule> rules() const {
+        return links_<::bigip::model::gtm::Rule>("rules");
+    }
+    /** topology-prefer-edns0-client-subnet. */
+    ::std::optional<bool> topology_prefer_edns0_client_subnet() const {
+        return flag_("topology-prefer-edns0-client-subnet");
+    }
+    /** ttl-persistence. */
+    ::std::optional<::std::int64_t> ttl_persistence() const { return integer_("ttl-persistence"); }
+    /** pools. */
+    ::bigip::model::Parts<::bigip::model::gtm::WideipHttpsPool> pools() const {
+        return parts_<::bigip::model::gtm::WideipHttpsPool>("pools", "gtm/wideip/https/pools");
+    }
 };
+
+/**
+ * gtm/wideip/https/pools.
+ *
+ * Kind `gtm/wideip/https/pools`. Access: read.
+ */
+class WideipHttpsPool : public ::bigip::model::Typed<WideipHttpsPool> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/https/pools";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipHttpsPool(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipHttpsPool>(::std::move(view), observation) {}
+    /** order. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** ratio. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+};
+
+/** The words of `failure-rcode` of `gtm/wideip/mx`. A field gives them as a bigip::model::Word. */
+enum class WideipMxFailureRcode {
+    formerr,     /**< `formerr` */
+    noerror,     /**< `noerror` */
+    notimpl,     /**< `notimpl` */
+    nxdomain,    /**< `nxdomain` */
+    refused,     /**< `refused` */
+    servfail,    /**< `servfail` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6> catalogue_words(WideipMxFailureRcode) noexcept {
+    return {{"formerr", "noerror", "notimpl", "nxdomain", "refused", "servfail"}};
+}
+
+/** The words of `pool-lb-mode` of `gtm/wideip/mx`. A field gives them as a bigip::model::Word. */
+enum class WideipMxPoolLbMode {
+    global_availability, /**< `global-availability` */
+    ratio,               /**< `ratio` */
+    round_robin,         /**< `round-robin` */
+    topology,            /**< `topology` */
+    unrecognised         /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(WideipMxPoolLbMode) noexcept {
+    return {{"global-availability", "ratio", "round-robin", "topology"}};
+}
 
 /**
  * gtm/wideip/mx.
  *
  * Kind `gtm/wideip/mx`. Access: read.
  */
-class WideipMx : public ::bigip::model::Object {
+class WideipMx : public ::bigip::model::Typed<WideipMx> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/wideip/mx";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit WideipMx(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "WideipMx") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipMx(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipMx>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** disabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** disabled. Default: `true`. */
     ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** enabled. Default: `true`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** failure-rcode. Default: `noerror`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> failure_rcode() const { return text_("failure-rcode"); }
-    /** failure-rcode-response. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> failure_rcode_response() const { return text_("failure-rcode-response"); }
-    /** failure-rcode-ttl. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** failure-rcode. Default: `noerror`. */
+    ::std::optional<::bigip::model::Word<WideipMxFailureRcode>> failure_rcode() const {
+        return word_<WideipMxFailureRcode>("failure-rcode");
+    }
+    /** failure-rcode-response. Default: `disabled`. */
+    ::std::optional<bool> failure_rcode_response() const { return flag_("failure-rcode-response"); }
+    /** failure-rcode-ttl. Default: `0`. */
     ::std::optional<::std::int64_t> failure_rcode_ttl() const { return integer_("failure-rcode-ttl"); }
-    /** last-resort-pool. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-resort-pool. */
     ::std::optional<::std::string> last_resort_pool() const { return text_("last-resort-pool"); }
-    /** load-balancing-decision-log-verbosity. Default: `0`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** load-balancing-decision-log-verbosity. Default: `0`. */
     ::std::optional<::std::string> load_balancing_decision_log_verbosity() const {
         return text_("load-balancing-decision-log-verbosity");
     }
-    /** minimal-response. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> minimal_response() const { return text_("minimal-response"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** persist-cidr-ipv4. Default: `32`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** minimal-response. Default: `enabled`. */
+    ::std::optional<bool> minimal_response() const { return flag_("minimal-response"); }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** persist-cidr-ipv4. Default: `32`. */
     ::std::optional<::std::int64_t> persist_cidr_ipv4() const { return integer_("persist-cidr-ipv4"); }
-    /** persist-cidr-ipv6. Default: `128`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** persist-cidr-ipv6. Default: `128`. */
     ::std::optional<::std::int64_t> persist_cidr_ipv6() const { return integer_("persist-cidr-ipv6"); }
-    /** persistence. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> persistence() const { return text_("persistence"); }
-    /** pool-lb-mode. Default: `round-robin`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> pool_lb_mode() const { return text_("pool-lb-mode"); }
-    /** ttl-persistence. Default: `3600`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** persistence. Default: `disabled`. */
+    ::std::optional<bool> persistence() const { return flag_("persistence"); }
+    /** pool-lb-mode. Default: `round-robin`. */
+    ::std::optional<::bigip::model::Word<WideipMxPoolLbMode>> pool_lb_mode() const {
+        return word_<WideipMxPoolLbMode>("pool-lb-mode");
+    }
+    /** ttl-persistence. Default: `3600`. */
     ::std::optional<::std::int64_t> ttl_persistence() const { return integer_("ttl-persistence"); }
-    /** type. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** undefined. @throws bigip::not_loaded_error If the load did not read it. */
+    /** undefined. */
     ::std::optional<::std::string> undefined() const { return text_("undefined"); }
-    /** rules. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> rules() const { return links_("rules"); }
+    /** rules. */
+    ::bigip::model::Links<::bigip::model::gtm::Rule> rules() const {
+        return links_<::bigip::model::gtm::Rule>("rules");
+    }
+    /** aliases. */
+    ::std::optional<::std::string> aliases() const { return text_("aliases"); }
+    /** topology-prefer-edns0-client-subnet. */
+    ::std::optional<bool> topology_prefer_edns0_client_subnet() const {
+        return flag_("topology-prefer-edns0-client-subnet");
+    }
+    /** pools. */
+    ::bigip::model::Parts<::bigip::model::gtm::WideipMxPool> pools() const {
+        return parts_<::bigip::model::gtm::WideipMxPool>("pools", "gtm/wideip/mx/pools");
+    }
 };
+
+/**
+ * gtm/wideip/mx/pools.
+ *
+ * Kind `gtm/wideip/mx/pools`. Access: read.
+ */
+class WideipMxPool : public ::bigip::model::Typed<WideipMxPool> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/mx/pools";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipMxPool(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipMxPool>(::std::move(view), observation) {}
+    /** order. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** ratio. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+};
+
+/** The words of `failure-rcode` of `gtm/wideip/naptr`. A field gives them as a bigip::model::Word. */
+enum class WideipNaptrFailureRcode {
+    formerr,     /**< `formerr` */
+    noerror,     /**< `noerror` */
+    notimpl,     /**< `notimpl` */
+    nxdomain,    /**< `nxdomain` */
+    refused,     /**< `refused` */
+    servfail,    /**< `servfail` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6> catalogue_words(WideipNaptrFailureRcode) noexcept {
+    return {{"formerr", "noerror", "notimpl", "nxdomain", "refused", "servfail"}};
+}
+
+/** The words of `pool-lb-mode` of `gtm/wideip/naptr`. A field gives them as a bigip::model::Word. */
+enum class WideipNaptrPoolLbMode {
+    global_availability, /**< `global-availability` */
+    ratio,               /**< `ratio` */
+    round_robin,         /**< `round-robin` */
+    topology,            /**< `topology` */
+    unrecognised         /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(WideipNaptrPoolLbMode) noexcept {
+    return {{"global-availability", "ratio", "round-robin", "topology"}};
+}
 
 /**
  * gtm/wideip/naptr.
  *
  * Kind `gtm/wideip/naptr`. Access: read.
  */
-class WideipNaptr : public ::bigip::model::Object {
+class WideipNaptr : public ::bigip::model::Typed<WideipNaptr> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/wideip/naptr";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit WideipNaptr(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "WideipNaptr") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipNaptr(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipNaptr>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** disabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** disabled. Default: `true`. */
     ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** enabled. Default: `true`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** failure-rcode. Default: `noerror`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> failure_rcode() const { return text_("failure-rcode"); }
-    /** failure-rcode-response. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> failure_rcode_response() const { return text_("failure-rcode-response"); }
-    /** failure-rcode-ttl. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** failure-rcode. Default: `noerror`. */
+    ::std::optional<::bigip::model::Word<WideipNaptrFailureRcode>> failure_rcode() const {
+        return word_<WideipNaptrFailureRcode>("failure-rcode");
+    }
+    /** failure-rcode-response. Default: `disabled`. */
+    ::std::optional<bool> failure_rcode_response() const { return flag_("failure-rcode-response"); }
+    /** failure-rcode-ttl. Default: `0`. */
     ::std::optional<::std::int64_t> failure_rcode_ttl() const { return integer_("failure-rcode-ttl"); }
-    /** last-resort-pool. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-resort-pool. */
     ::std::optional<::std::string> last_resort_pool() const { return text_("last-resort-pool"); }
-    /** load-balancing-decision-log-verbosity. Default: `0`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** load-balancing-decision-log-verbosity. Default: `0`. */
     ::std::optional<::std::string> load_balancing_decision_log_verbosity() const {
         return text_("load-balancing-decision-log-verbosity");
     }
-    /** minimal-response. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> minimal_response() const { return text_("minimal-response"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** persist-cidr-ipv4. Default: `32`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** minimal-response. Default: `enabled`. */
+    ::std::optional<bool> minimal_response() const { return flag_("minimal-response"); }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** persist-cidr-ipv4. Default: `32`. */
     ::std::optional<::std::int64_t> persist_cidr_ipv4() const { return integer_("persist-cidr-ipv4"); }
-    /** persist-cidr-ipv6. Default: `128`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** persist-cidr-ipv6. Default: `128`. */
     ::std::optional<::std::int64_t> persist_cidr_ipv6() const { return integer_("persist-cidr-ipv6"); }
-    /** persistence. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> persistence() const { return text_("persistence"); }
-    /** pool-lb-mode. Default: `round-robin`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> pool_lb_mode() const { return text_("pool-lb-mode"); }
-    /** ttl-persistence. Default: `3600`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** persistence. Default: `disabled`. */
+    ::std::optional<bool> persistence() const { return flag_("persistence"); }
+    /** pool-lb-mode. Default: `round-robin`. */
+    ::std::optional<::bigip::model::Word<WideipNaptrPoolLbMode>> pool_lb_mode() const {
+        return word_<WideipNaptrPoolLbMode>("pool-lb-mode");
+    }
+    /** ttl-persistence. Default: `3600`. */
     ::std::optional<::std::int64_t> ttl_persistence() const { return integer_("ttl-persistence"); }
-    /** type. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** undefined. @throws bigip::not_loaded_error If the load did not read it. */
+    /** undefined. */
     ::std::optional<::std::string> undefined() const { return text_("undefined"); }
-    /** rules. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> rules() const { return links_("rules"); }
+    /** rules. */
+    ::bigip::model::Links<::bigip::model::gtm::Rule> rules() const {
+        return links_<::bigip::model::gtm::Rule>("rules");
+    }
+    /** aliases. */
+    ::std::optional<::std::string> aliases() const { return text_("aliases"); }
+    /** topology-prefer-edns0-client-subnet. */
+    ::std::optional<bool> topology_prefer_edns0_client_subnet() const {
+        return flag_("topology-prefer-edns0-client-subnet");
+    }
+    /** pools. */
+    ::bigip::model::Parts<::bigip::model::gtm::WideipNaptrPool> pools() const {
+        return parts_<::bigip::model::gtm::WideipNaptrPool>("pools", "gtm/wideip/naptr/pools");
+    }
 };
+
+/**
+ * gtm/wideip/naptr/pools.
+ *
+ * Kind `gtm/wideip/naptr/pools`. Access: read.
+ */
+class WideipNaptrPool : public ::bigip::model::Typed<WideipNaptrPool> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/naptr/pools";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipNaptrPool(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipNaptrPool>(::std::move(view), observation) {}
+    /** order. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** ratio. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+};
+
+/** The words of `failure-rcode` of `gtm/wideip/srv`. A field gives them as a bigip::model::Word. */
+enum class WideipSrvFailureRcode {
+    formerr,     /**< `formerr` */
+    noerror,     /**< `noerror` */
+    notimpl,     /**< `notimpl` */
+    nxdomain,    /**< `nxdomain` */
+    refused,     /**< `refused` */
+    servfail,    /**< `servfail` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6> catalogue_words(WideipSrvFailureRcode) noexcept {
+    return {{"formerr", "noerror", "notimpl", "nxdomain", "refused", "servfail"}};
+}
+
+/** The words of `pool-lb-mode` of `gtm/wideip/srv`. A field gives them as a bigip::model::Word. */
+enum class WideipSrvPoolLbMode {
+    global_availability, /**< `global-availability` */
+    ratio,               /**< `ratio` */
+    round_robin,         /**< `round-robin` */
+    topology,            /**< `topology` */
+    unrecognised         /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(WideipSrvPoolLbMode) noexcept {
+    return {{"global-availability", "ratio", "round-robin", "topology"}};
+}
 
 /**
  * gtm/wideip/srv.
  *
  * Kind `gtm/wideip/srv`. Access: read.
  */
-class WideipSrv : public ::bigip::model::Object {
+class WideipSrv : public ::bigip::model::Typed<WideipSrv> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/wideip/srv";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit WideipSrv(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "WideipSrv") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipSrv(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipSrv>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** disabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** disabled. Default: `true`. */
     ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** enabled. Default: `true`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** failure-rcode. Default: `noerror`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> failure_rcode() const { return text_("failure-rcode"); }
-    /** failure-rcode-response. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> failure_rcode_response() const { return text_("failure-rcode-response"); }
-    /** failure-rcode-ttl. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** failure-rcode. Default: `noerror`. */
+    ::std::optional<::bigip::model::Word<WideipSrvFailureRcode>> failure_rcode() const {
+        return word_<WideipSrvFailureRcode>("failure-rcode");
+    }
+    /** failure-rcode-response. Default: `disabled`. */
+    ::std::optional<bool> failure_rcode_response() const { return flag_("failure-rcode-response"); }
+    /** failure-rcode-ttl. Default: `0`. */
     ::std::optional<::std::int64_t> failure_rcode_ttl() const { return integer_("failure-rcode-ttl"); }
-    /** last-resort-pool. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-resort-pool. */
     ::std::optional<::std::string> last_resort_pool() const { return text_("last-resort-pool"); }
-    /** load-balancing-decision-log-verbosity. Default: `0`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
+    /** load-balancing-decision-log-verbosity. Default: `0`. */
     ::std::optional<::std::string> load_balancing_decision_log_verbosity() const {
         return text_("load-balancing-decision-log-verbosity");
     }
-    /** minimal-response. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> minimal_response() const { return text_("minimal-response"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** persist-cidr-ipv4. Default: `32`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** minimal-response. Default: `enabled`. */
+    ::std::optional<bool> minimal_response() const { return flag_("minimal-response"); }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** persist-cidr-ipv4. Default: `32`. */
     ::std::optional<::std::int64_t> persist_cidr_ipv4() const { return integer_("persist-cidr-ipv4"); }
-    /** persist-cidr-ipv6. Default: `128`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** persist-cidr-ipv6. Default: `128`. */
     ::std::optional<::std::int64_t> persist_cidr_ipv6() const { return integer_("persist-cidr-ipv6"); }
-    /** persistence. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> persistence() const { return text_("persistence"); }
-    /** pool-lb-mode. Default: `round-robin`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> pool_lb_mode() const { return text_("pool-lb-mode"); }
-    /** ttl-persistence. Default: `3600`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** persistence. Default: `disabled`. */
+    ::std::optional<bool> persistence() const { return flag_("persistence"); }
+    /** pool-lb-mode. Default: `round-robin`. */
+    ::std::optional<::bigip::model::Word<WideipSrvPoolLbMode>> pool_lb_mode() const {
+        return word_<WideipSrvPoolLbMode>("pool-lb-mode");
+    }
+    /** ttl-persistence. Default: `3600`. */
     ::std::optional<::std::int64_t> ttl_persistence() const { return integer_("ttl-persistence"); }
-    /** type. @throws bigip::not_loaded_error If the load did not read it. */
+    /** type. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** undefined. @throws bigip::not_loaded_error If the load did not read it. */
+    /** undefined. */
     ::std::optional<::std::string> undefined() const { return text_("undefined"); }
-    /** rules. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> rules() const { return links_("rules"); }
+    /** rules. */
+    ::bigip::model::Links<::bigip::model::gtm::Rule> rules() const {
+        return links_<::bigip::model::gtm::Rule>("rules");
+    }
+    /** aliases. */
+    ::std::optional<::std::string> aliases() const { return text_("aliases"); }
+    /** topology-prefer-edns0-client-subnet. */
+    ::std::optional<bool> topology_prefer_edns0_client_subnet() const {
+        return flag_("topology-prefer-edns0-client-subnet");
+    }
+    /** pools. */
+    ::bigip::model::Parts<::bigip::model::gtm::WideipSrvPool> pools() const {
+        return parts_<::bigip::model::gtm::WideipSrvPool>("pools", "gtm/wideip/srv/pools");
+    }
 };
+
+/**
+ * gtm/wideip/srv/pools.
+ *
+ * Kind `gtm/wideip/srv/pools`. Access: read.
+ */
+class WideipSrvPool : public ::bigip::model::Typed<WideipSrvPool> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/srv/pools";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipSrvPool(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipSrvPool>(::std::move(view), observation) {}
+    /** order. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** ratio. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+};
+
+/** The words of `failure-rcode` of `gtm/wideip/svcb`. A field gives them as a bigip::model::Word. */
+enum class WideipSvcbFailureRcode {
+    formerr,     /**< `formerr` */
+    noerror,     /**< `noerror` */
+    notimpl,     /**< `notimpl` */
+    nxdomain,    /**< `nxdomain` */
+    refused,     /**< `refused` */
+    servfail,    /**< `servfail` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6> catalogue_words(WideipSvcbFailureRcode) noexcept {
+    return {{"formerr", "noerror", "notimpl", "nxdomain", "refused", "servfail"}};
+}
+
+/** The words of `load-balancing-decision-log-verbosity` of `gtm/wideip/svcb`. A field gives them as a
+ * bigip::model::Word. */
+enum class WideipSvcbLoadBalancingDecisionLogVerbosity {
+    pool_member_selection, /**< `pool-member-selection` */
+    pool_member_traversal, /**< `pool-member-traversal` */
+    pool_selection,        /**< `pool-selection` */
+    pool_traversal,        /**< `pool-traversal` */
+    none,                  /**< `none` */
+    unrecognised           /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5> catalogue_words(WideipSvcbLoadBalancingDecisionLogVerbosity) noexcept {
+    return {{"pool-member-selection", "pool-member-traversal", "pool-selection", "pool-traversal", "none"}};
+}
+
+/** The words of `pool-lb-mode` of `gtm/wideip/svcb`. A field gives them as a bigip::model::Word. */
+enum class WideipSvcbPoolLbMode {
+    global_availability, /**< `global-availability` */
+    ratio,               /**< `ratio` */
+    round_robin,         /**< `round-robin` */
+    topology,            /**< `topology` */
+    unrecognised         /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(WideipSvcbPoolLbMode) noexcept {
+    return {{"global-availability", "ratio", "round-robin", "topology"}};
+}
 
 /**
  * gtm/wideip/svcb.
  *
- * Kind `gtm/wideip/svcb`. Access: refer.
+ * Kind `gtm/wideip/svcb`. Access: read.
  */
-class WideipSvcb : public ::bigip::model::Object {
+class WideipSvcb : public ::bigip::model::Typed<WideipSvcb> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/wideip/svcb";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit WideipSvcb(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "WideipSvcb") {}
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipSvcb(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipSvcb>(::std::move(view), observation) {}
+    /** aliases. */
+    ::std::optional<::std::string> aliases() const { return text_("aliases"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** failure-rcode. */
+    ::std::optional<::bigip::model::Word<WideipSvcbFailureRcode>> failure_rcode() const {
+        return word_<WideipSvcbFailureRcode>("failure-rcode");
+    }
+    /** failure-rcode-response. */
+    ::std::optional<bool> failure_rcode_response() const { return flag_("failure-rcode-response"); }
+    /** failure-rcode-ttl. */
+    ::std::optional<::std::int64_t> failure_rcode_ttl() const { return integer_("failure-rcode-ttl"); }
+    /** last-resort-pool. */
+    ::std::optional<::std::string> last_resort_pool() const { return text_("last-resort-pool"); }
+    /** load-balancing-decision-log-verbosity. */
+    ::std::optional<::bigip::model::Word<WideipSvcbLoadBalancingDecisionLogVerbosity>>
+    load_balancing_decision_log_verbosity() const {
+        return word_<WideipSvcbLoadBalancingDecisionLogVerbosity>("load-balancing-decision-log-verbosity");
+    }
+    /** minimal-response. */
+    ::std::optional<bool> minimal_response() const { return flag_("minimal-response"); }
+    /** persist-cidr-ipv4. */
+    ::std::optional<::std::int64_t> persist_cidr_ipv4() const { return integer_("persist-cidr-ipv4"); }
+    /** persist-cidr-ipv6. */
+    ::std::optional<::std::int64_t> persist_cidr_ipv6() const { return integer_("persist-cidr-ipv6"); }
+    /** persistence. */
+    ::std::optional<bool> persistence() const { return flag_("persistence"); }
+    /** pool-lb-mode. */
+    ::std::optional<::bigip::model::Word<WideipSvcbPoolLbMode>> pool_lb_mode() const {
+        return word_<WideipSvcbPoolLbMode>("pool-lb-mode");
+    }
+    /** rules. */
+    ::bigip::model::Links<::bigip::model::gtm::Rule> rules() const {
+        return links_<::bigip::model::gtm::Rule>("rules");
+    }
+    /** topology-prefer-edns0-client-subnet. */
+    ::std::optional<bool> topology_prefer_edns0_client_subnet() const {
+        return flag_("topology-prefer-edns0-client-subnet");
+    }
+    /** ttl-persistence. */
+    ::std::optional<::std::int64_t> ttl_persistence() const { return integer_("ttl-persistence"); }
+    /** pools. */
+    ::bigip::model::Parts<::bigip::model::gtm::WideipSvcbPool> pools() const {
+        return parts_<::bigip::model::gtm::WideipSvcbPool>("pools", "gtm/wideip/svcb/pools");
+    }
+};
+
+/**
+ * gtm/wideip/svcb/pools.
+ *
+ * Kind `gtm/wideip/svcb/pools`. Access: read.
+ */
+class WideipSvcbPool : public ::bigip::model::Typed<WideipSvcbPool> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/svcb/pools";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipSvcbPool(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipSvcbPool>(::std::move(view), observation) {}
+    /** order. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** ratio. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
 };
 
 } // namespace bigip::model::gtm

@@ -9,6 +9,8 @@ use std::collections::BTreeMap;
 
 use serde_json::{Map, Value, json};
 
+mod parts;
+
 /// One WAF policy.
 #[derive(Clone, Debug, Default)]
 pub struct Policy {
@@ -33,6 +35,14 @@ pub struct Policies {
     pub by_id: BTreeMap<String, Policy>,
     /// The signature sets of the device: the name by identifier.
     pub signature_sets: BTreeMap<String, String>,
+    /// The server technologies that the build knows: the name by identifier.
+    pub server_technologies: BTreeMap<String, String>,
+    /// The names of the other entities of the device that a part can name, by the
+    /// route of the collection and by identifier.
+    pub entities: parts::Entities,
+    /// The signatures and the signature sets in full, by the route of the
+    /// collection and by identifier.
+    pub own: BTreeMap<String, BTreeMap<String, Value>>,
     /// The number of applies that the service ran.
     pub applies: u32,
     next_part: u64,
@@ -77,7 +87,11 @@ impl Policies {
 pub(crate) const POLICIES: &str = "/mgmt/tm/asm/policies";
 /// The settings resources that a build can have. A policy without one of them
 /// answers as a build that does not know the route.
-const SETTINGS: [&str; 10] = [
+const SETTINGS: [&str; 14] = [
+    "deception-settings",
+    "ip-intelligence",
+    "redirection-protection",
+    "login-enforcement",
     "csrf-protection",
     "data-guard",
     "antivirus",
@@ -90,6 +104,8 @@ const SETTINGS: [&str; 10] = [
     "signature-settings",
 ];
 const SIGNATURE_SETS: &str = "/mgmt/tm/asm/signature-sets";
+const SIGNATURES: &str = "/mgmt/tm/asm/signatures";
+const TECHNOLOGIES: &str = "/mgmt/tm/asm/server-technologies";
 
 /// The identifier at the end of the link of a reference.
 fn link_id(reference: &Value) -> String {
@@ -98,13 +114,43 @@ fn link_id(reference: &Value) -> String {
     path.rsplit('/').next().unwrap_or_default().to_owned()
 }
 
+/// The collections whose parts belong to a URL of the policy.
+const OF_A_URL: [&str; 2] = ["brute-force-attack-preventions", "login-pages"];
+
 /// The fields that make a part unique in its collection.
 fn key_of(segment: &str, item: &Value) -> Vec<String> {
     if segment == "signature-sets" {
         return vec![link_id(&item["signatureSetReference"])];
     }
+    if segment == "server-technologies" {
+        return vec![link_id(&item["serverTechnologyReference"])];
+    }
+    if OF_A_URL.contains(&segment) {
+        return vec![link_id(&item["urlReference"])];
+    }
+    let link = |name: &str| link_id(&item[name]);
+    match segment {
+        "flows" => {
+            let method = item["method"].to_string();
+            return vec![link("fromUrlReference"), link("toUrlReference"), method];
+        }
+        "parameters" => {
+            let owner = link("urlReference") + &link("flowReference");
+            return vec![item["name"].to_string(), owner];
+        }
+        _ => {}
+    }
     let fields: &[&str] = match segment {
-        "urls" => &["protocol", "name"],
+        "csrf-urls" => &["method", "url"],
+        "deception-response-pages" => &["responseStatusCode"],
+        "microservices" => &["hostName", "urlName"],
+        "navigation-parameters" => &["urlName", "name"],
+        "redirection-protection-domains" => &["domainName"],
+        "response-pages" => &["responsePageType"],
+        "ssrf-hosts" => &["host"],
+        "whitelist-ips" => &["ipAddress", "ipMask"],
+        "urls" | "websocket-urls" => &["protocol", "name"],
+        "disallowed-geolocations" => &["countryCode"],
         _ => &["name"],
     };
     fields
@@ -155,13 +201,29 @@ impl Policies {
     /// A read of the policies route, or `None` for another route.
     #[must_use]
     pub fn get(&self, route: &str, query: &str) -> Option<Result<Value, (u16, String)>> {
-        if route == SIGNATURE_SETS {
+        let named = match route {
+            SIGNATURE_SETS => Some((&self.signature_sets, "name")),
+            TECHNOLOGIES => Some((&self.server_technologies, "serverTechnologyName")),
+            _ => None,
+        };
+        if let Some((all, field)) = named {
             let wanted = filter_path(query);
-            let items: Vec<Value> = self
-                .signature_sets
+            let items: Vec<Value> = all
                 .iter()
                 .filter(|(_, name)| wanted.as_ref().is_none_or(|w| w == *name))
-                .map(|(id, name)| json!({"id": id, "name": name}))
+                .map(|(id, name)| self.own_or(route, id, json!({"id": id, field: name})))
+                .collect();
+            return Some(Ok(json!({"items": items})));
+        }
+        let none = BTreeMap::new();
+        let known = self.entities.get(route);
+        if let Some(known) = known.or((route == SIGNATURES).then_some(&none)) {
+            let wanted = filter_path(query);
+            let field = parts::name_field(route);
+            let items: Vec<Value> = known
+                .iter()
+                .filter(|(_, name)| wanted.as_ref().is_none_or(|w| w == *name))
+                .map(|(id, name)| self.own_or(route, id, json!({"id": id, field: name})))
                 .collect();
             return Some(Ok(json!({"items": items})));
         }
@@ -192,7 +254,11 @@ impl Policies {
             return Some(Ok(reply));
         }
         if let Some(settings) = policy.fields.get(tail).filter(|value| value.is_object()) {
-            return Some(Ok(settings.clone()));
+            let mut settings = settings.clone();
+            if let Some(fields) = settings.as_object_mut() {
+                fields.remove(HIDDEN);
+            }
+            return Some(Ok(settings));
         }
         if SETTINGS.contains(&tail) {
             return Some(Err((
@@ -228,6 +294,13 @@ impl Policies {
             self.applies += 1;
             return Ok(());
         }
+        let of_device = [SIGNATURES, SIGNATURE_SETS].into_iter().find_map(|all| {
+            let rest = route.strip_prefix(all)?;
+            (rest.is_empty() || rest.starts_with('/')).then(|| (all, rest.trim_start_matches('/')))
+        });
+        if let Some((all, id)) = of_device {
+            return self.own_command(method, all, id, body);
+        }
         let rest = route
             .strip_prefix(POLICIES)
             .ok_or_else(|| format!("unsupported command {uri}"))?
@@ -238,11 +311,16 @@ impl Policies {
         let part = words.next();
         self.next_part += 1;
         let next = format!("part{}", self.next_part);
+        let entities = &self.entities;
         let sets = &self.signature_sets;
+        let technologies = &self.server_technologies;
         let policy = self
             .by_id
             .get_mut(id)
             .ok_or_else(|| format!("Policy {id} not found"))?;
+        let mut body = body.clone();
+        parts::resolve(&mut body, &policy.parts, entities)?;
+        let body = &body;
         match (method, segment, part) {
             ("PATCH", None, None) => merge(&mut policy.fields, body)?,
             ("PATCH", Some(segment), None) => {
@@ -251,7 +329,11 @@ impl Policies {
                     .get_mut(segment)
                     .and_then(Value::as_object_mut);
                 let settings = settings.ok_or("Could not find the settings")?;
-                merge(settings, body)?;
+                if segment == "ip-intelligence" {
+                    merge_categories(settings, body);
+                } else {
+                    merge(settings, body)?;
+                }
                 switched(segment, settings);
             }
             ("POST", Some(segment), None) => {
@@ -265,21 +347,14 @@ impl Policies {
                 }
                 let mut item = body.clone();
                 item["id"] = json!(next);
-                if segment == "signature-sets" {
-                    // A set is named by its link only; the reply adds the name.
-                    let set = sets
-                        .get(&key[0])
-                        .ok_or("Could not find the signature set")?;
-                    item["signatureSetReference"]["name"] = json!(set);
+                let urls = policy.parts.get("urls").map_or(&[][..], Vec::as_slice);
+                add_names(segment, &key[0], &mut item, [sets, technologies], urls)?;
+                parts::defaults(segment, &mut item, &policy.parts);
+                if let Some(fields) = item.as_object_mut() {
+                    parts::settle(segment, fields);
                 }
-                if segment == "urls" {
-                    if item.get("protocol").is_none() {
-                        item["protocol"] = json!("http");
-                    }
-                    // The service gives a new URL record fields of its own.
-                    item["urlContentProfiles"] = json!([{"headerName": "*", "headerValue": "*", "type": "apply-value-and-content-signatures"}]);
-                }
-                items.push(item);
+                parts::check(segment, &item)?;
+                policy.parts.entry(segment.into()).or_default().push(item);
             }
             ("PATCH" | "DELETE", Some(segment), Some(part)) => {
                 let items = policy.parts.entry(segment.into()).or_default();
@@ -289,8 +364,13 @@ impl Policies {
                     .ok_or_else(|| format!("Could not find {segment} {part}"))?;
                 if method == "DELETE" {
                     items.remove(at);
+                    if segment == "urls" {
+                        parts::delete_with_url(policy, part);
+                    }
                 } else if let Some(fields) = items[at].as_object_mut() {
                     merge(fields, body)?;
+                    parts::settle(segment, fields);
+                    parts::check(segment, &items[at])?;
                 }
             }
             _ => return Err(format!("unsupported command {method} {uri}")),
@@ -301,6 +381,68 @@ impl Policies {
 }
 
 impl Policies {
+    fn own_or(&self, route: &str, id: &str, short: Value) -> Value {
+        let own = self.own.get(route).and_then(|all| all.get(id));
+        own.cloned().unwrap_or(short)
+    }
+
+    /// The names of the signatures or of the signature sets, by identifier.
+    fn own_names(&mut self, route: &str) -> &mut BTreeMap<String, String> {
+        if route == SIGNATURE_SETS {
+            &mut self.signature_sets
+        } else {
+            self.entities.entry(route.into()).or_default()
+        }
+    }
+
+    /// A command for a signature or a signature set.
+    fn own_command(
+        &mut self,
+        method: &str,
+        route: &str,
+        id: &str,
+        body: &Value,
+    ) -> Result<(), String> {
+        let mut body = body.clone();
+        parts::resolve(&mut body, &BTreeMap::new(), &self.entities)?;
+        let missing = || format!("Could not find {route}/{id}");
+        match method {
+            "POST" => {
+                let name = body["name"].as_str().unwrap_or_default().to_owned();
+                if self.own_names(route).values().any(|known| *known == name) {
+                    return Err(format!("'{name}' already exists."));
+                }
+                self.next_part += 1;
+                let id = format!("own{}", self.next_part);
+                body["id"] = json!(id);
+                body["isUserDefined"] = json!(true);
+                parts::settle_own(route, &mut body);
+                self.own_names(route).insert(id.clone(), name);
+                let all = self.own.entry(route.into()).or_default();
+                all.insert(id, body);
+            }
+            "PATCH" => {
+                let all = self.own.get_mut(route);
+                let item = all.and_then(|all| all.get_mut(id)).ok_or_else(missing)?;
+                // The service answers 200 to a tag, and keeps the old one.
+                if let Some(fields) = body.as_object_mut() {
+                    fields.remove("tag");
+                }
+                if let Some(fields) = item.as_object_mut() {
+                    merge(fields, &body)?;
+                }
+                parts::settle_own(route, item);
+            }
+            "DELETE" => {
+                let all = self.own.get_mut(route);
+                all.and_then(|all| all.remove(id)).ok_or_else(missing)?;
+                self.own_names(route).remove(id);
+            }
+            _ => return Err(format!("unsupported command {method} {route}")),
+        }
+        Ok(())
+    }
+
     /// The ID of the policy with this full path.
     #[must_use]
     pub fn id_of(&self, full_path: &str) -> Option<String> {
@@ -328,9 +470,22 @@ impl Policies {
                 fields.remove(name);
             }
         }
+        if let Some(Value::Object(fields)) = document.get_mut("ip-intelligence") {
+            fields.remove(HIDDEN);
+        }
+        for resource in ["data-guard", "deception-settings", "login-enforcement"] {
+            if let Some(settings) = document.get_mut(resource) {
+                parts::document_form(settings);
+            }
+        }
         for (segment, items) in &policy.parts {
+            // A document has neither of these.
+            if ["flows", "sections"].contains(&segment.as_str()) {
+                continue;
+            }
             let items: Vec<Value> = items
                 .iter()
+                .filter(|item| item["level"] != "flow")
                 .cloned()
                 .map(|mut item| {
                     if let Some(fields) = item.as_object_mut() {
@@ -339,7 +494,16 @@ impl Policies {
                         if let Some(set) = fields.remove("signatureSetReference") {
                             fields.insert("name".into(), set["name"].clone());
                         }
+                        if let Some(it) = fields.remove("serverTechnologyReference") {
+                            let name = "serverTechnologyName";
+                            fields.insert(name.into(), it[name].clone());
+                        }
+                        if let Some(url) = fields.remove("urlReference") {
+                            let url = json!({"name": url["name"], "protocol": url["protocol"]});
+                            fields.insert("url".into(), url);
+                        }
                     }
+                    parts::document_form(&mut item);
                     item
                 })
                 .collect();
@@ -434,13 +598,121 @@ impl Policies {
     }
 }
 
+/// Adds what the reply says of the target of each link of a new part, and the
+/// name of a country.
+fn add_names(
+    segment: &str,
+    key: &str,
+    item: &mut Value,
+    [sets, technologies]: [&BTreeMap<String, String>; 2],
+    urls: &[Value],
+) -> Result<(), String> {
+    match segment {
+        // A set is named by its link only; the reply adds the name.
+        "signature-sets" => {
+            let set = sets.get(key).ok_or("Could not find the signature set")?;
+            item["signatureSetReference"]["name"] = json!(set);
+        }
+        "server-technologies" => {
+            let name = technologies.get(key);
+            let name = name.ok_or("internal data inconsistency was detected")?;
+            item["serverTechnologyReference"]["serverTechnologyName"] = json!(name);
+        }
+        // The device takes any text as a code. One that it does not know is
+        // the name too.
+        "disallowed-geolocations" => {
+            let name = if key == "NZ" { "New Zealand" } else { key };
+            item["countryName"] = json!(name);
+        }
+        _ if OF_A_URL.contains(&segment) => {
+            let url = urls.iter().find(|url| url["id"] == *key);
+            let url = url.ok_or("Could not find the URL")?;
+            for name in ["name", "protocol"] {
+                item["urlReference"][name] = url[name].clone();
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+/// Where the categories of the IP address intelligence are while it is off.
+const HIDDEN: &str = "hidden";
+
+/// Changes the categories of the IP address intelligence. The service keeps a
+/// category that the change does not name.
+fn merge_categories(settings: &mut Map<String, Value>, body: &Value) {
+    if let Some(enabled) = body.get("enabled") {
+        settings.insert("enabled".into(), enabled.clone());
+    }
+    let hidden = settings.remove(HIDDEN);
+    if let Some(hidden) = hidden {
+        settings.insert("ipIntelligenceCategories".into(), hidden);
+    }
+    let new = body["ipIntelligenceCategories"].as_array();
+    if let Some(Value::Array(all)) = settings.get_mut("ipIntelligenceCategories") {
+        for new in new.into_iter().flatten() {
+            let mut known = all.iter_mut();
+            if let Some(old) = known.find(|old| old["category"] == new["category"]) {
+                for name in ["alarm", "block"] {
+                    old[name] = new[name].clone();
+                }
+            }
+        }
+    }
+}
+
 /// The fields of a settings resource with a switch, after a change. While the
 /// switch is off, the device keeps no other field, and it drops a change of
 /// one without an error. A switch to on gives each other field a value.
 fn switched(segment: &str, settings: &mut Map<String, Value>) {
+    match segment {
+        "policy-builder" => {
+            // Only automatic learning has an automatic apply.
+            let automatic = settings.get("learningMode") == Some(&json!("automatic"));
+            let apply = [("autoApply", json!({"frequency": "real-time"}))];
+            keep(settings, automatic, apply);
+            if let Some(Value::Object(apply)) = settings.get_mut("autoApply") {
+                auto_apply(apply);
+            }
+            return;
+        }
+        "ip-intelligence" => {
+            let name = "ipIntelligenceCategories";
+            if settings["enabled"] == false {
+                if let Some(all) = settings.remove(name) {
+                    settings.insert(HIDDEN.into(), all);
+                }
+            } else {
+                let category = |name| json!({"category": name, "alarm": false, "block": false, "description": name});
+                let all = ["Spam Sources", "Tor Proxies"].map(category);
+                settings.entry(name).or_insert_with(|| json!(all));
+            }
+            return;
+        }
+        "deception-settings" => {
+            if settings.get("enableCustomResponses") == Some(&json!(true)) {
+                settings.remove("serverTechnologyReference");
+            }
+            return;
+        }
+        "general" => {
+            let details = ["dynamicSessionIdInUrl", "dynamicSessionIdDescription"];
+            let on = settings.get("useDynamicSessionIdInUrl") == Some(&json!(true));
+            keep(settings, on, details.map(|name| (name, json!(""))));
+            if let Some(Value::Array(all)) = settings.get_mut("allowedResponseCodes") {
+                all.sort_by_key(Value::as_u64);
+            }
+            if let Some(Value::Array(all)) = settings.get_mut("customXffHeaders") {
+                all.sort_by_key(ToString::to_string);
+            }
+            return;
+        }
+        _ => {}
+    }
     let (kept, details) = match segment {
         "data-guard" => (
-            ["enabled", "enforcementMode"].as_slice(),
+            ["enabled", "enforcementMode", "enforcementUrls"].as_slice(),
             json!({"creditCardNumbers": true, "usSocialSecurityNumbers": true,
                 "customPatterns": false, "exceptionPatterns": false,
                 "fileContentDetection": false, "maskData": false,
@@ -459,13 +731,72 @@ fn switched(segment: &str, settings: &mut Map<String, Value>) {
     for (name, value) in details.as_object().into_iter().flatten() {
         settings.entry(name).or_insert_with(|| value.clone());
     }
+    if segment == "data-guard" {
+        // The device gives the details of the patterns only while they are on
+        // (LAB-110).
+        let custom = settings["customPatterns"] == true;
+        let details = [
+            ("customPatternsList", json!([])),
+            ("firstCustomCharactersToExpose", json!(0)),
+            ("lastCustomCharactersToExpose", json!(0)),
+        ];
+        keep(settings, custom, details);
+        let exceptions = settings["exceptionPatterns"] == true;
+        keep(settings, exceptions, [("exceptionPatternsList", json!([]))]);
+        let content = settings["fileContentDetection"] == true;
+        let name = "fileContentDetectionFormatReferences";
+        keep(settings, content, [(name, json!([]))]);
+    }
 }
 
-/// Changes the fields. As the service does, it refuses a value of another type.
+/// Gives each field a value while it is on, and removes it while it is off.
+fn keep<const N: usize>(settings: &mut Map<String, Value>, on: bool, details: [(&str, Value); N]) {
+    for (name, value) in details {
+        if on {
+            settings.entry(name).or_insert(value);
+        } else {
+            settings.remove(name);
+        }
+    }
+}
+
+/// The automatic apply. The device forgets the days and the times with another
+/// frequency than `scheduled` (LAB-91).
+fn auto_apply(apply: &mut Map<String, Value>) {
+    let days = [
+        "applyOnMondays",
+        "applyOnTuesdays",
+        "applyOnWednesdays",
+        "applyOnThursdays",
+        "applyOnFridays",
+        "applyOnSaturdays",
+        "applyOnSundays",
+    ];
+    let scheduled = apply["frequency"] == "scheduled";
+    let all = ["applyOnAllDays", "applyAtAllTimes"];
+    keep(apply, scheduled, all.map(|name| (name, json!(true))));
+    let some = |name: &str| scheduled && apply[name] == false;
+    let (some_days, some_times) = (some("applyOnAllDays"), some("applyAtAllTimes"));
+    keep(apply, some_days, days.map(|name| (name, json!(false))));
+    let times = [("startTime", json!("00:00")), ("endTime", json!("23:59"))];
+    keep(apply, some_times, times);
+}
+
+/// Changes the fields. A group of values keeps those that the change does not
+/// name. As the service does, it refuses a value of another type.
 fn merge(fields: &mut Map<String, Value>, body: &Value) -> Result<(), String> {
     for (name, value) in body.as_object().into_iter().flatten() {
-        // The expiration of a CSRF token is a number or the word `disabled`.
-        let word = |value: &Value| name == "expirationTimeInSeconds" && value == "disabled";
+        // The service answers 200 to these, and keeps the old value.
+        if name == "isAllowed" || value.is_null() && name.ends_with("Reference") {
+            continue;
+        }
+        if value.is_null() {
+            fields.remove(name);
+            continue;
+        }
+        // The expiration of a CSRF token or a login is a number or the word `disabled`.
+        let expires = ["expirationTimeInSeconds", "expirationTimePeriod"].contains(&&**name);
+        let word = |value: &Value| expires && value == "disabled";
         let same = |old: &Value| {
             word(old) || word(value) || std::mem::discriminant(old) == std::mem::discriminant(value)
         };
@@ -475,7 +806,12 @@ fn merge(fields: &mut Map<String, Value>, body: &Value) -> Result<(), String> {
         {
             return Err(format!("The value of '{name}' has the wrong type."));
         }
-        fields.insert(name.clone(), value.clone());
+        match (fields.get_mut(name), value) {
+            (Some(Value::Object(group)), Value::Object(_)) => merge(group, value)?,
+            _ => {
+                fields.insert(name.clone(), value.clone());
+            }
+        }
     }
     Ok(())
 }

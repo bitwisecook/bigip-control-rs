@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: MIT
 
+// Plan the move of the traffic of an application from one version to a new one, in stages.
+//
+// The program makes only the plan. It does not connect to a device.
+//
+//   ./rollout release.json
+
 #include "c/bigip.h"
 
 #include <stdio.h>
@@ -12,6 +18,8 @@ static void check(bool success, const char *reason) {
     }
 }
 
+// Reads the description of the release, and makes the plan. The blue version is the old one, and the
+// green version is the new one.
 static const bigip_release_plan *read_plan(const char *path) {
     FILE *source = fopen(path, "rb");
     check(source != NULL, "cannot open release document");
@@ -60,6 +68,7 @@ int main(int argc, char **argv) {
         for (size_t index = 0; index < stage.allocation_count; ++index) {
             bigip_release_allocation allocation;
             check(bigip_release_allocation_at(plan, stage_index, index, &allocation), "cannot read allocation");
+            // Show how much traffic each version gets, before and after the stage. 10000 is all the traffic.
             printf("stage %zu %s ", stage.number, stage.promotion ? "promotion" : "canary");
             text(allocation.site);
             fputc(' ', stdout);
@@ -78,6 +87,7 @@ int main(int argc, char **argv) {
             }
             fputc('\n', stdout);
         }
+        // Show the changes of the stage, in the order that the links between the objects need.
         for (size_t index = 0; index < stage.step_count; ++index) {
             bigip_release_step step;
             check(bigip_release_step_at(plan, stage_index, index, &step), "cannot read estate step");

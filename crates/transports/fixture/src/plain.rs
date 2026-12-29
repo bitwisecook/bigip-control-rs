@@ -3,6 +3,7 @@
 
 //! The options of client SSL profiles, nodes, iRules, cipher rules, cipher
 //! groups and tmsh scripts, in the forms of tmsh and REST that 21.1.0.4 gives.
+//! The options of server SSL profiles are a part of those in the reference of F5.
 
 use std::fmt::Write as _;
 
@@ -15,10 +16,14 @@ use crate::gtm::{self, Objects};
 /// and the value of a new object. A number is a number in REST, and one after
 /// `'` is a string there. `-` is `none` in tmsh, and REST leaves the option out.
 /// `fqdn.name` is an option of the block `fqdn`.
-const OPTIONS: [(&str, &str); 7] = [
+const OPTIONS: [(&str, &str); 9] = [
     (
         "ltm/profile/client-ssl",
         include_str!("options/client-ssl.txt"),
+    ),
+    (
+        "ltm/profile/server-ssl",
+        include_str!("options/server-ssl.txt"),
     ),
     (
         "ltm/node",
@@ -34,6 +39,7 @@ const OPTIONS: [(&str, &str); 7] = [
         "description description -\nport port 1812\nsecret secret -\nserver server -\n\
          timeout timeout 3\n",
     ),
+    ("net/port-list", "description description -\n"),
     ("ltm/rule", "ignore-verification ignoreVerification -\n"),
     (
         "ltm/cipher/rule",
@@ -85,7 +91,7 @@ pub(crate) fn update(object: &mut Map<String, Value>, field: &str, new: &Value) 
             old.extend(new.clone());
         }
         _ => {
-            if field == ENTRIES {
+            if matches!(field, ENTRIES | "cert" | "key" | "chain") {
                 object.insert("inheritCertkeychain".into(), json!("false"));
             }
             object.insert(field.into(), new.clone());
@@ -135,13 +141,14 @@ fn complete_entries(profile: &mut Map<String, Value>) {
     }
 }
 
-/// Shows the list of options as a text, and ends the inheritance of the CA for a
+/// Shows the list of options as a sorted text, and ends the inheritance of the CA for a
 /// new profile with a CA of its own, also with the value `none`.
 fn complete_options(profile: &mut Map<String, Value>) {
     let text = match profile.get("tmOptions") {
         None => "{ dont-insert-empty-fragments no-tlsv1.3 }".to_owned(),
         Some(Value::Array(names)) => {
-            let names: Vec<_> = names.iter().filter_map(Value::as_str).collect();
+            let mut names: Vec<_> = names.iter().filter_map(Value::as_str).collect();
+            names.sort_unstable();
             format!("{{ {} }}", names.join(" "))
         }
         Some(_) => return,
@@ -259,6 +266,16 @@ fn rest_value(choice: &Choice, text: &str) -> Value {
     }
 }
 
+/// The name that REST has for no monitor on a node or a pool member. tmsh has
+/// it without the first `/` in the folder `/`, and `none` in `/Common`.
+pub(crate) const NO_MONITOR: &str = "/Common/none";
+
+pub(crate) fn name_no_monitor(object: &mut Map<String, Value>) {
+    if let Some(monitor) = object.get_mut("monitor").filter(|text| **text == "none") {
+        *monitor = json!(NO_MONITOR);
+    }
+}
+
 /// Gives each option that has no value the value of a new object.
 pub(crate) fn defaults(kind: &str, object: &mut Value) {
     let Some(object) = object.as_object_mut() else {
@@ -285,6 +302,17 @@ pub(crate) fn defaults(kind: &str, object: &mut Value) {
         } else if choice.default == "-" && is_none {
             object.remove(&name);
         }
+    }
+    // BIG-IP takes `none` for a DNS pool, and keeps `default`.
+    if kind == "gtm/pool/a"
+        && object
+            .get("monitor")
+            .is_none_or(|v| v.is_null() || v == "none")
+    {
+        object.insert("monitor".into(), json!("default"));
+    }
+    if kind == "ltm/node" {
+        name_no_monitor(object);
     }
     for secret in ["secret", "passphrase", "proxyCaPassphrase"] {
         if object.contains_key(secret) {
@@ -392,6 +420,16 @@ pub(crate) fn line(
                 "Syntax Error: \"{option}\" unexpected argument"
             )));
         };
+        // The device takes a list of cipher rules only after a verb.
+        let is_rules =
+            kind == "ltm/cipher/group" && matches!(&*option, "allow" | "exclude" | "require");
+        if is_rules {
+            match settings.as_slice().first() {
+                Some(&"replace-all-with") => _ = settings.next(),
+                Some(&"none") => {}
+                _ => return Some(Err(format!("Syntax Error: \"{option}\" needs a verb"))),
+            }
+        }
         let value = match settings.next() {
             Some(&"{") => json!(
                 settings
@@ -429,9 +467,30 @@ pub(crate) fn line(
     Some(Ok(()))
 }
 
-/// The answer to `list … all-properties` of one object, or `None` for another
-/// command.
-pub(crate) fn list(objects: &Objects, command: &str) -> Option<Result<String, String>> {
+/// Takes out the options that a profile has from its parent, if a test gave the
+/// own ones.
+pub(crate) fn leave_followed(
+    own: &std::collections::BTreeMap<String, Vec<String>>,
+    object: &mut Value,
+) {
+    let own = object["fullPath"].as_str().and_then(|name| own.get(name));
+    if let (Some(own), Some(object)) = (own, object.as_object_mut()) {
+        let always = [
+            "kind",
+            "name",
+            "partition",
+            "fullPath",
+            "generation",
+            "defaultsFrom",
+        ];
+        object.retain(|name, _| always.contains(&&**name) || own.contains(name));
+    }
+}
+
+/// The answer to `list` of one object, or `None` for another command. Without
+/// `all-properties` it has only the own options.
+pub(crate) fn list(state: &crate::State, command: &str) -> Option<Result<String, String>> {
+    let objects = &state.gtm;
     let (_, command) = command.split_once("list ")?;
     let words: Vec<&str> = command.split_whitespace().collect();
     let (kind, rest) = target(&words)?;
@@ -439,9 +498,14 @@ pub(crate) fn list(objects: &Objects, command: &str) -> Option<Result<String, St
     let Some(object) = objects.get(kind).and_then(|all| all.get(&name)) else {
         return Some(Err(format!("01020036:3: {name} was not found")));
     };
+    let own = state.own.get(&name);
+    let own = own.filter(|_| !words.contains(&"all-properties"));
+    let is_shown = |rest: &str| {
+        own.is_none_or(|own| rest == "defaultsFrom" || own.iter().any(|name| name == rest))
+    };
     let mut settings = String::new();
     let mut block = "";
-    for choice in options(kind) {
+    for choice in options(kind).filter(|choice| is_shown(choice.rest)) {
         let (inside, option) = choice.tmsh.split_once('.').unwrap_or(("", choice.tmsh));
         if inside != block {
             let edge = if inside.is_empty() {
@@ -469,6 +533,7 @@ pub(crate) fn list(objects: &Objects, command: &str) -> Option<Result<String, St
                 format!("{text}{unit}")
             }
             Some(Value::String(text)) if choice.tmsh == "options" => text.clone(),
+            Some(Value::String(text)) if text == NO_MONITOR => text[1..].to_owned(),
             Some(Value::String(text)) => quote(text).into_owned(),
             Some(value) => value.to_string(),
         };

@@ -5,27 +5,35 @@
 
 import BigipAdaptor
 import BigipErrors
+import BigipSecret
+import Foundation
 
-/// The kinds of the module `ilx`: a struct that reads each kind from an observation, and an
-/// edit struct for each kind that the library can manage.
-public enum Ilx {}
+/// The kinds of the module `ilx`: a struct for the objects of each kind, and an edit struct
+/// for each kind that the library can manage.
+public enum Ilx {
+    static let kinds: [any BigipModel.TypedObject.Type] = [
+        Ilx.self,
+        GlobalSettings.self,
+        NodeVersion.self,
+        Plugin.self,
+        PluginExtension.self,
+        Workspace.self,
+    ]
+}
 
 extension Ilx {
     /// ilx.
     ///
     /// Kind `ilx`. Access: refer.
-    public struct Ilx: BigipModel.ModelObject {
+    public struct Ilx: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "ilx"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ilx.Ilx")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -33,44 +41,46 @@ extension Ilx {
     /// ilx/global-settings.
     ///
     /// Kind `ilx/global-settings`. Access: read.
-    public struct GlobalSettings: BigipModel.ModelObject {
+    public struct GlobalSettings: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "ilx/global-settings"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ilx.GlobalSettings")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// debug-port-blacklist.
-        public var debugPortBlacklist: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "debug-port-blacklist")
-            }
+        public var debugPortBlacklist: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("debug-port-blacklist") }
+        }
+
+        /// log-publisher.
+        public var logPublisher: BigipModel.Sys.LogConfigPublisher? {
+            get throws(BigipErrors.BigipError) { try logPublisherLink?.target }
+        }
+
+        /// The link of `logPublisher`, with the name of its target. It does not follow the link.
+        public var logPublisherLink: BigipModel.Link<BigipModel.Sys.LogConfigPublisher>? {
+            get throws(BigipErrors.BigipError) { try _link("log-publisher") }
         }
     }
 
     /// ilx/node-version.
     ///
     /// Kind `ilx/node-version`. Access: refer.
-    public struct NodeVersion: BigipModel.ModelObject {
+    public struct NodeVersion: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "ilx/node-version"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ilx.NodeVersion")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
@@ -78,238 +88,353 @@ extension Ilx {
     /// ilx/plugin.
     ///
     /// Kind `ilx/plugin`. Access: read.
-    public struct Plugin: BigipModel.ModelObject {
+    public struct Plugin: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "ilx/plugin"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ilx.Plugin")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// cache-path.
         public var cachePath: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "cache-path") }
+            get throws(BigipErrors.BigipError) { try _text("cache-path") }
         }
 
         /// description.
-        public var descriptionValue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
         /// disabled. Default: `enabled`.
         public var disabled: Swift.Bool? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "disabled") }
+            get throws(BigipErrors.BigipError) { try _flag("disabled") }
         }
 
         /// disk-space.
-        public var diskSpace: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "disk-space") }
+        public var diskSpace: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("disk-space") }
         }
 
         /// enabled. Default: `enabled`.
         public var enabled: Swift.Bool? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "enabled") }
+            get throws(BigipErrors.BigipError) { try _flag("enabled") }
         }
 
         /// from-workspace.
-        public var fromWorkspace: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "from-workspace") }
+        public var fromWorkspace: BigipModel.Ilx.Workspace? {
+            get throws(BigipErrors.BigipError) { try fromWorkspaceLink?.target }
+        }
+
+        /// The link of `fromWorkspace`, with the name of its target. It does not follow the link.
+        public var fromWorkspaceLink: BigipModel.Link<BigipModel.Ilx.Workspace>? {
+            get throws(BigipErrors.BigipError) { try _link("from-workspace") }
         }
 
         /// log-publisher. Default: `/Common/local-db-publisher`.
-        public var logPublisher: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "log-publisher") }
+        public var logPublisher: BigipModel.Sys.LogConfigPublisher? {
+            get throws(BigipErrors.BigipError) { try logPublisherLink?.target }
+        }
+
+        /// The link of `logPublisher`, with the name of its target. It does not follow the link.
+        public var logPublisherLink: BigipModel.Link<BigipModel.Sys.LogConfigPublisher>? {
+            get throws(BigipErrors.BigipError) { try _link("log-publisher") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// plugin-id. Default: `0`.
-        public var pluginId: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "plugin-id") }
+        public var pluginId: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("plugin-id") }
         }
 
         /// revision. Default: `0`.
-        public var revision: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "revision") }
+        public var revision: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("revision") }
         }
 
         /// staged-directory.
         public var stagedDirectory: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "staged-directory") }
+            get throws(BigipErrors.BigipError) { try _text("staged-directory") }
         }
 
         /// extensions.
-        public var extensions: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "extensions") }
+        public var extensions: BigipModel.Parts<BigipModel.Ilx.PluginExtension> {
+            get throws(BigipErrors.BigipError) { try _parts("extensions") }
         }
     }
 
     /// ilx/plugin/extensions.
     ///
     /// Kind `ilx/plugin/extensions`. Access: read.
-    public struct PluginExtensions: BigipModel.ModelObject {
+    public struct PluginExtension: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "ilx/plugin/extensions"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ilx.PluginExtensions")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// allowed-route-domains.
         public var allowedRouteDomains: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "allowed-route-domains")
-            }
+            get throws(BigipErrors.BigipError) { try _text("allowed-route-domains") }
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// command-arguments.
         public var commandArguments: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "command-arguments")
-            }
+            get throws(BigipErrors.BigipError) { try _text("command-arguments") }
         }
 
         /// command-options.
         public var commandOptions: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "command-options") }
+            get throws(BigipErrors.BigipError) { try _text("command-options") }
         }
 
         /// concurrency-mode. Default: `dedicated`.
-        public var concurrencyMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "concurrency-mode") }
+        public var concurrencyMode: ConcurrencyMode? {
+            get throws(BigipErrors.BigipError) { try _word("concurrency-mode") }
         }
 
         /// data-groups.
         public var dataGroups: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "data-groups") }
+            get throws(BigipErrors.BigipError) { try _text("data-groups") }
         }
 
         /// debug-port-range-high. Default: `65535`.
-        public var debugPortRangeHigh: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "debug-port-range-high")
-            }
+        public var debugPortRangeHigh: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("debug-port-range-high") }
         }
 
         /// debug-port-range-low. Default: `20000`.
-        public var debugPortRangeLow: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "debug-port-range-low")
-            }
+        public var debugPortRangeLow: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("debug-port-range-low") }
         }
 
         /// default-route-domain. Default: `/Common/0`.
         public var defaultRouteDomain: Swift.String? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.text(observation, Self.kind, "default-route-domain")
-            }
+            get throws(BigipErrors.BigipError) { try _text("default-route-domain") }
         }
 
         /// default-route-domain-id. Default: `0`.
-        public var defaultRouteDomainId: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "default-route-domain-id")
-            }
+        public var defaultRouteDomainId: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("default-route-domain-id") }
         }
 
         /// description.
-        public var descriptionValue: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "description") }
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
         /// ext-cache-path.
         public var extCachePath: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ext-cache-path") }
+            get throws(BigipErrors.BigipError) { try _text("ext-cache-path") }
         }
 
         /// heartbeat-interval. Default: `15`.
-        public var heartbeatInterval: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "heartbeat-interval")
-            }
+        public var heartbeatInterval: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("heartbeat-interval") }
         }
 
         /// ilx-logging. Default: `disabled`.
-        public var ilxLogging: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "ilx-logging") }
+        public var ilxLogging: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ilx-logging") }
         }
 
         /// max-restarts. Default: `5`.
-        public var maxRestarts: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-restarts") }
+        public var maxRestarts: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-restarts") }
         }
 
         /// restart-interval. Default: `60`.
-        public var restartInterval: Swift.Int64? {
-            get throws(BigipErrors.BigipError) {
-                try BigipModel._Read.integer(observation, Self.kind, "restart-interval")
-            }
+        public var restartInterval: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("restart-interval") }
         }
 
         /// trace-level. Default: `0`.
-        public var traceLevel: Swift.Int64? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "trace-level") }
+        public var traceLevel: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("trace-level") }
+        }
+
+        /// log-publisher.
+        public var logPublisher: BigipModel.Sys.LogConfigPublisher? {
+            get throws(BigipErrors.BigipError) { try logPublisherLink?.target }
+        }
+
+        /// The link of `logPublisher`, with the name of its target. It does not follow the link.
+        public var logPublisherLink: BigipModel.Link<BigipModel.Sys.LogConfigPublisher>? {
+            get throws(BigipErrors.BigipError) { try _link("log-publisher") }
+        }
+
+        /// The words of `concurrency-mode`.
+        public enum ConcurrencyMode: BigipModel.Word {
+            /// `dedicated`
+            case dedicated
+            /// `single`
+            case single
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "dedicated": self = .dedicated
+                case "single": self = .single
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .dedicated: "dedicated"
+                case .single: "single"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
     /// ilx/workspace.
     ///
     /// Kind `ilx/workspace`. Access: read.
-    public struct Workspace: BigipModel.ModelObject {
+    public struct Workspace: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "ilx/workspace"
         public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ilx.Workspace")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// staged-directory. The device sets it.
         public var stagedDirectory: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "staged-directory") }
+            get throws(BigipErrors.BigipError) { try _text("staged-directory") }
         }
 
         /// version.
         public var version: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "version") }
+            get throws(BigipErrors.BigipError) { try _text("version") }
+        }
+
+        /// archive.
+        public var archive: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("archive") }
+        }
+
+        /// ca-file.
+        public var caFile: BigipModel.Sys.FileSslCert? {
+            get throws(BigipErrors.BigipError) { try caFileLink?.target }
+        }
+
+        /// The link of `caFile`, with the name of its target. It does not follow the link.
+        public var caFileLink: BigipModel.Link<BigipModel.Sys.FileSslCert>? {
+            get throws(BigipErrors.BigipError) { try _link("ca-file") }
+        }
+
+        /// certificate-verification.
+        public var certificateVerification: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("certificate-verification") }
+        }
+
+        /// extension.
+        public var extension_: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("extension") }
+        }
+
+        /// file.
+        public var file: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file") }
+        }
+
+        /// from-archive.
+        public var fromArchive: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("from-archive") }
+        }
+
+        /// from-plugin.
+        public var fromPlugin: BigipModel.Ilx.Plugin? {
+            get throws(BigipErrors.BigipError) { try fromPluginLink?.target }
+        }
+
+        /// The link of `fromPlugin`, with the name of its target. It does not follow the link.
+        public var fromPluginLink: BigipModel.Link<BigipModel.Ilx.Plugin>? {
+            get throws(BigipErrors.BigipError) { try _link("from-plugin") }
+        }
+
+        /// from-uri.
+        public var fromUri: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("from-uri") }
+        }
+
+        /// from-workspace.
+        public var fromWorkspace: BigipModel.Ilx.Workspace? {
+            get throws(BigipErrors.BigipError) { try fromWorkspaceLink?.target }
+        }
+
+        /// The link of `fromWorkspace`, with the name of its target. It does not follow the link.
+        public var fromWorkspaceLink: BigipModel.Link<BigipModel.Ilx.Workspace>? {
+            get throws(BigipErrors.BigipError) { try _link("from-workspace") }
+        }
+
+        /// node-version.
+        public var nodeVersion: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("node-version") }
+        }
+
+        /// rule.
+        public var rule: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("rule") }
         }
     }
 }

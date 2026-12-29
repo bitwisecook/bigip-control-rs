@@ -13,81 +13,185 @@ import * as $kinds from "./_kinds.mjs";
 /**
  * live-update/asm-attack-signatures/installations.
  *
- * Kind `live-update/asm-attack-signatures/installations`. Access: refer.
+ * Kind `live-update/asm-attack-signatures/installations`. Access: read.
  */
-export class AsmAttackSignaturesInstallations extends $kinds.KindObject {
+export class AsmAttackSignaturesInstallations extends $kinds.KindObject<
+  "live-update/asm-attack-signatures/installations"
+> {
   static readonly KIND: "live-update/asm-attack-signatures/installations";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** id. */
+  get id(): string | null;
+  /** last-update-micros. */
+  get lastUpdateMicros(): number | null;
+  /** load-date-time. Unit: seconds since 1970. The device sets it. */
+  get loadDateTime(): Date | null;
+  /** status. */
+  get status(): $kinds.Word<"install-complete"> | null;
 }
 
 /**
  * live-update/asm-attack-signatures/update-files.
  *
- * Kind `live-update/asm-attack-signatures/update-files`. Access: refer.
+ * Kind `live-update/asm-attack-signatures/update-files`. Access: read.
  */
-export class AsmAttackSignaturesUpdateFiles extends $kinds.KindObject {
+export class AsmAttackSignaturesUpdateFiles extends $kinds.KindObject<
+  "live-update/asm-attack-signatures/update-files"
+> {
   static readonly KIND: "live-update/asm-attack-signatures/update-files";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** create-date-time. Unit: seconds since 1970. The device sets it. */
+  get createDateTime(): Date | null;
+  /** filename. */
+  get filename(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** is-file-available. */
+  get isFileAvailable(): boolean | null;
+  /** is-file-manually-uploaded. */
+  get isFileManuallyUploaded(): boolean | null;
+  /** is-genesis. */
+  get isGenesis(): boolean | null;
+  /** md5. */
+  get md5(): string | null;
 }
 
 /**
  * live-update/behavioral-waf/installations.
  *
- * Kind `live-update/behavioral-waf/installations`. Access: refer.
+ * Kind `live-update/behavioral-waf/installations`. Access: read.
  */
-export class BehavioralWafInstallations extends $kinds.KindObject {
+export class BehavioralWafInstallations extends $kinds.KindObject<
+  "live-update/behavioral-waf/installations"
+> {
   static readonly KIND: "live-update/behavioral-waf/installations";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** id. */
+  get id(): string | null;
+  /** last-update-micros. */
+  get lastUpdateMicros(): number | null;
+  /** load-date-time. Unit: seconds since 1970. The device sets it. */
+  get loadDateTime(): Date | null;
+  /** status. */
+  get status(): $kinds.Word<"install-complete"> | null;
 }
 
 /**
  * live-update/behavioral-waf/update-files.
  *
- * Kind `live-update/behavioral-waf/update-files`. Access: refer.
+ * Kind `live-update/behavioral-waf/update-files`. Access: read.
  */
-export class BehavioralWafUpdateFiles extends $kinds.KindObject {
+export class BehavioralWafUpdateFiles extends $kinds.KindObject<
+  "live-update/behavioral-waf/update-files"
+> {
   static readonly KIND: "live-update/behavioral-waf/update-files";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** create-date-time. Unit: seconds since 1970. The device sets it. */
+  get createDateTime(): Date | null;
+  /** filename. */
+  get filename(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** is-file-available. */
+  get isFileAvailable(): boolean | null;
+  /** is-file-manually-uploaded. */
+  get isFileManuallyUploaded(): boolean | null;
+  /** is-genesis. */
+  get isGenesis(): boolean | null;
+  /** md5. */
+  get md5(): string | null;
 }
 
 /**
  * live-update/bot-signatures/installations.
  *
- * Kind `live-update/bot-signatures/installations`. Access: refer.
+ * Kind `live-update/bot-signatures/installations`. Access: read.
  */
-export class BotSignaturesInstallations extends $kinds.KindObject {
+export class BotSignaturesInstallations extends $kinds.KindObject<
+  "live-update/bot-signatures/installations"
+> {
   static readonly KIND: "live-update/bot-signatures/installations";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** id. */
+  get id(): string | null;
+  /** last-update-micros. */
+  get lastUpdateMicros(): number | null;
+  /** load-date-time. Unit: seconds since 1970. The device sets it. */
+  get loadDateTime(): Date | null;
+  /** status. */
+  get status(): $kinds.Word<"install-complete"> | null;
 }
 
 /**
  * live-update/bot-signatures/update-files.
  *
- * Kind `live-update/bot-signatures/update-files`. Access: refer.
+ * Kind `live-update/bot-signatures/update-files`. Access: read.
  */
-export class BotSignaturesUpdateFiles extends $kinds.KindObject {
+export class BotSignaturesUpdateFiles extends $kinds.KindObject<
+  "live-update/bot-signatures/update-files"
+> {
   static readonly KIND: "live-update/bot-signatures/update-files";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** create-date-time. Unit: seconds since 1970. The device sets it. */
+  get createDateTime(): Date | null;
+  /** filename. */
+  get filename(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** is-file-available. */
+  get isFileAvailable(): boolean | null;
+  /** is-file-manually-uploaded. */
+  get isFileManuallyUploaded(): boolean | null;
+  /** is-genesis. */
+  get isGenesis(): boolean | null;
+  /** md5. */
+  get md5(): string | null;
 }
 
 /**
  * live-update/browser-challenges/installations.
  *
- * Kind `live-update/browser-challenges/installations`. Access: refer.
+ * Kind `live-update/browser-challenges/installations`. Access: read.
  */
-export class BrowserChallengesInstallations extends $kinds.KindObject {
+export class BrowserChallengesInstallations extends $kinds.KindObject<
+  "live-update/browser-challenges/installations"
+> {
   static readonly KIND: "live-update/browser-challenges/installations";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** id. */
+  get id(): string | null;
+  /** last-update-micros. */
+  get lastUpdateMicros(): number | null;
+  /** load-date-time. Unit: seconds since 1970. The device sets it. */
+  get loadDateTime(): Date | null;
+  /** status. */
+  get status(): $kinds.Word<"install-complete"> | null;
 }
 
 /**
  * live-update/browser-challenges/update-files.
  *
- * Kind `live-update/browser-challenges/update-files`. Access: refer.
+ * Kind `live-update/browser-challenges/update-files`. Access: read.
  */
-export class BrowserChallengesUpdateFiles extends $kinds.KindObject {
+export class BrowserChallengesUpdateFiles extends $kinds.KindObject<
+  "live-update/browser-challenges/update-files"
+> {
   static readonly KIND: "live-update/browser-challenges/update-files";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** create-date-time. Unit: seconds since 1970. The device sets it. */
+  get createDateTime(): Date | null;
+  /** filename. */
+  get filename(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** is-file-available. */
+  get isFileAvailable(): boolean | null;
+  /** is-file-manually-uploaded. */
+  get isFileManuallyUploaded(): boolean | null;
+  /** is-genesis. */
+  get isGenesis(): boolean | null;
+  /** md5. */
+  get md5(): string | null;
 }
 
 /**
@@ -95,7 +199,9 @@ export class BrowserChallengesUpdateFiles extends $kinds.KindObject {
  *
  * Kind `live-update/file-transfer/downloads`. Access: refer.
  */
-export class FileTransferDownloads extends $kinds.KindObject {
+export class FileTransferDownloads extends $kinds.KindObject<
+  "live-update/file-transfer/downloads"
+> {
   static readonly KIND: "live-update/file-transfer/downloads";
   static readonly ACCESS: "refer";
 }
@@ -105,7 +211,9 @@ export class FileTransferDownloads extends $kinds.KindObject {
  *
  * Kind `live-update/file-transfer/uploads`. Access: refer.
  */
-export class FileTransferUploads extends $kinds.KindObject {
+export class FileTransferUploads extends $kinds.KindObject<
+  "live-update/file-transfer/uploads"
+> {
   static readonly KIND: "live-update/file-transfer/uploads";
   static readonly ACCESS: "refer";
 }
@@ -113,21 +221,47 @@ export class FileTransferUploads extends $kinds.KindObject {
 /**
  * live-update/server-technologies/installations.
  *
- * Kind `live-update/server-technologies/installations`. Access: refer.
+ * Kind `live-update/server-technologies/installations`. Access: read.
  */
-export class ServerTechnologiesInstallations extends $kinds.KindObject {
+export class ServerTechnologiesInstallations extends $kinds.KindObject<
+  "live-update/server-technologies/installations"
+> {
   static readonly KIND: "live-update/server-technologies/installations";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** id. */
+  get id(): string | null;
+  /** last-update-micros. */
+  get lastUpdateMicros(): number | null;
+  /** load-date-time. Unit: seconds since 1970. The device sets it. */
+  get loadDateTime(): Date | null;
+  /** status. */
+  get status(): $kinds.Word<"install-complete"> | null;
 }
 
 /**
  * live-update/server-technologies/update-files.
  *
- * Kind `live-update/server-technologies/update-files`. Access: refer.
+ * Kind `live-update/server-technologies/update-files`. Access: read.
  */
-export class ServerTechnologiesUpdateFiles extends $kinds.KindObject {
+export class ServerTechnologiesUpdateFiles extends $kinds.KindObject<
+  "live-update/server-technologies/update-files"
+> {
   static readonly KIND: "live-update/server-technologies/update-files";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** create-date-time. Unit: seconds since 1970. The device sets it. */
+  get createDateTime(): Date | null;
+  /** filename. */
+  get filename(): string | null;
+  /** id. */
+  get id(): string | null;
+  /** is-file-available. */
+  get isFileAvailable(): boolean | null;
+  /** is-file-manually-uploaded. */
+  get isFileManuallyUploaded(): boolean | null;
+  /** is-genesis. */
+  get isGenesis(): boolean | null;
+  /** md5. */
+  get md5(): string | null;
 }
 
 /**
@@ -135,7 +269,9 @@ export class ServerTechnologiesUpdateFiles extends $kinds.KindObject {
  *
  * Kind `live-update/threat-campaigns/installations`. Access: refer.
  */
-export class ThreatCampaignsInstallations extends $kinds.KindObject {
+export class ThreatCampaignsInstallations extends $kinds.KindObject<
+  "live-update/threat-campaigns/installations"
+> {
   static readonly KIND: "live-update/threat-campaigns/installations";
   static readonly ACCESS: "refer";
 }
@@ -145,7 +281,9 @@ export class ThreatCampaignsInstallations extends $kinds.KindObject {
  *
  * Kind `live-update/threat-campaigns/update-files`. Access: refer.
  */
-export class ThreatCampaignsUpdateFiles extends $kinds.KindObject {
+export class ThreatCampaignsUpdateFiles extends $kinds.KindObject<
+  "live-update/threat-campaigns/update-files"
+> {
   static readonly KIND: "live-update/threat-campaigns/update-files";
   static readonly ACCESS: "refer";
 }

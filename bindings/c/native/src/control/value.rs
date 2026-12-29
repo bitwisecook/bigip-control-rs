@@ -23,7 +23,7 @@ pub const VALUE_ENDPOINT: u32 = 5;
 pub const VALUE_LIST: u32 = 6;
 
 /// A tagged value in C. As input, NONE is a null, and an address or an
-/// endpoint is text.
+/// endpoint is text. A value of the library always has its text form too.
 #[repr(C)]
 pub struct CValue {
     pub(super) kind: u32,
@@ -57,33 +57,25 @@ pub(super) struct OwnedValue {
 }
 
 impl OwnedValue {
-    fn scalar(view: CValue) -> Self {
+    pub(super) fn none() -> Self {
         Self {
-            view,
+            view: CValue::default(),
             _text: None,
             _items: vec![],
             _views: vec![],
         }
     }
 
-    pub(super) fn none() -> Self {
-        Self::scalar(CValue::default())
-    }
-
     pub(super) fn integer(n: i64) -> Self {
-        Self::scalar(CValue {
-            kind: VALUE_INTEGER,
-            integer: n,
-            ..CValue::default()
-        })
+        let mut value = Self::texted(VALUE_INTEGER, &n.to_string());
+        value.view.integer = n;
+        value
     }
 
     pub(super) fn flag(f: bool) -> Self {
-        Self::scalar(CValue {
-            kind: VALUE_FLAG,
-            flag: f,
-            ..CValue::default()
-        })
+        let mut value = Self::texted(VALUE_FLAG, if f { "true" } else { "false" });
+        value.view.flag = f;
+        value
     }
 
     pub(super) fn texted(kind: u32, value: &str) -> Self {
@@ -176,6 +168,16 @@ pub(super) unsafe fn value_in(value: &CValue) -> Outcome<Option<Value>> {
         }
         other => return Err(invalid(format!("unknown value type {other}"))),
     }))
+}
+
+/// # Safety
+/// The value is NULL or a readable C string.
+pub(super) unsafe fn optional<'a>(value: *const c_char, what: &str) -> Outcome<Option<&'a str>> {
+    if value.is_null() {
+        return Ok(None);
+    }
+    // SAFETY: the caller promises it.
+    unsafe { text_in(value, what) }.map(Some)
 }
 
 /// # Safety

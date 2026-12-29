@@ -1,0 +1,236 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+// A device of an adaptor.
+
+import { baselineOf } from "../baseline/baseline.mjs";
+import type { Baseline } from "../baseline/baseline.mjs";
+import { nonNegativeInteger } from "../driver/composition.mjs";
+import { made, onlyLibrary, optionsOf } from "../internal.mjs";
+import type { KindName } from "../model/_catalogue.mjs";
+import { workloadsOf } from "../workload/workload.mjs";
+import type { Workloads } from "../workload/workload.mjs";
+import { native, path, unwrap, wait } from "./call.mjs";
+import type { Start } from "./call.mjs";
+import { claimsOf, heldOf } from "./claim.mjs";
+import type { AdoptOptions, Claim, RelinquishOptions } from "./claim.mjs";
+import { argumentError } from "./errors.mjs";
+import type { DeviceHandle, RawClaim, RawDraft, RawKey, RawView, ViewHandle } from "./host.mjs";
+import { keyFrom, keysOf } from "./key.mjs";
+import type { Key } from "./key.mjs";
+import type { StoredPreview } from "./preview.mjs";
+import type { WaitOptions } from "./run.mjs";
+import { statisticsFacet } from "./statistics.mjs";
+import type { Statistics } from "./statistics.mjs";
+import { draftOf, transactionOf } from "./transaction.mjs";
+import type { Draft, FieldPath, Transaction, TransactionOptions } from "./transaction.mjs";
+import { View, nativeView, viewOf } from "./view.mjs";
+
+/** What each load can have. */
+export interface LoadScope {
+  /** Link paths to follow, such as `pool`. */
+  follow?: FieldPath | undefined;
+  /** The account sees every partition, so a missing object is absent. */
+  whole?: boolean | undefined;
+}
+
+/** What a load reads: every object of `kind`, or the `keys`. It must have one of them. */
+export type LoadOptions = LoadScope & (
+  | { kind: KindName; keys?: undefined }
+  | { keys: Iterable<Key>; kind?: undefined }
+);
+
+/** Selects objects for a read and permits an answer up to the stated age. */
+export type KeptLoadOptions = LoadOptions & {
+  /** Maximum age in milliseconds. Use zero for a fresh read. */
+  readonly maxAgeMilliseconds: number;
+};
+
+/** The handle of a View from a load. `what` names the argument for the error. */
+function handleOf(view: unknown, what: string): ViewHandle {
+  const handle = view instanceof View ? nativeView(view) : null;
+  if (handle === null) throw argumentError(`${what} a View from device.load`);
+  return handle;
+}
+
+/** The calls of a device, which each entry waits for in its form. */
+export const calls = {
+  load(device: DeviceHandle, options: LoadOptions, maxAgeMilliseconds?: number): Start<RawView> {
+    const { kind, keys, follow, whole } = options ?? {};
+    const selection = [device, kind ?? null, keysOf(keys ?? []), path(follow ?? []), whole === true] as const;
+    return maxAgeMilliseconds === undefined
+      ? (sync, call) => native().deviceLoad(sync, call, ...selection)
+      : (sync, call) => native().deviceLoadKept(sync, call, ...selection, maxAgeMilliseconds);
+  },
+  statistics(device: DeviceHandle, view: View, kind: KindName): Start<string> {
+    const handle = handleOf(view, "statistics takes");
+    return (sync, call) => native().deviceStatistics(sync, call, device, handle, kind);
+  },
+  adopt(device: DeviceHandle, keys: Iterable<Key>, options: AdoptOptions): Start<readonly RawClaim[]> {
+    const { owner, actor, approval, managed, expected } = options ?? {};
+    const names = keysOf(keys);
+    const view = expected == null ? null : handleOf(expected, "expected is");
+    return (sync, call) =>
+      native().deviceAdopt(sync, call, device, names, owner, path(managed ?? []), actor, approval, view);
+  },
+  claims(device: DeviceHandle, keys: Iterable<Key>): Start<readonly (RawClaim | null)[]> {
+    const names = keysOf(keys);
+    return (sync, call) => native().deviceClaims(sync, call, device, names);
+  },
+  relinquish(device: DeviceHandle, keys: Iterable<Key>, options: RelinquishOptions): Start<readonly RawClaim[]> {
+    const { owner, actor, approval } = options ?? {};
+    const names = keysOf(keys);
+    return (sync, call) => native().deviceRelinquish(sync, call, device, names, owner, actor, approval);
+  },
+};
+
+/** The names of the options of each call. */
+export const names = {
+  load: ["kind", "keys", "follow", "whole"],
+  loadKept: ["kind", "keys", "follow", "whole", "maxAgeMilliseconds"],
+  adopt: ["owner", "actor", "approval", "managed", "expected"],
+  relinquish: ["owner", "actor", "approval"],
+};
+
+export const keyOn = <K extends KindName>(device: DeviceHandle, kind: K, path: string): Key<K> =>
+  keyFrom(unwrap(native().deviceKey(device, [String(kind), String(path)])) as RawKey & { readonly kind: K });
+
+export function newTransaction(device: DeviceHandle, options: TransactionOptions | undefined): RawDraft {
+  const { requestId, owner } = optionsOf(options, ["requestId", "owner"]);
+  const raw = unwrap(native().deviceTransaction(device, requestId ?? null));
+  if (owner == null) return raw;
+  try {
+    unwrap(native().txSetOwner(raw[0], String(owner)));
+  } catch (error) {
+    native().close(raw[0]);
+    throw error;
+  }
+  return raw;
+}
+
+export const restored = (device: DeviceHandle, stored: StoredPreview | string): RawDraft =>
+  unwrap(native().deviceRestore(device, typeof stored === "string" ? stored : JSON.stringify(stored)));
+
+export let deviceOf: (handle: DeviceHandle, authority: string) => Device;
+
+/**
+ * Selects the configured authority that supplies observations or receives a checked change.
+ *
+ * @remarks
+ * Get a device with {@link Adaptor.device}. Create a key with {@link Device.key} without a read.
+ * Await {@link Device.load} to read selected keys or one kind. Add `follow` to include linked
+ * objects such as a listener's default pool. The promise fulfils with an immutable {@link View}
+ * or rejects if the read fails. An abort rejects with `signal.reason`.
+ *
+ * A view supplies evidence from that load. Its lookups do not contact the source.
+ * {@link View.get} returns `undefined` if the view has no entry for the key. If it has an entry,
+ * check {@link ObservedObject.presence} for `present`, `absent` or `unknown`. A saved file can
+ * omit fields. {@link ObservedObject.field} reports such a field as `unread`.
+ *
+ * Use a loaded view as the `expected` baseline for {@link Device.adopt}.
+ * {@link Device.transaction} creates a local draft without sending a request.
+ *
+ * <a id="device-observation-diagram"></a>
+ *
+ * [![A device load returns evidence that the view retains.](../../../docs/guides/observation-flow.svg)](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/getting-started.html#node-observation-flow)
+ *
+ * [Observation](https://bitwisecook.github.io/bigip-control-rs/python-api/glossary.html#term-Observation) ·
+ * [View](https://bitwisecook.github.io/bigip-control-rs/python-api/glossary.html#term-View) ·
+ * [Read evidence and draft changes](https://bitwisecook.github.io/bigip-control-rs/docs/design/object-model.html#read-evidence-and-draft-changes) ·
+ * [Load semantics](https://bitwisecook.github.io/bigip-control-rs/docs/design/layers.html#load) ·
+ * [Read a saved listener and TLS association](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/getting-started.html#read-a-saved-listener-and-tls-association)
+ *
+ * <a id="example"></a>
+ *
+ * ### Load one listener and follow its default pool
+ * Run `node bindings/js/examples/adaptor/archive-evidence.mts`.
+ * After {@link Device.load} fulfils, {@link View.get} reads the saved observation and
+ * the typed lookup follows the pool within the same view. Expect `snapshot present /Tenant/App/backend`.
+ *
+ * [Download the complete example](https://bitwisecook.github.io/bigip-control-rs/bindings/js/examples/adaptor/archive-evidence.mts).
+ *
+ * {@includeCode ../examples/adaptor/archive-evidence.mts#load-saved-listener}
+ */
+export class Device {
+  readonly #handle: DeviceHandle;
+  readonly authority: string;
+
+  static { deviceOf = (handle, authority) => new Device(made, handle, authority); }
+
+  private constructor(token: typeof made, handle: DeviceHandle, authority: string) {
+    onlyLibrary(token, "use adaptor.device(authority)");
+    this.#handle = handle;
+    this.authority = authority;
+    Object.freeze(this);
+  }
+
+  /** The key of an object of a catalogue kind, such as `ltm/pool`. No I/O. */
+  key<K extends KindName>(kind: K, path: string): Key<K> { return keyOn(this.#handle, kind, path); }
+
+  /** The setup of the device: readiness, licence, provisioning, network, packages and software. No I/O. */
+  get baseline(): Baseline { return baselineOf(this.#handle); }
+
+  /** The applications on the device: documents, declarations, iApps and iApps LX. No I/O. */
+  get workloads(): Workloads { return workloadsOf(this.#handle); }
+
+  /**
+   * Reads into an immutable view from the configured source without changing its configuration.
+   * @param options Select `kind` or `keys`. Use `follow` to include linked objects.
+   * @returns A promise for the view. Inspect its evidence after the promise fulfils.
+   * @throws The promise rejects on a read failure. With an aborted signal it rejects with `signal.reason`.
+   */
+  async load(options: LoadOptions & WaitOptions): Promise<View> {
+    return wait(options, calls.load(this.#handle, options), viewOf, names.load);
+  }
+
+  /**
+   * Awaits a view allowing kept answers within both age limits. Use {@link Device.load}
+   * for a fresh read. This method does not change the evidence required for a write.
+   */
+  async loadKept(options: KeptLoadOptions & WaitOptions): Promise<View> {
+    const maxAge = nonNegativeInteger(options?.maxAgeMilliseconds, "maxAgeMilliseconds");
+    return wait(options, calls.load(this.#handle, options, maxAge), viewOf, names.loadKept);
+  }
+
+  /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */
+  async statistics(view: View, kind: KindName, options?: WaitOptions): Promise<Statistics> {
+    return wait(options, calls.statistics(this.#handle, view, kind), statisticsFacet);
+  }
+
+  /**
+   * A transaction on the device. No I/O. With an `owner`, it changes objects for that owner: a claim of another owner
+   * is a blocker. Without one, it changes only unclaimed objects.
+   */
+  transaction(options?: TransactionOptions): Transaction {
+    return transactionOf(newTransaction(this.#handle, options), this.#handle);
+  }
+
+  /** A draft from the stored form of a preview. Qualify reads again. */
+  restore(stored: StoredPreview | string): Draft { return draftOf(restored(this.#handle, stored)); }
+
+  /**
+   * Records ownership claims of existing objects, with no change to their fields: the live revision, the `managed`
+   * fields (none is the full object), the `actor` and the `approval`. With `expected`, a view of the review, each
+   * object must be as that view read it. All claims are written, or none.
+   * @throws `NotFoundError` (`bigip.adopt.absent`) for an object that is not present, `StaleError`
+   * (`bigip.adopt.changed`) for an object that changed since `expected`, and `ConflictError`
+   * (`bigip.ownership.other`) for an object of another owner.
+   */
+  async adopt(keys: Iterable<Key>, options: AdoptOptions & WaitOptions): Promise<readonly Claim[]> {
+    return wait(options, calls.adopt(this.#handle, keys, options), claimsOf, names.adopt);
+  }
+
+  /** The claim of each key, or null. It reads the journal only. */
+  async claims(keys: Iterable<Key>, options?: WaitOptions): Promise<readonly (Claim | null)[]> {
+    return wait(options, calls.claims(this.#handle, keys), heldOf);
+  }
+
+  /**
+   * Ends the management of objects by their owner, and leaves the objects in place. It gives the claim that ended for
+   * each key. It reads and writes the journal only.
+   * @throws `NotFoundError` (`bigip.ownership.none`) for an object with no claim.
+   */
+  async relinquish(keys: Iterable<Key>, options: RelinquishOptions & WaitOptions): Promise<readonly Claim[]> {
+    return wait(options, calls.relinquish(this.#handle, keys, options), claimsOf, names.relinquish);
+  }
+}

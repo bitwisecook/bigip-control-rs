@@ -10,7 +10,7 @@ use bigip_adaptor::codec::tmsh::TmshCodec;
 use bigip_adaptor::port::{Outcome, Proof, Receipt, Recorder, Transactions, Unit};
 use bigip_adaptor::{Appliance, Bound, Writes};
 use bigip_control::baseline::network_objects::{AllowService, NetworkObject, Observed, Tagging};
-use bigip_control::blocking::{Adaptor, Device, Drivers, Providers};
+use bigip_control::blocking::{Adaptor, Device, Driver, Providers};
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, Delivery, Problem};
@@ -20,6 +20,8 @@ use bigip_transport::{TmshCarrier, TmshReply, TmshRequest};
 const READ_VLAN: &str = "cd / ; list /net vlan /Common/client all-properties";
 const READ_SELF: &str = "cd / ; list /net self /Common/client-self all-properties";
 const READ_ROUTE: &str = "cd / ; list /net route /Common/default all-properties";
+const NO_VLAN: &str = "01020036:3: The requested VLAN (/Common/client) was not found.";
+const NO_SELF: &str = "01020036:3: The requested self IP (/Common/client-self) was not found.";
 const CREATE_VLAN: &str =
     "create /net vlan /Common/client interfaces add { 1.1 { tagged } 1.2 { untagged } } tag 100";
 const LOCAL: &str = "02:00:00:00:00:01";
@@ -55,7 +57,10 @@ struct Fixture {
 impl Fixture {
     fn new(read: &'static str, before: Option<&str>, after: &str, reply: Reply) -> Arc<Self> {
         Arc::new(Self {
-            missing: "01020036:3: The requested object (/Common/x) was not found.",
+            missing: match read {
+                READ_SELF => NO_SELF,
+                _ => NO_VLAN,
+            },
             folder: None,
             read,
             reply,
@@ -92,6 +97,10 @@ fn failure(text: &str) -> TmshReply {
 
 impl TmshCarrier for Fixture {
     fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        let as3 = bigip_transport_fixture::without_as3_tmsh;
+        if let Some(reply) = request.command.as_deref().and_then(as3) {
+            return Ok(reply);
+        }
         assert!(self.protected, "an unprotected carrier was contacted");
         assert!(request.input.is_none() && !request.secret);
         let mut state = self.state.lock().unwrap();
@@ -110,6 +119,11 @@ impl TmshCarrier for Fixture {
                     return Ok(failure(self.missing));
                 }
             },
+            "cd / ; list ltm data-group internal /Common/bigip_fences all-properties" => {
+                return Ok(failure(
+                    "01020036:3: The requested class (/Common/bigip_fences) was not found.",
+                ));
+            }
             "cd / ; list sys folder /Tenant all-properties" => match self.folder {
                 Some(text) => text.into(),
                 None => {
@@ -154,7 +168,7 @@ impl TmshCarrier for Fixture {
 
 fn device(fixture: &Arc<Fixture>) -> Device {
     let driver = TmshDriver::new(Connection::tmsh(fixture.clone()));
-    Adaptor::open([("edge", Drivers::from(driver))], Providers::in_memory())
+    Adaptor::open([("edge", Driver::from(driver))], Providers::in_memory())
         .unwrap()
         .device("edge")
         .unwrap()
@@ -642,16 +656,8 @@ fn absent(
 fn each_reply_for_an_absent_object_shows_its_absence() {
     let self_ip = self_ip(AllowService::None);
     for (read, object, text) in [
-        (
-            READ_VLAN,
-            &vlan(),
-            "01020036:3: The requested VLAN (/Common/client) was not found.",
-        ),
-        (
-            READ_SELF,
-            &self_ip,
-            "01020036:3: The requested self IP (/Common/client-self) was not found.",
-        ),
+        (READ_VLAN, &vlan(), NO_VLAN),
+        (READ_SELF, &self_ip, NO_SELF),
         (
             READ_ROUTE,
             &route("192.0.2.1"),

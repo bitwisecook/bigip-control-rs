@@ -3,13 +3,14 @@
 
 //! The certificate entries of a client SSL profile, `cert-key-chain`. A new
 //! profile shows the entry of its parent. The first entry of its own takes that
-//! place, and the device has no way back (WB-078).
+//! place, and the device has no way back (WB-078). A write of the certificate
+//! of the profile does the same.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::{Class, Problem};
 use bigip_object::{Field, Form, Input, Kind, KindSchema, ObjectRef, Observation, Presence, Value};
-use bigip_planner::{Change, Edit, Plan};
+use bigip_planner::{Change, Edit, Operation, Plan};
 
 const PROFILE: &str = "ltm/profile/client-ssl";
 const SERVER: &str = "ltm/profile/server-ssl";
@@ -92,9 +93,21 @@ pub(crate) fn settle(input: &mut Input, folder: &str) {
 
 /// Whether the profile has only the entry of its parent.
 pub(crate) fn inherits(object: &Observation) -> bool {
-    object.key.kind.path() == PROFILE
-        && object.presence == Presence::Present
-        && matches!(object.field(INHERITS).value(), Some(Value::Text(text)) if &**text == "true")
+    is_on(object, INHERITS)
+}
+
+/// Whether the profile has this mark of the device.
+fn is_on(profile: &Observation, mark: &str) -> bool {
+    profile.key.kind.path() == PROFILE
+        && profile.presence == Presence::Present
+        && matches!(profile.field(mark).value(), Some(Value::Text(text)) if &**text == "true")
+}
+
+/// Whether a write of the field ends what the profile has from its parent. The
+/// mark is read-only, so the older values in a revert do not bring it back.
+fn ends_inheritance(profile: &Observation, field: &str) -> bool {
+    SAME.contains(&field) && is_on(profile, INHERITS)
+        || CA.contains(&field) && is_on(profile, INHERITS_CA)
 }
 
 /// Whether an entry gets this value also without it. No lab run sent it.
@@ -126,10 +139,23 @@ pub(crate) fn check(edits: &[Edit], baselines: &BTreeMap<ObjectRef, Observation>
                 .target(op.target.to_string()),
             );
         }
-        let is_true = matches!(before.field(INHERITS_CA).value(), Some(Value::Text(text)) if &**text == "true");
+        if let Some(field) = &op.field
+            && op.target.kind.path() == PROFILE
+            && ends_inheritance(before, field)
+        {
+            op.inverse = Change::Irreversible;
+            plan.irreversible.push(
+                Problem::new(
+                    Class::Unsupported,
+                    "bigip.preview.irreversible",
+                    format!("the change of {owner} {field} cannot be undone: the profile has the certificates of its parent, and BIG-IP does not give them back after the first own value"),
+                )
+                .target(op.target.to_string()),
+            );
+        }
         if op.target.kind.path() == PROFILE
             && op.change == Change::Delete
-            && is_true
+            && is_on(before, INHERITS_CA)
             && let Change::Create(fields) = &mut op.inverse
         {
             fields.retain(|name, _| !CA.contains(&&**name));
@@ -142,6 +168,99 @@ pub(crate) fn check(edits: &[Edit], baselines: &BTreeMap<ObjectRef, Observation>
             && let Change::Create(fields) = &mut op.inverse
         {
             fields.retain(|name, _| !SAME.contains(&&**name));
+        }
+    }
+}
+
+/// One warning for each server SSL profile whose change leaves it with
+/// `untrusted-cert-response-control ignore` and a required certificate. The lab
+/// saw that BIG-IP then does not check the name of the server either.
+pub(crate) fn unchecked_names(
+    operations: &[Operation],
+    baselines: &BTreeMap<ObjectRef, Observation>,
+) -> Vec<Problem> {
+    const UNTRUSTED: &str = "untrusted-cert-response-control";
+    const MODE: &str = "peer-cert-mode";
+    const NAME: &str = "authenticate-name";
+    let given = |op: &Operation, name: &str| match (&op.change, op.field.as_deref()) {
+        (Change::Create(fields), _) => fields.get(name).map(Value::to_string),
+        (Change::Set(value), Some(field)) if field == name => Some(value.to_string()),
+        _ => None,
+    };
+    let of_servers = || {
+        operations
+            .iter()
+            .filter(|op| op.target.kind.path() == SERVER)
+    };
+    let changed: BTreeSet<&ObjectRef> = of_servers()
+        .filter(|op| {
+            [UNTRUSTED, MODE, NAME]
+                .iter()
+                .any(|name| given(op, name).is_some())
+        })
+        .map(|op| &op.target)
+        .collect();
+    let after = |key: &ObjectRef, name: &str| {
+        of_servers()
+            .filter(|op| op.target == *key)
+            .filter_map(|op| given(op, name))
+            .next_back()
+            .or_else(|| Some(baselines.get(key)?.fields.get(name)?.value()?.to_string()))
+    };
+    changed
+        .into_iter()
+        .filter(|key| after(key, UNTRUSTED).as_deref() == Some("ignore"))
+        // A new profile can have the mode from its parent.
+        .filter(|key| after(key, MODE).as_deref() != Some("ignore"))
+        .map(|key| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.preview.unchecked-name",
+                format!(
+                    "{key} accepts a server with an untrusted certificate, and then BIG-IP does \
+                     not check {NAME} either: set {UNTRUSTED} to drop to keep both checks"
+                ),
+            )
+            .target(key.to_string())
+        })
+        .collect()
+}
+
+/// Sends the recorded token of an entry again when REST writes the list of the
+/// entries: BIG-IP erases a passphrase that the list does not have.
+pub(crate) fn repeat_tokens(edits: &[Edit], plan: &mut Plan) {
+    for edit in edits {
+        let Edit::Secret {
+            key,
+            path,
+            token,
+            recorded: Some(recorded),
+        } = edit
+        else {
+            continue;
+        };
+        let (entry, field) = match &path.0[..] {
+            [field] if is_entry(&key.kind) => (key.clone(), field),
+            [parts, name, field] if **parts == *ENTRIES => {
+                (key.clone().part(Kind::new(ENTRY), name), field)
+            }
+            _ => continue,
+        };
+        let is_other =
+            |op: &Operation| op.target.parent == entry.parent && is_entry(&op.target.kind);
+        let is_done = |op: &Operation| {
+            op.target == entry && (op.change == Change::Delete || op.field.as_ref() == Some(field))
+        };
+        if token == recorded
+            && plan.operations.iter().any(is_other)
+            && !plan.operations.iter().any(is_done)
+        {
+            plan.operations.push(Operation {
+                target: entry,
+                field: Some(field.clone()),
+                change: Change::Secret(token.clone()),
+                inverse: Change::Secret(token.clone()),
+            });
         }
     }
 }

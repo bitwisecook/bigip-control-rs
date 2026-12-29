@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +23,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>sys/management-ovsdb</code>. Access: read.
  */
-public final class ManagementOvsdb extends TypedObject {
+public final class ManagementOvsdb extends TypedObject implements Named<ManagementOvsdb> {
     /** The kind. */
     public static final String KIND = "sys/management-ovsdb";
 
@@ -27,70 +31,99 @@ public final class ManagementOvsdb extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ManagementOvsdb(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, ManagementOvsdb> allIn(View view) {
-        return all(view, KIND, ManagementOvsdb::new);
+    public ManagementOvsdb(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * ca-cert-file.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> caCertFile() {
-        return readText("ca-cert-file");
+    public Optional<FileSslCert> caCertFile() {
+        return caCertFileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #caCertFile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<FileSslCert>> caCertFileLink() {
+        return readLink("ca-cert-file", FileSslCert.class);
     }
 
     /**
      * cert-file.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> certFile() {
-        return readText("cert-file");
+    public Optional<FileSslCert> certFile() {
+        return certFileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #certFile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<FileSslCert>> certFileLink() {
+        return readLink("cert-file", FileSslCert.class);
     }
 
     /**
      * cert-key-file.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> certKeyFile() {
-        return readText("cert-key-file");
+    public Optional<FileSslKey> certKeyFile() {
+        return certKeyFileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #certKeyFile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<FileSslKey>> certKeyFileLink() {
+        return readLink("cert-key-file", FileSslKey.class);
     }
 
     /**
      * controller-addresses.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> controllerAddresses() {
-        return readText("controller-addresses");
+    public Optional<List<String>> controllerAddresses() {
+        return readList("controller-addresses", text -> text);
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -99,8 +132,9 @@ public final class ManagementOvsdb extends TypedObject {
     /**
      * disabled. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> disabled() {
         return readFlag("disabled");
@@ -109,8 +143,9 @@ public final class ManagementOvsdb extends TypedObject {
     /**
      * enabled. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> enabled() {
         return readFlag("enabled");
@@ -119,18 +154,20 @@ public final class ManagementOvsdb extends TypedObject {
     /**
      * flooding-type. Default: <code>replicator</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> floodingType() {
-        return readText("flooding-type");
+    public Optional<FloodingType> floodingType() {
+        return readWord("flooding-type", FloodingType.values());
     }
 
     /**
      * log-level. Default: <code>info</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> logLevel() {
         return readText("log-level");
@@ -139,18 +176,20 @@ public final class ManagementOvsdb extends TypedObject {
     /**
      * logical-routing-type. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> logicalRoutingType() {
-        return readText("logical-routing-type");
+    public Optional<LogicalRoutingType> logicalRoutingType() {
+        return readWord("logical-routing-type", LogicalRoutingType.values());
     }
 
     /**
      * port. Default: <code>6640</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong port() {
         return readInteger("port");
@@ -159,30 +198,131 @@ public final class ManagementOvsdb extends TypedObject {
     /**
      * tunnel-floating-addresses.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> tunnelFloatingAddresses() {
-        return readText("tunnel-floating-addresses");
+    public Optional<List<String>> tunnelFloatingAddresses() {
+        return readList("tunnel-floating-addresses", text -> text);
     }
 
     /**
      * tunnel-local-address.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> tunnelLocalAddress() {
-        return readText("tunnel-local-address");
+    public Optional<Address> tunnelLocalAddress() {
+        return readAddress("tunnel-local-address");
     }
 
     /**
      * tunnel-maintenance-mode. Default: <code>active</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> tunnelMaintenanceMode() {
-        return readText("tunnel-maintenance-mode");
+    public Optional<TunnelMaintenanceMode> tunnelMaintenanceMode() {
+        return readWord("tunnel-maintenance-mode", TunnelMaintenanceMode.values());
+    }
+
+    /**
+     * bfd-disabled. Default: <code>true</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> bfdDisabled() {
+        return readFlag("bfd-disabled");
+    }
+
+    /**
+     * bfd-route-domain.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.net.RouteDomain> bfdRouteDomain() {
+        return bfdRouteDomainLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #bfdRouteDomain}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.net.RouteDomain>> bfdRouteDomainLink() {
+        return readLink(
+                "bfd-route-domain", io.github.bitwisecook.bigip.model.net.RouteDomain.class);
+    }
+
+    /** The words of <code>flooding-type</code>. */
+    public enum FloodingType implements Word {
+        /** <code>multipoint</code>. */
+        MULTIPOINT("multipoint"),
+        /** <code>replicator</code>. */
+        REPLICATOR("replicator"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        FloodingType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>logical-routing-type</code>. */
+    public enum LogicalRoutingType implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>backhaul</code>. */
+        BACKHAUL("backhaul"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        LogicalRoutingType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>tunnel-maintenance-mode</code>. */
+    public enum TunnelMaintenanceMode implements Word {
+        /** <code>active</code>. */
+        ACTIVE("active"),
+        /** <code>passive</code>. */
+        PASSIVE("passive"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        TunnelMaintenanceMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -8,39 +8,258 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * asm/violations.
  *
- * <p>Kind <code>asm/violations</code>. Access: refer.
+ * <p>Kind <code>asm/violations</code>. Access: read.
  */
-public final class Violations extends TypedObject {
+public final class Violations extends TypedObject implements Named<Violations> {
     /** The kind. */
     public static final String KIND = "asm/violations";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Violations(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public Violations(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * allow-session-tracking. Default: <code>true</code>.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, Violations> allIn(View view) {
-        return all(view, KIND, Violations::new);
+    public Optional<Boolean> allowSessionTracking() {
+        return readFlag("allow-session-tracking");
+    }
+
+    /**
+     * allow-session-tracking-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> allowSessionTrackingEnums() {
+        return readList("allow-session-tracking-enums", text -> text);
+    }
+
+    /**
+     * allow-violation-access. Default: <code>true</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> allowViolationAccess() {
+        return readFlag("allow-violation-access");
+    }
+
+    /**
+     * deleted-datetime. Unit: seconds since 1970. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Instant> deletedDatetime() {
+        return readTime("deleted-datetime");
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * examples.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> examples() {
+        return readText("examples");
+    }
+
+    /**
+     * id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> id() {
+        return readText("id");
+    }
+
+    /**
+     * is-deleted. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isDeleted() {
+        return readFlag("is-deleted");
+    }
+
+    /**
+     * is-user-defined. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isUserDefined() {
+        return readFlag("is-user-defined");
+    }
+
+    /**
+     * risk.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> risk() {
+        return readText("risk");
+    }
+
+    /**
+     * severity. Default: <code>emergency</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Severity>> severity() {
+        return readOpenWord("severity", Severity.values());
+    }
+
+    /**
+     * severity-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> severityEnums() {
+        return readList("severity-enums", text -> text);
+    }
+
+    /**
+     * title.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> title() {
+        return readText("title");
+    }
+
+    /**
+     * type. Default: <code>none</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Type>> type() {
+        return readOpenWord("type", Type.values());
+    }
+
+    /**
+     * type-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> typeEnums() {
+        return readList("type-enums", text -> text);
+    }
+
+    /** The words of <code>severity</code>. */
+    public enum Severity implements Word {
+        /** <code>critical</code>. */
+        CRITICAL("critical"),
+        /** <code>emergency</code>. */
+        EMERGENCY("emergency"),
+        /** <code>error</code>. */
+        ERROR("error"),
+        /** <code>informational</code>. */
+        INFORMATIONAL("informational"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        /** <code>warning</code>. */
+        WARNING("warning"),
+        ;
+
+        private final String text;
+
+        Severity(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>access-violation</code>. */
+        ACCESS_VIOLATION("access-violation"),
+        /** <code>cookie-violation</code>. */
+        COOKIE_VIOLATION("cookie-violation"),
+        /** <code>input-violation</code>. */
+        INPUT_VIOLATION("input-violation"),
+        /** <code>length-violation</code>. */
+        LENGTH_VIOLATION("length-violation"),
+        /** <code>negative-security-violation</code>. */
+        NEGATIVE_SECURITY_VIOLATION("negative-security-violation"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>rfc-violation</code>. */
+        RFC_VIOLATION("rfc-violation"),
+        ;
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

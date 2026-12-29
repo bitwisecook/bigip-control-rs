@@ -26,7 +26,7 @@ const GROUP: &str = "ltm/data-group/internal";
 const UNPROVEN: [char; 5] = ['\n', '\r', '\0', '"', '\\'];
 
 /// The fields of a kind that a component states as a map of entries.
-fn tables(kind: &Kind) -> &'static [&'static str] {
+pub(super) fn tables(kind: &Kind) -> &'static [&'static str] {
     let path = kind.path();
     match path.split('/').collect::<Vec<_>>()[..] {
         ["ltm", "data-group", "internal"] => &["records"],
@@ -207,7 +207,7 @@ fn object(
             value if word == "devices" && field == "addresses" => {
                 Desired::Value(addresses(key, name, value)?)
             }
-            value => Desired::Value(literal(state, value)?),
+            value => Desired::Value(literal(&kind, state, value)?),
         };
         desired.insert(field.as_str().into(), value);
     }
@@ -286,20 +286,15 @@ fn records(
     spec: &BTreeMap<String, Json>,
     entries: &Map<String, Json>,
 ) -> Result<Vec<Edit>, Problem> {
-    let addresses = spec.get("type").is_some_and(|value| value == "ip");
+    let group = spec.get("type").and_then(Json::as_str).unwrap_or_default();
     entries
         .iter()
         .map(|(name, data)| {
             if name.is_empty() || name.contains(UNPROVEN) {
                 return Err(invalid(format!("{key} has a record with an invalid key")));
             }
-            // The device adds the prefix, and then the key is another one.
-            if addresses && !name.contains('/') {
-                return Err(invalid(format!(
-                    "{key} record {name} needs its prefix length, such as {name}/{}",
-                    if name.contains(':') { 128 } else { 32 }
-                )));
-            }
+            bigip_planner::names::check_record(group, name)
+                .map_err(|need| invalid(format!("{key} record {name} {need}")))?;
             let data = match data {
                 Json::Null => None,
                 Json::String(text) if !text.contains(UNPROVEN) => Some(text.clone()),

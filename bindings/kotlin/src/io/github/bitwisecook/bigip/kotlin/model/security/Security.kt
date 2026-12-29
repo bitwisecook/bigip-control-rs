@@ -11,38 +11,89 @@
 package io.github.bitwisecook.bigip.kotlin.model.security
 
 import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
+import io.github.bitwisecook.bigip.kotlin.model.WRITE_ONLY
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.kotlin.model.writeOnly
+import io.github.bitwisecook.bigip.model.Address
+import io.github.bitwisecook.bigip.model.BigipObject
+import io.github.bitwisecook.bigip.model.Link
+import io.github.bitwisecook.bigip.model.LinkOrWord
+import io.github.bitwisecook.bigip.model.Links
+import io.github.bitwisecook.bigip.model.Named
+import io.github.bitwisecook.bigip.model.Network
+import io.github.bitwisecook.bigip.model.NumberOrWord
 import io.github.bitwisecook.bigip.model.PartsEdit
+import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.security.AnalyticsSettings
 import io.github.bitwisecook.bigip.model.security.AntiFraudEngineUpdate
 import io.github.bitwisecook.bigip.model.security.AntiFraudProfile
-import io.github.bitwisecook.bigip.model.security.AntiFraudProfileUsers
-import io.github.bitwisecook.bigip.model.security.AntiFraudProfileUsersModes
+import io.github.bitwisecook.bigip.model.security.AntiFraudProfileRule
+import io.github.bitwisecook.bigip.model.security.AntiFraudProfileUrl
+import io.github.bitwisecook.bigip.model.security.AntiFraudProfileUser
+import io.github.bitwisecook.bigip.model.security.AntiFraudProfileUserMode
 import io.github.bitwisecook.bigip.model.security.AntiFraudSignaturesUpdate
 import io.github.bitwisecook.bigip.model.security.BlacklistPublisherBlacklistPublisherStats
 import io.github.bitwisecook.bigip.model.security.BlacklistPublisherCategory
 import io.github.bitwisecook.bigip.model.security.BlacklistPublisherProfile
+import io.github.bitwisecook.bigip.model.security.BotDefenseAnomaly
+import io.github.bitwisecook.bigip.model.security.BotDefenseAnomalyCategory
 import io.github.bitwisecook.bigip.model.security.BotDefenseAsmProfile
+import io.github.bitwisecook.bigip.model.security.BotDefenseClass
+import io.github.bitwisecook.bigip.model.security.BotDefenseClassTemplate
+import io.github.bitwisecook.bigip.model.security.BotDefenseMicroService
+import io.github.bitwisecook.bigip.model.security.BotDefenseMicroServiceClass
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfile
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfileAnomalyCategoryOverride
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfileAnomalyOverride
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfileClassOverride
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfileExternalDomain
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfileMicroService
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfileMicroServiceClassOverride
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfileMicroServiceUrl
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfileSignatureCategoryOverride
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfileSignatureOverride
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfileSiteDomain
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfileStagedSignature
+import io.github.bitwisecook.bigip.model.security.BotDefenseProfileWhitelist
+import io.github.bitwisecook.bigip.model.security.BotDefenseSignature
+import io.github.bitwisecook.bigip.model.security.BotDefenseSignatureCategory
+import io.github.bitwisecook.bigip.model.security.BotDefenseTemplate
+import io.github.bitwisecook.bigip.model.security.CloudServicesApplication
+import io.github.bitwisecook.bigip.model.security.CloudServicesApplicationParameter
+import io.github.bitwisecook.bigip.model.security.CloudServicesConnector
+import io.github.bitwisecook.bigip.model.security.CloudServicesEndpoint
+import io.github.bitwisecook.bigip.model.security.CloudServicesEndpointApi
+import io.github.bitwisecook.bigip.model.security.DatasyncBackgroundTasks
 import io.github.bitwisecook.bigip.model.security.DatasyncDeviceStats
 import io.github.bitwisecook.bigip.model.security.DatasyncGlobalProfile
 import io.github.bitwisecook.bigip.model.security.DatasyncLocalProfile
 import io.github.bitwisecook.bigip.model.security.DatasyncUpdateFile
+import io.github.bitwisecook.bigip.model.security.DebugRegister
 import io.github.bitwisecook.bigip.model.security.DeviceDeviceContext
 import io.github.bitwisecook.bigip.model.security.DeviceDeviceContextNatRules
+import io.github.bitwisecook.bigip.model.security.DeviceIdAttribute
 import io.github.bitwisecook.bigip.model.security.DnsProfile
+import io.github.bitwisecook.bigip.model.security.DosAutodosFileObject
+import io.github.bitwisecook.bigip.model.security.DosBehavioralSignature
 import io.github.bitwisecook.bigip.model.security.DosBotSignature
 import io.github.bitwisecook.bigip.model.security.DosBotSignatureCategory
 import io.github.bitwisecook.bigip.model.security.DosDeviceConfig
+import io.github.bitwisecook.bigip.model.security.DosDosSignature
+import io.github.bitwisecook.bigip.model.security.DosDynamicSignatures
+import io.github.bitwisecook.bigip.model.security.DosIpUncommonProtolist
+import io.github.bitwisecook.bigip.model.security.DosIpv6ExtHdr
+import io.github.bitwisecook.bigip.model.security.DosL4bdosFileObject
 import io.github.bitwisecook.bigip.model.security.DosNetworkWhitelist
 import io.github.bitwisecook.bigip.model.security.DosProfile
 import io.github.bitwisecook.bigip.model.security.DosProfileApplication
+import io.github.bitwisecook.bigip.model.security.DosProfileCustomSignature
 import io.github.bitwisecook.bigip.model.security.DosProfileDosNetwork
 import io.github.bitwisecook.bigip.model.security.DosProfileProtocolDns
 import io.github.bitwisecook.bigip.model.security.DosProfileProtocolSip
 import io.github.bitwisecook.bigip.model.security.DosUdpPortlist
 import io.github.bitwisecook.bigip.model.security.FirewallAddressList
 import io.github.bitwisecook.bigip.model.security.FirewallConfigChangeLog
+import io.github.bitwisecook.bigip.model.security.FirewallConfigEntityId
 import io.github.bitwisecook.bigip.model.security.FirewallFqdnEntity
 import io.github.bitwisecook.bigip.model.security.FirewallFqdnInfo
 import io.github.bitwisecook.bigip.model.security.FirewallGlobalFqdnPolicy
@@ -57,16 +108,20 @@ import io.github.bitwisecook.bigip.model.security.FirewallOnDemandCompilation
 import io.github.bitwisecook.bigip.model.security.FirewallOnDemandRuleDeploy
 import io.github.bitwisecook.bigip.model.security.FirewallPolicy
 import io.github.bitwisecook.bigip.model.security.FirewallPolicyEdit
-import io.github.bitwisecook.bigip.model.security.FirewallPolicyRules
-import io.github.bitwisecook.bigip.model.security.FirewallPolicyRulesEdit
+import io.github.bitwisecook.bigip.model.security.FirewallPolicyRule
+import io.github.bitwisecook.bigip.model.security.FirewallPolicyRuleEdit
 import io.github.bitwisecook.bigip.model.security.FirewallPortList
 import io.github.bitwisecook.bigip.model.security.FirewallPortMisusePolicy
 import io.github.bitwisecook.bigip.model.security.FirewallRuleList
-import io.github.bitwisecook.bigip.model.security.FirewallRuleListRules
+import io.github.bitwisecook.bigip.model.security.FirewallRuleListRule
 import io.github.bitwisecook.bigip.model.security.FirewallSchedule
 import io.github.bitwisecook.bigip.model.security.FirewallUserDomain
 import io.github.bitwisecook.bigip.model.security.FirewallUserGroupEntity
 import io.github.bitwisecook.bigip.model.security.FirewallUserList
+import io.github.bitwisecook.bigip.model.security.FirewallUuidDefaultAutogenerate
+import io.github.bitwisecook.bigip.model.security.FlowspecRouteInjectorProfile
+import io.github.bitwisecook.bigip.model.security.FlowspecRouteInjectorProfileNeighbor
+import io.github.bitwisecook.bigip.model.security.FlowspecRouteInjectorProfileRule
 import io.github.bitwisecook.bigip.model.security.HttpFileType
 import io.github.bitwisecook.bigip.model.security.HttpMandatoryHeader
 import io.github.bitwisecook.bigip.model.security.HttpProfile
@@ -76,8 +131,11 @@ import io.github.bitwisecook.bigip.model.security.IpIntelligenceFeedList
 import io.github.bitwisecook.bigip.model.security.IpIntelligenceGlobalPolicy
 import io.github.bitwisecook.bigip.model.security.IpIntelligenceInfo
 import io.github.bitwisecook.bigip.model.security.IpIntelligencePolicy
+import io.github.bitwisecook.bigip.model.security.LogAntifraudStorageField
 import io.github.bitwisecook.bigip.model.security.LogNetworkStorageField
 import io.github.bitwisecook.bigip.model.security.LogProfile
+import io.github.bitwisecook.bigip.model.security.LogProfileAntifraud
+import io.github.bitwisecook.bigip.model.security.LogProfileAntifraudEvent
 import io.github.bitwisecook.bigip.model.security.LogProfileApplication
 import io.github.bitwisecook.bigip.model.security.LogProfileNetwork
 import io.github.bitwisecook.bigip.model.security.LogProfileProtocolDns
@@ -88,23 +146,45 @@ import io.github.bitwisecook.bigip.model.security.LogRemoteFormat
 import io.github.bitwisecook.bigip.model.security.LogStorageField
 import io.github.bitwisecook.bigip.model.security.NatDestinationTranslation
 import io.github.bitwisecook.bigip.model.security.NatPolicy
-import io.github.bitwisecook.bigip.model.security.NatPolicyRules
+import io.github.bitwisecook.bigip.model.security.NatPolicyRule
 import io.github.bitwisecook.bigip.model.security.NatSourceTranslation
+import io.github.bitwisecook.bigip.model.security.PacketFilterDefaultRules
+import io.github.bitwisecook.bigip.model.security.PacketFilterPolicy
+import io.github.bitwisecook.bigip.model.security.PacketFilterPolicyRule
+import io.github.bitwisecook.bigip.model.security.ProtectedServersTrafficMatchingCriteria
+import io.github.bitwisecook.bigip.model.security.ProtocolInspectionAutoUpdateSettings
+import io.github.bitwisecook.bigip.model.security.ProtocolInspectionAutoUpdateStatus
+import io.github.bitwisecook.bigip.model.security.ProtocolInspectionCommonConfig
+import io.github.bitwisecook.bigip.model.security.ProtocolInspectionCommonConfigComplianceMeta
+import io.github.bitwisecook.bigip.model.security.ProtocolInspectionCommonConfigServiceMeta
+import io.github.bitwisecook.bigip.model.security.ProtocolInspectionCompliance
+import io.github.bitwisecook.bigip.model.security.ProtocolInspectionComplianceEnums
+import io.github.bitwisecook.bigip.model.security.ProtocolInspectionProfile
+import io.github.bitwisecook.bigip.model.security.ProtocolInspectionService
+import io.github.bitwisecook.bigip.model.security.ProtocolInspectionServiceConfigEnums
+import io.github.bitwisecook.bigip.model.security.ProtocolInspectionSignature
+import io.github.bitwisecook.bigip.model.security.ProtocolInspectionSystem
+import io.github.bitwisecook.bigip.model.security.ScrubberProfile
+import io.github.bitwisecook.bigip.model.security.ScrubberProfileScrubberNetflowProtectedServer
+import io.github.bitwisecook.bigip.model.security.SharedObjectsAddressList
+import io.github.bitwisecook.bigip.model.security.SharedObjectsPortList
 import io.github.bitwisecook.bigip.model.security.SshProfile
 import io.github.bitwisecook.bigip.model.security.SshProfileAuthInfo
-import io.github.bitwisecook.bigip.model.security.SshProfileRules
+import io.github.bitwisecook.bigip.model.security.SshProfileRule
 import io.github.bitwisecook.bigip.model.security.SshSshpluginStats
+import io.github.bitwisecook.bigip.model.security.Zone
+import kotlin.time.Instant
 
 /** collect-all-dos-statistic. Default: `disabled`. */
 val AnalyticsSettings.collectAllDosStatistic: String?
     get() = collectAllDosStatistic().orElse(null)
 
 /** collected-stats-external-logging. */
-val AnalyticsSettings.collectedStatsExternalLogging: String?
+val AnalyticsSettings.collectedStatsExternalLogging: Boolean?
     get() = collectedStatsExternalLogging().orElse(null)
 
 /** collected-stats-internal-logging. Default: `enabled`. */
-val AnalyticsSettings.collectedStatsInternalLogging: String?
+val AnalyticsSettings.collectedStatsInternalLogging: Boolean?
     get() = collectedStatsInternalLogging().orElse(null)
 
 /** tm-name. */
@@ -112,16 +192,52 @@ val AnalyticsSettings.tmName: String?
     get() = tmName().orElse(null)
 
 /** tm-partition. */
-val AnalyticsSettings.tmPartition: String?
+val AnalyticsSettings.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val AnalyticsSettings.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** publisher. */
-val AnalyticsSettings.publisher: String?
+val AnalyticsSettings.publisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
     get() = publisher().orElse(null)
 
+/** The link of [publisher], with the name of its target. It does not follow the link. */
+val AnalyticsSettings.publisherLink: Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = publisherLink().orElse(null)
+
 /** smtp-config. */
-val AnalyticsSettings.smtpConfig: String?
+val AnalyticsSettings.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val AnalyticsSettings.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** dns-collect-stats. Default: `enabled`. */
+val AnalyticsSettings.dnsCollectStats: String?
+    get() = dnsCollectStats().orElse(null)
+
+/** dosl3-collect-stats. Default: `enabled`. */
+val AnalyticsSettings.dosl3CollectStats: String?
+    get() = dosl3CollectStats().orElse(null)
+
+/** fw-acl-collect-stats. Default: `enabled`. */
+val AnalyticsSettings.fwAclCollectStats: String?
+    get() = fwAclCollectStats().orElse(null)
+
+/** fw-drops-collect-stats. Default: `enabled`. */
+val AnalyticsSettings.fwDropsCollectStats: String?
+    get() = fwDropsCollectStats().orElse(null)
+
+/** ip-reputation-collect-stats. Default: `enabled`. */
+val AnalyticsSettings.ipReputationCollectStats: String?
+    get() = ipReputationCollectStats().orElse(null)
+
+/** sip-collect-stats. Default: `enabled`. */
+val AnalyticsSettings.sipCollectStats: String?
+    get() = sipCollectStats().orElse(null)
 
 /** current-version-create-datetime. */
 val AntiFraudEngineUpdate.currentVersionCreateDatetime: String?
@@ -135,13 +251,17 @@ val AntiFraudEngineUpdate.downloadAvailable: String?
 val AntiFraudEngineUpdate.file: String?
     get() = file().orElse(null)
 
-/** install-datetime. */
-val AntiFraudEngineUpdate.installDatetime: String?
-    get() = installDatetime().orElse(null)
+/** install-datetime. Unit: seconds since 1970. The device sets it. */
+val AntiFraudEngineUpdate.installDatetime: Instant?
+    get() = installDatetime().orNull()
 
-/** install-user. */
-val AntiFraudEngineUpdate.installUser: String?
+/** install-user. The device sets it. */
+val AntiFraudEngineUpdate.installUser: io.github.bitwisecook.bigip.model.auth.User?
     get() = installUser().orElse(null)
+
+/** The link of [installUser], with the name of its target. It does not follow the link. */
+val AntiFraudEngineUpdate.installUserLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = installUserLink().orElse(null)
 
 /** message. */
 val AntiFraudEngineUpdate.message: String?
@@ -152,23 +272,27 @@ val AntiFraudEngineUpdate.tmName: String?
     get() = tmName().orElse(null)
 
 /** tm-partition. */
-val AntiFraudEngineUpdate.tmPartition: String?
+val AntiFraudEngineUpdate.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val AntiFraudEngineUpdate.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** progress-status. Default: `none`. */
 val AntiFraudEngineUpdate.progressStatus: String?
     get() = progressStatus().orElse(null)
 
-/** progress-status-datetime. */
-val AntiFraudEngineUpdate.progressStatusDatetime: String?
-    get() = progressStatusDatetime().orElse(null)
+/** progress-status-datetime. Unit: seconds since 1970. The device sets it. */
+val AntiFraudEngineUpdate.progressStatusDatetime: Instant?
+    get() = progressStatusDatetime().orNull()
 
 /** readme. */
 val AntiFraudEngineUpdate.readme: String?
     get() = readme().orElse(null)
 
 /** alert-client-side-caching. Default: `enabled`. */
-val AntiFraudProfile.alertClientSideCaching: String?
+val AntiFraudProfile.alertClientSideCaching: Boolean?
     get() = alertClientSideCaching().orElse(null)
 
 /** alert-identifier. */
@@ -180,20 +304,33 @@ val AntiFraudProfile.alertPath: String?
     get() = alertPath().orElse(null)
 
 /** alert-pool. */
-val AntiFraudProfile.alertPool: String?
+val AntiFraudProfile.alertPool: io.github.bitwisecook.bigip.model.ltm.Pool?
     get() = alertPool().orElse(null)
 
+/** The link of [alertPool], with the name of its target. It does not follow the link. */
+val AntiFraudProfile.alertPoolLink: Link<io.github.bitwisecook.bigip.model.ltm.Pool>?
+    get() = alertPoolLink().orElse(null)
+
 /** alert-publisher. */
-val AntiFraudProfile.alertPublisher: String?
+val AntiFraudProfile.alertPublisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
     get() = alertPublisher().orElse(null)
+
+/** The link of [alertPublisher], with the name of its target. It does not follow the link. */
+val AntiFraudProfile.alertPublisherLink:
+    Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = alertPublisherLink().orElse(null)
 
 /** alert-token-header. Default: `Alert-Token`. */
 val AntiFraudProfile.alertTokenHeader: String?
     get() = alertTokenHeader().orElse(null)
 
 /** app-service. */
-val AntiFraudProfile.appService: String?
+val AntiFraudProfile.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val AntiFraudProfile.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** before-load-function. */
 val AntiFraudProfile.beforeLoadFunction: String?
@@ -212,23 +349,31 @@ val AntiFraudProfile.checkPathInfo: String?
     get() = checkPathInfo().orElse(null)
 
 /** cloud-service-pool. */
-val AntiFraudProfile.cloudServicePool: String?
+val AntiFraudProfile.cloudServicePool: io.github.bitwisecook.bigip.model.ltm.Pool?
     get() = cloudServicePool().orElse(null)
+
+/** The link of [cloudServicePool], with the name of its target. It does not follow the link. */
+val AntiFraudProfile.cloudServicePoolLink: Link<io.github.bitwisecook.bigip.model.ltm.Pool>?
+    get() = cloudServicePoolLink().orElse(null)
 
 /** config-location. Default: `/UGZKSAIVUD/`. */
 val AntiFraudProfile.configLocation: String?
     get() = configLocation().orElse(null)
 
 /** defaults-from. */
-val AntiFraudProfile.defaultsFrom: String?
+val AntiFraudProfile.defaultsFrom: AntiFraudProfile?
     get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val AntiFraudProfile.defaultsFromLink: Link<AntiFraudProfile>?
+    get() = defaultsFromLink().orElse(null)
 
 /** description. */
 val AntiFraudProfile.description: String?
     get() = description().orElse(null)
 
 /** encryption-staging-mode. Default: `disabled`. */
-val AntiFraudProfile.encryptionStagingMode: String?
+val AntiFraudProfile.encryptionStagingMode: Boolean?
     get() = encryptionStagingMode().orElse(null)
 
 /** gui-type-bitmask. Default: `30`. */
@@ -244,43 +389,187 @@ val AntiFraudProfile.javascriptLocation: String?
     get() = javascriptLocation().orElse(null)
 
 /** tm-partition. */
-val AntiFraudProfile.tmPartition: String?
+val AntiFraudProfile.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val AntiFraudProfile.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** risk-engine-publisher. */
-val AntiFraudProfile.riskEnginePublisher: String?
+val AntiFraudProfile.riskEnginePublisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
     get() = riskEnginePublisher().orElse(null)
+
+/** The link of [riskEnginePublisher], with the name of its target. It does not follow the link. */
+val AntiFraudProfile.riskEnginePublisherLink:
+    Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = riskEnginePublisherLink().orElse(null)
 
 /** suggested-username-header. Default: `Ajax-Username`. */
 val AntiFraudProfile.suggestedUsernameHeader: String?
     get() = suggestedUsernameHeader().orElse(null)
 
 /** trigger-irule. Default: `disabled`. */
-val AntiFraudProfile.triggerIrule: String?
+val AntiFraudProfile.triggerIrule: ValueOrText<AntiFraudProfile.TriggerIrule>?
     get() = triggerIrule().orElse(null)
 
 /** whitelist-custom-alerts. */
-val AntiFraudProfile.whitelistCustomAlerts: String?
+val AntiFraudProfile.whitelistCustomAlerts: List<String>?
     get() = whitelistCustomAlerts().orElse(null)
 
 /** users. */
-val AntiFraudProfile.users: String?
-    get() = users().orElse(null)
+val AntiFraudProfile.users: Map<String, AntiFraudProfileUser>
+    get() = users()
+
+/** dummy-alert-html-maximum-length. */
+val AntiFraudProfile.dummyAlertHtmlMaximumLength: Long?
+    get() = dummyAlertHtmlMaximumLength().orNull()
+
+/** geolocation. */
+val AntiFraudProfile.geolocation: Boolean?
+    get() = geolocation().orElse(null)
+
+/** javascript-grace-threshold. */
+val AntiFraudProfile.javascriptGraceThreshold: Long?
+    get() = javascriptGraceThreshold().orNull()
+
+/** javascript-removal-location. */
+val AntiFraudProfile.javascriptRemovalLocation: String?
+    get() = javascriptRemovalLocation().orElse(null)
+
+/** local-syslog-publisher. */
+val AntiFraudProfile.localSyslogPublisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
+    get() = localSyslogPublisher().orElse(null)
+
+/** The link of [localSyslogPublisher], with the name of its target. It does not follow the link. */
+val AntiFraudProfile.localSyslogPublisherLink:
+    Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = localSyslogPublisherLink().orElse(null)
+
+/** referrer-info-header. */
+val AntiFraudProfile.referrerInfoHeader: String?
+    get() = referrerInfoHeader().orElse(null)
+
+/** risk-engine-path. */
+val AntiFraudProfile.riskEnginePath: String?
+    get() = riskEnginePath().orElse(null)
+
+/** action. Default: `web-service`. */
+val AntiFraudProfileRule.action: String?
+    get() = action().orElse(null)
+
+/** app-service. */
+val AntiFraudProfileRule.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val AntiFraudProfileRule.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** duration. Default: `1440`. */
+val AntiFraudProfileRule.duration: Long?
+    get() = duration().orNull()
+
+/** enforce-policy. Default: `time-limited`. */
+val AntiFraudProfileRule.enforcePolicy: String?
+    get() = enforcePolicy().orElse(null)
+
+/** min-score. */
+val AntiFraudProfileRule.minScore: Long?
+    get() = minScore().orNull()
+
+/**
+ * payload. Default:
+ * `username=%USERNAME%&client_ip=%CLIENT_IP%&event_type=%EVENT_TYPE%&score=%SCORE%&host=%HOST%&application_cookies=%APPLICATION_COOKIES%&transaction_id=%TRANSACTION_ID%&fingerprint=%FINGERPRINT%`.
+ */
+val AntiFraudProfileRule.payload: String?
+    get() = payload().orElse(null)
+
+/** pool. */
+val AntiFraudProfileRule.pool: io.github.bitwisecook.bigip.model.ltm.Pool?
+    get() = pool().orElse(null)
+
+/** The link of [pool], with the name of its target. It does not follow the link. */
+val AntiFraudProfileRule.poolLink: Link<io.github.bitwisecook.bigip.model.ltm.Pool>?
+    get() = poolLink().orElse(null)
+
+/** publisher. */
+val AntiFraudProfileRule.publisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
+    get() = publisher().orElse(null)
+
+/** The link of [publisher], with the name of its target. It does not follow the link. */
+val AntiFraudProfileRule.publisherLink:
+    Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = publisherLink().orElse(null)
+
+/** url. */
+val AntiFraudProfileRule.url: String?
+    get() = url().orElse(null)
+
+/** name. */
+val AntiFraudProfileUrl.nameValue: String?
+    get() = nameValue().orElse(null)
+
+/** app-service. */
+val AntiFraudProfileUrl.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val AntiFraudProfileUrl.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** description. */
+val AntiFraudProfileUrl.description: String?
+    get() = description().orElse(null)
+
+/** include-query-string. Default: `disabled`. */
+val AntiFraudProfileUrl.includeQueryString: ValueOrText<AntiFraudProfileUrl.IncludeQueryString>?
+    get() = includeQueryString().orElse(null)
+
+/** inject-javascript. Default: `enabled`. */
+val AntiFraudProfileUrl.injectJavascript: ValueOrText<AntiFraudProfileUrl.InjectJavascript>?
+    get() = injectJavascript().orElse(null)
+
+/** mobilesafe-encryption. Default: `disabled`. */
+val AntiFraudProfileUrl.mobilesafeEncryption: ValueOrText<AntiFraudProfileUrl.MobilesafeEncryption>?
+    get() = mobilesafeEncryption().orElse(null)
+
+/** priority. */
+val AntiFraudProfileUrl.priority: Long?
+    get() = priority().orNull()
+
+/** type. Default: `explicit`. */
+val AntiFraudProfileUrl.type: AntiFraudProfileUrl.Type?
+    get() = type().orElse(null)
+
+/** before-load-function. */
+val AntiFraudProfileUrl.beforeLoadFunction: String?
+    get() = beforeLoadFunction().orElse(null)
+
+/** destination-urls. */
+val AntiFraudProfileUrl.destinationUrls: List<String>?
+    get() = destinationUrls().orElse(null)
+
+/** fallback-to-base-url. */
+val AntiFraudProfileUrl.fallbackToBaseUrl: Boolean?
+    get() = fallbackToBaseUrl().orElse(null)
 
 /** modes. */
-val AntiFraudProfileUsers.modes: String?
-    get() = modes().orElse(null)
+val AntiFraudProfileUser.modes: Map<String, AntiFraudProfileUserMode>
+    get() = modes()
 
 /** duration. */
-val AntiFraudProfileUsersModes.duration: Long?
+val AntiFraudProfileUserMode.duration: Long?
     get() = duration().orNull()
 
 /** enforce-policy. */
-val AntiFraudProfileUsersModes.enforcePolicy: String?
+val AntiFraudProfileUserMode.enforcePolicy: String?
     get() = enforcePolicy().orElse(null)
 
 /** first-login-time. */
-val AntiFraudProfileUsersModes.firstLoginTime: String?
+val AntiFraudProfileUserMode.firstLoginTime: String?
     get() = firstLoginTime().orElse(null)
 
 /** current-version-create-datetime. */
@@ -295,13 +584,17 @@ val AntiFraudSignaturesUpdate.downloadAvailable: String?
 val AntiFraudSignaturesUpdate.file: String?
     get() = file().orElse(null)
 
-/** install-datetime. */
-val AntiFraudSignaturesUpdate.installDatetime: String?
-    get() = installDatetime().orElse(null)
+/** install-datetime. Unit: seconds since 1970. The device sets it. */
+val AntiFraudSignaturesUpdate.installDatetime: Instant?
+    get() = installDatetime().orNull()
 
-/** install-user. */
-val AntiFraudSignaturesUpdate.installUser: String?
+/** install-user. The device sets it. */
+val AntiFraudSignaturesUpdate.installUser: io.github.bitwisecook.bigip.model.auth.User?
     get() = installUser().orElse(null)
+
+/** The link of [installUser], with the name of its target. It does not follow the link. */
+val AntiFraudSignaturesUpdate.installUserLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = installUserLink().orElse(null)
 
 /** message. */
 val AntiFraudSignaturesUpdate.message: String?
@@ -312,116 +605,772 @@ val AntiFraudSignaturesUpdate.tmName: String?
     get() = tmName().orElse(null)
 
 /** tm-partition. */
-val AntiFraudSignaturesUpdate.tmPartition: String?
+val AntiFraudSignaturesUpdate.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val AntiFraudSignaturesUpdate.tmPartitionLink:
+    Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** progress-status. Default: `none`. */
 val AntiFraudSignaturesUpdate.progressStatus: String?
     get() = progressStatus().orElse(null)
 
-/** progress-status-datetime. */
-val AntiFraudSignaturesUpdate.progressStatusDatetime: String?
-    get() = progressStatusDatetime().orElse(null)
+/** progress-status-datetime. Unit: seconds since 1970. The device sets it. */
+val AntiFraudSignaturesUpdate.progressStatusDatetime: Instant?
+    get() = progressStatusDatetime().orNull()
 
 /** readme. */
 val AntiFraudSignaturesUpdate.readme: String?
     get() = readme().orElse(null)
 
 /** update-automatically. Default: `disabled`. */
-val AntiFraudSignaturesUpdate.updateAutomatically: String?
+val AntiFraudSignaturesUpdate.updateAutomatically: Boolean?
     get() = updateAutomatically().orElse(null)
 
 /** category-name. */
-val BlacklistPublisherBlacklistPublisherStats.categoryName: String?
+val BlacklistPublisherBlacklistPublisherStats.categoryName: BlacklistPublisherCategory?
     get() = categoryName().orElse(null)
 
+/** The link of [categoryName], with the name of its target. It does not follow the link. */
+val BlacklistPublisherBlacklistPublisherStats.categoryNameLink: Link<BlacklistPublisherCategory>?
+    get() = categoryNameLink().orElse(null)
+
 /** profile-name. */
-val BlacklistPublisherBlacklistPublisherStats.profileName: String?
+val BlacklistPublisherBlacklistPublisherStats.profileName: BlacklistPublisherProfile?
     get() = profileName().orElse(null)
 
+/** The link of [profileName], with the name of its target. It does not follow the link. */
+val BlacklistPublisherBlacklistPublisherStats.profileNameLink: Link<BlacklistPublisherProfile>?
+    get() = profileNameLink().orElse(null)
+
 /** app-service. */
-val BlacklistPublisherCategory.appService: String?
+val BlacklistPublisherCategory.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val BlacklistPublisherCategory.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** tm-partition. */
-val BlacklistPublisherCategory.tmPartition: String?
+val BlacklistPublisherCategory.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val BlacklistPublisherCategory.tmPartitionLink:
+    Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** profile-names. */
-val BlacklistPublisherCategory.profileNames: List<String>?
-    get() = profileNames().orElse(null)
+val BlacklistPublisherCategory.profileNames: Links<BlacklistPublisherProfile>
+    get() = profileNames()
 
 /** app-service. */
-val BlacklistPublisherProfile.appService: String?
+val BlacklistPublisherProfile.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val BlacklistPublisherProfile.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** description. */
 val BlacklistPublisherProfile.description: String?
     get() = description().orElse(null)
 
 /** tm-partition. */
-val BlacklistPublisherProfile.tmPartition: String?
+val BlacklistPublisherProfile.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val BlacklistPublisherProfile.tmPartitionLink:
+    Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** route-advertisement-nexthop. */
-val BlacklistPublisherProfile.routeAdvertisementNexthop: String?
+val BlacklistPublisherProfile.routeAdvertisementNexthop: Address?
     get() = routeAdvertisementNexthop().orElse(null)
 
 /** route-domain. */
-val BlacklistPublisherProfile.routeDomain: String?
+val BlacklistPublisherProfile.routeDomain: io.github.bitwisecook.bigip.model.net.RouteDomain?
     get() = routeDomain().orElse(null)
 
+/** The link of [routeDomain], with the name of its target. It does not follow the link. */
+val BlacklistPublisherProfile.routeDomainLink:
+    Link<io.github.bitwisecook.bigip.model.net.RouteDomain>?
+    get() = routeDomainLink().orElse(null)
+
 /** traffic-group. Default: `none`. */
-val BlacklistPublisherProfile.trafficGroup: String?
+val BlacklistPublisherProfile.trafficGroup: io.github.bitwisecook.bigip.model.cm.TrafficGroup?
     get() = trafficGroup().orElse(null)
 
+/** The link of [trafficGroup], with the name of its target. It does not follow the link. */
+val BlacklistPublisherProfile.trafficGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.TrafficGroup>?
+    get() = trafficGroupLink().orElse(null)
+
+/** bgp-flowspec-advertisement-action. */
+val BlacklistPublisherProfile.bgpFlowspecAdvertisementAction:
+    BlacklistPublisherProfile.BgpFlowspecAdvertisementAction?
+    get() = bgpFlowspecAdvertisementAction().orElse(null)
+
+/** bgp-flowspec-dscp-value. */
+val BlacklistPublisherProfile.bgpFlowspecDscpValue: Long?
+    get() = bgpFlowspecDscpValue().orNull()
+
+/** bgp-flowspec-rate-limit. */
+val BlacklistPublisherProfile.bgpFlowspecRateLimit: Long?
+    get() = bgpFlowspecRateLimit().orNull()
+
+/** route-advertisement-nexthop-v6. */
+val BlacklistPublisherProfile.routeAdvertisementNexthopV6: Address?
+    get() = routeAdvertisementNexthopV6().orElse(null)
+
+/** category. */
+val BotDefenseAnomaly.category: BotDefenseAnomalyCategory?
+    get() = category().orElse(null)
+
+/** The link of [category], with the name of its target. It does not follow the link. */
+val BotDefenseAnomaly.categoryLink: Link<BotDefenseAnomalyCategory>?
+    get() = categoryLink().orElse(null)
+
+/** description. */
+val BotDefenseAnomaly.description: String?
+    get() = description().orElse(null)
+
+/** type. */
+val BotDefenseAnomaly.type: String?
+    get() = type().orElse(null)
+
+/** description. */
+val BotDefenseAnomalyCategory.description: String?
+    get() = description().orElse(null)
+
+/** tm-class. */
+val BotDefenseAnomalyCategory.tmClass: BotDefenseClass?
+    get() = tmClass().orElse(null)
+
+/** The link of [tmClass], with the name of its target. It does not follow the link. */
+val BotDefenseAnomalyCategory.tmClassLink: Link<BotDefenseClass>?
+    get() = tmClassLink().orElse(null)
+
 /** app-service. */
-val BotDefenseAsmProfile.appService: String?
+val BotDefenseAsmProfile.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val BotDefenseAsmProfile.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** flags. Default: `0`. */
 val BotDefenseAsmProfile.flags: Long?
     get() = flags().orNull()
 
 /** inject-javascript. Default: `disabled`. */
-val BotDefenseAsmProfile.injectJavascript: String?
+val BotDefenseAsmProfile.injectJavascript: Boolean?
     get() = injectJavascript().orElse(null)
 
 /** tm-partition. */
-val BotDefenseAsmProfile.tmPartition: String?
+val BotDefenseAsmProfile.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val BotDefenseAsmProfile.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** send-brute-force-challenge. Default: `disabled`. */
-val BotDefenseAsmProfile.sendBruteForceChallenge: String?
+val BotDefenseAsmProfile.sendBruteForceChallenge: Boolean?
     get() = sendBruteForceChallenge().orElse(null)
 
 /** send-javascript-challenge. Default: `disabled`. */
-val BotDefenseAsmProfile.sendJavascriptChallenge: String?
+val BotDefenseAsmProfile.sendJavascriptChallenge: Boolean?
     get() = sendJavascriptChallenge().orElse(null)
 
 /** send-javascript-efoxy. Default: `disabled`. */
-val BotDefenseAsmProfile.sendJavascriptEfoxy: String?
+val BotDefenseAsmProfile.sendJavascriptEfoxy: Boolean?
     get() = sendJavascriptEfoxy().orElse(null)
 
 /** send-javascript-fingerprint. Default: `disabled`. */
-val BotDefenseAsmProfile.sendJavascriptFingerprint: String?
+val BotDefenseAsmProfile.sendJavascriptFingerprint: Boolean?
     get() = sendJavascriptFingerprint().orElse(null)
+
+/** clientside-in-use. */
+val BotDefenseAsmProfile.clientsideInUse: String?
+    get() = clientsideInUse().orElse(null)
+
+/** persistent-data-validity-period. */
+val BotDefenseAsmProfile.persistentDataValidityPeriod: Long?
+    get() = persistentDataValidityPeriod().orNull()
+
+/** description. */
+val BotDefenseClass.description: String?
+    get() = description().orElse(null)
+
+/** templates. */
+val BotDefenseClass.templates: Map<String, BotDefenseClassTemplate>
+    get() = templates()
+
+/** type. */
+val BotDefenseClass.type: String?
+    get() = type().orElse(null)
+
+/** action. */
+val BotDefenseMicroService.action: String?
+    get() = action().orElse(null)
+
+/** anomaly. */
+val BotDefenseMicroService.anomaly: BotDefenseAnomaly?
+    get() = anomaly().orElse(null)
+
+/** The link of [anomaly], with the name of its target. It does not follow the link. */
+val BotDefenseMicroService.anomalyLink: Link<BotDefenseAnomaly>?
+    get() = anomalyLink().orElse(null)
+
+/** classes. */
+val BotDefenseMicroService.classes: Map<String, BotDefenseMicroServiceClass>
+    get() = classes()
+
+/** description. */
+val BotDefenseMicroService.description: String?
+    get() = description().orElse(null)
+
+/** detection-threshold. */
+val BotDefenseMicroService.detectionThreshold: Long?
+    get() = detectionThreshold().orNull()
+
+/** detection-time. */
+val BotDefenseMicroService.detectionTime: Long?
+    get() = detectionTime().orNull()
+
+/** intent. */
+val BotDefenseMicroService.intent: String?
+    get() = intent().orElse(null)
+
+/** mitigation-time. */
+val BotDefenseMicroService.mitigationTime: Long?
+    get() = mitigationTime().orNull()
+
+/** type. */
+val BotDefenseMicroService.type: String?
+    get() = type().orElse(null)
+
+/** allow-browser-access. */
+val BotDefenseProfile.allowBrowserAccess: Boolean?
+    get() = allowBrowserAccess().orElse(null)
+
+/** anomaly-category-overrides. */
+val BotDefenseProfile.anomalyCategoryOverrides:
+    Map<String, BotDefenseProfileAnomalyCategoryOverride>
+    get() = anomalyCategoryOverrides()
+
+/** anomaly-overrides. */
+val BotDefenseProfile.anomalyOverrides: Map<String, BotDefenseProfileAnomalyOverride>
+    get() = anomalyOverrides()
+
+/** api-access-strict-mitigation. */
+val BotDefenseProfile.apiAccessStrictMitigation: Boolean?
+    get() = apiAccessStrictMitigation().orElse(null)
+
+/** app-service. */
+val BotDefenseProfile.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val BotDefenseProfile.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** browser-mitigation-action. */
+val BotDefenseProfile.browserMitigationAction:
+    ValueOrText<BotDefenseProfile.BrowserMitigationAction>?
+    get() = browserMitigationAction().orElse(null)
+
+/** class-overrides. */
+val BotDefenseProfile.classOverrides: Map<String, BotDefenseProfileClassOverride>
+    get() = classOverrides()
+
+/** cross-domain-requests. */
+val BotDefenseProfile.crossDomainRequests: BotDefenseProfile.CrossDomainRequests?
+    get() = crossDomainRequests().orElse(null)
+
+/** defaults-from. */
+val BotDefenseProfile.defaultsFrom: BotDefenseProfile?
+    get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val BotDefenseProfile.defaultsFromLink: Link<BotDefenseProfile>?
+    get() = defaultsFromLink().orElse(null)
+
+/** description. */
+val BotDefenseProfile.description: String?
+    get() = description().orElse(null)
+
+/** deviceid-mode. */
+val BotDefenseProfile.deviceidMode: BotDefenseProfile.DeviceidMode?
+    get() = deviceidMode().orElse(null)
+
+/** dos-attack-strict-mitigation. */
+val BotDefenseProfile.dosAttackStrictMitigation: Boolean?
+    get() = dosAttackStrictMitigation().orElse(null)
+
+/** enforcement-mode. */
+val BotDefenseProfile.enforcementMode: BotDefenseProfile.EnforcementMode?
+    get() = enforcementMode().orElse(null)
+
+/** enforcement-readiness-period. */
+val BotDefenseProfile.enforcementReadinessPeriod: Long?
+    get() = enforcementReadinessPeriod().orNull()
+
+/** external-domains. */
+val BotDefenseProfile.externalDomains: Map<String, BotDefenseProfileExternalDomain>
+    get() = externalDomains()
+
+/** grace-period. */
+val BotDefenseProfile.gracePeriod: Long?
+    get() = gracePeriod().orNull()
+
+/** micro-services. */
+val BotDefenseProfile.microServices: Map<String, BotDefenseProfileMicroService>
+    get() = microServices()
+
+/** perform-challenge-in-transparent. */
+val BotDefenseProfile.performChallengeInTransparent: Boolean?
+    get() = performChallengeInTransparent().orElse(null)
+
+/** redirect-to-pool-name. */
+val BotDefenseProfile.redirectToPoolName: io.github.bitwisecook.bigip.model.ltm.Pool?
+    get() = redirectToPoolName().orElse(null)
+
+/** The link of [redirectToPoolName], with the name of its target. It does not follow the link. */
+val BotDefenseProfile.redirectToPoolNameLink: Link<io.github.bitwisecook.bigip.model.ltm.Pool>?
+    get() = redirectToPoolNameLink().orElse(null)
+
+/** signature-category-overrides. */
+val BotDefenseProfile.signatureCategoryOverrides:
+    Map<String, BotDefenseProfileSignatureCategoryOverride>
+    get() = signatureCategoryOverrides()
+
+/** signature-overrides. */
+val BotDefenseProfile.signatureOverrides: Map<String, BotDefenseProfileSignatureOverride>
+    get() = signatureOverrides()
+
+/** signature-staging-upon-update. */
+val BotDefenseProfile.signatureStagingUponUpdate: Boolean?
+    get() = signatureStagingUponUpdate().orElse(null)
+
+/** single-page-application. */
+val BotDefenseProfile.singlePageApplication: Boolean?
+    get() = singlePageApplication().orElse(null)
+
+/** site-domains. */
+val BotDefenseProfile.siteDomains: Map<String, BotDefenseProfileSiteDomain>
+    get() = siteDomains()
+
+/** staged-signatures. */
+val BotDefenseProfile.stagedSignatures: Map<String, BotDefenseProfileStagedSignature>
+    get() = stagedSignatures()
+
+/** template. */
+val BotDefenseProfile.template: BotDefenseProfile.Template?
+    get() = template().orElse(null)
+
+/** whitelist. */
+val BotDefenseProfile.whitelist: Map<String, BotDefenseProfileWhitelist>
+    get() = whitelist()
+
+/** action. */
+val BotDefenseProfileAnomalyCategoryOverride.action:
+    BotDefenseProfileAnomalyCategoryOverride.Action?
+    get() = action().orElse(null)
+
+/** app-service. */
+val BotDefenseProfileAnomalyCategoryOverride.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val BotDefenseProfileAnomalyCategoryOverride.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** action. */
+val BotDefenseProfileAnomalyOverride.action: BotDefenseProfileAnomalyOverride.Action?
+    get() = action().orElse(null)
+
+/** action. */
+val BotDefenseProfileMicroService.action: BotDefenseProfileMicroService.Action?
+    get() = action().orElse(null)
+
+/** allow-browser-access. */
+val BotDefenseProfileMicroService.allowBrowserAccess: Boolean?
+    get() = allowBrowserAccess().orElse(null)
+
+/** browser-mitigation-action. */
+val BotDefenseProfileMicroService.browserMitigationAction:
+    ValueOrText<BotDefenseProfileMicroService.BrowserMitigationAction>?
+    get() = browserMitigationAction().orElse(null)
+
+/** class-overrides. */
+val BotDefenseProfileMicroService.classOverrides:
+    Map<String, BotDefenseProfileMicroServiceClassOverride>
+    get() = classOverrides()
+
+/** description. */
+val BotDefenseProfileMicroService.description: String?
+    get() = description().orElse(null)
+
+/** detection-threshold. */
+val BotDefenseProfileMicroService.detectionThreshold: Long?
+    get() = detectionThreshold().orNull()
+
+/** detection-time. */
+val BotDefenseProfileMicroService.detectionTime: Long?
+    get() = detectionTime().orNull()
+
+/** enforcement-mode. */
+val BotDefenseProfileMicroService.enforcementMode: BotDefenseProfileMicroService.EnforcementMode?
+    get() = enforcementMode().orElse(null)
+
+/** hostname. */
+val BotDefenseProfileMicroService.hostname: String?
+    get() = hostname().orElse(null)
+
+/** match-order. */
+val BotDefenseProfileMicroService.matchOrder: Long?
+    get() = matchOrder().orNull()
+
+/** mitigation-time. */
+val BotDefenseProfileMicroService.mitigationTime: Long?
+    get() = mitigationTime().orNull()
+
+/** type. */
+val BotDefenseProfileMicroService.type: BotDefenseMicroService?
+    get() = type().orElse(null)
+
+/** The link of [type], with the name of its target. It does not follow the link. */
+val BotDefenseProfileMicroService.typeLink: Link<BotDefenseMicroService>?
+    get() = typeLink().orElse(null)
+
+/** urls. */
+val BotDefenseProfileMicroService.urls: Map<String, BotDefenseProfileMicroServiceUrl>
+    get() = urls()
+
+/** match-order. */
+val BotDefenseProfileMicroServiceUrl.matchOrder: Long?
+    get() = matchOrder().orNull()
+
+/** url. */
+val BotDefenseProfileMicroServiceUrl.url: String?
+    get() = url().orElse(null)
+
+/** action. */
+val BotDefenseProfileSignatureCategoryOverride.action:
+    BotDefenseProfileSignatureCategoryOverride.Action?
+    get() = action().orElse(null)
+
+/** action. */
+val BotDefenseProfileSignatureOverride.action: BotDefenseProfileSignatureOverride.Action?
+    get() = action().orElse(null)
+
+/** rate-limit-tps. */
+val BotDefenseProfileSignatureOverride.rateLimitTps: Long?
+    get() = rateLimitTps().orNull()
+
+/** since. */
+val BotDefenseProfileStagedSignature.since: String?
+    get() = since().orElse(null)
+
+/** disable-mitigation. */
+val BotDefenseProfileWhitelist.disableMitigation: Boolean?
+    get() = disableMitigation().orElse(null)
+
+/** disable-verification. */
+val BotDefenseProfileWhitelist.disableVerification: Boolean?
+    get() = disableVerification().orElse(null)
+
+/** geolocation. */
+val BotDefenseProfileWhitelist.geolocation: String?
+    get() = geolocation().orElse(null)
+
+/** match-order. */
+val BotDefenseProfileWhitelist.matchOrder: Long?
+    get() = matchOrder().orNull()
+
+/** source-address. */
+val BotDefenseProfileWhitelist.sourceAddress: Network?
+    get() = sourceAddress().orElse(null)
+
+/** url. */
+val BotDefenseProfileWhitelist.url: String?
+    get() = url().orElse(null)
+
+/** app-service. */
+val BotDefenseSignature.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val BotDefenseSignature.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** category. */
+val BotDefenseSignature.category: BotDefenseSignatureCategory?
+    get() = category().orElse(null)
+
+/** The link of [category], with the name of its target. It does not follow the link. */
+val BotDefenseSignature.categoryLink: Link<BotDefenseSignatureCategory>?
+    get() = categoryLink().orElse(null)
+
+/** domains. */
+val BotDefenseSignature.domains: List<String>?
+    get() = domains().orElse(null)
+
+/** risk. Default: `medium`. */
+val BotDefenseSignature.risk: ValueOrText<BotDefenseSignature.Risk>?
+    get() = risk().orElse(null)
+
+/** rule. */
+val BotDefenseSignature.rule: String?
+    get() = rule().orElse(null)
+
+/** signature-references. */
+val BotDefenseSignature.signatureReferences: String?
+    get() = signatureReferences().orElse(null)
+
+/** user-defined. */
+val BotDefenseSignature.userDefined: String?
+    get() = userDefined().orElse(null)
+
+/** app-service. */
+val BotDefenseSignatureCategory.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val BotDefenseSignatureCategory.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** class. */
+val BotDefenseSignatureCategory.class_: BotDefenseClass?
+    get() = class_().orElse(null)
+
+/** The link of [class_], with the name of its target. It does not follow the link. */
+val BotDefenseSignatureCategory.classLink: Link<BotDefenseClass>?
+    get() = classLink().orElse(null)
+
+/** tm-class. */
+val BotDefenseSignatureCategory.tmClass: BotDefenseClass?
+    get() = tmClass().orElse(null)
+
+/** The link of [tmClass], with the name of its target. It does not follow the link. */
+val BotDefenseSignatureCategory.tmClassLink: Link<BotDefenseClass>?
+    get() = tmClassLink().orElse(null)
+
+/** user-defined. */
+val BotDefenseSignatureCategory.userDefined: String?
+    get() = userDefined().orElse(null)
+
+/** api-access-strict-mitigation. */
+val BotDefenseTemplate.apiAccessStrictMitigation: String?
+    get() = apiAccessStrictMitigation().orElse(null)
+
+/** deviceid-mode. */
+val BotDefenseTemplate.deviceidMode: String?
+    get() = deviceidMode().orElse(null)
+
+/** dos-attack-strict-mitigation. */
+val BotDefenseTemplate.dosAttackStrictMitigation: String?
+    get() = dosAttackStrictMitigation().orElse(null)
+
+/** app-service. */
+val CloudServicesApplication.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val CloudServicesApplication.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** application-id. */
+val CloudServicesApplication.applicationId: String?
+    get() = applicationId().orElse(null)
+
+/** description. */
+val CloudServicesApplication.description: String?
+    get() = description().orElse(null)
+
+/** endpoints. */
+val CloudServicesApplication.endpoints: List<String>?
+    get() = endpoints().orElse(null)
+
+/** parameters. */
+val CloudServicesApplication.parameters: Map<String, CloudServicesApplicationParameter>
+    get() = parameters()
+
+/** service-class. */
+val CloudServicesApplication.serviceClass: String?
+    get() = serviceClass().orElse(null)
+
+/** status. */
+val CloudServicesApplicationParameter.status: String?
+    get() = status().orElse(null)
+
+/** value. */
+val CloudServicesApplicationParameter.value: String?
+    get() = value().orElse(null)
+
+/** activation-note. */
+val CloudServicesConnector.activationNote: String?
+    get() = activationNote().orElse(null)
+
+/** activation-time. */
+val CloudServicesConnector.activationTime: String?
+    get() = activationTime().orElse(null)
+
+/** app-service. */
+val CloudServicesConnector.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val CloudServicesConnector.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** clientside-key. */
+val CloudServicesConnector.clientsideKey: String?
+    get() = clientsideKey().orElse(null)
+
+/** clientside-url. */
+val CloudServicesConnector.clientsideUrl: String?
+    get() = clientsideUrl().orElse(null)
+
+/** control-key. */
+val CloudServicesConnector.controlKey: String?
+    get() = controlKey().orElse(null)
+
+/** control-url. */
+val CloudServicesConnector.controlUrl: String?
+    get() = controlUrl().orElse(null)
+
+/** deployment-id. */
+val CloudServicesConnector.deploymentId: String?
+    get() = deploymentId().orElse(null)
+
+/** description. */
+val CloudServicesConnector.description: String?
+    get() = description().orElse(null)
+
+/** expiration-time. */
+val CloudServicesConnector.expirationTime: String?
+    get() = expirationTime().orElse(null)
+
+/** params. */
+val CloudServicesConnector.params: String?
+    get() = params().orElse(null)
+
+/** api. */
+val CloudServicesEndpoint.api: Map<String, CloudServicesEndpointApi>
+    get() = api()
+
+/** app-service. */
+val CloudServicesEndpoint.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val CloudServicesEndpoint.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** cache-size. Default: `0`. */
+val CloudServicesEndpoint.cacheSize: Long?
+    get() = cacheSize().orNull()
+
+/** compression. Default: `disabled`. */
+val CloudServicesEndpoint.compression: Boolean?
+    get() = compression().orElse(null)
+
+/** description. */
+val CloudServicesEndpoint.description: String?
+    get() = description().orElse(null)
+
+/** dns-resolver. */
+val CloudServicesEndpoint.dnsResolver: io.github.bitwisecook.bigip.model.net.DnsResolver?
+    get() = dnsResolver().orElse(null)
+
+/** The link of [dnsResolver], with the name of its target. It does not follow the link. */
+val CloudServicesEndpoint.dnsResolverLink: Link<io.github.bitwisecook.bigip.model.net.DnsResolver>?
+    get() = dnsResolverLink().orElse(null)
+
+/** hostname. */
+val CloudServicesEndpoint.hostname: String?
+    get() = hostname().orElse(null)
+
+/** max-connections. Default: `0`. */
+val CloudServicesEndpoint.maxConnections: Long?
+    get() = maxConnections().orNull()
+
+/** service-class. */
+val CloudServicesEndpoint.serviceClass: String?
+    get() = serviceClass().orElse(null)
+
+/** ssl-profile. */
+val CloudServicesEndpoint.sslProfile: io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl?
+    get() = sslProfile().orElse(null)
+
+/** The link of [sslProfile], with the name of its target. It does not follow the link. */
+val CloudServicesEndpoint.sslProfileLink:
+    Link<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl>?
+    get() = sslProfileLink().orElse(null)
+
+/** app-service. */
+val DatasyncBackgroundTasks.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DatasyncBackgroundTasks.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** daily-start-time. */
+val DatasyncBackgroundTasks.dailyStartTime: String?
+    get() = dailyStartTime().orElse(null)
+
+/** daily-start-time-must-be-after. */
+val DatasyncBackgroundTasks.dailyStartTimeMustBeAfter: String?
+    get() = dailyStartTimeMustBeAfter().orElse(null)
+
+/** daily-start-time-must-be-before. */
+val DatasyncBackgroundTasks.dailyStartTimeMustBeBefore: String?
+    get() = dailyStartTimeMustBeBefore().orElse(null)
 
 /** activation-epoch. */
 val DatasyncDeviceStats.activationEpoch: Long?
     get() = activationEpoch().orNull()
 
 /** app-service. */
-val DatasyncDeviceStats.appService: String?
+val DatasyncDeviceStats.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DatasyncDeviceStats.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** device. */
 val DatasyncDeviceStats.device: String?
     get() = device().orElse(null)
 
 /** tm-partition. */
-val DatasyncDeviceStats.tmPartition: String?
+val DatasyncDeviceStats.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val DatasyncDeviceStats.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** profile-chksum. */
 val DatasyncDeviceStats.profileChksum: Long?
@@ -440,23 +1389,28 @@ val DatasyncDeviceStats.table: String?
     get() = table().orElse(null)
 
 /** activation-epoch. Default: `2147483647`. */
-val DatasyncGlobalProfile.activationEpoch: String?
+val DatasyncGlobalProfile.activationEpoch: NumberOrWord?
     get() = activationEpoch().orElse(null)
 
 /** app-service. */
-val DatasyncGlobalProfile.appService: String?
+val DatasyncGlobalProfile.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DatasyncGlobalProfile.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** create-timestamp. Default: `0`. */
 val DatasyncGlobalProfile.createTimestamp: Long?
     get() = createTimestamp().orNull()
 
 /** deactivation-epoch. Default: `2147483647`. */
-val DatasyncGlobalProfile.deactivationEpoch: String?
+val DatasyncGlobalProfile.deactivationEpoch: NumberOrWord?
     get() = deactivationEpoch().orElse(null)
 
 /** grace-time. Default: `2147483647`. */
-val DatasyncGlobalProfile.graceTime: String?
+val DatasyncGlobalProfile.graceTime: NumberOrWord?
     get() = graceTime().orElse(null)
 
 /** hash-alg. Default: `default`. */
@@ -472,11 +1426,11 @@ val DatasyncGlobalProfile.masterKey: String?
     get() = masterKey().orElse(null)
 
 /** max-rows. Default: `2147483647`. */
-val DatasyncGlobalProfile.maxRows: String?
+val DatasyncGlobalProfile.maxRows: NumberOrWord?
     get() = maxRows().orElse(null)
 
 /** min-rows. Default: `2147483647`. */
-val DatasyncGlobalProfile.minRows: String?
+val DatasyncGlobalProfile.minRows: NumberOrWord?
     get() = minRows().orElse(null)
 
 /** mode-of-op. Default: `default`. */
@@ -488,23 +1442,27 @@ val DatasyncGlobalProfile.params: String?
     get() = params().orElse(null)
 
 /** tm-partition. */
-val DatasyncGlobalProfile.tmPartition: String?
+val DatasyncGlobalProfile.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val DatasyncGlobalProfile.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** regen-interval. Default: `2147483647`. */
-val DatasyncGlobalProfile.regenInterval: String?
+val DatasyncGlobalProfile.regenInterval: NumberOrWord?
     get() = regenInterval().orElse(null)
 
 /** regen-time-offset. Default: `2147483647`. */
-val DatasyncGlobalProfile.regenTimeOffset: String?
+val DatasyncGlobalProfile.regenTimeOffset: NumberOrWord?
     get() = regenTimeOffset().orElse(null)
 
 /** rsa-bits. Default: `2147483647`. */
-val DatasyncGlobalProfile.rsaBits: String?
+val DatasyncGlobalProfile.rsaBits: NumberOrWord?
     get() = rsaBits().orElse(null)
 
 /** rsa-exp. Default: `default`. */
-val DatasyncGlobalProfile.rsaExp: String?
+val DatasyncGlobalProfile.rsaExp: DatasyncGlobalProfile.RsaExp?
     get() = rsaExp().orElse(null)
 
 /** scramble-alg. Default: `default`. */
@@ -516,15 +1474,20 @@ val DatasyncGlobalProfile.table: String?
     get() = table().orElse(null)
 
 /** app-service. */
-val DatasyncLocalProfile.appService: String?
+val DatasyncLocalProfile.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DatasyncLocalProfile.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** buf-size. */
 val DatasyncLocalProfile.bufSize: Long?
     get() = bufSize().orNull()
 
 /** ds-area. Default: `none`. */
-val DatasyncLocalProfile.dsArea: String?
+val DatasyncLocalProfile.dsArea: DatasyncLocalProfile.DsArea?
     get() = dsArea().orElse(null)
 
 /** gen-pause-sec. */
@@ -540,7 +1503,7 @@ val DatasyncLocalProfile.keepConfFiles: Long?
     get() = keepConfFiles().orNull()
 
 /** max-gen-rows. */
-val DatasyncLocalProfile.maxGenRows: String?
+val DatasyncLocalProfile.maxGenRows: NumberOrWord?
     get() = maxGenRows().orElse(null)
 
 /** min-cpu-percent. */
@@ -552,32 +1515,45 @@ val DatasyncLocalProfile.minMemMb: Long?
     get() = minMemMb().orNull()
 
 /** offline-until-gen. */
-val DatasyncLocalProfile.offlineUntilGen: String?
+val DatasyncLocalProfile.offlineUntilGen: ValueOrText<DatasyncLocalProfile.OfflineUntilGen>?
     get() = offlineUntilGen().orElse(null)
 
 /** rows-bulk. */
 val DatasyncLocalProfile.rowsBulk: Long?
     get() = rowsBulk().orNull()
 
+/** max-iowait-percent. Default: `0`. */
+val DatasyncLocalProfile.maxIowaitPercent: Long?
+    get() = maxIowaitPercent().orNull()
+
 /** app-service. */
-val DatasyncUpdateFile.appService: String?
+val DatasyncUpdateFile.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DatasyncUpdateFile.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** cache-path. */
 val DatasyncUpdateFile.cachePath: String?
     get() = cachePath().orElse(null)
 
-/** create-time. */
-val DatasyncUpdateFile.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val DatasyncUpdateFile.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val DatasyncUpdateFile.createdBy: String?
+/** created-by. The device sets it. */
+val DatasyncUpdateFile.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
 
-/** last-update-time. */
-val DatasyncUpdateFile.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val DatasyncUpdateFile.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
+
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val DatasyncUpdateFile.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** mode. Default: `0`. */
 val DatasyncUpdateFile.mode: Long?
@@ -591,13 +1567,17 @@ val DatasyncUpdateFile.originalCreateComment: String?
 val DatasyncUpdateFile.originalCreateDevice: String?
     get() = originalCreateDevice().orElse(null)
 
-/** original-create-time. */
-val DatasyncUpdateFile.originalCreateTime: String?
-    get() = originalCreateTime().orElse(null)
+/** original-create-time. Unit: seconds since 1970. The device sets it. */
+val DatasyncUpdateFile.originalCreateTime: Instant?
+    get() = originalCreateTime().orNull()
 
 /** tm-partition. */
-val DatasyncUpdateFile.tmPartition: String?
+val DatasyncUpdateFile.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val DatasyncUpdateFile.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** revision. Default: `0`. */
 val DatasyncUpdateFile.revision: Long?
@@ -611,9 +1591,42 @@ val DatasyncUpdateFile.size: Long?
 val DatasyncUpdateFile.sourcePath: String?
     get() = sourcePath().orElse(null)
 
-/** updated-by. */
-val DatasyncUpdateFile.updatedBy: String?
+/** updated-by. The device sets it. */
+val DatasyncUpdateFile.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val DatasyncUpdateFile.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
+
+/** description. */
+val DebugRegister.description: String?
+    get() = description().orElse(null)
+
+/** match-ip-version. */
+val DebugRegister.matchIpVersion: Boolean?
+    get() = matchIpVersion().orElse(null)
+
+/** protocol. */
+val DebugRegister.protocol: String?
+    get() = protocol().orElse(null)
+
+/** app-service. */
+val DeviceIdAttribute.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DeviceIdAttribute.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** collect. Default: `enabled`. */
+val DeviceIdAttribute.collect: List<DeviceIdAttribute.Collect>?
+    get() = collect().orElse(null)
+
+/** id. Default: `0`. */
+val DeviceIdAttribute.id: Long?
+    get() = id().orNull()
 
 /** description. */
 val DeviceDeviceContext.description: String?
@@ -624,55 +1637,135 @@ val DeviceDeviceContext.tmName: String?
     get() = tmName().orElse(null)
 
 /** nat-policy. */
-val DeviceDeviceContext.natPolicy: String?
+val DeviceDeviceContext.natPolicy: NatPolicy?
     get() = natPolicy().orElse(null)
+
+/** The link of [natPolicy], with the name of its target. It does not follow the link. */
+val DeviceDeviceContext.natPolicyLink: Link<NatPolicy>?
+    get() = natPolicyLink().orElse(null)
 
 /** nat-rules. */
 val DeviceDeviceContext.natRules: String?
     get() = natRules().orElse(null)
 
 /** app-service. */
-val DeviceDeviceContextNatRules.appService: String?
+val DeviceDeviceContextNatRules.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DeviceDeviceContextNatRules.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** app-service. */
-val DnsProfile.appService: String?
+val DnsProfile.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DnsProfile.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** header-opcode-exclusion. */
 val DnsProfile.headerOpcodeExclusion: String?
     get() = headerOpcodeExclusion().orElse(null)
 
 /** tm-partition. */
-val DnsProfile.tmPartition: String?
+val DnsProfile.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val DnsProfile.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** query-type-filter. */
 val DnsProfile.queryTypeFilter: String?
     get() = queryTypeFilter().orElse(null)
 
 /** query-type-inclusion. Default: `no`. */
-val DnsProfile.queryTypeInclusion: String?
+val DnsProfile.queryTypeInclusion: Boolean?
     get() = queryTypeInclusion().orElse(null)
 
 /** app-service. */
-val DosBotSignature.appService: String?
+val DosAutodosFileObject.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DosAutodosFileObject.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** ca-file. */
+val DosAutodosFileObject.caFile: io.github.bitwisecook.bigip.model.sys.FileSslCert?
+    get() = caFile().orElse(null)
+
+/** The link of [caFile], with the name of its target. It does not follow the link. */
+val DosAutodosFileObject.caFileLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = caFileLink().orElse(null)
+
+/** certificate-verification. */
+val DosAutodosFileObject.certificateVerification: Boolean?
+    get() = certificateVerification().orElse(null)
+
+/** source-path. */
+val DosAutodosFileObject.sourcePath: String?
+    get() = sourcePath().orElse(null)
+
+/** alias. */
+val DosBehavioralSignature.alias: String?
+    get() = alias().orElse(null)
+
+/** app-service. */
+val DosBehavioralSignature.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DosBehavioralSignature.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** origin-vs. */
+val DosBehavioralSignature.originVs: String?
+    get() = originVs().orElse(null)
+
+/** shared. Default: `enabled`. */
+val DosBehavioralSignature.shared: String?
+    get() = shared().orElse(null)
+
+/** status. Default: `new`. */
+val DosBehavioralSignature.status: DosBehavioralSignature.Status?
+    get() = status().orElse(null)
+
+/** app-service. */
+val DosBotSignature.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DosBotSignature.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** category. */
-val DosBotSignature.category: String?
+val DosBotSignature.category: DosBotSignatureCategory?
     get() = category().orElse(null)
 
+/** The link of [category], with the name of its target. It does not follow the link. */
+val DosBotSignature.categoryLink: Link<DosBotSignatureCategory>?
+    get() = categoryLink().orElse(null)
+
 /** domains. */
-val DosBotSignature.domains: String?
+val DosBotSignature.domains: List<String>?
     get() = domains().orElse(null)
 
 /** tm-partition. */
-val DosBotSignature.tmPartition: String?
+val DosBotSignature.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val DosBotSignature.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** risk. Default: `medium`. */
-val DosBotSignature.risk: String?
+val DosBotSignature.risk: ValueOrText<DosBotSignature.Risk>?
     get() = risk().orElse(null)
 
 /** rule. */
@@ -688,15 +1781,24 @@ val DosBotSignature.userDefined: String?
     get() = userDefined().orElse(null)
 
 /** app-service. */
-val DosBotSignatureCategory.appService: String?
+val DosBotSignatureCategory.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DosBotSignatureCategory.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** tm-partition. */
-val DosBotSignatureCategory.tmPartition: String?
+val DosBotSignatureCategory.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val DosBotSignatureCategory.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** type. Default: `malicious`. */
-val DosBotSignatureCategory.type: String?
+val DosBotSignatureCategory.type: DosBotSignatureCategory.Type?
     get() = type().orElse(null)
 
 /** user-defined. Default: `true`. */
@@ -708,92 +1810,399 @@ val DosDeviceConfig.autoThresholdSensitivity: Long?
     get() = autoThresholdSensitivity().orNull()
 
 /** log-publisher. */
-val DosDeviceConfig.logPublisher: String?
+val DosDeviceConfig.logPublisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
     get() = logPublisher().orElse(null)
 
+/** The link of [logPublisher], with the name of its target. It does not follow the link. */
+val DosDeviceConfig.logPublisherLink:
+    Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = logPublisherLink().orElse(null)
+
 /** tm-partition. */
-val DosDeviceConfig.tmPartition: String?
+val DosDeviceConfig.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val DosDeviceConfig.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** threshold-sensitivity. Default: `medium`. */
-val DosDeviceConfig.thresholdSensitivity: String?
+val DosDeviceConfig.thresholdSensitivity: DosDeviceConfig.ThresholdSensitivity?
     get() = thresholdSensitivity().orElse(null)
 
+/** dns-dos-mitigation-percentage. */
+val DosDeviceConfig.dnsDosMitigationPercentage: Long?
+    get() = dnsDosMitigationPercentage().orNull()
+
+/** ip-uncommon-protolist. */
+val DosDeviceConfig.ipUncommonProtolist: DosIpUncommonProtolist?
+    get() = ipUncommonProtolist().orElse(null)
+
+/** The link of [ipUncommonProtolist], with the name of its target. It does not follow the link. */
+val DosDeviceConfig.ipUncommonProtolistLink: Link<DosIpUncommonProtolist>?
+    get() = ipUncommonProtolistLink().orElse(null)
+
+/** network-dos-mitigation-percentage. */
+val DosDeviceConfig.networkDosMitigationPercentage: Long?
+    get() = networkDosMitigationPercentage().orNull()
+
+/** sip-dos-mitigation-percentage. */
+val DosDeviceConfig.sipDosMitigationPercentage: Long?
+    get() = sipDosMitigationPercentage().orNull()
+
+/** syn-cookie-dsr-flow-reset-by. */
+val DosDeviceConfig.synCookieDsrFlowResetBy: DosDeviceConfig.SynCookieDsrFlowResetBy?
+    get() = synCookieDsrFlowResetBy().orElse(null)
+
+/** syn-cookie-whitelist. */
+val DosDeviceConfig.synCookieWhitelist: Boolean?
+    get() = synCookieWhitelist().orElse(null)
+
+/** alias. */
+val DosDosSignature.alias: String?
+    get() = alias().orElse(null)
+
+/** app-service. */
+val DosDosSignature.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DosDosSignature.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** approval-state. Default: `unapproved`. */
+val DosDosSignature.approvalState: DosDosSignature.ApprovalState?
+    get() = approvalState().orElse(null)
+
+/** description. */
+val DosDosSignature.description: String?
+    get() = description().orElse(null)
+
+/** family. */
+val DosDosSignature.family: DosDosSignature.Family?
+    get() = family().orElse(null)
+
+/** hardware-offload. Default: `enabled`. */
+val DosDosSignature.hardwareOffload: Boolean?
+    get() = hardwareOffload().orElse(null)
+
+/** manual-detection-threshold. Default: `infinite`. */
+val DosDosSignature.manualDetectionThreshold: NumberOrWord?
+    get() = manualDetectionThreshold().orElse(null)
+
+/** manual-mitigation-threshold. Default: `infinite`. */
+val DosDosSignature.manualMitigationThreshold: NumberOrWord?
+    get() = manualMitigationThreshold().orElse(null)
+
+/** multiplier-mitigation-percentage. Default: `inherited-default`. */
+val DosDosSignature.multiplierMitigationPercentage: NumberOrWord?
+    get() = multiplierMitigationPercentage().orElse(null)
+
+/** origin. Default: `user-defined`. */
+val DosDosSignature.origin: DosDosSignature.Origin?
+    get() = origin().orElse(null)
+
+/** parent-context. */
+val DosDosSignature.parentContext: String?
+    get() = parentContext().orElse(null)
+
+/** parent-context-type. Default: `unspecified`. */
+val DosDosSignature.parentContextType: String?
+    get() = parentContextType().orElse(null)
+
+/** parent-profile. */
+val DosDosSignature.parentProfile: BigipObject?
+    get() = parentProfile().orElse(null)
+
+/** The link of [parentProfile], with the name of its target. It does not follow the link. */
+val DosDosSignature.parentProfileLink: Link<BigipObject>?
+    get() = parentProfileLink().orElse(null)
+
+/** predicates. */
+val DosDosSignature.predicates: List<String>?
+    get() = predicates().orElse(null)
+
+/** shareability-state. Default: `not-shareable`. */
+val DosDosSignature.shareabilityState: DosDosSignature.ShareabilityState?
+    get() = shareabilityState().orElse(null)
+
+/** state. Default: `disabled`. */
+val DosDosSignature.state: DosDosSignature.State?
+    get() = state().orElse(null)
+
+/** tags. */
+val DosDosSignature.tags: List<String>?
+    get() = tags().orElse(null)
+
+/** threshold-mode. Default: `manual`. */
+val DosDosSignature.thresholdMode: DosDosSignature.ThresholdMode?
+    get() = thresholdMode().orElse(null)
+
+/** type. Default: `persistent`. */
+val DosDosSignature.type: DosDosSignature.Type?
+    get() = type().orElse(null)
+
+/** app-service. */
+val DosDynamicSignatures.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DosDynamicSignatures.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** context-name. */
+val DosDynamicSignatures.contextName: String?
+    get() = contextName().orElse(null)
+
+/** detection-threshold. Default: `0`. */
+val DosDynamicSignatures.detectionThreshold: Long?
+    get() = detectionThreshold().orNull()
+
+/** enforce. Default: `disabled`. */
+val DosDynamicSignatures.enforce: Boolean?
+    get() = enforce().orElse(null)
+
+/** mitigation-threshold. Default: `0`. */
+val DosDynamicSignatures.mitigationThreshold: Long?
+    get() = mitigationThreshold().orNull()
+
+/** status. Default: `enabled`. */
+val DosDynamicSignatures.status: Boolean?
+    get() = status().orElse(null)
+
+/** description. */
+val DosIpUncommonProtolist.description: String?
+    get() = description().orElse(null)
+
+/** entries. */
+val DosIpUncommonProtolist.entries: List<String>?
+    get() = entries().orElse(null)
+
+/** frame-types. */
+val DosIpv6ExtHdr.frameTypes: List<String>?
+    get() = frameTypes().orElse(null)
+
+/** app-service. */
+val DosL4bdosFileObject.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DosL4bdosFileObject.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** ca-file. */
+val DosL4bdosFileObject.caFile: io.github.bitwisecook.bigip.model.sys.FileSslCert?
+    get() = caFile().orElse(null)
+
+/** The link of [caFile], with the name of its target. It does not follow the link. */
+val DosL4bdosFileObject.caFileLink: Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>?
+    get() = caFileLink().orElse(null)
+
+/** certificate-verification. */
+val DosL4bdosFileObject.certificateVerification: Boolean?
+    get() = certificateVerification().orElse(null)
+
+/** context-name. */
+val DosL4bdosFileObject.contextName: io.github.bitwisecook.bigip.model.ltm.Virtual?
+    get() = contextName().orElse(null)
+
+/** The link of [contextName], with the name of its target. It does not follow the link. */
+val DosL4bdosFileObject.contextNameLink: Link<io.github.bitwisecook.bigip.model.ltm.Virtual>?
+    get() = contextNameLink().orElse(null)
+
+/** source-path. */
+val DosL4bdosFileObject.sourcePath: String?
+    get() = sourcePath().orElse(null)
+
 /** address-list. */
-val DosNetworkWhitelist.addressList: String?
+val DosNetworkWhitelist.addressList: BigipObject?
     get() = addressList().orElse(null)
+
+/** The link of [addressList], with the name of its target. It does not follow the link. */
+val DosNetworkWhitelist.addressListLink: Link<BigipObject>?
+    get() = addressListLink().orElse(null)
 
 /** description. */
 val DosNetworkWhitelist.description: String?
     get() = description().orElse(null)
 
 /** app-service. */
-val DosProfile.appService: String?
+val DosProfile.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DosProfile.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** description. */
 val DosProfile.description: String?
     get() = description().orElse(null)
 
 /** http-whitelist. */
-val DosProfile.httpWhitelist: String?
+val DosProfile.httpWhitelist: BigipObject?
     get() = httpWhitelist().orElse(null)
 
+/** The link of [httpWhitelist], with the name of its target. It does not follow the link. */
+val DosProfile.httpWhitelistLink: Link<BigipObject>?
+    get() = httpWhitelistLink().orElse(null)
+
 /** tm-partition. */
-val DosProfile.tmPartition: String?
+val DosProfile.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val DosProfile.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** threshold-sensitivity. Default: `medium`. */
-val DosProfile.thresholdSensitivity: String?
+val DosProfile.thresholdSensitivity: ValueOrText<DosProfile.ThresholdSensitivity>?
     get() = thresholdSensitivity().orElse(null)
 
 /** whitelist. */
-val DosProfile.whitelist: String?
+val DosProfile.whitelist: BigipObject?
     get() = whitelist().orElse(null)
 
+/** The link of [whitelist], with the name of its target. It does not follow the link. */
+val DosProfile.whitelistLink: Link<BigipObject>?
+    get() = whitelistLink().orElse(null)
+
 /** application. */
-val DosProfile.application: String?
-    get() = application().orElse(null)
+val DosProfile.application: Map<String, DosProfileApplication>
+    get() = application()
 
 /** dos-network. */
-val DosProfile.dosNetwork: String?
-    get() = dosNetwork().orElse(null)
+val DosProfile.dosNetwork: Map<String, DosProfileDosNetwork>
+    get() = dosNetwork()
 
 /** protocol-dns. */
-val DosProfile.protocolDns: String?
-    get() = protocolDns().orElse(null)
+val DosProfile.protocolDns: Map<String, DosProfileProtocolDns>
+    get() = protocolDns()
 
 /** protocol-sip. */
-val DosProfile.protocolSip: String?
-    get() = protocolSip().orElse(null)
+val DosProfile.protocolSip: Map<String, DosProfileProtocolSip>
+    get() = protocolSip()
+
+/** creation-time. */
+val DosProfile.creationTime: String?
+    get() = creationTime().orElse(null)
+
+/** creation-user. The device sets it. */
+val DosProfile.creationUser: io.github.bitwisecook.bigip.model.auth.User?
+    get() = creationUser().orElse(null)
+
+/** The link of [creationUser], with the name of its target. It does not follow the link. */
+val DosProfile.creationUserLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = creationUserLink().orElse(null)
+
+/** custom-signatures. */
+val DosProfile.customSignatures: Map<String, DosProfileCustomSignature>
+    get() = customSignatures()
+
+/** last-modified-time. */
+val DosProfile.lastModifiedTime: String?
+    get() = lastModifiedTime().orElse(null)
+
+/** modify-user. The device sets it. */
+val DosProfile.modifyUser: io.github.bitwisecook.bigip.model.auth.User?
+    get() = modifyUser().orElse(null)
+
+/** The link of [modifyUser], with the name of its target. It does not follow the link. */
+val DosProfile.modifyUserLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = modifyUserLink().orElse(null)
 
 /** app-service. */
-val DosProfileApplication.appService: String?
+val DosProfileApplication.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DosProfileApplication.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** single-page-application. Default: `disabled`. */
-val DosProfileApplication.singlePageApplication: String?
+val DosProfileApplication.singlePageApplication: Boolean?
     get() = singlePageApplication().orElse(null)
 
 /** trigger-irule. */
-val DosProfileApplication.triggerIrule: String?
+val DosProfileApplication.triggerIrule: Boolean?
     get() = triggerIrule().orElse(null)
 
 /** url-patterns. */
 val DosProfileApplication.urlPatterns: String?
     get() = urlPatterns().orElse(null)
 
+/** fastl4-acceleration-profile. */
+val DosProfileApplication.fastl4AccelerationProfile:
+    io.github.bitwisecook.bigip.model.ltm.ProfileFastl4?
+    get() = fastl4AccelerationProfile().orElse(null)
+
+/**
+ * The link of [fastl4AccelerationProfile], with the name of its target. It does not follow the
+ * link.
+ */
+val DosProfileApplication.fastl4AccelerationProfileLink:
+    Link<io.github.bitwisecook.bigip.model.ltm.ProfileFastl4>?
+    get() = fastl4AccelerationProfileLink().orElse(null)
+
+/** rtbh-duration-sec. */
+val DosProfileApplication.rtbhDurationSec: Long?
+    get() = rtbhDurationSec().orNull()
+
+/** rtbh-enable. */
+val DosProfileApplication.rtbhEnable: Boolean?
+    get() = rtbhEnable().orElse(null)
+
+/** scrubbing-duration-sec. */
+val DosProfileApplication.scrubbingDurationSec: Long?
+    get() = scrubbingDurationSec().orNull()
+
+/** scrubbing-enable. */
+val DosProfileApplication.scrubbingEnable: Boolean?
+    get() = scrubbingEnable().orElse(null)
+
+/** manual-detection-threshold. */
+val DosProfileCustomSignature.manualDetectionThreshold: Long?
+    get() = manualDetectionThreshold().orNull()
+
+/** manual-mitigation-threshold. */
+val DosProfileCustomSignature.manualMitigationThreshold: Long?
+    get() = manualMitigationThreshold().orNull()
+
+/** state. */
+val DosProfileCustomSignature.state: DosProfileCustomSignature.State?
+    get() = state().orElse(null)
+
+/** threshold-mode. */
+val DosProfileCustomSignature.thresholdMode: ValueOrText<DosProfileCustomSignature.ThresholdMode>?
+    get() = thresholdMode().orElse(null)
+
 /** app-service. */
-val DosProfileDosNetwork.appService: String?
+val DosProfileDosNetwork.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DosProfileDosNetwork.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** behavioral-analysis. Default: `disabled`. */
 val DosProfileDosNetwork.behavioralAnalysis: String?
     get() = behavioralAnalysis().orElse(null)
 
+/** multiplier-mitigation-percentage. */
+val DosProfileDosNetwork.multiplierMitigationPercentage: Long?
+    get() = multiplierMitigationPercentage().orNull()
+
 /** app-service. */
-val DosProfileProtocolDns.appService: String?
+val DosProfileProtocolDns.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DosProfileProtocolDns.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** prot-err-atck-rate-incr. Default: `500`. */
 val DosProfileProtocolDns.protErrAtckRateIncr: Long?
@@ -811,9 +2220,30 @@ val DosProfileProtocolDns.protErrAtckRateThreshold: Long?
 val DosProfileProtocolDns.protErrAttackDetection: String?
     get() = protErrAttackDetection().orElse(null)
 
+/** dns-security. */
+val DosProfileProtocolDns.dnsSecurity: DnsProfile?
+    get() = dnsSecurity().orElse(null)
+
+/** The link of [dnsSecurity], with the name of its target. It does not follow the link. */
+val DosProfileProtocolDns.dnsSecurityLink: Link<DnsProfile>?
+    get() = dnsSecurityLink().orElse(null)
+
+/** multiplier-mitigation-percentage. */
+val DosProfileProtocolDns.multiplierMitigationPercentage: Long?
+    get() = multiplierMitigationPercentage().orNull()
+
+/** use-from-dns-profile. */
+val DosProfileProtocolDns.useFromDnsProfile: Boolean?
+    get() = useFromDnsProfile().orElse(null)
+
 /** app-service. */
-val DosProfileProtocolSip.appService: String?
+val DosProfileProtocolSip.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DosProfileProtocolSip.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** prot-err-atck-rate-increase. Default: `500`. */
 val DosProfileProtocolSip.protErrAtckRateIncrease: Long?
@@ -831,41 +2261,67 @@ val DosProfileProtocolSip.protErrAtckRateThreshold: Long?
 val DosProfileProtocolSip.protErrAttackDetection: String?
     get() = protErrAttackDetection().orElse(null)
 
+/** multiplier-mitigation-percentage. */
+val DosProfileProtocolSip.multiplierMitigationPercentage: Long?
+    get() = multiplierMitigationPercentage().orNull()
+
 /** description. */
 val DosUdpPortlist.description: String?
     get() = description().orElse(null)
 
 /** list-type. */
-val DosUdpPortlist.listType: String?
+val DosUdpPortlist.listType: DosUdpPortlist.ListType?
     get() = listType().orElse(null)
 
 /** app-service. */
-val FirewallAddressList.appService: String?
+val FirewallAddressList.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val FirewallAddressList.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** description. */
 val FirewallAddressList.description: String?
     get() = description().orElse(null)
 
 /** tm-partition. */
-val FirewallAddressList.tmPartition: String?
+val FirewallAddressList.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val FirewallAddressList.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** log-changes. Default: `automatic`. */
 val FirewallConfigChangeLog.logChanges: String?
     get() = logChanges().orElse(null)
 
 /** log-publisher. */
-val FirewallConfigChangeLog.logPublisher: String?
+val FirewallConfigChangeLog.logPublisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
     get() = logPublisher().orElse(null)
+
+/** The link of [logPublisher], with the name of its target. It does not follow the link. */
+val FirewallConfigChangeLog.logPublisherLink:
+    Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = logPublisherLink().orElse(null)
+
+/** entity-id. */
+val FirewallConfigEntityId.entityId: Long?
+    get() = entityId().orNull()
 
 /** id. */
 val FirewallFqdnEntity.id: Long?
     get() = id().orNull()
 
 /** tm-partition. */
-val FirewallFqdnEntity.tmPartition: String?
+val FirewallFqdnEntity.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val FirewallFqdnEntity.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** fqdn. */
 val FirewallFqdnInfo.fqdn: String?
@@ -876,8 +2332,13 @@ val FirewallGlobalFqdnPolicy.description: String?
     get() = description().orElse(null)
 
 /** dns-resolver. */
-val FirewallGlobalFqdnPolicy.dnsResolver: String?
+val FirewallGlobalFqdnPolicy.dnsResolver: io.github.bitwisecook.bigip.model.net.DnsResolver?
     get() = dnsResolver().orElse(null)
+
+/** The link of [dnsResolver], with the name of its target. It does not follow the link. */
+val FirewallGlobalFqdnPolicy.dnsResolverLink:
+    Link<io.github.bitwisecook.bigip.model.net.DnsResolver>?
+    get() = dnsResolverLink().orElse(null)
 
 /** tm-name. */
 val FirewallGlobalFqdnPolicy.tmName: String?
@@ -887,25 +2348,47 @@ val FirewallGlobalFqdnPolicy.tmName: String?
 val FirewallGlobalFqdnPolicy.refreshInterval: Long?
     get() = refreshInterval().orNull()
 
+/** app-service. */
+val FirewallGlobalFqdnPolicy.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val FirewallGlobalFqdnPolicy.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** description. */
 val FirewallGlobalRules.description: String?
     get() = description().orElse(null)
 
 /** enforced-policy. */
-val FirewallGlobalRules.enforcedPolicy: String?
+val FirewallGlobalRules.enforcedPolicy: FirewallPolicy?
     get() = enforcedPolicy().orElse(null)
+
+/** The link of [enforcedPolicy], with the name of its target. It does not follow the link. */
+val FirewallGlobalRules.enforcedPolicyLink: Link<FirewallPolicy>?
+    get() = enforcedPolicyLink().orElse(null)
 
 /** tm-name. */
 val FirewallGlobalRules.tmName: String?
     get() = tmName().orElse(null)
 
 /** service-policy. */
-val FirewallGlobalRules.servicePolicy: String?
+val FirewallGlobalRules.servicePolicy: io.github.bitwisecook.bigip.model.net.ServicePolicy?
     get() = servicePolicy().orElse(null)
 
+/** The link of [servicePolicy], with the name of its target. It does not follow the link. */
+val FirewallGlobalRules.servicePolicyLink:
+    Link<io.github.bitwisecook.bigip.model.net.ServicePolicy>?
+    get() = servicePolicyLink().orElse(null)
+
 /** staged-policy. */
-val FirewallGlobalRules.stagedPolicy: String?
+val FirewallGlobalRules.stagedPolicy: FirewallPolicy?
     get() = stagedPolicy().orElse(null)
+
+/** The link of [stagedPolicy], with the name of its target. It does not follow the link. */
+val FirewallGlobalRules.stagedPolicyLink: Link<FirewallPolicy>?
+    get() = stagedPolicyLink().orElse(null)
 
 /** active. The device sets it. */
 val FirewallGlobalRules.active: String?
@@ -920,16 +2403,33 @@ val FirewallGlobalRules.stagedPolicyRules: String?
     get() = stagedPolicyRules().orElse(null)
 
 /** app-service. */
-val FirewallGlobalRulesActive.appService: String?
+val FirewallGlobalRulesActive.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
-/** app-service. */
-val FirewallGlobalRulesEnforcedPolicyRules.appService: String?
-    get() = appService().orElse(null)
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val FirewallGlobalRulesActive.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** app-service. */
-val FirewallGlobalRulesStagedPolicyRules.appService: String?
+val FirewallGlobalRulesEnforcedPolicyRules.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val FirewallGlobalRulesEnforcedPolicyRules.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** app-service. */
+val FirewallGlobalRulesStagedPolicyRules.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val FirewallGlobalRulesStagedPolicyRules.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** description. */
 val FirewallManagementIpRules.description: String?
@@ -940,16 +2440,22 @@ val FirewallManagementIpRules.tmName: String?
     get() = tmName().orElse(null)
 
 /** rules. */
-val FirewallManagementIpRules.rules: String?
-    get() = rules().orElse(null)
+val FirewallManagementIpRules.rules: Map<String, FirewallManagementIpRulesRules>
+    get() = rules()
 
 /** action. Default: `none`. */
 val FirewallManagementIpRulesRules.action: String?
     get() = action().orElse(null)
 
 /** app-service. */
-val FirewallManagementIpRulesRules.appService: String?
+val FirewallManagementIpRulesRules.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val FirewallManagementIpRulesRules.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** container-name. */
 val FirewallManagementIpRulesRules.containerName: String?
@@ -964,7 +2470,7 @@ val FirewallManagementIpRulesRules.ipProtocol: String?
     get() = ipProtocol().orElse(null)
 
 /** log. Default: `no`. */
-val FirewallManagementIpRulesRules.log: String?
+val FirewallManagementIpRulesRules.log: Boolean?
     get() = log().orElse(null)
 
 /** place-after. */
@@ -976,16 +2482,28 @@ val FirewallManagementIpRulesRules.placeBefore: String?
     get() = placeBefore().orElse(null)
 
 /** rule-list. */
-val FirewallManagementIpRulesRules.ruleList: String?
+val FirewallManagementIpRulesRules.ruleList: FirewallRuleList?
     get() = ruleList().orElse(null)
 
+/** The link of [ruleList], with the name of its target. It does not follow the link. */
+val FirewallManagementIpRulesRules.ruleListLink: Link<FirewallRuleList>?
+    get() = ruleListLink().orElse(null)
+
 /** schedule. */
-val FirewallManagementIpRulesRules.schedule: String?
+val FirewallManagementIpRulesRules.schedule: FirewallSchedule?
     get() = schedule().orElse(null)
 
+/** The link of [schedule], with the name of its target. It does not follow the link. */
+val FirewallManagementIpRulesRules.scheduleLink: Link<FirewallSchedule>?
+    get() = scheduleLink().orElse(null)
+
 /** status. Default: `enabled`. */
-val FirewallManagementIpRulesRules.status: String?
+val FirewallManagementIpRulesRules.status: FirewallManagementIpRulesRules.Status?
     get() = status().orElse(null)
+
+/** uuid. */
+val FirewallManagementIpRulesRules.uuid: ValueOrText<FirewallManagementIpRulesRules.Uuid>?
+    get() = uuid().orElse(null)
 
 /** dest-addr. */
 val FirewallMatchingRule.destAddr: String?
@@ -1019,292 +2537,450 @@ val FirewallOnDemandCompilation.mode: String?
 val FirewallOnDemandRuleDeploy.mode: String?
     get() = mode().orElse(null)
 
-/** Rules. */
-val FirewallPolicy.rules: Map<String, FirewallPolicyRules>
-    get() = rules()
-
-/** app-service. */
-val FirewallPolicy.appService: String?
-    get() = appService().orElse(null)
-
-/** copy-from. */
-val FirewallPolicy.copyFrom: String?
-    get() = copyFrom().orElse(null)
-
-/** description. */
+/** Description. */
 val FirewallPolicy.description: String?
     get() = description().orElse(null)
 
-/** tm-partition. */
-val FirewallPolicy.tmPartition: String?
-    get() = tmPartition().orElse(null)
-
-/** Returns the edit of a `security/firewall/policy` in this transaction. No I/O. */
-fun Transaction.edit(target: FirewallPolicy): FirewallPolicyEdit =
-    edit(target.key(), ::FirewallPolicyEdit)
-
 /** Rules. */
-val FirewallPolicyEdit.rules: PartsEdit<FirewallPolicyRulesEdit>
+val FirewallPolicy.rules: Map<String, FirewallPolicyRule>
     get() = rules()
 
 /** app-service. */
-var FirewallPolicyEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
+val FirewallPolicy.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val FirewallPolicy.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** copy-from. */
-var FirewallPolicyEdit.copyFrom: String
-    get() = writeOnly("copy-from")
-    set(value) = setCopyFrom(value)
+val FirewallPolicy.copyFrom: FirewallPolicy?
+    get() = copyFrom().orElse(null)
 
-/** description. */
-var FirewallPolicyEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+/** The link of [copyFrom], with the name of its target. It does not follow the link. */
+val FirewallPolicy.copyFromLink: Link<FirewallPolicy>?
+    get() = copyFromLink().orElse(null)
 
 /** tm-partition. */
-var FirewallPolicyEdit.tmPartition: String
-    get() = writeOnly("tm-partition")
-    set(value) = setTmPartition(value)
+val FirewallPolicy.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
+    get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val FirewallPolicy.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
+/**
+ * Edits a `security/firewall/policy` in this transaction, in a block or with the edit that it
+ * returns. No I/O.
+ */
+fun Transaction.edit(
+    target: Named<FirewallPolicy>,
+    block: FirewallPolicyEdit.() -> Unit = {},
+): FirewallPolicyEdit = FirewallPolicyEdit(draft, target).apply(block)
+
+/** Description. */
+var FirewallPolicyEdit.description: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
+
+/** Rules. */
+val FirewallPolicyEdit.rules: PartsEdit<FirewallPolicyRuleEdit>
+    get() = rules()
+
+/** app-service. */
+var FirewallPolicyEdit.appService: Named<io.github.bitwisecook.bigip.model.sys.ApplicationService>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
+
+/** copy-from. */
+var FirewallPolicyEdit.copyFrom: Named<FirewallPolicy>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("copy-from")
+    set(value) {
+        setCopyFrom(value)
+    }
+
+/** tm-partition. */
+var FirewallPolicyEdit.tmPartition: Named<io.github.bitwisecook.bigip.model.auth.Partition>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tm-partition")
+    set(value) {
+        setTmPartition(value)
+    }
+
+/** Description. */
+val FirewallPolicyRule.description: String?
+    get() = description().orElse(null)
 
 /** Source address lists. */
-val FirewallPolicyRules.sourceAddressLists: List<String>?
-    get() = sourceAddressLists().orElse(null)
+val FirewallPolicyRule.sourceAddressLists: Links<FirewallAddressList>
+    get() = sourceAddressLists()
 
 /** action. Default: `none`. */
-val FirewallPolicyRules.action: String?
+val FirewallPolicyRule.action: ValueOrText<FirewallPolicyRule.Action>?
     get() = action().orElse(null)
 
 /** app-service. */
-val FirewallPolicyRules.appService: String?
+val FirewallPolicyRule.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
-/** description. */
-val FirewallPolicyRules.description: String?
-    get() = description().orElse(null)
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val FirewallPolicyRule.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** ip-protocol. */
-val FirewallPolicyRules.ipProtocol: String?
+val FirewallPolicyRule.ipProtocol: String?
     get() = ipProtocol().orElse(null)
 
 /** irule. */
-val FirewallPolicyRules.irule: String?
+val FirewallPolicyRule.irule: io.github.bitwisecook.bigip.model.ltm.Rule?
     get() = irule().orElse(null)
 
+/** The link of [irule], with the name of its target. It does not follow the link. */
+val FirewallPolicyRule.iruleLink: Link<io.github.bitwisecook.bigip.model.ltm.Rule>?
+    get() = iruleLink().orElse(null)
+
 /** irule-sample-rate. Default: `1`. */
-val FirewallPolicyRules.iruleSampleRate: Long?
+val FirewallPolicyRule.iruleSampleRate: Long?
     get() = iruleSampleRate().orNull()
 
 /** log. Default: `no`. */
-val FirewallPolicyRules.log: String?
+val FirewallPolicyRule.log: Boolean?
     get() = log().orElse(null)
 
 /** place-after. */
-val FirewallPolicyRules.placeAfter: String?
+val FirewallPolicyRule.placeAfter: String?
     get() = placeAfter().orElse(null)
 
 /** place-before. */
-val FirewallPolicyRules.placeBefore: String?
+val FirewallPolicyRule.placeBefore: String?
     get() = placeBefore().orElse(null)
 
 /** rule-list. */
-val FirewallPolicyRules.ruleList: String?
+val FirewallPolicyRule.ruleList: FirewallRuleList?
     get() = ruleList().orElse(null)
 
+/** The link of [ruleList], with the name of its target. It does not follow the link. */
+val FirewallPolicyRule.ruleListLink: Link<FirewallRuleList>?
+    get() = ruleListLink().orElse(null)
+
 /** schedule. */
-val FirewallPolicyRules.schedule: String?
+val FirewallPolicyRule.schedule: FirewallSchedule?
     get() = schedule().orElse(null)
 
+/** The link of [schedule], with the name of its target. It does not follow the link. */
+val FirewallPolicyRule.scheduleLink: Link<FirewallSchedule>?
+    get() = scheduleLink().orElse(null)
+
 /** service-policy. */
-val FirewallPolicyRules.servicePolicy: String?
+val FirewallPolicyRule.servicePolicy: io.github.bitwisecook.bigip.model.net.ServicePolicy?
     get() = servicePolicy().orElse(null)
 
+/** The link of [servicePolicy], with the name of its target. It does not follow the link. */
+val FirewallPolicyRule.servicePolicyLink: Link<io.github.bitwisecook.bigip.model.net.ServicePolicy>?
+    get() = servicePolicyLink().orElse(null)
+
 /** status. Default: `enabled`. */
-val FirewallPolicyRules.status: String?
+val FirewallPolicyRule.status: FirewallPolicyRule.Status?
     get() = status().orElse(null)
 
 /** virtual-server. */
-val FirewallPolicyRules.virtualServer: String?
+val FirewallPolicyRule.virtualServer: io.github.bitwisecook.bigip.model.ltm.Virtual?
     get() = virtualServer().orElse(null)
 
+/** The link of [virtualServer], with the name of its target. It does not follow the link. */
+val FirewallPolicyRule.virtualServerLink: Link<io.github.bitwisecook.bigip.model.ltm.Virtual>?
+    get() = virtualServerLink().orElse(null)
+
+/** Description. */
+var FirewallPolicyRuleEdit.description: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("description")
+    set(value) {
+        setDescription(value)
+    }
+
 /** Source address lists. */
-var FirewallPolicyRulesEdit.sourceAddressLists: List<String>
+var FirewallPolicyRuleEdit.sourceAddressLists: List<Named<FirewallAddressList>>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
     get() = writeOnly("source-address-lists")
-    set(value) = setSourceAddressLists(value)
+    set(value) {
+        setSourceAddressLists(value)
+    }
 
 /** action. Default: `none`. */
-var FirewallPolicyRulesEdit.action: String
-    get() = writeOnly("action")
-    set(value) = setAction(value)
+var FirewallPolicyRuleEdit.action: ValueOrText<FirewallPolicyRule.Action>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("action")
+    set(value) {
+        setAction(value)
+    }
 
 /** app-service. */
-var FirewallPolicyRulesEdit.appService: String
-    get() = writeOnly("app-service")
-    set(value) = setAppService(value)
-
-/** description. */
-var FirewallPolicyRulesEdit.description: String
-    get() = writeOnly("description")
-    set(value) = setDescription(value)
+var FirewallPolicyRuleEdit.appService:
+    Named<io.github.bitwisecook.bigip.model.sys.ApplicationService>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("app-service")
+    set(value) {
+        setAppService(value)
+    }
 
 /** ip-protocol. */
-var FirewallPolicyRulesEdit.ipProtocol: String
-    get() = writeOnly("ip-protocol")
-    set(value) = setIpProtocol(value)
+var FirewallPolicyRuleEdit.ipProtocol: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("ip-protocol")
+    set(value) {
+        setIpProtocol(value)
+    }
 
 /** irule. */
-var FirewallPolicyRulesEdit.irule: String
-    get() = writeOnly("irule")
-    set(value) = setIrule(value)
+var FirewallPolicyRuleEdit.irule: Named<io.github.bitwisecook.bigip.model.ltm.Rule>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("irule")
+    set(value) {
+        setIrule(value)
+    }
 
 /** irule-sample-rate. Default: `1`. */
-var FirewallPolicyRulesEdit.iruleSampleRate: Long
-    get() = writeOnly("irule-sample-rate")
-    set(value) = setIruleSampleRate(value)
+var FirewallPolicyRuleEdit.iruleSampleRate: Long
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("irule-sample-rate")
+    set(value) {
+        setIruleSampleRate(value)
+    }
 
 /** log. Default: `no`. */
-var FirewallPolicyRulesEdit.log: String
-    get() = writeOnly("log")
-    set(value) = setLog(value)
+var FirewallPolicyRuleEdit.log: Boolean
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("log")
+    set(value) {
+        setLog(value)
+    }
 
 /** place-after. */
-var FirewallPolicyRulesEdit.placeAfter: String
-    get() = writeOnly("place-after")
-    set(value) = setPlaceAfter(value)
+var FirewallPolicyRuleEdit.placeAfter: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("place-after")
+    set(value) {
+        setPlaceAfter(value)
+    }
 
 /** place-before. */
-var FirewallPolicyRulesEdit.placeBefore: String
-    get() = writeOnly("place-before")
-    set(value) = setPlaceBefore(value)
+var FirewallPolicyRuleEdit.placeBefore: String
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("place-before")
+    set(value) {
+        setPlaceBefore(value)
+    }
 
 /** rule-list. */
-var FirewallPolicyRulesEdit.ruleList: String
-    get() = writeOnly("rule-list")
-    set(value) = setRuleList(value)
+var FirewallPolicyRuleEdit.ruleList: Named<FirewallRuleList>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("rule-list")
+    set(value) {
+        setRuleList(value)
+    }
 
 /** schedule. */
-var FirewallPolicyRulesEdit.schedule: String
-    get() = writeOnly("schedule")
-    set(value) = setSchedule(value)
+var FirewallPolicyRuleEdit.schedule: Named<FirewallSchedule>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("schedule")
+    set(value) {
+        setSchedule(value)
+    }
 
 /** service-policy. */
-var FirewallPolicyRulesEdit.servicePolicy: String
-    get() = writeOnly("service-policy")
-    set(value) = setServicePolicy(value)
+var FirewallPolicyRuleEdit.servicePolicy: Named<io.github.bitwisecook.bigip.model.net.ServicePolicy>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("service-policy")
+    set(value) {
+        setServicePolicy(value)
+    }
 
 /** status. Default: `enabled`. */
-var FirewallPolicyRulesEdit.status: String
-    get() = writeOnly("status")
-    set(value) = setStatus(value)
+var FirewallPolicyRuleEdit.status: FirewallPolicyRule.Status
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("status")
+    set(value) {
+        setStatus(value)
+    }
 
 /** virtual-server. */
-var FirewallPolicyRulesEdit.virtualServer: String
-    get() = writeOnly("virtual-server")
-    set(value) = setVirtualServer(value)
+var FirewallPolicyRuleEdit.virtualServer: Named<io.github.bitwisecook.bigip.model.ltm.Virtual>
+    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("virtual-server")
+    set(value) {
+        setVirtualServer(value)
+    }
 
 /** app-service. */
-val FirewallPortList.appService: String?
+val FirewallPortList.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val FirewallPortList.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** description. */
 val FirewallPortList.description: String?
     get() = description().orElse(null)
 
 /** tm-partition. */
-val FirewallPortList.tmPartition: String?
+val FirewallPortList.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val FirewallPortList.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** app-service. */
-val FirewallPortMisusePolicy.appService: String?
+val FirewallPortMisusePolicy.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val FirewallPortMisusePolicy.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** description. */
 val FirewallPortMisusePolicy.description: String?
     get() = description().orElse(null)
 
 /** drop-on-l7-mismatch. Default: `yes`. */
-val FirewallPortMisusePolicy.dropOnL7Mismatch: String?
+val FirewallPortMisusePolicy.dropOnL7Mismatch: Boolean?
     get() = dropOnL7Mismatch().orElse(null)
 
 /** log-on-l7-mismatch. Default: `no`. */
-val FirewallPortMisusePolicy.logOnL7Mismatch: String?
+val FirewallPortMisusePolicy.logOnL7Mismatch: Boolean?
     get() = logOnL7Mismatch().orElse(null)
 
 /** tm-partition. */
-val FirewallPortMisusePolicy.tmPartition: String?
+val FirewallPortMisusePolicy.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val FirewallPortMisusePolicy.tmPartitionLink:
+    Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** app-service. */
-val FirewallRuleList.appService: String?
+val FirewallRuleList.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val FirewallRuleList.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** description. */
 val FirewallRuleList.description: String?
     get() = description().orElse(null)
 
 /** tm-partition. */
-val FirewallRuleList.tmPartition: String?
+val FirewallRuleList.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val FirewallRuleList.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** rules. */
-val FirewallRuleList.rules: String?
-    get() = rules().orElse(null)
+val FirewallRuleList.rules: Map<String, FirewallRuleListRule>
+    get() = rules()
 
 /** action. Default: `none`. */
-val FirewallRuleListRules.action: String?
+val FirewallRuleListRule.action: ValueOrText<FirewallRuleListRule.Action>?
     get() = action().orElse(null)
 
 /** app-service. */
-val FirewallRuleListRules.appService: String?
+val FirewallRuleListRule.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val FirewallRuleListRule.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** description. */
-val FirewallRuleListRules.description: String?
+val FirewallRuleListRule.description: String?
     get() = description().orElse(null)
 
 /** ip-protocol. */
-val FirewallRuleListRules.ipProtocol: String?
+val FirewallRuleListRule.ipProtocol: ValueOrText<FirewallRuleListRule.IpProtocol>?
     get() = ipProtocol().orElse(null)
 
 /** irule. */
-val FirewallRuleListRules.irule: String?
+val FirewallRuleListRule.irule: io.github.bitwisecook.bigip.model.ltm.Rule?
     get() = irule().orElse(null)
 
+/** The link of [irule], with the name of its target. It does not follow the link. */
+val FirewallRuleListRule.iruleLink: Link<io.github.bitwisecook.bigip.model.ltm.Rule>?
+    get() = iruleLink().orElse(null)
+
 /** irule-sample-rate. Default: `1`. */
-val FirewallRuleListRules.iruleSampleRate: Long?
+val FirewallRuleListRule.iruleSampleRate: Long?
     get() = iruleSampleRate().orNull()
 
 /** log. Default: `no`. */
-val FirewallRuleListRules.log: String?
+val FirewallRuleListRule.log: Boolean?
     get() = log().orElse(null)
 
 /** place-after. */
-val FirewallRuleListRules.placeAfter: String?
+val FirewallRuleListRule.placeAfter: String?
     get() = placeAfter().orElse(null)
 
 /** place-before. */
-val FirewallRuleListRules.placeBefore: String?
+val FirewallRuleListRule.placeBefore: String?
     get() = placeBefore().orElse(null)
 
 /** schedule. */
-val FirewallRuleListRules.schedule: String?
+val FirewallRuleListRule.schedule: FirewallSchedule?
     get() = schedule().orElse(null)
 
+/** The link of [schedule], with the name of its target. It does not follow the link. */
+val FirewallRuleListRule.scheduleLink: Link<FirewallSchedule>?
+    get() = scheduleLink().orElse(null)
+
 /** service-policy. */
-val FirewallRuleListRules.servicePolicy: String?
+val FirewallRuleListRule.servicePolicy: io.github.bitwisecook.bigip.model.net.ServicePolicy?
     get() = servicePolicy().orElse(null)
 
+/** The link of [servicePolicy], with the name of its target. It does not follow the link. */
+val FirewallRuleListRule.servicePolicyLink:
+    Link<io.github.bitwisecook.bigip.model.net.ServicePolicy>?
+    get() = servicePolicyLink().orElse(null)
+
 /** status. Default: `enabled`. */
-val FirewallRuleListRules.status: String?
+val FirewallRuleListRule.status: FirewallRuleListRule.Status?
     get() = status().orElse(null)
 
 /** virtual-server. */
-val FirewallRuleListRules.virtualServer: String?
+val FirewallRuleListRule.virtualServer: io.github.bitwisecook.bigip.model.ltm.Virtual?
     get() = virtualServer().orElse(null)
 
+/** The link of [virtualServer], with the name of its target. It does not follow the link. */
+val FirewallRuleListRule.virtualServerLink: Link<io.github.bitwisecook.bigip.model.ltm.Virtual>?
+    get() = virtualServerLink().orElse(null)
+
+/** classification-policy. */
+val FirewallRuleListRule.classificationPolicy: String?
+    get() = classificationPolicy().orElse(null)
+
+/** ips-profile. */
+val FirewallRuleListRule.ipsProfile: ProtocolInspectionProfile?
+    get() = ipsProfile().orElse(null)
+
+/** The link of [ipsProfile], with the name of its target. It does not follow the link. */
+val FirewallRuleListRule.ipsProfileLink: Link<ProtocolInspectionProfile>?
+    get() = ipsProfileLink().orElse(null)
+
+/** rule-list. */
+val FirewallRuleListRule.ruleList: FirewallRuleList?
+    get() = ruleList().orElse(null)
+
+/** The link of [ruleList], with the name of its target. It does not follow the link. */
+val FirewallRuleListRule.ruleListLink: Link<FirewallRuleList>?
+    get() = ruleListLink().orElse(null)
+
+/** uuid. */
+val FirewallRuleListRule.uuid: ValueOrText<FirewallRuleListRule.Uuid>?
+    get() = uuid().orElse(null)
+
 /** app-service. */
-val FirewallSchedule.appService: String?
+val FirewallSchedule.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val FirewallSchedule.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** daily-hour-end. Default: `86400`. */
 val FirewallSchedule.dailyHourEnd: String?
@@ -1323,7 +2999,7 @@ val FirewallSchedule.dateValidStart: String?
     get() = dateValidStart().orElse(null)
 
 /** days-of-week. Default: `127`. */
-val FirewallSchedule.daysOfWeek: String?
+val FirewallSchedule.daysOfWeek: List<ValueOrText<FirewallSchedule.DaysOfWeek>>?
     get() = daysOfWeek().orElse(null)
 
 /** description. */
@@ -1331,12 +3007,21 @@ val FirewallSchedule.description: String?
     get() = description().orElse(null)
 
 /** tm-partition. */
-val FirewallSchedule.tmPartition: String?
+val FirewallSchedule.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val FirewallSchedule.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** app-service. */
-val FirewallUserDomain.appService: String?
+val FirewallUserDomain.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val FirewallUserDomain.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** description. */
 val FirewallUserDomain.description: String?
@@ -1347,44 +3032,175 @@ val FirewallUserDomain.domain: String?
     get() = domain().orElse(null)
 
 /** tm-partition. */
-val FirewallUserDomain.tmPartition: String?
+val FirewallUserDomain.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val FirewallUserDomain.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
+/** ifmap-service. */
+val FirewallUserDomain.ifmapService: List<String>?
+    get() = ifmapService().orElse(null)
+
 /** app-service. */
-val FirewallUserGroupEntity.appService: String?
+val FirewallUserGroupEntity.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val FirewallUserGroupEntity.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** id. */
 val FirewallUserGroupEntity.id: Long?
     get() = id().orNull()
 
 /** tm-partition. */
-val FirewallUserGroupEntity.tmPartition: String?
+val FirewallUserGroupEntity.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val FirewallUserGroupEntity.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** app-service. */
-val FirewallUserList.appService: String?
+val FirewallUserList.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val FirewallUserList.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** description. */
 val FirewallUserList.description: String?
     get() = description().orElse(null)
 
 /** tm-partition. */
-val FirewallUserList.tmPartition: String?
+val FirewallUserList.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
-/** app-service. */
-val HttpFileType.appService: String?
-    get() = appService().orElse(null)
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val FirewallUserList.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
+/** mode. */
+val FirewallUuidDefaultAutogenerate.mode: String?
+    get() = mode().orElse(null)
 
 /** app-service. */
-val HttpMandatoryHeader.appService: String?
+val FlowspecRouteInjectorProfile.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val FlowspecRouteInjectorProfile.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** description. */
+val FlowspecRouteInjectorProfile.description: String?
+    get() = description().orElse(null)
+
+/** max-flowspec-routes-limit. */
+val FlowspecRouteInjectorProfile.maxFlowspecRoutesLimit: Long?
+    get() = maxFlowspecRoutesLimit().orNull()
+
+/** neighbor. */
+val FlowspecRouteInjectorProfile.neighbor: Map<String, FlowspecRouteInjectorProfileNeighbor>
+    get() = neighbor()
+
+/** route-domain. */
+val FlowspecRouteInjectorProfile.routeDomain: io.github.bitwisecook.bigip.model.net.RouteDomain?
+    get() = routeDomain().orElse(null)
+
+/** The link of [routeDomain], with the name of its target. It does not follow the link. */
+val FlowspecRouteInjectorProfile.routeDomainLink:
+    Link<io.github.bitwisecook.bigip.model.net.RouteDomain>?
+    get() = routeDomainLink().orElse(null)
+
+/** rules. */
+val FlowspecRouteInjectorProfile.rules: Map<String, FlowspecRouteInjectorProfileRule>
+    get() = rules()
+
+/** security-log-profile. */
+val FlowspecRouteInjectorProfile.securityLogProfile:
+    io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
+    get() = securityLogProfile().orElse(null)
+
+/** The link of [securityLogProfile], with the name of its target. It does not follow the link. */
+val FlowspecRouteInjectorProfile.securityLogProfileLink:
+    Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = securityLogProfileLink().orElse(null)
+
+/** adj-out. */
+val FlowspecRouteInjectorProfileNeighbor.adjOut: Boolean?
+    get() = adjOut().orElse(null)
+
+/** bgp-multiple-instance. */
+val FlowspecRouteInjectorProfileNeighbor.bgpMultipleInstance: Boolean?
+    get() = bgpMultipleInstance().orElse(null)
+
+/** extended-asn-cap. */
+val FlowspecRouteInjectorProfileNeighbor.extendedAsnCap: Boolean?
+    get() = extendedAsnCap().orElse(null)
+
+/** graceful-restart. */
+val FlowspecRouteInjectorProfileNeighbor.gracefulRestart: Boolean?
+    get() = gracefulRestart().orElse(null)
+
+/** graceful-restart-time. */
+val FlowspecRouteInjectorProfileNeighbor.gracefulRestartTime: Long?
+    get() = gracefulRestartTime().orNull()
+
+/** hold-time. */
+val FlowspecRouteInjectorProfileNeighbor.holdTime: Long?
+    get() = holdTime().orNull()
+
+/** local-address. */
+val FlowspecRouteInjectorProfileNeighbor.localAddress: Address?
+    get() = localAddress().orElse(null)
+
+/** local-as. */
+val FlowspecRouteInjectorProfileNeighbor.localAs: Long?
+    get() = localAs().orNull()
+
+/** remote-as. */
+val FlowspecRouteInjectorProfileNeighbor.remoteAs: Long?
+    get() = remoteAs().orNull()
+
+/** router-id. */
+val FlowspecRouteInjectorProfileNeighbor.routerId: Address?
+    get() = routerId().orElse(null)
+
+/** remove-config-upon-expiry. */
+val FlowspecRouteInjectorProfileRule.removeConfigUponExpiry: Boolean?
+    get() = removeConfigUponExpiry().orElse(null)
+
 /** app-service. */
-val HttpProfile.appService: String?
+val HttpFileType.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val HttpFileType.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** app-service. */
+val HttpMandatoryHeader.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val HttpMandatoryHeader.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** app-service. */
+val HttpProfile.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val HttpProfile.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** case-insensitive. Default: `true`. */
 val HttpProfile.caseInsensitive: Boolean?
@@ -1395,23 +3211,38 @@ val HttpProfile.caseSensitive: Boolean?
     get() = caseSensitive().orElse(null)
 
 /** defaults-from. */
-val HttpProfile.defaultsFrom: String?
+val HttpProfile.defaultsFrom: HttpProfile?
     get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val HttpProfile.defaultsFromLink: Link<HttpProfile>?
+    get() = defaultsFromLink().orElse(null)
 
 /** description. */
 val HttpProfile.description: String?
     get() = description().orElse(null)
 
 /** tm-partition. */
-val HttpProfile.tmPartition: String?
+val HttpProfile.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val HttpProfile.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** app-service. */
-val IpIntelligenceBlacklistCategory.appService: String?
+val IpIntelligenceBlacklistCategory.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val IpIntelligenceBlacklistCategory.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** bl-match-direction. Default: `source`. */
-val IpIntelligenceBlacklistCategory.blMatchDirection: String?
+val IpIntelligenceBlacklistCategory.blMatchDirection:
+    IpIntelligenceBlacklistCategory.BlMatchDirection?
     get() = blMatchDirection().orElse(null)
 
 /** description. */
@@ -1419,8 +3250,13 @@ val IpIntelligenceBlacklistCategory.description: String?
     get() = description().orElse(null)
 
 /** tm-partition. */
-val IpIntelligenceBlacklistCategory.tmPartition: String?
+val IpIntelligenceBlacklistCategory.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val IpIntelligenceBlacklistCategory.tmPartitionLink:
+    Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** ip-ttl. */
 val IpIntelligenceCategory.ipTtl: String?
@@ -1431,59 +3267,100 @@ val IpIntelligenceCategory.tmName: String?
     get() = tmName().orElse(null)
 
 /** app-service. */
-val IpIntelligenceFeedList.appService: String?
+val IpIntelligenceFeedList.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val IpIntelligenceFeedList.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** description. */
 val IpIntelligenceFeedList.description: String?
     get() = description().orElse(null)
 
 /** tm-partition. */
-val IpIntelligenceFeedList.tmPartition: String?
+val IpIntelligenceFeedList.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val IpIntelligenceFeedList.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** description. */
 val IpIntelligenceGlobalPolicy.description: String?
     get() = description().orElse(null)
 
 /** ip-intelligence-policy. */
-val IpIntelligenceGlobalPolicy.ipIntelligencePolicy: String?
+val IpIntelligenceGlobalPolicy.ipIntelligencePolicy: IpIntelligencePolicy?
     get() = ipIntelligencePolicy().orElse(null)
+
+/** The link of [ipIntelligencePolicy], with the name of its target. It does not follow the link. */
+val IpIntelligenceGlobalPolicy.ipIntelligencePolicyLink: Link<IpIntelligencePolicy>?
+    get() = ipIntelligencePolicyLink().orElse(null)
 
 /** tm-name. */
 val IpIntelligenceGlobalPolicy.tmName: String?
     get() = tmName().orElse(null)
 
 /** tm-partition. */
-val IpIntelligenceGlobalPolicy.tmPartition: String?
+val IpIntelligenceGlobalPolicy.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val IpIntelligenceGlobalPolicy.tmPartitionLink:
+    Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
+/** app-service. */
+val IpIntelligenceGlobalPolicy.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val IpIntelligenceGlobalPolicy.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** address. */
 val IpIntelligenceInfo.address: String?
     get() = address().orElse(null)
 
 /** route-domain. */
-val IpIntelligenceInfo.routeDomain: String?
+val IpIntelligenceInfo.routeDomain: io.github.bitwisecook.bigip.model.net.RouteDomain?
     get() = routeDomain().orElse(null)
 
+/** The link of [routeDomain], with the name of its target. It does not follow the link. */
+val IpIntelligenceInfo.routeDomainLink: Link<io.github.bitwisecook.bigip.model.net.RouteDomain>?
+    get() = routeDomainLink().orElse(null)
+
 /** virtual-server. */
-val IpIntelligenceInfo.virtualServer: String?
+val IpIntelligenceInfo.virtualServer: io.github.bitwisecook.bigip.model.ltm.Virtual?
     get() = virtualServer().orElse(null)
 
+/** The link of [virtualServer], with the name of its target. It does not follow the link. */
+val IpIntelligenceInfo.virtualServerLink: Link<io.github.bitwisecook.bigip.model.ltm.Virtual>?
+    get() = virtualServerLink().orElse(null)
+
 /** app-service. */
-val IpIntelligencePolicy.appService: String?
+val IpIntelligencePolicy.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val IpIntelligencePolicy.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** default-action. Default: `drop`. */
-val IpIntelligencePolicy.defaultAction: String?
+val IpIntelligencePolicy.defaultAction: IpIntelligencePolicy.DefaultAction?
     get() = defaultAction().orElse(null)
 
 /** default-log-blacklist-hit-only. Default: `no`. */
-val IpIntelligencePolicy.defaultLogBlacklistHitOnly: String?
+val IpIntelligencePolicy.defaultLogBlacklistHitOnly:
+    ValueOrText<IpIntelligencePolicy.DefaultLogBlacklistHitOnly>?
     get() = defaultLogBlacklistHitOnly().orElse(null)
 
 /** default-log-blacklist-whitelist-hit. Default: `no`. */
-val IpIntelligencePolicy.defaultLogBlacklistWhitelistHit: String?
+val IpIntelligencePolicy.defaultLogBlacklistWhitelistHit: Boolean?
     get() = defaultLogBlacklistWhitelistHit().orElse(null)
 
 /** description. */
@@ -1491,23 +3368,36 @@ val IpIntelligencePolicy.description: String?
     get() = description().orElse(null)
 
 /** tm-partition. */
-val IpIntelligencePolicy.tmPartition: String?
+val IpIntelligencePolicy.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val IpIntelligencePolicy.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** feed-lists. */
-val IpIntelligencePolicy.feedLists: List<String>?
-    get() = feedLists().orElse(null)
+val IpIntelligencePolicy.feedLists: Links<IpIntelligenceFeedList>
+    get() = feedLists()
 
 /** app-service. */
-val LogNetworkStorageField.appService: String?
+val LogNetworkStorageField.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val LogNetworkStorageField.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** app-service. */
-val LogProfile.appService: String?
+val LogProfile.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val LogProfile.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** built-in. Default: `disabled`. */
-val LogProfile.builtIn: String?
+val LogProfile.builtIn: Boolean?
     get() = builtIn().orElse(null)
 
 /** description. */
@@ -1515,143 +3405,264 @@ val LogProfile.description: String?
     get() = description().orElse(null)
 
 /** dos-network-publisher. */
-val LogProfile.dosNetworkPublisher: String?
+val LogProfile.dosNetworkPublisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
     get() = dosNetworkPublisher().orElse(null)
 
+/** The link of [dosNetworkPublisher], with the name of its target. It does not follow the link. */
+val LogProfile.dosNetworkPublisherLink:
+    Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = dosNetworkPublisherLink().orElse(null)
+
 /** tm-partition. */
-val LogProfile.tmPartition: String?
+val LogProfile.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val LogProfile.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** protocol-dns-dos-publisher. */
-val LogProfile.protocolDnsDosPublisher: String?
+val LogProfile.protocolDnsDosPublisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
     get() = protocolDnsDosPublisher().orElse(null)
 
+/**
+ * The link of [protocolDnsDosPublisher], with the name of its target. It does not follow the link.
+ */
+val LogProfile.protocolDnsDosPublisherLink:
+    Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = protocolDnsDosPublisherLink().orElse(null)
+
 /** protocol-sip-dos-publisher. */
-val LogProfile.protocolSipDosPublisher: String?
+val LogProfile.protocolSipDosPublisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
     get() = protocolSipDosPublisher().orElse(null)
 
+/**
+ * The link of [protocolSipDosPublisher], with the name of its target. It does not follow the link.
+ */
+val LogProfile.protocolSipDosPublisherLink:
+    Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = protocolSipDosPublisherLink().orElse(null)
+
 /** application. */
-val LogProfile.application: String?
-    get() = application().orElse(null)
+val LogProfile.application: Map<String, LogProfileApplication>
+    get() = application()
 
 /** network. */
-val LogProfile.network: String?
-    get() = network().orElse(null)
+val LogProfile.network: Map<String, LogProfileNetwork>
+    get() = network()
 
 /** protocol-dns. */
-val LogProfile.protocolDns: String?
-    get() = protocolDns().orElse(null)
+val LogProfile.protocolDns: Map<String, LogProfileProtocolDns>
+    get() = protocolDns()
 
 /** protocol-sip. */
-val LogProfile.protocolSip: String?
-    get() = protocolSip().orElse(null)
+val LogProfile.protocolSip: Map<String, LogProfileProtocolSip>
+    get() = protocolSip()
+
+/** antifraud. */
+val LogProfile.antifraud: Map<String, LogProfileAntifraud>
+    get() = antifraud()
+
+/** hidden. */
+val LogProfile.hidden: String?
+    get() = hidden().orElse(null)
+
+/** encode-fields. */
+val LogProfileAntifraud.encodeFields: Links<LogAntifraudStorageField>
+    get() = encodeFields()
+
+/** events. */
+val LogProfileAntifraud.events: Map<String, LogProfileAntifraudEvent>
+    get() = events()
+
+/** rate-limit-template. */
+val LogProfileAntifraud.rateLimitTemplate: String?
+    get() = rateLimitTemplate().orElse(null)
+
+/** remote-publisher. */
+val LogProfileAntifraud.remotePublisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
+    get() = remotePublisher().orElse(null)
+
+/** The link of [remotePublisher], with the name of its target. It does not follow the link. */
+val LogProfileAntifraud.remotePublisherLink:
+    Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = remotePublisherLink().orElse(null)
 
 /** app-service. */
-val LogProfileApplication.appService: String?
+val LogProfileApplication.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val LogProfileApplication.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** facility. Default: `local0`. */
-val LogProfileApplication.facility: String?
+val LogProfileApplication.facility: LogProfileApplication.Facility?
     get() = facility().orElse(null)
 
 /** guarantee-logging. Default: `disabled`. */
-val LogProfileApplication.guaranteeLogging: String?
+val LogProfileApplication.guaranteeLogging: Boolean?
     get() = guaranteeLogging().orElse(null)
 
 /** guarantee-response-logging. Default: `disabled`. */
-val LogProfileApplication.guaranteeResponseLogging: String?
+val LogProfileApplication.guaranteeResponseLogging: Boolean?
     get() = guaranteeResponseLogging().orElse(null)
 
 /** local-storage. Default: `enabled`. */
-val LogProfileApplication.localStorage: String?
+val LogProfileApplication.localStorage: Boolean?
     get() = localStorage().orElse(null)
 
 /** logic-operation. Default: `or`. */
-val LogProfileApplication.logicOperation: String?
+val LogProfileApplication.logicOperation: LogProfileApplication.LogicOperation?
     get() = logicOperation().orElse(null)
 
 /** maximum-entry-length. Default: `2k`. */
-val LogProfileApplication.maximumEntryLength: String?
+val LogProfileApplication.maximumEntryLength: LogProfileApplication.MaximumEntryLength?
     get() = maximumEntryLength().orElse(null)
 
 /** maximum-header-size. Default: `0`. */
-val LogProfileApplication.maximumHeaderSize: String?
+val LogProfileApplication.maximumHeaderSize: NumberOrWord?
     get() = maximumHeaderSize().orElse(null)
 
 /** maximum-query-size. Default: `0`. */
-val LogProfileApplication.maximumQuerySize: String?
+val LogProfileApplication.maximumQuerySize: NumberOrWord?
     get() = maximumQuerySize().orElse(null)
 
 /** maximum-request-size. Default: `0`. */
-val LogProfileApplication.maximumRequestSize: String?
+val LogProfileApplication.maximumRequestSize: NumberOrWord?
     get() = maximumRequestSize().orElse(null)
 
 /** protocol. Default: `tcp`. */
-val LogProfileApplication.protocol: String?
+val LogProfileApplication.protocol: LogProfileApplication.Protocol?
     get() = protocol().orElse(null)
 
 /** remote-storage. Default: `none`. */
-val LogProfileApplication.remoteStorage: String?
+val LogProfileApplication.remoteStorage: ValueOrText<LogProfileApplication.RemoteStorage>?
     get() = remoteStorage().orElse(null)
 
 /** report-anomalies. Default: `disabled`. */
-val LogProfileApplication.reportAnomalies: String?
+val LogProfileApplication.reportAnomalies: Boolean?
     get() = reportAnomalies().orElse(null)
 
 /** response-logging. Default: `none`. */
-val LogProfileApplication.responseLogging: String?
+val LogProfileApplication.responseLogging: LogProfileApplication.ResponseLogging?
     get() = responseLogging().orElse(null)
 
+/** filter-gui-config-level. */
+val LogProfileApplication.filterGuiConfigLevel:
+    ValueOrText<LogProfileApplication.FilterGuiConfigLevel>?
+    get() = filterGuiConfigLevel().orElse(null)
+
+/** gui-config-level. */
+val LogProfileApplication.guiConfigLevel: ValueOrText<LogProfileApplication.GuiConfigLevel>?
+    get() = guiConfigLevel().orElse(null)
+
+/** logger-type. */
+val LogProfileApplication.loggerType: ValueOrText<LogProfileApplication.LoggerType>?
+    get() = loggerType().orElse(null)
+
+/** report-challenge-failure-messages. */
+val LogProfileApplication.reportChallengeFailureMessages: Boolean?
+    get() = reportChallengeFailureMessages().orElse(null)
+
 /** app-service. */
-val LogProfileNetwork.appService: String?
+val LogProfileNetwork.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val LogProfileNetwork.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** publisher. */
-val LogProfileNetwork.publisher: String?
+val LogProfileNetwork.publisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
     get() = publisher().orElse(null)
 
+/** The link of [publisher], with the name of its target. It does not follow the link. */
+val LogProfileNetwork.publisherLink: Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = publisherLink().orElse(null)
+
 /** app-service. */
-val LogProfileProtocolDns.appService: String?
+val LogProfileProtocolDns.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val LogProfileProtocolDns.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** publisher. */
-val LogProfileProtocolDns.publisher: String?
+val LogProfileProtocolDns.publisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
     get() = publisher().orElse(null)
 
+/** The link of [publisher], with the name of its target. It does not follow the link. */
+val LogProfileProtocolDns.publisherLink:
+    Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = publisherLink().orElse(null)
+
 /** app-service. */
-val LogProfileProtocolSip.appService: String?
+val LogProfileProtocolSip.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val LogProfileProtocolSip.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** publisher. */
-val LogProfileProtocolSip.publisher: String?
+val LogProfileProtocolSip.publisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
     get() = publisher().orElse(null)
 
-/** app-service. */
-val LogProtocolDnsStorageField.appService: String?
-    get() = appService().orElse(null)
+/** The link of [publisher], with the name of its target. It does not follow the link. */
+val LogProfileProtocolSip.publisherLink:
+    Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = publisherLink().orElse(null)
 
 /** app-service. */
-val LogProtocolSipStorageField.appService: String?
+val LogProtocolDnsStorageField.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val LogProtocolDnsStorageField.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** app-service. */
-val LogRemoteFormat.appService: String?
+val LogProtocolSipStorageField.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val LogProtocolSipStorageField.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** app-service. */
+val LogRemoteFormat.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val LogRemoteFormat.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** format. */
 val LogRemoteFormat.format: String?
     get() = format().orElse(null)
 
 /** app-service. */
-val LogStorageField.appService: String?
+val LogStorageField.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val LogStorageField.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** format. Default: `s`. */
 val LogStorageField.format: String?
     get() = format().orElse(null)
 
 /** hidden. Default: `false`. */
-val LogStorageField.hidden: String?
+val LogStorageField.hidden: Boolean?
     get() = hidden().orElse(null)
 
 /** id. */
@@ -1659,68 +3670,99 @@ val LogStorageField.id: Long?
     get() = id().orNull()
 
 /** app-service. */
-val NatDestinationTranslation.appService: String?
+val NatDestinationTranslation.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val NatDestinationTranslation.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** description. */
 val NatDestinationTranslation.description: String?
     get() = description().orElse(null)
 
 /** tm-partition. */
-val NatDestinationTranslation.tmPartition: String?
+val NatDestinationTranslation.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val NatDestinationTranslation.tmPartitionLink:
+    Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** type. */
-val NatDestinationTranslation.type: String?
+val NatDestinationTranslation.type: NatDestinationTranslation.Type?
     get() = type().orElse(null)
 
 /** app-service. */
-val NatPolicy.appService: String?
+val NatPolicy.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val NatPolicy.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** description. */
 val NatPolicy.description: String?
     get() = description().orElse(null)
 
 /** tm-partition. */
-val NatPolicy.tmPartition: String?
+val NatPolicy.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val NatPolicy.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** rules. */
-val NatPolicy.rules: String?
-    get() = rules().orElse(null)
+val NatPolicy.rules: Map<String, NatPolicyRule>
+    get() = rules()
 
 /** app-service. */
-val NatPolicyRules.appService: String?
+val NatPolicyRule.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val NatPolicyRule.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** description. */
-val NatPolicyRules.description: String?
+val NatPolicyRule.description: String?
     get() = description().orElse(null)
 
 /** ip-protocol. */
-val NatPolicyRules.ipProtocol: String?
+val NatPolicyRule.ipProtocol: String?
     get() = ipProtocol().orElse(null)
 
 /** log-profile. */
-val NatPolicyRules.logProfile: String?
+val NatPolicyRule.logProfile: LogProfile?
     get() = logProfile().orElse(null)
 
+/** The link of [logProfile], with the name of its target. It does not follow the link. */
+val NatPolicyRule.logProfileLink: Link<LogProfile>?
+    get() = logProfileLink().orElse(null)
+
 /** place-after. */
-val NatPolicyRules.placeAfter: String?
+val NatPolicyRule.placeAfter: String?
     get() = placeAfter().orElse(null)
 
 /** place-before. */
-val NatPolicyRules.placeBefore: String?
+val NatPolicyRule.placeBefore: String?
     get() = placeBefore().orElse(null)
 
 /** status. Default: `enabled`. */
-val NatPolicyRules.status: String?
+val NatPolicyRule.status: Boolean?
     get() = status().orElse(null)
 
 /** app-service. */
-val NatSourceTranslation.appService: String?
+val NatSourceTranslation.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val NatSourceTranslation.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** client-connection-limit. Default: `0`. */
 val NatSourceTranslation.clientConnectionLimit: Long?
@@ -1739,83 +3781,702 @@ val NatSourceTranslation.egressInterfacesEnabled: Boolean?
     get() = egressInterfacesEnabled().orElse(null)
 
 /** hairpin-mode. Default: `disabled`. */
-val NatSourceTranslation.hairpinMode: String?
+val NatSourceTranslation.hairpinMode: Boolean?
     get() = hairpinMode().orElse(null)
 
 /** icmp-echo. Default: `disabled`. */
-val NatSourceTranslation.icmpEcho: String?
+val NatSourceTranslation.icmpEcho: Boolean?
     get() = icmpEcho().orElse(null)
 
 /** inbound-mode. Default: `none`. */
-val NatSourceTranslation.inboundMode: String?
+val NatSourceTranslation.inboundMode: NatSourceTranslation.InboundMode?
     get() = inboundMode().orElse(null)
 
 /** tm-partition. */
-val NatSourceTranslation.tmPartition: String?
+val NatSourceTranslation.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val NatSourceTranslation.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** pat-mode. Default: `napt`. */
-val NatSourceTranslation.patMode: String?
+val NatSourceTranslation.patMode: NatSourceTranslation.PatMode?
     get() = patMode().orElse(null)
 
 /** route-advertisement. Default: `disabled`. */
-val NatSourceTranslation.routeAdvertisement: String?
+val NatSourceTranslation.routeAdvertisement: Boolean?
     get() = routeAdvertisement().orElse(null)
 
 /** type. */
-val NatSourceTranslation.type: String?
+val NatSourceTranslation.type: NatSourceTranslation.Type?
     get() = type().orElse(null)
 
 /** egress-interfaces. */
-val NatSourceTranslation.egressInterfaces: List<String>?
-    get() = egressInterfaces().orElse(null)
+val NatSourceTranslation.egressInterfaces:
+    Links<io.github.bitwisecook.bigip.model.net.TunnelsTunnel>
+    get() = egressInterfaces()
+
+/** eif-timeout. */
+val NatSourceTranslation.eifTimeout: Long?
+    get() = eifTimeout().orNull()
+
+/** exclude-address-lists. */
+val NatSourceTranslation.excludeAddressLists: Links<BigipObject>
+    get() = excludeAddressLists()
+
+/** exclude-addresses. */
+val NatSourceTranslation.excludeAddresses: List<ValueOrText<Network>>?
+    get() = excludeAddresses().orElse(null)
+
+/** nat-stats-profile. */
+val NatSourceTranslation.natStatsProfile: io.github.bitwisecook.bigip.model.ltm.ProfileNatStats?
+    get() = natStatsProfile().orElse(null)
+
+/** The link of [natStatsProfile], with the name of its target. It does not follow the link. */
+val NatSourceTranslation.natStatsProfileLink:
+    Link<io.github.bitwisecook.bigip.model.ltm.ProfileNatStats>?
+    get() = natStatsProfileLink().orElse(null)
+
+/** proxy-arp. */
+val NatSourceTranslation.proxyArp: Boolean?
+    get() = proxyArp().orElse(null)
+
+/** policy. */
+val PacketFilterDefaultRules.policy: PacketFilterPolicy?
+    get() = policy().orElse(null)
+
+/** The link of [policy], with the name of its target. It does not follow the link. */
+val PacketFilterDefaultRules.policyLink: Link<PacketFilterPolicy>?
+    get() = policyLink().orElse(null)
+
+/** description. */
+val PacketFilterPolicy.description: String?
+    get() = description().orElse(null)
+
+/** rules. */
+val PacketFilterPolicy.rules: Map<String, PacketFilterPolicyRule>
+    get() = rules()
+
+/** action. */
+val PacketFilterPolicyRule.action: PacketFilterPolicyRule.Action?
+    get() = action().orElse(null)
+
+/** description. */
+val PacketFilterPolicyRule.description: String?
+    get() = description().orElse(null)
+
+/** log. */
+val PacketFilterPolicyRule.log: Boolean?
+    get() = log().orElse(null)
+
+/** status. */
+val PacketFilterPolicyRule.status: Boolean?
+    get() = status().orElse(null)
+
+/** description. */
+val ProtectedServersTrafficMatchingCriteria.description: String?
+    get() = description().orElse(null)
+
+/** destination-address-inline. */
+val ProtectedServersTrafficMatchingCriteria.destinationAddressInline: Address?
+    get() = destinationAddressInline().orElse(null)
+
+/** destination-address-list. */
+val ProtectedServersTrafficMatchingCriteria.destinationAddressList: BigipObject?
+    get() = destinationAddressList().orElse(null)
+
+/**
+ * The link of [destinationAddressList], with the name of its target. It does not follow the link.
+ */
+val ProtectedServersTrafficMatchingCriteria.destinationAddressListLink: Link<BigipObject>?
+    get() = destinationAddressListLink().orElse(null)
+
+/** destination-port-inline. */
+val ProtectedServersTrafficMatchingCriteria.destinationPortInline: Long?
+    get() = destinationPortInline().orNull()
+
+/** destination-port-list. */
+val ProtectedServersTrafficMatchingCriteria.destinationPortList: BigipObject?
+    get() = destinationPortList().orElse(null)
+
+/** The link of [destinationPortList], with the name of its target. It does not follow the link. */
+val ProtectedServersTrafficMatchingCriteria.destinationPortListLink: Link<BigipObject>?
+    get() = destinationPortListLink().orElse(null)
+
+/** route-domain. */
+val ProtectedServersTrafficMatchingCriteria.routeDomain:
+    LinkOrWord<io.github.bitwisecook.bigip.model.net.RouteDomain>?
+    get() = routeDomain().orElse(null)
+
+/** source-address-inline. */
+val ProtectedServersTrafficMatchingCriteria.sourceAddressInline: Address?
+    get() = sourceAddressInline().orElse(null)
+
+/** source-address-list. */
+val ProtectedServersTrafficMatchingCriteria.sourceAddressList: BigipObject?
+    get() = sourceAddressList().orElse(null)
+
+/** The link of [sourceAddressList], with the name of its target. It does not follow the link. */
+val ProtectedServersTrafficMatchingCriteria.sourceAddressListLink: Link<BigipObject>?
+    get() = sourceAddressListLink().orElse(null)
+
+/** source-port-inline. */
+val ProtectedServersTrafficMatchingCriteria.sourcePortInline: Long?
+    get() = sourcePortInline().orNull()
+
+/** source-port-list. */
+val ProtectedServersTrafficMatchingCriteria.sourcePortList: BigipObject?
+    get() = sourcePortList().orElse(null)
+
+/** The link of [sourcePortList], with the name of its target. It does not follow the link. */
+val ProtectedServersTrafficMatchingCriteria.sourcePortListLink: Link<BigipObject>?
+    get() = sourcePortListLink().orElse(null)
+
+/** auto-update-interval. */
+val ProtocolInspectionAutoUpdateSettings.autoUpdateInterval: String?
+    get() = autoUpdateInterval().orElse(null)
+
+/** enabled. */
+val ProtocolInspectionAutoUpdateSettings.enabled: String?
+    get() = enabled().orElse(null)
+
+/** last-updated-time. The device sets it. */
+val ProtocolInspectionAutoUpdateStatus.lastUpdatedTime: String?
+    get() = lastUpdatedTime().orElse(null)
+
+/** message. The device sets it. */
+val ProtocolInspectionAutoUpdateStatus.message: String?
+    get() = message().orElse(null)
+
+/** progress-status. The device sets it. */
+val ProtocolInspectionAutoUpdateStatus.progressStatus: String?
+    get() = progressStatus().orElse(null)
 
 /** app-service. */
-val SshProfile.appService: String?
+val ProtocolInspectionCommonConfig.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ProtocolInspectionCommonConfig.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** compliance. */
+val ProtocolInspectionCommonConfig.compliance: List<String>?
+    get() = compliance().orElse(null)
+
+/** description. */
+val ProtocolInspectionCommonConfig.description: String?
+    get() = description().orElse(null)
+
+/** service. */
+val ProtocolInspectionCommonConfig.service: List<String>?
+    get() = service().orElse(null)
+
+/** description. */
+val ProtocolInspectionCommonConfigComplianceMeta.description: String?
+    get() = description().orElse(null)
+
+/** id. */
+val ProtocolInspectionCommonConfigComplianceMeta.id: Long?
+    get() = id().orNull()
+
+/** description. */
+val ProtocolInspectionCommonConfigServiceMeta.description: String?
+    get() = description().orElse(null)
+
+/** id. */
+val ProtocolInspectionCommonConfigServiceMeta.id: Long?
+    get() = id().orNull()
+
+/** service. */
+val ProtocolInspectionCommonConfigServiceMeta.service: String?
+    get() = service().orElse(null)
+
+/** value. */
+val ProtocolInspectionCommonConfigServiceMeta.value: String?
+    get() = value().orElse(null)
+
+/** accuracy. */
+val ProtocolInspectionCompliance.accuracy: String?
+    get() = accuracy().orElse(null)
+
+/** action. */
+val ProtocolInspectionCompliance.action: String?
+    get() = action().orElse(null)
+
+/** deprecated. */
+val ProtocolInspectionCompliance.deprecated: String?
+    get() = deprecated().orElse(null)
+
+/** description. */
+val ProtocolInspectionCompliance.description: String?
+    get() = description().orElse(null)
+
+/** direction. */
+val ProtocolInspectionCompliance.direction: String?
+    get() = direction().orElse(null)
+
+/** documentation. */
+val ProtocolInspectionCompliance.documentation: String?
+    get() = documentation().orElse(null)
+
+/** id. */
+val ProtocolInspectionCompliance.id: Long?
+    get() = id().orNull()
+
+/** log. */
+val ProtocolInspectionCompliance.log: String?
+    get() = log().orElse(null)
+
+/** performance-impact. */
+val ProtocolInspectionCompliance.performanceImpact: String?
+    get() = performanceImpact().orElse(null)
+
+/** protocol. */
+val ProtocolInspectionCompliance.protocol: String?
+    get() = protocol().orElse(null)
+
+/** risk. */
+val ProtocolInspectionCompliance.risk: String?
+    get() = risk().orElse(null)
+
+/** service. */
+val ProtocolInspectionCompliance.service: String?
+    get() = service().orElse(null)
+
+/** subscription. */
+val ProtocolInspectionCompliance.subscription: String?
+    get() = subscription().orElse(null)
+
+/** value. */
+val ProtocolInspectionCompliance.value: String?
+    get() = value().orElse(null)
+
+/** value-type. */
+val ProtocolInspectionCompliance.valueType: String?
+    get() = valueType().orElse(null)
+
+/** insp-id. */
+val ProtocolInspectionComplianceEnums.inspId: Long?
+    get() = inspId().orNull()
+
+/** value. */
+val ProtocolInspectionComplianceEnums.value: String?
+    get() = value().orElse(null)
+
+/** app-service. */
+val ProtocolInspectionProfile.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ProtocolInspectionProfile.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** auto-add-new-inspections. */
+val ProtocolInspectionProfile.autoAddNewInspections:
+    ProtocolInspectionProfile.AutoAddNewInspections?
+    get() = autoAddNewInspections().orElse(null)
+
+/** auto-publish-suggestion. */
+val ProtocolInspectionProfile.autoPublishSuggestion:
+    ProtocolInspectionProfile.AutoPublishSuggestion?
+    get() = autoPublishSuggestion().orElse(null)
+
+/** avr-stat-collect. */
+val ProtocolInspectionProfile.avrStatCollect: ProtocolInspectionProfile.AvrStatCollect?
+    get() = avrStatCollect().orElse(null)
+
+/** common-config. */
+val ProtocolInspectionProfile.commonConfig: ProtocolInspectionCommonConfig?
+    get() = commonConfig().orElse(null)
+
+/** The link of [commonConfig], with the name of its target. It does not follow the link. */
+val ProtocolInspectionProfile.commonConfigLink: Link<ProtocolInspectionCommonConfig>?
+    get() = commonConfigLink().orElse(null)
+
+/** common-config-merge-type. */
+val ProtocolInspectionProfile.commonConfigMergeType:
+    ValueOrText<ProtocolInspectionProfile.CommonConfigMergeType>?
+    get() = commonConfigMergeType().orElse(null)
+
+/** compliance-enable. */
+val ProtocolInspectionProfile.complianceEnable: ProtocolInspectionProfile.ComplianceEnable?
+    get() = complianceEnable().orElse(null)
+
+/** defaults-from. */
+val ProtocolInspectionProfile.defaultsFrom: ProtocolInspectionProfile?
+    get() = defaultsFrom().orElse(null)
+
+/** The link of [defaultsFrom], with the name of its target. It does not follow the link. */
+val ProtocolInspectionProfile.defaultsFromLink: Link<ProtocolInspectionProfile>?
+    get() = defaultsFromLink().orElse(null)
+
+/** description. */
+val ProtocolInspectionProfile.description: String?
+    get() = description().orElse(null)
+
+/** signature-enable. */
+val ProtocolInspectionProfile.signatureEnable: ProtocolInspectionProfile.SignatureEnable?
+    get() = signatureEnable().orElse(null)
+
+/** staging-confidence. */
+val ProtocolInspectionProfile.stagingConfidence: Long?
+    get() = stagingConfidence().orNull()
+
+/** staging-period. */
+val ProtocolInspectionProfile.stagingPeriod: Long?
+    get() = stagingPeriod().orNull()
+
+/** system-enable. */
+val ProtocolInspectionProfile.systemEnable: ProtocolInspectionProfile.SystemEnable?
+    get() = systemEnable().orElse(null)
+
+/** description. */
+val ProtocolInspectionService.description: String?
+    get() = description().orElse(null)
+
+/** id. */
+val ProtocolInspectionService.id: Long?
+    get() = id().orNull()
+
+/** ports. */
+val ProtocolInspectionService.ports: String?
+    get() = ports().orElse(null)
+
+/** value. */
+val ProtocolInspectionServiceConfigEnums.value: String?
+    get() = value().orElse(null)
+
+/** accuracy. */
+val ProtocolInspectionSignature.accuracy: ProtocolInspectionSignature.Accuracy?
+    get() = accuracy().orElse(null)
+
+/** action. */
+val ProtocolInspectionSignature.action: ProtocolInspectionSignature.Action?
+    get() = action().orElse(null)
+
+/** app-service. */
+val ProtocolInspectionSignature.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ProtocolInspectionSignature.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** attack-type. */
+val ProtocolInspectionSignature.attackType: String?
+    get() = attackType().orElse(null)
+
+/** description. */
+val ProtocolInspectionSignature.description: String?
+    get() = description().orElse(null)
+
+/** direction. */
+val ProtocolInspectionSignature.direction: ProtocolInspectionSignature.Direction?
+    get() = direction().orElse(null)
+
+/** documentation. */
+val ProtocolInspectionSignature.documentation: String?
+    get() = documentation().orElse(null)
+
+/** id. */
+val ProtocolInspectionSignature.id: Long?
+    get() = id().orNull()
+
+/** last-updated. Unit: seconds since 1970. */
+val ProtocolInspectionSignature.lastUpdated: Instant?
+    get() = lastUpdated().orNull()
+
+/** log. */
+val ProtocolInspectionSignature.log: Boolean?
+    get() = log().orElse(null)
+
+/** performance-impact. */
+val ProtocolInspectionSignature.performanceImpact: ProtocolInspectionSignature.PerformanceImpact?
+    get() = performanceImpact().orElse(null)
+
+/** protocol. */
+val ProtocolInspectionSignature.protocol: ValueOrText<ProtocolInspectionSignature.Protocol>?
+    get() = protocol().orElse(null)
+
+/** reference-links. */
+val ProtocolInspectionSignature.referenceLinks: String?
+    get() = referenceLinks().orElse(null)
+
+/** references. */
+val ProtocolInspectionSignature.references: String?
+    get() = references().orElse(null)
+
+/** revision. */
+val ProtocolInspectionSignature.revision: Long?
+    get() = revision().orNull()
+
+/** risk. */
+val ProtocolInspectionSignature.risk: ProtocolInspectionSignature.Risk?
+    get() = risk().orElse(null)
+
+/** service. */
+val ProtocolInspectionSignature.service: ProtocolInspectionService?
+    get() = service().orElse(null)
+
+/** The link of [service], with the name of its target. It does not follow the link. */
+val ProtocolInspectionSignature.serviceLink: Link<ProtocolInspectionService>?
+    get() = serviceLink().orElse(null)
+
+/** sig. */
+val ProtocolInspectionSignature.sig: String?
+    get() = sig().orElse(null)
+
+/** subscription. */
+val ProtocolInspectionSignature.subscription: Long?
+    get() = subscription().orNull()
+
+/** systems. */
+val ProtocolInspectionSignature.systems: String?
+    get() = systems().orElse(null)
+
+/** user-defined. */
+val ProtocolInspectionSignature.userDefined: Boolean?
+    get() = userDefined().orElse(null)
+
+/** accuracy. */
+val ProtocolInspectionSystem.accuracy: String?
+    get() = accuracy().orElse(null)
+
+/** action. */
+val ProtocolInspectionSystem.action: String?
+    get() = action().orElse(null)
+
+/** deprecated. */
+val ProtocolInspectionSystem.deprecated: String?
+    get() = deprecated().orElse(null)
+
+/** description. */
+val ProtocolInspectionSystem.description: String?
+    get() = description().orElse(null)
+
+/** documentation. */
+val ProtocolInspectionSystem.documentation: String?
+    get() = documentation().orElse(null)
+
+/** id. */
+val ProtocolInspectionSystem.id: Long?
+    get() = id().orNull()
+
+/** log. */
+val ProtocolInspectionSystem.log: String?
+    get() = log().orElse(null)
+
+/** performance-impact. */
+val ProtocolInspectionSystem.performanceImpact: String?
+    get() = performanceImpact().orElse(null)
+
+/** risk. */
+val ProtocolInspectionSystem.risk: String?
+    get() = risk().orElse(null)
+
+/** value. */
+val ProtocolInspectionSystem.value: String?
+    get() = value().orElse(null)
+
+/** value-type. */
+val ProtocolInspectionSystem.valueType: String?
+    get() = valueType().orElse(null)
+
+/** advertisement-ttl. */
+val ScrubberProfile.advertisementTtl: Long?
+    get() = advertisementTtl().orNull()
+
+/** app-service. */
+val ScrubberProfile.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ScrubberProfile.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** limit. */
+val ScrubberProfile.limit: String?
+    get() = limit().orElse(null)
+
+/** scrubber-netflow-protected-server. */
+val ScrubberProfile.scrubberNetflowProtectedServer:
+    Map<String, ScrubberProfileScrubberNetflowProtectedServer>
+    get() = scrubberNetflowProtectedServer()
+
+/** value. */
+val ScrubberProfile.value: String?
+    get() = value().orElse(null)
+
+/** advertisement-method. */
+val ScrubberProfileScrubberNetflowProtectedServer.advertisementMethod:
+    ScrubberProfileScrubberNetflowProtectedServer.AdvertisementMethod?
+    get() = advertisementMethod().orElse(null)
+
+/** app-service. */
+val ScrubberProfileScrubberNetflowProtectedServer.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ScrubberProfileScrubberNetflowProtectedServer.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** bgp-flowspec-advertisement-action. */
+val ScrubberProfileScrubberNetflowProtectedServer.bgpFlowspecAdvertisementAction:
+    ScrubberProfileScrubberNetflowProtectedServer.BgpFlowspecAdvertisementAction?
+    get() = bgpFlowspecAdvertisementAction().orElse(null)
+
+/** bgp-flowspec-dscp-value. */
+val ScrubberProfileScrubberNetflowProtectedServer.bgpFlowspecDscpValue: Long?
+    get() = bgpFlowspecDscpValue().orNull()
+
+/** bgp-flowspec-rate-limit. */
+val ScrubberProfileScrubberNetflowProtectedServer.bgpFlowspecRateLimit: Long?
+    get() = bgpFlowspecRateLimit().orNull()
+
+/** blacklist-category. */
+val ScrubberProfileScrubberNetflowProtectedServer.blacklistCategory:
+    IpIntelligenceBlacklistCategory?
+    get() = blacklistCategory().orElse(null)
+
+/** The link of [blacklistCategory], with the name of its target. It does not follow the link. */
+val ScrubberProfileScrubberNetflowProtectedServer.blacklistCategoryLink:
+    Link<IpIntelligenceBlacklistCategory>?
+    get() = blacklistCategoryLink().orElse(null)
+
+/** next-hop. */
+val ScrubberProfileScrubberNetflowProtectedServer.nextHop: Address?
+    get() = nextHop().orElse(null)
+
+/** next-hop-v6. */
+val ScrubberProfileScrubberNetflowProtectedServer.nextHopV6: Address?
+    get() = nextHopV6().orElse(null)
+
+/** route-domain-name. */
+val ScrubberProfileScrubberNetflowProtectedServer.routeDomainName: String?
+    get() = routeDomainName().orElse(null)
+
+/** address-lists. */
+val SharedObjectsAddressList.addressLists: List<String>?
+    get() = addressLists().orElse(null)
+
+/** addresses. */
+val SharedObjectsAddressList.addresses: List<String>?
+    get() = addresses().orElse(null)
+
+/** app-service. */
+val SharedObjectsAddressList.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val SharedObjectsAddressList.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** description. */
+val SharedObjectsAddressList.description: String?
+    get() = description().orElse(null)
+
+/** fqdns. */
+val SharedObjectsAddressList.fqdns: List<String>?
+    get() = fqdns().orElse(null)
+
+/** geo. */
+val SharedObjectsAddressList.geo: List<String>?
+    get() = geo().orElse(null)
+
+/** app-service. */
+val SharedObjectsPortList.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val SharedObjectsPortList.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** description. */
+val SharedObjectsPortList.description: String?
+    get() = description().orElse(null)
+
+/** port-lists. */
+val SharedObjectsPortList.portLists: List<String>?
+    get() = portLists().orElse(null)
+
+/** app-service. */
+val SshProfile.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val SshProfile.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** description. */
 val SshProfile.description: String?
     get() = description().orElse(null)
 
 /** tm-partition. */
-val SshProfile.tmPartition: String?
+val SshProfile.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val SshProfile.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** timeout. Default: `0`. */
 val SshProfile.timeout: Long?
     get() = timeout().orNull()
 
 /** auth-info. */
-val SshProfile.authInfo: String?
-    get() = authInfo().orElse(null)
+val SshProfile.authInfo: Map<String, SshProfileAuthInfo>
+    get() = authInfo()
 
 /** rules. */
-val SshProfile.rules: String?
-    get() = rules().orElse(null)
+val SshProfile.rules: Map<String, SshProfileRule>
+    get() = rules()
+
+/** lang-env-tolerance. */
+val SshProfile.langEnvTolerance: SshProfile.LangEnvTolerance?
+    get() = langEnvTolerance().orElse(null)
 
 /** app-service. */
-val SshProfileAuthInfo.appService: String?
+val SshProfileAuthInfo.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val SshProfileAuthInfo.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** app-service. */
-val SshProfileRules.appService: String?
+val SshProfileRule.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val SshProfileRule.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** description. */
-val SshProfileRules.description: String?
+val SshProfileRule.description: String?
     get() = description().orElse(null)
 
 /** identity-groups. */
-val SshProfileRules.identityGroups: String?
+val SshProfileRule.identityGroups: List<String>?
     get() = identityGroups().orElse(null)
 
 /** identity-users. */
-val SshProfileRules.identityUsers: String?
+val SshProfileRule.identityUsers: List<String>?
     get() = identityUsers().orElse(null)
 
 /** log. Default: `no`. */
-val SshProfileRules.log: String?
+val SshProfileRule.log: Boolean?
     get() = log().orElse(null)
 
 /** profile-name. */
@@ -1829,3 +4490,11 @@ val SshSshpluginStats.userName: String?
 /** vs-name. */
 val SshSshpluginStats.vsName: String?
     get() = vsName().orElse(null)
+
+/** description. */
+val Zone.description: String?
+    get() = description().orElse(null)
+
+/** vlans. */
+val Zone.vlans: Links<BigipObject>
+    get() = vlans()

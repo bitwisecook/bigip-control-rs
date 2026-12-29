@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +23,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>sys/httpd</code>. Access: read.
  */
-public final class Httpd extends TypedObject {
+public final class Httpd extends TypedObject implements Named<Httpd> {
     /** The kind. */
     public static final String KIND = "sys/httpd";
 
@@ -27,40 +31,33 @@ public final class Httpd extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Httpd(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, Httpd> allIn(View view) {
-        return all(view, KIND, Httpd::new);
+    public Httpd(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * allow.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> allow() {
-        return readText("allow");
+    public Optional<List<ValueOrText<Network>>> allow() {
+        return readList("allow", text -> ValueOrText.parse(text, Network::parse));
     }
 
     /**
      * auth-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> authName() {
         return readText("auth-name");
@@ -69,18 +66,20 @@ public final class Httpd extends TypedObject {
     /**
      * auth-pam-dashboard-timeout.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> authPamDashboardTimeout() {
-        return readText("auth-pam-dashboard-timeout");
+    public Optional<AuthPamDashboardTimeout> authPamDashboardTimeout() {
+        return readWord("auth-pam-dashboard-timeout", AuthPamDashboardTimeout.values());
     }
 
     /**
      * auth-pam-idle-timeout.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong authPamIdleTimeout() {
         return readInteger("auth-pam-idle-timeout");
@@ -89,18 +88,20 @@ public final class Httpd extends TypedObject {
     /**
      * auth-pam-validate-ip.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> authPamValidateIp() {
-        return readText("auth-pam-validate-ip");
+    public Optional<AuthPamValidateIp> authPamValidateIp() {
+        return readWord("auth-pam-validate-ip", AuthPamValidateIp.values());
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -109,8 +110,9 @@ public final class Httpd extends TypedObject {
     /**
      * fastcgi-timeout.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong fastcgiTimeout() {
         return readInteger("fastcgi-timeout");
@@ -119,8 +121,9 @@ public final class Httpd extends TypedObject {
     /**
      * fips-cipher-version.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong fipsCipherVersion() {
         return readInteger("fips-cipher-version");
@@ -129,18 +132,20 @@ public final class Httpd extends TypedObject {
     /**
      * hostname-lookup.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> hostnameLookup() {
-        return readText("hostname-lookup");
+    public Optional<HostnameLookup> hostnameLookup() {
+        return readWord("hostname-lookup", HostnameLookup.values());
     }
 
     /**
      * include.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> include() {
         return readText("include");
@@ -149,18 +154,20 @@ public final class Httpd extends TypedObject {
     /**
      * log-level.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> logLevel() {
-        return readText("log-level");
+    public Optional<LogLevel> logLevel() {
+        return readWord("log-level", LogLevel.values());
     }
 
     /**
      * max-clients.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong maxClients() {
         return readInteger("max-clients");
@@ -169,18 +176,20 @@ public final class Httpd extends TypedObject {
     /**
      * redirect-http-to-https.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> redirectHttpToHttps() {
-        return readText("redirect-http-to-https");
+    public Optional<Boolean> redirectHttpToHttps() {
+        return readFlag("redirect-http-to-https");
     }
 
     /**
      * request-body-max-timeout.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong requestBodyMaxTimeout() {
         return readInteger("request-body-max-timeout");
@@ -189,8 +198,9 @@ public final class Httpd extends TypedObject {
     /**
      * request-body-min-rate.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong requestBodyMinRate() {
         return readInteger("request-body-min-rate");
@@ -199,8 +209,9 @@ public final class Httpd extends TypedObject {
     /**
      * request-body-timeout.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong requestBodyTimeout() {
         return readInteger("request-body-timeout");
@@ -209,8 +220,9 @@ public final class Httpd extends TypedObject {
     /**
      * request-header-max-timeout.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong requestHeaderMaxTimeout() {
         return readInteger("request-header-max-timeout");
@@ -219,8 +231,9 @@ public final class Httpd extends TypedObject {
     /**
      * request-header-min-rate.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong requestHeaderMinRate() {
         return readInteger("request-header-min-rate");
@@ -229,8 +242,9 @@ public final class Httpd extends TypedObject {
     /**
      * request-header-timeout.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong requestHeaderTimeout() {
         return readInteger("request-header-timeout");
@@ -239,8 +253,9 @@ public final class Httpd extends TypedObject {
     /**
      * ssl-ca-cert-file.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> sslCaCertFile() {
         return readText("ssl-ca-cert-file");
@@ -249,8 +264,9 @@ public final class Httpd extends TypedObject {
     /**
      * ssl-certchainfile.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> sslCertchainfile() {
         return readText("ssl-certchainfile");
@@ -259,8 +275,9 @@ public final class Httpd extends TypedObject {
     /**
      * ssl-certfile.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> sslCertfile() {
         return readText("ssl-certfile");
@@ -269,8 +286,9 @@ public final class Httpd extends TypedObject {
     /**
      * ssl-certkeyfile.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> sslCertkeyfile() {
         return readText("ssl-certkeyfile");
@@ -279,8 +297,9 @@ public final class Httpd extends TypedObject {
     /**
      * ssl-ciphersuite.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> sslCiphersuite() {
         return readText("ssl-ciphersuite");
@@ -289,8 +308,9 @@ public final class Httpd extends TypedObject {
     /**
      * ssl-include.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> sslInclude() {
         return readText("ssl-include");
@@ -299,8 +319,9 @@ public final class Httpd extends TypedObject {
     /**
      * ssl-ocsp-default-responder.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> sslOcspDefaultResponder() {
         return readText("ssl-ocsp-default-responder");
@@ -309,28 +330,31 @@ public final class Httpd extends TypedObject {
     /**
      * ssl-ocsp-enable.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> sslOcspEnable() {
-        return readText("ssl-ocsp-enable");
+    public Optional<SslOcspEnable> sslOcspEnable() {
+        return readWord("ssl-ocsp-enable", SslOcspEnable.values());
     }
 
     /**
      * ssl-ocsp-override-responder.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> sslOcspOverrideResponder() {
-        return readText("ssl-ocsp-override-responder");
+    public Optional<SslOcspOverrideResponder> sslOcspOverrideResponder() {
+        return readWord("ssl-ocsp-override-responder", SslOcspOverrideResponder.values());
     }
 
     /**
      * ssl-ocsp-responder-timeout.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong sslOcspResponderTimeout() {
         return readInteger("ssl-ocsp-responder-timeout");
@@ -339,8 +363,9 @@ public final class Httpd extends TypedObject {
     /**
      * ssl-ocsp-response-max-age.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong sslOcspResponseMaxAge() {
         return readInteger("ssl-ocsp-response-max-age");
@@ -349,8 +374,9 @@ public final class Httpd extends TypedObject {
     /**
      * ssl-ocsp-response-time-skew.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong sslOcspResponseTimeSkew() {
         return readInteger("ssl-ocsp-response-time-skew");
@@ -359,8 +385,9 @@ public final class Httpd extends TypedObject {
     /**
      * ssl-port.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong sslPort() {
         return readInteger("ssl-port");
@@ -369,8 +396,9 @@ public final class Httpd extends TypedObject {
     /**
      * ssl-protocol.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> sslProtocol() {
         return readText("ssl-protocol");
@@ -379,20 +407,296 @@ public final class Httpd extends TypedObject {
     /**
      * ssl-verify-client.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> sslVerifyClient() {
-        return readText("ssl-verify-client");
+    public Optional<SslVerifyClient> sslVerifyClient() {
+        return readWord("ssl-verify-client", SslVerifyClient.values());
     }
 
     /**
      * ssl-verify-depth.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong sslVerifyDepth() {
         return readInteger("ssl-verify-depth");
+    }
+
+    /**
+     * api-ratelimit. Default: <code>150</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong apiRatelimit() {
+        return readInteger("api-ratelimit");
+    }
+
+    /**
+     * api-ratelimit-errcode. Default: <code>429</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong apiRatelimitErrcode() {
+        return readInteger("api-ratelimit-errcode");
+    }
+
+    /**
+     * api-requestlimit. Default: <code>20</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong apiRequestlimit() {
+        return readInteger("api-requestlimit");
+    }
+
+    /**
+     * max-connections-per-client. Default: <code>20</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong maxConnectionsPerClient() {
+        return readInteger("max-connections-per-client");
+    }
+
+    /**
+     * max-workers. Default: <code>25</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong maxWorkers() {
+        return readInteger("max-workers");
+    }
+
+    /**
+     * mpm-type. Default: <code>worker</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mpmType() {
+        return readText("mpm-type");
+    }
+
+    /**
+     * request-timeout. Default: <code>300</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong requestTimeout() {
+        return readInteger("request-timeout");
+    }
+
+    /**
+     * ssl-ocsp-use-request-nonce. Default: <code>on</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<SslOcspUseRequestNonce> sslOcspUseRequestNonce() {
+        return readWord("ssl-ocsp-use-request-nonce", SslOcspUseRequestNonce.values());
+    }
+
+    /** The words of <code>auth-pam-dashboard-timeout</code>. */
+    public enum AuthPamDashboardTimeout implements Word {
+        /** <code>off</code>. */
+        OFF("off"),
+        /** <code>on</code>. */
+        ON("on"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AuthPamDashboardTimeout(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>auth-pam-validate-ip</code>. */
+    public enum AuthPamValidateIp implements Word {
+        /** <code>off</code>. */
+        OFF("off"),
+        /** <code>on</code>. */
+        ON("on"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AuthPamValidateIp(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>hostname-lookup</code>. */
+    public enum HostnameLookup implements Word {
+        /** <code>double</code>. */
+        DOUBLE("double"),
+        /** <code>off</code>. */
+        OFF("off"),
+        /** <code>on</code>. */
+        ON("on"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        HostnameLookup(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>log-level</code>. */
+    public enum LogLevel implements Word {
+        /** <code>alert</code>. */
+        ALERT("alert"),
+        /** <code>crit</code>. */
+        CRIT("crit"),
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>emerg</code>. */
+        EMERG("emerg"),
+        /** <code>error</code>. */
+        ERROR("error"),
+        /** <code>info</code>. */
+        INFO("info"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        /** <code>warn</code>. */
+        WARN("warn"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        LogLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ssl-ocsp-enable</code>. */
+    public enum SslOcspEnable implements Word {
+        /** <code>on</code>. */
+        ON("on"),
+        /** <code>off</code>. */
+        OFF("off"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SslOcspEnable(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ssl-ocsp-override-responder</code>. */
+    public enum SslOcspOverrideResponder implements Word {
+        /** <code>on</code>. */
+        ON("on"),
+        /** <code>off</code>. */
+        OFF("off"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SslOcspOverrideResponder(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ssl-verify-client</code>. */
+    public enum SslVerifyClient implements Word {
+        /** <code>no</code>. */
+        NO("no"),
+        /** <code>require</code>. */
+        REQUIRE("require"),
+        /** <code>optional</code>. */
+        OPTIONAL("optional"),
+        /** <code>optional-no-ca</code>. */
+        OPTIONAL_NO_CA("optional-no-ca"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SslVerifyClient(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ssl-ocsp-use-request-nonce</code>. */
+    public enum SslOcspUseRequestNonce implements Word {
+        /** <code>on</code>. */
+        ON("on"),
+        /** <code>off</code>. */
+        OFF("off"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SslOcspUseRequestNonce(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

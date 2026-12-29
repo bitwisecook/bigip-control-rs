@@ -1,0 +1,15 @@
+digraph async_commit {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    draft [label="Local transaction draft"];
+    admission [label="Check and admit request"];
+    run [label="Durable run"];
+    wait [label="Caller waits for outcome"];
+    outcome [label="Read outcome from the same run"];
+    draft -> admission [label="Commit"];
+    admission -> run [label="Admission recorded"];
+    run -> outcome [label="Continues after admission"];
+    run -> wait [style=dashed, label="Handle"];
+    wait -> outcome [label="Resume waiting if interrupted"];
+}

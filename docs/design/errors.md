@@ -6,6 +6,44 @@ This page is part of the [design](workspace.md). The [language manuals](../../bi
 
 A program sees a network failure only when the library cannot hide it safely. The library tries again where a second try cannot do harm, and it stops where a second try could apply a change two times. When it stops, the program gets one error, in the native form of its language, with the same structured facts in every language.
 
+[Checked execution boundaries](execution-timelines.md) · [Caller waits and cancellation](async-calls.md#run-admission-and-caller-waits) · [Glossary](../glossary.rst)
+
+## Error handling by language
+
+Open the manual for the language and runtime that your program uses. These pages show how to read an error, inspect the original run or recover where the binding supports it.
+
+| Runtime | Manual |
+| --- | --- |
+| Rust | [Errors and recovery](../../crates/control/docs/errors-and-recovery.md) |
+| Python | [Errors and recovery](../../bindings/python/docs/errors.md) |
+| Go | [Errors and recovery](../../bindings/go/docs/errors-and-recovery.md) |
+| C and C++ | [C errors and recovery](../../bindings/c/docs/errors-and-recovery.md) · [C++ errors and recovery](../../bindings/cpp/docs/errors-and-recovery.md) |
+| Tcl and Ruby | [Tcl errors and recovery](../../bindings/tcl/docs/errors.md) · [Ruby errors and recovery](../../bindings/ruby/docs/checked-execution.md) |
+| Java and Kotlin | [Java errors and recovery](../../bindings/java/docs/errors.md) · [Kotlin errors and recovery](../../bindings/kotlin/docs/errors-and-recovery.md) |
+| JavaScript and TypeScript in Node.js | [JavaScript recovery](../../bindings/js/docs/javascript/checked-execution.md) · [TypeScript error narrowing](../../bindings/js/docs/typescript/checked-execution.md) |
+| WebAssembly in a browser | [Inspect and recover a browser fixture](../../bindings/wasm/docs/checked-execution.md) |
+| Swift | [Errors and recovery](../../bindings/swift/docs/errors-and-recovery.md) |
+
+## Use delivery evidence to choose the next action
+
+The driver records the native reply or transport [delivery](../glossary.rst#term-Delivery) evidence. The executor records an attempt when it admits work. If the driver might have sent a change, reopen the same run and use its recorded evidence to find the outcome.
+
+<a id="errors-flow-diagram"></a>
+
+<!-- diagram: linked execution-flow -->
+
+![The host submits a request ID. The journal stores the admitted run. The worker sends a scoped attempt and verifies its effect.](../guides/execution-flow.svg)
+
+[Inspect Python errors](../../bindings/python/docs/adaptor.md#errors) · [Recover an admitted Python run](async-calls.md#recovering-an-admitted-run) · [Diagram source](../guides/execution-flow.dot)
+
+<a id="errors-worked-example"></a>
+
+In a checkout with the Python binding installed, run the fixture below. It opens the same admitted run through the blocking and asynchronous facades. Both report `committed`.
+
+```bash
+python bindings/python/examples/adaptor/durable_run.py
+```
+
 ## Retries
 
 ### Which layer tries again
@@ -43,6 +81,7 @@ The adaptor classifies a failure by the transport event, the HTTP status, and th
 | Connection refused, reset or closed; TLS or SSH failure; no reply before the exchange limit | `unavailable` | By the retry class and the delivery |
 | A TLS certificate or an SSH host key that is not trusted | `integrity` | No second try. The request was not sent. |
 | HTTP 502, 503 or 504; the REST service restarts; the configuration database is not in the running phase | `unavailable` | By the retry class. The driver waits for the running phase. |
+| HTTP 400 or 500 without a reason: a message with only the sender and the method, a page of the web server, or no message | `unavailable` | By the retry class. The REST service stops waiting for a write after about 60 seconds, and the write goes on, so the delivery of a write is `maybe-delivered`. A read that waits for that write can get the same reply. |
 | HTTP 401 with an expired token | `unauthenticated` | One login, then again as `NotSent`, because the device did not act on the request |
 | HTTP 429, a limit of tokens or sessions, a task already in progress | `exhausted` | After the delay that the device gives, or a backoff |
 | Every other class | Not transient | No second try |
@@ -86,6 +125,7 @@ The run says `committed`, and its inverse does not bring these values back.
 
 - **The call budget.** Each `Call` carries a deadline and a cancellation. A second try never goes past the deadline. The driver gives the remaining budget to each exchange.
 - **The policy.** A `RetryPolicy` sets the maximum attempts, the first delay, the factor, the maximum delay and the jitter. It also sets the classes that the driver can try again: by default, all except `once` and `replace`. A caller can make the policy stricter, never looser than the class.
+- **A limit of requests.** After a 429, a read waits as long as `Retry-After` says, or 1 s, 2 s, 4 s and then 8 s. It ends after 30 s of such waits, or at the deadline, and gives the 429. `RetryPolicy::limit_wait` sets the 30 s. These tries are not in the maximum attempts. A write never goes again after a 429, because no test shows that BIG-IP never acts on such a request.
 - **The device.** The [rate limiter](api/operations.md) gives one budget for each device, tenant and site. After a number of failures in sequence, the driver marks the session `unavailable` for a time, and calls fail at once with that problem.
 - **Reconnection.** The transport opens a new connection and the driver logs in with the same account, so a REST transaction stays reachable. A tmsh session loses its folder and its open transaction. The driver sends its first lines again, such as `cd`, and starts the transaction again only if `submit` was not sent.
 - **A new incarnation.** When the device restarted, its revision incarnation changes. The adaptor reads the views again before a write.
@@ -150,7 +190,7 @@ Every error has the same fields in every language, with the names in the style o
 | `run` | The handle of the run, when a wait stopped after admission |
 | `device` | The authority, the name of the address, the build and the account |
 | `source` | The layer, the driver and the transport |
-| `native` | The HTTP status, the message ID, the native kind and the redacted native text. For people and tests only. |
+| `native` | The HTTP status, the message ID, the native kind and the redacted native text. For people and tests only. `os_error` is the POSIX name of the network error of this host, such as `ECONNREFUSED`, and is there only when the transport had one. |
 | `attempts` | The number of tries, and for each try its time, class and delivery |
 | `attempt` | For `InDoubtError`: an opaque reference to the attempt. Its text, for a person only, names the native transaction or task. The receipt stays in the journal. |
 | `audit` | For `InDoubtError` and `IntegrityError`: the [audit](layers.md#audit-after-recovery) of the readback, with the three values of each field |
@@ -331,7 +371,7 @@ try {
 ```
 
 - Each class extends its [built-in type](#built-in-base-types), such as `PartialError extends AggregateError` and `InvalidError extends TypeError` or `RangeError`, with `name`, `cause` and readonly fields. `BigipError` checks a brand in `Symbol.hasInstance`, so `instanceof BigipError` matches every type.
-- `class` is a string union of the classes, so TypeScript narrows on it, as on the field `class` of every other language. `isBigipError` works when two copies of the package are loaded and `instanceof` does not.
+- `kind` and `class` are closed string unions. Test `kind` first: an error in doubt keeps the class of its last try, so `class` alone does not select one type. After `kind === "error"`, TypeScript narrows on `class`. `AnyBigipError` is the union of all the classes. A class that the package does not know gives an `UnknownBigipError` with the class `unknown`, which is never retryable. `isBigipError` works when two copies of the package are loaded and `instanceof` does not.
 - A rejected promise carries the error.
 - `isRetryable(e)` gives the answer of the [rule](#one-taxonomy). `InDoubtError` never has the name `TimeoutError` or `AbortError`.
 - An `AbortSignal` stops the wait, and the promise rejects with `signal.reason`. The run continues, as [async calls](async-calls.md#rules-for-every-language) say. A deadline before an effect was possibly delivered gives an error with the name `TimeoutError`, and after it `InDoubtError`.
@@ -434,9 +474,11 @@ Where a language has built-in error types, each type of the taxonomy also extend
   - A type that extends `OSError` sets `errno` and `strerror`, such as `ECONNREFUSED` for a refused connection.
   - `PartialError` overrides `derive`, so `except*` keeps the type in each part.
 
-### Across the bridge
+<a id="across-the-bridge"></a>
 
-The protocol carries the full error, not only a code and a message:
+### Across the language boundary
+
+The native protocol carries the complete error record.
 
 ```json
 {"version": 1, "error": {"code": "bigip.lock.held", "class": "conflict", "retry": {"advice": "after-delay", "seconds": 30},
@@ -447,7 +489,7 @@ The protocol carries the full error, not only a code and a message:
 ```
 
 - Each binding makes its native error from this record. No binding decides a class from a code or a message.
-- The bridge uses codes of the taxonomy, such as `bigip.edit.refused`, `bigip.deploy.blocked` and `bigip.read.failed`.
+- The protocol uses codes of the taxonomy, such as `bigip.edit.refused`, `bigip.deploy.blocked` and `bigip.read.failed`.
 - The binding protocol projects `refused`, `exhausted` and `internal` as `Rejected`, `Busy` and `Unrecognised` for SDK error details.
 
 ## Tests

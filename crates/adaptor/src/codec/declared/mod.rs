@@ -40,6 +40,7 @@ mod rehearsal;
 mod requests;
 #[cfg(test)]
 mod tests;
+mod view;
 
 pub use check::{Blocker, Check};
 pub use compare::{
@@ -52,6 +53,8 @@ pub(crate) use protected::is_protected;
 #[cfg(not(target_family = "wasm"))]
 pub use rehearsal::{Applied, ApplyError, Fault, Rehearsal};
 pub use requests::application_paths;
+pub use view::{DeclaredView, SOURCE, document_view};
+pub(crate) use view::{leave_unread, parts};
 
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -606,6 +609,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         out.push(Unit {
             key: key.clone(),
             route: ROUTE.into(),
+            driver: None,
             guarantee: Guarantee::Atomic,
             baseline: object.provenance.revision,
             baseline_digest: digest,

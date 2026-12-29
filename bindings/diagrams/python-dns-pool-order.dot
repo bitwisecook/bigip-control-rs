@@ -1,0 +1,13 @@
+digraph python_dns_pool_order {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="Device.load\nLoad from the local SCF"];
+    wide_ip [label="WideipA\nDNS name and A record policy"];
+    entry [label="WideipAPool\nOne pool entry: order and ratio"];
+    pool [label="PoolA\nMember-selection settings"];
+    member [label="PoolAMember\nOne target: member order and ratio"];
+    view -> wide_ip;
+    wide_ip -> entry [label="pools"];
+    entry -> pool [label="load by pool name"];
+    pool -> member [label="members"];
+}

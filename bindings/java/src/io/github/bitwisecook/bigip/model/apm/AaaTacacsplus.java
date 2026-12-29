@@ -8,9 +8,12 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +22,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>apm/aaa/tacacsplus</code>. Access: read.
  */
-public final class AaaTacacsplus extends TypedObject {
+public final class AaaTacacsplus extends TypedObject implements Named<AaaTacacsplus> {
     /** The kind. */
     public static final String KIND = "apm/aaa/tacacsplus";
 
@@ -27,70 +30,79 @@ public final class AaaTacacsplus extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AaaTacacsplus(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, AaaTacacsplus> allIn(View view) {
-        return all(view, KIND, AaaTacacsplus::new);
+    public AaaTacacsplus(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * address.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> address() {
-        return readText("address");
+    public Optional<Address> address() {
+        return readAddress("address");
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * auth-service. Default: <code>ppp</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> authService() {
-        return readText("auth-service");
+    public Optional<AuthService> authService() {
+        return readWord("auth-service", AuthService.values());
     }
 
     /**
      * auth-type. Default: <code>pap</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> authType() {
-        return readText("auth-type");
+    public Optional<AuthType> authType() {
+        return readWord("auth-type", AuthType.values());
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -99,48 +111,75 @@ public final class AaaTacacsplus extends TypedObject {
     /**
      * encrypt. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> encrypt() {
-        return readText("encrypt");
+    public Optional<Boolean> encrypt() {
+        return readFlag("encrypt");
     }
 
     /**
      * location-specific. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> locationSpecific() {
-        return readText("location-specific");
+    public Optional<Boolean> locationSpecific() {
+        return readFlag("location-specific");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * pool.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> pool() {
-        return readText("pool");
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Pool> pool() {
+        return poolLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #pool}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Pool>> poolLink() {
+        return readLink("pool", io.github.bitwisecook.bigip.model.ltm.Pool.class);
     }
 
     /**
      * port. Default: <code>49</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong port() {
         return readInteger("port");
@@ -149,28 +188,31 @@ public final class AaaTacacsplus extends TypedObject {
     /**
      * priv-lvl. Default: <code>min</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> privLvl() {
-        return readText("priv-lvl");
+    public Optional<PrivLvl> privLvl() {
+        return readWord("priv-lvl", PrivLvl.values());
     }
 
     /**
      * protocol. Default: <code>unknown</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> protocol() {
-        return readText("protocol");
+    public Optional<Protocol> protocol() {
+        return readWord("protocol", Protocol.values());
     }
 
     /**
      * secret.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> secret() {
         return readText("secret");
@@ -179,20 +221,195 @@ public final class AaaTacacsplus extends TypedObject {
     /**
      * service. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> service() {
-        return readText("service");
+    public Optional<Service> service() {
+        return readWord("service", Service.values());
     }
 
     /**
      * use-pool. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> usePool() {
-        return readText("use-pool");
+    public Optional<Boolean> usePool() {
+        return readFlag("use-pool");
+    }
+
+    /** The words of <code>auth-service</code>. */
+    public enum AuthService implements Word {
+        /** <code>arap</code>. */
+        ARAP("arap"),
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>fwproxy</code>. */
+        FWPROXY("fwproxy"),
+        /** <code>login</code>. */
+        LOGIN("login"),
+        /** <code>nasi</code>. */
+        NASI("nasi"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>ppp</code>. */
+        PPP("ppp"),
+        /** <code>pt</code>. */
+        PT("pt"),
+        /** <code>rcmd</code>. */
+        RCMD("rcmd"),
+        /** <code>x25</code>. */
+        X25("x25"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AuthService(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>auth-type</code>. */
+    public enum AuthType implements Word {
+        /** <code>arap</code>. */
+        ARAP("arap"),
+        /** <code>ascii</code>. */
+        ASCII("ascii"),
+        /** <code>chap</code>. */
+        CHAP("chap"),
+        /** <code>mschap</code>. */
+        MSCHAP("mschap"),
+        /** <code>pap</code>. */
+        PAP("pap"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AuthType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>priv-lvl</code>. */
+    public enum PrivLvl implements Word {
+        /** <code>max</code>. */
+        MAX("max"),
+        /** <code>min</code>. */
+        MIN("min"),
+        /** <code>user</code>. */
+        USER("user"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        PrivLvl(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>protocol</code>. */
+    public enum Protocol implements Word {
+        /** <code>atalk</code>. */
+        ATALK("atalk"),
+        /** <code>deccp</code>. */
+        DECCP("deccp"),
+        /** <code>ftp</code>. */
+        FTP("ftp"),
+        /** <code>http</code>. */
+        HTTP("http"),
+        /** <code>ip</code>. */
+        IP("ip"),
+        /** <code>ipx</code>. */
+        IPX("ipx"),
+        /** <code>lat</code>. */
+        LAT("lat"),
+        /** <code>lcp</code>. */
+        LCP("lcp"),
+        /** <code>osicp</code>. */
+        OSICP("osicp"),
+        /** <code>pad</code>. */
+        PAD("pad"),
+        /** <code>rlogin</code>. */
+        RLOGIN("rlogin"),
+        /** <code>telnet</code>. */
+        TELNET("telnet"),
+        /** <code>tn3270</code>. */
+        TN3270("tn3270"),
+        /** <code>unknown</code>. */
+        UNKNOWN("unknown"),
+        /** <code>vines</code>. */
+        VINES("vines"),
+        /** <code>vpdn</code>. */
+        VPDN("vpdn"),
+        /** <code>xremote</code>. */
+        XREMOTE("xremote"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Protocol(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>service</code>. */
+    public enum Service implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>arap</code>. */
+        ARAP("arap"),
+        /** <code>connection</code>. */
+        CONNECTION("connection"),
+        /** <code>firewall</code>. */
+        FIREWALL("firewall"),
+        /** <code>ppp</code>. */
+        PPP("ppp"),
+        /** <code>shell</code>. */
+        SHELL("shell"),
+        /** <code>slip</code>. */
+        SLIP("slip"),
+        /** <code>system</code>. */
+        SYSTEM("system"),
+        /** <code>tty-daemon</code>. */
+        TTY_DAEMON("tty-daemon"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Service(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

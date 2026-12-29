@@ -36,7 +36,7 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
         .filter(|known| known.kind.path().starts_with("gtm/pool/"))
         .flat_map(|known| super::text_entries(&known.kind))
         .map(|(_, kind)| {
-            KindSchema::new(kind.as_str())
+            let member = KindSchema::new(kind.as_str())
                 .field(
                     Field::new("member-order", Form::Integer).named("member-order", "memberOrder"),
                 )
@@ -46,8 +46,16 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
                         .opposite("disabled", "disabled")
                         .omitted("true"),
                 )
-                .field(Field::new("description", Form::Text).keywords(&["none"]))
-                .field(Field::new("monitor", Form::Text))
+                .field(Field::new("description", Form::Text).keywords(&["none"]));
+            // A member of another type has no monitor, and REST drops one
+            // without a message.
+            let monitor = Field::new("monitor", Form::Text)
+                .keywords(&["none"])
+                .omitted("default");
+            match kind.path().as_str() {
+                "gtm/pool/a/members" | "gtm/pool/aaaa/members" => member.field(monitor),
+                _ => member,
+            }
         });
     let devices = KindSchema::new(DEVICE)
         .field(Field::new(ADDRESSES, Form::Text))
@@ -157,7 +165,10 @@ pub(crate) fn full_names(input: &mut Input, folder: &str) {
     for (field, text) in &mut input.words {
         let new = match &**field {
             "datacenter" | "prober-pool" | "explicit-link-name" => full(text),
-            "monitor" => rule(text),
+            "monitor" => match rule(text) {
+                rule if rule == super::NO_MONITOR => "none".to_owned(),
+                rule => rule,
+            },
             // The type of the pool goes first, such as `a /Common/last`.
             "last-resort-pool" => match text.split_once(' ') {
                 Some((kind, name)) => format!("{kind} {}", full(name.trim())),

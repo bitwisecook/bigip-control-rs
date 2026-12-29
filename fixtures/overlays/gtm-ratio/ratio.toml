@@ -1,0 +1,15 @@
+# Synthetic LAB-27 case only. The public catalogue must refuse this operation.
+[source]
+name = "acceptance-fixture-gtm-ratio"
+origin = "Fixture only: no device has qualified this write"
+scope = "private"
+layer = "reviewed"
+
+[[capability]]
+id = "gtm/pool/a#set-member-field@tmsh-transaction"
+operation = "set-member-field"
+kind = "gtm/pool/a"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"

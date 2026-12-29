@@ -1,0 +1,17 @@
+digraph python_onboarding_security_analytics {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    block [label="SecurityAnalytics\nRead declared collection settings"];
+    acl [label="acl_rules\nRead rule collection fields"];
+    dns [label="dns\nRead DNS collection fields"];
+    dos [label="dos_l2_l4\nRead DoS telemetry fields"];
+    errors [label="l3_l4_errors\nRead error telemetry fields"];
+    projection [label="AnalyticsSettings\nRead explicit projected fields"];
+    publisher [label="AnalyticsSettingsLinks.publisher\nInspect the named publisher link"];
+    block -> acl;
+    block -> dns;
+    block -> dos;
+    block -> errors;
+    block -> projection;
+    projection -> publisher;
+}

@@ -363,6 +363,18 @@ facts = { class = "invalid", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.activation.sync-unread"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.activation.synchronised"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.adaptor.authority"
 facts = { class = "not-found", advice = "never", template = "" }
 
@@ -483,6 +495,12 @@ facts = { class = "any", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.archive.variable"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.artefact.exists"
 facts = { class = "conflict", advice = "never", template = "" }
 
@@ -508,13 +526,43 @@ facts = { class = "invalid", advice = "never", template = "the name of a UCS end
 part = "errors"
 record = "code"
 id = "bigip.artefact.passphrase"
-facts = { class = "denied", advice = "never", template = "the device does not permit the export of a UCS or an SCF without a passphrase; give a passphrase" }
+facts = { class = "denied", advice = "never", template = "the db variable security.configexport is false, so the SDK exports no UCS or SCF without a passphrase; use a UCS with a passphrase, or set permit_unencrypted_export" }
 
 [[record]]
 part = "errors"
 record = "code"
 id = "bigip.artefact.save"
 facts = { class = "denied", advice = "never", template = "a UCS saves the running configuration of all partitions first; permit the save to make one" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.artefact.agent-socket"
+facts = { class = "refused", advice = "never", template = "the encrypted UCS save over REST did not succeed: an earlier encrypted save over tmsh left {sockets}, which stops it. Remove it, and then save again" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.artefact.unencrypted"
+facts = { class = "denied", advice = "never", template = "{reason}, so the SDK exports no UCS or SCF without encryption; use a UCS with a passphrase, or set permit_unencrypted_export" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.as3.busy"
+facts = { class = "conflict", advice = "after-delay", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.as3.invalid"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.as3.unsupported"
+facts = { class = "unsupported", advice = "never", template = "" }
 
 [[record]]
 part = "errors"
@@ -533,6 +581,12 @@ part = "errors"
 record = "code"
 id = "bigip.audit.integrity"
 facts = { class = "integrity", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.bash.version"
+facts = { class = "integrity", advice = "operator-action", template = "the Bash login did not return its version" }
 
 [[record]]
 part = "errors"
@@ -569,6 +623,12 @@ part = "errors"
 record = "code"
 id = "bigip.call.deadline"
 facts = { class = "deadline", advice = "never", template = "the deadline of the call passed" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.call.no-wait"
+facts = { class = "unsupported", advice = "after-delay", template = "the call has to wait, and a browser cannot: call again later" }
 
 [[record]]
 part = "errors"
@@ -711,6 +771,12 @@ facts = { class = "unsupported", advice = "never", template = "a copy of an acce
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.copy.kept"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.copy.shared"
 facts = { class = "invalid", advice = "never", template = "" }
 
@@ -719,6 +785,18 @@ part = "errors"
 record = "code"
 id = "bigip.copy.superseded"
 facts = { class = "invalid", advice = "never", template = "traffic uses {copy} and not the original, so a change of {owner} has no effect on traffic: change the copy" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.copy.sync-unread"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.copy.synchronised"
+facts = { class = "unsupported", advice = "never", template = "" }
 
 [[record]]
 part = "errors"
@@ -771,8 +849,62 @@ facts = { class = "invalid", advice = "never", template = "invalid Declarative A
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.declared.document"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.declared.kind"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.connection.row-limit"
+facts = { class = "invalid", advice = "never", template = "the device returned more connections than the requested row budget" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.device.identity-changed"
 facts = { class = "integrity", advice = "never", template = "the identity of the device changed during the read", protocol = "wrong_device" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.device.identity-unknown"
+facts = { class = "unsupported", advice = "never", template = "the {driver} driver cannot show which device it reaches: its account sees no device list and no base MAC of the hardware" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.document.device"
+facts = { class = "invalid", advice = "never", template = "the document does not name the device that it configures" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.document.missing"
+facts = { class = "invalid", advice = "never", template = "the document does not have a necessary property" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.document.name"
+facts = { class = "invalid", advice = "never", template = "the document does not give the name of this object" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.document.no-object"
+facts = { class = "not-found", advice = "never", template = "the document has no object with this name" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.document.type"
+facts = { class = "invalid", advice = "never", template = "a value of the document has another type than its property" }
 
 [[record]]
 part = "errors"
@@ -861,8 +993,20 @@ facts = { class = "invalid", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.fast.invalid"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.fast.unsupported"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.fence.lost-race"
-facts = { class = "conflict", advice = "refresh", template = "an attempt of a different run committed the fence" }
+facts = { class = "conflict", advice = "refresh", template = "another run changed the object first, so this run changed nothing" }
 
 [[record]]
 part = "errors"
@@ -975,8 +1119,38 @@ facts = { class = "unavailable", advice = "after-delay", template = "the system 
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.firewall.schedule"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.interface.conflict"
 facts = { class = "internal", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.inventory.authority"
+facts = { class = "integrity", advice = "operator-action", template = "an inventory record belongs to a different configuration authority" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.inventory.continuation"
+facts = { class = "stale", advice = "refresh", template = "the continuation belongs to another inventory scan" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.inventory.duplicate"
+facts = { class = "integrity", advice = "operator-action", template = "the observation contains conflicting records for one inventory key" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.inventory.scope"
+facts = { class = "invalid", advice = "never", template = "inventory requires a concrete kind and an exact partition name if supplied" }
 
 [[record]]
 part = "errors"
@@ -1065,6 +1239,12 @@ facts = { class = "unsupported", advice = "never", template = "this route has no
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.log.too-many-lines"
+facts = { class = "invalid", advice = "never", template = "the log has too many lines since {since}; start later" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.naming.conflict"
 facts = { class = "conflict", advice = "operator-action", template = "" }
 
@@ -1125,6 +1305,18 @@ facts = { class = "not-found", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.preview.as3"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.as3-unchecked"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.preview.changed"
 facts = { class = "any", advice = "never", template = "the baseline changed after the preview" }
 
@@ -1145,6 +1337,12 @@ part = "errors"
 record = "code"
 id = "bigip.preview.incomplete-baseline"
 facts = { class = "stale", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.inherited"
+facts = { class = "unsupported", advice = "never", template = "" }
 
 [[record]]
 part = "errors"
@@ -1191,8 +1389,56 @@ facts = { class = "invalid", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.preview.state"
+facts = { class = "conflict", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.variable-default"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.variable-fixed"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.variable-state"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.variable-unproven"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.variable-value"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.preview.stored"
 facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.unchecked-name"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.unproven-write"
+facts = { class = "unsupported", advice = "never", template = "" }
 
 [[record]]
 part = "errors"
@@ -1281,6 +1527,18 @@ facts = { class = "any", advice = "never", template = "the connection or the rea
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.read.quotation-mark"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.recovery.driver"
+facts = { class = "unsupported", advice = "never", template = "the {driver} driver carries this change, and the device does not have it" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.release.changed"
 facts = { class = "stale", advice = "refresh", template = "" }
 
@@ -1305,6 +1563,12 @@ facts = { class = "unsupported", advice = "never", template = "the device does n
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.rest.token-limit"
+facts = { class = "exhausted", advice = "after-delay", template = "the account has the maximum number of login tokens on the device. Close other sessions of this account, or try again after their tokens end" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.rest.reply"
 facts = { class = "any", advice = "never", template = "the transaction has no ID" }
 
@@ -1319,6 +1583,12 @@ part = "errors"
 record = "code"
 id = "bigip.revert.copy"
 facts = { class = "stale", advice = "never", template = "traffic no longer uses {copy}, so {key} cannot take its place again" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.revert.gone"
+facts = { class = "stale", advice = "operator-action", template = "the run made {entries}, and the device no longer shows it under this name: it was removed, or it stays on the device under another name" }
 
 [[record]]
 part = "errors"
@@ -1347,6 +1617,12 @@ facts = { class = "integrity", advice = "operator-action", template = "the journ
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.run.closure"
+facts = { class = "invalid", advice = "never", template = "the end of a run in doubt needs an actor and a reason" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.run.failed"
 facts = { class = "any", advice = "never", template = "" }
 
@@ -1361,6 +1637,12 @@ part = "errors"
 record = "code"
 id = "bigip.run.lock"
 facts = { class = "integrity", advice = "operator-action", template = "the record of a lock does not parse" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.run.not-closable"
+facts = { class = "conflict", advice = "never", template = "" }
 
 [[record]]
 part = "errors"
@@ -1391,6 +1673,42 @@ part = "errors"
 record = "code"
 id = "bigip.run.units"
 facts = { class = "invalid", advice = "never", template = "the run has no unit left to submit" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.save.partitions"
+facts = { class = "invalid", advice = "never", template = "name one partition or more to save, without Common" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.budget"
+facts = { class = "exhausted", advice = "after-delay", template = "RRD history exceeded the response budget" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.deadline"
+facts = { class = "deadline", advice = "never", template = "the appliance RRD read expired" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.fetch"
+facts = { class = "refused", advice = "never", template = "the appliance refused the RRD read" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.query"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.reply"
+facts = { class = "integrity", advice = "operator-action", template = "" }
 
 [[record]]
 part = "errors"
@@ -1509,6 +1827,18 @@ facts = { class = "refused", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.tmsh.no-kind"
+facts = { class = "unsupported", advice = "never", template = "tmsh does not have this kind of object, because of the version, the modules or the role of the account" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tmsh.unescaped-variable"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.tmstat.changing"
 facts = { class = "stale", advice = "refresh", template = "a writer was changing the segment when it was saved" }
 
@@ -1553,6 +1883,12 @@ part = "errors"
 record = "code"
 id = "bigip.transaction.switch"
 facts = { class = "any", advice = "never", template = "a switch needs a unit" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transport.bash-login"
+facts = { class = "unsupported", advice = "never", template = "the account did not prove a Bash login; no device command was sent" }
 
 [[record]]
 part = "errors"
@@ -1619,6 +1955,12 @@ part = "errors"
 record = "code"
 id = "bigip.transport.ssh"
 facts = { class = "any", advice = "never", template = "the shell status is missing" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transport.tmsh-over-shell"
+facts = { class = "any", advice = "never", template = "" }
 
 [[record]]
 part = "errors"
@@ -1731,13 +2073,43 @@ facts = { class = "invalid", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.view.not-found"
+facts = { class = "not-found", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.view.not-loaded"
 facts = { class = "invalid", advice = "never", template = "" }
 
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.view.not-provided"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.view.not-readable"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.view.not-recognised"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.view.not-visible"
+facts = { class = "denied", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.view.part"
 facts = { class = "invalid", advice = "never", template = "" }
 
 [[record]]
@@ -2107,3 +2479,21 @@ part = "errors"
 record = "code"
 id = "bigip.baseline.readiness"
 facts = { class = "unsupported", advice = "never", template = "no driver observes device baseline readiness" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.inventory.budget"
+facts = { class = "exhausted", advice = "never", template = "the projected REST collection exceeds its row limit" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.inventory.projection"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.inventory.reply"
+facts = { class = "integrity", advice = "operator-action", template = "" }

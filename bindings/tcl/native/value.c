@@ -284,7 +284,8 @@ key_out(State *state, const bigip_key *key)
     return Tcl_NewListObj(parent != NULL ? 3 : 2, parts);
 }
 
-/* Makes the key of a value from key_out on a device. The caller frees it. */
+/* Makes the key of a value from key_out. A device, if there is one, checks the kind. The caller
+ * frees the key. */
 int
 key_in(Tcl_Interp *interp, State *state, const bigip_device *device, Tcl_Obj *value, bigip_key **key)
 {
@@ -293,7 +294,7 @@ key_in(Tcl_Interp *interp, State *state, const bigip_device *device, Tcl_Obj *va
     if (Tcl_ListObjGetElements(NULL, value, &count, &parts) != TCL_OK ||
         (count != 2 && count != 3)) {
         return invalid(
-            interp, "a key is a list of a kind and a name, as $device key and ::bigip::part give");
+            interp, "a key is a list of a kind and a name, as $object ref and $device ref give");
     }
     bigip_key *owner = NULL;
     if (count == 3 && key_in(interp, state, device, parts[2], &owner) != TCL_OK) {
@@ -304,7 +305,8 @@ key_in(Tcl_Interp *interp, State *state, const bigip_device *device, Tcl_Obj *va
     const char *kind = arena_text(&arena, state, parts[0]);
     const char *name = arena_text(&arena, state, parts[1]);
     bigip_result result = owner != NULL ? bigip_key_part(owner, kind, name, key, &error)
-                                        : bigip_device_key(device, kind, name, key, &error);
+               : device != NULL        ? bigip_device_key(device, kind, name, key, &error)
+                                       : bigip_key_new(kind, name, key, &error);
     bigip_key_free(owner);
     arena_free(&arena);
     return result == BIGIP_SUCCEEDED ? TCL_OK : fail(interp, state, error);

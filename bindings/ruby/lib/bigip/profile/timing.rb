@@ -35,15 +35,20 @@ module BigIP
     end
   end
 
-  # The identity and the software version of the appliance that returned a sample.
+  # The software of a device: its version, such as "21.1.0", and its build, such as "0.0.3". A sample
+  # also has the member: the appliance that returned it.
   class DeviceIdentity
     attr_reader :member, :version, :build
 
     def initialize(fields)
-      @member = fields.fetch("member").freeze
+      @member = fields["member"]&.freeze
       @version = fields.fetch("version").freeze
       @build = fields.fetch("build").freeze
       freeze
+    end
+
+    def to_s
+      "#{version} build #{build}"
     end
   end
 

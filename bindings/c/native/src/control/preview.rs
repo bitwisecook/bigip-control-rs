@@ -191,6 +191,7 @@ pub extern "C" fn bigip_preview_ready(preview: Option<&PreviewHandle>) -> bool {
 }
 
 /// The whole preview as JSON: changes, units, requirements and blockers.
+/// `requirements` is there only when a load must still read objects.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_preview_json(preview: Option<&PreviewHandle>) -> *const c_char {
     borrowed(preview.map(|p| &p.json))

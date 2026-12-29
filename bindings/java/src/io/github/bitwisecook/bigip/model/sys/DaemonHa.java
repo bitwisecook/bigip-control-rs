@@ -8,9 +8,11 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +21,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>sys/daemon-ha</code>. Access: read.
  */
-public final class DaemonHa extends TypedObject {
+public final class DaemonHa extends TypedObject implements Named<DaemonHa> {
     /** The kind. */
     public static final String KIND = "sys/daemon-ha";
 
@@ -27,30 +29,22 @@ public final class DaemonHa extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DaemonHa(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, DaemonHa> allIn(View view) {
-        return all(view, KIND, DaemonHa::new);
+    public DaemonHa(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -59,28 +53,31 @@ public final class DaemonHa extends TypedObject {
     /**
      * heartbeat. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> heartbeat() {
-        return readText("heartbeat");
+    public Optional<Boolean> heartbeat() {
+        return readFlag("heartbeat");
     }
 
     /**
      * heartbeat-action. Default: <code>restart</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> heartbeatAction() {
-        return readText("heartbeat-action");
+    public Optional<ValueOrText<HeartbeatAction>> heartbeatAction() {
+        return readOpenWord("heartbeat-action", HeartbeatAction.values());
     }
 
     /**
      * not-running-action. Default: <code>go-offline-downlinks</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> notRunningAction() {
         return readText("not-running-action");
@@ -89,20 +86,50 @@ public final class DaemonHa extends TypedObject {
     /**
      * running. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> running() {
-        return readText("running");
+    public Optional<Boolean> running() {
+        return readFlag("running");
     }
 
     /**
      * running-timeout. Default: <code>10</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong runningTimeout() {
         return readInteger("running-timeout");
+    }
+
+    /** The words of <code>heartbeat-action</code>. */
+    public enum HeartbeatAction implements Word {
+        /** <code>go-offline</code>. */
+        GO_OFFLINE("go-offline"),
+        /** <code>go-offline-downlinks-restart</code>. */
+        GO_OFFLINE_DOWNLINKS_RESTART("go-offline-downlinks-restart"),
+        /** <code>go-offline-restart</code>. */
+        GO_OFFLINE_RESTART("go-offline-restart"),
+        /** <code>reboot</code>. */
+        REBOOT("reboot"),
+        /** <code>restart</code>. */
+        RESTART("restart"),
+        /** <code>restart-all</code>. */
+        RESTART_ALL("restart-all"),
+        ;
+
+        private final String text;
+
+        HeartbeatAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

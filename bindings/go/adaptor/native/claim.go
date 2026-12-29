@@ -52,7 +52,7 @@ func (device *Device) Claims(keys []Key) ([]*Claim, error) {
 	defer device.h.done()
 	var args memory
 	defer args.release()
-	handles, count := cKeys(ptr, &args, keys)
+	handles, count := cKeys(&args, keys)
 	if args.err != nil {
 		return nil, args.err
 	}
@@ -65,13 +65,13 @@ func (device *Device) Claims(keys []Key) ([]*Claim, error) {
 }
 
 // cKeys makes the keys of the library as an array. The memory frees them.
-func cKeys(device unsafe.Pointer, args *memory, keys []Key) (**C.bigip_key, C.size_t) {
+func cKeys(args *memory, keys []Key) (**C.bigip_key, C.size_t) {
 	if len(keys) == 0 {
 		return nil, 0
 	}
 	handles := unsafe.Slice((**C.bigip_key)(args.alloc(uintptr(len(keys))*unsafe.Sizeof((*C.bigip_key)(nil)))), len(keys))
 	for index, key := range keys {
-		handles[index] = cKey(device, args, key)
+		handles[index] = cKey(args, key)
 	}
 	return &handles[0], C.size_t(len(keys))
 }
@@ -102,7 +102,7 @@ func (device *Device) ownership(ctx context.Context, keys []Key, adoption Adopti
 			settings.expected = (*C.bigip_view)(expected)
 		}
 	}
-	handles, count := cKeys(ptr, args, keys)
+	handles, count := cKeys(args, keys)
 	found, err := wait(ctx, holds, args, func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
 		settings.call = call
 		return work((*C.bigip_device)(ptr), handles, count, settings, (**C.bigip_claims)(unsafe.Pointer(out)), problem)

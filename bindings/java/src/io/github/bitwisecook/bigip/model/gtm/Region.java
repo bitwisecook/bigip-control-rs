@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.gtm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.BigipObject;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +22,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>gtm/region</code>. Access: read.
  */
-public final class Region extends TypedObject {
+public final class Region extends TypedObject implements Named<Region> {
     /** The kind. */
     public static final String KIND = "gtm/region";
 
@@ -26,40 +30,46 @@ public final class Region extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Region(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, Region> allIn(View view) {
-        return all(view, KIND, Region::new);
+    public Region(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * db-type. Default: <code>user</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> dbType() {
         return readText("db-type");
@@ -68,10 +78,232 @@ public final class Region extends TypedObject {
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
+    }
+
+    /**
+     * continent.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Continent>> continent() {
+        return readOpenWord("continent", Continent.values());
+    }
+
+    /**
+     * country.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> country() {
+        return readText("country");
+    }
+
+    /**
+     * datacenter.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Datacenter> datacenter() {
+        return datacenterLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #datacenter}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Datacenter>> datacenterLink() {
+        return readLink("datacenter", Datacenter.class);
+    }
+
+    /**
+     * geoip-isp.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> geoipIsp() {
+        return readText("geoip-isp");
+    }
+
+    /**
+     * isp.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Isp> isp() {
+        return readWord("isp", Isp.values());
+    }
+
+    /**
+     * not.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Not>> not() {
+        return readOpenWord("not", Not.values());
+    }
+
+    /**
+     * pool.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BigipObject> pool() {
+        return poolLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #pool}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> poolLink() {
+        return readLink("pool", BigipObject.class);
+    }
+
+    /**
+     * region-name.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Region> regionName() {
+        return regionNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #regionName}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Region>> regionNameLink() {
+        return readLink("region-name", Region.class);
+    }
+
+    /**
+     * state.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> state() {
+        return readText("state");
+    }
+
+    /** The words of <code>continent</code>. */
+    public enum Continent implements Word {
+        /** <code>Africa</code>. */
+        AFRICA("Africa"),
+        /** <code>Antarctica</code>. */
+        ANTARCTICA("Antarctica"),
+        /** <code>Asia</code>. */
+        ASIA("Asia"),
+        /** <code>Australia</code>. */
+        AUSTRALIA("Australia"),
+        /** <code>Europe</code>. */
+        EUROPE("Europe"),
+        /** <code>unknown</code>. */
+        UNKNOWN("unknown"),
+        ;
+
+        private final String text;
+
+        Continent(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>isp</code>. */
+    public enum Isp implements Word {
+        /** <code>AOL</code>. */
+        AOL("AOL"),
+        /** <code>BeijingCNC</code>. */
+        BEIJINGCNC("BeijingCNC"),
+        /** <code>CNC</code>. */
+        CNC("CNC"),
+        /** <code>ChinaTelecom</code>. */
+        CHINATELECOM("ChinaTelecom"),
+        /** <code>Comcast</code>. */
+        COMCAST("Comcast"),
+        /** <code>Earthlink</code>. */
+        EARTHLINK("Earthlink"),
+        /** <code>ShanghaiCNC</code>. */
+        SHANGHAICNC("ShanghaiCNC"),
+        /** <code>ShanghaiTelecom</code>. */
+        SHANGHAITELECOM("ShanghaiTelecom"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Isp(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>not</code>. */
+    public enum Not implements Word {
+        /** <code>continent</code>. */
+        CONTINENT("continent"),
+        /** <code>country</code>. */
+        COUNTRY("country"),
+        /** <code>datacenter</code>. */
+        DATACENTER("datacenter"),
+        /** <code>isp</code>. */
+        ISP("isp"),
+        /** <code>pool</code>. */
+        POOL("pool"),
+        /** <code>subnet</code>. */
+        SUBNET("subnet"),
+        ;
+
+        private final String text;
+
+        Not(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

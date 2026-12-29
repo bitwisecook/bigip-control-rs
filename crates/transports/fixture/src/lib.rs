@@ -29,6 +29,24 @@ mod policy;
 mod traffic;
 pub mod waf;
 
+/// The base MAC of the device.
+pub const BASE_MAC: &str = "00:00:5e:00:53:01";
+
+/// The question of tmsh for the base MAC.
+pub const LIST_DEVICES: &str = "list /cm device recursive self-device base-mac";
+
+/// The REST form of [`list_devices`].
+fn local_device() -> HttpReply {
+    let device = json!({"selfDevice": "true", "baseMac": BASE_MAC});
+    reply(200, &json!({ "items": [device] }))
+}
+
+/// The answer to [`LIST_DEVICES`] of a device with this base MAC.
+#[must_use]
+pub fn list_devices(base_mac: &str) -> String {
+    format!("cm device /Common/fixture {{\n    base-mac {base_mac}\n    self-device true\n}}\n")
+}
+
 /// One pool member.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Member {
@@ -47,9 +65,12 @@ pub struct Member {
 fn other_properties(body: &Value) -> serde_json::Map<String, Value> {
     let own = ["name", "partition", "ratio", "session"];
     let all = body.as_object().into_iter().flatten();
-    all.filter(|(word, _)| !own.contains(&word.as_str()))
+    let mut other = all
+        .filter(|(word, _)| !own.contains(&word.as_str()))
         .map(|(word, value)| (word.clone(), value.clone()))
-        .collect()
+        .collect();
+    plain::name_no_monitor(&mut other);
+    other
 }
 
 /// The address, the state and the connections of a virtual server.
@@ -205,11 +226,22 @@ pub enum Point {
     /// delay. If the deadline of the call comes first, no reply comes.
     Delay(std::time::Duration),
     /// The device answers with this HTTP status and message, and applies
-    /// nothing. tmsh has no status, so it gives the message as an error.
+    /// nothing. tmsh has no status, so it gives the message as an error. Without
+    /// a message the body is empty, as for a REST service that starts.
     Reply(u16, &'static str),
     /// The device applies the request, and answers with this HTTP status and
     /// message. For tmsh, this is a failure of the REST utility that runs it.
     ReplyAfterApply(u16, &'static str),
+}
+
+/// The generations after a [`restore`](Device::restore) of the device.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Generations {
+    /// Those of the archive, so a number can come back with other content.
+    Archived,
+    /// One new generation for each pool, data group and monitor, later than
+    /// each one before.
+    New,
 }
 
 /// A fault for one exchange, matched by method and a part of the path. The path
@@ -252,7 +284,7 @@ pub enum Bare {
 }
 
 /// The state of the device.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct State {
     /// The generation counter of the device.
     pub generation: u64,
@@ -262,10 +294,15 @@ pub struct State {
     pub dns: BTreeMap<String, Vec<String>>,
     /// Internal data groups: name to records.
     pub data_groups: BTreeMap<String, (BTreeMap<String, String>, u64)>,
+    /// The internal data groups of type `ip`. Each other one has the type `string`.
+    pub address_groups: BTreeSet<String>,
     /// HTTP monitors by full name.
     pub monitors: BTreeMap<String, Monitor>,
     /// True if the exchange says that it protects secrets.
     pub verified: bool,
+    /// The `asm-sync` of the device group of a pair. Without a pair, the device has
+    /// only its trust group.
+    pub asm_sync: Option<&'static str>,
     /// What a read shows for a password.
     pub shown: Shown,
     /// True if the device refuses a password, and repeats it in its message.
@@ -311,6 +348,9 @@ pub struct State {
     pub virtual_fields: BTreeMap<String, serde_json::Map<String, Value>>,
     /// The objects of the DNS module, by kind and full path.
     pub gtm: gtm::Objects,
+    /// The names in REST of the own fields of a profile, by full path. A read
+    /// without the other fields shows only these.
+    pub own: BTreeMap<String, Vec<String>>,
     /// The firewall policies and their compiler.
     pub firewall: firewall::Firewall,
     /// The reply to a GET of each of these paths, without its query, in
@@ -385,6 +425,43 @@ impl Device {
     /// If the lock is poisoned.
     pub fn state(&self) -> MutexGuard<'_, State> {
         self.0.lock().unwrap()
+    }
+
+    /// The configuration now, as an archive for [`restore`](Self::restore).
+    #[must_use]
+    pub fn archive(&self) -> State {
+        self.state().clone()
+    }
+
+    /// Restores the configuration of an archive, as `load sys ucs` does. The
+    /// fences of the archive come back with it, the later ones go, and an open
+    /// transaction ends. The log and the number of commits go on.
+    pub fn restore(&self, archive: &State, generations: Generations) {
+        let mut state = self.state();
+        let mut back = archive.clone();
+        back.transactions.clear();
+        back.drafts_written = None;
+        back.next_transaction = state.next_transaction;
+        back.log = std::mem::take(&mut state.log);
+        back.commits = state.commits;
+        back.faults = std::mem::take(&mut state.faults);
+        if generations == Generations::New {
+            let new = state.generation.max(back.generation) + 1;
+            back.generation = new;
+            for pool in back.pools.values_mut() {
+                pool.generation = new;
+                for member in pool.members.values_mut() {
+                    member.generation = new;
+                }
+            }
+            for (_, generation) in back.data_groups.values_mut() {
+                *generation = new;
+            }
+            for monitor in back.monitors.values_mut() {
+                monitor.generation = new;
+            }
+        }
+        *state = back;
     }
 
     /// Adds a fault: after the device applies the request when
@@ -506,6 +583,32 @@ impl Device {
         self.state().access.insert(name.into(), active);
     }
 
+    /// Adds a firewall policy that is in effect. Each rule accepts the
+    /// addresses of one list, as (rule, list).
+    pub fn add_firewall_policy(&self, name: &str, rules: &[(&str, &str)]) {
+        let rules = rules.iter().map(|(rule, list)| {
+            let facts = firewall::Rule {
+                action: "accept".into(),
+                lists: vec![(*list).into()],
+                description: None,
+            };
+            ((*rule).to_owned(), facts)
+        });
+        let rules: BTreeMap<_, _> = rules.collect();
+        let firewall = &mut self.state().firewall;
+        firewall.stored.insert(name.into(), rules.clone());
+        firewall.enforced.insert(name.into(), rules);
+    }
+
+    /// The address lists in effect for a rule of a firewall policy.
+    #[must_use]
+    pub fn enforced_lists(&self, policy: &str, rule: &str) -> Vec<String> {
+        let state = self.state();
+        let rules = state.firewall.enforced.get(policy);
+        let rule = rules.and_then(|rules| rules.get(rule));
+        rule.map_or_else(Vec::new, |rule| rule.lists.clone())
+    }
+
     /// Adds a virtual server with these profiles.
     pub fn add_virtual(&self, name: &str, profiles: &[&str]) {
         let profiles = profiles.iter().map(|p| (*p).to_owned()).collect();
@@ -530,7 +633,11 @@ impl Device {
     pub fn protect_virtual(&self, name: &str, policy: &str) {
         let mut state = self.state();
         let profiles = state.virtuals.entry(name.into()).or_default();
-        profiles.push("/Common/websecurity".into());
+        for needed in ["/Common/http", "/Common/websecurity"] {
+            if !profiles.iter().any(|one| one == needed) {
+                profiles.push(needed.into());
+            }
+        }
         let (partition, short) = policy[1..].split_once('/').expect("a full name");
         let item = json!({"name": short, "partition": partition, "fullPath": policy});
         let policies = json!({"link": "x", "isSubcollection": true, "items": [item]});
@@ -730,7 +837,9 @@ impl Device {
     pub fn tmsh_pool(&self, pool: &str) -> Option<String> {
         let options = traffic::text(&self.state().pool_json(pool)?);
         let header = format!("ltm pool {pool} {{\n");
+        // From the folder `/`, a member without a monitor has this name.
         let text = self.saved_pool(pool)?;
+        let text = text.replace("monitor none\n", "monitor Common/none\n");
         let text = text.replacen(&header, &format!("{header}{options}"), 1);
         // After `cd /`, tmsh writes the name of the object relative to `/`.
         Some(text.replacen(
@@ -846,7 +955,14 @@ fn cycle_route(method: &str, route: &str) -> bool {
     let read = method == "GET"
         && [
             "/mgmt/tm/asm/policies",
+            "/mgmt/tm/asm/server-technologies",
             "/mgmt/tm/asm/signature-sets",
+            "/mgmt/tm/asm/signatures",
+            "/mgmt/tm/asm/signature-systems",
+            "/mgmt/tm/asm/attack-types",
+            "/mgmt/tm/asm/file-content-detection-formats",
+            "/mgmt/tm/asm/sub-violations/",
+            "/mgmt/tm/asm/violations",
             "/mgmt/tm/apm/profile/access",
             "/mgmt/tm/apm/policy/",
         ]
@@ -1843,7 +1959,11 @@ impl State {
                 });
                 reply(200, &json!({"items": items.collect::<Vec<_>>()}))
             }
-            Some((state, _)) => reply(200, &json!({"transId": id, "state": state})),
+            Some((state, commands)) => {
+                let open = state == "STARTED" && !commands.is_empty();
+                let state = if open { "UPDATING" } else { state };
+                reply(200, &json!({"transId": id, "state": state}))
+            }
             None => error(404, &format!("Transaction {id} not found")),
         }
     }
@@ -1876,7 +1996,8 @@ impl State {
         let refused = commands
             .iter()
             .find_map(|(method, path, body)| self.apply(method, path, body).err())
-            .or_else(|| policy::settle_waf(self).err().map(|text| (400, text)));
+            .or_else(|| policy::settle_waf(self).err().map(|text| (400, text)))
+            .or_else(|| traffic::pool_in_use(self, &saved.1).map(|text| (400, text)));
         self.drafts_written = None;
         if let Some((status, text)) = refused {
             (
@@ -1912,6 +2033,15 @@ impl State {
         reply(200, &json!({"transId": id, "state": "COMPLETED"}))
     }
 
+    /// The device groups, each with its `asm-sync`.
+    fn device_groups(&self) -> Vec<(&'static str, &'static str)> {
+        let pair = self.asm_sync.map(|sync| ("pair", sync));
+        [("device_trust_group", "disabled")]
+            .into_iter()
+            .chain(pair)
+            .collect()
+    }
+
     /// Lists the internal data groups by name.
     fn list_data_groups(&self) -> HttpReply {
         let items: Vec<Value> = self
@@ -1928,13 +2058,22 @@ impl State {
         reply(200, &json!({ "items": items }))
     }
 
+    /// The type of an internal data group.
+    fn data_group_type(&self, name: &str) -> &'static str {
+        if self.address_groups.contains(name) {
+            "ip"
+        } else {
+            "string"
+        }
+    }
+
     /// Reads one internal data group.
     fn get_data_group(&self, r: &str) -> HttpReply {
         let name = path_name(r.trim_start_matches("/mgmt/tm/ltm/data-group/internal/"));
         match self.data_groups.get(&name) {
             Some((records, generation)) => reply(
                 200,
-                &json!({"fullPath": name, "generation": generation, "type": "string",
+                &json!({"fullPath": name, "generation": generation, "type": self.data_group_type(&name),
                         "records": records.iter().map(|(k, v)| json!({"name": k, "data": v})).collect::<Vec<_>>()}),
             ),
             None => error(
@@ -2142,6 +2281,14 @@ impl State {
             ("GET", r) if self.replies.contains_key(r) => reply(200, &self.replies[r]),
             ("GET", r) if r.starts_with("/mgmt/tm/ltm/snatpool/") => no_snat_pool(r),
             ("GET", r) if r.starts_with("/mgmt/tm/auth/user/") => self.get_user(r),
+            ("GET", "/mgmt/tm/cm/device-group") => {
+                let groups = self.device_groups().into_iter();
+                let items: Vec<_> = groups
+                    .map(|(name, sync)| json!({"fullPath": format!("/Common/{name}"), "asmSync": sync}))
+                    .collect();
+                reply(200, &json!({ "items": items }))
+            }
+            ("GET", r) if r.split('?').next() == Some("/mgmt/tm/cm/device") => local_device(),
             ("GET", "/mgmt/tm/sys/version") => reply(
                 200,
                 &json!({"entries": {"https://localhost/mgmt/tm/sys/version/0": {"nestedStats": {"entries": {
@@ -2179,7 +2326,12 @@ impl State {
                 )
             }
             ("GET", r) if gtm::route(r).is_some() => match gtm::get(&self.gtm, r) {
-                Some(Ok(value)) => reply(200, &value),
+                Some(Ok(mut value)) => {
+                    if request.path.ends_with("?options=non-default-properties") {
+                        plain::leave_followed(&self.own, &mut value);
+                    }
+                    reply(200, &value)
+                }
                 Some(Err((status, text))) => error(status, &text),
                 None => error(404, "not found"),
             },
@@ -2237,6 +2389,7 @@ impl State {
         if let Some(answer) = self.firewall.rest(&request.method, &request.path) {
             return Some(match answer {
                 Ok(body) => reply(200, &body),
+                Err(text) if text.starts_with("01020036") => error(404, &text),
                 Err(text) => error(400, &text),
             });
         }
@@ -2247,9 +2400,43 @@ impl State {
     }
 }
 
+/// The folder that AS3 makes. A device of these tests has no AS3. The log does
+/// not have the read, so a count shows only the requests of a change.
+const AS3_FOLDER: &str = "/Common/appsvcs";
+
+/// Return the absent-folder response for `/Common/appsvcs` in a test exchange.
+#[must_use]
+pub fn without_as3(request: &HttpRequest) -> Option<HttpReply> {
+    let route = request.path.split('?').next();
+    (request.method == "GET" && route == Some("/mgmt/tm/sys/folder/~Common~appsvcs"))
+        .then(|| error(404, &no_folder()))
+}
+
+/// The start of the name of a fence of [`AS3_FOLDER`]. A read over tmsh also
+/// lists the fences of its object.
+const AS3_FOLDER_FENCE: &str = "bigip_fence_8de970035866_";
+
+/// As [`without_as3`], for a command of tmsh.
+#[must_use]
+pub fn without_as3_tmsh(command: &str) -> Option<TmshReply> {
+    if command.contains(AS3_FOLDER_FENCE) {
+        return Some(shown(String::new()));
+    }
+    command
+        .contains(&format!("list sys folder {AS3_FOLDER} "))
+        .then(|| tmsh_listing(Err(no_folder())))
+}
+
+fn no_folder() -> String {
+    format!("01020036:3: The requested folder ({AS3_FOLDER}) was not found.")
+}
+
 impl HttpExchange for Device {
     fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         call.check()?;
+        if let Some(reply) = without_as3(request) {
+            return Ok(reply);
+        }
         let mut state = self.state();
         state
             .log
@@ -2267,6 +2454,13 @@ impl HttpExchange for Device {
             Some(Point::AfterSend) => {
                 return Err(lost_reply("the connection closed after the request"));
             }
+            Some(Point::Reply(status, "")) => {
+                return Ok(HttpReply {
+                    status,
+                    headers: vec![],
+                    body: vec![],
+                });
+            }
             Some(Point::Reply(status, message)) => return Ok(error(status, message)),
             _ => {}
         }
@@ -2279,8 +2473,7 @@ impl HttpExchange for Device {
             Some(Point::AfterApply) => Err(lost_reply("the connection closed before the reply")),
             Some(Point::ReplyAfterApply(status, message)) => Ok(error(status, message)),
             Some(Point::Delay(delay)) => {
-                call.sleep(delay);
-                if call.check().is_err() {
+                if call.sleep(delay).is_err() || call.check().is_err() {
                     return Err(Problem::new(
                         bigip_call::Class::Unavailable,
                         "bigip.transport.no-reply",
@@ -2358,7 +2551,12 @@ fn tmsh_group_line(
             "01020066:3: The requested value list ({full}) already exists in partition {partition}."
         )),
         ("create", _) => {
-            let (_, records) = tmsh_records(line);
+            // The settings of a new object can be in a block of their own.
+            let flat = line.split_once(" { type ").and_then(|(head, rest)| {
+                let rest = rest.trim_end().strip_suffix('}')?;
+                Some(format!("{head} type {rest}"))
+            });
+            let (_, records) = tmsh_records(flat.as_deref().unwrap_or(line));
             state.data_groups.insert(full, (records, generation));
             Ok(())
         }
@@ -2511,12 +2709,22 @@ fn shown(stdout: String) -> TmshReply {
 }
 
 /// The answer to a command that does not need the state of the device.
-fn fixed_answer(command: &str) -> Option<String> {
+fn fixed_answer(state: &State, command: &str) -> Option<String> {
+    if command.contains("list /cm device-group") {
+        let groups = state.device_groups().into_iter();
+        let shown = groups.map(|(name, sync)| {
+            format!("cm device-group Common/{name} {{\n    asm-sync {sync}\n    devices none\n}}\n")
+        });
+        return Some(shown.collect());
+    }
     if let Some((_, name)) = command.split_once("list sys folder /") {
         let name = name.split(' ').next().unwrap_or_default();
         return Some(format!(
             "sys folder {name} {{\n    traffic-group none\n}}\n"
         ));
+    }
+    if command == LIST_DEVICES {
+        return Some(list_devices(BASE_MAC));
     }
     if command == "show sys version" {
         return Some("Sys::Version\nMain Package\n  Product     BIG-IP\n  Version     21.1.0.4\n  Build       0.0.3\n".into());
@@ -2613,7 +2821,7 @@ impl Device {
                 ] if inside => tmsh_monitor_line(&mut state, line, verb, name),
                 ["modify", "security", "firewall", "policy", name, rest @ ..] if inside => state
                     .firewall
-                    .line(name, rest)
+                    .line(line, name, rest)
                     .then_some(())
                     .ok_or_else(|| format!("01020036:3: The requested rule was not found: {line}")),
                 [] => Ok(()),
@@ -2625,6 +2833,7 @@ impl Device {
         }
         state.drafts_written = None;
         failure = failure.or_else(|| policy::settle_waf(&mut state).err());
+        failure = failure.or_else(|| traffic::pool_in_use(&state, &saved.1));
         if submitted && failure.is_none() {
             state.commits += 1;
         } else {
@@ -2653,6 +2862,9 @@ impl TmshCarrier for Device {
     /// the input.
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         call.check()?;
+        if let Some(reply) = request.command.as_deref().and_then(without_as3_tmsh) {
+            return Ok(reply);
+        }
         let text = request.command.as_ref().or(request.input.as_ref());
         let point = {
             let mut state = self.state();
@@ -2692,8 +2904,8 @@ impl TmshCarrier for Device {
             }
             Some(Point::Delay(delay)) => {
                 let reply = self.answer_tmsh(request);
-                call.sleep(delay);
-                call.check()
+                call.sleep(delay)
+                    .and_then(|()| call.check())
                     .map_err(|problem| problem.delivered(bigip_call::Delivery::MaybeDelivered))?;
                 Ok(reply)
             }
@@ -2731,6 +2943,40 @@ impl Device {
         reply
     }
 
+    /// One change of a data group outside a transaction.
+    fn tmsh_group_change(&self, command: &str, words: &[String]) -> Option<TmshReply> {
+        let words: Vec<&str> = words.iter().map(String::as_str).collect();
+        let [
+            verb @ ("delete" | "modify"),
+            "ltm",
+            "data-group",
+            "internal",
+            name,
+            rest @ ..,
+        ] = words.as_slice()
+        else {
+            return None;
+        };
+        let done = tmsh_group_line(&mut self.state(), "/Common", command, verb, name, rest);
+        Some(TmshReply {
+            stdout: String::new(),
+            exit: Some(i32::from(done.is_err())),
+            stderr: done.err().unwrap_or_default(),
+        })
+    }
+
+    /// The LTM policy with this full name, or each one.
+    fn tmsh_ltm_policies(&self, name: &str) -> TmshReply {
+        let state = self.state();
+        let found = state.ltm_policies.iter();
+        let found = found.filter(|(one, _)| *one == name || !name.starts_with('/'));
+        shown(
+            found
+                .map(|(one, found)| policy::listing(one, found))
+                .collect(),
+        )
+    }
+
     fn answer_command(&self, request: &TmshRequest) -> TmshReply {
         if let Some(input) = request
             .input
@@ -2757,7 +3003,7 @@ impl Device {
         if let Some(reply) = self.state().firewall.tmsh(&command) {
             return reply;
         }
-        if let Some(text) = fixed_answer(&command) {
+        if let Some(text) = fixed_answer(&self.state(), &command) {
             return shown(text);
         }
         if let Some(name) = command.strip_prefix("delete ltm policy ") {
@@ -2767,10 +3013,7 @@ impl Device {
             return shown(deleted.err().unwrap_or_default());
         }
         if let Some((_, rest)) = command.split_once("list ltm policy ") {
-            let name = rest.split(' ').next().unwrap_or_default();
-            let state = self.state();
-            let found = state.ltm_policies.get(name);
-            return shown(found.map_or_else(String::new, |found| policy::listing(name, found)));
+            return self.tmsh_ltm_policies(rest.split(' ').next().unwrap_or_default());
         }
         if let Some(rest) = command.strip_prefix("cd / ; list asm policy ") {
             return self.state().waf.tmsh_policy(rest);
@@ -2788,6 +3031,9 @@ impl Device {
             };
         }
         let words = tmsh::words(&command);
+        if let Some(reply) = self.tmsh_group_change(&command, &words) {
+            return reply;
+        }
         let name = words
             .iter()
             .skip_while(|w| *w != "pool")
@@ -2807,7 +3053,7 @@ impl Device {
         if let Some(listed) = gtm::tmsh::list(&self.state().gtm, &command) {
             return tmsh_listing(listed);
         }
-        if let Some(listed) = plain::list(&self.state().gtm, &command) {
+        if let Some(listed) = plain::list(&self.state(), &command) {
             return tmsh_listing(listed);
         }
         if let Some((_, rest)) = command.split_once("list ltm virtual ") {
@@ -2866,7 +3112,8 @@ impl Device {
                             objects::quote(data)
                         );
                     }
-                    out.push_str("    }\n    type string\n}\n");
+                    let kind = self.state().data_group_type(n);
+                    let _ = writeln!(out, "    }}\n    type {kind}\n}}");
                     out
                 }),
                 stderr: String::new(),

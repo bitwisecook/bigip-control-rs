@@ -11,15 +11,20 @@
 package io.github.bitwisecook.bigip.kotlin.model.cm
 
 import io.github.bitwisecook.bigip.kotlin.model.orNull
+import io.github.bitwisecook.bigip.model.Address
+import io.github.bitwisecook.bigip.model.Link
+import io.github.bitwisecook.bigip.model.Links
+import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.cm.AddToTrust
 import io.github.bitwisecook.bigip.model.cm.Cert
 import io.github.bitwisecook.bigip.model.cm.DeviceGroup
-import io.github.bitwisecook.bigip.model.cm.DeviceGroupDevices
+import io.github.bitwisecook.bigip.model.cm.DeviceGroupDevice
 import io.github.bitwisecook.bigip.model.cm.DeviceObject
 import io.github.bitwisecook.bigip.model.cm.KeyObject
 import io.github.bitwisecook.bigip.model.cm.RemoveFromTrust
 import io.github.bitwisecook.bigip.model.cm.TrafficGroup
 import io.github.bitwisecook.bigip.model.cm.TrustDomain
+import kotlin.time.Instant
 
 /** ca-device. */
 val AddToTrust.caDevice: Boolean?
@@ -66,8 +71,12 @@ val AddToTrust.username: String?
     get() = username().orElse(null)
 
 /** app-service. */
-val Cert.appService: String?
+val Cert.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val Cert.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** cache-path. */
 val Cert.cachePath: String?
@@ -85,13 +94,17 @@ val Cert.certificateText: String?
 val Cert.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val Cert.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val Cert.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val Cert.createdBy: String?
+/** created-by. The device sets it. */
+val Cert.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val Cert.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** email. */
 val Cert.email: String?
@@ -125,17 +138,21 @@ val Cert.issuer: String?
 val Cert.keyType: String?
     get() = keyType().orElse(null)
 
-/** last-update-time. */
-val Cert.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val Cert.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** mode. Default: `0`. */
 val Cert.mode: Long?
     get() = mode().orNull()
 
 /** tm-partition. */
-val Cert.tmPartition: String?
+val Cert.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val Cert.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** revision. Default: `0`. */
 val Cert.revision: Long?
@@ -165,21 +182,29 @@ val Cert.subjectAlternativeName: String?
 val Cert.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val Cert.updatedBy: String?
+/** updated-by. The device sets it. */
+val Cert.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val Cert.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** version. */
 val Cert.version: Long?
     get() = version().orNull()
 
 /** active-modules. */
-val DeviceObject.activeModules: String?
+val DeviceObject.activeModules: List<String>?
     get() = activeModules().orElse(null)
 
 /** app-service. */
-val DeviceObject.appService: String?
+val DeviceObject.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DeviceObject.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** base-mac. */
 val DeviceObject.baseMac: String?
@@ -190,15 +215,19 @@ val DeviceObject.build: String?
     get() = build().orElse(null)
 
 /** cert. */
-val DeviceObject.cert: String?
+val DeviceObject.cert: Cert?
     get() = cert().orElse(null)
+
+/** The link of [cert], with the name of its target. It does not follow the link. */
+val DeviceObject.certLink: Link<Cert>?
+    get() = certLink().orElse(null)
 
 /** chassis-id. */
 val DeviceObject.chassisId: String?
     get() = chassisId().orElse(null)
 
 /** chassis-type. Default: `individual`. */
-val DeviceObject.chassisType: String?
+val DeviceObject.chassisType: ValueOrText<DeviceObject.ChassisType>?
     get() = chassisType().orElse(null)
 
 /** comment. */
@@ -206,7 +235,7 @@ val DeviceObject.comment: String?
     get() = comment().orElse(null)
 
 /** configsync-ip. */
-val DeviceObject.configsyncIp: String?
+val DeviceObject.configsyncIp: Address?
     get() = configsyncIp().orElse(null)
 
 /** contact. */
@@ -222,7 +251,7 @@ val DeviceObject.edition: String?
     get() = edition().orElse(null)
 
 /** failover-state. Default: `unknown`. */
-val DeviceObject.failoverState: String?
+val DeviceObject.failoverState: ValueOrText<DeviceObject.FailoverState>?
     get() = failoverState().orElse(null)
 
 /** ha-capacity. Default: `0`. */
@@ -238,15 +267,19 @@ val DeviceObject.inactiveModules: String?
     get() = inactiveModules().orElse(null)
 
 /** key. */
-val DeviceObject.keyValue: String?
-    get() = keyValue().orElse(null)
+val DeviceObject.key: KeyObject?
+    get() = key().orElse(null)
+
+/** The link of [key], with the name of its target. It does not follow the link. */
+val DeviceObject.keyLink: Link<KeyObject>?
+    get() = keyLink().orElse(null)
 
 /** location. */
 val DeviceObject.location: String?
     get() = location().orElse(null)
 
 /** management-ip. */
-val DeviceObject.managementIp: String?
+val DeviceObject.managementIp: Address?
     get() = managementIp().orElse(null)
 
 /** marketing-name. */
@@ -254,11 +287,11 @@ val DeviceObject.marketingName: String?
     get() = marketingName().orElse(null)
 
 /** mirror-ip. */
-val DeviceObject.mirrorIp: String?
+val DeviceObject.mirrorIp: Address?
     get() = mirrorIp().orElse(null)
 
 /** mirror-secondary-ip. */
-val DeviceObject.mirrorSecondaryIp: String?
+val DeviceObject.mirrorSecondaryIp: Address?
     get() = mirrorSecondaryIp().orElse(null)
 
 /** multicast-interface. */
@@ -266,7 +299,7 @@ val DeviceObject.multicastInterface: String?
     get() = multicastInterface().orElse(null)
 
 /** multicast-ip. */
-val DeviceObject.multicastIp: String?
+val DeviceObject.multicastIp: Address?
     get() = multicastIp().orElse(null)
 
 /** multicast-port. */
@@ -274,12 +307,16 @@ val DeviceObject.multicastPort: Long?
     get() = multicastPort().orNull()
 
 /** optional-modules. */
-val DeviceObject.optionalModules: String?
+val DeviceObject.optionalModules: List<String>?
     get() = optionalModules().orElse(null)
 
 /** tm-partition. */
-val DeviceObject.tmPartition: String?
+val DeviceObject.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val DeviceObject.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** platform-id. */
 val DeviceObject.platformId: String?
@@ -290,11 +327,11 @@ val DeviceObject.product: String?
     get() = product().orElse(null)
 
 /** self-device. Default: `false`. */
-val DeviceObject.selfDevice: String?
+val DeviceObject.selfDevice: ValueOrText<DeviceObject.SelfDevice>?
     get() = selfDevice().orElse(null)
 
 /** time-limited-modules. */
-val DeviceObject.timeLimitedModules: String?
+val DeviceObject.timeLimitedModules: List<String>?
     get() = timeLimitedModules().orElse(null)
 
 /** time-zone. */
@@ -309,16 +346,28 @@ val DeviceObject.unicastAddress: String?
 val DeviceObject.version: String?
     get() = version().orElse(null)
 
+/** alternate-ip. */
+val DeviceObject.alternateIp: String?
+    get() = alternateIp().orElse(null)
+
+/** mgmt-unicast-mode. Default: `both`. */
+val DeviceObject.mgmtUnicastMode: DeviceObject.MgmtUnicastMode?
+    get() = mgmtUnicastMode().orElse(null)
+
 /** app-service. */
-val DeviceGroup.appService: String?
+val DeviceGroup.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DeviceGroup.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** asm-sync. Default: `disabled`. */
-val DeviceGroup.asmSync: String?
+val DeviceGroup.asmSync: Boolean?
     get() = asmSync().orElse(null)
 
 /** auto-sync. Default: `disabled`. */
-val DeviceGroup.autoSync: String?
+val DeviceGroup.autoSync: Boolean?
     get() = autoSync().orElse(null)
 
 /** description. */
@@ -326,7 +375,7 @@ val DeviceGroup.description: String?
     get() = description().orElse(null)
 
 /** full-load-on-sync. Default: `false`. */
-val DeviceGroup.fullLoadOnSync: String?
+val DeviceGroup.fullLoadOnSync: Boolean?
     get() = fullLoadOnSync().orElse(null)
 
 /** hidden. Default: `false`. */
@@ -338,32 +387,40 @@ val DeviceGroup.incrementalConfigSyncSizeMax: Long?
     get() = incrementalConfigSyncSizeMax().orNull()
 
 /** network-failover. Default: `enabled`. */
-val DeviceGroup.networkFailover: String?
+val DeviceGroup.networkFailover: Boolean?
     get() = networkFailover().orElse(null)
 
 /** tm-partition. */
-val DeviceGroup.tmPartition: String?
+val DeviceGroup.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val DeviceGroup.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** save-on-auto-sync. Default: `false`. */
-val DeviceGroup.saveOnAutoSync: String?
+val DeviceGroup.saveOnAutoSync: Boolean?
     get() = saveOnAutoSync().orElse(null)
 
 /** type. Default: `sync-only`. */
-val DeviceGroup.type: String?
+val DeviceGroup.type: DeviceGroup.Type?
     get() = type().orElse(null)
 
 /** devices. */
-val DeviceGroup.devices: String?
-    get() = devices().orElse(null)
+val DeviceGroup.devices: Map<String, DeviceGroupDevice>
+    get() = devices()
 
 /** set-sync-leader. Default: `false`. */
-val DeviceGroupDevices.setSyncLeader: Boolean?
+val DeviceGroupDevice.setSyncLeader: Boolean?
     get() = setSyncLeader().orElse(null)
 
 /** app-service. */
-val KeyObject.appService: String?
+val KeyObject.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val KeyObject.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** cache-path. */
 val KeyObject.cachePath: String?
@@ -377,13 +434,17 @@ val KeyObject.certificateText: String?
 val KeyObject.checksum: String?
     get() = checksum().orElse(null)
 
-/** create-time. */
-val KeyObject.createTime: String?
-    get() = createTime().orElse(null)
+/** create-time. Unit: seconds since 1970. The device sets it. */
+val KeyObject.createTime: Instant?
+    get() = createTime().orNull()
 
-/** created-by. */
-val KeyObject.createdBy: String?
+/** created-by. The device sets it. */
+val KeyObject.createdBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = createdBy().orElse(null)
+
+/** The link of [createdBy], with the name of its target. It does not follow the link. */
+val KeyObject.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = createdByLink().orElse(null)
 
 /** is-dynamic. Default: `false`. */
 val KeyObject.isDynamic: String?
@@ -394,27 +455,31 @@ val KeyObject.keySize: Long?
     get() = keySize().orNull()
 
 /** key-type. Default: `rsa-private`. */
-val KeyObject.keyType: String?
+val KeyObject.keyType: ValueOrText<KeyObject.KeyType>?
     get() = keyType().orElse(null)
 
-/** last-update-time. */
-val KeyObject.lastUpdateTime: String?
-    get() = lastUpdateTime().orElse(null)
+/** last-update-time. Unit: seconds since 1970. The device sets it. */
+val KeyObject.lastUpdateTime: Instant?
+    get() = lastUpdateTime().orNull()
 
 /** mode. Default: `0`. */
 val KeyObject.mode: Long?
     get() = mode().orNull()
 
 /** tm-partition. */
-val KeyObject.tmPartition: String?
+val KeyObject.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val KeyObject.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** revision. Default: `0`. */
 val KeyObject.revision: Long?
     get() = revision().orNull()
 
 /** security-type. Default: `normal`. */
-val KeyObject.securityType: String?
+val KeyObject.securityType: ValueOrText<KeyObject.SecurityType>?
     get() = securityType().orElse(null)
 
 /** size. */
@@ -429,9 +494,13 @@ val KeyObject.sourcePath: String?
 val KeyObject.systemPath: String?
     get() = systemPath().orElse(null)
 
-/** updated-by. */
-val KeyObject.updatedBy: String?
+/** updated-by. The device sets it. */
+val KeyObject.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
     get() = updatedBy().orElse(null)
+
+/** The link of [updatedBy], with the name of its target. It does not follow the link. */
+val KeyObject.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
+    get() = updatedByLink().orElse(null)
 
 /** ca-device. */
 val RemoveFromTrust.caDevice: Boolean?
@@ -446,11 +515,15 @@ val RemoveFromTrust.nonCaDevice: Boolean?
     get() = nonCaDevice().orElse(null)
 
 /** app-service. */
-val TrafficGroup.appService: String?
+val TrafficGroup.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val TrafficGroup.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** auto-failback-enabled. */
-val TrafficGroup.autoFailbackEnabled: String?
+val TrafficGroup.autoFailbackEnabled: ValueOrText<TrafficGroup.AutoFailbackEnabled>?
     get() = autoFailbackEnabled().orElse(null)
 
 /** auto-failback-time. Default: `60`. */
@@ -466,19 +539,23 @@ val TrafficGroup.description: String?
     get() = description().orElse(null)
 
 /** failover-method. Default: `ha-order`. */
-val TrafficGroup.failoverMethod: String?
+val TrafficGroup.failoverMethod: TrafficGroup.FailoverMethod?
     get() = failoverMethod().orElse(null)
 
 /** ha-group. */
-val TrafficGroup.haGroup: String?
+val TrafficGroup.haGroup: io.github.bitwisecook.bigip.model.sys.HaGroup?
     get() = haGroup().orElse(null)
+
+/** The link of [haGroup], with the name of its target. It does not follow the link. */
+val TrafficGroup.haGroupLink: Link<io.github.bitwisecook.bigip.model.sys.HaGroup>?
+    get() = haGroupLink().orElse(null)
 
 /** ha-load-factor. Default: `1`. */
 val TrafficGroup.haLoadFactor: Long?
     get() = haLoadFactor().orNull()
 
 /** is-floating. Default: `true`. */
-val TrafficGroup.isFloating: String?
+val TrafficGroup.isFloating: ValueOrText<TrafficGroup.IsFloating>?
     get() = isFloating().orElse(null)
 
 /** mac. */
@@ -486,36 +563,56 @@ val TrafficGroup.mac: String?
     get() = mac().orElse(null)
 
 /** tm-partition. */
-val TrafficGroup.tmPartition: String?
+val TrafficGroup.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val TrafficGroup.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** unit-id. */
 val TrafficGroup.unitId: Long?
     get() = unitId().orNull()
 
 /** ha-order. */
-val TrafficGroup.haOrder: List<String>?
-    get() = haOrder().orElse(null)
+val TrafficGroup.haOrder: Links<DeviceObject>
+    get() = haOrder()
 
 /** app-service. */
-val TrustDomain.appService: String?
+val TrustDomain.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val TrustDomain.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** ca-cert. */
-val TrustDomain.caCert: String?
+val TrustDomain.caCert: Cert?
     get() = caCert().orElse(null)
 
+/** The link of [caCert], with the name of its target. It does not follow the link. */
+val TrustDomain.caCertLink: Link<Cert>?
+    get() = caCertLink().orElse(null)
+
 /** ca-cert-bundle. */
-val TrustDomain.caCertBundle: String?
+val TrustDomain.caCertBundle: Cert?
     get() = caCertBundle().orElse(null)
 
+/** The link of [caCertBundle], with the name of its target. It does not follow the link. */
+val TrustDomain.caCertBundleLink: Link<Cert>?
+    get() = caCertBundleLink().orElse(null)
+
 /** ca-devices. */
-val TrustDomain.caDevices: String?
-    get() = caDevices().orElse(null)
+val TrustDomain.caDevices: Links<DeviceObject>
+    get() = caDevices()
 
 /** ca-key. */
-val TrustDomain.caKey: String?
+val TrustDomain.caKey: KeyObject?
     get() = caKey().orElse(null)
+
+/** The link of [caKey], with the name of its target. It does not follow the link. */
+val TrustDomain.caKeyLink: Link<KeyObject>?
+    get() = caKeyLink().orElse(null)
 
 /** devices. */
 val TrustDomain.devices: String?
@@ -534,12 +631,16 @@ val TrustDomain.tmName: String?
     get() = tmName().orElse(null)
 
 /** non-ca-devices. */
-val TrustDomain.nonCaDevices: String?
-    get() = nonCaDevices().orElse(null)
+val TrustDomain.nonCaDevices: Links<DeviceObject>
+    get() = nonCaDevices()
 
 /** tm-partition. */
-val TrustDomain.tmPartition: String?
+val TrustDomain.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val TrustDomain.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** password. */
 val TrustDomain.password: String?
@@ -562,13 +663,21 @@ val TrustDomain.signature: String?
     get() = signature().orElse(null)
 
 /** status. Default: `not-set`. */
-val TrustDomain.status: String?
+val TrustDomain.status: ValueOrText<TrustDomain.Status>?
     get() = status().orElse(null)
 
 /** trust-group. */
-val TrustDomain.trustGroup: String?
+val TrustDomain.trustGroup: DeviceGroup?
     get() = trustGroup().orElse(null)
+
+/** The link of [trustGroup], with the name of its target. It does not follow the link. */
+val TrustDomain.trustGroupLink: Link<DeviceGroup>?
+    get() = trustGroupLink().orElse(null)
 
 /** username. */
 val TrustDomain.username: String?
     get() = username().orElse(null)
+
+/** delete. */
+val TrustDomain.delete: List<String>?
+    get() = delete().orElse(null)

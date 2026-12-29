@@ -1,6 +1,6 @@
 module example.org/bigip-layers
 
-go 1.22
+go 1.26
 
 require github.com/bitwisecook/bigip-control-rs/bindings/go v0.0.0
 

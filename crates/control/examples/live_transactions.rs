@@ -18,6 +18,11 @@
 //!
 //! Each line of the output is one JSON record of a case.
 
+#![expect(
+    clippy::disallowed_methods,
+    reason = "this program runs on a host with a clock and threads"
+)]
+
 mod support;
 
 use std::sync::{Arc, Mutex};
@@ -26,7 +31,7 @@ use std::time::Duration;
 use bigip_adaptor::codec::rest::{RestCodec, access_apply_unit, waf_bulk_unit};
 use bigip_adaptor::codec::tmsh::TmshCodec;
 use bigip_adaptor::port::{Outcome, Receipt, Recorder, Step, Transactions, Unit};
-use bigip_control::blocking::{Adaptor, Drivers, Providers};
+use bigip_control::blocking::{Adaptor, Driver, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
@@ -202,7 +207,7 @@ fn ltm(shell: &Shell, journal: &str) {
         [
             (
                 "lab",
-                Drivers::from(RestDriver::new(Connection::exchange(exchange.clone()))),
+                Driver::from(RestDriver::new(Connection::exchange(exchange.clone()))),
             ),
             (
                 "lab-tmsh",

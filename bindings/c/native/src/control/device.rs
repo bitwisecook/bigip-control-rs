@@ -4,14 +4,17 @@
 //! The device of an authority, and its loads.
 
 use std::ffi::{CString, c_char};
+use std::time::Duration;
 
+use bigip_control::baseline::onboarding::{Extension, Task, TaskId, TaskState};
 use bigip_control::blocking::{self};
 use bigip_control::{Kind, Read};
+use bigip_control_protocol::onboarding;
 
 use crate::ffi::{Out, array};
 
 use super::call::{CallHandle, wait};
-use super::error::{ErrorOut, Outcome, borrowed, invalid, json_out, status};
+use super::error::{ErrorOut, Outcome, borrowed, invalid, json_out, status, text};
 use super::key::KeyHandle;
 use super::value::{text_in, texts_in};
 use super::view::ViewHandle;
@@ -34,17 +37,53 @@ pub extern "C" fn bigip_device_authority(device: Option<&DeviceHandle>) -> *cons
 /// What a load reads, and the limit of its wait.
 #[repr(C)]
 pub struct LoadOptions {
-    kind: *const c_char,
     keys: *const Option<&'static KeyHandle>,
     key_count: usize,
     follow: *const *const c_char,
     follow_count: usize,
     whole: bool,
-    call: Option<&'static CallHandle>,
+    pub(super) call: Option<&'static CallHandle>,
+    kinds: *const *const c_char,
+    kind_count: usize,
+    partial: bool,
 }
 
-/// Loads objects into an immutable view: every object of `kind`, or the
-/// `keys`, and every object that a `follow` path reaches.
+impl LoadOptions {
+    /// The read of the options.
+    ///
+    /// # Safety
+    /// Each text, key and array of the options is readable.
+    pub(super) unsafe fn read(&self) -> Outcome<Read> {
+        // SAFETY: the caller promises readable arrays and texts.
+        let (keys, follow, kinds) = unsafe {
+            (
+                array(self.keys, self.key_count, "invalid keys")
+                    .map_err(|e| invalid(e.to_string()))?,
+                texts_in(self.follow, self.follow_count)?,
+                texts_in(self.kinds, self.kind_count)?,
+            )
+        };
+        let read = Read {
+            names: keys
+                .iter()
+                .map(|k| {
+                    k.map(|k| k.key.clone())
+                        .ok_or_else(|| invalid("missing key"))
+                })
+                .collect::<Outcome<_>>()?,
+            kinds: kinds.iter().map(|kind| Kind::new(kind)).collect(),
+            follow,
+            whole: self.whole,
+            partial: self.partial,
+        };
+        if read.kinds.is_empty() && read.names.is_empty() {
+            return Err(invalid("give a kind or keys"));
+        }
+        Ok(read)
+    }
+}
+
+/// Loads a fresh immutable view of the requested objects and links.
 ///
 /// # Safety
 /// The options and each text, key and array that they point at are readable.
@@ -55,38 +94,78 @@ pub unsafe extern "C" fn bigip_device_load(
     out: Out<'_, Option<Box<ViewHandle>>>,
     error: ErrorOut<'_>,
 ) -> u32 {
+    // SAFETY: the caller promises readable load options and their pointed-to data.
+    unsafe { bigip_device_load_kept(device, options, 0, out, error) }
+}
+
+/// Loads an immutable view and permits cached answers younger than the given limit.
+///
+/// # Safety
+/// The options and each text, key and array that they point at are readable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_load_kept(
+    device: Option<&DeviceHandle>,
+    options: Option<&LoadOptions>,
+    max_age_ms: u64,
+    out: Out<'_, Option<Box<ViewHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
     status(out, error, || {
         let device = device.ok_or_else(|| invalid("missing device"))?;
         let options = options.ok_or_else(|| invalid("missing options"))?;
-        // SAFETY: the caller promises readable arrays and texts.
-        let (keys, follow) = unsafe {
-            (
-                array(options.keys, options.key_count, "invalid keys")
-                    .map_err(|e| invalid(e.to_string()))?,
-                texts_in(options.follow, options.follow_count)?,
-            )
-        };
-        let mut read = Read {
-            names: keys
-                .iter()
-                .map(|k| {
-                    k.map(|k| k.key.clone())
-                        .ok_or_else(|| invalid("missing key"))
-                })
-                .collect::<Outcome<_>>()?,
-            follow,
-            whole: options.whole,
-            ..Read::default()
-        };
-        if !options.kind.is_null() {
-            // SAFETY: a non-null kind is readable.
-            read.kind = Some(Kind::new(unsafe { text_in(options.kind, "kind") }?));
-        } else if read.names.is_empty() {
-            return Err(invalid("give a kind or keys"));
-        }
+        // SAFETY: the caller promises readable options.
+        let read = unsafe { options.read() }?;
         let device = device.device.clone();
-        let view = wait(options.call, || None, move |call| device.load(call, read))?;
+        let max_age = Duration::from_millis(max_age_ms);
+        let view = wait(
+            options.call,
+            || None,
+            move |call| device.load_kept(call, read, max_age),
+        )?;
         Ok(ViewHandle::new(&view))
+    })
+}
+
+/// The version and the build of the device as JSON.
+/// Free the result with `bigip_text_free`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_device_identity(
+    device: Option<&DeviceHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    json_out(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        let device = device.device.clone();
+        let found = wait(call, || None, move |call| device.identity(call))?;
+        Ok(serde_json::json!({"version": found.version, "build": found.build}))
+    })
+}
+
+/// What the account of the device can see as JSON, or `null` for a device
+/// without an account. Free the result with `bigip_text_free`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_device_access(
+    device: Option<&DeviceHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    json_out(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        let device = device.device.clone();
+        let found = wait(call, || None, move |call| device.access(call))?;
+        Ok(found.map_or(serde_json::Value::Null, |access| {
+            let roles = access.roles.iter();
+            let roles = roles.map(|(partition, role)| (partition.to_string(), role.to_string()));
+            serde_json::json!({
+                "account": access.account.name,
+                "shell": access.shell.as_str(),
+                "roles": roles.collect::<std::collections::BTreeMap<_, _>>(),
+                "sees_all_partitions": access.sees_all_partitions(),
+            })
+        }))
     })
 }
 
@@ -189,6 +268,257 @@ pub unsafe extern "C" fn bigip_device_config_sync_group(
         )?;
         Ok(serde_json::json!(report))
     })
+}
+
+fn read_onboarding_extension(
+    device: Option<&DeviceHandle>,
+    call: Option<&CallHandle>,
+) -> Outcome<Extension> {
+    let device = device
+        .ok_or_else(|| invalid("missing device"))?
+        .device
+        .clone();
+    wait(call, || None, move |call| device.onboarding_extension(call))
+}
+
+/// Reads the installed Declarative Onboarding extension as JSON. Free the text
+/// with `bigip_text_free`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_device_onboarding_extension(
+    device: Option<&DeviceHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    json_out(out, error, || {
+        Ok(onboarding::extension(&read_onboarding_extension(
+            device, call,
+        )?))
+    })
+}
+
+/// Owned observation of the installed Declarative Onboarding extension.
+pub struct OnboardingExtensionHandle {
+    version: CString,
+    schema_current: CString,
+    schema_minimum: CString,
+}
+
+/// Reads the installed extension without serialising it to JSON.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_onboarding_extension_read(
+    device: Option<&DeviceHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<OnboardingExtensionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let extension = read_onboarding_extension(device, call)?;
+        Ok(OnboardingExtensionHandle {
+            version: text(&extension.version),
+            schema_current: text(&extension.schema_current),
+            schema_minimum: text(&extension.schema_minimum),
+        })
+    })
+}
+
+/// Frees an extension observation. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_onboarding_extension_free(_: Option<Box<OnboardingExtensionHandle>>) {}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_onboarding_extension_version(
+    extension: Option<&OnboardingExtensionHandle>,
+) -> *const c_char {
+    borrowed(extension.map(|extension| &extension.version))
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_onboarding_extension_schema_current(
+    extension: Option<&OnboardingExtensionHandle>,
+) -> *const c_char {
+    borrowed(extension.map(|extension| &extension.schema_current))
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_onboarding_extension_schema_minimum(
+    extension: Option<&OnboardingExtensionHandle>,
+) -> *const c_char {
+    borrowed(extension.map(|extension| &extension.schema_minimum))
+}
+
+/// Shows what a deployment of the document would change, as JSON without the
+/// values of the document. Free the text with `bigip_text_free`.
+///
+/// # Safety
+/// The document is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_onboarding_preview(
+    device: Option<&DeviceHandle>,
+    document: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    // SAFETY: the caller promises a readable document.
+    let document = unsafe { text_in(document, "DO declaration") };
+    json_out(out, error, || {
+        // The error of the parser can show a part of a secret.
+        let document: serde_json::Value = serde_json::from_str(document?)
+            .map_err(|_| invalid("expected a JSON Declarative Onboarding declaration"))?;
+        let device = device
+            .ok_or_else(|| invalid("missing device"))?
+            .device
+            .clone();
+        let preview = wait(
+            call,
+            || None,
+            move |call| device.onboarding_preview(call, &document),
+        )?;
+        Ok(onboarding::preview(&preview))
+    })
+}
+
+/// Shows the values of now and after for each native field that the document
+/// sets, as JSON. Free the text with `bigip_text_free`.
+///
+/// # Safety
+/// The document is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_onboarding_changes(
+    device: Option<&DeviceHandle>,
+    document: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    // SAFETY: the caller promises a readable document.
+    let document = unsafe { text_in(document, "DO declaration") };
+    json_out(out, error, || {
+        // The error of the parser can show a part of a secret.
+        let document: serde_json::Value = serde_json::from_str(document?)
+            .map_err(|_| invalid("expected a JSON Declarative Onboarding declaration"))?;
+        let device = device
+            .ok_or_else(|| invalid("missing device"))?
+            .device
+            .clone();
+        let changes = wait(
+            call,
+            || None,
+            move |call| device.onboarding_changes(call, &document),
+        )?;
+        Ok(onboarding::changes(&changes))
+    })
+}
+
+fn read_onboarding_task(
+    device: Option<&DeviceHandle>,
+    id: &str,
+    call: Option<&CallHandle>,
+) -> Outcome<Task> {
+    let id = TaskId::parse(id)?;
+    let device = device
+        .ok_or_else(|| invalid("missing device"))?
+        .device
+        .clone();
+    wait(call, || None, move |call| device.onboarding_task(call, &id))
+}
+
+/// Reads the result of one Declarative Onboarding task as JSON. Free the text
+/// with `bigip_text_free`.
+/// # Safety
+/// The ID is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_onboarding_task(
+    device: Option<&DeviceHandle>,
+    id: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    // SAFETY: the caller promises a readable ID.
+    let id = unsafe { text_in(id, "DO task ID") };
+    json_out(out, error, || {
+        Ok(onboarding::task(&read_onboarding_task(device, id?, call)?))
+    })
+}
+
+/// Owned observation of one Declarative Onboarding task.
+pub struct OnboardingTaskHandle {
+    id: CString,
+    state: TaskState,
+    result_code: Option<u16>,
+    rolled_back: bool,
+    message_id: Option<CString>,
+}
+
+/// Reads one task without serialising it to JSON.
+/// # Safety
+/// The ID is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_onboarding_task_read(
+    device: Option<&DeviceHandle>,
+    id: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<OnboardingTaskHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    // SAFETY: the caller promises a readable ID.
+    let id = unsafe { text_in(id, "DO task ID") };
+    status(out, error, || {
+        let task = read_onboarding_task(device, id?, call)?;
+        Ok(OnboardingTaskHandle {
+            id: text(task.id.as_str()),
+            state: task.state,
+            result_code: task.result_code,
+            rolled_back: task.rolled_back,
+            message_id: task.message_id.as_deref().map(text),
+        })
+    })
+}
+
+/// Frees a task observation. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_onboarding_task_free(_: Option<Box<OnboardingTaskHandle>>) {}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_onboarding_task_id(task: Option<&OnboardingTaskHandle>) -> *const c_char {
+    borrowed(task.map(|task| &task.id))
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_onboarding_task_get_state(task: Option<&OnboardingTaskHandle>) -> u32 {
+    // Keep these values in sync with bigip_onboarding_task_state in control.h.
+    match task.map(|task| task.state) {
+        Some(TaskState::Running) => 1,
+        Some(TaskState::Succeeded) => 2,
+        Some(TaskState::Failed) => 3,
+        Some(TaskState::Unknown) | None => 0,
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_onboarding_task_result_code(
+    task: Option<&OnboardingTaskHandle>,
+    out: Out<'_, u16>,
+) -> bool {
+    let (Some(code), Some(out)) = (task.and_then(|task| task.result_code), out) else {
+        return false;
+    };
+    out.write(code);
+    true
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_onboarding_task_rolled_back(task: Option<&OnboardingTaskHandle>) -> bool {
+    task.is_some_and(|task| task.rolled_back)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_onboarding_task_message_id(
+    task: Option<&OnboardingTaskHandle>,
+) -> *const c_char {
+    borrowed(task.and_then(|task| task.message_id.as_ref()))
 }
 
 /// Reads the management DNS or NTP singleton as JSON.

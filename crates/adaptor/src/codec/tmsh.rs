@@ -19,7 +19,7 @@ pub use projected::managed_read;
 
 use std::fmt::Write as _;
 
-use bigip_conf_tree::objects::{quote, quote_field, read_objects};
+use bigip_conf_tree::objects::{ReadObjects, quote, quote_field, read_objects};
 use bigip_conf_tree::tmsh;
 use bigip_driver_tmsh::{Listing, TmshDriver};
 use bigip_object::{Form, Input, Kind, ObjectRef, Observation, Value, unescape};
@@ -42,8 +42,9 @@ mod license;
 mod network;
 mod network_objects;
 mod services;
-mod software;
+pub(crate) mod software;
 mod software_boot;
+mod traffic_groups;
 mod trust;
 
 /// The route of a fenced `cli transaction`.
@@ -92,6 +93,7 @@ pub struct TextFile<'a> {
 pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batch {
     let mut inputs = vec![];
     let mut complete = true;
+    let mut problems = vec![];
     for file in files {
         let read = read_objects(file.text, file.folder, crate::schema());
         complete &= read.complete;
@@ -102,12 +104,13 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         for input in &mut read.inputs {
             crate::codec::listener::acme_challenge(input);
             text_parts(input, file.folder);
-            full_parent(input, file.folder);
+            full_objects(input, file.folder);
             full_persistence(input, file.folder);
             full_proxy(input, file.folder);
             crate::codec::listener::from_tmsh(input, file.folder);
             crate::codec::node::from_tmsh(input);
             crate::codec::ssl::settle(input, file.folder);
+            crate::codec::device_file(input);
             crate::codec::script::from_tmsh(input);
             crate::codec::firewall::tmsh_rules(input, file.folder);
             crate::codec::bare_names(input, file.folder);
@@ -117,9 +120,26 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
             }
         }
         inputs.extend(read.inputs);
+        problems.extend(read.problems.into_iter().map(|mut problem| {
+            let mut input = Input::new(problem.kind.clone(), &problem.name);
+            crate::codec::bare_names(&mut input, file.folder);
+            problem.name = input.name.unwrap_or_default();
+            problem
+        }));
     }
-    let inputs = tmsh::merge_definitions(inputs, crate::schema());
-    let read = bigip_conf_tree::objects::ReadObjects { inputs, complete };
+    // An object is not whole without a definition that the reader left out.
+    inputs.retain(|input| {
+        !problems
+            .iter()
+            .any(|p| p.kind == input.kind && input.name.as_ref() == Some(&p.name))
+    });
+    let mut inputs = tmsh::merge_definitions(inputs, crate::schema());
+    inputs.iter_mut().for_each(crate::codec::leave_unstated);
+    let read = ReadObjects {
+        inputs,
+        complete,
+        problems,
+    };
     let mut batch = Batch {
         inputs: vec![],
         absent: vec![],
@@ -137,6 +157,17 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
                 input: input.clone(),
                 revision: None,
             });
+        }
+    }
+    for problem in &read.problems {
+        let key = ObjectRef::new(problem.kind.clone(), &problem.name);
+        if plan.names.contains(&key) || crate::in_kinds(&plan.kinds, &key.kind) {
+            let unread = Problem::new(
+                Class::Invalid,
+                "bigip.read.quotation-mark",
+                problem.to_string(),
+            );
+            batch.joined.unread.names.insert(key, unread);
         }
     }
     for key in &plan.names {
@@ -159,20 +190,60 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
     batch
 }
 
-/// Gives the parent of a profile or a monitor, and the strategy of an LTM policy, its
-/// full name. The catalogue has it as text for most kinds. In the root folder, tmsh
-/// leaves `/Common` out.
-fn full_parent(input: &mut Input, folder: &str) {
-    let field = if crate::codec::ltm_policy::is_policy(&input.kind) {
-        crate::codec::ltm_policy::STRATEGY
-    } else {
-        "defaults-from"
-    };
-    let Some(parent) = input.words.get_mut(field) else {
-        return;
-    };
-    if !matches!(&**parent, "" | "none") {
-        *parent = full_name(parent, folder).into();
+/// Whether the field has the name of an object, and the catalogue has it as text
+/// or not at all, such as the parent of a profile or a monitor. Lab runs on
+/// 21.1.0.4 show these without their first slash.
+fn is_name(kind: &Kind, field: &str) -> bool {
+    match kind.path().as_str() {
+        _ if crate::codec::ltm_policy::is_policy(kind) => {
+            field == crate::codec::ltm_policy::STRATEGY
+        }
+        _ if field == "defaults-from" => true,
+        "ltm/profile/server-ssl" => field == "log-publisher",
+        "ltm/virtual-address" => field == "traffic-group",
+        "net/self" => matches!(field, "traffic-group" | "vlan"),
+        "net/tunnels/tunnel" => field == "profile",
+        "apm/profile/access" => field.ends_with("-group"),
+        _ => false,
+    }
+}
+
+/// Gives each such name its folder. In the root folder, tmsh leaves `/Common` out.
+fn full_objects(input: &mut Input, folder: &str) {
+    let Input {
+        kind, words, lists, ..
+    } = input;
+    let lists = lists.iter_mut().filter_map(|(field, texts)| {
+        let [text] = texts.as_mut_slice() else {
+            return None;
+        };
+        Some((field, text))
+    });
+    for (field, text) in words.iter_mut().chain(lists) {
+        if !matches!(&**text, "" | "none") && !text.starts_with('{') && is_name(kind, field) {
+            *text = full_name(text, folder).into();
+        }
+    }
+    if folder.trim_end_matches('/').is_empty() {
+        in_common(input);
+    }
+}
+
+/// The text reader puts the root folder before the name of a link. No object is
+/// directly there, so the name is one of `/Common`.
+fn in_common(input: &mut Input) {
+    let known = crate::schema().get(&input.kind);
+    for field in known.into_iter().flat_map(|known| &known.fields) {
+        let (Form::Link(kinds), Some(text)) = (&field.form, input.words.get_mut(&field.name[..]))
+        else {
+            continue;
+        };
+        let leaf = text.strip_prefix('/').filter(|leaf| !leaf.contains('/'));
+        if let Some(leaf) = leaf
+            && !crate::codec::in_no_folder(kinds)
+        {
+            *text = format!("/Common/{leaf}").into();
+        }
     }
 }
 
@@ -257,6 +328,14 @@ fn text_parts(input: &mut Input, folder: &str) {
     if input.kind.path().starts_with("gtm/") {
         crate::codec::dns::full_names(input, folder);
     }
+    // tmsh shows the entries of SNMP without their folder, which REST and a
+    // file give.
+    if input.kind.path() == "sys/snmp" {
+        let names = input.parts.iter_mut().filter_map(|part| part.name.as_mut());
+        for name in names.filter(|name| !name.contains('/')) {
+            *name = format!("/Common/{name}").into();
+        }
+    }
 }
 
 fn read_entries(input: &mut Input, folder: &str, field: &str, kind: &Kind) {
@@ -271,9 +350,15 @@ fn read_entries(input: &mut Input, folder: &str, field: &str, kind: &Kind) {
     if !complete {
         return;
     }
+    // Without a clear end of a value, the entries stay one text.
+    let settings: Option<Vec<_>> = blocks
+        .iter()
+        .map(|block| tmsh::clear_settings(&block.body))
+        .collect();
+    let Some(settings) = settings else { return };
     let known = crate::schema().get(kind);
-    let entries = blocks.iter().map(|block| {
-        let name = tmsh::unquote(block.header.trim());
+    let entries = blocks.iter().zip(settings).map(|(block, settings)| {
+        let name = unescape(tmsh::unquote(block.header.trim()));
         let mut part = if matches!(field, "members" | "policies" | "pools" | "profiles")
             && !name.starts_with('/')
         {
@@ -282,9 +367,9 @@ fn read_entries(input: &mut Input, folder: &str, field: &str, kind: &Kind) {
                 &format!("{}/{name}", folder.trim_end_matches('/')),
             )
         } else {
-            Input::new(kind.clone(), name)
+            Input::new(kind.clone(), &name)
         };
-        for tmsh::Setting { key, value } in tmsh::settings(&block.body) {
+        for tmsh::Setting { key, value } in settings {
             let flag = known.and_then(|known| {
                 known.fields.iter().find_map(|field| {
                     let (opposite, _) = field.opposite.as_ref()?;
@@ -521,6 +606,10 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 }
                 batch.absent.push(key.clone());
             }
+            Err(problem) if is_no_kind(&key.kind, &problem) => {
+                let unread = &mut batch.joined.unread.names;
+                unread.insert(key.clone(), no_kind(&key.kind, problem));
+            }
             Err(problem) => return Err(problem),
         }
         Ok(())
@@ -608,7 +697,13 @@ impl<C: TmshCarrier> TmshCodec<C> {
     /// The stage of a copy, for a unit of a copy route. A copy of a WAF
     /// policy goes through the WAF service; a copy of an access profile
     /// needs iControl REST.
-    fn stage(&self, call: &Call, unit: &Unit, attempt: &str) -> Option<Outcome> {
+    fn stage(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        recorder: &dyn Recorder,
+    ) -> Option<Outcome> {
         let not_sent = |cause: Problem| Outcome::NotCommitted {
             proof: Proof::NotSent,
             cause,
@@ -620,7 +715,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 "a copy of an access profile goes through iControl REST",
             ))),
             crate::copy::WAF_COPY_ROUTE => Some(match self.asm_or_refuse() {
-                Ok(waf) => waf.stage_copy(call, unit, attempt),
+                Ok(waf) => waf.stage_copy(call, unit, attempt, recorder),
                 Err(cause) => not_sent(cause),
             }),
             _ => None,
@@ -782,6 +877,11 @@ fn is_folder(stanza: &tmsh::Stanza, folder: &str) -> bool {
 }
 
 impl<C: TmshCarrier> Source for TmshCodec<C> {
+    // It has no revisions to compare.
+    fn settled(&self) -> bool {
+        true
+    }
+
     fn sees_partition(&self, call: &Call, partition: &str) -> Result<bool, Problem> {
         self.reads_folder(call, &format!("/{partition}"))
     }
@@ -951,6 +1051,46 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
         }))
     }
 
+    fn waf_sync_groups(
+        &self,
+        call: &Call,
+    ) -> Result<Option<std::collections::BTreeSet<String>>, Problem> {
+        let command = device_groups::GROUPS;
+        let listed = self.command(call, command, crate::steps::TMSH_READ.class)?;
+        device_groups::waf_sync(&listed).map(Some)
+    }
+
+    /// A list without `all-properties` has only these fields.
+    fn own_fields(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+    ) -> Result<Option<std::collections::BTreeSet<Box<str>>>, Problem> {
+        let name = quote(key.name.as_deref().unwrap_or_default());
+        let command = format!("cd / ; list {} {name}", key.kind.as_str());
+        let listed = self.command(call, &command, crate::steps::TMSH_READ.class)?;
+        let body = listed
+            .split_once('{')
+            .and_then(|(_, body)| body.rsplit_once('}'));
+        let settings = tmsh::settings(body.map_or("", |(body, _)| body));
+        let names = settings.iter().map(|setting| &*setting.key);
+        Ok(Some(crate::codec::catalogue_names(
+            &key.kind,
+            names,
+            |field| &field.tmsh,
+        )))
+    }
+
+    fn hardware(&self, call: &Call) -> Result<Option<String>, Problem> {
+        let devices = self.software_read(call, software::MEMBERS)?.stdout;
+        // tmsh gives an account of one partition an empty list without an error.
+        if devices.trim().is_empty() {
+            let reply = self.software_read(call, software::HARDWARE)?;
+            return Ok(software::hardware_member(&reply.stdout));
+        }
+        Ok(software::local_member(&devices))
+    }
+
     fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
         let reply = self.driver.run(
             call,
@@ -1033,11 +1173,8 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
                 .as_ref()
                 .filter(|_| crate::codec::asm::is_waf(kind))
             {
-                // A policy is read with its parts.
-                if kind.as_str() == "asm policy" {
-                    waf.read_all(call, kind, &mut batch)
-                        .map_err(|problem| problem.operation("adaptor.load"))?;
-                }
+                waf.read_all(call, kind, &mut batch)
+                    .map_err(|problem| problem.operation("adaptor.load"))?;
                 continue;
             }
             // tmsh lists a family, such as `ltm monitor`, as nothing: each
@@ -1059,10 +1196,14 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
                 None => vec![kind.clone()],
             };
             for one in kinds {
-                let listing = self
-                    .driver
-                    .list_all(call, one.as_str())
-                    .map_err(|problem| problem.operation("adaptor.load"))?;
+                let listing = match self.driver.list_all(call, one.as_str()) {
+                    Err(problem) if one == *kind && is_no_kind(kind, &problem) => {
+                        let unread = &mut batch.joined.unread.kinds;
+                        unread.insert(one, no_kind(kind, problem));
+                        continue;
+                    }
+                    listing => listing.map_err(|problem| problem.operation("adaptor.load"))?,
+                };
                 let plan = ReadPlan {
                     kinds: std::collections::BTreeSet::from([kind.clone()]),
                     ..ReadPlan::default()
@@ -1086,6 +1227,26 @@ impl<C: TmshCarrier> crate::codec::firewall::Compiler for TmshCodec<C> {
     fn state(&self, call: &Call) -> Result<crate::codec::firewall::State, Problem> {
         let text = self.firewall_state(call)?;
         crate::codec::firewall::State::read(crate::codec::firewall::labelled(&text, "pccd-status"))
+    }
+
+    fn is_missing(&self, call: &Call, problem: &Problem) -> bool {
+        // An account without the right to the firewall can get the same error, so
+        // the level of the module decides. tmsh leaves out the level `none`.
+        is_no_kind(&Kind::new("security/firewall/current-state"), problem)
+            && self
+                .command(
+                    call,
+                    "list sys provision afm",
+                    crate::steps::TMSH_READ.class,
+                )
+                .is_ok_and(|text| {
+                    let words: Vec<&str> = text.split_whitespace().collect();
+                    words.starts_with(&["sys", "provision", "afm", "{"])
+                        && words
+                            .iter()
+                            .position(|word| *word == "level")
+                            .is_none_or(|at| words.get(at + 1) == Some(&"none"))
+                })
     }
 
     fn on_demand(
@@ -1237,7 +1398,8 @@ fn tmsh_change(
             let known = field(kind, name)
                 .ok_or_else(|| unsupported(key, format!("the catalogue does not know {name}")))?;
             match (&known.form, known.omitted.as_deref()) {
-                (Form::Links(_), _) => Ok("none".into()),
+                (Form::Links(_), _) | (Form::List(_), None) => Ok("none".into()),
+                (Form::List(_), Some(text)) => tmsh_value(kind, key, name, &known.form.read(text)),
                 (_, Some(text)) => Ok(quote_field(kind.as_str(), name, text).into_owned()),
                 _ if known.keywords.iter().any(|k| &**k == "none")
                     || crate::codec::clears_with_none(kind, name) =>
@@ -1452,8 +1614,7 @@ fn object_steps(object: &Observation, ops: &[&Operation]) -> Result<Vec<Step>, P
         .into_iter()
         .map(|command| Step::Tmsh { command })
         .collect();
-    let name_text = quote(key.name.as_deref().unwrap_or_default());
-    let component = key.kind.as_str();
+    let subject = subject(key);
     for op in secret {
         let (Change::Secret(token), Some(name)) = (&op.change, op.field.as_deref()) else {
             continue;
@@ -1466,7 +1627,7 @@ fn object_steps(object: &Observation, ops: &[&Operation]) -> Result<Vec<Step>, P
                 format!("the catalogue does not know {name}, so tmsh gets no secret for it"),
             )
         })?;
-        let mut step = (format!("modify {component} {name_text}"), String::new());
+        let mut step = (format!("modify {subject}"), String::new());
         if op.target.parent.is_some() {
             if !crate::codec::ssl::is_entry(kind) {
                 return Err(unsupported(
@@ -1486,7 +1647,7 @@ fn object_steps(object: &Observation, ops: &[&Operation]) -> Result<Vec<Step>, P
             )
             && let Step::Tmsh { command } = steps.remove(at)
         {
-            let head = format!("create {component} {name_text}");
+            let head = format!("create {subject}");
             let settings = command
                 .strip_prefix(&head)
                 .and_then(|rest| rest.strip_prefix(" { ")?.strip_suffix(" }"))
@@ -1513,12 +1674,31 @@ fn step_command(step: &Step) -> &str {
     }
 }
 
+/// The words of an object after the verb. A setting such as `sys ntp` has no name.
+fn subject(key: &ObjectRef) -> String {
+    let component = key.kind.as_str();
+    match key.name.as_deref().filter(|name| !name.is_empty()) {
+        Some(name) => format!("{component} {}", quote(name)),
+        None => component.to_owned(),
+    }
+}
+
 /// The commands of the operations on one object.
 fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Problem> {
     let key = &object.key;
     let kind = &key.kind;
-    let component = kind.as_str();
-    let name = quote(key.name.as_deref().unwrap_or_default()).into_owned();
+    let subject = subject(key);
+    // tmsh reads a `?` in this name as a wildcard, also in quotation marks.
+    let wildcard = ops.iter().find(|op| {
+        let name = op.target.name.as_deref().unwrap_or_default();
+        op.target.kind.as_str() == "ltm data-group internal records" && name.contains('?')
+    });
+    if let Some(op) = wildcard {
+        return Err(unsupported(
+            key,
+            format!("tmsh takes no `?` in the name of {}: use REST", op.target),
+        ));
+    }
     let (parts, own): (Vec<&Operation>, Vec<&Operation>) = ops
         .iter()
         .copied()
@@ -1531,7 +1711,7 @@ fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Pro
                 format!("{key} is deleted and changed in one draft"),
             ));
         }
-        return Ok(vec![format!("delete {component} {name}")]);
+        return Ok(vec![format!("delete {subject}")]);
     }
     let mut settings = Vec::new();
     let mut verb = "modify";
@@ -1558,15 +1738,12 @@ fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Pro
     }
     let mut out = Vec::new();
     if verb == "create" || !settings.is_empty() {
-        out.push(format!(
-            "{verb} {component} {name} {{ {} }}",
-            settings.join(" ")
-        ));
+        out.push(format!("{verb} {subject} {{ {} }}", settings.join(" ")));
     }
     out.extend(
         entries
             .into_iter()
-            .map(|clause| format!("modify {component} {name} {clause}")),
+            .map(|clause| format!("modify {subject} {clause}")),
     );
     Ok(out)
 }
@@ -1623,6 +1800,10 @@ fn entry_clauses(object: &Observation, parts: &[&Operation]) -> Result<Vec<Strin
         crate::codec::firewall::check_entry(op)?;
         let supported = path == crate::MEMBER
             || crate::codec::firewall::is_rule(kind)
+            || matches!(
+                &*path,
+                "sys/snmp/communities" | "sys/snmp/traps" | "sys/snmp/users"
+            )
             || crate::codec::text_entries(&owner.kind).any(|(_, part)| part == *kind);
         if !supported {
             return Err(unsupported(
@@ -1730,6 +1911,7 @@ fn provision_unit(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
     Ok(vec![Unit {
         key: op.target.clone(),
         route: PROVISION_ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::PerStep,
         baseline: object.provenance.revision,
         baseline_digest: crate::port::baseline_digest(object),
@@ -1833,6 +2015,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         out.push(Unit {
             key: owner.clone(),
             route: route.into(),
+            driver: None,
             guarantee: if merged {
                 Guarantee::Atomic
             } else {
@@ -1862,15 +2045,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
     /// of the key stand for it. A unit that returns an object to an earlier
     /// state still gets a new fence, because the commit before it added one.
     fn epoch(&self, call: &Call, key: &ObjectRef) -> Result<u64, Problem> {
-        let partition = key
-            .name
-            .as_deref()
-            .unwrap_or_default()
-            .trim_start_matches('/')
-            .split('/')
-            .next()
-            .unwrap_or("Common")
-            .to_owned();
+        let partition = crate::lock::first_folder(key);
         let pattern = format!("/{partition}/{}*", crate::port::fence_prefix(key));
         let text = match self.driver.list(call, "ltm data-group internal", &pattern) {
             Ok(text) => text,
@@ -2279,6 +2454,34 @@ pub fn check_merge(unit: &Unit) -> Result<(), Problem> {
     Ok(())
 }
 
+/// Whether tmsh does not take a word of the component itself, such as for a module
+/// that is not provisioned. That says nothing about an object.
+fn is_no_kind(kind: &Kind, problem: &Problem) -> bool {
+    problem.code == "bigip.tmsh.error"
+        && problem.class == Class::Refused
+        && problem.native.message_id.is_none()
+        && problem.native.text.as_deref().is_some_and(|text| {
+            text.contains("unexpected argument")
+                && text
+                    .split('"')
+                    .skip(1)
+                    .step_by(2)
+                    .any(|word| kind.as_str().split(' ').any(|part| part == word))
+        })
+}
+
+fn no_kind(kind: &Kind, reply: Problem) -> Problem {
+    Problem {
+        class: Class::Unsupported,
+        code: "bigip.tmsh.no-kind".into(),
+        message: format!(
+            "tmsh on this device does not have {}, because of its version, its modules or the role of the account",
+            kind.path()
+        ),
+        ..reply
+    }
+}
+
 /// True when the answer to an option without its value says that the value is
 /// missing. Any other text is a refusal: tmsh logs the value of an option
 /// that it does not take, so an unclear answer sends nothing.
@@ -2530,6 +2733,24 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         }
     }
 
+    fn holder(&self, call: &Call, key: &ObjectRef) -> Result<Option<crate::lock::Holder>, Problem> {
+        let name = format!(
+            "/{}/{}",
+            crate::lock::partition(key),
+            crate::lock::lock_group(key)
+        );
+        match self.driver.list(call, "ltm data-group internal", &name) {
+            Ok(text) => Ok(crate::lock::holder(&records(&text))),
+            Err(problem)
+                if problem.class == Class::NotFound
+                    || problem.native.message_id.as_deref() == Some(crate::MISSING_ID) =>
+            {
+                Ok(None)
+            }
+            Err(problem) => Err(problem),
+        }
+    }
+
     fn release_steps(&self, held: &[(ObjectRef, String)]) -> Result<Vec<Step>, Problem> {
         let mut steps = Vec::new();
         for (key, token) in held {
@@ -2712,12 +2933,12 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         {
             return refused;
         }
-        if let Some(staged) = self.stage(call, unit, attempt) {
+        if let Some(staged) = self.stage(call, unit, attempt, recorder) {
             return staged;
         }
         if unit.route == crate::codec::asm::ROUTE {
             return match self.asm_or_refuse() {
-                Ok(waf) => waf.submit(call, unit, attempt, recorder),
+                Ok(waf) => waf.submit(call, unit, attempt, recorder, self),
                 Err(cause) => Outcome::NotCommitted {
                     proof: Proof::NotSent,
                     cause,
@@ -2813,12 +3034,17 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         if unit.route == crate::codec::asm::ROUTE
             && let Some(waf) = &self.asm
         {
-            return waf.resolve(call, unit, attempt, receipt);
+            return waf.resolve(call, unit, attempt, receipt, self);
         }
         if unit.route == crate::copy::WAF_COPY_ROUTE
             && let Some(waf) = &self.asm
         {
-            return waf.copy_outcome(call, unit.key.name.as_deref().unwrap_or_default(), attempt);
+            return waf.resolve_copy(
+                call,
+                unit.key.name.as_deref().unwrap_or_default(),
+                attempt,
+                receipt,
+            );
         }
         if !receipt.is_some_and(Receipt::sent) {
             return crate::audit::audit(
@@ -3147,6 +3373,56 @@ mod write_tests {
         assert_eq!(&*input.parts[0].words["data"], r"a\d?");
     }
 
+    /// tmsh that answers each command with this error.
+    struct Refusing(&'static str);
+
+    impl TmshCarrier for Refusing {
+        fn run(&self, _: &Call, _: &TmshRequest) -> Result<bigip_transport::TmshReply, Problem> {
+            Ok(bigip_transport::TmshReply {
+                stderr: self.0.into(),
+                exit: Some(1),
+                ..Default::default()
+            })
+        }
+    }
+
+    #[test]
+    fn a_component_that_tmsh_does_not_take_leaves_the_object_unread() {
+        let key = ObjectRef::new("security/firewall/policy", "/P/fw");
+        let kind = ReadPlan {
+            kinds: std::collections::BTreeSet::from([key.kind.clone()]),
+            ..ReadPlan::default()
+        };
+        let one = ReadPlan {
+            names: vec![key.clone()],
+            last: true,
+            ..ReadPlan::default()
+        };
+        let read = |text, plan: &ReadPlan| TmshCodec::new(Refusing(text)).read(&Call::new(), plan);
+        for text in [
+            "Syntax Error: unexpected argument \"firewall\"",
+            "Syntax Error: \"policy\" unexpected argument",
+        ] {
+            let named = read(text, &one).unwrap();
+            assert!(named.absent.is_empty() && named.inputs.is_empty());
+            let listed = read(text, &kind).unwrap();
+            for problem in [
+                &named.joined.unread.names[&key],
+                &listed.joined.unread.kinds[&key.kind],
+            ] {
+                assert_eq!(problem.code, "bigip.tmsh.no-kind");
+                assert_eq!(problem.native.text.as_deref(), Some(text));
+            }
+        }
+        for text in [
+            "Syntax Error: unexpected argument \"/P/fw\"",
+            "01070822:3: Access Denied: \"policy\" unexpected argument",
+        ] {
+            assert_eq!(read(text, &one).err().unwrap().code, "bigip.tmsh.error");
+            assert_eq!(read(text, &kind).err().unwrap().code, "bigip.tmsh.error");
+        }
+    }
+
     type Store = fn(&str) -> Option<String>;
 
     /// tmsh that fails each merge, and then holds what `store` gives.
@@ -3172,12 +3448,17 @@ mod write_tests {
                 return self.failure.clone();
             }
             let found = rule.is_some();
+            let command = request.command.as_deref().unwrap_or_default();
+            let name = command
+                .split_whitespace()
+                .find(|word| word.starts_with("/P"));
             Ok(bigip_transport::TmshReply {
                 stdout: rule.clone().unwrap_or_default(),
                 stderr: if found {
                     String::new()
                 } else {
-                    "01020036:3: The requested iRule (/P/redirect) was not found.".into()
+                    let name = name.unwrap();
+                    format!("01020036:3: The requested object ({name}) was not found.")
                 },
                 exit: Some(i32::from(!found)),
             })

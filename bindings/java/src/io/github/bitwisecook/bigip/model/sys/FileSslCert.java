@@ -8,8 +8,14 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Links;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -20,7 +26,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>sys/file/ssl-cert</code>. Access: manage.
  */
-public final class FileSslCert extends TypedObject {
+public final class FileSslCert extends TypedObject implements Named<FileSslCert> {
     /** The kind. */
     public static final String KIND = "sys/file/ssl-cert";
 
@@ -28,30 +34,22 @@ public final class FileSslCert extends TypedObject {
     public static final Access ACCESS = Access.MANAGE;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public FileSslCert(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, FileSslCert> allIn(View view) {
-        return all(view, KIND, FileSslCert::new);
+    public FileSslCert(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * Subject. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> subject() {
         return readText("subject");
@@ -60,8 +58,9 @@ public final class FileSslCert extends TypedObject {
     /**
      * Issuer. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> issuer() {
         return readText("issuer");
@@ -70,28 +69,31 @@ public final class FileSslCert extends TypedObject {
     /**
      * Expires. Unit: seconds since 1970. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public OptionalLong expirationDate() {
-        return readInteger("expiration-date");
+    public Optional<Instant> notAfter() {
+        return readTime("expiration-date");
     }
 
     /**
      * Key type. Default: <code>rsa-private</code>. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> keyType() {
-        return readText("key-type");
+    public Optional<ValueOrText<KeyType>> keyType() {
+        return readOpenWord("key-type", KeyType.values());
     }
 
     /**
      * Key size. Unit: bits. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong certificateKeySize() {
         return readInteger("certificate-key-size");
@@ -100,8 +102,9 @@ public final class FileSslCert extends TypedObject {
     /**
      * Curve. Default: <code>none</code>. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> certificateKeyCurveName() {
         return readText("certificate-key-curve-name");
@@ -110,8 +113,9 @@ public final class FileSslCert extends TypedObject {
     /**
      * Fingerprint. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> fingerprint() {
         return readText("fingerprint");
@@ -120,8 +124,9 @@ public final class FileSslCert extends TypedObject {
     /**
      * Cache path.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> cachePath() {
         return readText("cache-path");
@@ -130,8 +135,9 @@ public final class FileSslCert extends TypedObject {
     /**
      * System path. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> systemPath() {
         return readText("system-path");
@@ -141,218 +147,371 @@ public final class FileSslCert extends TypedObject {
      * Certificates in the bundle. The device sets it.
      *
      * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Map<String, FileSslCertBundleCertificates> bundleCertificates() {
-        return readParts(FileSslCertBundleCertificates.KIND, FileSslCertBundleCertificates::new);
+    public Map<String, FileSslCertBundleCertificate> bundleCertificates() {
+        return readParts("bundle-certificates", FileSslCertBundleCertificate.class);
     }
 
     /**
-     * app-service.
+     * Serial number. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> appService() {
-        return readText("app-service");
-    }
-
-    /**
-     * cert-validation-options. Default: <code>0</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> certValidationOptions() {
-        return readText("cert-validation-options");
-    }
-
-    /**
-     * checksum.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> checksum() {
-        return readText("checksum");
-    }
-
-    /**
-     * create-time.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> createTime() {
-        return readText("create-time");
-    }
-
-    /**
-     * created-by.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> createdBy() {
-        return readText("created-by");
-    }
-
-    /**
-     * email.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> email() {
-        return readText("email");
-    }
-
-    /**
-     * expiration-string.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> expirationString() {
-        return readText("expiration-string");
-    }
-
-    /**
-     * is-bundle. Default: <code>false</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> isBundle() {
-        return readText("is-bundle");
-    }
-
-    /**
-     * is-dynamic. Default: <code>false</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> isDynamic() {
-        return readText("is-dynamic");
-    }
-
-    /**
-     * issuer-cert.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> issuerCert() {
-        return readText("issuer-cert");
-    }
-
-    /**
-     * last-update-time.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> lastUpdateTime() {
-        return readText("last-update-time");
-    }
-
-    /**
-     * mode. Default: <code>0</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public OptionalLong mode() {
-        return readInteger("mode");
-    }
-
-    /**
-     * tm-partition.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
-    }
-
-    /**
-     * revision. Default: <code>0</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public OptionalLong revision() {
-        return readInteger("revision");
-    }
-
-    /**
-     * serial-number.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> serialNumber() {
         return readText("serial-number");
     }
 
     /**
-     * size.
+     * Subject alternative names. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public OptionalLong size() {
-        return readInteger("size");
-    }
-
-    /**
-     * source-path.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> sourcePath() {
-        return readText("source-path");
-    }
-
-    /**
-     * subject-alternative-name.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> subjectAlternativeName() {
         return readText("subject-alternative-name");
     }
 
     /**
-     * updated-by.
+     * Valid from. Unit: seconds since 1970. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> updatedBy() {
-        return readText("updated-by");
+    public Optional<Instant> notBefore() {
+        return readTime("not-before");
     }
 
     /**
-     * version.
+     * Digest of the public key. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> publicKey() {
+        return readText("public-key");
+    }
+
+    /**
+     * X.509 version. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong version() {
         return readInteger("version");
     }
 
     /**
-     * cert-validators.
+     * Email address. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> certValidators() {
-        return readNames("cert-validators");
+    public Optional<String> email() {
+        return readText("email");
+    }
+
+    /**
+     * Expires, as text. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> expirationString() {
+        return readText("expiration-string");
+    }
+
+    /**
+     * More than one certificate. Default: <code>false</code>. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isBundle() {
+        return readFlag("is-bundle");
+    }
+
+    /**
+     * Certificate of the issuer.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FileSslCert> issuerCert() {
+        return issuerCertLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #issuerCert}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<FileSslCert>> issuerCertLink() {
+        return readLink("issuer-cert", FileSslCert.class);
+    }
+
+    /**
+     * Validators of the status.
+     *
+     * @return the object at the end of each link, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Links<CryptoCertValidatorOcsp> certValidators() {
+        return readLinks("cert-validators", null, CryptoCertValidatorOcsp.class);
+    }
+
+    /**
+     * Validation of the status. Default: <code>none</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<ValueOrText<CertValidationOptions>>> certValidationOptions() {
+        return readList(
+                "cert-validation-options", text -> openWord(text, CertValidationOptions.values()));
+    }
+
+    /**
+     * Source of the file.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> sourcePath() {
+        return readText("source-path");
+    }
+
+    /**
+     * Checksum of the file. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> checksum() {
+        return readText("checksum");
+    }
+
+    /**
+     * Created. Unit: seconds since 1970. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Instant> createTime() {
+        return readTime("create-time");
+    }
+
+    /**
+     * Created by. The device sets it.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.auth.User> createdBy() {
+        return createdByLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #createdBy}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.User>> createdByLink() {
+        return readLink("created-by", io.github.bitwisecook.bigip.model.auth.User.class);
+    }
+
+    /**
+     * Last change. Unit: seconds since 1970. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Instant> lastUpdateTime() {
+        return readTime("last-update-time");
+    }
+
+    /**
+     * Changed by. The device sets it.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.auth.User> updatedBy() {
+        return updatedByLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #updatedBy}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.User>> updatedByLink() {
+        return readLink("updated-by", io.github.bitwisecook.bigip.model.auth.User.class);
+    }
+
+    /**
+     * Permissions of the file. Default: <code>0</code>. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong mode() {
+        return readInteger("mode");
+    }
+
+    /**
+     * Revision of the file. Default: <code>0</code>. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong revision() {
+        return readInteger("revision");
+    }
+
+    /**
+     * Size of the file. Unit: bytes. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong size() {
+        return readInteger("size");
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ApplicationService>> appServiceLink() {
+        return readLink("app-service", ApplicationService.class);
+    }
+
+    /**
+     * is-dynamic. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> isDynamic() {
+        return readText("is-dynamic");
+    }
+
+    /**
+     * tm-partition.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
+    }
+
+    /**
+     * Returns whether a key belongs to this certificate: both have the same public key.
+     *
+     * @param key key
+     * @return true if they are a pair
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the source does not give one of
+     *     the two public keys, such as for a key with a passphrase
+     */
+    public boolean matches(FileSslKey key) {
+        return isPair(key);
+    }
+
+    /** The words of <code>key-type</code>. */
+    public enum KeyType implements Word {
+        /** <code>ec-public</code>. */
+        EC_PUBLIC("ec-public"),
+        /** <code>rsa-private</code>. */
+        RSA_PRIVATE("rsa-private"),
+        /** <code>rsa-public</code>. */
+        RSA_PUBLIC("rsa-public"),
+        ;
+
+        private final String text;
+
+        KeyType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>cert-validation-options</code>. */
+    public enum CertValidationOptions implements Word {
+        /** <code>ocsp</code>. */
+        OCSP("ocsp"),
+        ;
+
+        private final String text;
+
+        CertValidationOptions(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

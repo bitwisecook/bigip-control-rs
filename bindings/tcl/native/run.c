@@ -13,6 +13,10 @@ status_out(State *state, const bigip_run_status *status)
     put(value, "id", new_text(state, bigip_run_status_id(status)));
     put(value, "state", new_text(state, bigip_run_status_state(status)));
     put(value, "attempts", Tcl_NewWideIntObj((Tcl_WideInt) bigip_run_status_attempts(status)));
+    const bigip_error *cause = bigip_run_status_cause(status);
+    if (cause != NULL) {
+        put(value, "cause", error_value(state, cause));
+    }
     return value;
 }
 

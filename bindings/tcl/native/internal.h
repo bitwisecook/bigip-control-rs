@@ -14,6 +14,7 @@
 #define TCL_THREADS 1
 #endif
 #include <tcl.h>
+#include <inttypes.h>
 #include <limits.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -29,7 +30,7 @@ typedef int Tcl_Size;
 
 #define STATE_KEY "bigip::adaptor"
 
-typedef enum { ADAPTOR, DEVICE, TRANSACTION, RUN, PREPARED, OUTCOME, FIXTURE, CONNECTION, DRIVER } Type;
+typedef enum { ADAPTOR, DEVICE, TRANSACTION, RUN, PREPARED, OUTCOME, FIXTURE, CONNECTION, DRIVER, VIEW, BASH_DRIVER } Type;
 
 typedef struct Handle {
     Type type;
@@ -83,14 +84,6 @@ typedef struct Job {
 /* The jobs of one thread with an interpreter, in wait.c. */
 typedef struct Queue Queue;
 
-/* The view of the library behind the `native` value of a view, for `adopt -expected`. Its text is
- * only a name: a value that lost this type, such as one read back from a file, has no view. A copy
- * of the value shares the view, and the last one frees it. */
-typedef struct {
-    size_t refs;
-    bigip_view *view;
-} Retained;
-
 /* Subcommands. Each gets the arguments after its name. */
 
 typedef int Subcommand(Tcl_Interp *, State *, Tcl_Obj *const[]);
@@ -98,8 +91,13 @@ typedef int Subcommand(Tcl_Interp *, State *, Tcl_Obj *const[]);
 typedef enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_STOP, OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
-    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS
+    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_BASH_CAPABILITIES
 } Operation;
+
+typedef struct {
+    bigip_load_options options;
+    uint64_t max_age_ms;
+} Load;
 
 typedef struct {
     const bigip_view *view;
@@ -136,6 +134,7 @@ typedef struct {
 
 /* Errors, in error.c. */
 Tcl_Obj *error_value(State *state, const bigip_error *error);
+Tcl_Obj *error_code(State *state, const bigip_error *error);
 int fail(Tcl_Interp *interp, State *state, bigip_error *error);
 int fail_record(Tcl_Interp *interp, State *state, Tcl_Obj *record, Tcl_Obj *message, Tcl_Obj *detail);
 int refuse(Tcl_Interp *interp, const char *class, const char *code, const char *message);
@@ -168,6 +167,7 @@ bool run_job(Job *job);
 Callback *new_callback(Tcl_Interp *interp, Tcl_Obj *command);
 void free_callback(void *context);
 int limit_in(Tcl_Interp *interp, Tcl_Obj *value, uint32_t *limit);
+int unsigned_in(Tcl_Interp *interp, Tcl_Obj *value, uint64_t *number, const char *message);
 int wait_for(Tcl_Interp *interp, State *state, Wait *wait, uint32_t limit);
 int busy(Tcl_Interp *interp, State *state);
 int handle_wait(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[], Type from, Operation op, Type to);
@@ -179,15 +179,29 @@ bool send_request(void *context, const bigip_rest_message *request, bigip_rest_a
 bool resolve_secret(void *context, const bigip_secret_lookup *lookup, bigip_secret_answer *answer);
 bool provide_credentials(void *context, const char *authority, const char *account, bigip_secret_answer *answer);
 
-/* Views, in view.c. */
-Tcl_Obj *view_out(State *state, const bigip_view *view);
-void retained_release(Retained *retained);
-Tcl_Obj *retained_out(bigip_view *view);
-int retained_in(Tcl_Interp *interp, Tcl_Obj *value, Retained **retained);
+/* Views as dictionaries, in view.c. */
+Tcl_Obj *observation_out(State *state, const bigip_observation *observation, const bigip_view *view);
+int cmd_view_dict(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+
+/* The objects of a view and their links, in object.c. */
+int cmd_view_authority(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_view_refused(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_view_find(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_view_all(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_object_dict(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_object_value(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_object_misfit(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_object_links(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_object_users(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_object_parts(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_object_pair(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_object_variable(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 
 /* Connections and drivers, in connection.c. */
 int cmd_connection_https(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_connection_ssh(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_connection_tmsh_over_bash(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_bash_driver(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_connection_shell_over_rest(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_connection_asm_shell(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_connection_file(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
@@ -197,6 +211,9 @@ int cmd_connection_exchange(Tcl_Interp *interp, State *state, Tcl_Obj *const obj
 int cmd_connection_with_account(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver_archive(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_driver_list(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_driver_routed(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_driver_cached(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver_tmui(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver_asm(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver_shell(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
@@ -206,6 +223,7 @@ int add_drivers(Tcl_Interp *interp, State *state, bigip_drivers *drivers, const 
 int cmd_authority(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_key(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_load_kept(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_statistics(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_transaction(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_declared_workload(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

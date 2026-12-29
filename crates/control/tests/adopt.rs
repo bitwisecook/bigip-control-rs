@@ -388,6 +388,19 @@ fn a_revert_deletes_the_object_that_its_run_made_under_a_list() -> Result<(), Er
     })?;
     assert!(found[0].starts_with("bigip.ownership.unmanaged"));
 
+    // Also after a revert that another writer stopped.
+    let change = |mode: &str| {
+        let mut state = device.state();
+        state.generation += 1;
+        let generation = state.generation;
+        let pool = state.pools.get_mut(POOL).unwrap();
+        mode.clone_into(&mut pool.mode);
+        pool.generation = generation;
+    };
+    change("least-connections-member");
+    let stopped = made.revert(&call).unwrap_err();
+    assert_eq!(stopped.problem().code, "bigip.preview.changed");
+    change("ratio-member");
     let reverted = made.revert(&call)?;
     assert!(reverted.is_committed());
     assert!(!device.state().pools.contains_key(POOL));

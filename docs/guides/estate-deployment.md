@@ -11,6 +11,28 @@ before it publishes the wide IP.
 
 ![DNS publication points clients to the east LTM listener and backend pool.](estate-topology.svg)
 
+See the [checkout object map](../design/checkout-workload.md#object-mapping) and [deployment timeline](../design/checkout-workload.md#preview-and-prepare) for the corresponding LTM and DNS resources and their order.
+
+## Give the planner evidence for each authority
+
+Install the Python binding and start with the supplied fixture. Run the offline preview to see the dependencies. Add an SCF to exercise a [driver](../glossary.rst#term-Driver) read. Rehearse a publication refusal before using a connected transaction.
+
+<a id="guide-estate-deployment-flow-diagram"></a>
+
+<!-- diagram: linked plan-flow -->
+
+![Manifest and inventory enter planning. Baseline evidence governs the preview. A separate checked execution uses the accepted plan.](plan-flow.svg)
+
+[Estate definition](../design/estate-definition.md) · [Python rehearsal](../../bindings/python/docs/reference/estate/rehearse.md) · [Diagram source](plan-flow.dot)
+
+<a id="guide-estate-deployment-flow-example"></a>
+
+Run the Python fixture with the binding installed. The unknown pool observation blocks the preview. The fixture that refuses publication restores the pool to versioned absence.
+
+```bash
+python bindings/python/examples/estate/observed_object.py
+```
+
 ## Preview with real observations
 
 Bind each authority in the manifest to its own read driver.

@@ -16,7 +16,7 @@ use bigip_call::Class;
 use bigip_object::catalogue::Catalogue;
 use bigip_object::{
     Coverage, Field, FieldState, Form, Input, Kind, KindSchema, ObjectRef, Observation, Origin,
-    Presence, Provenance, Schema, UnreadReason, Value,
+    Presence, Provenance, ReadRefusal, Schema, UnreadReason, Value,
 };
 use bigip_planner::baseline::{PROVISION, module};
 
@@ -25,6 +25,8 @@ pub use bigip_call::{Call, Class as ProblemClass, Delivery as ProblemDelivery, P
 /// The objects of one load, with their links and the facts of each
 /// observation. It never changes, and access to it does no I/O.
 pub use bigip_object::View;
+
+pub mod inventory;
 
 /// The native steps of this layer, with their retry classes from the
 /// error part of the catalogue.
@@ -72,12 +74,17 @@ pub mod access;
 pub mod appliance;
 pub mod audit;
 pub mod baseline;
+pub mod cache;
 pub mod codec;
 pub mod content;
 pub mod copy;
 pub mod cycle;
+pub mod document_view;
+pub mod field;
 pub mod files;
 mod full_names;
+mod hidden;
+pub mod leaf;
 pub mod lock;
 mod new_secrets;
 pub mod ordered;
@@ -86,17 +93,20 @@ pub mod preview;
 #[doc(hidden)]
 pub mod projection;
 mod repeats;
+pub mod reviewed;
 pub mod stats;
 pub mod status;
 mod task;
 pub mod tls;
+pub mod variable;
 
 /// The native message ID of a refusal because an object exists.
 pub(crate) const EXISTS_ID: &str = "01020066";
 /// The native message ID of a refusal because an object is missing.
 pub(crate) const MISSING_ID: &str = "01020036";
 
-pub use appliance::{Appliance, Capability, Writes};
+pub use appliance::{Appliance, As3Partitions, Capability, Facts, Writes};
+pub use cache::{CacheOptions, CacheStatus, Cached, Changes};
 pub use codec::dns::corrected_default;
 pub use codec::listener::has_no_fixed_default;
 pub use preview::{CreationClaims, NewEntry, Preview, UnitPreview, stored_digest};
@@ -166,6 +176,25 @@ pub struct Batch {
     pub joined: Joined,
 }
 
+impl Batch {
+    /// Adds what the same source gave for more of the plan.
+    fn add(&mut self, other: Self) {
+        self.inputs.extend(other.inputs);
+        self.absent.extend(other.absent);
+        self.epochs.extend(other.epochs);
+        self.activations.extend(other.activations);
+        self.complete &= other.complete;
+        self.supplied &= other.supplied;
+        let joined = &mut self.joined;
+        joined.fields.extend(other.joined.fields);
+        joined.others.extend(other.joined.others);
+        joined.failed.extend(other.joined.failed);
+        joined.objects.extend(other.joined.objects);
+        joined.unread.names.extend(other.joined.unread.names);
+        joined.unread.kinds.extend(other.joined.unread.kinds);
+    }
+}
+
 /// What other drivers of a device gave for the objects of a batch: the
 /// fields that this driver does not give, and the batch of each driver, to
 /// report the fields that two drivers give with different values.
@@ -210,6 +239,9 @@ pub enum Reach {
 }
 
 /// Reads native data for the adaptor. A codec implements it over a driver.
+///
+/// Each shim over other sources, such as [`Cached`] and [`ordered::Ordered`],
+/// must forward each function. The default body would hide the driver.
 pub trait Source: Send + Sync {
     /// The identity of the device.
     ///
@@ -222,6 +254,21 @@ pub trait Source: Send + Sync {
     /// # Errors
     /// The problem of the driver.
     fn baseline_readiness(&self, _call: &Call) -> Result<Option<baseline::Readiness>, Problem> {
+        Ok(None)
+    }
+
+    /// The fields of an object with a parent that have an own value, also one
+    /// that is the same as that of the parent. `None` if the source does not show
+    /// that. The names are those of the catalogue, and the native one for a field
+    /// that it does not have.
+    ///
+    /// # Errors
+    /// The problem of the driver.
+    fn own_fields(
+        &self,
+        _call: &Call,
+        _key: &ObjectRef,
+    ) -> Result<Option<std::collections::BTreeSet<Box<str>>>, Problem> {
         Ok(None)
     }
 
@@ -254,6 +301,18 @@ pub trait Source: Send + Sync {
         _call: &Call,
         _group: &str,
     ) -> Result<Option<baseline::ha::GroupStatus>, Problem> {
+        Ok(None)
+    }
+
+    /// The device groups that synchronise WAF policies, with `asm-sync` enabled.
+    /// `None` if the source does not show that.
+    ///
+    /// # Errors
+    /// The problem of the driver, or a list without the setting of each group.
+    fn waf_sync_groups(
+        &self,
+        _call: &Call,
+    ) -> Result<Option<std::collections::BTreeSet<String>>, Problem> {
         Ok(None)
     }
 
@@ -316,6 +375,31 @@ pub trait Source: Send + Sync {
     /// # Errors
     /// The problem of the driver.
     fn read(&self, call: &Call, plan: &ReadPlan) -> Result<Batch, Problem>;
+
+    /// The mark of the hardware of the device, its base MAC. A list of drivers
+    /// compares it, so that two drivers of a list always reach one device. `None`
+    /// if the source cannot tell; a list then sends no write through it.
+    ///
+    /// # Errors
+    /// The problem of the driver.
+    fn hardware(&self, _call: &Call) -> Result<Option<String>, Problem> {
+        Ok(None)
+    }
+
+    /// The key of each object of a kind, without its settings. `None` if the
+    /// source has no such read: a read of the whole kind then gives them.
+    ///
+    /// # Errors
+    /// The problem of the driver.
+    fn names(&self, _call: &Call, _kind: &Kind) -> Result<Option<Vec<ObjectRef>>, Problem> {
+        Ok(None)
+    }
+
+    /// True if a second [`Self::read`] cannot show a change during the first,
+    /// for a call that accepts kept answers.
+    fn settled(&self) -> bool {
+        false
+    }
 }
 
 /// A source of the customer that gives canonical observations, such as a
@@ -375,12 +459,13 @@ pub fn classify(problem: &mut Problem) {
 }
 
 /// The kinds whose one field is the state of a device step.
-const STEPS: [&str; 7] = [
+const STEPS: [&str; 8] = [
     bigip_planner::baseline::network_objects::KIND,
     bigip_planner::baseline::license::KIND,
     bigip_planner::baseline::trust::KIND,
     bigip_planner::baseline::device_groups::KIND,
     bigip_planner::baseline::failover::KIND,
+    bigip_planner::baseline::traffic_groups::KIND,
     bigip_planner::baseline::counters::KIND,
     bigip_planner::baseline::file_objects::KIND,
 ];
@@ -411,6 +496,8 @@ pub fn schema() -> &'static Schema {
         );
         let lx_block = KindSchema::new(bigip_application::iapps_lx::KIND)
             .field(Field::new(bigip_application::iapps_lx::STATE, Form::Text));
+        let tenant = KindSchema::new(bigip_planner::as3::KIND)
+            .field(Field::new(bigip_planner::as3::STATE, Form::Text));
         let software = KindSchema::new(bigip_planner::baseline::software::KIND).field(Field::new(
             bigip_planner::baseline::software::STATE,
             Form::Text,
@@ -429,40 +516,46 @@ pub fn schema() -> &'static Schema {
                 .field(Field::new(bigip_planner::baseline::step::STATE, Form::Text))
         });
         let records = KindSchema::new("ltm/data-group/internal/records")
-            .field(Field::new("data", Form::Text));
-        let mut schema = Schema::new(
-            catalogue
-                .kinds()
-                .cloned()
-                .chain([
-                    onboarding,
-                    extensions,
-                    lx_block,
-                    software,
-                    software_boot,
-                    network,
-                    records,
-                ])
-                .chain(steps)
-                .chain(iapps)
-                .chain(codec::dns::kinds(&catalogue))
-                .chain(codec::listener::kinds(&catalogue))
-                .chain(codec::node::kinds(&catalogue))
-                .chain([codec::ssl::kind(), codec::ltm_policy::kind(&catalogue)])
-                .map(|mut known| {
-                    let kind = known.kind.path();
-                    for field in &mut known.fields {
-                        if has_no_fixed_default(&kind, &field.name) {
-                            field.omitted = None;
-                        }
-                        if let Some(default) = corrected_default(&kind, &field.name) {
-                            field.omitted = Some(default.into());
-                        }
-                    }
-                    known
-                }),
-        );
+            // A record without data has an empty text, and `none` is a word there.
+            .field(Field::new("data", Form::Text).omitted(""));
+        let own: Vec<_> = [
+            onboarding,
+            extensions,
+            lx_block,
+            tenant,
+            software,
+            software_boot,
+            network,
+            records,
+        ]
+        .into_iter()
+        .chain(steps)
+        .chain(iapps)
+        .chain(codec::dns::kinds(&catalogue))
+        .chain(codec::listener::kinds(&catalogue))
+        .chain(codec::node::kinds(&catalogue))
+        .chain([codec::ssl::kind(), codec::ltm_policy::kind(&catalogue)])
+        .collect();
+        // The codecs give an object of these kinds as a part, so it is not a
+        // nested block too.
+        let parts: BTreeSet<Kind> = own.iter().map(|known| known.kind.clone()).collect();
+        let mut schema = Schema::new(catalogue.kinds().cloned().chain(own).map(|mut known| {
+            let kind = known.kind.path();
+            known
+                .fields
+                .retain(|f| f.form.block().is_none_or(|block| !parts.contains(block)));
+            for field in &mut known.fields {
+                if has_no_fixed_default(&kind, &field.name) {
+                    field.omitted = None;
+                }
+                if let Some(default) = corrected_default(&kind, &field.name) {
+                    field.omitted = Some(default.into());
+                }
+            }
+            known
+        }));
         schema.supplied = catalogue.supplied;
+        schema.supplied_names = catalogue.supplied_names;
         schema.digest = catalogue.digest;
         schema
     })
@@ -520,6 +613,7 @@ pub fn normalise(authority: &str, batch: &Batch) -> Vec<Observation> {
             provenance(key, batch.epochs.get(key).copied()),
         );
         absent.presence = Presence::Absent;
+        absent.activation = batch.activations.get(key).cloned();
         out.push(absent);
     }
     for (key, problem) in &batch.joined.unread.names {
@@ -667,6 +761,18 @@ fn partition(input: &Input) -> FieldState {
     }
 }
 
+/// A field that the catalogue does not describe stays as the source wrote it,
+/// under its native name.
+fn undescribed_lists(input: &Input, known: &KindSchema, observation: &mut Observation) {
+    for (name, texts) in &input.lists {
+        if known.get(name).is_none() && !observation.fields.contains_key(name) {
+            let text = texts.join("\n");
+            let state = FieldState::Opaque(text.into());
+            observation.fields.insert(name.clone(), state);
+        }
+    }
+}
+
 /// The observation of one native record and its parts.
 fn observe(
     authority: &str,
@@ -680,13 +786,32 @@ fn observe(
     let Some(known) = schema.get(&input.kind) else {
         return observation;
     };
+    let add_part = |owner: &mut Observation, kind: &Kind, part_name: &str, name: &str, part| {
+        let part_key = key.clone().part(kind.clone(), part_name);
+        let part = observe(authority, &part_key, part, schema, provenance);
+        let entry = part_entry(known, name, part_name);
+        owner.parts.entry(entry.into()).or_insert(part);
+    };
     for field in &known.fields {
         let name = field.name.as_ref();
+        if field.form.block().is_some() {
+            let one =
+                |key: &ObjectRef, block: &Input| observe(authority, key, block, schema, provenance);
+            observe_blocks(&mut observation, input, name, one);
+            continue;
+        }
         let given = input.words.contains_key(name)
             || input.lists.contains_key(name)
             || input.collections.contains_key(name);
         let unfit = codec::rest::unfit(input, name);
         let state = match &field.form {
+            Form::List(item) if let Some(words) = input.lists.get(name) => {
+                let words = words.iter().map(|word| item.read(word));
+                FieldState::explicit(Value::List(words.collect()))
+            }
+            Form::List(_) if let Some(text) = input.words.get(name) => {
+                FieldState::Opaque(text.clone())
+            }
             _ if let Some(text) = unfit => FieldState::Opaque(text.into()),
             // A part that a source gives without its whole collection, such
             // as a minimal policy document, is kept; the collection is
@@ -695,12 +820,20 @@ fn observe(
                 let single = parts_fields(known) == 1;
                 for part in input.parts.iter().filter(|p| single || p.kind == *kind) {
                     let part_name = part.name.as_deref().unwrap_or_default();
-                    let part_key = key.clone().part(kind.clone(), part_name);
-                    let part = observe(authority, &part_key, part, schema, provenance);
-                    let entry = part_entry(known, name, part_name);
-                    observation.parts.entry(entry.into()).or_insert(part);
+                    add_part(&mut observation, kind, part_name, name, part);
                 }
                 FieldState::Unread(UnreadReason::Unsupported)
+            }
+            _ if let Some(reason) = input.failed.get(name) => {
+                FieldState::Unread(UnreadReason::Failed(reason.clone()))
+            }
+            // The object has its default there, which a create gives again. So the
+            // field is not in the observation, and does not stop a way back.
+            _ if !given
+                && input.not_given.contains(name)
+                && codec::is_unstated(&input.kind, name) =>
+            {
+                continue;
             }
             // The source does not give the field, such as a field that the
             // device sets, in a saved configuration.
@@ -714,10 +847,7 @@ fn observe(
                 for part in input.parts.iter().filter(|p| single || p.kind == *kind) {
                     let part_name = part.name.as_deref().unwrap_or_default();
                     unique &= names.insert(part_name);
-                    let part_key = key.clone().part(kind.clone(), part_name);
-                    let part = observe(authority, &part_key, part, schema, provenance);
-                    let entry = part_entry(known, name, part_name);
-                    observation.parts.entry(entry.into()).or_insert(part);
+                    add_part(&mut observation, kind, part_name, name, part);
                 }
                 collection(input.collections.get(name).copied(), &names, unique)
             }
@@ -728,7 +858,7 @@ fn observe(
                 }
                 Some(text) => state_of(field, text),
                 // A part such as a pool member is named after its node.
-                None if known.named_after.as_deref() == Some(name) => named(field, input),
+                None if known.named_after.as_deref() == Some(name) => named(known, field, input),
                 // No source gives it: the name of the object has it.
                 None if name == codec::listener::PARTITION => partition(input),
                 None => match &field.omitted {
@@ -743,20 +873,7 @@ fn observe(
         let code = FieldState::explicit(Value::Text(code.clone()));
         observation.fields.insert(CODE.into(), code);
     }
-    // A field that the catalogue does not describe stays as the source wrote
-    // it, under its native name.
-    for (name, texts) in &input.lists {
-        if known.get(name).is_none() && !observation.fields.contains_key(name) {
-            let text = texts
-                .iter()
-                .map(AsRef::as_ref)
-                .collect::<Vec<&str>>()
-                .join("\n");
-            observation
-                .fields
-                .insert(name.clone(), FieldState::Opaque(text.into()));
-        }
-    }
+    undescribed_lists(input, known, &mut observation);
     undeclared_parts(
         authority,
         key,
@@ -766,12 +883,34 @@ fn observe(
         provenance,
         &mut observation,
     );
-    for (name, state) in &mut observation.fields {
-        if bigip_call::secret::is_secret_field(name) {
-            *state = sealed(state);
-        }
-    }
+    seal(&mut observation);
     observation
+}
+
+/// Adds the nested blocks of one field.
+fn observe_blocks(
+    observation: &mut Observation,
+    input: &Input,
+    name: &str,
+    observe: impl Fn(&ObjectRef, &Input) -> Observation,
+) {
+    if let Some(blocks) = input.blocks.get(name) {
+        let one = |block: &Input| {
+            let key = ObjectRef {
+                kind: block.kind.clone(),
+                name: block.name.clone().filter(|name| !name.is_empty()),
+                parent: Some(Box::new(observation.key.clone())),
+            };
+            observe(&key, block)
+        };
+        let blocks = blocks.iter().map(one).collect();
+        observation.blocks.insert(name.into(), blocks);
+    }
+    // The text of the source stays too, for a comparison and a delete.
+    if let Some(texts) = input.lists.get(name) {
+        let text = FieldState::Opaque(texts.join("\n").into());
+        observation.fields.insert(name.into(), text);
+    }
 }
 
 /// The state of a list of references. One short name makes the list opaque.
@@ -784,15 +923,49 @@ fn links(field: &Field, names: &[Box<str>]) -> FieldState {
 }
 
 /// The state of the field that a part is named after.
-fn named(field: &Field, input: &Input) -> FieldState {
+fn named(known: &KindSchema, field: &Field, input: &Input) -> FieldState {
     let name = input.name.as_deref();
-    match name.and_then(bigip_object::name::split_port) {
+    let target = match name {
+        Some(name) if linked(known).is_some() => Some((name, "")),
+        name => name.and_then(bigip_object::name::split_port),
+    };
+    match target {
         None => FieldState::Unset,
         Some((target, _)) if codec::is_short(field, target) => FieldState::Opaque(target.into()),
         Some((target, _)) => FieldState::Known {
             value: Value::Text(target.into()),
             origin: Origin::Calculated,
         },
+    }
+}
+
+/// Seals each secret field of an object.
+fn seal(object: &mut Observation) {
+    use bigip_planner::variables::{is_secret, is_variable};
+    let variable = is_variable(&object.key.kind);
+    let secret = object.fields.keys().filter(|name| is_secret(object, name));
+    let secret: Vec<Box<str>> = secret.cloned().collect();
+    let kind = object.key.kind.path();
+    for (name, state) in &mut object.fields {
+        if let FieldState::Opaque(text) = state
+            && !secret.contains(name)
+        {
+            hidden::hide_text(&kind, text);
+        }
+    }
+    for name in secret {
+        let Some(state) = object.fields.get_mut(&name) else {
+            continue;
+        };
+        // A variable shows this text for no value. In another object it can be
+        // a secret.
+        let unset =
+            variable && matches!(state.value(), Some(Value::Text(text)) if **text == *"<null>");
+        *state = if unset {
+            FieldState::Unset
+        } else {
+            sealed(state)
+        };
     }
 }
 
@@ -812,6 +985,8 @@ fn sealed(state: &FieldState) -> FieldState {
     match text.as_str() {
         "" | "none" => FieldState::Unset,
         t if t.bytes().all(|byte| byte == b'*') => FieldState::Unread(UnreadReason::NotVisible),
+        // A cache keeps only this form of a secret.
+        t if is_sealed(t) => FieldState::Opaque(t.into()),
         t if t.starts_with("$M$") => {
             use sha2::Digest as _;
             let digest = hex::encode(sha2::Sha256::digest(t.as_bytes()));
@@ -819,6 +994,13 @@ fn sealed(state: &FieldState) -> FieldState {
         }
         _ => FieldState::Opaque(CLEAR.into()),
     }
+}
+
+/// True for the exact text that [`sealed`] gives for an encrypted value.
+fn is_sealed(text: &str) -> bool {
+    text.strip_prefix(ENCRYPTED)
+        .and_then(|rest| rest.strip_prefix(' '))
+        .is_some_and(|digest| digest.len() == 12 && digest.bytes().all(|b| b.is_ascii_hexdigit()))
 }
 
 /// The start of what a secret field shows that the device encrypted.
@@ -877,6 +1059,15 @@ fn state_of(field: &Field, text: &str) -> FieldState {
         Form::Text | Form::Network | Form::Link(_) | Form::Links(_) => {
             FieldState::explicit(Value::Text(text.into()))
         }
+        // tmsh writes the name of a port, and REST its number.
+        Form::Target => {
+            let numbered = Value::from(&*bigip_planner::names::with_port_number(text));
+            if field.form.accepts(&numbered) {
+                FieldState::explicit(numbered)
+            } else {
+                FieldState::Opaque(text.into())
+            }
+        }
         form => match form.read(text) {
             Value::Text(text) => FieldState::Opaque(text),
             value => FieldState::explicit(value),
@@ -889,13 +1080,16 @@ fn fits(form: &Form, value: &Value) -> bool {
     matches!(
         (form, value),
         (
-            Form::Text | Form::Network | Form::Link(_) | Form::Monitors(_),
+            Form::Text | Form::Network | Form::Target | Form::Link(_) | Form::Monitors(_),
             Value::Text(_)
-        ) | (Form::Integer, Value::Integer(_))
+        ) | (Form::Integer | Form::Time, Value::Integer(_))
             | (Form::Flag, Value::Flag(_))
             | (Form::Address, Value::Address(_))
             | (Form::Endpoint(_), Value::Endpoint(_))
-            | (Form::Links(_) | Form::Parts(_), Value::List(_))
+            | (
+                Form::Links(_) | Form::List(_) | Form::Parts(_),
+                Value::List(_)
+            )
     )
 }
 
@@ -951,6 +1145,7 @@ fn check_fields(
         let field = known.fields.iter().find(|field| *field.name == **name);
         let fits = match (field, state.value()) {
             (Some(_), None) => true,
+            (Some(field), Some(Value::Text(word))) if field.keywords.contains(word) => true,
             (Some(field), Some(value)) => fits(&field.form, value),
             (None, value) => {
                 (&**name == bigip_planner::iapps::OWNER
@@ -1080,6 +1275,10 @@ fn input_of(observation: &Observation) -> Option<Input> {
         }
     }
     input.parts = observation.parts.values().filter_map(input_of).collect();
+    for (field, blocks) in &observation.blocks {
+        let blocks = blocks.iter().filter_map(input_of).collect();
+        input.blocks.insert(field.clone(), blocks);
+    }
     Some(input)
 }
 
@@ -1109,17 +1308,37 @@ impl std::fmt::Debug for Bound {
 /// `bigip.load.unstable` when the reads never agree; `unsupported` for whole
 /// kinds from a source of the customer, which observes keys only.
 pub fn load(call: &Call, authority: &str, bound: &Bound, read: &Read) -> Result<View, Problem> {
+    load_with(&call.fresh(), authority, bound, read)
+}
+
+/// As [`load`], and each cache in the source can give an answer that is less
+/// than `max_age` old. With zero, the device answers and the caches keep the
+/// answer. Never use it for a read that protects a write.
+///
+/// # Errors
+/// As [`load`].
+pub fn load_kept(
+    call: &Call,
+    authority: &str,
+    bound: &Bound,
+    read: &Read,
+    max_age: std::time::Duration,
+) -> Result<View, Problem> {
+    load_with(&call.accept_kept(max_age), authority, bound, read)
+}
+
+fn load_with(call: &Call, authority: &str, bound: &Bound, read: &Read) -> Result<View, Problem> {
     match bound {
         Bound::Codec(source) => {
-            let view = read_codec(call, authority, source.as_ref(), read)?;
+            let mut view = read_with(call, authority, source.as_ref(), read)?;
             // The copies that traffic uses in the place of a named object.
             let copies = copy::successor::to_read(view.observations(), &read.names);
-            if copies.is_empty() {
-                return Ok(view);
+            if !copies.is_empty() {
+                let mut read = read.clone();
+                read.names.extend(copies);
+                view = read_with(call, authority, source.as_ref(), &read)?;
             }
-            let mut read = read.clone();
-            read.names.extend(copies);
-            read_codec(call, authority, source.as_ref(), &read)
+            Ok(view)
         }
         Bound::Observations(source) => {
             if !kinds(read)?.is_empty() {
@@ -1142,25 +1361,35 @@ pub fn load(call: &Call, authority: &str, bound: &Bound, read: &Read) -> Result<
 /// kind that a `follow` path reaches, such as `default-pool.members.node`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Read {
-    /// The kind whose objects to read in full.
-    pub kind: Option<Kind>,
+    /// The kinds whose objects to read in full.
+    pub kinds: BTreeSet<Kind>,
     /// The keys to read.
     pub names: Vec<ObjectRef>,
-    /// The links to follow from the kind, or from the kind of each key. Each
-    /// path reads every kind that it reaches, not only the first.
+    /// The links to follow from each kind and from the kind of each key that
+    /// has them. Each path reads every kind that it reaches, not only the
+    /// first.
     pub follow: Vec<String>,
     /// True if the source covers every partition, such as an account with
     /// access to all of them, or a UCS archive. Only a whole read proves that
     /// an object of a kind that it read in full is not there.
     pub whole: bool,
+    /// True if the load goes on without a kind that the source refuses to
+    /// read. The view keeps the reason in [`View::refused`].
+    pub partial: bool,
 }
 
 impl Read {
     /// Every object of a kind, such as `ltm/virtual`.
     #[must_use]
     pub fn kind(kind: &str) -> Self {
+        Self::all_of([kind])
+    }
+
+    /// Every object of some kinds.
+    #[must_use]
+    pub fn all_of<'k>(kinds: impl IntoIterator<Item = &'k str>) -> Self {
         Self {
-            kind: Some(Kind::new(kind)),
+            kinds: kinds.into_iter().map(Kind::new).collect(),
             ..Self::default()
         }
     }
@@ -1191,6 +1420,14 @@ impl Read {
     #[must_use]
     pub fn whole(mut self) -> Self {
         self.whole = true;
+        self
+    }
+
+    /// Goes on without a kind that the source refuses to read. A device that
+    /// does not answer still fails the load.
+    #[must_use]
+    pub fn partial(mut self) -> Self {
+        self.partial = true;
         self
     }
 }
@@ -1238,10 +1475,11 @@ pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
         if key.kind.path() == PROVISION && module(key).is_none() {
             return Err(no_module(key));
         }
+        bigip_planner::variables::check_name(key)?;
     }
     let mut from: BTreeSet<Kind> = read.names.iter().map(|key| key.kind.clone()).collect();
-    from.extend(read.kind.clone());
-    let mut kinds: BTreeSet<Kind> = read.kind.iter().cloned().collect();
+    from.extend(read.kinds.iter().cloned());
+    let mut kinds = read.kinds.clone();
     for start in &from {
         if schema.get(start).is_none() {
             return Err(unknown(start.to_string()));
@@ -1249,22 +1487,23 @@ pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
         if codec::is_runtime(start) {
             return Err(codec::no_configuration(start));
         }
-        for path in &read.follow {
-            let mut at = start.clone();
-            for step in path.split('.') {
-                let form = schema
-                    .get(&at)
-                    .and_then(|known| known.get(step))
-                    .map(|f| &f.form);
-                at = match form {
-                    Some(Form::Parts(part)) => part.clone(),
-                    Some(form) if !form.targets().is_empty() => {
-                        kinds.extend(form.targets().iter().cloned());
-                        form.targets()[0].clone()
-                    }
-                    _ => return Err(unknown(format!("the link {step} of {at}"))),
-                };
+    }
+    for path in &read.follow {
+        let mut fits = false;
+        let mut missing = None;
+        for start in &from {
+            match walk(start, path) {
+                Ok(found) => {
+                    fits = true;
+                    kinds.extend(found);
+                }
+                Err(link) => missing = missing.or(Some(link)),
             }
+        }
+        if !fits {
+            return Err(unknown(
+                missing.unwrap_or_else(|| format!("the path {path}")),
+            ));
         }
     }
     // A member of an apply cycle needs its owner, and the kinds whose links
@@ -1274,6 +1513,7 @@ pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
     // access profile.
     for key in &read.names {
         kinds.extend(cycle::reach(&key.kind));
+        kinds.extend(codec::firewall::reach(&key.kind));
         let mut root = key;
         while let Some(parent) = root.parent.as_deref() {
             root = parent;
@@ -1281,6 +1521,98 @@ pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
         kinds.extend(copy::user_kinds(&root.kind));
     }
     Ok(kinds)
+}
+
+/// The kinds that a path of links reaches from a kind, or the first link that
+/// is not there.
+fn walk(start: &Kind, path: &str) -> Result<BTreeSet<Kind>, String> {
+    let mut kinds = BTreeSet::new();
+    let mut at = vec![start.clone()];
+    let mut steps = path.split('.').peekable();
+    while let Some(step) = steps.next() {
+        let mut next = vec![];
+        for kind in &at {
+            match reached(kind, step) {
+                Some(Reached::Part(part)) => next.push(part),
+                // With a step more, only the kinds that have it are read:
+                // `profiles.cert-key-chain` needs no HTTP profile.
+                Some(Reached::Links(to)) => {
+                    let to = match steps.peek() {
+                        Some(more) => members(&to)
+                            .into_iter()
+                            .filter(|kind| reached(kind, more).is_some())
+                            .collect(),
+                        None => to,
+                    };
+                    kinds.extend(to.iter().cloned());
+                    next.extend(to);
+                }
+                None => {}
+            }
+        }
+        if next.is_empty() {
+            return Err(format!("the link {step} of {}", at[0]));
+        }
+        at = next;
+    }
+    Ok(kinds)
+}
+
+/// Where one step of a path goes.
+enum Reached {
+    Part(Kind),
+    Links(Vec<Kind>),
+}
+
+fn reached(kind: &Kind, step: &str) -> Option<Reached> {
+    let field = schema().get(kind).and_then(|known| known.get(step));
+    let part = match field.map(|field| &field.form) {
+        Some(Form::Parts(part)) => part.clone(),
+        Some(form) if !form.targets().is_empty() => {
+            return Some(Reached::Links(form.targets().to_vec()));
+        }
+        _ => {
+            codec::text_entries(kind)
+                .find(|(field, _)| *field == step)?
+                .1
+        }
+    };
+    // An entry with the name of its target is a link with settings, so the step
+    // goes to the target.
+    let entry = schema().get(&part).and_then(linked);
+    Some(match entry {
+        Some(field) => Reached::Links(field.form.targets().to_vec()),
+        None => Reached::Part(part),
+    })
+}
+
+/// The link of an entry that has the whole name of its target, such as a profile
+/// of a virtual server. A pool member has the name of its node and a port.
+#[must_use]
+pub fn linked(entry: &KindSchema) -> Option<&Field> {
+    let field = entry.get(entry.named_after.as_deref()?)?;
+    let node = |kind: &Kind| kind.path() == "ltm/node";
+    (!field.form.targets().iter().any(node)).then_some(field)
+}
+
+/// The kinds, with each family as its members.
+fn members(kinds: &[Kind]) -> Vec<Kind> {
+    let known = |family: &Kind| {
+        let found = schema().kinds().map(|known| known.kind.clone());
+        found
+            .filter(|kind| kind.is(family) && !codec::is_runtime(kind))
+            .collect::<Vec<_>>()
+    };
+    kinds
+        .iter()
+        .flat_map(|kind| {
+            if kind.as_str().ends_with('*') {
+                known(kind)
+            } else {
+                vec![kind.clone()]
+            }
+        })
+        .collect()
 }
 
 /// The problem of a provisioning key that names no module.
@@ -1333,29 +1665,65 @@ fn key_of(native: &Native) -> Option<ObjectRef> {
 /// The limit of reads for a device that changes during each read.
 const ATTEMPTS: usize = 4;
 
-/// Reads through a codec. A source with revisions is read until two reads in
-/// a row agree, because the configuration can change during a read.
-pub(crate) fn read_codec(
+/// The keys of a kind in a batch, sorted.
+pub(crate) fn names_in(batch: &Batch, kind: &Kind) -> Result<Vec<ObjectRef>, Problem> {
+    if let Some(problem) = batch.joined.unread.kinds.values().next() {
+        return Err(problem.clone().operation("adaptor.names"));
+    }
+    let kinds = BTreeSet::from([kind.clone()]);
+    let keys: BTreeSet<ObjectRef> = batch
+        .inputs
+        .iter()
+        .filter(|native| in_kinds(&kinds, &native.input.kind))
+        .filter_map(key_of)
+        .collect();
+    Ok(keys.into_iter().collect())
+}
+
+/// The key of each object of a kind, through a codec.
+pub(crate) fn names(
     call: &Call,
-    authority: &str,
     source: &dyn Source,
-    read: &Read,
-) -> Result<View, Problem> {
-    type Revisions = BTreeSet<(Kind, Option<Box<str>>, Option<u64>)>;
+    kind: &Kind,
+) -> Result<Vec<ObjectRef>, Problem> {
+    let kinds = kinds(&Read::kind(kind.as_str()))?;
+    if let Some(mut names) = source.names(call, kind)? {
+        names.sort();
+        return Ok(names);
+    }
     let plan = ReadPlan {
-        names: read.names.iter().map(source_key).collect(),
-        kinds: kinds(read)?,
-        last: false,
+        kinds,
+        ..ReadPlan::default()
     };
+    names_in(&source.read(call, &plan)?, kind)
+}
+
+/// Reads until two reads in a row agree, if the source has revisions.
+pub(crate) fn read_settled(
+    call: &Call,
+    source: &dyn Source,
+    plan: &ReadPlan,
+) -> Result<Batch, Problem> {
+    let first = source.read(call, plan)?;
+    settle(call, source, plan, first)
+}
+
+/// Reads again after the first answer, until two reads in a row agree.
+fn settle(
+    call: &Call,
+    source: &dyn Source,
+    plan: &ReadPlan,
+    mut batch: Batch,
+) -> Result<Batch, Problem> {
+    type Revisions = BTreeSet<(Kind, Option<Box<str>>, Option<u64>)>;
     let revisions = |batch: &Batch| -> Revisions {
         let each = batch.inputs.iter();
         each.map(|n| (n.input.kind.clone(), n.input.name.clone(), n.revision))
             .collect()
     };
-    let mut batch = source.read(call, &plan)?;
     let mut attempts = 1;
     while batch.inputs.iter().any(|native| native.revision.is_some()) {
-        let again = source.read(call, &plan)?;
+        let again = source.read(call, plan)?;
         attempts += 1;
         if revisions(&again) == revisions(&batch) {
             break;
@@ -1369,7 +1737,94 @@ pub(crate) fn read_codec(
         }
         batch = again;
     }
-    view_of(call, authority, source, read, &plan, batch)
+    Ok(batch)
+}
+
+/// Reads through a codec. A source with revisions is read until two reads in
+/// a row agree, because the configuration can change during a read.
+pub(crate) fn read_codec(
+    call: &Call,
+    authority: &str,
+    source: &dyn Source,
+    read: &Read,
+) -> Result<View, Problem> {
+    read_with(&call.fresh(), authority, source, read)
+}
+
+/// As [`read_codec`], and the call says if a cache can answer.
+fn read_with(
+    call: &Call,
+    authority: &str,
+    source: &dyn Source,
+    read: &Read,
+) -> Result<View, Problem> {
+    let mut plan = ReadPlan {
+        names: read.names.iter().map(source_key).collect(),
+        kinds: kinds(read)?,
+        last: false,
+    };
+    let start = bigip_call::clock::Moment::now();
+    let mut batch = if read.partial {
+        read_each(call, source, &plan)?
+    } else {
+        source.read(call, &plan)?
+    };
+    let refused = std::mem::take(&mut batch.joined.unread.kinds);
+    if read.partial {
+        plan.kinds.retain(|kind| !refused.contains_key(kind));
+    }
+    if call.accepts_kept().is_none() || !source.settled() {
+        batch = settle(call, source, &plan, batch)?;
+    }
+    batch.joined.unread.kinds.extend(refused);
+    let live = batch.reach == Reach::Kinds;
+    let view = view_of(call, authority, source, read, &plan, batch)?;
+    if !live {
+        return Ok(view);
+    }
+    let oldest = call.oldest_answer();
+    let read_at = oldest.map_or(start, |oldest| oldest.earlier(start)).wall;
+    Ok(view.with_read_at(std::time::SystemTime::UNIX_EPOCH + read_at))
+}
+
+/// Reads a plan and goes on without each kind that the source refuses. Only a
+/// refusal costs more than one read.
+fn read_each(call: &Call, source: &dyn Source, plan: &ReadPlan) -> Result<Batch, Problem> {
+    match source.read(call, plan) {
+        Err(problem) if !plan.kinds.is_empty() && is_refusal(&problem) => {}
+        answer => return answer,
+    }
+    let mut batch = source.read(
+        call,
+        &ReadPlan {
+            kinds: BTreeSet::new(),
+            ..plan.clone()
+        },
+    )?;
+    for kind in &plan.kinds {
+        let one = ReadPlan {
+            names: vec![],
+            kinds: [kind.clone()].into(),
+            last: plan.last,
+        };
+        match source.read(call, &one) {
+            Ok(more) => batch.add(more),
+            Err(problem) if is_refusal(&problem) => {
+                batch.joined.unread.kinds.insert(kind.clone(), problem);
+            }
+            Err(problem) => return Err(problem),
+        }
+    }
+    Ok(batch)
+}
+
+/// True if a device that answers does not give a kind, because of its version,
+/// its modules or the role of the account.
+fn is_refusal(problem: &Problem) -> bool {
+    matches!(
+        problem.class,
+        Class::Invalid | Class::Unsupported | Class::Denied | Class::NotFound | Class::Refused
+    )
 }
 
 /// As [`read_codec`], with one read and no second one to see that the
@@ -1381,6 +1836,7 @@ pub(crate) fn read_once(
     source: &dyn Source,
     read: &Read,
 ) -> Result<View, Problem> {
+    let call = &call.fresh();
     let plan = ReadPlan {
         names: read.names.iter().map(source_key).collect(),
         kinds: kinds(read)?,
@@ -1474,16 +1930,26 @@ fn assemble_with(
     owners: &BTreeMap<ObjectRef, Box<str>>,
 ) -> Result<View, Problem> {
     let kinds = kinds(read)?;
-    if let Some(problem) = batch.joined.unread.kinds.values().next() {
+    let refused = std::mem::take(&mut batch.joined.unread.kinds);
+    if let Some(problem) = refused.values().next()
+        && !read.partial
+    {
         return Err(problem.clone().operation("adaptor.load"));
     }
     let whole = read.whole || batch.reach == Reach::Archive;
-    let coverage = if whole && batch.complete && batch.reach != Reach::Kinds {
+    let seen = if batch.reach == Reach::Kinds {
+        let read = kinds.iter().filter(|kind| !refused.contains_key(*kind));
+        Coverage::Kinds(read.cloned().collect())
+    } else {
+        Coverage::Everything
+    };
+    let coverage = if whole && batch.complete && batch.reach != Reach::Kinds && refused.is_empty() {
         Coverage::Everything
     } else if whole && batch.complete {
         let supplied: BTreeSet<Kind> = schema().supplied.iter().cloned().collect();
         let proved = |kind: &Kind| batch.supplied || !in_kinds(&supplied, kind);
-        Coverage::Kinds(kinds.into_iter().filter(proved).collect())
+        let read = kinds.into_iter().filter(|k| !refused.contains_key(k));
+        Coverage::Kinds(read.filter(proved).collect())
     } else {
         Coverage::Kinds(BTreeSet::new())
     };
@@ -1507,10 +1973,19 @@ fn assemble_with(
         .map(|native| native.input)
         .map(|mut input| {
             codec::rest::unfit_as_text(&mut input, schema());
+            hidden::hide(&mut input);
             input
         })
         .collect();
-    view(authority, inputs, observations, coverage)
+    let refused = refused.into_iter().map(|(kind, problem)| {
+        let refusal = ReadRefusal {
+            class: problem.class.as_str().into(),
+            code: (*problem.code).into(),
+            message: (*problem.message).into(),
+        };
+        (kind, refusal)
+    });
+    Ok(view(authority, inputs, observations, coverage)?.with_read(seen, refused.collect()))
 }
 
 /// True when a plan reads a kind in full: the kind itself, or a kind in a
@@ -1548,6 +2023,7 @@ mod tests {
     #[test]
     fn a_secret_field_shows_only_whether_the_device_encrypted_it() {
         let read = |text: &str| sealed(&FieldState::explicit(Value::Text(text.into())));
+        assert_eq!(read("<null>"), FieldState::Opaque(CLEAR.into()));
         let first = read("$M$ab$c2VjcmV0");
         let second = read("$M$cd$c2VjcmV0");
         assert!(is_encrypted(&first));

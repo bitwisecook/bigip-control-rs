@@ -17,10 +17,12 @@ run_value(bigip_run *run, VALUE adaptor)
 }
 
 VALUE
-status_value(const bigip_run_status *status)
+status_value(const bigip_run_status *status, VALUE adaptor)
 {
-    return rb_funcall(cRunStatus, id_new, 3, str(bigip_run_status_id(status)), str(bigip_run_status_state(status)),
-                      UINT2NUM(bigip_run_status_attempts(status)));
+    const bigip_error *cause = bigip_run_status_cause(status);
+    return rb_funcall(cRunStatus, id_new, 4, str(bigip_run_status_id(status)), str(bigip_run_status_state(status)),
+                      UINT2NUM(bigip_run_status_attempts(status)),
+                      cause == NULL ? Qnil : error_value(cause, adaptor));
 }
 
 VALUE
@@ -38,7 +40,7 @@ run_status(VALUE self)
     handle *run = RUN(self);
     wait_call call = {.op = OP_RUN_STATUS, .a = run->pointer};
     bigip_run_status *status = wait_for(&call, run->adaptor);
-    VALUE value = status_value(status);
+    VALUE value = status_value(status, run->adaptor);
     bigip_run_status_free(status);
     return value;
 }
@@ -57,7 +59,7 @@ run_stop(VALUE self)
     handle *run = RUN(self);
     wait_call call = {.op = OP_RUN_STOP, .a = run->pointer};
     bigip_run_status *status = wait_for(&call, run->adaptor);
-    VALUE value = status_value(status);
+    VALUE value = status_value(status, run->adaptor);
     bigip_run_status_free(status);
     return value;
 }

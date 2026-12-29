@@ -1,0 +1,15 @@
+digraph python_native_dns_monitor {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    load [label="Device.load
+Read the named saved monitor"];
+    child [label="MonitorDns
+Read the saved query and criteria"];
+    link [label="MonitorDnsLinks.defaults_from
+Read the named parent reference"];
+    follow [label="Device.load with follow
+Load the named parent monitor"];
+    parent [label="MonitorDns
+Compare the parent's query settings"];
+    load -> child -> link -> follow -> parent;
+}

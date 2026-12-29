@@ -8,8 +8,13 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -19,7 +24,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>apm/profile/connectivity</code>. Access: read.
  */
-public final class ProfileConnectivity extends TypedObject {
+public final class ProfileConnectivity extends TypedObject implements Named<ProfileConnectivity> {
     /** The kind. */
     public static final String KIND = "apm/profile/connectivity";
 
@@ -27,60 +32,80 @@ public final class ProfileConnectivity extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileConnectivity(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, ProfileConnectivity> allIn(View view) {
-        return all(view, KIND, ProfileConnectivity::new);
+    public ProfileConnectivity(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * adaptive-compression. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> adaptiveCompression() {
-        return readText("adaptive-compression");
+    public Optional<Boolean> adaptiveCompression() {
+        return readFlag("adaptive-compression");
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * citrix-client-bundle. Default: <code>default-citrix-client-bundle</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> citrixClientBundle() {
-        return readText("citrix-client-bundle");
+    public Optional<ResourceRemoteDesktopCitrixClientBundle> citrixClientBundle() {
+        return citrixClientBundleLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #citrixClientBundle}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ResourceRemoteDesktopCitrixClientBundle>> citrixClientBundleLink() {
+        return readLink("citrix-client-bundle", ResourceRemoteDesktopCitrixClientBundle.class);
     }
 
     /**
      * compress-buffer-size. Default: <code>4096</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong compressBufferSize() {
         return readInteger("compress-buffer-size");
@@ -89,18 +114,20 @@ public final class ProfileConnectivity extends TypedObject {
     /**
      * compress-cpu-saver. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> compressCpuSaver() {
-        return readText("compress-cpu-saver");
+    public Optional<Boolean> compressCpuSaver() {
+        return readFlag("compress-cpu-saver");
     }
 
     /**
      * compress-cpu-saver-high. Default: <code>90</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong compressCpuSaverHigh() {
         return readInteger("compress-cpu-saver-high");
@@ -109,8 +136,9 @@ public final class ProfileConnectivity extends TypedObject {
     /**
      * compress-cpu-saver-low. Default: <code>75</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong compressCpuSaverLow() {
         return readInteger("compress-cpu-saver-low");
@@ -119,8 +147,9 @@ public final class ProfileConnectivity extends TypedObject {
     /**
      * compress-gzip-level. Default: <code>6</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong compressGzipLevel() {
         return readInteger("compress-gzip-level");
@@ -129,8 +158,9 @@ public final class ProfileConnectivity extends TypedObject {
     /**
      * compress-gzip-memlevel. Default: <code>8192</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong compressGzipMemlevel() {
         return readInteger("compress-gzip-memlevel");
@@ -139,8 +169,9 @@ public final class ProfileConnectivity extends TypedObject {
     /**
      * compress-gzip-window-size. Default: <code>16384</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong compressGzipWindowSize() {
         return readInteger("compress-gzip-window-size");
@@ -149,68 +180,98 @@ public final class ProfileConnectivity extends TypedObject {
     /**
      * compress-ingress. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> compressIngress() {
-        return readText("compress-ingress");
+    public Optional<Boolean> compressIngress() {
+        return readFlag("compress-ingress");
     }
 
     /**
      * compress-preferred-method. Default: <code>zlib</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> compressPreferredMethod() {
-        return readText("compress-preferred-method");
+    public Optional<ValueOrText<CompressPreferredMethod>> compressPreferredMethod() {
+        return readOpenWord("compress-preferred-method", CompressPreferredMethod.values());
     }
 
     /**
      * compression. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> compression() {
-        return readText("compression");
+    public Optional<Boolean> compression() {
+        return readFlag("compression");
     }
 
     /**
      * compression-codecs.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> compressionCodecs() {
-        return readText("compression-codecs");
+    public Optional<List<String>> compressionCodecs() {
+        return readList("compression-codecs", text -> text);
     }
 
     /**
      * customization-group.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> customizationGroup() {
-        return readText("customization-group");
+    public Optional<PolicyCustomizationGroup> customizationGroup() {
+        return customizationGroupLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #customizationGroup}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<PolicyCustomizationGroup>> customizationGroupLink() {
+        return readLink("customization-group", PolicyCustomizationGroup.class);
     }
 
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<ProfileConnectivity> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileConnectivity>> defaultsFromLink() {
+        return readLink("defaults-from", ProfileConnectivity.class);
     }
 
     /**
      * deflate-compression-level. Default: <code>1</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong deflateCompressionLevel() {
         return readInteger("deflate-compression-level");
@@ -219,8 +280,9 @@ public final class ProfileConnectivity extends TypedObject {
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -229,50 +291,178 @@ public final class ProfileConnectivity extends TypedObject {
     /**
      * fec-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> fecName() {
-        return readText("fec-name");
+    public Optional<io.github.bitwisecook.bigip.model.net.TunnelsFec> fecName() {
+        return fecNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #fecName}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.net.TunnelsFec>> fecNameLink() {
+        return readLink("fec-name", io.github.bitwisecook.bigip.model.net.TunnelsFec.class);
     }
 
     /**
      * location-specific. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> locationSpecific() {
-        return readText("location-specific");
+    public Optional<Boolean> locationSpecific() {
+        return readFlag("location-specific");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * tunnel-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> tunnelName() {
-        return readText("tunnel-name");
+    public Optional<io.github.bitwisecook.bigip.model.net.TunnelsTunnel> tunnelName() {
+        return tunnelNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tunnelName}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.net.TunnelsTunnel>> tunnelNameLink() {
+        return readLink("tunnel-name", io.github.bitwisecook.bigip.model.net.TunnelsTunnel.class);
     }
 
     /**
      * client-policy.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> clientPolicy() {
-        return readText("client-policy");
+    public Map<String, ProfileConnectivityClientPolicy> clientPolicy() {
+        return readParts("client-policy", ProfileConnectivityClientPolicy.class);
+    }
+
+    /**
+     * allow-tls-fallback.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> allowTlsFallback() {
+        return readFlag("allow-tls-fallback");
+    }
+
+    /**
+     * apm-clients-log-level.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<ApmClientsLogLevel>> apmClientsLogLevel() {
+        return readOpenWord("apm-clients-log-level", ApmClientsLogLevel.values());
+    }
+
+    /**
+     * from.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> from() {
+        return readText("from");
+    }
+
+    /**
+     * vpn-profile-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> vpnProfileType() {
+        return readText("vpn-profile-type");
+    }
+
+    /** The words of <code>compress-preferred-method</code>. */
+    public enum CompressPreferredMethod implements Word {
+        /** <code>zlib</code>. */
+        ZLIB("zlib"),
+        /** <code>deflate</code>. */
+        DEFLATE("deflate"),
+        /** <code>gzip</code>. */
+        GZIP("gzip"),
+        ;
+
+        private final String text;
+
+        CompressPreferredMethod(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>apm-clients-log-level</code>. */
+    public enum ApmClientsLogLevel implements Word {
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>error</code>. */
+        ERROR("error"),
+        /** <code>trace</code>. */
+        TRACE("trace"),
+        /** <code>warning</code>. */
+        WARNING("warning"),
+        ;
+
+        private final String text;
+
+        ApmClientsLogLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

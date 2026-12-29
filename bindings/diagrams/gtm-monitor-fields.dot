@@ -1,0 +1,37 @@
+digraph gtm_monitor_fields {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+
+    load [label="Device.load
+Read monitor definitions"];
+    get [label="View.get
+Select the native kind"];
+
+    http [label="MonitorHttp"];
+    https [label="MonitorHttps"];
+    tcp [label="MonitorTcp"];
+    half_open [label="MonitorTcpHalfOpen"];
+    udp [label="MonitorUdp"];
+
+    http_status [label="recv_status_code"];
+    http_timeout [label="probe_timeout"];
+    http_send [label="send (unread)"];
+    https_sni [label="sni_server_name"];
+    https_status [label="recv_status_code"];
+    tcp_interval [label="interval"];
+    tcp_timeout [label="timeout"];
+    tcp_probe_timeout [label="probe_timeout (not loaded)"];
+    half_open_attempts [label="probe_attempts"];
+    half_open_interval [label="probe_interval"];
+    udp_send [label="send"];
+    udp_recv [label="recv"];
+    udp_timeout [label="probe_timeout"];
+
+    load -> get;
+    get -> { http https tcp half_open udp };
+    http -> { http_status http_timeout http_send };
+    https -> { https_sni https_status };
+    tcp -> { tcp_interval tcp_timeout tcp_probe_timeout };
+    half_open -> { half_open_attempts half_open_interval };
+    udp -> { udp_send udp_recv udp_timeout };
+}

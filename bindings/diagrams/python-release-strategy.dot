@@ -1,0 +1,26 @@
+digraph python_release_strategy {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    scope [label="Scope describes one control point"];
+    view [label="Release view names both revisions"];
+    strategy [label="Strategy proposes target shares"];
+    intent [label="Stage intent gives the targets"];
+    check [label="Check traffic stages"];
+    full [label="FULL is 10,000 basis points"];
+    stage [label="Stage holds checked changes"];
+    share [label="Share has before and after"];
+    authorities [label="Scopes identify device authorities"];
+    control [label="Control translates a share to device edits"];
+    record [label="Journal records the stage and control"];
+    scope -> view;
+    view -> strategy;
+    strategy -> intent;
+    intent -> check;
+    full -> check;
+    check -> stage;
+    stage -> share;
+    share -> control;
+    authorities -> control;
+    control -> record;
+}

@@ -10,12 +10,13 @@
 
 use std::borrow::Cow;
 use std::collections::BTreeMap;
+use std::time::SystemTime;
 
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, read_kind};
-use super::{Address, Endpoint, PartsEdit};
+use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
+use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
     /// asm.
@@ -27,29 +28,261 @@ read_kind! {
 read_kind! {
     /// asm/action-items.
     ///
-    /// Kind `asm/action-items`. Access: refer.
-    ActionItems, "asm/action-items", Refer
+    /// Kind `asm/action-items`. Access: read.
+    ActionItems, "asm/action-items", Read
+}
+
+impl<'v> ActionItems<'v> {
+    /// created-date-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn created_date_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("created-date-time")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// message.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn message(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("message")
+    }
+
+    /// severity. Default: `low`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn severity(&self) -> Result<Option<ActionItemsSeverity>, Error> {
+        self.0.word("severity")
+    }
+
+    /// severity-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn severity_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("severity-enums")
+    }
+
+    /// type. Default: `policy-summary`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<ActionItemsType>, Error> {
+        self.0.word("type")
+    }
+
+    /// type-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("type-enums")
+    }
+}
+
+words! {
+    /// The words of `severity` of `asm/action-items`.
+    ActionItemsSeverity {
+        High = "high",
+        Low = "low",
+    }
+}
+
+words! {
+    /// The words of `type` of `asm/action-items`.
+    ActionItemsType {
+        MissingSyncGroup = "missing-sync-group",
+        PolicySummary = "policy-summary",
+    }
 }
 
 read_kind! {
     /// asm/advanced-settings.
     ///
-    /// Kind `asm/advanced-settings`. Access: refer.
-    AdvancedSettings, "asm/advanced-settings", Refer
+    /// Kind `asm/advanced-settings`. Access: read.
+    AdvancedSettings, "asm/advanced-settings", Read
+}
+
+impl<'v> AdvancedSettings<'v> {
+    /// format. Default: `string`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<AdvancedSettingsFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// format-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("format-enums")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-user-defined. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_user_defined(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-user-defined")
+    }
+
+    /// is-user-defined-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_user_defined_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("is-user-defined-enums")
+    }
+
+    /// max-value. Default: `1000000000`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_value(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-value")
+    }
+
+    /// min-value. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn min_value(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("min-value")
+    }
+
+    /// units.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn units(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("units")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
+    }
+}
+
+words! {
+    /// The words of `format` of `asm/advanced-settings`.
+    AdvancedSettingsFormat {
+        Integer = "integer",
+        String = "string",
+    }
 }
 
 read_kind! {
     /// asm/attack-types.
     ///
-    /// Kind `asm/attack-types`. Access: refer.
-    AttackTypes, "asm/attack-types", Refer
+    /// Kind `asm/attack-types`. Access: read.
+    AttackTypes, "asm/attack-types", Read
+}
+
+impl<'v> AttackTypes<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
 }
 
 read_kind! {
     /// asm/certificates.
     ///
-    /// Kind `asm/certificates`. Access: refer.
-    Certificates, "asm/certificates", Refer
+    /// Kind `asm/certificates`. Access: read.
+    Certificates, "asm/certificates", Read
+}
+
+impl<'v> Certificates<'v> {
+    /// certificate-type. Default: `client`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn certificate_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("certificate-type")
+    }
+
+    /// certificate-type-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn certificate_type_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("certificate-type-enums")
+    }
+
+    /// contents.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn contents(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("contents")
+    }
+
+    /// expiration-datetime. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn expiration_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("expiration-datetime")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-referenced. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_referenced(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-referenced")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
 }
 
 read_kind! {
@@ -62,43 +295,1688 @@ read_kind! {
 read_kind! {
     /// asm/events/bot-defense-events.
     ///
-    /// Kind `asm/events/bot-defense-events`. Access: refer.
-    EventsBotDefenseEvents, "asm/events/bot-defense-events", Refer
+    /// Kind `asm/events/bot-defense-events`. Access: read.
+    EventsBotDefenseEvents, "asm/events/bot-defense-events", Read
+}
+
+impl<'v> EventsBotDefenseEvents<'v> {
+    /// actual-mitigation-action.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn actual_mitigation_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("actual-mitigation-action")
+    }
+
+    /// actual-mitigation-action-reason.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn actual_mitigation_action_reason(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("actual-mitigation-action-reason")
+    }
+
+    /// actual-verification-action-reason.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn actual_verification_action_reason(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("actual-verification-action-reason")
+    }
+
+    /// additional-signatures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn additional_signatures(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("additional-signatures")
+    }
+
+    /// anomaly.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn anomaly(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("anomaly")
+    }
+
+    /// anomaly-categories.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn anomaly_categories(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("anomaly-categories")
+    }
+
+    /// bot-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bot_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("bot-name")
+    }
+
+    /// bot-signature.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bot_signature(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("bot-signature")
+    }
+
+    /// bot-signature-category.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bot_signature_category(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("bot-signature-category")
+    }
+
+    /// browser-actual-verification-action.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn browser_actual_verification_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("browser-actual-verification-action")
+    }
+
+    /// browser-configured-verification-action.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn browser_configured_verification_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("browser-configured-verification-action")
+    }
+
+    /// browser-verification-status.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn browser_verification_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("browser-verification-status")
+    }
+
+    /// captcha-status.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn captcha_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("captcha-status")
+    }
+
+    /// challenge-failure-reason.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn challenge_failure_reason(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("challenge-failure-reason")
+    }
+
+    /// classification.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn classification(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("classification")
+    }
+
+    /// client-ip.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn client_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("client-ip")
+    }
+
+    /// configured-mitigation-action.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn configured_mitigation_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("configured-mitigation-action")
+    }
+
+    /// configured-mitigation-action-reason.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn configured_mitigation_action_reason(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("configured-mitigation-action-reason")
+    }
+
+    /// country-code.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn country_code(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("country-code")
+    }
+
+    /// destination-ip.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn destination_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("destination-ip")
+    }
+
+    /// destination-port. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn destination_port(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("destination-port")
+    }
+
+    /// device-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-id")
+    }
+
+    /// device-id-action.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device_id_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-id-action")
+    }
+
+    /// device-id-status.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device_id_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-id-status")
+    }
+
+    /// enforced-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enforced_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("enforced-by")
+    }
+
+    /// headless-browser-js-signatures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn headless_browser_js_signatures(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("headless-browser-js-signatures")
+    }
+
+    /// host-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn host_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("host-name")
+    }
+
+    /// http-method.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn http_method(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("http-method")
+    }
+
+    /// http-protocol-info.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn http_protocol_info(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("http-protocol-info")
+    }
+
+    /// http-request.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn http_request(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("http-request")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-human-behaviour. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_human_behaviour(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-human-behaviour")
+    }
+
+    /// is-mobile-app. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_mobile_app(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-mobile-app")
+    }
+
+    /// is-mobile-device-debugger-enabled. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_mobile_device_debugger_enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-mobile-device-debugger-enabled")
+    }
+
+    /// is-visible. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_visible(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-visible")
+    }
+
+    /// is-visible-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_visible_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("is-visible-enums")
+    }
+
+    /// microservice-matched-wildcard-host.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn microservice_matched_wildcard_host(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("microservice-matched-wildcard-host")
+    }
+
+    /// microservice-matched-wildcard-url.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn microservice_matched_wildcard_url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("microservice-matched-wildcard-url")
+    }
+
+    /// microservice-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn microservice_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("microservice-name")
+    }
+
+    /// microservice-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn microservice_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("microservice-type")
+    }
+
+    /// mobile-app-display-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mobile_app_display_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mobile-app-display-name")
+    }
+
+    /// mobile-app-emulation-mode.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mobile_app_emulation_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mobile-app-emulation-mode")
+    }
+
+    /// mobile-app-jailbroken-rooted.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mobile_app_jailbroken_rooted(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mobile-app-jailbroken-rooted")
+    }
+
+    /// mobile-app-version.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mobile_app_version(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mobile-app-version")
+    }
+
+    /// mobile-device-debugger-mode.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mobile_device_debugger_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mobile-device-debugger-mode")
+    }
+
+    /// mobile-device-debugger-mode-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mobile_device_debugger_mode_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("mobile-device-debugger-mode-enums")
+    }
+
+    /// mobile-human-behavior-mode.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mobile_human_behavior_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mobile-human-behavior-mode")
+    }
+
+    /// mobile-human-behavior-mode-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mobile_human_behavior_mode_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("mobile-human-behavior-mode-enums")
+    }
+
+    /// mobile-imei.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mobile_imei(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mobile-imei")
+    }
+
+    /// mobile-os-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mobile_os_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mobile-os-id")
+    }
+
+    /// previous-initiated-action.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn previous_initiated_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("previous-initiated-action")
+    }
+
+    /// previous-initiated-action-status.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn previous_initiated_action_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("previous-initiated-action-status")
+    }
+
+    /// previous-request-datetime. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn previous_request_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("previous-request-datetime")
+    }
+
+    /// previous-support-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn previous_support_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("previous-support-id")
+    }
+
+    /// primary-anomaly-category.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn primary_anomaly_category(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("primary-anomaly-category")
+    }
+
+    /// profile-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn profile_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("profile-name")
+    }
+
+    /// reason.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn reason(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("reason")
+    }
+
+    /// request-datetime. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn request_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("request-datetime")
+    }
+
+    /// request-status.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn request_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("request-status")
+    }
+
+    /// request-uri.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn request_uri(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("request-uri")
+    }
+
+    /// schema. Default: `http`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn schema(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("schema")
+    }
+
+    /// session-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn session_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("session-id")
+    }
+
+    /// slot. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn slot(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("slot")
+    }
+
+    /// source-port. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source_port(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("source-port")
+    }
+
+    /// support-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn support_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("support-id")
+    }
+
+    /// virtual-server-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn virtual_server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("virtual-server-name")
+    }
 }
 
 read_kind! {
     /// asm/events/bot-incidents.
     ///
-    /// Kind `asm/events/bot-incidents`. Access: refer.
-    EventsBotIncidents, "asm/events/bot-incidents", Refer
+    /// Kind `asm/events/bot-incidents`. Access: read.
+    EventsBotIncidents, "asm/events/bot-incidents", Read
+}
+
+impl<'v> EventsBotIncidents<'v> {
+    /// anomaly.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn anomaly(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("anomaly")
+    }
+
+    /// anomaly-categories.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn anomaly_categories(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("anomaly-categories")
+    }
+
+    /// bot-defense-event-references.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bot_defense_event_references(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("bot-defense-event-references")
+    }
+
+    /// bot-incident-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bot_incident_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("bot-incident-id")
+    }
+
+    /// bot-incident-status. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bot_incident_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("bot-incident-status")
+    }
+
+    /// bot-incident-status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bot_incident_status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("bot-incident-status-enums")
+    }
+
+    /// bot-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bot_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("bot-name")
+    }
+
+    /// bot-profile.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bot_profile(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("bot-profile")
+    }
+
+    /// bot-signature.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bot_signature(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("bot-signature")
+    }
+
+    /// bot-signature-category.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bot_signature_category(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("bot-signature-category")
+    }
+
+    /// client-class.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn client_class(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("client-class")
+    }
+
+    /// duration-in-seconds. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn duration_in_seconds(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("duration-in-seconds")
+    }
+
+    /// first-request-datetime. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn first_request_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-request-datetime")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// incident-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn incident_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("incident-name")
+    }
+
+    /// last-request-datetime. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_request_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-request-datetime")
+    }
+
+    /// request-count. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn request_count(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("request-count")
+    }
+
+    /// source.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("source")
+    }
+
+    /// top-i-ps.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn top_i_ps(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("top-i-ps")
+    }
+
+    /// virtual-server-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn virtual_server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("virtual-server-name")
+    }
 }
 
 read_kind! {
     /// asm/events/brute-force-attacks.
     ///
-    /// Kind `asm/events/brute-force-attacks`. Access: refer.
-    EventsBruteForceAttacks, "asm/events/brute-force-attacks", Refer
+    /// Kind `asm/events/brute-force-attacks`. Access: read.
+    EventsBruteForceAttacks, "asm/events/brute-force-attacks", Read
+}
+
+impl<'v> EventsBruteForceAttacks<'v> {
+    /// anomaly-attack-type. Default: `brute-force-attack`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn anomaly_attack_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("anomaly-attack-type")
+    }
+
+    /// anomaly-attack-type-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn anomaly_attack_type_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("anomaly-attack-type-enums")
+    }
+
+    /// attack-status. Default: `started`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attack_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("attack-status")
+    }
+
+    /// attack-status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attack_status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("attack-status-enums")
+    }
+
+    /// current-mitigation. Default: `alarm`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn current_mitigation(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("current-mitigation")
+    }
+
+    /// current-mitigation-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn current_mitigation_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("current-mitigation-enums")
+    }
+
+    /// detected-failed-logins. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn detected_failed_logins(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("detected-failed-logins")
+    }
+
+    /// detected-login-attempts. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn detected_login_attempts(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("detected-login-attempts")
+    }
+
+    /// detection-mode. Default: `number-of-failed-logins-increased`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn detection_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("detection-mode")
+    }
+
+    /// detection-mode-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn detection_mode_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("detection-mode-enums")
+    }
+
+    /// failed-logins-threshold. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn failed_logins_threshold(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("failed-logins-threshold")
+    }
+
+    /// id. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-read. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_read(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-read")
+    }
+
+    /// login-page-protocol. Default: `http`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn login_page_protocol(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("login-page-protocol")
+    }
+
+    /// login-page-protocol-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn login_page_protocol_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("login-page-protocol-enums")
+    }
+
+    /// login-page-url.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn login_page_url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("login-page-url")
+    }
+
+    /// mitigation-end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mitigation_end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("mitigation-end-time")
+    }
+
+    /// mitigation-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mitigation_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("mitigation-start-time")
+    }
+
+    /// normal-failed-logins. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn normal_failed_logins(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("normal-failed-logins")
+    }
+
+    /// normal-login-attempts. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn normal_login_attempts(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("normal-login-attempts")
+    }
+
+    /// total-blocking-page-challenges. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn total_blocking_page_challenges(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("total-blocking-page-challenges")
+    }
+
+    /// total-captcha-challenges. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn total_captcha_challenges(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("total-captcha-challenges")
+    }
+
+    /// total-client-side-integrity-challenges. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn total_client_side_integrity_challenges(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("total-client-side-integrity-challenges")
+    }
+
+    /// total-drops. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn total_drops(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("total-drops")
+    }
+
+    /// total-mitigated-login-attempts. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn total_mitigated_login_attempts(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("total-mitigated-login-attempts")
+    }
+
+    /// total-passed-captcha-challenges. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn total_passed_captcha_challenges(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("total-passed-captcha-challenges")
+    }
+
+    /// total-passed-client-side-integrity-challenges. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn total_passed_client_side_integrity_challenges(&self) -> Result<Option<i64>, Error> {
+        self.0
+            .integer("total-passed-client-side-integrity-challenges")
+    }
+
+    /// total-successful-mitigations. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn total_successful_mitigations(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("total-successful-mitigations")
+    }
+
+    /// virtual-server-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn virtual_server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("virtual-server-name")
+    }
 }
 
 read_kind! {
     /// asm/events/incidents.
     ///
-    /// Kind `asm/events/incidents`. Access: refer.
-    EventsIncidents, "asm/events/incidents", Refer
+    /// Kind `asm/events/incidents`. Access: read.
+    EventsIncidents, "asm/events/incidents", Read
+}
+
+impl<'v> EventsIncidents<'v> {
+    /// average-violation-rating. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn average_violation_rating(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("average-violation-rating")
+    }
+
+    /// client-ip.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn client_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("client-ip")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// device-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-id")
+    }
+
+    /// duration-in-seconds. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn duration_in_seconds(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("duration-in-seconds")
+    }
+
+    /// first-request-datetime. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn first_request_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-request-datetime")
+    }
+
+    /// geolocation-country-code.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn geolocation_country_code(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("geolocation-country-code")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// incident-severity. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn incident_severity(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("incident-severity")
+    }
+
+    /// incident-severity-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn incident_severity_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("incident-severity-enums")
+    }
+
+    /// incident-status. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn incident_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("incident-status")
+    }
+
+    /// incident-status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn incident_status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("incident-status-enums")
+    }
+
+    /// incident-subtype.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn incident_subtype(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("incident-subtype")
+    }
+
+    /// is-read. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_read(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-read")
+    }
+
+    /// last-request-datetime. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_request_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-request-datetime")
+    }
+
+    /// request-count. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn request_count(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("request-count")
+    }
+
+    /// request-references.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn request_references(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("request-references")
+    }
+
+    /// requests-blocked-percent. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn requests_blocked_percent(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("requests-blocked-percent")
+    }
+
+    /// virtual-server-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn virtual_server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("virtual-server-name")
+    }
 }
 
 read_kind! {
     /// asm/events/requests.
     ///
-    /// Kind `asm/events/requests`. Access: refer.
-    EventsRequests, "asm/events/requests", Refer
+    /// Kind `asm/events/requests`. Access: read.
+    EventsRequests, "asm/events/requests", Read
+}
+
+impl<'v> EventsRequests<'v> {
+    /// accept-status. Default: `none`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn accept_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("accept-status")
+    }
+
+    /// accept-status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn accept_status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("accept-status-enums")
+    }
+
+    /// authentication-type. Default: `request-body`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn authentication_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("authentication-type")
+    }
+
+    /// authentication-type-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn authentication_type_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("authentication-type-enums")
+    }
+
+    /// blocking-exception-reason. Default: `hostname`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn blocking_exception_reason(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("blocking-exception-reason")
+    }
+
+    /// blocking-exception-reason-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn blocking_exception_reason_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("blocking-exception-reason-enums")
+    }
+
+    /// captcha-result. Default: `captcha-expired`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn captcha_result(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("captcha-result")
+    }
+
+    /// captcha-result-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn captcha_result_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("captcha-result-enums")
+    }
+
+    /// challenge-failure-reason. Default: `none`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn challenge_failure_reason(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("challenge-failure-reason")
+    }
+
+    /// challenge-failure-reason-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn challenge_failure_reason_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("challenge-failure-reason-enums")
+    }
+
+    /// client-ip.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn client_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("client-ip")
+    }
+
+    /// client-ip-intelligence.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn client_ip_intelligence(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("client-ip-intelligence")
+    }
+
+    /// client-port. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn client_port(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("client-port")
+    }
+
+    /// client-type. Default: `bot`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn client_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("client-type")
+    }
+
+    /// client-type-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn client_type_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("client-type-enums")
+    }
+
+    /// comment.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn comment(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("comment")
+    }
+
+    /// comment-base64-encoded. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn comment_base64_encoded(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("comment-base64-encoded")
+    }
+
+    /// device-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-id")
+    }
+
+    /// direction. Default: `serverToClient`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn direction(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("direction")
+    }
+
+    /// direction-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn direction_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("direction-enums")
+    }
+
+    /// enforced-by. Default: `application-security-policy`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enforced_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("enforced-by")
+    }
+
+    /// enforced-by-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enforced_by_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("enforced-by-enums")
+    }
+
+    /// enforcement-action. Default: `none`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enforcement_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("enforcement-action")
+    }
+
+    /// enforcement-action-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enforcement_action_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("enforcement-action-enums")
+    }
+
+    /// geolocation-country-code.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn geolocation_country_code(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("geolocation-country-code")
+    }
+
+    /// host.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn host(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("host")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// injected-deception-traps.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn injected_deception_traps(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("injected-deception-traps")
+    }
+
+    /// is-read. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_read(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-read")
+    }
+
+    /// is-visible. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_visible(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-visible")
+    }
+
+    /// is-visible-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_visible_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("is-visible-enums")
+    }
+
+    /// login-result. Default: `failed`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn login_result(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("login-result")
+    }
+
+    /// login-result-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn login_result_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("login-result-enums")
+    }
+
+    /// matched-logging-profile. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn matched_logging_profile(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("matched-logging-profile")
+    }
+
+    /// matched-microservice.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn matched_microservice(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("matched-microservice")
+    }
+
+    /// max-request-cookie-length. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_request_cookie_length(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-request-cookie-length")
+    }
+
+    /// max-request-header-length. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_request_header_length(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-request-header-length")
+    }
+
+    /// method. Default: `GET`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn method(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("method")
+    }
+
+    /// method-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn method_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("method-enums")
+    }
+
+    /// microservice-host-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn microservice_host_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("microservice-host-name")
+    }
+
+    /// microservice-url.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn microservice_url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("microservice-url")
+    }
+
+    /// mobile-app-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mobile_app_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mobile-app-name")
+    }
+
+    /// mobile-app-version.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mobile_app_version(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mobile-app-version")
+    }
+
+    /// operation-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn operation_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("operation-id")
+    }
+
+    /// protocol-info.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn protocol_info(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("protocol-info")
+    }
+
+    /// request-content-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn request_content_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("request-content-type")
+    }
+
+    /// request-datetime. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn request_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("request-datetime")
+    }
+
+    /// request-status. Default: `legal`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn request_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("request-status")
+    }
+
+    /// request-status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn request_status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("request-status-enums")
+    }
+
+    /// response-code. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn response_code(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("response-code")
+    }
+
+    /// response-content-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn response_content_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("response-content-type")
+    }
+
+    /// response-datetime. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn response_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("response-datetime")
+    }
+
+    /// schema. Default: `http`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn schema(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("schema")
+    }
+
+    /// schema-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn schema_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("schema-enums")
+    }
+
+    /// server-ip.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn server_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("server-ip")
+    }
+
+    /// server-port. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn server_port(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("server-port")
+    }
+
+    /// session-awareness-data.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn session_awareness_data(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("session-awareness-data")
+    }
+
+    /// session-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn session_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("session-id")
+    }
+
+    /// signatures-cves.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn signatures_cves(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("signatures-cves")
+    }
+
+    /// slot. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn slot(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("slot")
+    }
+
+    /// suggestion-references.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn suggestion_references(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("suggestion-references")
+    }
+
+    /// tag-references.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tag_references(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("tag-references")
+    }
+
+    /// url.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("url")
+    }
+
+    /// username.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("username")
+    }
+
+    /// violations.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn violations(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("violations")
+    }
+
+    /// virtual-server-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn virtual_server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("virtual-server-name")
+    }
+
+    /// web-socket-message-type. Default: `continuation`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn web_socket_message_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("web-socket-message-type")
+    }
+
+    /// web-socket-message-type-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn web_socket_message_type_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("web-socket-message-type-enums")
+    }
 }
 
 read_kind! {
     /// asm/file-content-detection-formats.
     ///
-    /// Kind `asm/file-content-detection-formats`. Access: refer.
-    FileContentDetectionFormats, "asm/file-content-detection-formats", Refer
+    /// Kind `asm/file-content-detection-formats`. Access: read.
+    FileContentDetectionFormats, "asm/file-content-detection-formats", Read
+}
+
+impl<'v> FileContentDetectionFormats<'v> {
+    /// format-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("format-type")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
 }
 
 read_kind! {
@@ -125,372 +2003,1536 @@ read_kind! {
 read_kind! {
     /// asm/http-methods.
     ///
-    /// Kind `asm/http-methods`. Access: refer.
-    HttpMethods, "asm/http-methods", Refer
+    /// Kind `asm/http-methods`. Access: read.
+    HttpMethods, "asm/http-methods", Read
+}
+
+impl<'v> HttpMethods<'v> {
+    /// default-act-as. Default: `GET`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn default_act_as(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("default-act-as")
+    }
+
+    /// default-act-as-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn default_act_as_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("default-act-as-enums")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-user-defined. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_user_defined(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-user-defined")
+    }
+
+    /// is-user-defined-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_user_defined_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("is-user-defined-enums")
+    }
+
+    /// method-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn method_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("method-name")
+    }
 }
 
 read_kind! {
     /// asm/httpclass-asm.
     ///
-    /// Kind `asm/httpclass-asm`. Access: refer.
-    HttpclassAsm, "asm/httpclass-asm", Refer
+    /// Kind `asm/httpclass-asm`. Access: read.
+    HttpclassAsm, "asm/httpclass-asm", Read
+}
+
+impl<'v> HttpclassAsm<'v> {
+    /// active-policy-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn active_policy_name(&self) -> Result<Option<Policy<'v>>, Error> {
+        self.0.link("active-policy-name")
+    }
+
+    /// The full path of the target of [`active_policy_name`](Self::active_policy_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn active_policy_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("active-policy-name")
+    }
+
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// language.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn language(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("language")
+    }
+
+    /// predefined-policy.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_policy(&self) -> Result<Option<PredefinedPolicy<'v>>, Error> {
+        self.0.link("predefined-policy")
+    }
+
+    /// The full path of the target of [`predefined_policy`](Self::predefined_policy), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_policy_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("predefined-policy")
+    }
 }
 
 read_kind! {
     /// asm/incident-types.
     ///
-    /// Kind `asm/incident-types`. Access: refer.
-    IncidentTypes, "asm/incident-types", Refer
+    /// Kind `asm/incident-types`. Access: read.
+    IncidentTypes, "asm/incident-types", Read
+}
+
+impl<'v> IncidentTypes<'v> {
+    /// display-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn display_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("display-name")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
 }
 
 read_kind! {
     /// asm/monitors/brute-force-login-pages.
     ///
-    /// Kind `asm/monitors/brute-force-login-pages`. Access: refer.
-    MonitorsBruteForceLoginPages, "asm/monitors/brute-force-login-pages", Refer
+    /// Kind `asm/monitors/brute-force-login-pages`. Access: read.
+    MonitorsBruteForceLoginPages, "asm/monitors/brute-force-login-pages", Read
+}
+
+impl<'v> MonitorsBruteForceLoginPages<'v> {
+    /// failed-logins-count. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn failed_logins_count(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("failed-logins-count")
+    }
+
+    /// failed-logins-threshold. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn failed_logins_threshold(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("failed-logins-threshold")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// login-page-protocol. Default: `http`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn login_page_protocol(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("login-page-protocol")
+    }
+
+    /// login-page-protocol-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn login_page_protocol_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("login-page-protocol-enums")
+    }
+
+    /// login-page-url.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn login_page_url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("login-page-url")
+    }
+
+    /// login-stress. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn login_stress(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("login-stress")
+    }
+
+    /// virtual-server-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn virtual_server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("virtual-server-name")
+    }
 }
 
 read_kind! {
     /// asm/monitors/policy-builder/central-configuration-addresses.
     ///
-    /// Kind `asm/monitors/policy-builder/central-configuration-addresses`. Access: refer.
-    MonitorsPolicyBuilderCentralConfigurationAddresses, "asm/monitors/policy-builder/central-configuration-addresses", Refer
+    /// Kind `asm/monitors/policy-builder/central-configuration-addresses`. Access: read.
+    MonitorsPolicyBuilderCentralConfigurationAddresses, "asm/monitors/policy-builder/central-configuration-addresses", Read
+}
+
+impl<'v> MonitorsPolicyBuilderCentralConfigurationAddresses<'v> {
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// ip-address.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ip_address(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ip-address")
+    }
+
+    /// is-connected. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_connected(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-connected")
+    }
+
+    /// port. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("port")
+    }
 }
 
 read_kind! {
     /// asm/owasp/policy-score.
     ///
-    /// Kind `asm/owasp/policy-score`. Access: refer.
-    OwaspPolicyScore, "asm/owasp/policy-score", Refer
+    /// Kind `asm/owasp/policy-score`. Access: read.
+    OwaspPolicyScore, "asm/owasp/policy-score", Read
+}
+
+impl<'v> OwaspPolicyScore<'v> {
+    /// error-message.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("error-message")
+    }
+
+    /// expiration-micros. Default: `9223372036854775807`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn expiration_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("expiration-micros")
+    }
+
+    /// last-update-micros. Default: `9223372036854775807`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// policy-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn policy_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("policy-id")
+    }
+
+    /// policy-score. Default: `2147483647`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn policy_score(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("policy-score")
+    }
+
+    /// signature-staging-enabled. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn signature_staging_enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("signature-staging-enabled")
+    }
 }
 
 read_kind! {
     /// asm/owasp/policy-setting.
     ///
-    /// Kind `asm/owasp/policy-setting`. Access: refer.
-    OwaspPolicySetting, "asm/owasp/policy-setting", Refer
+    /// Kind `asm/owasp/policy-setting`. Access: read.
+    OwaspPolicySetting, "asm/owasp/policy-setting", Read
 }
 
-read_kind! {
-    /// asm/policies/access-profiles.
+impl<'v> OwaspPolicySetting<'v> {
+    /// enforced-properties.
     ///
-    /// Kind `asm/policies/access-profiles`. Access: refer.
-    PoliciesAccessProfiles, "asm/policies/access-profiles", Refer
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enforced_properties(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("enforced-properties")
+    }
+
+    /// expiration-micros. Default: `9223372036854775807`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn expiration_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("expiration-micros")
+    }
+
+    /// ignored-properties.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ignored_properties(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("ignored-properties")
+    }
+
+    /// last-update-micros. Default: `9223372036854775807`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// policy-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn policy_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("policy-id")
+    }
 }
 
 read_kind! {
     /// asm/policies/action-items.
     ///
-    /// Kind `asm/policies/action-items`. Access: refer.
-    PoliciesActionItems, "asm/policies/action-items", Refer
+    /// Kind `asm/policies/action-items`. Access: read.
+    PoliciesActionItem, "asm/policies/action-items", Read
+}
+
+impl<'v> PoliciesActionItem<'v> {
+    /// created-date-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn created_date_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("created-date-time")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// message.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn message(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("message")
+    }
+
+    /// severity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn severity(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("severity")
+    }
+
+    /// type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("type")
+    }
 }
 
 read_kind! {
     /// asm/policies/audit-logs.
     ///
-    /// Kind `asm/policies/audit-logs`. Access: refer.
-    PoliciesAuditLogs, "asm/policies/audit-logs", Refer
+    /// Kind `asm/policies/audit-logs`. Access: read.
+    PoliciesAuditLog, "asm/policies/audit-logs", Read
+}
+
+impl<'v> PoliciesAuditLog<'v> {
+    /// component.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn component(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("component")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// device-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-name")
+    }
+
+    /// entity-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn entity_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("entity-id")
+    }
+
+    /// entity-kind.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn entity_kind(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("entity-kind")
+    }
+
+    /// entity-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn entity_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("entity-name")
+    }
+
+    /// entity-type-display-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn entity_type_display_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("entity-type-display-name")
+    }
+
+    /// event-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn event_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("event-type")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// username. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn username(&self) -> Result<Option<super::auth::User<'v>>, Error> {
+        self.0.link("username")
+    }
+
+    /// The full path of the target of [`username`](Self::username), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn username_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("username")
+    }
+
+    /// version-event.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn version_event(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("version-event")
+    }
 }
 
 read_kind! {
     /// asm/policies/blocking-settings/evasions.
     ///
-    /// Kind `asm/policies/blocking-settings/evasions`. Access: refer.
-    PoliciesBlockingSettingsEvasions, "asm/policies/blocking-settings/evasions", Refer
+    /// Kind `asm/policies/blocking-settings/evasions`. Access: read.
+    PoliciesBlockingSettingsEvasion, "asm/policies/blocking-settings/evasions", Read
+}
+
+impl<'v> PoliciesBlockingSettingsEvasion<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// enabled.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// learn.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn learn(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("learn")
+    }
+
+    /// max-decoding-passes.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_decoding_passes(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-decoding-passes")
+    }
 }
 
 read_kind! {
     /// asm/policies/blocking-settings/http-protocols.
     ///
-    /// Kind `asm/policies/blocking-settings/http-protocols`. Access: refer.
-    PoliciesBlockingSettingsHttpProtocols, "asm/policies/blocking-settings/http-protocols", Refer
+    /// Kind `asm/policies/blocking-settings/http-protocols`. Access: read.
+    PoliciesBlockingSettingsHttpProtocol, "asm/policies/blocking-settings/http-protocols", Read
+}
+
+impl<'v> PoliciesBlockingSettingsHttpProtocol<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// enabled.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// learn.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn learn(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("learn")
+    }
+
+    /// max-cookies.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_cookies(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-cookies")
+    }
+
+    /// max-headers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_headers(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-headers")
+    }
+
+    /// max-params.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_params(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-params")
+    }
 }
 
 read_kind! {
     /// asm/policies/blocking-settings/violations.
     ///
-    /// Kind `asm/policies/blocking-settings/violations`. Access: refer.
-    PoliciesBlockingSettingsViolations, "asm/policies/blocking-settings/violations", Refer
+    /// Kind `asm/policies/blocking-settings/violations`. Access: read.
+    PoliciesBlockingSettingsViolation, "asm/policies/blocking-settings/violations", Read
+}
+
+impl<'v> PoliciesBlockingSettingsViolation<'v> {
+    /// alarm.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn alarm(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("alarm")
+    }
+
+    /// block.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn block(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("block")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// learn.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn learn(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("learn")
+    }
 }
 
 read_kind! {
     /// asm/policies/blocking-settings/web-services-securities.
     ///
-    /// Kind `asm/policies/blocking-settings/web-services-securities`. Access: refer.
-    PoliciesBlockingSettingsWebServicesSecurities, "asm/policies/blocking-settings/web-services-securities", Refer
+    /// Kind `asm/policies/blocking-settings/web-services-securities`. Access: read.
+    PoliciesBlockingSettingsWebServicesSecurity, "asm/policies/blocking-settings/web-services-securities", Read
 }
 
-read_kind! {
-    /// asm/policies/brute-force-attack-preventions.
+impl<'v> PoliciesBlockingSettingsWebServicesSecurity<'v> {
+    /// description.
     ///
-    /// Kind `asm/policies/brute-force-attack-preventions`. Access: refer.
-    PoliciesBruteForceAttackPreventions, "asm/policies/brute-force-attack-preventions", Refer
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// enabled.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// learn.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn learn(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("learn")
+    }
 }
 
 read_kind! {
     /// asm/policies/character-sets.
     ///
-    /// Kind `asm/policies/character-sets`. Access: refer.
-    PoliciesCharacterSets, "asm/policies/character-sets", Refer
+    /// Kind `asm/policies/character-sets`. Access: read.
+    PoliciesCharacterSet, "asm/policies/character-sets", Read
+}
+
+impl<'v> PoliciesCharacterSet<'v> {
+    /// character-set.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn character_set(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("character-set")
+    }
+
+    /// character-set-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn character_set_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("character-set-type")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
 }
 
 read_kind! {
     /// asm/policies/content-profiles.
     ///
     /// Kind `asm/policies/content-profiles`. Access: refer.
-    PoliciesContentProfiles, "asm/policies/content-profiles", Refer
-}
-
-read_kind! {
-    /// asm/policies/csrf-urls.
-    ///
-    /// Kind `asm/policies/csrf-urls`. Access: refer.
-    PoliciesCsrfUrls, "asm/policies/csrf-urls", Refer
-}
-
-read_kind! {
-    /// asm/policies/deception-response-pages.
-    ///
-    /// Kind `asm/policies/deception-response-pages`. Access: refer.
-    PoliciesDeceptionResponsePages, "asm/policies/deception-response-pages", Refer
+    PoliciesContentProfile, "asm/policies/content-profiles", Refer
 }
 
 read_kind! {
     /// asm/policies/disabled-action-items.
     ///
     /// Kind `asm/policies/disabled-action-items`. Access: refer.
-    PoliciesDisabledActionItems, "asm/policies/disabled-action-items", Refer
-}
-
-read_kind! {
-    /// asm/policies/disallowed-geolocations.
-    ///
-    /// Kind `asm/policies/disallowed-geolocations`. Access: refer.
-    PoliciesDisallowedGeolocations, "asm/policies/disallowed-geolocations", Refer
+    PoliciesDisabledActionItem, "asm/policies/disabled-action-items", Refer
 }
 
 read_kind! {
     /// asm/policies/extractions.
     ///
-    /// Kind `asm/policies/extractions`. Access: refer.
-    PoliciesExtractions, "asm/policies/extractions", Refer
+    /// Kind `asm/policies/extractions`. Access: read.
+    PoliciesExtraction, "asm/policies/extractions", Read
 }
 
-read_kind! {
-    /// asm/policies/flows.
+impl<'v> PoliciesExtraction<'v> {
+    /// extract-from-all-items.
     ///
-    /// Kind `asm/policies/flows`. Access: refer.
-    PoliciesFlows, "asm/policies/flows", Refer
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn extract_from_all_items(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("extract-from-all-items")
+    }
+
+    /// extract-level.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn extract_level(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("extract-level")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// search-entire-form.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn search_entire_form(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("search-entire-form")
+    }
+
+    /// search-in-links.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn search_in_links(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("search-in-links")
+    }
+
+    /// search-in-response-body.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn search_in_response_body(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("search-in-response-body")
+    }
+
+    /// search-in-xml.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn search_in_xml(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("search-in-xml")
+    }
+
+    /// search-within-form.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn search_within_form(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("search-within-form")
+    }
 }
 
 read_kind! {
     /// asm/policies/graphql-profiles.
     ///
-    /// Kind `asm/policies/graphql-profiles`. Access: refer.
-    PoliciesGraphqlProfiles, "asm/policies/graphql-profiles", Refer
+    /// Kind `asm/policies/graphql-profiles`. Access: read.
+    PoliciesGraphqlProfile, "asm/policies/graphql-profiles", Read
+}
+
+impl<'v> PoliciesGraphqlProfile<'v> {
+    /// attack-signatures-check.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attack_signatures_check(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("attack-signatures-check")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// has-idl-files.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn has_idl_files(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("has-idl-files")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// idl-files.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn idl_files(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("idl-files")
+    }
+
+    /// is-default.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_default(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-default")
+    }
+
+    /// is-referenced.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_referenced(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-referenced")
+    }
+
+    /// metachar-element-check.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metachar_element_check(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("metachar-element-check")
+    }
+
+    /// metachar-overrides.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metachar_overrides(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("metachar-overrides")
+    }
+
+    /// sensitive-data.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sensitive_data(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("sensitive-data")
+    }
+
+    /// signature-overrides.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn signature_overrides(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("signature-overrides")
+    }
 }
 
 read_kind! {
     /// asm/policies/gwt-profiles.
     ///
-    /// Kind `asm/policies/gwt-profiles`. Access: refer.
-    PoliciesGwtProfiles, "asm/policies/gwt-profiles", Refer
+    /// Kind `asm/policies/gwt-profiles`. Access: read.
+    PoliciesGwtProfile, "asm/policies/gwt-profiles", Read
+}
+
+impl<'v> PoliciesGwtProfile<'v> {
+    /// attack-signatures-check.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attack_signatures_check(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("attack-signatures-check")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-default.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_default(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-default")
+    }
+
+    /// is-referenced.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_referenced(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-referenced")
+    }
+
+    /// metachar-element-check.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metachar_element_check(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("metachar-element-check")
+    }
+
+    /// metachar-overrides.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metachar_overrides(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("metachar-overrides")
+    }
+
+    /// signature-overrides.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn signature_overrides(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("signature-overrides")
+    }
 }
 
 read_kind! {
     /// asm/policies/history-revisions.
     ///
-    /// Kind `asm/policies/history-revisions`. Access: refer.
-    PoliciesHistoryRevisions, "asm/policies/history-revisions", Refer
+    /// Kind `asm/policies/history-revisions`. Access: read.
+    PoliciesHistoryRevision, "asm/policies/history-revisions", Read
+}
+
+impl<'v> PoliciesHistoryRevision<'v> {
+    /// activated-at-datetime. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn activated_at_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("activated-at-datetime")
+    }
+
+    /// active-until-datetime. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn active_until_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("active-until-datetime")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-available-to-be-restored.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_available_to_be_restored(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-available-to-be-restored")
+    }
+
+    /// revision.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn revision(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("revision")
+    }
+
+    /// source-host-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source_host_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("source-host-name")
+    }
+
+    /// source-policy-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source_policy_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("source-policy-name")
+    }
+
+    /// username. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn username(&self) -> Result<Option<super::auth::User<'v>>, Error> {
+        self.0.link("username")
+    }
+
+    /// The full path of the target of [`username`](Self::username), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn username_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("username")
+    }
+
+    /// validation-errors.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn validation_errors(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("validation-errors")
+    }
+
+    /// version-datetime. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn version_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("version-datetime")
+    }
 }
 
 read_kind! {
     /// asm/policies/idl-files.
     ///
-    /// Kind `asm/policies/idl-files`. Access: refer.
-    PoliciesIdlFiles, "asm/policies/idl-files", Refer
+    /// Kind `asm/policies/idl-files`. Access: read.
+    PoliciesIdlFile, "asm/policies/idl-files", Read
+}
+
+impl<'v> PoliciesIdlFile<'v> {
+    /// contents.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn contents(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("contents")
+    }
+
+    /// file-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file-name")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-inherited.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_inherited(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-inherited")
+    }
+
+    /// is-referenced.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_referenced(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-referenced")
+    }
 }
 
 read_kind! {
     /// asm/policies/json-profiles.
     ///
-    /// Kind `asm/policies/json-profiles`. Access: refer.
-    PoliciesJsonProfiles, "asm/policies/json-profiles", Refer
+    /// Kind `asm/policies/json-profiles`. Access: read.
+    PoliciesJsonProfile, "asm/policies/json-profiles", Read
+}
+
+impl<'v> PoliciesJsonProfile<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// handle-json-values-as-parameters.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn handle_json_values_as_parameters(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("handle-json-values-as-parameters")
+    }
+
+    /// has-validation-files.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn has_validation_files(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("has-validation-files")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-default.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_default(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-default")
+    }
+
+    /// is-referenced.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_referenced(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-referenced")
+    }
+
+    /// validation-files.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn validation_files(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("validation-files")
+    }
 }
 
 read_kind! {
     /// asm/policies/json-validation-files.
     ///
-    /// Kind `asm/policies/json-validation-files`. Access: refer.
-    PoliciesJsonValidationFiles, "asm/policies/json-validation-files", Refer
+    /// Kind `asm/policies/json-validation-files`. Access: read.
+    PoliciesJsonValidationFile, "asm/policies/json-validation-files", Read
 }
 
-read_kind! {
-    /// asm/policies/login-pages.
+impl<'v> PoliciesJsonValidationFile<'v> {
+    /// contents.
     ///
-    /// Kind `asm/policies/login-pages`. Access: refer.
-    PoliciesLoginPages, "asm/policies/login-pages", Refer
-}
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn contents(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("contents")
+    }
 
-read_kind! {
-    /// asm/policies/microservices.
+    /// file-name.
     ///
-    /// Kind `asm/policies/microservices`. Access: refer.
-    PoliciesMicroservices, "asm/policies/microservices", Refer
-}
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file-name")
+    }
 
-read_kind! {
-    /// asm/policies/navigation-parameters.
+    /// id.
     ///
-    /// Kind `asm/policies/navigation-parameters`. Access: refer.
-    PoliciesNavigationParameters, "asm/policies/navigation-parameters", Refer
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-inherited.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_inherited(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-inherited")
+    }
+
+    /// is-referenced.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_referenced(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-referenced")
+    }
 }
 
 read_kind! {
     /// asm/policies/open-api-files.
     ///
     /// Kind `asm/policies/open-api-files`. Access: refer.
-    PoliciesOpenApiFiles, "asm/policies/open-api-files", Refer
+    PoliciesOpenApiFile, "asm/policies/open-api-files", Refer
 }
 
 read_kind! {
     /// asm/policies/plain-text-profiles.
     ///
-    /// Kind `asm/policies/plain-text-profiles`. Access: refer.
-    PoliciesPlainTextProfiles, "asm/policies/plain-text-profiles", Refer
+    /// Kind `asm/policies/plain-text-profiles`. Access: read.
+    PoliciesPlainTextProfile, "asm/policies/plain-text-profiles", Read
 }
 
-read_kind! {
-    /// asm/policies/redirection-protection-domains.
+impl<'v> PoliciesPlainTextProfile<'v> {
+    /// attack-signatures-check.
     ///
-    /// Kind `asm/policies/redirection-protection-domains`. Access: refer.
-    PoliciesRedirectionProtectionDomains, "asm/policies/redirection-protection-domains", Refer
-}
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attack_signatures_check(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("attack-signatures-check")
+    }
 
-read_kind! {
-    /// asm/policies/response-pages.
+    /// description.
     ///
-    /// Kind `asm/policies/response-pages`. Access: refer.
-    PoliciesResponsePages, "asm/policies/response-pages", Refer
-}
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
 
-read_kind! {
-    /// asm/policies/sections.
+    /// id.
     ///
-    /// Kind `asm/policies/sections`. Access: refer.
-    PoliciesSections, "asm/policies/sections", Refer
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-default.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_default(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-default")
+    }
+
+    /// is-referenced.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_referenced(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-referenced")
+    }
+
+    /// metachar-element-check.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metachar_element_check(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("metachar-element-check")
+    }
+
+    /// signature-overrides.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn signature_overrides(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("signature-overrides")
+    }
 }
 
 read_kind! {
     /// asm/policies/sensitive-parameters.
     ///
-    /// Kind `asm/policies/sensitive-parameters`. Access: refer.
-    PoliciesSensitiveParameters, "asm/policies/sensitive-parameters", Refer
+    /// Kind `asm/policies/sensitive-parameters`. Access: read.
+    PoliciesSensitiveParameter, "asm/policies/sensitive-parameters", Read
 }
 
-read_kind! {
-    /// asm/policies/server-technologies.
+impl<'v> PoliciesSensitiveParameter<'v> {
+    /// id.
     ///
-    /// Kind `asm/policies/server-technologies`. Access: refer.
-    PoliciesServerTechnologies, "asm/policies/server-technologies", Refer
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
 }
 
 read_kind! {
     /// asm/policies/session-tracking-statuses.
     ///
     /// Kind `asm/policies/session-tracking-statuses`. Access: refer.
-    PoliciesSessionTrackingStatuses, "asm/policies/session-tracking-statuses", Refer
+    PoliciesSessionTrackingStatus, "asm/policies/session-tracking-statuses", Refer
 }
 
 read_kind! {
     /// asm/policies/signature-requirements.
     ///
     /// Kind `asm/policies/signature-requirements`. Access: refer.
-    PoliciesSignatureRequirements, "asm/policies/signature-requirements", Refer
+    PoliciesSignatureRequirement, "asm/policies/signature-requirements", Refer
 }
 
 read_kind! {
     /// asm/policies/signatures.
     ///
-    /// Kind `asm/policies/signatures`. Access: refer.
-    PoliciesSignatures, "asm/policies/signatures", Refer
+    /// Kind `asm/policies/signatures`. Access: read.
+    PoliciesSignature, "asm/policies/signatures", Read
 }
 
-read_kind! {
-    /// asm/policies/ssrf-hosts.
+impl<'v> PoliciesSignature<'v> {
+    /// alarm.
     ///
-    /// Kind `asm/policies/ssrf-hosts`. Access: refer.
-    PoliciesSsrfHosts, "asm/policies/ssrf-hosts", Refer
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn alarm(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("alarm")
+    }
+
+    /// block.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn block(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("block")
+    }
+
+    /// enabled.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-prior-rule-enforced.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_prior_rule_enforced(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-prior-rule-enforced")
+    }
+
+    /// learn.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn learn(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("learn")
+    }
+
+    /// perform-staging.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn perform_staging(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("perform-staging")
+    }
 }
 
 read_kind! {
     /// asm/policies/suggestions.
     ///
     /// Kind `asm/policies/suggestions`. Access: refer.
-    PoliciesSuggestions, "asm/policies/suggestions", Refer
+    PoliciesSuggestion, "asm/policies/suggestions", Refer
 }
 
 read_kind! {
     /// asm/policies/threat-campaigns.
     ///
     /// Kind `asm/policies/threat-campaigns`. Access: refer.
-    PoliciesThreatCampaigns, "asm/policies/threat-campaigns", Refer
+    PoliciesThreatCampaign, "asm/policies/threat-campaigns", Refer
 }
 
 read_kind! {
     /// asm/policies/urls/parameters.
     ///
     /// Kind `asm/policies/urls/parameters`. Access: refer.
-    PoliciesUrlsParameters, "asm/policies/urls/parameters", Refer
+    PoliciesUrlsParameter, "asm/policies/urls/parameters", Refer
 }
 
 read_kind! {
     /// asm/policies/vulnerabilities.
     ///
     /// Kind `asm/policies/vulnerabilities`. Access: refer.
-    PoliciesVulnerabilities, "asm/policies/vulnerabilities", Refer
+    PoliciesVulnerability, "asm/policies/vulnerabilities", Refer
 }
 
 read_kind! {
     /// asm/policies/vulnerability-assessment/scanner-sync-statuses.
     ///
     /// Kind `asm/policies/vulnerability-assessment/scanner-sync-statuses`. Access: refer.
-    PoliciesVulnerabilityAssessmentScannerSyncStatuses, "asm/policies/vulnerability-assessment/scanner-sync-statuses", Refer
-}
-
-read_kind! {
-    /// asm/policies/webhooks.
-    ///
-    /// Kind `asm/policies/webhooks`. Access: refer.
-    PoliciesWebhooks, "asm/policies/webhooks", Refer
-}
-
-read_kind! {
-    /// asm/policies/websocket-urls.
-    ///
-    /// Kind `asm/policies/websocket-urls`. Access: refer.
-    PoliciesWebsocketUrls, "asm/policies/websocket-urls", Refer
-}
-
-read_kind! {
-    /// asm/policies/whitelist-ips.
-    ///
-    /// Kind `asm/policies/whitelist-ips`. Access: refer.
-    PoliciesWhitelistIps, "asm/policies/whitelist-ips", Refer
-}
-
-read_kind! {
-    /// asm/policies/xml-profiles.
-    ///
-    /// Kind `asm/policies/xml-profiles`. Access: refer.
-    PoliciesXmlProfiles, "asm/policies/xml-profiles", Refer
+    PoliciesVulnerabilityAssessmentScannerSyncStatus, "asm/policies/vulnerability-assessment/scanner-sync-statuses", Refer
 }
 
 read_kind! {
     /// asm/policies/xml-validation-files.
     ///
-    /// Kind `asm/policies/xml-validation-files`. Access: refer.
-    PoliciesXmlValidationFiles, "asm/policies/xml-validation-files", Refer
+    /// Kind `asm/policies/xml-validation-files`. Access: read.
+    PoliciesXmlValidationFile, "asm/policies/xml-validation-files", Read
+}
+
+impl<'v> PoliciesXmlValidationFile<'v> {
+    /// contents.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn contents(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("contents")
+    }
+
+    /// file-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file-name")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-inherited.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_inherited(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-inherited")
+    }
+
+    /// is-referenced.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_referenced(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-referenced")
+    }
 }
 
 read_kind! {
@@ -504,7 +3546,7 @@ impl<'v> Policy<'v> {
     /// Description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -512,15 +3554,15 @@ impl<'v> Policy<'v> {
     /// Enforcement mode.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn enforcement_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("enforcement-mode")
+    /// The source does not give it, or the load did not read it.
+    pub fn enforcement_mode(&self) -> Result<Option<PolicyEnforcementMode>, Error> {
+        self.0.word("enforcement-mode")
     }
 
     /// Application language. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn application_language(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("application-language")
     }
@@ -528,7 +3570,7 @@ impl<'v> Policy<'v> {
     /// Case-insensitive. Default: `false`. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn case_insensitive(&self) -> Result<Option<bool>, Error> {
         self.0.flag("case-insensitive")
     }
@@ -536,7 +3578,7 @@ impl<'v> Policy<'v> {
     /// Differentiate between HTTP/WS and HTTPS/WSS URLs. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn protocol_independent(&self) -> Result<Option<bool>, Error> {
         self.0.flag("protocol-independent")
     }
@@ -544,7 +3586,7 @@ impl<'v> Policy<'v> {
     /// Passive mode. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enable_passive_mode(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enable-passive-mode")
     }
@@ -552,7 +3594,7 @@ impl<'v> Policy<'v> {
     /// Policy type. Default: `security`. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
     }
@@ -560,7 +3602,7 @@ impl<'v> Policy<'v> {
     /// Active. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn active(&self) -> Result<Option<bool>, Error> {
         self.0.flag("active")
     }
@@ -568,7 +3610,7 @@ impl<'v> Policy<'v> {
     /// Changes not applied. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn is_modified(&self) -> Result<Option<bool>, Error> {
         self.0.flag("is-modified")
     }
@@ -576,7 +3618,7 @@ impl<'v> Policy<'v> {
     /// Enforcement readiness period, in days.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enforcement_readiness_period(&self) -> Result<Option<i64>, Error> {
         self.0.integer("enforcement-readiness-period")
     }
@@ -584,7 +3626,7 @@ impl<'v> Policy<'v> {
     /// Mask credit card numbers in the request log.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn mask_credit_card_numbers_in_request(&self) -> Result<Option<bool>, Error> {
         self.0.flag("mask-credit-card-numbers-in-request")
     }
@@ -592,15 +3634,15 @@ impl<'v> Policy<'v> {
     /// Handling of path parameters.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn path_parameter_handling(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("path-parameter-handling")
+    /// The source does not give it, or the load did not read it.
+    pub fn path_parameter_handling(&self) -> Result<Option<PolicyPathParameterHandling>, Error> {
+        self.0.word("path-parameter-handling")
     }
 
     /// Trigger WAF iRule events.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn trigger_asm_irule_event(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("trigger-asm-irule-event")
     }
@@ -608,7 +3650,7 @@ impl<'v> Policy<'v> {
     /// Trust the XFF header.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn trust_xff(&self) -> Result<Option<bool>, Error> {
         self.0.flag("trust-xff")
     }
@@ -616,7 +3658,7 @@ impl<'v> Policy<'v> {
     /// Event correlation.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enable_event_correlation(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enable-event-correlation")
     }
@@ -624,7 +3666,7 @@ impl<'v> Policy<'v> {
     /// Behavioural enforcement.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn enable_behavioral_enforcement(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enable-behavioral-enforcement")
     }
@@ -632,7 +3674,7 @@ impl<'v> Policy<'v> {
     /// Maximum cookie header length.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn maximum_cookie_header_length(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("maximum-cookie-header-length")
     }
@@ -640,7 +3682,7 @@ impl<'v> Policy<'v> {
     /// Maximum HTTP header length.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn maximum_http_header_length(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("maximum-http-header-length")
     }
@@ -648,7 +3690,7 @@ impl<'v> Policy<'v> {
     /// Database protection.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn database_protection_enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("database-protection-enabled")
     }
@@ -656,15 +3698,17 @@ impl<'v> Policy<'v> {
     /// Source of the user for database protection.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn database_protection_user_source(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("database-protection-user-source")
+    /// The source does not give it, or the load did not read it.
+    pub fn database_protection_user_source(
+        &self,
+    ) -> Result<Option<PolicyDatabaseProtectionUserSource>, Error> {
+        self.0.word("database-protection-user-source")
     }
 
     /// Inspect file uploads for viruses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn inspect_http_uploads(&self) -> Result<Option<bool>, Error> {
         self.0.flag("inspect-http-uploads")
     }
@@ -672,7 +3716,7 @@ impl<'v> Policy<'v> {
     /// Fully automatic policy building.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn fully_automatic_learning(&self) -> Result<Option<bool>, Error> {
         self.0.flag("fully-automatic-learning")
     }
@@ -680,15 +3724,151 @@ impl<'v> Policy<'v> {
     /// Learning mode.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn learning_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("learning-mode")
+    }
+
+    /// Allowed response status codes. One code on each line. The order has no meaning.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allowed_response_codes(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("allowed-response-codes")
+    }
+
+    /// Custom XFF headers. One header on each line. The order has no meaning.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn custom_xff_headers(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("custom-xff-headers")
+    }
+
+    /// Dynamic session ID in the URL.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn use_dynamic_session_id_in_url(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("use-dynamic-session-id-in-url")
+    }
+
+    /// Regular expression of a dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dynamic_session_id_in_url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("dynamic-session-id-in-url")
+    }
+
+    /// Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dynamic_session_id_description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("dynamic-session-id-description")
+    }
+
+    /// Automatic apply: frequency.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn auto_apply_frequency(&self) -> Result<Option<PolicyAutoApplyFrequency>, Error> {
+        self.0.word("auto-apply-frequency")
+    }
+
+    /// Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn auto_apply_on_all_days(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-apply-on-all-days")
+    }
+
+    /// Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn auto_apply_on_mondays(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-apply-on-mondays")
+    }
+
+    /// Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn auto_apply_on_tuesdays(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-apply-on-tuesdays")
+    }
+
+    /// Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn auto_apply_on_wednesdays(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-apply-on-wednesdays")
+    }
+
+    /// Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn auto_apply_on_thursdays(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-apply-on-thursdays")
+    }
+
+    /// Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn auto_apply_on_fridays(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-apply-on-fridays")
+    }
+
+    /// Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn auto_apply_on_saturdays(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-apply-on-saturdays")
+    }
+
+    /// Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn auto_apply_on_sundays(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-apply-on-sundays")
+    }
+
+    /// Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn auto_apply_at_all_times(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-apply-at-all-times")
+    }
+
+    /// Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn auto_apply_start_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("auto-apply-start-time")
+    }
+
+    /// Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn auto_apply_end_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("auto-apply-end-time")
     }
 
     /// Minimum accuracy of signatures that are added automatically.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn minimum_accuracy_for_auto_added_signatures(
         &self,
     ) -> Result<Option<Cow<'v, str>>, Error> {
@@ -698,7 +3878,7 @@ impl<'v> Policy<'v> {
     /// Signature staging.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn signature_staging(&self) -> Result<Option<bool>, Error> {
         self.0.flag("signature-staging")
     }
@@ -706,7 +3886,7 @@ impl<'v> Policy<'v> {
     /// Data guard.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn data_guard_enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("data-guard-enabled")
     }
@@ -714,7 +3894,7 @@ impl<'v> Policy<'v> {
     /// Data guard: credit card numbers.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn data_guard_credit_card_numbers(&self) -> Result<Option<bool>, Error> {
         self.0.flag("data-guard-credit-card-numbers")
     }
@@ -722,7 +3902,7 @@ impl<'v> Policy<'v> {
     /// Data guard: US social security numbers.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn data_guard_us_social_security_numbers(&self) -> Result<Option<bool>, Error> {
         self.0.flag("data-guard-us-social-security-numbers")
     }
@@ -730,7 +3910,7 @@ impl<'v> Policy<'v> {
     /// Data guard: custom patterns.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn data_guard_custom_patterns(&self) -> Result<Option<bool>, Error> {
         self.0.flag("data-guard-custom-patterns")
     }
@@ -738,7 +3918,7 @@ impl<'v> Policy<'v> {
     /// Data guard: exception patterns.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn data_guard_exception_patterns(&self) -> Result<Option<bool>, Error> {
         self.0.flag("data-guard-exception-patterns")
     }
@@ -746,7 +3926,7 @@ impl<'v> Policy<'v> {
     /// Data guard: file content detection.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn data_guard_file_content_detection(&self) -> Result<Option<bool>, Error> {
         self.0.flag("data-guard-file-content-detection")
     }
@@ -754,7 +3934,7 @@ impl<'v> Policy<'v> {
     /// Data guard: mask the data.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn data_guard_mask_data(&self) -> Result<Option<bool>, Error> {
         self.0.flag("data-guard-mask-data")
     }
@@ -762,15 +3942,17 @@ impl<'v> Policy<'v> {
     /// Data guard: URLs that it applies to.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn data_guard_enforcement_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("data-guard-enforcement-mode")
+    /// The source does not give it, or the load did not read it.
+    pub fn data_guard_enforcement_mode(
+        &self,
+    ) -> Result<Option<PolicyDataGuardEnforcementMode>, Error> {
+        self.0.word("data-guard-enforcement-mode")
     }
 
     /// Data guard: last digits of a card number to show.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn data_guard_last_ccn_digits_to_expose(&self) -> Result<Option<i64>, Error> {
         self.0.integer("data-guard-last-ccn-digits-to-expose")
     }
@@ -778,15 +3960,57 @@ impl<'v> Policy<'v> {
     /// Data guard: last digits of a social security number to show.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn data_guard_last_ssn_digits_to_expose(&self) -> Result<Option<i64>, Error> {
         self.0.integer("data-guard-last-ssn-digits-to-expose")
+    }
+
+    /// Data guard: URLs of the list. One URL on each line. data-guard-enforcement-mode tells what the list does.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn data_guard_enforcement_urls(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("data-guard-enforcement-urls")
+    }
+
+    /// Data guard: custom patterns to protect. One regular expression on each line. BIG-IP keeps it only while data-guard-custom-patterns is true.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn data_guard_custom_pattern_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("data-guard-custom-pattern-list")
+    }
+
+    /// Data guard: first characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn data_guard_first_custom_characters_to_expose(&self) -> Result<Option<i64>, Error> {
+        self.0
+            .integer("data-guard-first-custom-characters-to-expose")
+    }
+
+    /// Data guard: last characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn data_guard_last_custom_characters_to_expose(&self) -> Result<Option<i64>, Error> {
+        self.0
+            .integer("data-guard-last-custom-characters-to-expose")
+    }
+
+    /// Data guard: patterns that it does not protect. One regular expression on each line. BIG-IP keeps it only while data-guard-exception-patterns is true.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn data_guard_exception_pattern_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("data-guard-exception-pattern-list")
     }
 
     /// CSRF protection.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn csrf_protection_enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("csrf-protection-enabled")
     }
@@ -794,17 +4018,105 @@ impl<'v> Policy<'v> {
     /// CSRF token expiration, in seconds.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn csrf_expiration_time(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("csrf-expiration-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn csrf_expiration_time(&self) -> Result<Option<OrKeyword<'v, i64>>, Error> {
+        self.0.integer_or("csrf-expiration-time")
     }
 
     /// CSRF protection for HTTPS only.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn csrf_ssl_only(&self) -> Result<Option<bool>, Error> {
         self.0.flag("csrf-ssl-only")
+    }
+
+    /// Login enforcement: URLs that need a login. One URL on each line.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn login_enforcement_authenticated_urls(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("login-enforcement-authenticated-urls")
+    }
+
+    /// Login enforcement: expiration time, in seconds.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn login_enforcement_expiration_time(&self) -> Result<Option<OrKeyword<'v, i64>>, Error> {
+        self.0.integer_or("login-enforcement-expiration-time")
+    }
+
+    /// Data Guard: file formats. The name of one format on each line. The order has no meaning.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn data_guard_file_content_formats(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("data-guard-file-content-formats")
+    }
+
+    /// Logout pages. One page on each line: the URL, then the text that the request has and the text that it does not have, or -, such as https:/logout bye -. A space in a text is %20. The order has no meaning.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn logout_urls(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("logout-urls")
+    }
+
+    /// IP address intelligence. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ip_intelligence(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("ip-intelligence")
+    }
+
+    /// IP address intelligence: categories. One category on each line: its name, then alarm and block as true or false. A space in a name is %20. BIG-IP keeps a category that has no line. The order has no meaning.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ip_intelligence_categories(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ip-intelligence-categories")
+    }
+
+    /// Redirection protection. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn redirection_protection(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("redirection-protection")
+    }
+
+    /// Deception response pages by attack type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn deception_by_attack_type(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("deception-by-attack-type")
+    }
+
+    /// Custom deception response pages.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn deception_custom_responses(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("deception-custom-responses")
+    }
+
+    /// Server technology of the deception response pages.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn deception_server_technology(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("deception-server-technology")
+    }
+
+    /// Status codes of the deception response pages. One code on each line. The order has no meaning.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn deception_status_codes(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("deception-status-codes")
     }
 
     /// URLs.
@@ -854,11 +4166,173 @@ impl<'v> Policy<'v> {
     pub fn host_names(&self) -> BTreeMap<&'v str, PolicyHostName<'v>> {
         self.0.parts()
     }
+
+    /// Disallowed geolocations. Each country that is not here is allowed.
+    #[must_use]
+    pub fn disallowed_geolocations(&self) -> BTreeMap<&'v str, PolicyDisallowedGeolocation<'v>> {
+        self.0.parts()
+    }
+
+    /// Server technologies.
+    #[must_use]
+    pub fn server_technologies(&self) -> BTreeMap<&'v str, PolicyServerTechnology<'v>> {
+        self.0.parts()
+    }
+
+    /// XML profiles.
+    #[must_use]
+    pub fn xml_profiles(&self) -> BTreeMap<&'v str, PolicyXmlProfile<'v>> {
+        self.0.parts()
+    }
+
+    /// WebSocket URLs.
+    #[must_use]
+    pub fn websocket_urls(&self) -> BTreeMap<&'v str, PolicyWebsocketUrl<'v>> {
+        self.0.parts()
+    }
+
+    /// Login pages.
+    #[must_use]
+    pub fn login_pages(&self) -> BTreeMap<&'v str, PolicyLoginPage<'v>> {
+        self.0.parts()
+    }
+
+    /// Brute force protection.
+    #[must_use]
+    pub fn brute_force_protections(&self) -> BTreeMap<&'v str, PolicyBruteForce<'v>> {
+        self.0.parts()
+    }
+
+    /// Navigation parameters.
+    #[must_use]
+    pub fn navigation_parameters(&self) -> BTreeMap<&'v str, PolicyNavigationParameter<'v>> {
+        self.0.parts()
+    }
+
+    /// Flows.
+    #[must_use]
+    pub fn flows(&self) -> BTreeMap<&'v str, PolicyFlow<'v>> {
+        self.0.parts()
+    }
+
+    /// Parameters of a URL.
+    #[must_use]
+    pub fn url_parameters(&self) -> BTreeMap<&'v str, PolicyUrlParameter<'v>> {
+        self.0.parts()
+    }
+
+    /// Parameters of a flow.
+    #[must_use]
+    pub fn flow_parameters(&self) -> BTreeMap<&'v str, PolicyFlowParameter<'v>> {
+        self.0.parts()
+    }
+
+    /// Access profiles.
+    #[must_use]
+    pub fn access_profiles(&self) -> BTreeMap<&'v str, PolicyAccessProfile<'v>> {
+        self.0.parts()
+    }
+
+    /// IP address exceptions.
+    #[must_use]
+    pub fn ip_exceptions(&self) -> BTreeMap<&'v str, PolicyIpException<'v>> {
+        self.0.parts()
+    }
+
+    /// Redirection domains.
+    #[must_use]
+    pub fn redirection_domains(&self) -> BTreeMap<&'v str, PolicyRedirectionDomain<'v>> {
+        self.0.parts()
+    }
+
+    /// CSRF URLs.
+    #[must_use]
+    pub fn csrf_urls(&self) -> BTreeMap<&'v str, PolicyCsrfUrl<'v>> {
+        self.0.parts()
+    }
+
+    /// SSRF hosts.
+    #[must_use]
+    pub fn ssrf_hosts(&self) -> BTreeMap<&'v str, PolicySsrfHost<'v>> {
+        self.0.parts()
+    }
+
+    /// Webhooks.
+    #[must_use]
+    pub fn webhooks(&self) -> BTreeMap<&'v str, PolicyWebhook<'v>> {
+        self.0.parts()
+    }
+
+    /// Response pages.
+    #[must_use]
+    pub fn response_pages(&self) -> BTreeMap<&'v str, PolicyResponsePage<'v>> {
+        self.0.parts()
+    }
+
+    /// Deception response pages.
+    #[must_use]
+    pub fn deception_response_pages(&self) -> BTreeMap<&'v str, PolicyDeceptionResponsePage<'v>> {
+        self.0.parts()
+    }
+
+    /// Microservices.
+    #[must_use]
+    pub fn microservices(&self) -> BTreeMap<&'v str, PolicyMicroservice<'v>> {
+        self.0.parts()
+    }
+
+    /// Inheritance of the sections.
+    #[must_use]
+    pub fn sections(&self) -> BTreeMap<&'v str, PolicySection<'v>> {
+        self.0.parts()
+    }
+}
+
+words! {
+    /// The words of `enforcement-mode` of `asm/policy`.
+    PolicyEnforcementMode {
+        Blocking = "blocking",
+        Transparent = "transparent",
+    }
+}
+
+words! {
+    /// The words of `path-parameter-handling` of `asm/policy`.
+    PolicyPathParameterHandling {
+        AsParameters = "as-parameters",
+        AsUrl = "as-url",
+        Ignore = "ignore",
+    }
+}
+
+words! {
+    /// The words of `database-protection-user-source` of `asm/policy`.
+    PolicyDatabaseProtectionUserSource {
+        Apm = "apm",
+        LoginPages = "login-pages",
+    }
+}
+
+words! {
+    /// The words of `auto-apply-frequency` of `asm/policy`.
+    PolicyAutoApplyFrequency {
+        RealTime = "real-time",
+        Scheduled = "scheduled",
+        Never = "never",
+    }
+}
+
+words! {
+    /// The words of `data-guard-enforcement-mode` of `asm/policy`.
+    PolicyDataGuardEnforcementMode {
+        IgnoreUrlsInList = "ignore-urls-in-list",
+        EnforceUrlsInList = "enforce-urls-in-list",
+    }
 }
 
 edit_kind! {
-    /// The changes to one `asm/policy` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `asm/policy` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     PolicyEdit, "asm/policy"
 }
 
@@ -880,8 +4354,11 @@ impl PolicyEdit<'_> {
     /// Sets `enforcement-mode`.
     ///
     /// Enforcement mode.
-    pub fn set_enforcement_mode(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("enforcement-mode", Value::Text(value.into()));
+    pub fn set_enforcement_mode(&mut self, value: impl Into<PolicyEnforcementMode>) -> &mut Self {
+        self.0.set(
+            "enforcement-mode",
+            Value::Text(value.into().as_str().into()),
+        );
         self
     }
 
@@ -995,9 +4472,14 @@ impl PolicyEdit<'_> {
     /// Sets `path-parameter-handling`.
     ///
     /// Handling of path parameters.
-    pub fn set_path_parameter_handling(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("path-parameter-handling", Value::Text(value.into()));
+    pub fn set_path_parameter_handling(
+        &mut self,
+        value: impl Into<PolicyPathParameterHandling>,
+    ) -> &mut Self {
+        self.0.set(
+            "path-parameter-handling",
+            Value::Text(value.into().as_str().into()),
+        );
         self
     }
 
@@ -1113,9 +4595,14 @@ impl PolicyEdit<'_> {
     /// Sets `database-protection-user-source`.
     ///
     /// Source of the user for database protection.
-    pub fn set_database_protection_user_source(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("database-protection-user-source", Value::Text(value.into()));
+    pub fn set_database_protection_user_source(
+        &mut self,
+        value: impl Into<PolicyDatabaseProtectionUserSource>,
+    ) -> &mut Self {
+        self.0.set(
+            "database-protection-user-source",
+            Value::Text(value.into().as_str().into()),
+        );
         self
     }
 
@@ -1164,6 +4651,255 @@ impl PolicyEdit<'_> {
     /// Clears `learning-mode`.
     pub fn clear_learning_mode(&mut self) -> &mut Self {
         self.0.clear("learning-mode");
+        self
+    }
+
+    /// Sets `allowed-response-codes`.
+    ///
+    /// Allowed response status codes. One code on each line. The order has no meaning.
+    pub fn set_allowed_response_codes(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("allowed-response-codes", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `allowed-response-codes`.
+    pub fn clear_allowed_response_codes(&mut self) -> &mut Self {
+        self.0.clear("allowed-response-codes");
+        self
+    }
+
+    /// Sets `custom-xff-headers`.
+    ///
+    /// Custom XFF headers. One header on each line. The order has no meaning.
+    pub fn set_custom_xff_headers(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("custom-xff-headers", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `custom-xff-headers`.
+    pub fn clear_custom_xff_headers(&mut self) -> &mut Self {
+        self.0.clear("custom-xff-headers");
+        self
+    }
+
+    /// Sets `use-dynamic-session-id-in-url`.
+    ///
+    /// Dynamic session ID in the URL.
+    pub fn set_use_dynamic_session_id_in_url(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("use-dynamic-session-id-in-url", Value::Flag(value));
+        self
+    }
+
+    /// Clears `use-dynamic-session-id-in-url`.
+    pub fn clear_use_dynamic_session_id_in_url(&mut self) -> &mut Self {
+        self.0.clear("use-dynamic-session-id-in-url");
+        self
+    }
+
+    /// Sets `dynamic-session-id-in-url`.
+    ///
+    /// Regular expression of a dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
+    pub fn set_dynamic_session_id_in_url(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("dynamic-session-id-in-url", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `dynamic-session-id-in-url`.
+    pub fn clear_dynamic_session_id_in_url(&mut self) -> &mut Self {
+        self.0.clear("dynamic-session-id-in-url");
+        self
+    }
+
+    /// Sets `dynamic-session-id-description`.
+    ///
+    /// Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
+    pub fn set_dynamic_session_id_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("dynamic-session-id-description", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `dynamic-session-id-description`.
+    pub fn clear_dynamic_session_id_description(&mut self) -> &mut Self {
+        self.0.clear("dynamic-session-id-description");
+        self
+    }
+
+    /// Sets `auto-apply-frequency`.
+    ///
+    /// Automatic apply: frequency.
+    pub fn set_auto_apply_frequency(
+        &mut self,
+        value: impl Into<PolicyAutoApplyFrequency>,
+    ) -> &mut Self {
+        self.0.set(
+            "auto-apply-frequency",
+            Value::Text(value.into().as_str().into()),
+        );
+        self
+    }
+
+    /// Clears `auto-apply-frequency`.
+    pub fn clear_auto_apply_frequency(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-frequency");
+        self
+    }
+
+    /// Sets `auto-apply-on-all-days`.
+    ///
+    /// Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled.
+    pub fn set_auto_apply_on_all_days(&mut self, value: bool) -> &mut Self {
+        self.0.set("auto-apply-on-all-days", Value::Flag(value));
+        self
+    }
+
+    /// Clears `auto-apply-on-all-days`.
+    pub fn clear_auto_apply_on_all_days(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-on-all-days");
+        self
+    }
+
+    /// Sets `auto-apply-on-mondays`.
+    ///
+    /// Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    pub fn set_auto_apply_on_mondays(&mut self, value: bool) -> &mut Self {
+        self.0.set("auto-apply-on-mondays", Value::Flag(value));
+        self
+    }
+
+    /// Clears `auto-apply-on-mondays`.
+    pub fn clear_auto_apply_on_mondays(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-on-mondays");
+        self
+    }
+
+    /// Sets `auto-apply-on-tuesdays`.
+    ///
+    /// Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    pub fn set_auto_apply_on_tuesdays(&mut self, value: bool) -> &mut Self {
+        self.0.set("auto-apply-on-tuesdays", Value::Flag(value));
+        self
+    }
+
+    /// Clears `auto-apply-on-tuesdays`.
+    pub fn clear_auto_apply_on_tuesdays(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-on-tuesdays");
+        self
+    }
+
+    /// Sets `auto-apply-on-wednesdays`.
+    ///
+    /// Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    pub fn set_auto_apply_on_wednesdays(&mut self, value: bool) -> &mut Self {
+        self.0.set("auto-apply-on-wednesdays", Value::Flag(value));
+        self
+    }
+
+    /// Clears `auto-apply-on-wednesdays`.
+    pub fn clear_auto_apply_on_wednesdays(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-on-wednesdays");
+        self
+    }
+
+    /// Sets `auto-apply-on-thursdays`.
+    ///
+    /// Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    pub fn set_auto_apply_on_thursdays(&mut self, value: bool) -> &mut Self {
+        self.0.set("auto-apply-on-thursdays", Value::Flag(value));
+        self
+    }
+
+    /// Clears `auto-apply-on-thursdays`.
+    pub fn clear_auto_apply_on_thursdays(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-on-thursdays");
+        self
+    }
+
+    /// Sets `auto-apply-on-fridays`.
+    ///
+    /// Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    pub fn set_auto_apply_on_fridays(&mut self, value: bool) -> &mut Self {
+        self.0.set("auto-apply-on-fridays", Value::Flag(value));
+        self
+    }
+
+    /// Clears `auto-apply-on-fridays`.
+    pub fn clear_auto_apply_on_fridays(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-on-fridays");
+        self
+    }
+
+    /// Sets `auto-apply-on-saturdays`.
+    ///
+    /// Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    pub fn set_auto_apply_on_saturdays(&mut self, value: bool) -> &mut Self {
+        self.0.set("auto-apply-on-saturdays", Value::Flag(value));
+        self
+    }
+
+    /// Clears `auto-apply-on-saturdays`.
+    pub fn clear_auto_apply_on_saturdays(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-on-saturdays");
+        self
+    }
+
+    /// Sets `auto-apply-on-sundays`.
+    ///
+    /// Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+    pub fn set_auto_apply_on_sundays(&mut self, value: bool) -> &mut Self {
+        self.0.set("auto-apply-on-sundays", Value::Flag(value));
+        self
+    }
+
+    /// Clears `auto-apply-on-sundays`.
+    pub fn clear_auto_apply_on_sundays(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-on-sundays");
+        self
+    }
+
+    /// Sets `auto-apply-at-all-times`.
+    ///
+    /// Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled.
+    pub fn set_auto_apply_at_all_times(&mut self, value: bool) -> &mut Self {
+        self.0.set("auto-apply-at-all-times", Value::Flag(value));
+        self
+    }
+
+    /// Clears `auto-apply-at-all-times`.
+    pub fn clear_auto_apply_at_all_times(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-at-all-times");
+        self
+    }
+
+    /// Sets `auto-apply-start-time`.
+    ///
+    /// Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false.
+    pub fn set_auto_apply_start_time(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("auto-apply-start-time", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `auto-apply-start-time`.
+    pub fn clear_auto_apply_start_time(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-start-time");
+        self
+    }
+
+    /// Sets `auto-apply-end-time`.
+    ///
+    /// Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false.
+    pub fn set_auto_apply_end_time(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("auto-apply-end-time", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `auto-apply-end-time`.
+    pub fn clear_auto_apply_end_time(&mut self) -> &mut Self {
+        self.0.clear("auto-apply-end-time");
         self
     }
 
@@ -1306,9 +5042,14 @@ impl PolicyEdit<'_> {
     /// Sets `data-guard-enforcement-mode`.
     ///
     /// Data guard: URLs that it applies to.
-    pub fn set_data_guard_enforcement_mode(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("data-guard-enforcement-mode", Value::Text(value.into()));
+    pub fn set_data_guard_enforcement_mode(
+        &mut self,
+        value: impl Into<PolicyDataGuardEnforcementMode>,
+    ) -> &mut Self {
+        self.0.set(
+            "data-guard-enforcement-mode",
+            Value::Text(value.into().as_str().into()),
+        );
         self
     }
 
@@ -1352,6 +5093,90 @@ impl PolicyEdit<'_> {
         self
     }
 
+    /// Sets `data-guard-enforcement-urls`.
+    ///
+    /// Data guard: URLs of the list. One URL on each line. data-guard-enforcement-mode tells what the list does.
+    pub fn set_data_guard_enforcement_urls(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("data-guard-enforcement-urls", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `data-guard-enforcement-urls`.
+    pub fn clear_data_guard_enforcement_urls(&mut self) -> &mut Self {
+        self.0.clear("data-guard-enforcement-urls");
+        self
+    }
+
+    /// Sets `data-guard-custom-pattern-list`.
+    ///
+    /// Data guard: custom patterns to protect. One regular expression on each line. BIG-IP keeps it only while data-guard-custom-patterns is true.
+    pub fn set_data_guard_custom_pattern_list(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("data-guard-custom-pattern-list", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `data-guard-custom-pattern-list`.
+    pub fn clear_data_guard_custom_pattern_list(&mut self) -> &mut Self {
+        self.0.clear("data-guard-custom-pattern-list");
+        self
+    }
+
+    /// Sets `data-guard-first-custom-characters-to-expose`.
+    ///
+    /// Data guard: first characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true.
+    pub fn set_data_guard_first_custom_characters_to_expose(&mut self, value: i64) -> &mut Self {
+        self.0.set(
+            "data-guard-first-custom-characters-to-expose",
+            Value::Integer(value),
+        );
+        self
+    }
+
+    /// Clears `data-guard-first-custom-characters-to-expose`.
+    pub fn clear_data_guard_first_custom_characters_to_expose(&mut self) -> &mut Self {
+        self.0.clear("data-guard-first-custom-characters-to-expose");
+        self
+    }
+
+    /// Sets `data-guard-last-custom-characters-to-expose`.
+    ///
+    /// Data guard: last characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true.
+    pub fn set_data_guard_last_custom_characters_to_expose(&mut self, value: i64) -> &mut Self {
+        self.0.set(
+            "data-guard-last-custom-characters-to-expose",
+            Value::Integer(value),
+        );
+        self
+    }
+
+    /// Clears `data-guard-last-custom-characters-to-expose`.
+    pub fn clear_data_guard_last_custom_characters_to_expose(&mut self) -> &mut Self {
+        self.0.clear("data-guard-last-custom-characters-to-expose");
+        self
+    }
+
+    /// Sets `data-guard-exception-pattern-list`.
+    ///
+    /// Data guard: patterns that it does not protect. One regular expression on each line. BIG-IP keeps it only while data-guard-exception-patterns is true.
+    pub fn set_data_guard_exception_pattern_list(
+        &mut self,
+        value: impl Into<Box<str>>,
+    ) -> &mut Self {
+        self.0.set(
+            "data-guard-exception-pattern-list",
+            Value::Text(value.into()),
+        );
+        self
+    }
+
+    /// Clears `data-guard-exception-pattern-list`.
+    pub fn clear_data_guard_exception_pattern_list(&mut self) -> &mut Self {
+        self.0.clear("data-guard-exception-pattern-list");
+        self
+    }
+
     /// Sets `csrf-protection-enabled`.
     ///
     /// CSRF protection.
@@ -1369,8 +5194,12 @@ impl PolicyEdit<'_> {
     /// Sets `csrf-expiration-time`.
     ///
     /// CSRF token expiration, in seconds.
-    pub fn set_csrf_expiration_time(&mut self, value: i64) -> &mut Self {
-        self.0.set("csrf-expiration-time", Value::Integer(value));
+    pub fn set_csrf_expiration_time<'s>(
+        &mut self,
+        value: impl Into<OrKeyword<'s, i64>>,
+    ) -> &mut Self {
+        self.0
+            .set("csrf-expiration-time", number_or_word(value.into()));
         self
     }
 
@@ -1391,6 +5220,176 @@ impl PolicyEdit<'_> {
     /// Clears `csrf-ssl-only`.
     pub fn clear_csrf_ssl_only(&mut self) -> &mut Self {
         self.0.clear("csrf-ssl-only");
+        self
+    }
+
+    /// Sets `login-enforcement-authenticated-urls`.
+    ///
+    /// Login enforcement: URLs that need a login. One URL on each line.
+    pub fn set_login_enforcement_authenticated_urls(
+        &mut self,
+        value: impl Into<Box<str>>,
+    ) -> &mut Self {
+        self.0.set(
+            "login-enforcement-authenticated-urls",
+            Value::Text(value.into()),
+        );
+        self
+    }
+
+    /// Clears `login-enforcement-authenticated-urls`.
+    pub fn clear_login_enforcement_authenticated_urls(&mut self) -> &mut Self {
+        self.0.clear("login-enforcement-authenticated-urls");
+        self
+    }
+
+    /// Sets `login-enforcement-expiration-time`.
+    ///
+    /// Login enforcement: expiration time, in seconds.
+    pub fn set_login_enforcement_expiration_time<'s>(
+        &mut self,
+        value: impl Into<OrKeyword<'s, i64>>,
+    ) -> &mut Self {
+        self.0.set(
+            "login-enforcement-expiration-time",
+            number_or_word(value.into()),
+        );
+        self
+    }
+
+    /// Clears `login-enforcement-expiration-time`.
+    pub fn clear_login_enforcement_expiration_time(&mut self) -> &mut Self {
+        self.0.clear("login-enforcement-expiration-time");
+        self
+    }
+
+    /// Sets `data-guard-file-content-formats`.
+    ///
+    /// Data Guard: file formats. The name of one format on each line. The order has no meaning.
+    pub fn set_data_guard_file_content_formats(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("data-guard-file-content-formats", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `data-guard-file-content-formats`.
+    pub fn clear_data_guard_file_content_formats(&mut self) -> &mut Self {
+        self.0.clear("data-guard-file-content-formats");
+        self
+    }
+
+    /// Sets `logout-urls`.
+    ///
+    /// Logout pages. One page on each line: the URL, then the text that the request has and the text that it does not have, or -, such as https:/logout bye -. A space in a text is %20. The order has no meaning.
+    pub fn set_logout_urls(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("logout-urls", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `logout-urls`.
+    pub fn clear_logout_urls(&mut self) -> &mut Self {
+        self.0.clear("logout-urls");
+        self
+    }
+
+    /// Sets `ip-intelligence`.
+    ///
+    /// IP address intelligence. Default: `false`.
+    pub fn set_ip_intelligence(&mut self, value: bool) -> &mut Self {
+        self.0.set("ip-intelligence", Value::Flag(value));
+        self
+    }
+
+    /// Clears `ip-intelligence`.
+    pub fn clear_ip_intelligence(&mut self) -> &mut Self {
+        self.0.clear("ip-intelligence");
+        self
+    }
+
+    /// Sets `ip-intelligence-categories`.
+    ///
+    /// IP address intelligence: categories. One category on each line: its name, then alarm and block as true or false. A space in a name is %20. BIG-IP keeps a category that has no line. The order has no meaning.
+    pub fn set_ip_intelligence_categories(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("ip-intelligence-categories", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `ip-intelligence-categories`.
+    pub fn clear_ip_intelligence_categories(&mut self) -> &mut Self {
+        self.0.clear("ip-intelligence-categories");
+        self
+    }
+
+    /// Sets `redirection-protection`.
+    ///
+    /// Redirection protection. Default: `false`.
+    pub fn set_redirection_protection(&mut self, value: bool) -> &mut Self {
+        self.0.set("redirection-protection", Value::Flag(value));
+        self
+    }
+
+    /// Clears `redirection-protection`.
+    pub fn clear_redirection_protection(&mut self) -> &mut Self {
+        self.0.clear("redirection-protection");
+        self
+    }
+
+    /// Sets `deception-by-attack-type`.
+    ///
+    /// Deception response pages by attack type.
+    pub fn set_deception_by_attack_type(&mut self, value: bool) -> &mut Self {
+        self.0.set("deception-by-attack-type", Value::Flag(value));
+        self
+    }
+
+    /// Clears `deception-by-attack-type`.
+    pub fn clear_deception_by_attack_type(&mut self) -> &mut Self {
+        self.0.clear("deception-by-attack-type");
+        self
+    }
+
+    /// Sets `deception-custom-responses`.
+    ///
+    /// Custom deception response pages.
+    pub fn set_deception_custom_responses(&mut self, value: bool) -> &mut Self {
+        self.0.set("deception-custom-responses", Value::Flag(value));
+        self
+    }
+
+    /// Clears `deception-custom-responses`.
+    pub fn clear_deception_custom_responses(&mut self) -> &mut Self {
+        self.0.clear("deception-custom-responses");
+        self
+    }
+
+    /// Sets `deception-server-technology`.
+    ///
+    /// Server technology of the deception response pages.
+    pub fn set_deception_server_technology(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("deception-server-technology", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `deception-server-technology`.
+    pub fn clear_deception_server_technology(&mut self) -> &mut Self {
+        self.0.clear("deception-server-technology");
+        self
+    }
+
+    /// Sets `deception-status-codes`.
+    ///
+    /// Status codes of the deception response pages. One code on each line. The order has no meaning.
+    pub fn set_deception_status_codes(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("deception-status-codes", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `deception-status-codes`.
+    pub fn clear_deception_status_codes(&mut self) -> &mut Self {
+        self.0.clear("deception-status-codes");
         self
     }
 
@@ -1433,34 +5432,1344 @@ impl PolicyEdit<'_> {
     pub fn host_names(&mut self) -> PartsEdit<'_, PolicyHostNameEdit<'_>> {
         self.0.parts("host-names")
     }
+
+    /// Disallowed geolocations. Each country that is not here is allowed.
+    pub fn disallowed_geolocations(
+        &mut self,
+    ) -> PartsEdit<'_, PolicyDisallowedGeolocationEdit<'_>> {
+        self.0.parts("disallowed-geolocations")
+    }
+
+    /// Server technologies.
+    pub fn server_technologies(&mut self) -> PartsEdit<'_, PolicyServerTechnologyEdit<'_>> {
+        self.0.parts("server-technologies")
+    }
+
+    /// XML profiles.
+    pub fn xml_profiles(&mut self) -> PartsEdit<'_, PolicyXmlProfileEdit<'_>> {
+        self.0.parts("xml-profiles")
+    }
+
+    /// WebSocket URLs.
+    pub fn websocket_urls(&mut self) -> PartsEdit<'_, PolicyWebsocketUrlEdit<'_>> {
+        self.0.parts("websocket-urls")
+    }
+
+    /// Login pages.
+    pub fn login_pages(&mut self) -> PartsEdit<'_, PolicyLoginPageEdit<'_>> {
+        self.0.parts("login-pages")
+    }
+
+    /// Brute force protection.
+    pub fn brute_force_protections(&mut self) -> PartsEdit<'_, PolicyBruteForceEdit<'_>> {
+        self.0.parts("brute-force-protections")
+    }
+
+    /// Navigation parameters.
+    pub fn navigation_parameters(&mut self) -> PartsEdit<'_, PolicyNavigationParameterEdit<'_>> {
+        self.0.parts("navigation-parameters")
+    }
+
+    /// Flows.
+    pub fn flows(&mut self) -> PartsEdit<'_, PolicyFlowEdit<'_>> {
+        self.0.parts("flows")
+    }
+
+    /// Parameters of a URL.
+    pub fn url_parameters(&mut self) -> PartsEdit<'_, PolicyUrlParameterEdit<'_>> {
+        self.0.parts("url-parameters")
+    }
+
+    /// Parameters of a flow.
+    pub fn flow_parameters(&mut self) -> PartsEdit<'_, PolicyFlowParameterEdit<'_>> {
+        self.0.parts("flow-parameters")
+    }
+
+    /// Access profiles.
+    pub fn access_profiles(&mut self) -> PartsEdit<'_, PolicyAccessProfileEdit<'_>> {
+        self.0.parts("access-profiles")
+    }
+
+    /// IP address exceptions.
+    pub fn ip_exceptions(&mut self) -> PartsEdit<'_, PolicyIpExceptionEdit<'_>> {
+        self.0.parts("ip-exceptions")
+    }
+
+    /// Redirection domains.
+    pub fn redirection_domains(&mut self) -> PartsEdit<'_, PolicyRedirectionDomainEdit<'_>> {
+        self.0.parts("redirection-domains")
+    }
+
+    /// CSRF URLs.
+    pub fn csrf_urls(&mut self) -> PartsEdit<'_, PolicyCsrfUrlEdit<'_>> {
+        self.0.parts("csrf-urls")
+    }
+
+    /// SSRF hosts.
+    pub fn ssrf_hosts(&mut self) -> PartsEdit<'_, PolicySsrfHostEdit<'_>> {
+        self.0.parts("ssrf-hosts")
+    }
+
+    /// Webhooks.
+    pub fn webhooks(&mut self) -> PartsEdit<'_, PolicyWebhookEdit<'_>> {
+        self.0.parts("webhooks")
+    }
+
+    /// Response pages.
+    pub fn response_pages(&mut self) -> PartsEdit<'_, PolicyResponsePageEdit<'_>> {
+        self.0.parts("response-pages")
+    }
+
+    /// Deception response pages.
+    pub fn deception_response_pages(
+        &mut self,
+    ) -> PartsEdit<'_, PolicyDeceptionResponsePageEdit<'_>> {
+        self.0.parts("deception-response-pages")
+    }
+
+    /// Microservices.
+    pub fn microservices(&mut self) -> PartsEdit<'_, PolicyMicroserviceEdit<'_>> {
+        self.0.parts("microservices")
+    }
+
+    /// Inheritance of the sections.
+    pub fn sections(&mut self) -> PartsEdit<'_, PolicySectionEdit<'_>> {
+        self.0.parts("sections")
+    }
 }
 
 read_kind! {
     /// asm/policy-building/disallowed-filetypes.
     ///
-    /// Kind `asm/policy-building/disallowed-filetypes`. Access: refer.
-    PolicyBuildingDisallowedFiletypes, "asm/policy-building/disallowed-filetypes", Refer
+    /// Kind `asm/policy-building/disallowed-filetypes`. Access: read.
+    PolicyBuildingDisallowedFiletypes, "asm/policy-building/disallowed-filetypes", Read
+}
+
+impl<'v> PolicyBuildingDisallowedFiletypes<'v> {
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
 }
 
 read_kind! {
     /// asm/policy-diffs.
     ///
-    /// Kind `asm/policy-diffs`. Access: refer.
-    PolicyDiffs, "asm/policy-diffs", Refer
+    /// Kind `asm/policy-diffs`. Access: read.
+    PolicyDiffs, "asm/policy-diffs", Read
+}
+
+impl<'v> PolicyDiffs<'v> {
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
 }
 
 read_kind! {
     /// asm/policy-groups.
     ///
-    /// Kind `asm/policy-groups`. Access: refer.
-    PolicyGroups, "asm/policy-groups", Refer
+    /// Kind `asm/policy-groups`. Access: read.
+    PolicyGroups, "asm/policy-groups", Read
+}
+
+impl<'v> PolicyGroups<'v> {
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// policy-references.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn policy_references(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("policy-references")
+    }
 }
 
 read_kind! {
     /// asm/policy-templates.
     ///
-    /// Kind `asm/policy-templates`. Access: refer.
-    PolicyTemplates, "asm/policy-templates", Refer
+    /// Kind `asm/policy-templates`. Access: read.
+    PolicyTemplates, "asm/policy-templates", Read
+}
+
+impl<'v> PolicyTemplates<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-deprecated. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_deprecated(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-deprecated")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// policy-type. Default: `security`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn policy_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("policy-type")
+    }
+
+    /// policy-type-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn policy_type_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("policy-type-enums")
+    }
+
+    /// template-type. Default: `user-defined`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn template_type(&self) -> Result<Option<PolicyTemplatesTemplateType>, Error> {
+        self.0.word("template-type")
+    }
+
+    /// template-type-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn template_type_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("template-type-enums")
+    }
+
+    /// title.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn title(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("title")
+    }
+}
+
+words! {
+    /// The words of `template-type` of `asm/policy-templates`.
+    PolicyTemplatesTemplateType {
+        ApplicationReady = "application-ready",
+        Generic = "generic",
+        UserDefined = "user-defined",
+    }
+}
+
+read_kind! {
+    /// Access profile.
+    ///
+    /// Kind `asm/policy/access-profile`. Access: manage.
+    PolicyAccessProfile, "asm/policy/access-profile", Manage
+}
+
+impl<'v> PolicyAccessProfile<'v> {
+    /// Profile name. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("name")
+    }
+
+    /// Type. Default: `jwt`. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("type")
+    }
+
+    /// Description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// Location of the access token.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn location_in(&self) -> Result<Option<PolicyAccessProfileLocationIn>, Error> {
+        self.0.word("location-in")
+    }
+
+    /// Name of the header or the parameter with the access token. BIG-IP takes only authorization for a header.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn location_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("location-name")
+    }
+
+    /// Enforce the maximum length. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enforce_maximum_length(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enforce-maximum-length")
+    }
+
+    /// Maximum length.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn maximum_length(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("maximum-length")
+    }
+
+    /// Enforce the validity period. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enforce_validity_period(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enforce-validity-period")
+    }
+
+    /// Verify the digital signature. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn verify_digital_signature(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("verify-digital-signature")
+    }
+
+    /// Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has its certificate chain, x5c.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn key_files(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("key-files")
+    }
+
+    /// Extract the user name. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn username_extraction(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("username-extraction")
+    }
+
+    /// Claim with the user name. Default: `sub`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn username_extraction_claim(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("username-extraction-claim")
+    }
+
+    /// User name is mandatory. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn username_extraction_mandatory(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("username-extraction-mandatory")
+    }
+}
+
+words! {
+    /// The words of `location-in` of `asm/policy/access-profile`.
+    PolicyAccessProfileLocationIn {
+        Header = "header",
+        Query = "query",
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/access-profile` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
+    PolicyAccessProfileEdit, "asm/policy/access-profile"
+}
+
+impl PolicyAccessProfileEdit<'_> {
+    /// Sets `name`.
+    ///
+    /// Profile name. Only a replacement of the object changes it.
+    pub fn set_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `name`.
+    pub fn clear_name(&mut self) -> &mut Self {
+        self.0.clear("name");
+        self
+    }
+
+    /// Sets `type`.
+    ///
+    /// Type. Default: `jwt`. Only a replacement of the object changes it.
+    pub fn set_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("type", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `type`.
+    pub fn clear_type(&mut self) -> &mut Self {
+        self.0.clear("type");
+        self
+    }
+
+    /// Sets `description`.
+    ///
+    /// Description.
+    pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("description", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `description`.
+    pub fn clear_description(&mut self) -> &mut Self {
+        self.0.clear("description");
+        self
+    }
+
+    /// Sets `location-in`.
+    ///
+    /// Location of the access token.
+    pub fn set_location_in(
+        &mut self,
+        value: impl Into<PolicyAccessProfileLocationIn>,
+    ) -> &mut Self {
+        self.0
+            .set("location-in", Value::Text(value.into().as_str().into()));
+        self
+    }
+
+    /// Clears `location-in`.
+    pub fn clear_location_in(&mut self) -> &mut Self {
+        self.0.clear("location-in");
+        self
+    }
+
+    /// Sets `location-name`.
+    ///
+    /// Name of the header or the parameter with the access token. BIG-IP takes only authorization for a header.
+    pub fn set_location_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("location-name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `location-name`.
+    pub fn clear_location_name(&mut self) -> &mut Self {
+        self.0.clear("location-name");
+        self
+    }
+
+    /// Sets `enforce-maximum-length`.
+    ///
+    /// Enforce the maximum length. Default: `true`.
+    pub fn set_enforce_maximum_length(&mut self, value: bool) -> &mut Self {
+        self.0.set("enforce-maximum-length", Value::Flag(value));
+        self
+    }
+
+    /// Clears `enforce-maximum-length`.
+    pub fn clear_enforce_maximum_length(&mut self) -> &mut Self {
+        self.0.clear("enforce-maximum-length");
+        self
+    }
+
+    /// Sets `maximum-length`.
+    ///
+    /// Maximum length.
+    pub fn set_maximum_length(&mut self, value: i64) -> &mut Self {
+        self.0.set("maximum-length", Value::Integer(value));
+        self
+    }
+
+    /// Clears `maximum-length`.
+    pub fn clear_maximum_length(&mut self) -> &mut Self {
+        self.0.clear("maximum-length");
+        self
+    }
+
+    /// Sets `enforce-validity-period`.
+    ///
+    /// Enforce the validity period. Default: `true`.
+    pub fn set_enforce_validity_period(&mut self, value: bool) -> &mut Self {
+        self.0.set("enforce-validity-period", Value::Flag(value));
+        self
+    }
+
+    /// Clears `enforce-validity-period`.
+    pub fn clear_enforce_validity_period(&mut self) -> &mut Self {
+        self.0.clear("enforce-validity-period");
+        self
+    }
+
+    /// Sets `verify-digital-signature`.
+    ///
+    /// Verify the digital signature. Default: `true`.
+    pub fn set_verify_digital_signature(&mut self, value: bool) -> &mut Self {
+        self.0.set("verify-digital-signature", Value::Flag(value));
+        self
+    }
+
+    /// Clears `verify-digital-signature`.
+    pub fn clear_verify_digital_signature(&mut self) -> &mut Self {
+        self.0.clear("verify-digital-signature");
+        self
+    }
+
+    /// Sets `key-files`.
+    ///
+    /// Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has its certificate chain, x5c.
+    pub fn set_key_files(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("key-files", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `key-files`.
+    pub fn clear_key_files(&mut self) -> &mut Self {
+        self.0.clear("key-files");
+        self
+    }
+
+    /// Sets `username-extraction`.
+    ///
+    /// Extract the user name. Default: `true`.
+    pub fn set_username_extraction(&mut self, value: bool) -> &mut Self {
+        self.0.set("username-extraction", Value::Flag(value));
+        self
+    }
+
+    /// Clears `username-extraction`.
+    pub fn clear_username_extraction(&mut self) -> &mut Self {
+        self.0.clear("username-extraction");
+        self
+    }
+
+    /// Sets `username-extraction-claim`.
+    ///
+    /// Claim with the user name. Default: `sub`.
+    pub fn set_username_extraction_claim(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("username-extraction-claim", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `username-extraction-claim`.
+    pub fn clear_username_extraction_claim(&mut self) -> &mut Self {
+        self.0.clear("username-extraction-claim");
+        self
+    }
+
+    /// Sets `username-extraction-mandatory`.
+    ///
+    /// User name is mandatory. Default: `true`.
+    pub fn set_username_extraction_mandatory(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("username-extraction-mandatory", Value::Flag(value));
+        self
+    }
+
+    /// Clears `username-extraction-mandatory`.
+    pub fn clear_username_extraction_mandatory(&mut self) -> &mut Self {
+        self.0.clear("username-extraction-mandatory");
+        self
+    }
+}
+
+read_kind! {
+    /// Brute force protection of a login page.
+    ///
+    /// Kind `asm/policy/brute-force`. Access: manage.
+    PolicyBruteForce, "asm/policy/brute-force", Manage
+}
+
+impl<'v> PolicyBruteForce<'v> {
+    /// Login page. The name of a URL of the policy, such as https:/login, or default. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("url")
+    }
+
+    /// Protect all login pages. Only the entry default has it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn for_all_login_pages(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("for-all-login-pages")
+    }
+
+    /// Username: on.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn same_user_enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("same-user-enabled")
+    }
+
+    /// Username: action.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn same_user_action(&self) -> Result<Option<PolicyBruteForceSameUserAction>, Error> {
+        self.0.word("same-user-action")
+    }
+
+    /// Username: threshold.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn same_user_threshold(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("same-user-threshold")
+    }
+
+    /// Device ID: on.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn same_device_id_enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("same-device-id-enabled")
+    }
+
+    /// Device ID: action.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn same_device_id_action(
+        &self,
+    ) -> Result<Option<PolicyBruteForceSameDeviceIdAction>, Error> {
+        self.0.word("same-device-id-action")
+    }
+
+    /// Device ID: threshold.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn same_device_id_threshold(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("same-device-id-threshold")
+    }
+
+    /// IP address: on.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn same_ip_enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("same-ip-enabled")
+    }
+
+    /// IP address: action.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn same_ip_action(&self) -> Result<Option<PolicyBruteForceSameIpAction>, Error> {
+        self.0.word("same-ip-action")
+    }
+
+    /// IP address: threshold.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn same_ip_threshold(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("same-ip-threshold")
+    }
+
+    /// Client-side integrity bypass: on.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn client_side_integrity_bypass_enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("client-side-integrity-bypass-enabled")
+    }
+
+    /// Client-side integrity bypass: action.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn client_side_integrity_bypass_action(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("client-side-integrity-bypass-action")
+    }
+
+    /// Client-side integrity bypass: threshold.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn client_side_integrity_bypass_threshold(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("client-side-integrity-bypass-threshold")
+    }
+
+    /// CAPTCHA bypass: on.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn captcha_bypass_enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("captcha-bypass-enabled")
+    }
+
+    /// CAPTCHA bypass: action.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn captcha_bypass_action(
+        &self,
+    ) -> Result<Option<PolicyBruteForceCaptchaBypassAction>, Error> {
+        self.0.word("captcha-bypass-action")
+    }
+
+    /// CAPTCHA bypass: threshold.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn captcha_bypass_threshold(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("captcha-bypass-threshold")
+    }
+
+    /// Leaked credentials: on.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn leaked_credentials_enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("leaked-credentials-enabled")
+    }
+
+    /// Leaked credentials: action.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn leaked_credentials_action(
+        &self,
+    ) -> Result<Option<PolicyBruteForceLeakedCredentialsAction>, Error> {
+        self.0.word("leaked-credentials-action")
+    }
+
+    /// Distributed attack: action.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn distributed_attack_action(
+        &self,
+    ) -> Result<Option<PolicyBruteForceDistributedAttackAction>, Error> {
+        self.0.word("distributed-attack-action")
+    }
+
+    /// Distributed attack: detect a distributed attack.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn detect_distributed_attack(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("detect-distributed-attack")
+    }
+
+    /// Distributed attack: failed logins that show an attack.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn failed_login_attempts_rate(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("failed-login-attempts-rate")
+    }
+
+    /// Distributed attack: detect credential stuffing.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn detect_credential_stuffing(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("detect-credential-stuffing")
+    }
+
+    /// Distributed attack: matches that show credential stuffing.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn credential_stuffing_matches(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("credential-stuffing-matches")
+    }
+
+    /// Measurement period, in seconds.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measurement_period(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("measurement-period")
+    }
+
+    /// Detection period of a source, in seconds.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source_based_detection_period(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("source-based-detection-period")
+    }
+
+    /// Time until a login is possible again, in seconds.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn re_enable_login_after(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("re-enable-login-after")
+    }
+
+    /// Duration of the prevention, in seconds. The service gives this number as text.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn prevention_duration(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("prevention-duration")
+    }
+}
+
+words! {
+    /// The words of `same-user-action` of `asm/policy/brute-force`.
+    PolicyBruteForceSameUserAction {
+        Alarm = "alarm",
+        AlarmAndCaptcha = "alarm-and-captcha",
+        AlarmAndClientSideIntegrity = "alarm-and-client-side-integrity",
+    }
+}
+
+words! {
+    /// The words of `same-device-id-action` of `asm/policy/brute-force`.
+    PolicyBruteForceSameDeviceIdAction {
+        Alarm = "alarm",
+        AlarmAndBlockingPage = "alarm-and-blocking-page",
+        AlarmAndCaptcha = "alarm-and-captcha",
+        AlarmAndClientSideIntegrity = "alarm-and-client-side-integrity",
+        AlarmAndDrop = "alarm-and-drop",
+        AlarmAndHoneypotPage = "alarm-and-honeypot-page",
+    }
+}
+
+words! {
+    /// The words of `same-ip-action` of `asm/policy/brute-force`.
+    PolicyBruteForceSameIpAction {
+        Alarm = "alarm",
+        AlarmAndBlockingPage = "alarm-and-blocking-page",
+        AlarmAndCaptcha = "alarm-and-captcha",
+        AlarmAndClientSideIntegrity = "alarm-and-client-side-integrity",
+        AlarmAndDrop = "alarm-and-drop",
+        AlarmAndHoneypotPage = "alarm-and-honeypot-page",
+    }
+}
+
+words! {
+    /// The words of `captcha-bypass-action` of `asm/policy/brute-force`.
+    PolicyBruteForceCaptchaBypassAction {
+        AlarmAndBlockingPage = "alarm-and-blocking-page",
+        AlarmAndDrop = "alarm-and-drop",
+        AlarmAndHoneypotPage = "alarm-and-honeypot-page",
+    }
+}
+
+words! {
+    /// The words of `leaked-credentials-action` of `asm/policy/brute-force`.
+    PolicyBruteForceLeakedCredentialsAction {
+        Alarm = "alarm",
+        AlarmAndBlockingPage = "alarm-and-blocking-page",
+        AlarmAndHoneypotPage = "alarm-and-honeypot-page",
+        AlarmAndLeakedCredentialsResponsePage = "alarm-and-leaked-credentials-response-page",
+    }
+}
+
+words! {
+    /// The words of `distributed-attack-action` of `asm/policy/brute-force`.
+    PolicyBruteForceDistributedAttackAction {
+        Alarm = "alarm",
+        AlarmAndCaptcha = "alarm-and-captcha",
+        AlarmAndClientSideIntegrity = "alarm-and-client-side-integrity",
+        AlarmAndClientSideIntegrityCaptcha = "alarm-and-client-side-integrity-captcha",
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/brute-force` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
+    PolicyBruteForceEdit, "asm/policy/brute-force"
+}
+
+impl PolicyBruteForceEdit<'_> {
+    /// Sets `url`.
+    ///
+    /// Login page. The name of a URL of the policy, such as https:/login, or default. Only a replacement of the object changes it.
+    pub fn set_url(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("url", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `url`.
+    pub fn clear_url(&mut self) -> &mut Self {
+        self.0.clear("url");
+        self
+    }
+
+    /// Sets `for-all-login-pages`.
+    ///
+    /// Protect all login pages. Only the entry default has it.
+    pub fn set_for_all_login_pages(&mut self, value: bool) -> &mut Self {
+        self.0.set("for-all-login-pages", Value::Flag(value));
+        self
+    }
+
+    /// Clears `for-all-login-pages`.
+    pub fn clear_for_all_login_pages(&mut self) -> &mut Self {
+        self.0.clear("for-all-login-pages");
+        self
+    }
+
+    /// Sets `same-user-enabled`.
+    ///
+    /// Username: on.
+    pub fn set_same_user_enabled(&mut self, value: bool) -> &mut Self {
+        self.0.set("same-user-enabled", Value::Flag(value));
+        self
+    }
+
+    /// Clears `same-user-enabled`.
+    pub fn clear_same_user_enabled(&mut self) -> &mut Self {
+        self.0.clear("same-user-enabled");
+        self
+    }
+
+    /// Sets `same-user-action`.
+    ///
+    /// Username: action.
+    pub fn set_same_user_action(
+        &mut self,
+        value: impl Into<PolicyBruteForceSameUserAction>,
+    ) -> &mut Self {
+        self.0.set(
+            "same-user-action",
+            Value::Text(value.into().as_str().into()),
+        );
+        self
+    }
+
+    /// Clears `same-user-action`.
+    pub fn clear_same_user_action(&mut self) -> &mut Self {
+        self.0.clear("same-user-action");
+        self
+    }
+
+    /// Sets `same-user-threshold`.
+    ///
+    /// Username: threshold.
+    pub fn set_same_user_threshold(&mut self, value: i64) -> &mut Self {
+        self.0.set("same-user-threshold", Value::Integer(value));
+        self
+    }
+
+    /// Clears `same-user-threshold`.
+    pub fn clear_same_user_threshold(&mut self) -> &mut Self {
+        self.0.clear("same-user-threshold");
+        self
+    }
+
+    /// Sets `same-device-id-enabled`.
+    ///
+    /// Device ID: on.
+    pub fn set_same_device_id_enabled(&mut self, value: bool) -> &mut Self {
+        self.0.set("same-device-id-enabled", Value::Flag(value));
+        self
+    }
+
+    /// Clears `same-device-id-enabled`.
+    pub fn clear_same_device_id_enabled(&mut self) -> &mut Self {
+        self.0.clear("same-device-id-enabled");
+        self
+    }
+
+    /// Sets `same-device-id-action`.
+    ///
+    /// Device ID: action.
+    pub fn set_same_device_id_action(
+        &mut self,
+        value: impl Into<PolicyBruteForceSameDeviceIdAction>,
+    ) -> &mut Self {
+        self.0.set(
+            "same-device-id-action",
+            Value::Text(value.into().as_str().into()),
+        );
+        self
+    }
+
+    /// Clears `same-device-id-action`.
+    pub fn clear_same_device_id_action(&mut self) -> &mut Self {
+        self.0.clear("same-device-id-action");
+        self
+    }
+
+    /// Sets `same-device-id-threshold`.
+    ///
+    /// Device ID: threshold.
+    pub fn set_same_device_id_threshold(&mut self, value: i64) -> &mut Self {
+        self.0
+            .set("same-device-id-threshold", Value::Integer(value));
+        self
+    }
+
+    /// Clears `same-device-id-threshold`.
+    pub fn clear_same_device_id_threshold(&mut self) -> &mut Self {
+        self.0.clear("same-device-id-threshold");
+        self
+    }
+
+    /// Sets `same-ip-enabled`.
+    ///
+    /// IP address: on.
+    pub fn set_same_ip_enabled(&mut self, value: bool) -> &mut Self {
+        self.0.set("same-ip-enabled", Value::Flag(value));
+        self
+    }
+
+    /// Clears `same-ip-enabled`.
+    pub fn clear_same_ip_enabled(&mut self) -> &mut Self {
+        self.0.clear("same-ip-enabled");
+        self
+    }
+
+    /// Sets `same-ip-action`.
+    ///
+    /// IP address: action.
+    pub fn set_same_ip_action(
+        &mut self,
+        value: impl Into<PolicyBruteForceSameIpAction>,
+    ) -> &mut Self {
+        self.0
+            .set("same-ip-action", Value::Text(value.into().as_str().into()));
+        self
+    }
+
+    /// Clears `same-ip-action`.
+    pub fn clear_same_ip_action(&mut self) -> &mut Self {
+        self.0.clear("same-ip-action");
+        self
+    }
+
+    /// Sets `same-ip-threshold`.
+    ///
+    /// IP address: threshold.
+    pub fn set_same_ip_threshold(&mut self, value: i64) -> &mut Self {
+        self.0.set("same-ip-threshold", Value::Integer(value));
+        self
+    }
+
+    /// Clears `same-ip-threshold`.
+    pub fn clear_same_ip_threshold(&mut self) -> &mut Self {
+        self.0.clear("same-ip-threshold");
+        self
+    }
+
+    /// Sets `client-side-integrity-bypass-enabled`.
+    ///
+    /// Client-side integrity bypass: on.
+    pub fn set_client_side_integrity_bypass_enabled(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("client-side-integrity-bypass-enabled", Value::Flag(value));
+        self
+    }
+
+    /// Clears `client-side-integrity-bypass-enabled`.
+    pub fn clear_client_side_integrity_bypass_enabled(&mut self) -> &mut Self {
+        self.0.clear("client-side-integrity-bypass-enabled");
+        self
+    }
+
+    /// Sets `client-side-integrity-bypass-action`.
+    ///
+    /// Client-side integrity bypass: action.
+    pub fn set_client_side_integrity_bypass_action(
+        &mut self,
+        value: impl Into<Box<str>>,
+    ) -> &mut Self {
+        self.0.set(
+            "client-side-integrity-bypass-action",
+            Value::Text(value.into()),
+        );
+        self
+    }
+
+    /// Clears `client-side-integrity-bypass-action`.
+    pub fn clear_client_side_integrity_bypass_action(&mut self) -> &mut Self {
+        self.0.clear("client-side-integrity-bypass-action");
+        self
+    }
+
+    /// Sets `client-side-integrity-bypass-threshold`.
+    ///
+    /// Client-side integrity bypass: threshold.
+    pub fn set_client_side_integrity_bypass_threshold(&mut self, value: i64) -> &mut Self {
+        self.0.set(
+            "client-side-integrity-bypass-threshold",
+            Value::Integer(value),
+        );
+        self
+    }
+
+    /// Clears `client-side-integrity-bypass-threshold`.
+    pub fn clear_client_side_integrity_bypass_threshold(&mut self) -> &mut Self {
+        self.0.clear("client-side-integrity-bypass-threshold");
+        self
+    }
+
+    /// Sets `captcha-bypass-enabled`.
+    ///
+    /// CAPTCHA bypass: on.
+    pub fn set_captcha_bypass_enabled(&mut self, value: bool) -> &mut Self {
+        self.0.set("captcha-bypass-enabled", Value::Flag(value));
+        self
+    }
+
+    /// Clears `captcha-bypass-enabled`.
+    pub fn clear_captcha_bypass_enabled(&mut self) -> &mut Self {
+        self.0.clear("captcha-bypass-enabled");
+        self
+    }
+
+    /// Sets `captcha-bypass-action`.
+    ///
+    /// CAPTCHA bypass: action.
+    pub fn set_captcha_bypass_action(
+        &mut self,
+        value: impl Into<PolicyBruteForceCaptchaBypassAction>,
+    ) -> &mut Self {
+        self.0.set(
+            "captcha-bypass-action",
+            Value::Text(value.into().as_str().into()),
+        );
+        self
+    }
+
+    /// Clears `captcha-bypass-action`.
+    pub fn clear_captcha_bypass_action(&mut self) -> &mut Self {
+        self.0.clear("captcha-bypass-action");
+        self
+    }
+
+    /// Sets `captcha-bypass-threshold`.
+    ///
+    /// CAPTCHA bypass: threshold.
+    pub fn set_captcha_bypass_threshold(&mut self, value: i64) -> &mut Self {
+        self.0
+            .set("captcha-bypass-threshold", Value::Integer(value));
+        self
+    }
+
+    /// Clears `captcha-bypass-threshold`.
+    pub fn clear_captcha_bypass_threshold(&mut self) -> &mut Self {
+        self.0.clear("captcha-bypass-threshold");
+        self
+    }
+
+    /// Sets `leaked-credentials-enabled`.
+    ///
+    /// Leaked credentials: on.
+    pub fn set_leaked_credentials_enabled(&mut self, value: bool) -> &mut Self {
+        self.0.set("leaked-credentials-enabled", Value::Flag(value));
+        self
+    }
+
+    /// Clears `leaked-credentials-enabled`.
+    pub fn clear_leaked_credentials_enabled(&mut self) -> &mut Self {
+        self.0.clear("leaked-credentials-enabled");
+        self
+    }
+
+    /// Sets `leaked-credentials-action`.
+    ///
+    /// Leaked credentials: action.
+    pub fn set_leaked_credentials_action(
+        &mut self,
+        value: impl Into<PolicyBruteForceLeakedCredentialsAction>,
+    ) -> &mut Self {
+        self.0.set(
+            "leaked-credentials-action",
+            Value::Text(value.into().as_str().into()),
+        );
+        self
+    }
+
+    /// Clears `leaked-credentials-action`.
+    pub fn clear_leaked_credentials_action(&mut self) -> &mut Self {
+        self.0.clear("leaked-credentials-action");
+        self
+    }
+
+    /// Sets `distributed-attack-action`.
+    ///
+    /// Distributed attack: action.
+    pub fn set_distributed_attack_action(
+        &mut self,
+        value: impl Into<PolicyBruteForceDistributedAttackAction>,
+    ) -> &mut Self {
+        self.0.set(
+            "distributed-attack-action",
+            Value::Text(value.into().as_str().into()),
+        );
+        self
+    }
+
+    /// Clears `distributed-attack-action`.
+    pub fn clear_distributed_attack_action(&mut self) -> &mut Self {
+        self.0.clear("distributed-attack-action");
+        self
+    }
+
+    /// Sets `detect-distributed-attack`.
+    ///
+    /// Distributed attack: detect a distributed attack.
+    pub fn set_detect_distributed_attack(&mut self, value: bool) -> &mut Self {
+        self.0.set("detect-distributed-attack", Value::Flag(value));
+        self
+    }
+
+    /// Clears `detect-distributed-attack`.
+    pub fn clear_detect_distributed_attack(&mut self) -> &mut Self {
+        self.0.clear("detect-distributed-attack");
+        self
+    }
+
+    /// Sets `failed-login-attempts-rate`.
+    ///
+    /// Distributed attack: failed logins that show an attack.
+    pub fn set_failed_login_attempts_rate(&mut self, value: i64) -> &mut Self {
+        self.0
+            .set("failed-login-attempts-rate", Value::Integer(value));
+        self
+    }
+
+    /// Clears `failed-login-attempts-rate`.
+    pub fn clear_failed_login_attempts_rate(&mut self) -> &mut Self {
+        self.0.clear("failed-login-attempts-rate");
+        self
+    }
+
+    /// Sets `detect-credential-stuffing`.
+    ///
+    /// Distributed attack: detect credential stuffing.
+    pub fn set_detect_credential_stuffing(&mut self, value: bool) -> &mut Self {
+        self.0.set("detect-credential-stuffing", Value::Flag(value));
+        self
+    }
+
+    /// Clears `detect-credential-stuffing`.
+    pub fn clear_detect_credential_stuffing(&mut self) -> &mut Self {
+        self.0.clear("detect-credential-stuffing");
+        self
+    }
+
+    /// Sets `credential-stuffing-matches`.
+    ///
+    /// Distributed attack: matches that show credential stuffing.
+    pub fn set_credential_stuffing_matches(&mut self, value: i64) -> &mut Self {
+        self.0
+            .set("credential-stuffing-matches", Value::Integer(value));
+        self
+    }
+
+    /// Clears `credential-stuffing-matches`.
+    pub fn clear_credential_stuffing_matches(&mut self) -> &mut Self {
+        self.0.clear("credential-stuffing-matches");
+        self
+    }
+
+    /// Sets `measurement-period`.
+    ///
+    /// Measurement period, in seconds.
+    pub fn set_measurement_period(&mut self, value: i64) -> &mut Self {
+        self.0.set("measurement-period", Value::Integer(value));
+        self
+    }
+
+    /// Clears `measurement-period`.
+    pub fn clear_measurement_period(&mut self) -> &mut Self {
+        self.0.clear("measurement-period");
+        self
+    }
+
+    /// Sets `source-based-detection-period`.
+    ///
+    /// Detection period of a source, in seconds.
+    pub fn set_source_based_detection_period(&mut self, value: i64) -> &mut Self {
+        self.0
+            .set("source-based-detection-period", Value::Integer(value));
+        self
+    }
+
+    /// Clears `source-based-detection-period`.
+    pub fn clear_source_based_detection_period(&mut self) -> &mut Self {
+        self.0.clear("source-based-detection-period");
+        self
+    }
+
+    /// Sets `re-enable-login-after`.
+    ///
+    /// Time until a login is possible again, in seconds.
+    pub fn set_re_enable_login_after(&mut self, value: i64) -> &mut Self {
+        self.0.set("re-enable-login-after", Value::Integer(value));
+        self
+    }
+
+    /// Clears `re-enable-login-after`.
+    pub fn clear_re_enable_login_after(&mut self) -> &mut Self {
+        self.0.clear("re-enable-login-after");
+        self
+    }
+
+    /// Sets `prevention-duration`.
+    ///
+    /// Duration of the prevention, in seconds. The service gives this number as text.
+    pub fn set_prevention_duration(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("prevention-duration", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `prevention-duration`.
+    pub fn clear_prevention_duration(&mut self) -> &mut Self {
+        self.0.clear("prevention-duration");
+        self
+    }
 }
 
 read_kind! {
@@ -1474,7 +6783,7 @@ impl<'v> PolicyCookie<'v> {
     /// Cookie name. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("name")
     }
@@ -1482,23 +6791,23 @@ impl<'v> PolicyCookie<'v> {
     /// Type. Default: `explicit`. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("type")
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<PolicyCookieType>, Error> {
+        self.0.word("type")
     }
 
     /// Enforcement type. Default: `allow`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn enforcement_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("enforcement-type")
+    /// The source does not give it, or the load did not read it.
+    pub fn enforcement_type(&self) -> Result<Option<PolicyCookieEnforcementType>, Error> {
+        self.0.word("enforcement-type")
     }
 
     /// Staging.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn perform_staging(&self) -> Result<Option<bool>, Error> {
         self.0.flag("perform-staging")
     }
@@ -1506,7 +6815,7 @@ impl<'v> PolicyCookie<'v> {
     /// Check attack signatures. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn attack_signatures_check(&self) -> Result<Option<bool>, Error> {
         self.0.flag("attack-signatures-check")
     }
@@ -1514,7 +6823,7 @@ impl<'v> PolicyCookie<'v> {
     /// Insert SameSite attribute.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn insert_same_site_attribute(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("insert-same-site-attribute")
     }
@@ -1522,7 +6831,7 @@ impl<'v> PolicyCookie<'v> {
     /// Secure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn secured_over_https_connection(&self) -> Result<Option<bool>, Error> {
         self.0.flag("secured-over-https-connection")
     }
@@ -1530,7 +6839,7 @@ impl<'v> PolicyCookie<'v> {
     /// HttpOnly. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn accessible_only_through_the_http_protocol(&self) -> Result<Option<bool>, Error> {
         self.0.flag("accessible-only-through-the-http-protocol")
     }
@@ -1538,7 +6847,7 @@ impl<'v> PolicyCookie<'v> {
     /// Base64 decoding of the value.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn decode_value_as_base64(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("decode-value-as-base64")
     }
@@ -1546,15 +6855,31 @@ impl<'v> PolicyCookie<'v> {
     /// Mask value in logs.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn mask_value_in_logs(&self) -> Result<Option<bool>, Error> {
         self.0.flag("mask-value-in-logs")
     }
 }
 
+words! {
+    /// The words of `type` of `asm/policy/cookie`.
+    PolicyCookieType {
+        Explicit = "explicit",
+        Wildcard = "wildcard",
+    }
+}
+
+words! {
+    /// The words of `enforcement-type` of `asm/policy/cookie`.
+    PolicyCookieEnforcementType {
+        Allow = "allow",
+        Enforce = "enforce",
+    }
+}
+
 edit_kind! {
-    /// The changes to one `asm/policy/cookie` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `asm/policy/cookie` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     PolicyCookieEdit, "asm/policy/cookie"
 }
 
@@ -1576,8 +6901,9 @@ impl PolicyCookieEdit<'_> {
     /// Sets `type`.
     ///
     /// Type. Default: `explicit`. Only a replacement of the object changes it.
-    pub fn set_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("type", Value::Text(value.into()));
+    pub fn set_type(&mut self, value: impl Into<PolicyCookieType>) -> &mut Self {
+        self.0
+            .set("type", Value::Text(value.into().as_str().into()));
         self
     }
 
@@ -1590,8 +6916,14 @@ impl PolicyCookieEdit<'_> {
     /// Sets `enforcement-type`.
     ///
     /// Enforcement type. Default: `allow`.
-    pub fn set_enforcement_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("enforcement-type", Value::Text(value.into()));
+    pub fn set_enforcement_type(
+        &mut self,
+        value: impl Into<PolicyCookieEnforcementType>,
+    ) -> &mut Self {
+        self.0.set(
+            "enforcement-type",
+            Value::Text(value.into().as_str().into()),
+        );
         self
     }
 
@@ -1707,6 +7039,303 @@ impl PolicyCookieEdit<'_> {
 }
 
 read_kind! {
+    /// CSRF URL.
+    ///
+    /// Kind `asm/policy/csrf-url`. Access: manage.
+    PolicyCsrfUrl, "asm/policy/csrf-url", Manage
+}
+
+impl<'v> PolicyCsrfUrl<'v> {
+    /// Method. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn method(&self) -> Result<Option<PolicyCsrfUrlMethod>, Error> {
+        self.0.word("method")
+    }
+
+    /// URL. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("url")
+    }
+
+    /// Enforcement action.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enforcement_action(&self) -> Result<Option<PolicyCsrfUrlEnforcementAction>, Error> {
+        self.0.word("enforcement-action")
+    }
+
+    /// Required parameters. Default: `ignore`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn required_parameters(&self) -> Result<Option<PolicyCsrfUrlRequiredParameters>, Error> {
+        self.0.word("required-parameters")
+    }
+
+    /// Parameters. One parameter on each line.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn parameters_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("parameters-list")
+    }
+}
+
+words! {
+    /// The words of `method` of `asm/policy/csrf-url`.
+    PolicyCsrfUrlMethod {
+        Any = "any",
+        Get = "GET",
+        Post = "POST",
+    }
+}
+
+words! {
+    /// The words of `enforcement-action` of `asm/policy/csrf-url`.
+    PolicyCsrfUrlEnforcementAction {
+        None = "none",
+        VerifyCsrfToken = "verify-csrf-token",
+        VerifyOrigin = "verify-origin",
+    }
+}
+
+words! {
+    /// The words of `required-parameters` of `asm/policy/csrf-url`.
+    PolicyCsrfUrlRequiredParameters {
+        Ignore = "ignore",
+        AtLeastOne = "at-least-one",
+        FromParametersList = "from-parameters-list",
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/csrf-url` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
+    PolicyCsrfUrlEdit, "asm/policy/csrf-url"
+}
+
+impl PolicyCsrfUrlEdit<'_> {
+    /// Sets `method`.
+    ///
+    /// Method. Only a replacement of the object changes it.
+    pub fn set_method(&mut self, value: impl Into<PolicyCsrfUrlMethod>) -> &mut Self {
+        self.0
+            .set("method", Value::Text(value.into().as_str().into()));
+        self
+    }
+
+    /// Clears `method`.
+    pub fn clear_method(&mut self) -> &mut Self {
+        self.0.clear("method");
+        self
+    }
+
+    /// Sets `url`.
+    ///
+    /// URL. Only a replacement of the object changes it.
+    pub fn set_url(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("url", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `url`.
+    pub fn clear_url(&mut self) -> &mut Self {
+        self.0.clear("url");
+        self
+    }
+
+    /// Sets `enforcement-action`.
+    ///
+    /// Enforcement action.
+    pub fn set_enforcement_action(
+        &mut self,
+        value: impl Into<PolicyCsrfUrlEnforcementAction>,
+    ) -> &mut Self {
+        self.0.set(
+            "enforcement-action",
+            Value::Text(value.into().as_str().into()),
+        );
+        self
+    }
+
+    /// Clears `enforcement-action`.
+    pub fn clear_enforcement_action(&mut self) -> &mut Self {
+        self.0.clear("enforcement-action");
+        self
+    }
+
+    /// Sets `required-parameters`.
+    ///
+    /// Required parameters. Default: `ignore`.
+    pub fn set_required_parameters(
+        &mut self,
+        value: impl Into<PolicyCsrfUrlRequiredParameters>,
+    ) -> &mut Self {
+        self.0.set(
+            "required-parameters",
+            Value::Text(value.into().as_str().into()),
+        );
+        self
+    }
+
+    /// Clears `required-parameters`.
+    pub fn clear_required_parameters(&mut self) -> &mut Self {
+        self.0.clear("required-parameters");
+        self
+    }
+
+    /// Sets `parameters-list`.
+    ///
+    /// Parameters. One parameter on each line.
+    pub fn set_parameters_list(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("parameters-list", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `parameters-list`.
+    pub fn clear_parameters_list(&mut self) -> &mut Self {
+        self.0.clear("parameters-list");
+        self
+    }
+}
+
+read_kind! {
+    /// Deception response page.
+    ///
+    /// Kind `asm/policy/deception-response-page`. Access: manage.
+    PolicyDeceptionResponsePage, "asm/policy/deception-response-page", Manage
+}
+
+impl<'v> PolicyDeceptionResponsePage<'v> {
+    /// Status code. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_code(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("status-code")
+    }
+
+    /// Response headers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn headers(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("headers")
+    }
+
+    /// Response body.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn body(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("body")
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/deception-response-page` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
+    PolicyDeceptionResponsePageEdit, "asm/policy/deception-response-page"
+}
+
+impl PolicyDeceptionResponsePageEdit<'_> {
+    /// Sets `status-code`.
+    ///
+    /// Status code. Only a replacement of the object changes it.
+    pub fn set_status_code(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("status-code", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `status-code`.
+    pub fn clear_status_code(&mut self) -> &mut Self {
+        self.0.clear("status-code");
+        self
+    }
+
+    /// Sets `headers`.
+    ///
+    /// Response headers.
+    pub fn set_headers(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("headers", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `headers`.
+    pub fn clear_headers(&mut self) -> &mut Self {
+        self.0.clear("headers");
+        self
+    }
+
+    /// Sets `body`.
+    ///
+    /// Response body.
+    pub fn set_body(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("body", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `body`.
+    pub fn clear_body(&mut self) -> &mut Self {
+        self.0.clear("body");
+        self
+    }
+}
+
+read_kind! {
+    /// Disallowed geolocation.
+    ///
+    /// Kind `asm/policy/disallowed-geolocation`. Access: manage.
+    PolicyDisallowedGeolocation, "asm/policy/disallowed-geolocation", Manage
+}
+
+impl<'v> PolicyDisallowedGeolocation<'v> {
+    /// Country code. The ISO code, such as NZ. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn country_code(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("country-code")
+    }
+
+    /// Country. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn country_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("country-name")
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/disallowed-geolocation` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
+    PolicyDisallowedGeolocationEdit, "asm/policy/disallowed-geolocation"
+}
+
+impl PolicyDisallowedGeolocationEdit<'_> {
+    /// Sets `country-code`.
+    ///
+    /// Country code. The ISO code, such as NZ. Only a replacement of the object changes it.
+    pub fn set_country_code(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("country-code", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `country-code`.
+    pub fn clear_country_code(&mut self) -> &mut Self {
+        self.0.clear("country-code");
+        self
+    }
+}
+
+read_kind! {
     /// File type.
     ///
     /// Kind `asm/policy/filetype`. Access: manage.
@@ -1717,7 +7346,7 @@ impl<'v> PolicyFiletype<'v> {
     /// File type. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("name")
     }
@@ -1725,15 +7354,15 @@ impl<'v> PolicyFiletype<'v> {
     /// Type. Default: `explicit`. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("type")
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<PolicyFiletypeType>, Error> {
+        self.0.word("type")
     }
 
     /// Allowed. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn allowed(&self) -> Result<Option<bool>, Error> {
         self.0.flag("allowed")
     }
@@ -1741,7 +7370,7 @@ impl<'v> PolicyFiletype<'v> {
     /// Staging.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn perform_staging(&self) -> Result<Option<bool>, Error> {
         self.0.flag("perform-staging")
     }
@@ -1749,7 +7378,7 @@ impl<'v> PolicyFiletype<'v> {
     /// Check URL length. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn check_url_length(&self) -> Result<Option<bool>, Error> {
         self.0.flag("check-url-length")
     }
@@ -1757,7 +7386,7 @@ impl<'v> PolicyFiletype<'v> {
     /// URL length.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn url_length(&self) -> Result<Option<i64>, Error> {
         self.0.integer("url-length")
     }
@@ -1765,7 +7394,7 @@ impl<'v> PolicyFiletype<'v> {
     /// Check request length. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn check_request_length(&self) -> Result<Option<bool>, Error> {
         self.0.flag("check-request-length")
     }
@@ -1773,7 +7402,7 @@ impl<'v> PolicyFiletype<'v> {
     /// Request length.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn request_length(&self) -> Result<Option<i64>, Error> {
         self.0.integer("request-length")
     }
@@ -1781,7 +7410,7 @@ impl<'v> PolicyFiletype<'v> {
     /// Check query string length. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn check_query_string_length(&self) -> Result<Option<bool>, Error> {
         self.0.flag("check-query-string-length")
     }
@@ -1789,7 +7418,7 @@ impl<'v> PolicyFiletype<'v> {
     /// Query string length.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn query_string_length(&self) -> Result<Option<i64>, Error> {
         self.0.integer("query-string-length")
     }
@@ -1797,7 +7426,7 @@ impl<'v> PolicyFiletype<'v> {
     /// Check POST data length. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn check_post_data_length(&self) -> Result<Option<bool>, Error> {
         self.0.flag("check-post-data-length")
     }
@@ -1805,7 +7434,7 @@ impl<'v> PolicyFiletype<'v> {
     /// POST data length.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn post_data_length(&self) -> Result<Option<i64>, Error> {
         self.0.integer("post-data-length")
     }
@@ -1813,15 +7442,23 @@ impl<'v> PolicyFiletype<'v> {
     /// Apply response signatures. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn response_check(&self) -> Result<Option<bool>, Error> {
         self.0.flag("response-check")
     }
 }
 
+words! {
+    /// The words of `type` of `asm/policy/filetype`.
+    PolicyFiletypeType {
+        Explicit = "explicit",
+        Wildcard = "wildcard",
+    }
+}
+
 edit_kind! {
-    /// The changes to one `asm/policy/filetype` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `asm/policy/filetype` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     PolicyFiletypeEdit, "asm/policy/filetype"
 }
 
@@ -1843,8 +7480,9 @@ impl PolicyFiletypeEdit<'_> {
     /// Sets `type`.
     ///
     /// Type. Default: `explicit`. Only a replacement of the object changes it.
-    pub fn set_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("type", Value::Text(value.into()));
+    pub fn set_type(&mut self, value: impl Into<PolicyFiletypeType>) -> &mut Self {
+        self.0
+            .set("type", Value::Text(value.into().as_str().into()));
         self
     }
 
@@ -2010,6 +7648,556 @@ impl PolicyFiletypeEdit<'_> {
 }
 
 read_kind! {
+    /// Flow to a URL.
+    ///
+    /// Kind `asm/policy/flow`. Access: manage.
+    PolicyFlow, "asm/policy/flow", Manage
+}
+
+impl<'v> PolicyFlow<'v> {
+    /// From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn from_url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("from-url")
+    }
+
+    /// To URL. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn to_url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("to-url")
+    }
+
+    /// Method. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn method(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("method")
+    }
+
+    /// Allow a query string. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_query_string(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-query-string")
+    }
+
+    /// Check the query string. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn check_query_string(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("check-query-string")
+    }
+
+    /// Allow POST data.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_post_data(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-post-data")
+    }
+
+    /// Check POST data.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn check_post_data(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("check-post-data")
+    }
+
+    /// Frame target.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn frame_index(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("frame-index")
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/flow` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
+    PolicyFlowEdit, "asm/policy/flow"
+}
+
+impl PolicyFlowEdit<'_> {
+    /// Sets `from-url`.
+    ///
+    /// From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object changes it.
+    pub fn set_from_url(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("from-url", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `from-url`.
+    pub fn clear_from_url(&mut self) -> &mut Self {
+        self.0.clear("from-url");
+        self
+    }
+
+    /// Sets `to-url`.
+    ///
+    /// To URL. Only a replacement of the object changes it.
+    pub fn set_to_url(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("to-url", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `to-url`.
+    pub fn clear_to_url(&mut self) -> &mut Self {
+        self.0.clear("to-url");
+        self
+    }
+
+    /// Sets `method`.
+    ///
+    /// Method. Only a replacement of the object changes it.
+    pub fn set_method(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("method", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `method`.
+    pub fn clear_method(&mut self) -> &mut Self {
+        self.0.clear("method");
+        self
+    }
+
+    /// Sets `allow-query-string`.
+    ///
+    /// Allow a query string. Default: `true`.
+    pub fn set_allow_query_string(&mut self, value: bool) -> &mut Self {
+        self.0.set("allow-query-string", Value::Flag(value));
+        self
+    }
+
+    /// Clears `allow-query-string`.
+    pub fn clear_allow_query_string(&mut self) -> &mut Self {
+        self.0.clear("allow-query-string");
+        self
+    }
+
+    /// Sets `check-query-string`.
+    ///
+    /// Check the query string. Default: `true`.
+    pub fn set_check_query_string(&mut self, value: bool) -> &mut Self {
+        self.0.set("check-query-string", Value::Flag(value));
+        self
+    }
+
+    /// Clears `check-query-string`.
+    pub fn clear_check_query_string(&mut self) -> &mut Self {
+        self.0.clear("check-query-string");
+        self
+    }
+
+    /// Sets `allow-post-data`.
+    ///
+    /// Allow POST data.
+    pub fn set_allow_post_data(&mut self, value: bool) -> &mut Self {
+        self.0.set("allow-post-data", Value::Flag(value));
+        self
+    }
+
+    /// Clears `allow-post-data`.
+    pub fn clear_allow_post_data(&mut self) -> &mut Self {
+        self.0.clear("allow-post-data");
+        self
+    }
+
+    /// Sets `check-post-data`.
+    ///
+    /// Check POST data.
+    pub fn set_check_post_data(&mut self, value: bool) -> &mut Self {
+        self.0.set("check-post-data", Value::Flag(value));
+        self
+    }
+
+    /// Clears `check-post-data`.
+    pub fn clear_check_post_data(&mut self) -> &mut Self {
+        self.0.clear("check-post-data");
+        self
+    }
+
+    /// Sets `frame-index`.
+    ///
+    /// Frame target.
+    pub fn set_frame_index(&mut self, value: i64) -> &mut Self {
+        self.0.set("frame-index", Value::Integer(value));
+        self
+    }
+
+    /// Clears `frame-index`.
+    pub fn clear_frame_index(&mut self) -> &mut Self {
+        self.0.clear("frame-index");
+        self
+    }
+}
+
+read_kind! {
+    /// Parameter of a flow.
+    ///
+    /// Kind `asm/policy/flow-parameter`. Access: manage.
+    PolicyFlowParameter, "asm/policy/flow-parameter", Manage
+}
+
+impl<'v> PolicyFlowParameter<'v> {
+    /// From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn from_url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("from-url")
+    }
+
+    /// To URL. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn to_url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("to-url")
+    }
+
+    /// Method. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn method(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("method")
+    }
+
+    /// Parameter name. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("name")
+    }
+
+    /// Type. Default: `explicit`. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<PolicyFlowParameterType>, Error> {
+        self.0.word("type")
+    }
+
+    /// Mandatory. Only an explicit parameter has it. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mandatory(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("mandatory")
+    }
+
+    /// Parameter value type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value-type")
+    }
+
+    /// Parameter location. Default: `any`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn parameter_location(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("parameter-location")
+    }
+
+    /// Staging.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn perform_staging(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("perform-staging")
+    }
+
+    /// Sensitive parameter. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sensitive_parameter(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("sensitive-parameter")
+    }
+
+    /// Allow empty value. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_empty_value(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-empty-value")
+    }
+
+    /// Allow repeated occurrences.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_repeated_parameter_name(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-repeated-parameter-name")
+    }
+
+    /// Check attack signatures. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attack_signatures_check(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("attack-signatures-check")
+    }
+
+    /// Check maximum length. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn check_max_value_length(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("check-max-value-length")
+    }
+
+    /// Check characters on this parameter name. Only a wildcard has it. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn check_metachars(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("check-metachars")
+    }
+}
+
+words! {
+    /// The words of `type` of `asm/policy/flow-parameter`.
+    PolicyFlowParameterType {
+        Explicit = "explicit",
+        Wildcard = "wildcard",
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/flow-parameter` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
+    PolicyFlowParameterEdit, "asm/policy/flow-parameter"
+}
+
+impl PolicyFlowParameterEdit<'_> {
+    /// Sets `from-url`.
+    ///
+    /// From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object changes it.
+    pub fn set_from_url(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("from-url", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `from-url`.
+    pub fn clear_from_url(&mut self) -> &mut Self {
+        self.0.clear("from-url");
+        self
+    }
+
+    /// Sets `to-url`.
+    ///
+    /// To URL. Only a replacement of the object changes it.
+    pub fn set_to_url(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("to-url", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `to-url`.
+    pub fn clear_to_url(&mut self) -> &mut Self {
+        self.0.clear("to-url");
+        self
+    }
+
+    /// Sets `method`.
+    ///
+    /// Method. Only a replacement of the object changes it.
+    pub fn set_method(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("method", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `method`.
+    pub fn clear_method(&mut self) -> &mut Self {
+        self.0.clear("method");
+        self
+    }
+
+    /// Sets `name`.
+    ///
+    /// Parameter name. Only a replacement of the object changes it.
+    pub fn set_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `name`.
+    pub fn clear_name(&mut self) -> &mut Self {
+        self.0.clear("name");
+        self
+    }
+
+    /// Sets `type`.
+    ///
+    /// Type. Default: `explicit`. Only a replacement of the object changes it.
+    pub fn set_type(&mut self, value: impl Into<PolicyFlowParameterType>) -> &mut Self {
+        self.0
+            .set("type", Value::Text(value.into().as_str().into()));
+        self
+    }
+
+    /// Clears `type`.
+    pub fn clear_type(&mut self) -> &mut Self {
+        self.0.clear("type");
+        self
+    }
+
+    /// Sets `mandatory`.
+    ///
+    /// Mandatory. Only an explicit parameter has it. Default: `false`.
+    pub fn set_mandatory(&mut self, value: bool) -> &mut Self {
+        self.0.set("mandatory", Value::Flag(value));
+        self
+    }
+
+    /// Clears `mandatory`.
+    pub fn clear_mandatory(&mut self) -> &mut Self {
+        self.0.clear("mandatory");
+        self
+    }
+
+    /// Sets `value-type`.
+    ///
+    /// Parameter value type.
+    pub fn set_value_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("value-type", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `value-type`.
+    pub fn clear_value_type(&mut self) -> &mut Self {
+        self.0.clear("value-type");
+        self
+    }
+
+    /// Sets `parameter-location`.
+    ///
+    /// Parameter location. Default: `any`.
+    pub fn set_parameter_location(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("parameter-location", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `parameter-location`.
+    pub fn clear_parameter_location(&mut self) -> &mut Self {
+        self.0.clear("parameter-location");
+        self
+    }
+
+    /// Sets `perform-staging`.
+    ///
+    /// Staging.
+    pub fn set_perform_staging(&mut self, value: bool) -> &mut Self {
+        self.0.set("perform-staging", Value::Flag(value));
+        self
+    }
+
+    /// Clears `perform-staging`.
+    pub fn clear_perform_staging(&mut self) -> &mut Self {
+        self.0.clear("perform-staging");
+        self
+    }
+
+    /// Sets `sensitive-parameter`.
+    ///
+    /// Sensitive parameter. Default: `false`.
+    pub fn set_sensitive_parameter(&mut self, value: bool) -> &mut Self {
+        self.0.set("sensitive-parameter", Value::Flag(value));
+        self
+    }
+
+    /// Clears `sensitive-parameter`.
+    pub fn clear_sensitive_parameter(&mut self) -> &mut Self {
+        self.0.clear("sensitive-parameter");
+        self
+    }
+
+    /// Sets `allow-empty-value`.
+    ///
+    /// Allow empty value. Default: `true`.
+    pub fn set_allow_empty_value(&mut self, value: bool) -> &mut Self {
+        self.0.set("allow-empty-value", Value::Flag(value));
+        self
+    }
+
+    /// Clears `allow-empty-value`.
+    pub fn clear_allow_empty_value(&mut self) -> &mut Self {
+        self.0.clear("allow-empty-value");
+        self
+    }
+
+    /// Sets `allow-repeated-parameter-name`.
+    ///
+    /// Allow repeated occurrences.
+    pub fn set_allow_repeated_parameter_name(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("allow-repeated-parameter-name", Value::Flag(value));
+        self
+    }
+
+    /// Clears `allow-repeated-parameter-name`.
+    pub fn clear_allow_repeated_parameter_name(&mut self) -> &mut Self {
+        self.0.clear("allow-repeated-parameter-name");
+        self
+    }
+
+    /// Sets `attack-signatures-check`.
+    ///
+    /// Check attack signatures. Default: `true`.
+    pub fn set_attack_signatures_check(&mut self, value: bool) -> &mut Self {
+        self.0.set("attack-signatures-check", Value::Flag(value));
+        self
+    }
+
+    /// Clears `attack-signatures-check`.
+    pub fn clear_attack_signatures_check(&mut self) -> &mut Self {
+        self.0.clear("attack-signatures-check");
+        self
+    }
+
+    /// Sets `check-max-value-length`.
+    ///
+    /// Check maximum length. Default: `false`.
+    pub fn set_check_max_value_length(&mut self, value: bool) -> &mut Self {
+        self.0.set("check-max-value-length", Value::Flag(value));
+        self
+    }
+
+    /// Clears `check-max-value-length`.
+    pub fn clear_check_max_value_length(&mut self) -> &mut Self {
+        self.0.clear("check-max-value-length");
+        self
+    }
+
+    /// Sets `check-metachars`.
+    ///
+    /// Check characters on this parameter name. Only a wildcard has it. Default: `false`.
+    pub fn set_check_metachars(&mut self, value: bool) -> &mut Self {
+        self.0.set("check-metachars", Value::Flag(value));
+        self
+    }
+
+    /// Clears `check-metachars`.
+    pub fn clear_check_metachars(&mut self) -> &mut Self {
+        self.0.clear("check-metachars");
+        self
+    }
+}
+
+read_kind! {
     /// Header.
     ///
     /// Kind `asm/policy/header`. Access: manage.
@@ -2020,7 +8208,7 @@ impl<'v> PolicyHeader<'v> {
     /// Header name. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("name")
     }
@@ -2028,15 +8216,15 @@ impl<'v> PolicyHeader<'v> {
     /// Type. Default: `explicit`. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("type")
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<PolicyHeaderType>, Error> {
+        self.0.word("type")
     }
 
     /// Mandatory. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn mandatory(&self) -> Result<Option<bool>, Error> {
         self.0.flag("mandatory")
     }
@@ -2044,7 +8232,7 @@ impl<'v> PolicyHeader<'v> {
     /// Check signatures. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn check_signatures(&self) -> Result<Option<bool>, Error> {
         self.0.flag("check-signatures")
     }
@@ -2052,7 +8240,7 @@ impl<'v> PolicyHeader<'v> {
     /// Allow repeated occurrences.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn allow_repeated_occurrences(&self) -> Result<Option<bool>, Error> {
         self.0.flag("allow-repeated-occurrences")
     }
@@ -2060,7 +8248,7 @@ impl<'v> PolicyHeader<'v> {
     /// Mask value in logs. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn mask_value_in_logs(&self) -> Result<Option<bool>, Error> {
         self.0.flag("mask-value-in-logs")
     }
@@ -2068,7 +8256,7 @@ impl<'v> PolicyHeader<'v> {
     /// Detect a binary value.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn auto_detect_binary_value(&self) -> Result<Option<bool>, Error> {
         self.0.flag("auto-detect-binary-value")
     }
@@ -2076,7 +8264,7 @@ impl<'v> PolicyHeader<'v> {
     /// Base64 decoding of the value.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn decode_value_as_base64(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("decode-value-as-base64")
     }
@@ -2084,7 +8272,7 @@ impl<'v> PolicyHeader<'v> {
     /// HTML normalisation.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn html_normalization(&self) -> Result<Option<bool>, Error> {
         self.0.flag("html-normalization")
     }
@@ -2092,7 +8280,7 @@ impl<'v> PolicyHeader<'v> {
     /// Violations of normalisation.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn normalization_violations(&self) -> Result<Option<bool>, Error> {
         self.0.flag("normalization-violations")
     }
@@ -2100,7 +8288,7 @@ impl<'v> PolicyHeader<'v> {
     /// Percent decoding.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn percent_decoding(&self) -> Result<Option<bool>, Error> {
         self.0.flag("percent-decoding")
     }
@@ -2108,15 +8296,23 @@ impl<'v> PolicyHeader<'v> {
     /// URL normalisation.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn url_normalization(&self) -> Result<Option<bool>, Error> {
         self.0.flag("url-normalization")
     }
 }
 
+words! {
+    /// The words of `type` of `asm/policy/header`.
+    PolicyHeaderType {
+        Explicit = "explicit",
+        Wildcard = "wildcard",
+    }
+}
+
 edit_kind! {
-    /// The changes to one `asm/policy/header` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `asm/policy/header` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     PolicyHeaderEdit, "asm/policy/header"
 }
 
@@ -2138,8 +8334,9 @@ impl PolicyHeaderEdit<'_> {
     /// Sets `type`.
     ///
     /// Type. Default: `explicit`. Only a replacement of the object changes it.
-    pub fn set_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("type", Value::Text(value.into()));
+    pub fn set_type(&mut self, value: impl Into<PolicyHeaderType>) -> &mut Self {
+        self.0
+            .set("type", Value::Text(value.into().as_str().into()));
         self
     }
 
@@ -2302,7 +8499,7 @@ impl<'v> PolicyHostName<'v> {
     /// Host name. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("name")
     }
@@ -2310,15 +8507,15 @@ impl<'v> PolicyHostName<'v> {
     /// Include subdomains. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn include_subdomains(&self) -> Result<Option<bool>, Error> {
         self.0.flag("include-subdomains")
     }
 }
 
 edit_kind! {
-    /// The changes to one `asm/policy/host-name` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `asm/policy/host-name` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     PolicyHostNameEdit, "asm/policy/host-name"
 }
 
@@ -2353,6 +8550,666 @@ impl PolicyHostNameEdit<'_> {
 }
 
 read_kind! {
+    /// IP address exception.
+    ///
+    /// Kind `asm/policy/ip-exception`. Access: manage.
+    PolicyIpException, "asm/policy/ip-exception", Manage
+}
+
+impl<'v> PolicyIpException<'v> {
+    /// IP address. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("address")
+    }
+
+    /// Netmask. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mask(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mask")
+    }
+
+    /// Description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// Block this IP address. Default: `policy-default`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn block_requests(&self) -> Result<Option<PolicyIpExceptionBlockRequests>, Error> {
+        self.0.word("block-requests")
+    }
+
+    /// Ignore in anomaly detection. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ignore_anomalies(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("ignore-anomalies")
+    }
+
+    /// Ignore the IP address intelligence. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ignore_ip_reputation(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("ignore-ip-reputation")
+    }
+
+    /// Never learn the traffic. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn never_learn_requests(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("never-learn-requests")
+    }
+
+    /// Never log the traffic. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn never_log_requests(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("never-log-requests")
+    }
+
+    /// Policy Builder trusted IP address. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn trusted_by_policy_builder(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("trusted-by-policy-builder")
+    }
+}
+
+words! {
+    /// The words of `block-requests` of `asm/policy/ip-exception`.
+    PolicyIpExceptionBlockRequests {
+        PolicyDefault = "policy-default",
+        Never = "never",
+        Always = "always",
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/ip-exception` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
+    PolicyIpExceptionEdit, "asm/policy/ip-exception"
+}
+
+impl PolicyIpExceptionEdit<'_> {
+    /// Sets `address`.
+    ///
+    /// IP address. Only a replacement of the object changes it.
+    pub fn set_address(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("address", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `address`.
+    pub fn clear_address(&mut self) -> &mut Self {
+        self.0.clear("address");
+        self
+    }
+
+    /// Sets `mask`.
+    ///
+    /// Netmask. Only a replacement of the object changes it.
+    pub fn set_mask(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("mask", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `mask`.
+    pub fn clear_mask(&mut self) -> &mut Self {
+        self.0.clear("mask");
+        self
+    }
+
+    /// Sets `description`.
+    ///
+    /// Description.
+    pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("description", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `description`.
+    pub fn clear_description(&mut self) -> &mut Self {
+        self.0.clear("description");
+        self
+    }
+
+    /// Sets `block-requests`.
+    ///
+    /// Block this IP address. Default: `policy-default`.
+    pub fn set_block_requests(
+        &mut self,
+        value: impl Into<PolicyIpExceptionBlockRequests>,
+    ) -> &mut Self {
+        self.0
+            .set("block-requests", Value::Text(value.into().as_str().into()));
+        self
+    }
+
+    /// Clears `block-requests`.
+    pub fn clear_block_requests(&mut self) -> &mut Self {
+        self.0.clear("block-requests");
+        self
+    }
+
+    /// Sets `ignore-anomalies`.
+    ///
+    /// Ignore in anomaly detection. Default: `false`.
+    pub fn set_ignore_anomalies(&mut self, value: bool) -> &mut Self {
+        self.0.set("ignore-anomalies", Value::Flag(value));
+        self
+    }
+
+    /// Clears `ignore-anomalies`.
+    pub fn clear_ignore_anomalies(&mut self) -> &mut Self {
+        self.0.clear("ignore-anomalies");
+        self
+    }
+
+    /// Sets `ignore-ip-reputation`.
+    ///
+    /// Ignore the IP address intelligence. Default: `false`.
+    pub fn set_ignore_ip_reputation(&mut self, value: bool) -> &mut Self {
+        self.0.set("ignore-ip-reputation", Value::Flag(value));
+        self
+    }
+
+    /// Clears `ignore-ip-reputation`.
+    pub fn clear_ignore_ip_reputation(&mut self) -> &mut Self {
+        self.0.clear("ignore-ip-reputation");
+        self
+    }
+
+    /// Sets `never-learn-requests`.
+    ///
+    /// Never learn the traffic. Default: `false`.
+    pub fn set_never_learn_requests(&mut self, value: bool) -> &mut Self {
+        self.0.set("never-learn-requests", Value::Flag(value));
+        self
+    }
+
+    /// Clears `never-learn-requests`.
+    pub fn clear_never_learn_requests(&mut self) -> &mut Self {
+        self.0.clear("never-learn-requests");
+        self
+    }
+
+    /// Sets `never-log-requests`.
+    ///
+    /// Never log the traffic. Default: `false`.
+    pub fn set_never_log_requests(&mut self, value: bool) -> &mut Self {
+        self.0.set("never-log-requests", Value::Flag(value));
+        self
+    }
+
+    /// Clears `never-log-requests`.
+    pub fn clear_never_log_requests(&mut self) -> &mut Self {
+        self.0.clear("never-log-requests");
+        self
+    }
+
+    /// Sets `trusted-by-policy-builder`.
+    ///
+    /// Policy Builder trusted IP address. Default: `false`.
+    pub fn set_trusted_by_policy_builder(&mut self, value: bool) -> &mut Self {
+        self.0.set("trusted-by-policy-builder", Value::Flag(value));
+        self
+    }
+
+    /// Clears `trusted-by-policy-builder`.
+    pub fn clear_trusted_by_policy_builder(&mut self) -> &mut Self {
+        self.0.clear("trusted-by-policy-builder");
+        self
+    }
+}
+
+read_kind! {
+    /// Login page.
+    ///
+    /// Kind `asm/policy/login-page`. Access: manage.
+    PolicyLoginPage, "asm/policy/login-page", Manage
+}
+
+impl<'v> PolicyLoginPage<'v> {
+    /// Login URL. The name of a URL of the policy, such as https:/login. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("url")
+    }
+
+    /// Authentication type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn authentication_type(&self) -> Result<Option<PolicyLoginPageAuthenticationType>, Error> {
+        self.0.word("authentication-type")
+    }
+
+    /// Username parameter name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn username_parameter_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("username-parameter-name")
+    }
+
+    /// Password parameter name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn password_parameter_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("password-parameter-name")
+    }
+
+    /// Regular expression of the username. With one group. BIG-IP uses it only with the authentication type request-body.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn username_regex(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("username-regex")
+    }
+
+    /// Regular expression of the password. With one group. BIG-IP uses it only with the authentication type request-body.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn password_regex(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("password-regex")
+    }
+
+    /// Access validation: text that the response must have.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn response_contains(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("response-contains")
+    }
+
+    /// Access validation: text that the response must not have.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn response_omits(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("response-omits")
+    }
+
+    /// Access validation: status code that the response must have.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn response_http_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("response-http-status")
+    }
+
+    /// Access validation: status codes that the response must not have. One code on each line.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn response_http_status_omits(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("response-http-status-omits")
+    }
+
+    /// Access validation: header that the response must have.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn header_contains(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("header-contains")
+    }
+
+    /// Access validation: match of the header that the response must have.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn header_contains_match_condition(
+        &self,
+    ) -> Result<Option<PolicyLoginPageHeaderContainsMatchCondition>, Error> {
+        self.0.word("header-contains-match-condition")
+    }
+
+    /// Access validation: header that the response must not have.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn header_omits(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("header-omits")
+    }
+
+    /// Access validation: match of the header that the response must not have.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn header_omits_match_condition(
+        &self,
+    ) -> Result<Option<PolicyLoginPageHeaderOmitsMatchCondition>, Error> {
+        self.0.word("header-omits-match-condition")
+    }
+
+    /// Access validation: domain cookie that the response must have.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cookie_contains(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("cookie-contains")
+    }
+
+    /// Access validation: parameter that the page must have.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn parameter_contains(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("parameter-contains")
+    }
+
+    /// In use. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_referenced(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-referenced")
+    }
+}
+
+words! {
+    /// The words of `authentication-type` of `asm/policy/login-page`.
+    PolicyLoginPageAuthenticationType {
+        None = "none",
+        Form = "form",
+        HttpBasic = "http-basic",
+        HttpDigest = "http-digest",
+        Ntlm = "ntlm",
+        AjaxOrJsonRequest = "ajax-or-json-request",
+        RequestBody = "request-body",
+    }
+}
+
+words! {
+    /// The words of `header-contains-match-condition` of `asm/policy/login-page`.
+    PolicyLoginPageHeaderContainsMatchCondition {
+        Exact = "exact",
+        Regex = "regex",
+    }
+}
+
+words! {
+    /// The words of `header-omits-match-condition` of `asm/policy/login-page`.
+    PolicyLoginPageHeaderOmitsMatchCondition {
+        Exact = "exact",
+        Regex = "regex",
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/login-page` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
+    PolicyLoginPageEdit, "asm/policy/login-page"
+}
+
+impl PolicyLoginPageEdit<'_> {
+    /// Sets `url`.
+    ///
+    /// Login URL. The name of a URL of the policy, such as https:/login. Only a replacement of the object changes it.
+    pub fn set_url(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("url", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `url`.
+    pub fn clear_url(&mut self) -> &mut Self {
+        self.0.clear("url");
+        self
+    }
+
+    /// Sets `authentication-type`.
+    ///
+    /// Authentication type.
+    pub fn set_authentication_type(
+        &mut self,
+        value: impl Into<PolicyLoginPageAuthenticationType>,
+    ) -> &mut Self {
+        self.0.set(
+            "authentication-type",
+            Value::Text(value.into().as_str().into()),
+        );
+        self
+    }
+
+    /// Clears `authentication-type`.
+    pub fn clear_authentication_type(&mut self) -> &mut Self {
+        self.0.clear("authentication-type");
+        self
+    }
+
+    /// Sets `username-parameter-name`.
+    ///
+    /// Username parameter name.
+    pub fn set_username_parameter_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("username-parameter-name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `username-parameter-name`.
+    pub fn clear_username_parameter_name(&mut self) -> &mut Self {
+        self.0.clear("username-parameter-name");
+        self
+    }
+
+    /// Sets `password-parameter-name`.
+    ///
+    /// Password parameter name.
+    pub fn set_password_parameter_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("password-parameter-name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `password-parameter-name`.
+    pub fn clear_password_parameter_name(&mut self) -> &mut Self {
+        self.0.clear("password-parameter-name");
+        self
+    }
+
+    /// Sets `username-regex`.
+    ///
+    /// Regular expression of the username. With one group. BIG-IP uses it only with the authentication type request-body.
+    pub fn set_username_regex(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("username-regex", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `username-regex`.
+    pub fn clear_username_regex(&mut self) -> &mut Self {
+        self.0.clear("username-regex");
+        self
+    }
+
+    /// Sets `password-regex`.
+    ///
+    /// Regular expression of the password. With one group. BIG-IP uses it only with the authentication type request-body.
+    pub fn set_password_regex(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("password-regex", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `password-regex`.
+    pub fn clear_password_regex(&mut self) -> &mut Self {
+        self.0.clear("password-regex");
+        self
+    }
+
+    /// Sets `response-contains`.
+    ///
+    /// Access validation: text that the response must have.
+    pub fn set_response_contains(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("response-contains", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `response-contains`.
+    pub fn clear_response_contains(&mut self) -> &mut Self {
+        self.0.clear("response-contains");
+        self
+    }
+
+    /// Sets `response-omits`.
+    ///
+    /// Access validation: text that the response must not have.
+    pub fn set_response_omits(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("response-omits", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `response-omits`.
+    pub fn clear_response_omits(&mut self) -> &mut Self {
+        self.0.clear("response-omits");
+        self
+    }
+
+    /// Sets `response-http-status`.
+    ///
+    /// Access validation: status code that the response must have.
+    pub fn set_response_http_status(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("response-http-status", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `response-http-status`.
+    pub fn clear_response_http_status(&mut self) -> &mut Self {
+        self.0.clear("response-http-status");
+        self
+    }
+
+    /// Sets `response-http-status-omits`.
+    ///
+    /// Access validation: status codes that the response must not have. One code on each line.
+    pub fn set_response_http_status_omits(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("response-http-status-omits", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `response-http-status-omits`.
+    pub fn clear_response_http_status_omits(&mut self) -> &mut Self {
+        self.0.clear("response-http-status-omits");
+        self
+    }
+
+    /// Sets `header-contains`.
+    ///
+    /// Access validation: header that the response must have.
+    pub fn set_header_contains(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("header-contains", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `header-contains`.
+    pub fn clear_header_contains(&mut self) -> &mut Self {
+        self.0.clear("header-contains");
+        self
+    }
+
+    /// Sets `header-contains-match-condition`.
+    ///
+    /// Access validation: match of the header that the response must have.
+    pub fn set_header_contains_match_condition(
+        &mut self,
+        value: impl Into<PolicyLoginPageHeaderContainsMatchCondition>,
+    ) -> &mut Self {
+        self.0.set(
+            "header-contains-match-condition",
+            Value::Text(value.into().as_str().into()),
+        );
+        self
+    }
+
+    /// Clears `header-contains-match-condition`.
+    pub fn clear_header_contains_match_condition(&mut self) -> &mut Self {
+        self.0.clear("header-contains-match-condition");
+        self
+    }
+
+    /// Sets `header-omits`.
+    ///
+    /// Access validation: header that the response must not have.
+    pub fn set_header_omits(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("header-omits", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `header-omits`.
+    pub fn clear_header_omits(&mut self) -> &mut Self {
+        self.0.clear("header-omits");
+        self
+    }
+
+    /// Sets `header-omits-match-condition`.
+    ///
+    /// Access validation: match of the header that the response must not have.
+    pub fn set_header_omits_match_condition(
+        &mut self,
+        value: impl Into<PolicyLoginPageHeaderOmitsMatchCondition>,
+    ) -> &mut Self {
+        self.0.set(
+            "header-omits-match-condition",
+            Value::Text(value.into().as_str().into()),
+        );
+        self
+    }
+
+    /// Clears `header-omits-match-condition`.
+    pub fn clear_header_omits_match_condition(&mut self) -> &mut Self {
+        self.0.clear("header-omits-match-condition");
+        self
+    }
+
+    /// Sets `cookie-contains`.
+    ///
+    /// Access validation: domain cookie that the response must have.
+    pub fn set_cookie_contains(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("cookie-contains", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `cookie-contains`.
+    pub fn clear_cookie_contains(&mut self) -> &mut Self {
+        self.0.clear("cookie-contains");
+        self
+    }
+
+    /// Sets `parameter-contains`.
+    ///
+    /// Access validation: parameter that the page must have.
+    pub fn set_parameter_contains(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("parameter-contains", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `parameter-contains`.
+    pub fn clear_parameter_contains(&mut self) -> &mut Self {
+        self.0.clear("parameter-contains");
+        self
+    }
+}
+
+read_kind! {
     /// Method.
     ///
     /// Kind `asm/policy/method`. Access: manage.
@@ -2363,7 +9220,7 @@ impl<'v> PolicyMethod<'v> {
     /// Method. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("name")
     }
@@ -2371,15 +9228,23 @@ impl<'v> PolicyMethod<'v> {
     /// Act as method. Default: `GET`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn act_as_method(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("act-as-method")
+    /// The source does not give it, or the load did not read it.
+    pub fn act_as_method(&self) -> Result<Option<PolicyMethodActAsMethod>, Error> {
+        self.0.word("act-as-method")
+    }
+}
+
+words! {
+    /// The words of `act-as-method` of `asm/policy/method`.
+    PolicyMethodActAsMethod {
+        Get = "GET",
+        Post = "POST",
     }
 }
 
 edit_kind! {
-    /// The changes to one `asm/policy/method` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `asm/policy/method` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     PolicyMethodEdit, "asm/policy/method"
 }
 
@@ -2401,14 +9266,350 @@ impl PolicyMethodEdit<'_> {
     /// Sets `act-as-method`.
     ///
     /// Act as method. Default: `GET`.
-    pub fn set_act_as_method(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("act-as-method", Value::Text(value.into()));
+    pub fn set_act_as_method(&mut self, value: impl Into<PolicyMethodActAsMethod>) -> &mut Self {
+        self.0
+            .set("act-as-method", Value::Text(value.into().as_str().into()));
         self
     }
 
     /// Clears `act-as-method`.
     pub fn clear_act_as_method(&mut self) -> &mut Self {
         self.0.clear("act-as-method");
+        self
+    }
+}
+
+read_kind! {
+    /// Microservice.
+    ///
+    /// Kind `asm/policy/microservice`. Access: manage.
+    PolicyMicroservice, "asm/policy/microservice", Manage
+}
+
+impl<'v> PolicyMicroservice<'v> {
+    /// Host name. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn host_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("host-name")
+    }
+
+    /// Type of the host name. Default: `wildcard`. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn host_name_type(&self) -> Result<Option<PolicyMicroserviceHostNameType>, Error> {
+        self.0.word("host-name-type")
+    }
+
+    /// URL. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("url")
+    }
+
+    /// Type of the URL. Default: `wildcard`. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn url_type(&self) -> Result<Option<PolicyMicroserviceUrlType>, Error> {
+        self.0.word("url-type")
+    }
+
+    /// Wildcard matches a slash. Only a wildcard URL has it. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn wildcard_includes_slash(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("wildcard-includes-slash")
+    }
+
+    /// Description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// Enforcement mode. Default: `policy-default`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enforcement_mode(&self) -> Result<Option<PolicyMicroserviceEnforcementMode>, Error> {
+        self.0.word("enforcement-mode")
+    }
+
+    /// Overridden violations. One violation on each line: its name, then alarm, block and learn as true or false. The order has no meaning.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn violation_overrides(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("violation-overrides")
+    }
+
+    /// Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit, such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn evasion_overrides(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("evasion-overrides")
+    }
+
+    /// Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. The checks of a maximum number need maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The order has no meaning.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn http_protocol_overrides(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("http-protocol-overrides")
+    }
+}
+
+words! {
+    /// The words of `host-name-type` of `asm/policy/microservice`.
+    PolicyMicroserviceHostNameType {
+        Explicit = "explicit",
+        Wildcard = "wildcard",
+    }
+}
+
+words! {
+    /// The words of `url-type` of `asm/policy/microservice`.
+    PolicyMicroserviceUrlType {
+        Explicit = "explicit",
+        Wildcard = "wildcard",
+    }
+}
+
+words! {
+    /// The words of `enforcement-mode` of `asm/policy/microservice`.
+    PolicyMicroserviceEnforcementMode {
+        PolicyDefault = "policy-default",
+        Transparent = "transparent",
+        Blocking = "blocking",
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/microservice` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
+    PolicyMicroserviceEdit, "asm/policy/microservice"
+}
+
+impl PolicyMicroserviceEdit<'_> {
+    /// Sets `host-name`.
+    ///
+    /// Host name. Only a replacement of the object changes it.
+    pub fn set_host_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("host-name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `host-name`.
+    pub fn clear_host_name(&mut self) -> &mut Self {
+        self.0.clear("host-name");
+        self
+    }
+
+    /// Sets `host-name-type`.
+    ///
+    /// Type of the host name. Default: `wildcard`. Only a replacement of the object changes it.
+    pub fn set_host_name_type(
+        &mut self,
+        value: impl Into<PolicyMicroserviceHostNameType>,
+    ) -> &mut Self {
+        self.0
+            .set("host-name-type", Value::Text(value.into().as_str().into()));
+        self
+    }
+
+    /// Clears `host-name-type`.
+    pub fn clear_host_name_type(&mut self) -> &mut Self {
+        self.0.clear("host-name-type");
+        self
+    }
+
+    /// Sets `url`.
+    ///
+    /// URL. Only a replacement of the object changes it.
+    pub fn set_url(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("url", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `url`.
+    pub fn clear_url(&mut self) -> &mut Self {
+        self.0.clear("url");
+        self
+    }
+
+    /// Sets `url-type`.
+    ///
+    /// Type of the URL. Default: `wildcard`. Only a replacement of the object changes it.
+    pub fn set_url_type(&mut self, value: impl Into<PolicyMicroserviceUrlType>) -> &mut Self {
+        self.0
+            .set("url-type", Value::Text(value.into().as_str().into()));
+        self
+    }
+
+    /// Clears `url-type`.
+    pub fn clear_url_type(&mut self) -> &mut Self {
+        self.0.clear("url-type");
+        self
+    }
+
+    /// Sets `wildcard-includes-slash`.
+    ///
+    /// Wildcard matches a slash. Only a wildcard URL has it. Default: `true`.
+    pub fn set_wildcard_includes_slash(&mut self, value: bool) -> &mut Self {
+        self.0.set("wildcard-includes-slash", Value::Flag(value));
+        self
+    }
+
+    /// Clears `wildcard-includes-slash`.
+    pub fn clear_wildcard_includes_slash(&mut self) -> &mut Self {
+        self.0.clear("wildcard-includes-slash");
+        self
+    }
+
+    /// Sets `description`.
+    ///
+    /// Description.
+    pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("description", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `description`.
+    pub fn clear_description(&mut self) -> &mut Self {
+        self.0.clear("description");
+        self
+    }
+
+    /// Sets `enforcement-mode`.
+    ///
+    /// Enforcement mode. Default: `policy-default`.
+    pub fn set_enforcement_mode(
+        &mut self,
+        value: impl Into<PolicyMicroserviceEnforcementMode>,
+    ) -> &mut Self {
+        self.0.set(
+            "enforcement-mode",
+            Value::Text(value.into().as_str().into()),
+        );
+        self
+    }
+
+    /// Clears `enforcement-mode`.
+    pub fn clear_enforcement_mode(&mut self) -> &mut Self {
+        self.0.clear("enforcement-mode");
+        self
+    }
+
+    /// Sets `violation-overrides`.
+    ///
+    /// Overridden violations. One violation on each line: its name, then alarm, block and learn as true or false. The order has no meaning.
+    pub fn set_violation_overrides(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("violation-overrides", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `violation-overrides`.
+    pub fn clear_violation_overrides(&mut self) -> &mut Self {
+        self.0.clear("violation-overrides");
+        self
+    }
+
+    /// Sets `evasion-overrides`.
+    ///
+    /// Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit, such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning.
+    pub fn set_evasion_overrides(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("evasion-overrides", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `evasion-overrides`.
+    pub fn clear_evasion_overrides(&mut self) -> &mut Self {
+        self.0.clear("evasion-overrides");
+        self
+    }
+
+    /// Sets `http-protocol-overrides`.
+    ///
+    /// Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. The checks of a maximum number need maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The order has no meaning.
+    pub fn set_http_protocol_overrides(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("http-protocol-overrides", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `http-protocol-overrides`.
+    pub fn clear_http_protocol_overrides(&mut self) -> &mut Self {
+        self.0.clear("http-protocol-overrides");
+        self
+    }
+}
+
+read_kind! {
+    /// Navigation parameter.
+    ///
+    /// Kind `asm/policy/navigation-parameter`. Access: manage.
+    PolicyNavigationParameter, "asm/policy/navigation-parameter", Manage
+}
+
+impl<'v> PolicyNavigationParameter<'v> {
+    /// URL. The path of the URL, without the protocol. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("url")
+    }
+
+    /// Navigation parameter. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("name")
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/navigation-parameter` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
+    PolicyNavigationParameterEdit, "asm/policy/navigation-parameter"
+}
+
+impl PolicyNavigationParameterEdit<'_> {
+    /// Sets `url`.
+    ///
+    /// URL. The path of the URL, without the protocol. Only a replacement of the object changes it.
+    pub fn set_url(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("url", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `url`.
+    pub fn clear_url(&mut self) -> &mut Self {
+        self.0.clear("url");
+        self
+    }
+
+    /// Sets `name`.
+    ///
+    /// Navigation parameter. Only a replacement of the object changes it.
+    pub fn set_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `name`.
+    pub fn clear_name(&mut self) -> &mut Self {
+        self.0.clear("name");
         self
     }
 }
@@ -2424,7 +9625,7 @@ impl<'v> PolicyParameter<'v> {
     /// Parameter name. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("name")
     }
@@ -2432,15 +9633,23 @@ impl<'v> PolicyParameter<'v> {
     /// Type. Default: `explicit`. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("type")
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<PolicyParameterType>, Error> {
+        self.0.word("type")
+    }
+
+    /// Mandatory. Only an explicit parameter has it. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mandatory(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("mandatory")
     }
 
     /// Parameter level. Default: `global`. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn level(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("level")
     }
@@ -2448,7 +9657,7 @@ impl<'v> PolicyParameter<'v> {
     /// Parameter value type.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn value_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("value-type")
     }
@@ -2456,7 +9665,7 @@ impl<'v> PolicyParameter<'v> {
     /// Parameter location. Default: `any`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn parameter_location(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("parameter-location")
     }
@@ -2464,7 +9673,7 @@ impl<'v> PolicyParameter<'v> {
     /// Staging.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn perform_staging(&self) -> Result<Option<bool>, Error> {
         self.0.flag("perform-staging")
     }
@@ -2472,7 +9681,7 @@ impl<'v> PolicyParameter<'v> {
     /// Sensitive parameter. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn sensitive_parameter(&self) -> Result<Option<bool>, Error> {
         self.0.flag("sensitive-parameter")
     }
@@ -2480,7 +9689,7 @@ impl<'v> PolicyParameter<'v> {
     /// Allow empty value. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn allow_empty_value(&self) -> Result<Option<bool>, Error> {
         self.0.flag("allow-empty-value")
     }
@@ -2488,7 +9697,7 @@ impl<'v> PolicyParameter<'v> {
     /// Allow repeated occurrences. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn allow_repeated_parameter_name(&self) -> Result<Option<bool>, Error> {
         self.0.flag("allow-repeated-parameter-name")
     }
@@ -2496,7 +9705,7 @@ impl<'v> PolicyParameter<'v> {
     /// Check attack signatures. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn attack_signatures_check(&self) -> Result<Option<bool>, Error> {
         self.0.flag("attack-signatures-check")
     }
@@ -2504,7 +9713,7 @@ impl<'v> PolicyParameter<'v> {
     /// Check maximum length. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn check_max_value_length(&self) -> Result<Option<bool>, Error> {
         self.0.flag("check-max-value-length")
     }
@@ -2512,15 +9721,23 @@ impl<'v> PolicyParameter<'v> {
     /// Check characters on this parameter name. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn check_metachars(&self) -> Result<Option<bool>, Error> {
         self.0.flag("check-metachars")
     }
 }
 
+words! {
+    /// The words of `type` of `asm/policy/parameter`.
+    PolicyParameterType {
+        Explicit = "explicit",
+        Wildcard = "wildcard",
+    }
+}
+
 edit_kind! {
-    /// The changes to one `asm/policy/parameter` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `asm/policy/parameter` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     PolicyParameterEdit, "asm/policy/parameter"
 }
 
@@ -2542,14 +9759,29 @@ impl PolicyParameterEdit<'_> {
     /// Sets `type`.
     ///
     /// Type. Default: `explicit`. Only a replacement of the object changes it.
-    pub fn set_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("type", Value::Text(value.into()));
+    pub fn set_type(&mut self, value: impl Into<PolicyParameterType>) -> &mut Self {
+        self.0
+            .set("type", Value::Text(value.into().as_str().into()));
         self
     }
 
     /// Clears `type`.
     pub fn clear_type(&mut self) -> &mut Self {
         self.0.clear("type");
+        self
+    }
+
+    /// Sets `mandatory`.
+    ///
+    /// Mandatory. Only an explicit parameter has it. Default: `false`.
+    pub fn set_mandatory(&mut self, value: bool) -> &mut Self {
+        self.0.set("mandatory", Value::Flag(value));
+        self
+    }
+
+    /// Clears `mandatory`.
+    pub fn clear_mandatory(&mut self) -> &mut Self {
+        self.0.clear("mandatory");
         self
     }
 
@@ -2696,6 +9928,543 @@ impl PolicyParameterEdit<'_> {
 }
 
 read_kind! {
+    /// Redirection domain.
+    ///
+    /// Kind `asm/policy/redirection-domain`. Access: manage.
+    PolicyRedirectionDomain, "asm/policy/redirection-domain", Manage
+}
+
+impl<'v> PolicyRedirectionDomain<'v> {
+    /// Domain name. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("name")
+    }
+
+    /// Type. Default: `explicit`. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<PolicyRedirectionDomainType>, Error> {
+        self.0.word("type")
+    }
+
+    /// Include subdomains. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn include_subdomains(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-subdomains")
+    }
+}
+
+words! {
+    /// The words of `type` of `asm/policy/redirection-domain`.
+    PolicyRedirectionDomainType {
+        Explicit = "explicit",
+        Wildcard = "wildcard",
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/redirection-domain` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
+    PolicyRedirectionDomainEdit, "asm/policy/redirection-domain"
+}
+
+impl PolicyRedirectionDomainEdit<'_> {
+    /// Sets `name`.
+    ///
+    /// Domain name. Only a replacement of the object changes it.
+    pub fn set_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `name`.
+    pub fn clear_name(&mut self) -> &mut Self {
+        self.0.clear("name");
+        self
+    }
+
+    /// Sets `type`.
+    ///
+    /// Type. Default: `explicit`. Only a replacement of the object changes it.
+    pub fn set_type(&mut self, value: impl Into<PolicyRedirectionDomainType>) -> &mut Self {
+        self.0
+            .set("type", Value::Text(value.into().as_str().into()));
+        self
+    }
+
+    /// Clears `type`.
+    pub fn clear_type(&mut self) -> &mut Self {
+        self.0.clear("type");
+        self
+    }
+
+    /// Sets `include-subdomains`.
+    ///
+    /// Include subdomains. Default: `false`.
+    pub fn set_include_subdomains(&mut self, value: bool) -> &mut Self {
+        self.0.set("include-subdomains", Value::Flag(value));
+        self
+    }
+
+    /// Clears `include-subdomains`.
+    pub fn clear_include_subdomains(&mut self) -> &mut Self {
+        self.0.clear("include-subdomains");
+        self
+    }
+}
+
+read_kind! {
+    /// Response page.
+    ///
+    /// Kind `asm/policy/response-page`. Access: manage.
+    PolicyResponsePage, "asm/policy/response-page", Manage
+}
+
+impl<'v> PolicyResponsePage<'v> {
+    /// Type. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("type")
+    }
+
+    /// Response type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action(&self) -> Result<Option<PolicyResponsePageAction>, Error> {
+        self.0.word("action")
+    }
+
+    /// Response headers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn header(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("header")
+    }
+
+    /// Response body.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn content(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("content")
+    }
+
+    /// Redirect URL.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn redirect_url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("redirect-url")
+    }
+
+    /// AJAX blocking behaviour.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ajax_enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("ajax-enabled")
+    }
+
+    /// AJAX response.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ajax_action(&self) -> Result<Option<PolicyResponsePageAjaxAction>, Error> {
+        self.0.word("ajax-action")
+    }
+
+    /// AJAX popup message.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ajax_popup_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ajax-popup-message")
+    }
+
+    /// AJAX custom response.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ajax_custom_content(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ajax-custom-content")
+    }
+
+    /// AJAX redirect URL.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ajax_redirect_url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ajax-redirect-url")
+    }
+}
+
+words! {
+    /// The words of `action` of `asm/policy/response-page`.
+    PolicyResponsePageAction {
+        Default = "default",
+        Custom = "custom",
+        Redirect = "redirect",
+        SoapFault = "soap-fault",
+        EraseCookies = "erase-cookies",
+        Mcp = "mcp",
+    }
+}
+
+words! {
+    /// The words of `ajax-action` of `asm/policy/response-page`.
+    PolicyResponsePageAjaxAction {
+        AlertPopup = "alert-popup",
+        Custom = "custom",
+        Redirect = "redirect",
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/response-page` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
+    PolicyResponsePageEdit, "asm/policy/response-page"
+}
+
+impl PolicyResponsePageEdit<'_> {
+    /// Sets `type`.
+    ///
+    /// Type. Only a replacement of the object changes it.
+    pub fn set_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("type", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `type`.
+    pub fn clear_type(&mut self) -> &mut Self {
+        self.0.clear("type");
+        self
+    }
+
+    /// Sets `action`.
+    ///
+    /// Response type.
+    pub fn set_action(&mut self, value: impl Into<PolicyResponsePageAction>) -> &mut Self {
+        self.0
+            .set("action", Value::Text(value.into().as_str().into()));
+        self
+    }
+
+    /// Clears `action`.
+    pub fn clear_action(&mut self) -> &mut Self {
+        self.0.clear("action");
+        self
+    }
+
+    /// Sets `header`.
+    ///
+    /// Response headers.
+    pub fn set_header(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("header", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `header`.
+    pub fn clear_header(&mut self) -> &mut Self {
+        self.0.clear("header");
+        self
+    }
+
+    /// Sets `content`.
+    ///
+    /// Response body.
+    pub fn set_content(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("content", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `content`.
+    pub fn clear_content(&mut self) -> &mut Self {
+        self.0.clear("content");
+        self
+    }
+
+    /// Sets `redirect-url`.
+    ///
+    /// Redirect URL.
+    pub fn set_redirect_url(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("redirect-url", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `redirect-url`.
+    pub fn clear_redirect_url(&mut self) -> &mut Self {
+        self.0.clear("redirect-url");
+        self
+    }
+
+    /// Sets `ajax-enabled`.
+    ///
+    /// AJAX blocking behaviour.
+    pub fn set_ajax_enabled(&mut self, value: bool) -> &mut Self {
+        self.0.set("ajax-enabled", Value::Flag(value));
+        self
+    }
+
+    /// Clears `ajax-enabled`.
+    pub fn clear_ajax_enabled(&mut self) -> &mut Self {
+        self.0.clear("ajax-enabled");
+        self
+    }
+
+    /// Sets `ajax-action`.
+    ///
+    /// AJAX response.
+    pub fn set_ajax_action(&mut self, value: impl Into<PolicyResponsePageAjaxAction>) -> &mut Self {
+        self.0
+            .set("ajax-action", Value::Text(value.into().as_str().into()));
+        self
+    }
+
+    /// Clears `ajax-action`.
+    pub fn clear_ajax_action(&mut self) -> &mut Self {
+        self.0.clear("ajax-action");
+        self
+    }
+
+    /// Sets `ajax-popup-message`.
+    ///
+    /// AJAX popup message.
+    pub fn set_ajax_popup_message(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("ajax-popup-message", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `ajax-popup-message`.
+    pub fn clear_ajax_popup_message(&mut self) -> &mut Self {
+        self.0.clear("ajax-popup-message");
+        self
+    }
+
+    /// Sets `ajax-custom-content`.
+    ///
+    /// AJAX custom response.
+    pub fn set_ajax_custom_content(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("ajax-custom-content", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `ajax-custom-content`.
+    pub fn clear_ajax_custom_content(&mut self) -> &mut Self {
+        self.0.clear("ajax-custom-content");
+        self
+    }
+
+    /// Sets `ajax-redirect-url`.
+    ///
+    /// AJAX redirect URL.
+    pub fn set_ajax_redirect_url(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("ajax-redirect-url", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `ajax-redirect-url`.
+    pub fn clear_ajax_redirect_url(&mut self) -> &mut Self {
+        self.0.clear("ajax-redirect-url");
+        self
+    }
+}
+
+read_kind! {
+    /// Inheritance of a section.
+    ///
+    /// Kind `asm/policy/section`. Access: manage.
+    PolicySection, "asm/policy/section", Manage
+}
+
+impl<'v> PolicySection<'v> {
+    /// Section. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("type")
+    }
+
+    /// Inheritance. A parent policy sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn parent_inheritance_status(
+        &self,
+    ) -> Result<Option<PolicySectionParentInheritanceStatus>, Error> {
+        self.0.word("parent-inheritance-status")
+    }
+
+    /// Inheritance in the child policy. A child policy sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn child_inheritance_status(
+        &self,
+    ) -> Result<Option<PolicySectionChildInheritanceStatus>, Error> {
+        self.0.word("child-inheritance-status")
+    }
+
+    /// Comment. Only a child policy has it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn comment(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("comment")
+    }
+}
+
+words! {
+    /// The words of `parent-inheritance-status` of `asm/policy/section`.
+    PolicySectionParentInheritanceStatus {
+        Mandatory = "mandatory",
+        Optional = "optional",
+    }
+}
+
+words! {
+    /// The words of `child-inheritance-status` of `asm/policy/section`.
+    PolicySectionChildInheritanceStatus {
+        Accepted = "accepted",
+        Declined = "declined",
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/section` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
+    PolicySectionEdit, "asm/policy/section"
+}
+
+impl PolicySectionEdit<'_> {
+    /// Sets `type`.
+    ///
+    /// Section. Only a replacement of the object changes it.
+    pub fn set_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("type", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `type`.
+    pub fn clear_type(&mut self) -> &mut Self {
+        self.0.clear("type");
+        self
+    }
+
+    /// Sets `parent-inheritance-status`.
+    ///
+    /// Inheritance. A parent policy sets it.
+    pub fn set_parent_inheritance_status(
+        &mut self,
+        value: impl Into<PolicySectionParentInheritanceStatus>,
+    ) -> &mut Self {
+        self.0.set(
+            "parent-inheritance-status",
+            Value::Text(value.into().as_str().into()),
+        );
+        self
+    }
+
+    /// Clears `parent-inheritance-status`.
+    pub fn clear_parent_inheritance_status(&mut self) -> &mut Self {
+        self.0.clear("parent-inheritance-status");
+        self
+    }
+
+    /// Sets `child-inheritance-status`.
+    ///
+    /// Inheritance in the child policy. A child policy sets it.
+    pub fn set_child_inheritance_status(
+        &mut self,
+        value: impl Into<PolicySectionChildInheritanceStatus>,
+    ) -> &mut Self {
+        self.0.set(
+            "child-inheritance-status",
+            Value::Text(value.into().as_str().into()),
+        );
+        self
+    }
+
+    /// Clears `child-inheritance-status`.
+    pub fn clear_child_inheritance_status(&mut self) -> &mut Self {
+        self.0.clear("child-inheritance-status");
+        self
+    }
+
+    /// Sets `comment`.
+    ///
+    /// Comment. Only a child policy has it.
+    pub fn set_comment(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("comment", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `comment`.
+    pub fn clear_comment(&mut self) -> &mut Self {
+        self.0.clear("comment");
+        self
+    }
+}
+
+read_kind! {
+    /// Server technology of a policy.
+    ///
+    /// Kind `asm/policy/server-technology`. Access: manage.
+    PolicyServerTechnology, "asm/policy/server-technology", Manage
+}
+
+impl<'v> PolicyServerTechnology<'v> {
+    /// Server technology. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn server_technology(&self) -> Result<Option<ServerTechnologies<'v>>, Error> {
+        self.0.link("server-technology")
+    }
+
+    /// The full path of the target of [`server_technology`](Self::server_technology), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn server_technology_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("server-technology")
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/server-technology` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
+    PolicyServerTechnologyEdit, "asm/policy/server-technology"
+}
+
+impl PolicyServerTechnologyEdit<'_> {
+    /// Sets `server-technology`.
+    ///
+    /// Server technology. Only a replacement of the object changes it.
+    pub fn set_server_technology(&mut self, path: &str) -> &mut Self {
+        self.0.set("server-technology", link(path));
+        self
+    }
+
+    /// Clears `server-technology`.
+    pub fn clear_server_technology(&mut self) -> &mut Self {
+        self.0.clear("server-technology");
+        self
+    }
+}
+
+read_kind! {
     /// Signature set of a policy.
     ///
     /// Kind `asm/policy/signature-set`. Access: manage.
@@ -2706,15 +10475,24 @@ impl<'v> PolicySignatureSet<'v> {
     /// Signature set. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn signature_set(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn signature_set(&self) -> Result<Option<SignatureSets<'v>>, Error> {
+        self.0.link("signature-set")
+    }
+
+    /// The full path of the target of [`signature_set`](Self::signature_set), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn signature_set_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("signature-set")
     }
 
     /// Alarm. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn alarm(&self) -> Result<Option<bool>, Error> {
         self.0.flag("alarm")
     }
@@ -2722,7 +10500,7 @@ impl<'v> PolicySignatureSet<'v> {
     /// Block. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn block(&self) -> Result<Option<bool>, Error> {
         self.0.flag("block")
     }
@@ -2730,15 +10508,15 @@ impl<'v> PolicySignatureSet<'v> {
     /// Learn. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn learn(&self) -> Result<Option<bool>, Error> {
         self.0.flag("learn")
     }
 }
 
 edit_kind! {
-    /// The changes to one `asm/policy/signature-set` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `asm/policy/signature-set` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     PolicySignatureSetEdit, "asm/policy/signature-set"
 }
 
@@ -2801,6 +10579,77 @@ impl PolicySignatureSetEdit<'_> {
 }
 
 read_kind! {
+    /// SSRF host.
+    ///
+    /// Kind `asm/policy/ssrf-host`. Access: manage.
+    PolicySsrfHost, "asm/policy/ssrf-host", Manage
+}
+
+impl<'v> PolicySsrfHost<'v> {
+    /// Host. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn host(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("host")
+    }
+
+    /// Action.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action(&self) -> Result<Option<PolicySsrfHostAction>, Error> {
+        self.0.word("action")
+    }
+}
+
+words! {
+    /// The words of `action` of `asm/policy/ssrf-host`.
+    PolicySsrfHostAction {
+        Allow = "allow",
+        Disallow = "disallow",
+        Resolve = "resolve",
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/ssrf-host` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
+    PolicySsrfHostEdit, "asm/policy/ssrf-host"
+}
+
+impl PolicySsrfHostEdit<'_> {
+    /// Sets `host`.
+    ///
+    /// Host. Only a replacement of the object changes it.
+    pub fn set_host(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("host", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `host`.
+    pub fn clear_host(&mut self) -> &mut Self {
+        self.0.clear("host");
+        self
+    }
+
+    /// Sets `action`.
+    ///
+    /// Action.
+    pub fn set_action(&mut self, value: impl Into<PolicySsrfHostAction>) -> &mut Self {
+        self.0
+            .set("action", Value::Text(value.into().as_str().into()));
+        self
+    }
+
+    /// Clears `action`.
+    pub fn clear_action(&mut self) -> &mut Self {
+        self.0.clear("action");
+        self
+    }
+}
+
+read_kind! {
     /// URL.
     ///
     /// Kind `asm/policy/url`. Access: manage.
@@ -2811,15 +10660,15 @@ impl<'v> PolicyUrl<'v> {
     /// Protocol. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn protocol(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("protocol")
+    /// The source does not give it, or the load did not read it.
+    pub fn protocol(&self) -> Result<Option<PolicyUrlProtocol>, Error> {
+        self.0.word("protocol")
     }
 
     /// URL. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("name")
     }
@@ -2827,15 +10676,15 @@ impl<'v> PolicyUrl<'v> {
     /// Type. Default: `explicit`. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("type")
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<PolicyUrlType>, Error> {
+        self.0.word("type")
     }
 
     /// Method. Default: `*`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn method(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("method")
     }
@@ -2843,15 +10692,15 @@ impl<'v> PolicyUrl<'v> {
     /// Description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
 
-    /// Allowed. Default: `true`.
+    /// Allowed. Default: `true`. Only a replacement of the object changes it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn is_allowed(&self) -> Result<Option<bool>, Error> {
         self.0.flag("is-allowed")
     }
@@ -2859,7 +10708,7 @@ impl<'v> PolicyUrl<'v> {
     /// Staging.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn perform_staging(&self) -> Result<Option<bool>, Error> {
         self.0.flag("perform-staging")
     }
@@ -2867,7 +10716,7 @@ impl<'v> PolicyUrl<'v> {
     /// Check attack signatures. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn attack_signatures_check(&self) -> Result<Option<bool>, Error> {
         self.0.flag("attack-signatures-check")
     }
@@ -2875,15 +10724,298 @@ impl<'v> PolicyUrl<'v> {
     /// Clickjacking protection. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn clickjacking_protection(&self) -> Result<Option<bool>, Error> {
         self.0.flag("clickjacking-protection")
+    }
+
+    /// Refuse an upload of an executable file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn disallow_file_upload_of_executables(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("disallow-file-upload-of-executables")
+    }
+
+    /// Body is mandatory.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mandatory_body(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("mandatory-body")
+    }
+
+    /// Override the methods of the policy.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn override_methods(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("override-methods")
+    }
+
+    /// Wildcard matches a slash. Only a wildcard has it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn wildcard_includes_slash(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("wildcard-includes-slash")
+    }
+
+    /// HTML5 cross-domain requests: enforcement.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cors_enforcement_mode(&self) -> Result<Option<PolicyUrlCorsEnforcementMode>, Error> {
+        self.0.word("cors-enforcement-mode")
+    }
+
+    /// Allow rendering in frames.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn rendering_in_frames(&self) -> Result<Option<PolicyUrlRenderingInFrames>, Error> {
+        self.0.word("rendering-in-frames")
+    }
+
+    /// Allow rendering in frames of this URL.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn rendering_in_frames_only_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("rendering-in-frames-only-from")
+    }
+
+    /// Overridden methods. One method on each line, with true to allow it, such as DELETE false. The order has no meaning.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn method_overrides(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("method-overrides")
+    }
+
+    /// Check characters on this URL. Only a wildcard has it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metachars_check(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("metachars-check")
+    }
+
+    /// Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The order has no meaning.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metachar_overrides(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("metachar-overrides")
+    }
+
+    /// Header-based content profiles. One profile on each line: the header, its value, the type, the name of the profile or -, and the decoding of Base64. A space in a value is %20. The last line is the default, such as \* \* form-data - disabled.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn content_profiles(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("content-profiles")
+    }
+
+    /// Positional parameters. One parameter on each line: the number of the segment of the URL, and the name. Only a wildcard has it. The order has no meaning.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn positional_parameters(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("positional-parameters")
+    }
+
+    /// Check flows to this URL. Only an explicit URL has it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn flows_to_this_url_check(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("flows-to-this-url-check")
+    }
+
+    /// Entry point.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_entry_point(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-entry-point")
+    }
+
+    /// URL is a referrer.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_referrer(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-referrer")
+    }
+
+    /// URL can change the domain cookie.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn can_change_domain_cookie(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("can-change-domain-cookie")
+    }
+
+    /// Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A space in a value is %20, and a quote is %22. The order has no meaning.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dynamic_flows(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("dynamic-flows")
+    }
+
+    /// Access profile.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn access_profile(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("access-profile")
+    }
+
+    /// HTML5 cross-domain requests: change of the allowed origins.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cors_allow_origins_mode(&self) -> Result<Option<PolicyUrlCorsAllowOriginsMode>, Error> {
+        self.0.word("cors-allow-origins-mode")
+    }
+
+    /// HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cors_allowed_origins(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("cors-allowed-origins")
+    }
+
+    /// HTML5 cross-domain requests: replace the allowed methods.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cors_check_allowed_methods(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("cors-check-allowed-methods")
+    }
+
+    /// HTML5 cross-domain requests: allowed methods. One method on each line. The order has no meaning.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cors_allowed_methods(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("cors-allowed-methods")
+    }
+
+    /// HTML5 cross-domain requests: replace the allowed headers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cors_check_allowed_headers(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("cors-check-allowed-headers")
+    }
+
+    /// HTML5 cross-domain requests: allowed headers. One header on each line. The order has no meaning.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cors_allowed_headers(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("cors-allowed-headers")
+    }
+
+    /// HTML5 cross-domain requests: replace the exposed headers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cors_check_exposed_headers(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("cors-check-exposed-headers")
+    }
+
+    /// HTML5 cross-domain requests: exposed headers. One header on each line. The order has no meaning.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cors_exposed_headers(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("cors-exposed-headers")
+    }
+
+    /// HTML5 cross-domain requests: replace the credentials.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cors_check_credentials(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("cors-check-credentials")
+    }
+
+    /// HTML5 cross-domain requests: allow credentials.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cors_allow_credentials(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("cors-allow-credentials")
+    }
+
+    /// HTML5 cross-domain requests: replace the maximum age.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cors_check_maximum_age(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("cors-check-maximum-age")
+    }
+
+    /// HTML5 cross-domain requests: maximum age, in seconds.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cors_maximum_age(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("cors-maximum-age")
+    }
+}
+
+words! {
+    /// The words of `protocol` of `asm/policy/url`.
+    PolicyUrlProtocol {
+        Http = "http",
+        Https = "https",
+    }
+}
+
+words! {
+    /// The words of `type` of `asm/policy/url`.
+    PolicyUrlType {
+        Explicit = "explicit",
+        Wildcard = "wildcard",
+    }
+}
+
+words! {
+    /// The words of `cors-enforcement-mode` of `asm/policy/url`.
+    PolicyUrlCorsEnforcementMode {
+        Disabled = "disabled",
+        RemoveAllHeaders = "remove-all-headers",
+        ReplaceHeaders = "replace-headers",
+        Enforce = "enforce",
+    }
+}
+
+words! {
+    /// The words of `rendering-in-frames` of `asm/policy/url`.
+    PolicyUrlRenderingInFrames {
+        Never = "never",
+        OnlySame = "only-same",
+        OnlyFrom = "only-from",
+    }
+}
+
+words! {
+    /// The words of `cors-allow-origins-mode` of `asm/policy/url`.
+    PolicyUrlCorsAllowOriginsMode {
+        Unmodified = "unmodified",
+        ReplaceWith = "replace-with",
     }
 }
 
 edit_kind! {
-    /// The changes to one `asm/policy/url` in a transaction. A \`set_\` method sets a field,
-    /// and a \`clear_\` method clears it.
+    /// The changes to one `asm/policy/url` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
     PolicyUrlEdit, "asm/policy/url"
 }
 
@@ -2891,8 +11023,9 @@ impl PolicyUrlEdit<'_> {
     /// Sets `protocol`.
     ///
     /// Protocol. Only a replacement of the object changes it.
-    pub fn set_protocol(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("protocol", Value::Text(value.into()));
+    pub fn set_protocol(&mut self, value: impl Into<PolicyUrlProtocol>) -> &mut Self {
+        self.0
+            .set("protocol", Value::Text(value.into().as_str().into()));
         self
     }
 
@@ -2919,8 +11052,9 @@ impl PolicyUrlEdit<'_> {
     /// Sets `type`.
     ///
     /// Type. Default: `explicit`. Only a replacement of the object changes it.
-    pub fn set_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("type", Value::Text(value.into()));
+    pub fn set_type(&mut self, value: impl Into<PolicyUrlType>) -> &mut Self {
+        self.0
+            .set("type", Value::Text(value.into().as_str().into()));
         self
     }
 
@@ -2960,7 +11094,7 @@ impl PolicyUrlEdit<'_> {
 
     /// Sets `is-allowed`.
     ///
-    /// Allowed. Default: `true`.
+    /// Allowed. Default: `true`. Only a replacement of the object changes it.
     pub fn set_is_allowed(&mut self, value: bool) -> &mut Self {
         self.0.set("is-allowed", Value::Flag(value));
         self
@@ -3013,6 +11147,1633 @@ impl PolicyUrlEdit<'_> {
         self.0.clear("clickjacking-protection");
         self
     }
+
+    /// Sets `disallow-file-upload-of-executables`.
+    ///
+    /// Refuse an upload of an executable file.
+    pub fn set_disallow_file_upload_of_executables(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("disallow-file-upload-of-executables", Value::Flag(value));
+        self
+    }
+
+    /// Clears `disallow-file-upload-of-executables`.
+    pub fn clear_disallow_file_upload_of_executables(&mut self) -> &mut Self {
+        self.0.clear("disallow-file-upload-of-executables");
+        self
+    }
+
+    /// Sets `mandatory-body`.
+    ///
+    /// Body is mandatory.
+    pub fn set_mandatory_body(&mut self, value: bool) -> &mut Self {
+        self.0.set("mandatory-body", Value::Flag(value));
+        self
+    }
+
+    /// Clears `mandatory-body`.
+    pub fn clear_mandatory_body(&mut self) -> &mut Self {
+        self.0.clear("mandatory-body");
+        self
+    }
+
+    /// Sets `override-methods`.
+    ///
+    /// Override the methods of the policy.
+    pub fn set_override_methods(&mut self, value: bool) -> &mut Self {
+        self.0.set("override-methods", Value::Flag(value));
+        self
+    }
+
+    /// Clears `override-methods`.
+    pub fn clear_override_methods(&mut self) -> &mut Self {
+        self.0.clear("override-methods");
+        self
+    }
+
+    /// Sets `wildcard-includes-slash`.
+    ///
+    /// Wildcard matches a slash. Only a wildcard has it.
+    pub fn set_wildcard_includes_slash(&mut self, value: bool) -> &mut Self {
+        self.0.set("wildcard-includes-slash", Value::Flag(value));
+        self
+    }
+
+    /// Clears `wildcard-includes-slash`.
+    pub fn clear_wildcard_includes_slash(&mut self) -> &mut Self {
+        self.0.clear("wildcard-includes-slash");
+        self
+    }
+
+    /// Sets `cors-enforcement-mode`.
+    ///
+    /// HTML5 cross-domain requests: enforcement.
+    pub fn set_cors_enforcement_mode(
+        &mut self,
+        value: impl Into<PolicyUrlCorsEnforcementMode>,
+    ) -> &mut Self {
+        self.0.set(
+            "cors-enforcement-mode",
+            Value::Text(value.into().as_str().into()),
+        );
+        self
+    }
+
+    /// Clears `cors-enforcement-mode`.
+    pub fn clear_cors_enforcement_mode(&mut self) -> &mut Self {
+        self.0.clear("cors-enforcement-mode");
+        self
+    }
+
+    /// Sets `rendering-in-frames`.
+    ///
+    /// Allow rendering in frames.
+    pub fn set_rendering_in_frames(
+        &mut self,
+        value: impl Into<PolicyUrlRenderingInFrames>,
+    ) -> &mut Self {
+        self.0.set(
+            "rendering-in-frames",
+            Value::Text(value.into().as_str().into()),
+        );
+        self
+    }
+
+    /// Clears `rendering-in-frames`.
+    pub fn clear_rendering_in_frames(&mut self) -> &mut Self {
+        self.0.clear("rendering-in-frames");
+        self
+    }
+
+    /// Sets `rendering-in-frames-only-from`.
+    ///
+    /// Allow rendering in frames of this URL.
+    pub fn set_rendering_in_frames_only_from(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("rendering-in-frames-only-from", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `rendering-in-frames-only-from`.
+    pub fn clear_rendering_in_frames_only_from(&mut self) -> &mut Self {
+        self.0.clear("rendering-in-frames-only-from");
+        self
+    }
+
+    /// Sets `method-overrides`.
+    ///
+    /// Overridden methods. One method on each line, with true to allow it, such as DELETE false. The order has no meaning.
+    pub fn set_method_overrides(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("method-overrides", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `method-overrides`.
+    pub fn clear_method_overrides(&mut self) -> &mut Self {
+        self.0.clear("method-overrides");
+        self
+    }
+
+    /// Sets `metachars-check`.
+    ///
+    /// Check characters on this URL. Only a wildcard has it.
+    pub fn set_metachars_check(&mut self, value: bool) -> &mut Self {
+        self.0.set("metachars-check", Value::Flag(value));
+        self
+    }
+
+    /// Clears `metachars-check`.
+    pub fn clear_metachars_check(&mut self) -> &mut Self {
+        self.0.clear("metachars-check");
+        self
+    }
+
+    /// Sets `metachar-overrides`.
+    ///
+    /// Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The order has no meaning.
+    pub fn set_metachar_overrides(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("metachar-overrides", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `metachar-overrides`.
+    pub fn clear_metachar_overrides(&mut self) -> &mut Self {
+        self.0.clear("metachar-overrides");
+        self
+    }
+
+    /// Sets `content-profiles`.
+    ///
+    /// Header-based content profiles. One profile on each line: the header, its value, the type, the name of the profile or -, and the decoding of Base64. A space in a value is %20. The last line is the default, such as \* \* form-data - disabled.
+    pub fn set_content_profiles(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("content-profiles", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `content-profiles`.
+    pub fn clear_content_profiles(&mut self) -> &mut Self {
+        self.0.clear("content-profiles");
+        self
+    }
+
+    /// Sets `positional-parameters`.
+    ///
+    /// Positional parameters. One parameter on each line: the number of the segment of the URL, and the name. Only a wildcard has it. The order has no meaning.
+    pub fn set_positional_parameters(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("positional-parameters", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `positional-parameters`.
+    pub fn clear_positional_parameters(&mut self) -> &mut Self {
+        self.0.clear("positional-parameters");
+        self
+    }
+
+    /// Sets `flows-to-this-url-check`.
+    ///
+    /// Check flows to this URL. Only an explicit URL has it.
+    pub fn set_flows_to_this_url_check(&mut self, value: bool) -> &mut Self {
+        self.0.set("flows-to-this-url-check", Value::Flag(value));
+        self
+    }
+
+    /// Clears `flows-to-this-url-check`.
+    pub fn clear_flows_to_this_url_check(&mut self) -> &mut Self {
+        self.0.clear("flows-to-this-url-check");
+        self
+    }
+
+    /// Sets `is-entry-point`.
+    ///
+    /// Entry point.
+    pub fn set_is_entry_point(&mut self, value: bool) -> &mut Self {
+        self.0.set("is-entry-point", Value::Flag(value));
+        self
+    }
+
+    /// Clears `is-entry-point`.
+    pub fn clear_is_entry_point(&mut self) -> &mut Self {
+        self.0.clear("is-entry-point");
+        self
+    }
+
+    /// Sets `is-referrer`.
+    ///
+    /// URL is a referrer.
+    pub fn set_is_referrer(&mut self, value: bool) -> &mut Self {
+        self.0.set("is-referrer", Value::Flag(value));
+        self
+    }
+
+    /// Clears `is-referrer`.
+    pub fn clear_is_referrer(&mut self) -> &mut Self {
+        self.0.clear("is-referrer");
+        self
+    }
+
+    /// Sets `can-change-domain-cookie`.
+    ///
+    /// URL can change the domain cookie.
+    pub fn set_can_change_domain_cookie(&mut self, value: bool) -> &mut Self {
+        self.0.set("can-change-domain-cookie", Value::Flag(value));
+        self
+    }
+
+    /// Clears `can-change-domain-cookie`.
+    pub fn clear_can_change_domain_cookie(&mut self) -> &mut Self {
+        self.0.clear("can-change-domain-cookie");
+        self
+    }
+
+    /// Sets `dynamic-flows`.
+    ///
+    /// Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A space in a value is %20, and a quote is %22. The order has no meaning.
+    pub fn set_dynamic_flows(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("dynamic-flows", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `dynamic-flows`.
+    pub fn clear_dynamic_flows(&mut self) -> &mut Self {
+        self.0.clear("dynamic-flows");
+        self
+    }
+
+    /// Sets `access-profile`.
+    ///
+    /// Access profile.
+    pub fn set_access_profile(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("access-profile", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `access-profile`.
+    pub fn clear_access_profile(&mut self) -> &mut Self {
+        self.0.clear("access-profile");
+        self
+    }
+
+    /// Sets `cors-allow-origins-mode`.
+    ///
+    /// HTML5 cross-domain requests: change of the allowed origins.
+    pub fn set_cors_allow_origins_mode(
+        &mut self,
+        value: impl Into<PolicyUrlCorsAllowOriginsMode>,
+    ) -> &mut Self {
+        self.0.set(
+            "cors-allow-origins-mode",
+            Value::Text(value.into().as_str().into()),
+        );
+        self
+    }
+
+    /// Clears `cors-allow-origins-mode`.
+    pub fn clear_cors_allow_origins_mode(&mut self) -> &mut Self {
+        self.0.clear("cors-allow-origins-mode");
+        self
+    }
+
+    /// Sets `cors-allowed-origins`.
+    ///
+    /// HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning.
+    pub fn set_cors_allowed_origins(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("cors-allowed-origins", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `cors-allowed-origins`.
+    pub fn clear_cors_allowed_origins(&mut self) -> &mut Self {
+        self.0.clear("cors-allowed-origins");
+        self
+    }
+
+    /// Sets `cors-check-allowed-methods`.
+    ///
+    /// HTML5 cross-domain requests: replace the allowed methods.
+    pub fn set_cors_check_allowed_methods(&mut self, value: bool) -> &mut Self {
+        self.0.set("cors-check-allowed-methods", Value::Flag(value));
+        self
+    }
+
+    /// Clears `cors-check-allowed-methods`.
+    pub fn clear_cors_check_allowed_methods(&mut self) -> &mut Self {
+        self.0.clear("cors-check-allowed-methods");
+        self
+    }
+
+    /// Sets `cors-allowed-methods`.
+    ///
+    /// HTML5 cross-domain requests: allowed methods. One method on each line. The order has no meaning.
+    pub fn set_cors_allowed_methods(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("cors-allowed-methods", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `cors-allowed-methods`.
+    pub fn clear_cors_allowed_methods(&mut self) -> &mut Self {
+        self.0.clear("cors-allowed-methods");
+        self
+    }
+
+    /// Sets `cors-check-allowed-headers`.
+    ///
+    /// HTML5 cross-domain requests: replace the allowed headers.
+    pub fn set_cors_check_allowed_headers(&mut self, value: bool) -> &mut Self {
+        self.0.set("cors-check-allowed-headers", Value::Flag(value));
+        self
+    }
+
+    /// Clears `cors-check-allowed-headers`.
+    pub fn clear_cors_check_allowed_headers(&mut self) -> &mut Self {
+        self.0.clear("cors-check-allowed-headers");
+        self
+    }
+
+    /// Sets `cors-allowed-headers`.
+    ///
+    /// HTML5 cross-domain requests: allowed headers. One header on each line. The order has no meaning.
+    pub fn set_cors_allowed_headers(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("cors-allowed-headers", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `cors-allowed-headers`.
+    pub fn clear_cors_allowed_headers(&mut self) -> &mut Self {
+        self.0.clear("cors-allowed-headers");
+        self
+    }
+
+    /// Sets `cors-check-exposed-headers`.
+    ///
+    /// HTML5 cross-domain requests: replace the exposed headers.
+    pub fn set_cors_check_exposed_headers(&mut self, value: bool) -> &mut Self {
+        self.0.set("cors-check-exposed-headers", Value::Flag(value));
+        self
+    }
+
+    /// Clears `cors-check-exposed-headers`.
+    pub fn clear_cors_check_exposed_headers(&mut self) -> &mut Self {
+        self.0.clear("cors-check-exposed-headers");
+        self
+    }
+
+    /// Sets `cors-exposed-headers`.
+    ///
+    /// HTML5 cross-domain requests: exposed headers. One header on each line. The order has no meaning.
+    pub fn set_cors_exposed_headers(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("cors-exposed-headers", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `cors-exposed-headers`.
+    pub fn clear_cors_exposed_headers(&mut self) -> &mut Self {
+        self.0.clear("cors-exposed-headers");
+        self
+    }
+
+    /// Sets `cors-check-credentials`.
+    ///
+    /// HTML5 cross-domain requests: replace the credentials.
+    pub fn set_cors_check_credentials(&mut self, value: bool) -> &mut Self {
+        self.0.set("cors-check-credentials", Value::Flag(value));
+        self
+    }
+
+    /// Clears `cors-check-credentials`.
+    pub fn clear_cors_check_credentials(&mut self) -> &mut Self {
+        self.0.clear("cors-check-credentials");
+        self
+    }
+
+    /// Sets `cors-allow-credentials`.
+    ///
+    /// HTML5 cross-domain requests: allow credentials.
+    pub fn set_cors_allow_credentials(&mut self, value: bool) -> &mut Self {
+        self.0.set("cors-allow-credentials", Value::Flag(value));
+        self
+    }
+
+    /// Clears `cors-allow-credentials`.
+    pub fn clear_cors_allow_credentials(&mut self) -> &mut Self {
+        self.0.clear("cors-allow-credentials");
+        self
+    }
+
+    /// Sets `cors-check-maximum-age`.
+    ///
+    /// HTML5 cross-domain requests: replace the maximum age.
+    pub fn set_cors_check_maximum_age(&mut self, value: bool) -> &mut Self {
+        self.0.set("cors-check-maximum-age", Value::Flag(value));
+        self
+    }
+
+    /// Clears `cors-check-maximum-age`.
+    pub fn clear_cors_check_maximum_age(&mut self) -> &mut Self {
+        self.0.clear("cors-check-maximum-age");
+        self
+    }
+
+    /// Sets `cors-maximum-age`.
+    ///
+    /// HTML5 cross-domain requests: maximum age, in seconds.
+    pub fn set_cors_maximum_age(&mut self, value: i64) -> &mut Self {
+        self.0.set("cors-maximum-age", Value::Integer(value));
+        self
+    }
+
+    /// Clears `cors-maximum-age`.
+    pub fn clear_cors_maximum_age(&mut self) -> &mut Self {
+        self.0.clear("cors-maximum-age");
+        self
+    }
+}
+
+read_kind! {
+    /// Parameter of a URL.
+    ///
+    /// Kind `asm/policy/url-parameter`. Access: manage.
+    PolicyUrlParameter, "asm/policy/url-parameter", Manage
+}
+
+impl<'v> PolicyUrlParameter<'v> {
+    /// URL. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("url")
+    }
+
+    /// Parameter name. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("name")
+    }
+
+    /// Type. Default: `explicit`. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<PolicyUrlParameterType>, Error> {
+        self.0.word("type")
+    }
+
+    /// Mandatory. Only an explicit parameter has it. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mandatory(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("mandatory")
+    }
+
+    /// Parameter value type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value-type")
+    }
+
+    /// Parameter location. Default: `any`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn parameter_location(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("parameter-location")
+    }
+
+    /// Staging.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn perform_staging(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("perform-staging")
+    }
+
+    /// Sensitive parameter. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sensitive_parameter(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("sensitive-parameter")
+    }
+
+    /// Allow empty value. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_empty_value(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-empty-value")
+    }
+
+    /// Allow repeated occurrences.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_repeated_parameter_name(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-repeated-parameter-name")
+    }
+
+    /// Check attack signatures. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attack_signatures_check(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("attack-signatures-check")
+    }
+
+    /// Check maximum length. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn check_max_value_length(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("check-max-value-length")
+    }
+
+    /// Check characters on this parameter name. Only a wildcard has it. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn check_metachars(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("check-metachars")
+    }
+}
+
+words! {
+    /// The words of `type` of `asm/policy/url-parameter`.
+    PolicyUrlParameterType {
+        Explicit = "explicit",
+        Wildcard = "wildcard",
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/url-parameter` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
+    PolicyUrlParameterEdit, "asm/policy/url-parameter"
+}
+
+impl PolicyUrlParameterEdit<'_> {
+    /// Sets `url`.
+    ///
+    /// URL. Only a replacement of the object changes it.
+    pub fn set_url(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("url", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `url`.
+    pub fn clear_url(&mut self) -> &mut Self {
+        self.0.clear("url");
+        self
+    }
+
+    /// Sets `name`.
+    ///
+    /// Parameter name. Only a replacement of the object changes it.
+    pub fn set_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `name`.
+    pub fn clear_name(&mut self) -> &mut Self {
+        self.0.clear("name");
+        self
+    }
+
+    /// Sets `type`.
+    ///
+    /// Type. Default: `explicit`. Only a replacement of the object changes it.
+    pub fn set_type(&mut self, value: impl Into<PolicyUrlParameterType>) -> &mut Self {
+        self.0
+            .set("type", Value::Text(value.into().as_str().into()));
+        self
+    }
+
+    /// Clears `type`.
+    pub fn clear_type(&mut self) -> &mut Self {
+        self.0.clear("type");
+        self
+    }
+
+    /// Sets `mandatory`.
+    ///
+    /// Mandatory. Only an explicit parameter has it. Default: `false`.
+    pub fn set_mandatory(&mut self, value: bool) -> &mut Self {
+        self.0.set("mandatory", Value::Flag(value));
+        self
+    }
+
+    /// Clears `mandatory`.
+    pub fn clear_mandatory(&mut self) -> &mut Self {
+        self.0.clear("mandatory");
+        self
+    }
+
+    /// Sets `value-type`.
+    ///
+    /// Parameter value type.
+    pub fn set_value_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("value-type", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `value-type`.
+    pub fn clear_value_type(&mut self) -> &mut Self {
+        self.0.clear("value-type");
+        self
+    }
+
+    /// Sets `parameter-location`.
+    ///
+    /// Parameter location. Default: `any`.
+    pub fn set_parameter_location(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("parameter-location", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `parameter-location`.
+    pub fn clear_parameter_location(&mut self) -> &mut Self {
+        self.0.clear("parameter-location");
+        self
+    }
+
+    /// Sets `perform-staging`.
+    ///
+    /// Staging.
+    pub fn set_perform_staging(&mut self, value: bool) -> &mut Self {
+        self.0.set("perform-staging", Value::Flag(value));
+        self
+    }
+
+    /// Clears `perform-staging`.
+    pub fn clear_perform_staging(&mut self) -> &mut Self {
+        self.0.clear("perform-staging");
+        self
+    }
+
+    /// Sets `sensitive-parameter`.
+    ///
+    /// Sensitive parameter. Default: `false`.
+    pub fn set_sensitive_parameter(&mut self, value: bool) -> &mut Self {
+        self.0.set("sensitive-parameter", Value::Flag(value));
+        self
+    }
+
+    /// Clears `sensitive-parameter`.
+    pub fn clear_sensitive_parameter(&mut self) -> &mut Self {
+        self.0.clear("sensitive-parameter");
+        self
+    }
+
+    /// Sets `allow-empty-value`.
+    ///
+    /// Allow empty value. Default: `true`.
+    pub fn set_allow_empty_value(&mut self, value: bool) -> &mut Self {
+        self.0.set("allow-empty-value", Value::Flag(value));
+        self
+    }
+
+    /// Clears `allow-empty-value`.
+    pub fn clear_allow_empty_value(&mut self) -> &mut Self {
+        self.0.clear("allow-empty-value");
+        self
+    }
+
+    /// Sets `allow-repeated-parameter-name`.
+    ///
+    /// Allow repeated occurrences.
+    pub fn set_allow_repeated_parameter_name(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("allow-repeated-parameter-name", Value::Flag(value));
+        self
+    }
+
+    /// Clears `allow-repeated-parameter-name`.
+    pub fn clear_allow_repeated_parameter_name(&mut self) -> &mut Self {
+        self.0.clear("allow-repeated-parameter-name");
+        self
+    }
+
+    /// Sets `attack-signatures-check`.
+    ///
+    /// Check attack signatures. Default: `true`.
+    pub fn set_attack_signatures_check(&mut self, value: bool) -> &mut Self {
+        self.0.set("attack-signatures-check", Value::Flag(value));
+        self
+    }
+
+    /// Clears `attack-signatures-check`.
+    pub fn clear_attack_signatures_check(&mut self) -> &mut Self {
+        self.0.clear("attack-signatures-check");
+        self
+    }
+
+    /// Sets `check-max-value-length`.
+    ///
+    /// Check maximum length. Default: `false`.
+    pub fn set_check_max_value_length(&mut self, value: bool) -> &mut Self {
+        self.0.set("check-max-value-length", Value::Flag(value));
+        self
+    }
+
+    /// Clears `check-max-value-length`.
+    pub fn clear_check_max_value_length(&mut self) -> &mut Self {
+        self.0.clear("check-max-value-length");
+        self
+    }
+
+    /// Sets `check-metachars`.
+    ///
+    /// Check characters on this parameter name. Only a wildcard has it. Default: `false`.
+    pub fn set_check_metachars(&mut self, value: bool) -> &mut Self {
+        self.0.set("check-metachars", Value::Flag(value));
+        self
+    }
+
+    /// Clears `check-metachars`.
+    pub fn clear_check_metachars(&mut self) -> &mut Self {
+        self.0.clear("check-metachars");
+        self
+    }
+}
+
+read_kind! {
+    /// Webhook.
+    ///
+    /// Kind `asm/policy/webhook`. Access: manage.
+    PolicyWebhook, "asm/policy/webhook", Manage
+}
+
+impl<'v> PolicyWebhook<'v> {
+    /// Name. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("name")
+    }
+
+    /// Trigger event.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn trigger_event(&self) -> Result<Option<PolicyWebhookTriggerEvent>, Error> {
+        self.0.word("trigger-event")
+    }
+
+    /// URL.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("url")
+    }
+
+    /// Content type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn content_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("content-type")
+    }
+
+    /// Body.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn body(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("body")
+    }
+}
+
+words! {
+    /// The words of `trigger-event` of `asm/policy/webhook`.
+    PolicyWebhookTriggerEvent {
+        ApplyPolicy = "apply-policy",
+        ApplyPolicyFailed = "apply-policy-failed",
+        HttpRequestIllegal = "http-request-illegal",
+        HttpRequestNeedingExamination = "http-request-needing-examination",
+        HttpRequestLikelyMalicious = "http-request-likely-malicious",
+        IncidentStart = "incident-start",
+        IncidentEnd = "incident-end",
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/webhook` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
+    PolicyWebhookEdit, "asm/policy/webhook"
+}
+
+impl PolicyWebhookEdit<'_> {
+    /// Sets `name`.
+    ///
+    /// Name. Only a replacement of the object changes it.
+    pub fn set_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `name`.
+    pub fn clear_name(&mut self) -> &mut Self {
+        self.0.clear("name");
+        self
+    }
+
+    /// Sets `trigger-event`.
+    ///
+    /// Trigger event.
+    pub fn set_trigger_event(&mut self, value: impl Into<PolicyWebhookTriggerEvent>) -> &mut Self {
+        self.0
+            .set("trigger-event", Value::Text(value.into().as_str().into()));
+        self
+    }
+
+    /// Clears `trigger-event`.
+    pub fn clear_trigger_event(&mut self) -> &mut Self {
+        self.0.clear("trigger-event");
+        self
+    }
+
+    /// Sets `url`.
+    ///
+    /// URL.
+    pub fn set_url(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("url", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `url`.
+    pub fn clear_url(&mut self) -> &mut Self {
+        self.0.clear("url");
+        self
+    }
+
+    /// Sets `content-type`.
+    ///
+    /// Content type.
+    pub fn set_content_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("content-type", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `content-type`.
+    pub fn clear_content_type(&mut self) -> &mut Self {
+        self.0.clear("content-type");
+        self
+    }
+
+    /// Sets `body`.
+    ///
+    /// Body.
+    pub fn set_body(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("body", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `body`.
+    pub fn clear_body(&mut self) -> &mut Self {
+        self.0.clear("body");
+        self
+    }
+}
+
+read_kind! {
+    /// WebSocket URL.
+    ///
+    /// Kind `asm/policy/websocket-url`. Access: manage.
+    PolicyWebsocketUrl, "asm/policy/websocket-url", Manage
+}
+
+impl<'v> PolicyWebsocketUrl<'v> {
+    /// Protocol. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn protocol(&self) -> Result<Option<PolicyWebsocketUrlProtocol>, Error> {
+        self.0.word("protocol")
+    }
+
+    /// WebSocket URL. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("name")
+    }
+
+    /// Type. Default: `explicit`. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<PolicyWebsocketUrlType>, Error> {
+        self.0.word("type")
+    }
+
+    /// Description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// Allowed. Default: `true`. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_allowed(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-allowed")
+    }
+
+    /// Staging.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn perform_staging(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("perform-staging")
+    }
+
+    /// Check attack signatures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attack_signatures_check(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("attack-signatures-check")
+    }
+
+    /// Check the payload of messages.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn check_payload(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("check-payload")
+    }
+
+    /// Allow plain text messages. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_text_message(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-text-message")
+    }
+
+    /// Allow JSON messages.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_json_message(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-json-message")
+    }
+
+    /// Allow binary messages.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_binary_message(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-binary-message")
+    }
+
+    /// Action on an extension that is not supported.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn unsupported_extensions(
+        &self,
+    ) -> Result<Option<PolicyWebsocketUrlUnsupportedExtensions>, Error> {
+        self.0.word("unsupported-extensions")
+    }
+
+    /// Check the largest size of a message frame.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn check_message_frame_max_size(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("check-message-frame-max-size")
+    }
+
+    /// Largest size of a message frame, in bytes.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn message_frame_max_size(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("message-frame-max-size")
+    }
+
+    /// Check the largest number of frames of a message.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn check_message_frame_max_count(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("check-message-frame-max-count")
+    }
+
+    /// Largest number of frames of a message.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn message_frame_max_count(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("message-frame-max-count")
+    }
+
+    /// Check the largest size of a binary message. The service gives it only while allow-binary-message is true.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn check_binary_message_max_size(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("check-binary-message-max-size")
+    }
+
+    /// Largest size of a binary message, in bytes. The service gives it only while allow-binary-message is true.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn binary_message_max_size(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("binary-message-max-size")
+    }
+
+    /// Wildcard matches a slash. Only a wildcard has it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn wildcard_includes_slash(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("wildcard-includes-slash")
+    }
+
+    /// HTML5 cross-domain requests: enforcement.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cors_enforcement_mode(
+        &self,
+    ) -> Result<Option<PolicyWebsocketUrlCorsEnforcementMode>, Error> {
+        self.0.word("cors-enforcement-mode")
+    }
+
+    /// HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cors_allowed_origins(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("cors-allowed-origins")
+    }
+
+    /// Check characters on this URL. Only a wildcard has it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metachars_check(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("metachars-check")
+    }
+
+    /// Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The order has no meaning.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metachar_overrides(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("metachar-overrides")
+    }
+
+    /// JSON profile.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn json_profile(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("json-profile")
+    }
+
+    /// Plain text profile.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn plain_text_profile(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("plain-text-profile")
+    }
+}
+
+words! {
+    /// The words of `protocol` of `asm/policy/websocket-url`.
+    PolicyWebsocketUrlProtocol {
+        Ws = "ws",
+        Wss = "wss",
+    }
+}
+
+words! {
+    /// The words of `type` of `asm/policy/websocket-url`.
+    PolicyWebsocketUrlType {
+        Explicit = "explicit",
+        Wildcard = "wildcard",
+    }
+}
+
+words! {
+    /// The words of `unsupported-extensions` of `asm/policy/websocket-url`.
+    PolicyWebsocketUrlUnsupportedExtensions {
+        Remove = "remove",
+        Ignore = "ignore",
+        Block = "block",
+    }
+}
+
+words! {
+    /// The words of `cors-enforcement-mode` of `asm/policy/websocket-url`.
+    PolicyWebsocketUrlCorsEnforcementMode {
+        Disabled = "disabled",
+        Enforce = "enforce",
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/websocket-url` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
+    PolicyWebsocketUrlEdit, "asm/policy/websocket-url"
+}
+
+impl PolicyWebsocketUrlEdit<'_> {
+    /// Sets `protocol`.
+    ///
+    /// Protocol. Only a replacement of the object changes it.
+    pub fn set_protocol(&mut self, value: impl Into<PolicyWebsocketUrlProtocol>) -> &mut Self {
+        self.0
+            .set("protocol", Value::Text(value.into().as_str().into()));
+        self
+    }
+
+    /// Clears `protocol`.
+    pub fn clear_protocol(&mut self) -> &mut Self {
+        self.0.clear("protocol");
+        self
+    }
+
+    /// Sets `name`.
+    ///
+    /// WebSocket URL. Only a replacement of the object changes it.
+    pub fn set_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `name`.
+    pub fn clear_name(&mut self) -> &mut Self {
+        self.0.clear("name");
+        self
+    }
+
+    /// Sets `type`.
+    ///
+    /// Type. Default: `explicit`. Only a replacement of the object changes it.
+    pub fn set_type(&mut self, value: impl Into<PolicyWebsocketUrlType>) -> &mut Self {
+        self.0
+            .set("type", Value::Text(value.into().as_str().into()));
+        self
+    }
+
+    /// Clears `type`.
+    pub fn clear_type(&mut self) -> &mut Self {
+        self.0.clear("type");
+        self
+    }
+
+    /// Sets `description`.
+    ///
+    /// Description.
+    pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("description", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `description`.
+    pub fn clear_description(&mut self) -> &mut Self {
+        self.0.clear("description");
+        self
+    }
+
+    /// Sets `is-allowed`.
+    ///
+    /// Allowed. Default: `true`. Only a replacement of the object changes it.
+    pub fn set_is_allowed(&mut self, value: bool) -> &mut Self {
+        self.0.set("is-allowed", Value::Flag(value));
+        self
+    }
+
+    /// Clears `is-allowed`.
+    pub fn clear_is_allowed(&mut self) -> &mut Self {
+        self.0.clear("is-allowed");
+        self
+    }
+
+    /// Sets `perform-staging`.
+    ///
+    /// Staging.
+    pub fn set_perform_staging(&mut self, value: bool) -> &mut Self {
+        self.0.set("perform-staging", Value::Flag(value));
+        self
+    }
+
+    /// Clears `perform-staging`.
+    pub fn clear_perform_staging(&mut self) -> &mut Self {
+        self.0.clear("perform-staging");
+        self
+    }
+
+    /// Sets `attack-signatures-check`.
+    ///
+    /// Check attack signatures.
+    pub fn set_attack_signatures_check(&mut self, value: bool) -> &mut Self {
+        self.0.set("attack-signatures-check", Value::Flag(value));
+        self
+    }
+
+    /// Clears `attack-signatures-check`.
+    pub fn clear_attack_signatures_check(&mut self) -> &mut Self {
+        self.0.clear("attack-signatures-check");
+        self
+    }
+
+    /// Sets `check-payload`.
+    ///
+    /// Check the payload of messages.
+    pub fn set_check_payload(&mut self, value: bool) -> &mut Self {
+        self.0.set("check-payload", Value::Flag(value));
+        self
+    }
+
+    /// Clears `check-payload`.
+    pub fn clear_check_payload(&mut self) -> &mut Self {
+        self.0.clear("check-payload");
+        self
+    }
+
+    /// Sets `allow-text-message`.
+    ///
+    /// Allow plain text messages. Default: `true`.
+    pub fn set_allow_text_message(&mut self, value: bool) -> &mut Self {
+        self.0.set("allow-text-message", Value::Flag(value));
+        self
+    }
+
+    /// Clears `allow-text-message`.
+    pub fn clear_allow_text_message(&mut self) -> &mut Self {
+        self.0.clear("allow-text-message");
+        self
+    }
+
+    /// Sets `allow-json-message`.
+    ///
+    /// Allow JSON messages.
+    pub fn set_allow_json_message(&mut self, value: bool) -> &mut Self {
+        self.0.set("allow-json-message", Value::Flag(value));
+        self
+    }
+
+    /// Clears `allow-json-message`.
+    pub fn clear_allow_json_message(&mut self) -> &mut Self {
+        self.0.clear("allow-json-message");
+        self
+    }
+
+    /// Sets `allow-binary-message`.
+    ///
+    /// Allow binary messages.
+    pub fn set_allow_binary_message(&mut self, value: bool) -> &mut Self {
+        self.0.set("allow-binary-message", Value::Flag(value));
+        self
+    }
+
+    /// Clears `allow-binary-message`.
+    pub fn clear_allow_binary_message(&mut self) -> &mut Self {
+        self.0.clear("allow-binary-message");
+        self
+    }
+
+    /// Sets `unsupported-extensions`.
+    ///
+    /// Action on an extension that is not supported.
+    pub fn set_unsupported_extensions(
+        &mut self,
+        value: impl Into<PolicyWebsocketUrlUnsupportedExtensions>,
+    ) -> &mut Self {
+        self.0.set(
+            "unsupported-extensions",
+            Value::Text(value.into().as_str().into()),
+        );
+        self
+    }
+
+    /// Clears `unsupported-extensions`.
+    pub fn clear_unsupported_extensions(&mut self) -> &mut Self {
+        self.0.clear("unsupported-extensions");
+        self
+    }
+
+    /// Sets `check-message-frame-max-size`.
+    ///
+    /// Check the largest size of a message frame.
+    pub fn set_check_message_frame_max_size(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("check-message-frame-max-size", Value::Flag(value));
+        self
+    }
+
+    /// Clears `check-message-frame-max-size`.
+    pub fn clear_check_message_frame_max_size(&mut self) -> &mut Self {
+        self.0.clear("check-message-frame-max-size");
+        self
+    }
+
+    /// Sets `message-frame-max-size`.
+    ///
+    /// Largest size of a message frame, in bytes.
+    pub fn set_message_frame_max_size(&mut self, value: i64) -> &mut Self {
+        self.0.set("message-frame-max-size", Value::Integer(value));
+        self
+    }
+
+    /// Clears `message-frame-max-size`.
+    pub fn clear_message_frame_max_size(&mut self) -> &mut Self {
+        self.0.clear("message-frame-max-size");
+        self
+    }
+
+    /// Sets `check-message-frame-max-count`.
+    ///
+    /// Check the largest number of frames of a message.
+    pub fn set_check_message_frame_max_count(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("check-message-frame-max-count", Value::Flag(value));
+        self
+    }
+
+    /// Clears `check-message-frame-max-count`.
+    pub fn clear_check_message_frame_max_count(&mut self) -> &mut Self {
+        self.0.clear("check-message-frame-max-count");
+        self
+    }
+
+    /// Sets `message-frame-max-count`.
+    ///
+    /// Largest number of frames of a message.
+    pub fn set_message_frame_max_count(&mut self, value: i64) -> &mut Self {
+        self.0.set("message-frame-max-count", Value::Integer(value));
+        self
+    }
+
+    /// Clears `message-frame-max-count`.
+    pub fn clear_message_frame_max_count(&mut self) -> &mut Self {
+        self.0.clear("message-frame-max-count");
+        self
+    }
+
+    /// Sets `check-binary-message-max-size`.
+    ///
+    /// Check the largest size of a binary message. The service gives it only while allow-binary-message is true.
+    pub fn set_check_binary_message_max_size(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("check-binary-message-max-size", Value::Flag(value));
+        self
+    }
+
+    /// Clears `check-binary-message-max-size`.
+    pub fn clear_check_binary_message_max_size(&mut self) -> &mut Self {
+        self.0.clear("check-binary-message-max-size");
+        self
+    }
+
+    /// Sets `binary-message-max-size`.
+    ///
+    /// Largest size of a binary message, in bytes. The service gives it only while allow-binary-message is true.
+    pub fn set_binary_message_max_size(&mut self, value: i64) -> &mut Self {
+        self.0.set("binary-message-max-size", Value::Integer(value));
+        self
+    }
+
+    /// Clears `binary-message-max-size`.
+    pub fn clear_binary_message_max_size(&mut self) -> &mut Self {
+        self.0.clear("binary-message-max-size");
+        self
+    }
+
+    /// Sets `wildcard-includes-slash`.
+    ///
+    /// Wildcard matches a slash. Only a wildcard has it.
+    pub fn set_wildcard_includes_slash(&mut self, value: bool) -> &mut Self {
+        self.0.set("wildcard-includes-slash", Value::Flag(value));
+        self
+    }
+
+    /// Clears `wildcard-includes-slash`.
+    pub fn clear_wildcard_includes_slash(&mut self) -> &mut Self {
+        self.0.clear("wildcard-includes-slash");
+        self
+    }
+
+    /// Sets `cors-enforcement-mode`.
+    ///
+    /// HTML5 cross-domain requests: enforcement.
+    pub fn set_cors_enforcement_mode(
+        &mut self,
+        value: impl Into<PolicyWebsocketUrlCorsEnforcementMode>,
+    ) -> &mut Self {
+        self.0.set(
+            "cors-enforcement-mode",
+            Value::Text(value.into().as_str().into()),
+        );
+        self
+    }
+
+    /// Clears `cors-enforcement-mode`.
+    pub fn clear_cors_enforcement_mode(&mut self) -> &mut Self {
+        self.0.clear("cors-enforcement-mode");
+        self
+    }
+
+    /// Sets `cors-allowed-origins`.
+    ///
+    /// HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning.
+    pub fn set_cors_allowed_origins(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("cors-allowed-origins", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `cors-allowed-origins`.
+    pub fn clear_cors_allowed_origins(&mut self) -> &mut Self {
+        self.0.clear("cors-allowed-origins");
+        self
+    }
+
+    /// Sets `metachars-check`.
+    ///
+    /// Check characters on this URL. Only a wildcard has it.
+    pub fn set_metachars_check(&mut self, value: bool) -> &mut Self {
+        self.0.set("metachars-check", Value::Flag(value));
+        self
+    }
+
+    /// Clears `metachars-check`.
+    pub fn clear_metachars_check(&mut self) -> &mut Self {
+        self.0.clear("metachars-check");
+        self
+    }
+
+    /// Sets `metachar-overrides`.
+    ///
+    /// Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The order has no meaning.
+    pub fn set_metachar_overrides(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("metachar-overrides", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `metachar-overrides`.
+    pub fn clear_metachar_overrides(&mut self) -> &mut Self {
+        self.0.clear("metachar-overrides");
+        self
+    }
+
+    /// Sets `json-profile`.
+    ///
+    /// JSON profile.
+    pub fn set_json_profile(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("json-profile", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `json-profile`.
+    pub fn clear_json_profile(&mut self) -> &mut Self {
+        self.0.clear("json-profile");
+        self
+    }
+
+    /// Sets `plain-text-profile`.
+    ///
+    /// Plain text profile.
+    pub fn set_plain_text_profile(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("plain-text-profile", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `plain-text-profile`.
+    pub fn clear_plain_text_profile(&mut self) -> &mut Self {
+        self.0.clear("plain-text-profile");
+        self
+    }
+}
+
+read_kind! {
+    /// XML profile.
+    ///
+    /// Kind `asm/policy/xml-profile`. Access: manage.
+    PolicyXmlProfile, "asm/policy/xml-profile", Manage
+}
+
+impl<'v> PolicyXmlProfile<'v> {
+    /// Profile name. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("name")
+    }
+
+    /// Description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// Inspect SOAP attachments with antivirus. The GUI shows the profile as protected only when attachments-in-soap-messages is true too.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn inspect_soap_attachments(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("inspect-soap-attachments")
+    }
+
+    /// Allow attachments in SOAP messages.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attachments_in_soap_messages(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("attachments-in-soap-messages")
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/policy/xml-profile` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
+    PolicyXmlProfileEdit, "asm/policy/xml-profile"
+}
+
+impl PolicyXmlProfileEdit<'_> {
+    /// Sets `name`.
+    ///
+    /// Profile name. Only a replacement of the object changes it.
+    pub fn set_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `name`.
+    pub fn clear_name(&mut self) -> &mut Self {
+        self.0.clear("name");
+        self
+    }
+
+    /// Sets `description`.
+    ///
+    /// Description.
+    pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("description", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `description`.
+    pub fn clear_description(&mut self) -> &mut Self {
+        self.0.clear("description");
+        self
+    }
+
+    /// Sets `inspect-soap-attachments`.
+    ///
+    /// Inspect SOAP attachments with antivirus. The GUI shows the profile as protected only when attachments-in-soap-messages is true too.
+    pub fn set_inspect_soap_attachments(&mut self, value: bool) -> &mut Self {
+        self.0.set("inspect-soap-attachments", Value::Flag(value));
+        self
+    }
+
+    /// Clears `inspect-soap-attachments`.
+    pub fn clear_inspect_soap_attachments(&mut self) -> &mut Self {
+        self.0.clear("inspect-soap-attachments");
+        self
+    }
+
+    /// Sets `attachments-in-soap-messages`.
+    ///
+    /// Allow attachments in SOAP messages.
+    pub fn set_attachments_in_soap_messages(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("attachments-in-soap-messages", Value::Flag(value));
+        self
+    }
+
+    /// Clears `attachments-in-soap-messages`.
+    pub fn clear_attachments_in_soap_messages(&mut self) -> &mut Self {
+        self.0.clear("attachments-in-soap-messages");
+        self
+    }
 }
 
 read_kind! {
@@ -3025,8 +12786,58 @@ read_kind! {
 read_kind! {
     /// asm/refinements.
     ///
-    /// Kind `asm/refinements`. Access: refer.
-    Refinements, "asm/refinements", Refer
+    /// Kind `asm/refinements`. Access: read.
+    Refinements, "asm/refinements", Read
+}
+
+impl<'v> Refinements<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// examples.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn examples(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("examples")
+    }
+
+    /// group-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("group-name")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// risk.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn risk(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("risk")
+    }
+
+    /// title.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn title(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("title")
+    }
 }
 
 read_kind! {
@@ -3039,337 +12850,4912 @@ read_kind! {
 read_kind! {
     /// asm/response-codes.
     ///
-    /// Kind `asm/response-codes`. Access: refer.
-    ResponseCodes, "asm/response-codes", Refer
+    /// Kind `asm/response-codes`. Access: read.
+    ResponseCodes, "asm/response-codes", Read
+}
+
+impl<'v> ResponseCodes<'v> {
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
 }
 
 read_kind! {
     /// asm/saved-filters.
     ///
-    /// Kind `asm/saved-filters`. Access: refer.
-    SavedFilters, "asm/saved-filters", Refer
+    /// Kind `asm/saved-filters`. Access: read.
+    SavedFilters, "asm/saved-filters", Read
+}
+
+impl<'v> SavedFilters<'v> {
+    /// filter.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filter(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filter")
+    }
+
+    /// filter-kind.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filter_kind(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filter-kind")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// order-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("order-by")
+    }
 }
 
 read_kind! {
     /// asm/sections.
     ///
-    /// Kind `asm/sections`. Access: refer.
-    Sections, "asm/sections", Refer
+    /// Kind `asm/sections`. Access: read.
+    Sections, "asm/sections", Read
+}
+
+impl<'v> Sections<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// display-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn display_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("display-name")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// inheritance-exceptions.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn inheritance_exceptions(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("inheritance-exceptions")
+    }
+
+    /// is-inheritable. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_inheritable(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-inheritable")
+    }
+
+    /// section-type. Default: `server-technologies`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn section_type(&self) -> Result<Option<SectionsSectionType>, Error> {
+        self.0.word("section-type")
+    }
+
+    /// section-type-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn section_type_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("section-type-enums")
+    }
+}
+
+words! {
+    /// The words of `section-type` of `asm/sections`.
+    SectionsSectionType {
+        Antivirus = "antivirus",
+        AttackSignatures = "attack-signatures",
+        ContentProfiles = "content-profiles",
+        Cookies = "cookies",
+        CsrfProtection = "csrf-protection",
+        DataGuard = "data-guard",
+        DatabaseProtection = "database-protection",
+        EvasionTechniques = "evasion-techniques",
+        Filetypes = "filetypes",
+        GeneralSettings = "general-settings",
+        Headers = "headers",
+        HttpProtocolCompliance = "http-protocol-compliance",
+        IpAddresses = "ip-addresses",
+        Parameters = "parameters",
+        PolicyBuilding = "policy-building",
+        RedirectionProtection = "redirection-protection",
+        ServerTechnologies = "server-technologies",
+        SessionsAndLogins = "sessions-and-logins",
+        ThreatCampaigns = "threat-campaigns",
+        Urls = "urls",
+        Violations = "violations",
+        VulnerabilityAssessment = "vulnerability-assessment",
+        WebsocketProtocol = "websocket-protocol",
+    }
 }
 
 read_kind! {
     /// asm/server-technologies.
     ///
-    /// Kind `asm/server-technologies`. Access: refer.
-    ServerTechnologies, "asm/server-technologies", Refer
+    /// Kind `asm/server-technologies`. Access: read.
+    ServerTechnologies, "asm/server-technologies", Read
+}
+
+impl<'v> ServerTechnologies<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// has-deception-responses. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn has_deception_responses(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("has-deception-responses")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-learnable. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_learnable(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-learnable")
+    }
+
+    /// logo-file-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn logo_file_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("logo-file-name")
+    }
+
+    /// server-technology-display-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn server_technology_display_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("server-technology-display-name")
+    }
+
+    /// server-technology-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn server_technology_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("server-technology-name")
+    }
 }
 
 read_kind! {
-    /// asm/signature-sets.
+    /// Signature set.
     ///
-    /// Kind `asm/signature-sets`. Access: refer.
-    SignatureSets, "asm/signature-sets", Refer
+    /// Kind `asm/signature-sets`. Access: manage.
+    SignatureSets, "asm/signature-sets", Manage
+}
+
+impl<'v> SignatureSets<'v> {
+    /// Name. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("name")
+    }
+
+    /// User-defined. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn user_defined(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("user-defined")
+    }
+
+    /// Type. Default: `filter-based`. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<SignatureSetsType>, Error> {
+        self.0.word("type")
+    }
+
+    /// Default blocking actions: alarm. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn default_alarm(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("default-alarm")
+    }
+
+    /// Default blocking actions: block. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn default_block(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("default-block")
+    }
+
+    /// Default blocking actions: learn. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn default_learn(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("default-learn")
+    }
+
+    /// Assign to policy by default.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn assign_to_policy_by_default(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("assign-to-policy-by-default")
+    }
+
+    /// Systems. One system on each line. A space in a name is %20. Only a filter-based set has it. The order has no meaning.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn systems(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("systems")
+    }
+
+    /// Filter: apply to.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filter_signature_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filter-signature-type")
+    }
+
+    /// Filter: comparison of the risk.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filter_risk(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filter-risk")
+    }
+
+    /// Filter: risk.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filter_risk_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filter-risk-value")
+    }
+
+    /// Filter: comparison of the accuracy.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filter_accuracy(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filter-accuracy")
+    }
+
+    /// Filter: accuracy.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filter_accuracy_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filter-accuracy-value")
+    }
+
+    /// Filter: user-defined.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filter_user_defined(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filter-user-defined")
+    }
+
+    /// Signatures. The name of one signature on each line. Only a manual set has it. The order has no meaning.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn signatures(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("signatures")
+    }
+}
+
+words! {
+    /// The words of `type` of `asm/signature-sets`.
+    SignatureSetsType {
+        FilterBased = "filter-based",
+        Manual = "manual",
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/signature-sets` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
+    SignatureSetsEdit, "asm/signature-sets"
+}
+
+impl SignatureSetsEdit<'_> {
+    /// Sets `name`.
+    ///
+    /// Name. Only a replacement of the object changes it.
+    pub fn set_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `name`.
+    pub fn clear_name(&mut self) -> &mut Self {
+        self.0.clear("name");
+        self
+    }
+
+    /// Sets `type`.
+    ///
+    /// Type. Default: `filter-based`. Only a replacement of the object changes it.
+    pub fn set_type(&mut self, value: impl Into<SignatureSetsType>) -> &mut Self {
+        self.0
+            .set("type", Value::Text(value.into().as_str().into()));
+        self
+    }
+
+    /// Clears `type`.
+    pub fn clear_type(&mut self) -> &mut Self {
+        self.0.clear("type");
+        self
+    }
+
+    /// Sets `default-alarm`.
+    ///
+    /// Default blocking actions: alarm. Default: `true`.
+    pub fn set_default_alarm(&mut self, value: bool) -> &mut Self {
+        self.0.set("default-alarm", Value::Flag(value));
+        self
+    }
+
+    /// Clears `default-alarm`.
+    pub fn clear_default_alarm(&mut self) -> &mut Self {
+        self.0.clear("default-alarm");
+        self
+    }
+
+    /// Sets `default-block`.
+    ///
+    /// Default blocking actions: block. Default: `true`.
+    pub fn set_default_block(&mut self, value: bool) -> &mut Self {
+        self.0.set("default-block", Value::Flag(value));
+        self
+    }
+
+    /// Clears `default-block`.
+    pub fn clear_default_block(&mut self) -> &mut Self {
+        self.0.clear("default-block");
+        self
+    }
+
+    /// Sets `default-learn`.
+    ///
+    /// Default blocking actions: learn. Default: `true`.
+    pub fn set_default_learn(&mut self, value: bool) -> &mut Self {
+        self.0.set("default-learn", Value::Flag(value));
+        self
+    }
+
+    /// Clears `default-learn`.
+    pub fn clear_default_learn(&mut self) -> &mut Self {
+        self.0.clear("default-learn");
+        self
+    }
+
+    /// Sets `assign-to-policy-by-default`.
+    ///
+    /// Assign to policy by default.
+    pub fn set_assign_to_policy_by_default(&mut self, value: bool) -> &mut Self {
+        self.0
+            .set("assign-to-policy-by-default", Value::Flag(value));
+        self
+    }
+
+    /// Clears `assign-to-policy-by-default`.
+    pub fn clear_assign_to_policy_by_default(&mut self) -> &mut Self {
+        self.0.clear("assign-to-policy-by-default");
+        self
+    }
+
+    /// Sets `systems`.
+    ///
+    /// Systems. One system on each line. A space in a name is %20. Only a filter-based set has it. The order has no meaning.
+    pub fn set_systems(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("systems", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `systems`.
+    pub fn clear_systems(&mut self) -> &mut Self {
+        self.0.clear("systems");
+        self
+    }
+
+    /// Sets `filter-signature-type`.
+    ///
+    /// Filter: apply to.
+    pub fn set_filter_signature_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("filter-signature-type", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `filter-signature-type`.
+    pub fn clear_filter_signature_type(&mut self) -> &mut Self {
+        self.0.clear("filter-signature-type");
+        self
+    }
+
+    /// Sets `filter-risk`.
+    ///
+    /// Filter: comparison of the risk.
+    pub fn set_filter_risk(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("filter-risk", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `filter-risk`.
+    pub fn clear_filter_risk(&mut self) -> &mut Self {
+        self.0.clear("filter-risk");
+        self
+    }
+
+    /// Sets `filter-risk-value`.
+    ///
+    /// Filter: risk.
+    pub fn set_filter_risk_value(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("filter-risk-value", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `filter-risk-value`.
+    pub fn clear_filter_risk_value(&mut self) -> &mut Self {
+        self.0.clear("filter-risk-value");
+        self
+    }
+
+    /// Sets `filter-accuracy`.
+    ///
+    /// Filter: comparison of the accuracy.
+    pub fn set_filter_accuracy(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("filter-accuracy", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `filter-accuracy`.
+    pub fn clear_filter_accuracy(&mut self) -> &mut Self {
+        self.0.clear("filter-accuracy");
+        self
+    }
+
+    /// Sets `filter-accuracy-value`.
+    ///
+    /// Filter: accuracy.
+    pub fn set_filter_accuracy_value(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0
+            .set("filter-accuracy-value", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `filter-accuracy-value`.
+    pub fn clear_filter_accuracy_value(&mut self) -> &mut Self {
+        self.0.clear("filter-accuracy-value");
+        self
+    }
+
+    /// Sets `filter-user-defined`.
+    ///
+    /// Filter: user-defined.
+    pub fn set_filter_user_defined(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("filter-user-defined", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `filter-user-defined`.
+    pub fn clear_filter_user_defined(&mut self) -> &mut Self {
+        self.0.clear("filter-user-defined");
+        self
+    }
+
+    /// Sets `signatures`.
+    ///
+    /// Signatures. The name of one signature on each line. Only a manual set has it. The order has no meaning.
+    pub fn set_signatures(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("signatures", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `signatures`.
+    pub fn clear_signatures(&mut self) -> &mut Self {
+        self.0.clear("signatures");
+        self
+    }
 }
 
 read_kind! {
     /// asm/signature-statuses.
     ///
-    /// Kind `asm/signature-statuses`. Access: refer.
-    SignatureStatuses, "asm/signature-statuses", Refer
+    /// Kind `asm/signature-statuses`. Access: read.
+    SignatureStatuses, "asm/signature-statuses", Read
+}
+
+impl<'v> SignatureStatuses<'v> {
+    /// bot-sigs-added. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bot_sigs_added(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("bot-sigs-added")
+    }
+
+    /// bot-sigs-deleted. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bot_sigs_deleted(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("bot-sigs-deleted")
+    }
+
+    /// bot-sigs-updated. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bot_sigs_updated(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("bot-sigs-updated")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-user-defined. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_user_defined(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-user-defined")
+    }
+
+    /// load-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn load_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("load-time")
+    }
+
+    /// modified-signatures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn modified_signatures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("modified-signatures")
+    }
+
+    /// readme.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn readme(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("readme")
+    }
+
+    /// server-technologies-added. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn server_technologies_added(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("server-technologies-added")
+    }
+
+    /// server-technologies-deleted. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn server_technologies_deleted(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("server-technologies-deleted")
+    }
+
+    /// server-technologies-updated. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn server_technologies_updated(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("server-technologies-updated")
+    }
+
+    /// sigs-added. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sigs_added(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("sigs-added")
+    }
+
+    /// sigs-deleted. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sigs_deleted(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("sigs-deleted")
+    }
+
+    /// sigs-total. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sigs_total(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("sigs-total")
+    }
+
+    /// sigs-updated. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sigs_updated(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("sigs-updated")
+    }
+
+    /// sigs-updated-major. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sigs_updated_major(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("sigs-updated-major")
+    }
+
+    /// sigs-updated-minor. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sigs_updated_minor(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("sigs-updated-minor")
+    }
+
+    /// tag.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tag(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("tag")
+    }
+
+    /// tag-policy.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tag_policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("tag-policy")
+    }
+
+    /// timestamp. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn timestamp(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("timestamp")
+    }
+
+    /// update-mode. Default: `Scheduled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn update_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("update-mode")
+    }
+
+    /// update-mode-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn update_mode_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("update-mode-enums")
+    }
+
+    /// updated-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn updated_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("updated-by")
+    }
 }
 
 read_kind! {
     /// asm/signature-system-groups.
     ///
-    /// Kind `asm/signature-system-groups`. Access: refer.
-    SignatureSystemGroups, "asm/signature-system-groups", Refer
+    /// Kind `asm/signature-system-groups`. Access: read.
+    SignatureSystemGroups, "asm/signature-system-groups", Read
+}
+
+impl<'v> SignatureSystemGroups<'v> {
+    /// display-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn display_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("display-name")
+    }
+
+    /// display-order. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn display_order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("display-order")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
 }
 
 read_kind! {
     /// asm/signature-systems.
     ///
-    /// Kind `asm/signature-systems`. Access: refer.
-    SignatureSystems, "asm/signature-systems", Refer
+    /// Kind `asm/signature-systems`. Access: read.
+    SignatureSystems, "asm/signature-systems", Read
+}
+
+impl<'v> SignatureSystems<'v> {
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
 }
 
 read_kind! {
-    /// asm/signatures.
+    /// Attack signature.
     ///
-    /// Kind `asm/signatures`. Access: refer.
-    Signatures, "asm/signatures", Refer
+    /// Kind `asm/signatures`. Access: manage.
+    Signatures, "asm/signatures", Manage
+}
+
+impl<'v> Signatures<'v> {
+    /// Name. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("name")
+    }
+
+    /// User-defined. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn user_defined(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("user-defined")
+    }
+
+    /// Apply to.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn signature_type(&self) -> Result<Option<SignaturesSignatureType>, Error> {
+        self.0.word("signature-type")
+    }
+
+    /// Attack type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attack_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("attack-type")
+    }
+
+    /// Systems. One system on each line. A space in a name is %20. The order has no meaning.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn systems(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("systems")
+    }
+
+    /// Accuracy.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn accuracy(&self) -> Result<Option<SignaturesAccuracy>, Error> {
+        self.0.word("accuracy")
+    }
+
+    /// Risk.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn risk(&self) -> Result<Option<SignaturesRisk>, Error> {
+        self.0.word("risk")
+    }
+
+    /// Description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// Rule.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn rule(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("rule")
+    }
+
+    /// Keywords of the rule. BIG-IP reads them from the rule. One keyword on each line: the comparison, the context, true to match the case, and the value. A space in a value is %20. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn keywords(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("keywords")
+    }
+
+    /// Tag. BIG-IP 21.1.0.4 answers 200 to a change of the tag, and keeps the old one. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tag(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("tag")
+    }
+}
+
+words! {
+    /// The words of `signature-type` of `asm/signatures`.
+    SignaturesSignatureType {
+        Request = "request",
+        Response = "response",
+    }
+}
+
+words! {
+    /// The words of `accuracy` of `asm/signatures`.
+    SignaturesAccuracy {
+        Low = "low",
+        Medium = "medium",
+        High = "high",
+    }
+}
+
+words! {
+    /// The words of `risk` of `asm/signatures`.
+    SignaturesRisk {
+        Low = "low",
+        Medium = "medium",
+        High = "high",
+    }
+}
+
+edit_kind! {
+    /// The changes to one `asm/signatures` in a transaction. A `set_` method sets a field,
+    /// and a `clear_` method clears it.
+    SignaturesEdit, "asm/signatures"
+}
+
+impl SignaturesEdit<'_> {
+    /// Sets `name`.
+    ///
+    /// Name. Only a replacement of the object changes it.
+    pub fn set_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `name`.
+    pub fn clear_name(&mut self) -> &mut Self {
+        self.0.clear("name");
+        self
+    }
+
+    /// Sets `signature-type`.
+    ///
+    /// Apply to.
+    pub fn set_signature_type(&mut self, value: impl Into<SignaturesSignatureType>) -> &mut Self {
+        self.0
+            .set("signature-type", Value::Text(value.into().as_str().into()));
+        self
+    }
+
+    /// Clears `signature-type`.
+    pub fn clear_signature_type(&mut self) -> &mut Self {
+        self.0.clear("signature-type");
+        self
+    }
+
+    /// Sets `attack-type`.
+    ///
+    /// Attack type.
+    pub fn set_attack_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("attack-type", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `attack-type`.
+    pub fn clear_attack_type(&mut self) -> &mut Self {
+        self.0.clear("attack-type");
+        self
+    }
+
+    /// Sets `systems`.
+    ///
+    /// Systems. One system on each line. A space in a name is %20. The order has no meaning.
+    pub fn set_systems(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("systems", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `systems`.
+    pub fn clear_systems(&mut self) -> &mut Self {
+        self.0.clear("systems");
+        self
+    }
+
+    /// Sets `accuracy`.
+    ///
+    /// Accuracy.
+    pub fn set_accuracy(&mut self, value: impl Into<SignaturesAccuracy>) -> &mut Self {
+        self.0
+            .set("accuracy", Value::Text(value.into().as_str().into()));
+        self
+    }
+
+    /// Clears `accuracy`.
+    pub fn clear_accuracy(&mut self) -> &mut Self {
+        self.0.clear("accuracy");
+        self
+    }
+
+    /// Sets `risk`.
+    ///
+    /// Risk.
+    pub fn set_risk(&mut self, value: impl Into<SignaturesRisk>) -> &mut Self {
+        self.0
+            .set("risk", Value::Text(value.into().as_str().into()));
+        self
+    }
+
+    /// Clears `risk`.
+    pub fn clear_risk(&mut self) -> &mut Self {
+        self.0.clear("risk");
+        self
+    }
+
+    /// Sets `description`.
+    ///
+    /// Description.
+    pub fn set_description(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("description", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `description`.
+    pub fn clear_description(&mut self) -> &mut Self {
+        self.0.clear("description");
+        self
+    }
+
+    /// Sets `rule`.
+    ///
+    /// Rule.
+    pub fn set_rule(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("rule", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `rule`.
+    pub fn clear_rule(&mut self) -> &mut Self {
+        self.0.clear("rule");
+        self
+    }
 }
 
 read_kind! {
     /// asm/sub-violations/evasions.
     ///
-    /// Kind `asm/sub-violations/evasions`. Access: refer.
-    SubViolationsEvasions, "asm/sub-violations/evasions", Refer
+    /// Kind `asm/sub-violations/evasions`. Access: read.
+    SubViolationsEvasions, "asm/sub-violations/evasions", Read
+}
+
+impl<'v> SubViolationsEvasions<'v> {
+    /// allow-microservice-override. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_microservice_override(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-microservice-override")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// examples.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn examples(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("examples")
+    }
+
+    /// full-description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn full_description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("full-description")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// risk.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn risk(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("risk")
+    }
 }
 
 read_kind! {
     /// asm/sub-violations/http-protocols.
     ///
-    /// Kind `asm/sub-violations/http-protocols`. Access: refer.
-    SubViolationsHttpProtocols, "asm/sub-violations/http-protocols", Refer
+    /// Kind `asm/sub-violations/http-protocols`. Access: read.
+    SubViolationsHttpProtocols, "asm/sub-violations/http-protocols", Read
+}
+
+impl<'v> SubViolationsHttpProtocols<'v> {
+    /// allow-microservice-override. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_microservice_override(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-microservice-override")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// examples.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn examples(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("examples")
+    }
+
+    /// full-description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn full_description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("full-description")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// risk.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn risk(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("risk")
+    }
 }
 
 read_kind! {
     /// asm/sub-violations/web-services-securities.
     ///
-    /// Kind `asm/sub-violations/web-services-securities`. Access: refer.
-    SubViolationsWebServicesSecurities, "asm/sub-violations/web-services-securities", Refer
+    /// Kind `asm/sub-violations/web-services-securities`. Access: read.
+    SubViolationsWebServicesSecurities, "asm/sub-violations/web-services-securities", Read
+}
+
+impl<'v> SubViolationsWebServicesSecurities<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// examples.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn examples(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("examples")
+    }
+
+    /// full-description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn full_description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("full-description")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// risk.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn risk(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("risk")
+    }
 }
 
 read_kind! {
     /// asm/tags.
     ///
-    /// Kind `asm/tags`. Access: refer.
-    Tags, "asm/tags", Refer
+    /// Kind `asm/tags`. Access: read.
+    Tags, "asm/tags", Read
+}
+
+impl<'v> Tags<'v> {
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
 }
 
 read_kind! {
     /// asm/tasks/api-protection-profile-config.
     ///
-    /// Kind `asm/tasks/api-protection-profile-config`. Access: refer.
-    TasksApiProtectionProfileConfig, "asm/tasks/api-protection-profile-config", Refer
+    /// Kind `asm/tasks/api-protection-profile-config`. Access: read.
+    TasksApiProtectionProfileConfig, "asm/tasks/api-protection-profile-config", Read
+}
+
+impl<'v> TasksApiProtectionProfileConfig<'v> {
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// policy-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn policy_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("policy-name")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksApiProtectionProfileConfigStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/api-protection-profile-config`.
+    TasksApiProtectionProfileConfigStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/apply-policy.
     ///
-    /// Kind `asm/tasks/apply-policy`. Access: refer.
-    TasksApplyPolicy, "asm/tasks/apply-policy", Refer
+    /// Kind `asm/tasks/apply-policy`. Access: read.
+    TasksApplyPolicy, "asm/tasks/apply-policy", Read
+}
+
+impl<'v> TasksApplyPolicy<'v> {
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksApplyPolicyStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/apply-policy`.
+    TasksApplyPolicyStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/apply-server-technologies.
     ///
-    /// Kind `asm/tasks/apply-server-technologies`. Access: refer.
-    TasksApplyServerTechnologies, "asm/tasks/apply-server-technologies", Refer
+    /// Kind `asm/tasks/apply-server-technologies`. Access: read.
+    TasksApplyServerTechnologies, "asm/tasks/apply-server-technologies", Read
+}
+
+impl<'v> TasksApplyServerTechnologies<'v> {
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// get-messages-only. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn get_messages_only(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("get-messages-only")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// include-implied-server-technologies. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn include_implied_server_technologies(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-implied-server-technologies")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// server-technology-references.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn server_technology_references(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("server-technology-references")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksApplyServerTechnologiesStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/apply-server-technologies`.
+    TasksApplyServerTechnologiesStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/associate-idl-files-to-graphql-profile.
     ///
-    /// Kind `asm/tasks/associate-idl-files-to-graphql-profile`. Access: refer.
-    TasksAssociateIdlFilesToGraphqlProfile, "asm/tasks/associate-idl-files-to-graphql-profile", Refer
+    /// Kind `asm/tasks/associate-idl-files-to-graphql-profile`. Access: read.
+    TasksAssociateIdlFilesToGraphqlProfile, "asm/tasks/associate-idl-files-to-graphql-profile", Read
+}
+
+impl<'v> TasksAssociateIdlFilesToGraphqlProfile<'v> {
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksAssociateIdlFilesToGraphqlProfileStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/associate-idl-files-to-graphql-profile`.
+    TasksAssociateIdlFilesToGraphqlProfileStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/associate-json-validation-files-to-json-profile.
     ///
-    /// Kind `asm/tasks/associate-json-validation-files-to-json-profile`. Access: refer.
-    TasksAssociateJsonValidationFilesToJsonProfile, "asm/tasks/associate-json-validation-files-to-json-profile", Refer
+    /// Kind `asm/tasks/associate-json-validation-files-to-json-profile`. Access: read.
+    TasksAssociateJsonValidationFilesToJsonProfile, "asm/tasks/associate-json-validation-files-to-json-profile", Read
+}
+
+impl<'v> TasksAssociateJsonValidationFilesToJsonProfile<'v> {
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// follow-schema-links. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn follow_schema_links(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("follow-schema-links")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// json-validation-files.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn json_validation_files(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("json-validation-files")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(
+        &self,
+    ) -> Result<Option<TasksAssociateJsonValidationFilesToJsonProfileStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/associate-json-validation-files-to-json-profile`.
+    TasksAssociateJsonValidationFilesToJsonProfileStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/associate-xml-validation-files-to-xml-profile.
     ///
-    /// Kind `asm/tasks/associate-xml-validation-files-to-xml-profile`. Access: refer.
-    TasksAssociateXmlValidationFilesToXmlProfile, "asm/tasks/associate-xml-validation-files-to-xml-profile", Refer
+    /// Kind `asm/tasks/associate-xml-validation-files-to-xml-profile`. Access: read.
+    TasksAssociateXmlValidationFilesToXmlProfile, "asm/tasks/associate-xml-validation-files-to-xml-profile", Read
+}
+
+impl<'v> TasksAssociateXmlValidationFilesToXmlProfile<'v> {
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// follow-schema-links. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn follow_schema_links(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("follow-schema-links")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(
+        &self,
+    ) -> Result<Option<TasksAssociateXmlValidationFilesToXmlProfileStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+
+    /// xml-validation-files.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn xml_validation_files(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("xml-validation-files")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/associate-xml-validation-files-to-xml-profile`.
+    TasksAssociateXmlValidationFilesToXmlProfileStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/bulk.
     ///
-    /// Kind `asm/tasks/bulk`. Access: refer.
-    TasksBulk, "asm/tasks/bulk", Refer
+    /// Kind `asm/tasks/bulk`. Access: read.
+    TasksBulk, "asm/tasks/bulk", Read
+}
+
+impl<'v> TasksBulk<'v> {
+    /// asm-bulk-deploy-file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn asm_bulk_deploy_file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("asm-bulk-deploy-file")
+    }
+
+    /// bulk-deploy-file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bulk_deploy_file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("bulk-deploy-file")
+    }
+
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// errors.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn errors(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("errors")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksBulkStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+
+    /// timeout-seconds. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn timeout_seconds(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("timeout-seconds")
+    }
+
+    /// transaction. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn transaction(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("transaction")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/bulk`.
+    TasksBulkStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/check-signatures.
     ///
-    /// Kind `asm/tasks/check-signatures`. Access: refer.
-    TasksCheckSignatures, "asm/tasks/check-signatures", Refer
+    /// Kind `asm/tasks/check-signatures`. Access: read.
+    TasksCheckSignatures, "asm/tasks/check-signatures", Read
+}
+
+impl<'v> TasksCheckSignatures<'v> {
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksCheckSignaturesStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/check-signatures`.
+    TasksCheckSignaturesStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/check-threat-campaigns.
     ///
-    /// Kind `asm/tasks/check-threat-campaigns`. Access: refer.
-    TasksCheckThreatCampaigns, "asm/tasks/check-threat-campaigns", Refer
+    /// Kind `asm/tasks/check-threat-campaigns`. Access: read.
+    TasksCheckThreatCampaigns, "asm/tasks/check-threat-campaigns", Read
+}
+
+impl<'v> TasksCheckThreatCampaigns<'v> {
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksCheckThreatCampaignsStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/check-threat-campaigns`.
+    TasksCheckThreatCampaignsStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/export-data-protection.
     ///
-    /// Kind `asm/tasks/export-data-protection`. Access: refer.
-    TasksExportDataProtection, "asm/tasks/export-data-protection", Refer
+    /// Kind `asm/tasks/export-data-protection`. Access: read.
+    TasksExportDataProtection, "asm/tasks/export-data-protection", Read
+}
+
+impl<'v> TasksExportDataProtection<'v> {
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// filename.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filename(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filename")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// inline. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn inline(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("inline")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksExportDataProtectionStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/export-data-protection`.
+    TasksExportDataProtectionStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/export-policy.
     ///
-    /// Kind `asm/tasks/export-policy`. Access: refer.
-    TasksExportPolicy, "asm/tasks/export-policy", Refer
+    /// Kind `asm/tasks/export-policy`. Access: read.
+    TasksExportPolicy, "asm/tasks/export-policy", Read
+}
+
+impl<'v> TasksExportPolicy<'v> {
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// export-suggestions. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn export_suggestions(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("export-suggestions")
+    }
+
+    /// filename.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filename(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filename")
+    }
+
+    /// format. Default: `xml`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("format")
+    }
+
+    /// format-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("format-enums")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// include-vulnerability-assessment-configuration-and-data. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn include_vulnerability_assessment_configuration_and_data(
+        &self,
+    ) -> Result<Option<bool>, Error> {
+        self.0
+            .flag("include-vulnerability-assessment-configuration-and-data")
+    }
+
+    /// inline. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn inline(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("inline")
+    }
+
+    /// is-base64. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_base64(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-base64")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// minimal. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn minimal(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("minimal")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksExportPolicyStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/export-policy`.
+    TasksExportPolicyStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/export-policy-template.
     ///
-    /// Kind `asm/tasks/export-policy-template`. Access: refer.
-    TasksExportPolicyTemplate, "asm/tasks/export-policy-template", Refer
+    /// Kind `asm/tasks/export-policy-template`. Access: read.
+    TasksExportPolicyTemplate, "asm/tasks/export-policy-template", Read
+}
+
+impl<'v> TasksExportPolicyTemplate<'v> {
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// filename.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filename(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filename")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// inline. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn inline(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("inline")
+    }
+
+    /// is-base64. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_base64(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-base64")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksExportPolicyTemplateStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/export-policy-template`.
+    TasksExportPolicyTemplateStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/export-requests.
     ///
-    /// Kind `asm/tasks/export-requests`. Access: refer.
-    TasksExportRequests, "asm/tasks/export-requests", Refer
+    /// Kind `asm/tasks/export-requests`. Access: read.
+    TasksExportRequests, "asm/tasks/export-requests", Read
+}
+
+impl<'v> TasksExportRequests<'v> {
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// filename.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filename(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filename")
+    }
+
+    /// filter.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filter(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filter")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// inline. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn inline(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("inline")
+    }
+
+    /// is-base64. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_base64(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-base64")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// order-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("order-by")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksExportRequestsStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/export-requests`.
+    TasksExportRequestsStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/export-signatures.
     ///
-    /// Kind `asm/tasks/export-signatures`. Access: refer.
-    TasksExportSignatures, "asm/tasks/export-signatures", Refer
+    /// Kind `asm/tasks/export-signatures`. Access: read.
+    TasksExportSignatures, "asm/tasks/export-signatures", Read
+}
+
+impl<'v> TasksExportSignatures<'v> {
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// filename.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filename(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filename")
+    }
+
+    /// format. Default: `xml`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("format")
+    }
+
+    /// format-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("format-enums")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// inline. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn inline(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("inline")
+    }
+
+    /// is-base64. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_base64(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-base64")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// signatures-filter.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn signatures_filter(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("signatures-filter")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksExportSignaturesStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+
+    /// tag.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tag(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("tag")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/export-signatures`.
+    TasksExportSignaturesStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/export-suggestions.
     ///
-    /// Kind `asm/tasks/export-suggestions`. Access: refer.
-    TasksExportSuggestions, "asm/tasks/export-suggestions", Refer
+    /// Kind `asm/tasks/export-suggestions`. Access: read.
+    TasksExportSuggestions, "asm/tasks/export-suggestions", Read
+}
+
+impl<'v> TasksExportSuggestions<'v> {
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// filename.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filename(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filename")
+    }
+
+    /// filter.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filter(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filter")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// inline. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn inline(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("inline")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksExportSuggestionsStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/export-suggestions`.
+    TasksExportSuggestionsStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/export-to-file.
     ///
-    /// Kind `asm/tasks/export-to-file`. Access: refer.
-    TasksExportToFile, "asm/tasks/export-to-file", Refer
+    /// Kind `asm/tasks/export-to-file`. Access: read.
+    TasksExportToFile, "asm/tasks/export-to-file", Read
+}
+
+impl<'v> TasksExportToFile<'v> {
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// filename.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filename(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filename")
+    }
+
+    /// filter.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filter(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filter")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// inline. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn inline(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("inline")
+    }
+
+    /// is-base64. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_base64(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-base64")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// order-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("order-by")
+    }
+
+    /// rest-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn rest_path(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("rest-path")
+    }
+
+    /// rest-path-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn rest_path_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("rest-path-enums")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksExportToFileStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/export-to-file`.
+    TasksExportToFileStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/get-vulnerability-assessment-subscriptions.
     ///
-    /// Kind `asm/tasks/get-vulnerability-assessment-subscriptions`. Access: refer.
-    TasksGetVulnerabilityAssessmentSubscriptions, "asm/tasks/get-vulnerability-assessment-subscriptions", Refer
+    /// Kind `asm/tasks/get-vulnerability-assessment-subscriptions`. Access: read.
+    TasksGetVulnerabilityAssessmentSubscriptions, "asm/tasks/get-vulnerability-assessment-subscriptions", Read
+}
+
+impl<'v> TasksGetVulnerabilityAssessmentSubscriptions<'v> {
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(
+        &self,
+    ) -> Result<Option<TasksGetVulnerabilityAssessmentSubscriptionsStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/get-vulnerability-assessment-subscriptions`.
+    TasksGetVulnerabilityAssessmentSubscriptionsStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/import-certificate.
     ///
-    /// Kind `asm/tasks/import-certificate`. Access: refer.
-    TasksImportCertificate, "asm/tasks/import-certificate", Refer
+    /// Kind `asm/tasks/import-certificate`. Access: read.
+    TasksImportCertificate, "asm/tasks/import-certificate", Read
+}
+
+impl<'v> TasksImportCertificate<'v> {
+    /// certificate-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn certificate_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("certificate-name")
+    }
+
+    /// certificate-type. Default: `client`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn certificate_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("certificate-type")
+    }
+
+    /// certificate-type-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn certificate_type_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("certificate-type-enums")
+    }
+
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// filename.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filename(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filename")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// save-expired-or-untrusted-certificate. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn save_expired_or_untrusted_certificate(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("save-expired-or-untrusted-certificate")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksImportCertificateStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/import-certificate`.
+    TasksImportCertificateStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/import-data-protection.
     ///
-    /// Kind `asm/tasks/import-data-protection`. Access: refer.
-    TasksImportDataProtection, "asm/tasks/import-data-protection", Refer
+    /// Kind `asm/tasks/import-data-protection`. Access: read.
+    TasksImportDataProtection, "asm/tasks/import-data-protection", Read
+}
+
+impl<'v> TasksImportDataProtection<'v> {
+    /// algorithm-selection.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn algorithm_selection(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("algorithm-selection")
+    }
+
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// filename.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filename(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filename")
+    }
+
+    /// grace-accepting-interval-in-minutes. Default: `2880`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn grace_accepting_interval_in_minutes(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("grace-accepting-interval-in-minutes")
+    }
+
+    /// grace-signing-interval-in-minutes. Default: `30`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn grace_signing_interval_in_minutes(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("grace-signing-interval-in-minutes")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// import-text.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn import_text(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("import-text")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksImportDataProtectionStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/import-data-protection`.
+    TasksImportDataProtectionStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/import-open-api.
     ///
-    /// Kind `asm/tasks/import-open-api`. Access: refer.
-    TasksImportOpenApi, "asm/tasks/import-open-api", Refer
+    /// Kind `asm/tasks/import-open-api`. Access: read.
+    TasksImportOpenApi, "asm/tasks/import-open-api", Read
+}
+
+impl<'v> TasksImportOpenApi<'v> {
+    /// api-content-format. Default: `json`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_content_format(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("api-content-format")
+    }
+
+    /// api-content-format-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_content_format_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("api-content-format-enums")
+    }
+
+    /// api-type. Default: `swagger`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("api-type")
+    }
+
+    /// api-type-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_type_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("api-type-enums")
+    }
+
+    /// application-language. Default: `utf-8`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn application_language(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("application-language")
+    }
+
+    /// application-language-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn application_language_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("application-language-enums")
+    }
+
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// filename.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filename(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filename")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-base64. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_base64(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-base64")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// policy-description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn policy_description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("policy-description")
+    }
+
+    /// policy-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn policy_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("policy-name")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksImportOpenApiStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+
+    /// username.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("username")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/import-open-api`.
+    TasksImportOpenApiStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/import-policy.
     ///
-    /// Kind `asm/tasks/import-policy`. Access: refer.
-    TasksImportPolicy, "asm/tasks/import-policy", Refer
+    /// Kind `asm/tasks/import-policy`. Access: read.
+    TasksImportPolicy, "asm/tasks/import-policy", Read
+}
+
+impl<'v> TasksImportPolicy<'v> {
+    /// application-language-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn application_language_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("application-language-enums")
+    }
+
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// filename.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filename(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filename")
+    }
+
+    /// get-policy-attributes-only. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn get_policy_attributes_only(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("get-policy-attributes-only")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-base64. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_base64(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-base64")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// policy-description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn policy_description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("policy-description")
+    }
+
+    /// policy-type. Default: `parent`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn policy_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("policy-type")
+    }
+
+    /// policy-type-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn policy_type_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("policy-type-enums")
+    }
+
+    /// retain-inheritance-settings. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn retain_inheritance_settings(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("retain-inheritance-settings")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksImportPolicyStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/import-policy`.
+    TasksImportPolicyStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/import-policy-template.
     ///
-    /// Kind `asm/tasks/import-policy-template`. Access: refer.
-    TasksImportPolicyTemplate, "asm/tasks/import-policy-template", Refer
+    /// Kind `asm/tasks/import-policy-template`. Access: read.
+    TasksImportPolicyTemplate, "asm/tasks/import-policy-template", Read
+}
+
+impl<'v> TasksImportPolicyTemplate<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// filename.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filename(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filename")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-base64. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_base64(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-base64")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksImportPolicyTemplateStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+
+    /// title.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn title(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("title")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/import-policy-template`.
+    TasksImportPolicyTemplateStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/import-vulnerabilities.
     ///
-    /// Kind `asm/tasks/import-vulnerabilities`. Access: refer.
-    TasksImportVulnerabilities, "asm/tasks/import-vulnerabilities", Refer
+    /// Kind `asm/tasks/import-vulnerabilities`. Access: read.
+    TasksImportVulnerabilities, "asm/tasks/import-vulnerabilities", Read
+}
+
+impl<'v> TasksImportVulnerabilities<'v> {
+    /// domain-names.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn domain_names(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("domain-names")
+    }
+
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// filename.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filename(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filename")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// import-all-domain-names. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn import_all_domain_names(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("import-all-domain-names")
+    }
+
+    /// is-base64. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_base64(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-base64")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// only-get-domain-names. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn only_get_domain_names(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("only-get-domain-names")
+    }
+
+    /// scan-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn scan_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("scan-id")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksImportVulnerabilitiesStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+
+    /// subscription-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscription_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("subscription-id")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/import-vulnerabilities`.
+    TasksImportVulnerabilitiesStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/initiate-vulnerability-assessment.
     ///
-    /// Kind `asm/tasks/initiate-vulnerability-assessment`. Access: refer.
-    TasksInitiateVulnerabilityAssessment, "asm/tasks/initiate-vulnerability-assessment", Refer
+    /// Kind `asm/tasks/initiate-vulnerability-assessment`. Access: read.
+    TasksInitiateVulnerabilityAssessment, "asm/tasks/initiate-vulnerability-assessment", Read
+}
+
+impl<'v> TasksInitiateVulnerabilityAssessment<'v> {
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksInitiateVulnerabilityAssessmentStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+
+    /// subscription-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscription_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("subscription-id")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/initiate-vulnerability-assessment`.
+    TasksInitiateVulnerabilityAssessmentStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/policy-diff.
     ///
-    /// Kind `asm/tasks/policy-diff`. Access: refer.
-    TasksPolicyDiff, "asm/tasks/policy-diff", Refer
+    /// Kind `asm/tasks/policy-diff`. Access: read.
+    TasksPolicyDiff, "asm/tasks/policy-diff", Read
+}
+
+impl<'v> TasksPolicyDiff<'v> {
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksPolicyDiffStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/policy-diff`.
+    TasksPolicyDiffStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/policy-merge.
     ///
-    /// Kind `asm/tasks/policy-merge`. Access: refer.
-    TasksPolicyMerge, "asm/tasks/policy-merge", Refer
+    /// Kind `asm/tasks/policy-merge`. Access: read.
+    TasksPolicyMerge, "asm/tasks/policy-merge", Read
+}
+
+impl<'v> TasksPolicyMerge<'v> {
+    /// add-missing-entities-to-first. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn add_missing_entities_to_first(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("add-missing-entities-to-first")
+    }
+
+    /// add-missing-entities-to-second. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn add_missing_entities_to_second(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("add-missing-entities-to-second")
+    }
+
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// handle-common-entities. Default: `ignore`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn handle_common_entities(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("handle-common-entities")
+    }
+
+    /// handle-common-entities-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn handle_common_entities_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("handle-common-entities-enums")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// item-filter.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn item_filter(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("item-filter")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksPolicyMergeStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/policy-merge`.
+    TasksPolicyMergeStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/resolve-vulnerabilities.
     ///
-    /// Kind `asm/tasks/resolve-vulnerabilities`. Access: refer.
-    TasksResolveVulnerabilities, "asm/tasks/resolve-vulnerabilities", Refer
+    /// Kind `asm/tasks/resolve-vulnerabilities`. Access: read.
+    TasksResolveVulnerabilities, "asm/tasks/resolve-vulnerabilities", Read
+}
+
+impl<'v> TasksResolveVulnerabilities<'v> {
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// get-pre-resolve-messages. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn get_pre_resolve_messages(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("get-pre-resolve-messages")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// stage-vulnerabilities. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn stage_vulnerabilities(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("stage-vulnerabilities")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksResolveVulnerabilitiesStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+
+    /// vulnerability-references.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn vulnerability_references(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("vulnerability-references")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/resolve-vulnerabilities`.
+    TasksResolveVulnerabilitiesStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/terminate-vulnerability-assessment.
     ///
-    /// Kind `asm/tasks/terminate-vulnerability-assessment`. Access: refer.
-    TasksTerminateVulnerabilityAssessment, "asm/tasks/terminate-vulnerability-assessment", Refer
+    /// Kind `asm/tasks/terminate-vulnerability-assessment`. Access: read.
+    TasksTerminateVulnerabilityAssessment, "asm/tasks/terminate-vulnerability-assessment", Read
+}
+
+impl<'v> TasksTerminateVulnerabilityAssessment<'v> {
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksTerminateVulnerabilityAssessmentStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/terminate-vulnerability-assessment`.
+    TasksTerminateVulnerabilityAssessmentStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/update-enforcer.
     ///
-    /// Kind `asm/tasks/update-enforcer`. Access: refer.
-    TasksUpdateEnforcer, "asm/tasks/update-enforcer", Refer
+    /// Kind `asm/tasks/update-enforcer`. Access: read.
+    TasksUpdateEnforcer, "asm/tasks/update-enforcer", Read
+}
+
+impl<'v> TasksUpdateEnforcer<'v> {
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksUpdateEnforcerStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/update-enforcer`.
+    TasksUpdateEnforcerStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/update-signatures.
     ///
-    /// Kind `asm/tasks/update-signatures`. Access: refer.
-    TasksUpdateSignatures, "asm/tasks/update-signatures", Refer
+    /// Kind `asm/tasks/update-signatures`. Access: read.
+    TasksUpdateSignatures, "asm/tasks/update-signatures", Read
+}
+
+impl<'v> TasksUpdateSignatures<'v> {
+    /// allow-older-timestamp. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_older_timestamp(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-older-timestamp")
+    }
+
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// filename.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filename(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filename")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-base64. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_base64(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-base64")
+    }
+
+    /// is-user-defined. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_user_defined(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-user-defined")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksUpdateSignaturesStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/update-signatures`.
+    TasksUpdateSignaturesStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/tasks/update-threat-campaigns.
     ///
-    /// Kind `asm/tasks/update-threat-campaigns`. Access: refer.
-    TasksUpdateThreatCampaigns, "asm/tasks/update-threat-campaigns", Refer
+    /// Kind `asm/tasks/update-threat-campaigns`. Access: read.
+    TasksUpdateThreatCampaigns, "asm/tasks/update-threat-campaigns", Read
+}
+
+impl<'v> TasksUpdateThreatCampaigns<'v> {
+    /// allow-older-timestamp. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_older_timestamp(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-older-timestamp")
+    }
+
+    /// end-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("end-time")
+    }
+
+    /// execution-start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn execution_start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("execution-start-time")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// filename.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filename(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("filename")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-base64. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_base64(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-base64")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// start-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("start-time")
+    }
+
+    /// status. Default: `NEW`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<TasksUpdateThreatCampaignsStatus>, Error> {
+        self.0.word("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+}
+
+words! {
+    /// The words of `status` of `asm/tasks/update-threat-campaigns`.
+    TasksUpdateThreatCampaignsStatus {
+        New = "NEW",
+        Completed = "COMPLETED",
+        Failure = "FAILURE",
+    }
 }
 
 read_kind! {
     /// asm/threat-campaign-statuses.
     ///
-    /// Kind `asm/threat-campaign-statuses`. Access: refer.
-    ThreatCampaignStatuses, "asm/threat-campaign-statuses", Refer
+    /// Kind `asm/threat-campaign-statuses`. Access: read.
+    ThreatCampaignStatuses, "asm/threat-campaign-statuses", Read
+}
+
+impl<'v> ThreatCampaignStatuses<'v> {
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// load-time. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn load_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("load-time")
+    }
+
+    /// modified-threat-campaigns.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn modified_threat_campaigns(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("modified-threat-campaigns")
+    }
+
+    /// threat-campaigns-added. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn threat_campaigns_added(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("threat-campaigns-added")
+    }
+
+    /// threat-campaigns-deleted. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn threat_campaigns_deleted(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("threat-campaigns-deleted")
+    }
+
+    /// threat-campaigns-total. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn threat_campaigns_total(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("threat-campaigns-total")
+    }
+
+    /// threat-campaigns-updated. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn threat_campaigns_updated(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("threat-campaigns-updated")
+    }
+
+    /// timestamp. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn timestamp(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("timestamp")
+    }
+
+    /// update-mode. Default: `Scheduled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn update_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("update-mode")
+    }
+
+    /// update-mode-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn update_mode_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("update-mode-enums")
+    }
+
+    /// updated-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn updated_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("updated-by")
+    }
 }
 
 read_kind! {
     /// asm/threat-campaigns.
     ///
-    /// Kind `asm/threat-campaigns`. Access: refer.
-    ThreatCampaigns, "asm/threat-campaigns", Refer
+    /// Kind `asm/threat-campaigns`. Access: read.
+    ThreatCampaigns, "asm/threat-campaigns", Read
+}
+
+impl<'v> ThreatCampaigns<'v> {
+    /// collateral-damage.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn collateral_damage(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("collateral-damage")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// display-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn display_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("display-name")
+    }
+
+    /// first-observed. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn first_observed(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-observed")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// intent.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn intent(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("intent")
+    }
+
+    /// last-observed. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_observed(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-observed")
+    }
+
+    /// last-update-micros. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// malwares.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn malwares(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("malwares")
+    }
+
+    /// payload-analysis.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn payload_analysis(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("payload-analysis")
+    }
+
+    /// payload-tactics.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn payload_tactics(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("payload-tactics")
+    }
+
+    /// prevention.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn prevention(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("prevention")
+    }
+
+    /// references.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn references(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("references")
+    }
+
+    /// remediation.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn remediation(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("remediation")
+    }
+
+    /// risk. Default: `high`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn risk(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("risk")
+    }
+
+    /// risk-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn risk_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("risk-enums")
+    }
+
+    /// source-datetime. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("source-datetime")
+    }
+
+    /// status. Default: `active`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("status")
+    }
+
+    /// status-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn status_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("status-enums")
+    }
+
+    /// system.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn system(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("system")
+    }
+
+    /// target-info.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn target_info(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("target-info")
+    }
+
+    /// threat-actor-description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn threat_actor_description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("threat-actor-description")
+    }
+
+    /// threat-actor-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn threat_actor_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("threat-actor-name")
+    }
 }
 
 read_kind! {
     /// asm/violations.
     ///
-    /// Kind `asm/violations`. Access: refer.
-    Violations, "asm/violations", Refer
+    /// Kind `asm/violations`. Access: read.
+    Violations, "asm/violations", Read
+}
+
+impl<'v> Violations<'v> {
+    /// allow-session-tracking. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_session_tracking(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-session-tracking")
+    }
+
+    /// allow-session-tracking-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_session_tracking_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("allow-session-tracking-enums")
+    }
+
+    /// allow-violation-access. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_violation_access(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-violation-access")
+    }
+
+    /// deleted-datetime. Unit: seconds since 1970. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn deleted_datetime(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("deleted-datetime")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// examples.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn examples(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("examples")
+    }
+
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// is-deleted. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_deleted(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-deleted")
+    }
+
+    /// is-user-defined. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn is_user_defined(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("is-user-defined")
+    }
+
+    /// risk.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn risk(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("risk")
+    }
+
+    /// severity. Default: `emergency`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn severity(&self) -> Result<Option<ViolationsSeverity>, Error> {
+        self.0.word("severity")
+    }
+
+    /// severity-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn severity_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("severity-enums")
+    }
+
+    /// title.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn title(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("title")
+    }
+
+    /// type. Default: `none`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<ViolationsType>, Error> {
+        self.0.word("type")
+    }
+
+    /// type-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("type-enums")
+    }
+}
+
+words! {
+    /// The words of `severity` of `asm/violations`.
+    ViolationsSeverity {
+        Critical = "critical",
+        Emergency = "emergency",
+        ErrorObject = "error",
+        Informational = "informational",
+        Notice = "notice",
+        Warning = "warning",
+    }
+}
+
+words! {
+    /// The words of `type` of `asm/violations`.
+    ViolationsType {
+        AccessViolation = "access-violation",
+        CookieViolation = "cookie-violation",
+        InputViolation = "input-violation",
+        LengthViolation = "length-violation",
+        NegativeSecurityViolation = "negative-security-violation",
+        None = "none",
+        RfcViolation = "rfc-violation",
+    }
 }
 
 read_kind! {
     /// asm/virtual-server-profiles.
     ///
-    /// Kind `asm/virtual-server-profiles`. Access: refer.
-    VirtualServerProfiles, "asm/virtual-server-profiles", Refer
+    /// Kind `asm/virtual-server-profiles`. Access: read.
+    VirtualServerProfiles, "asm/virtual-server-profiles", Read
+}
+
+impl<'v> VirtualServerProfiles<'v> {
+    /// id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("id")
+    }
+
+    /// profile-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn profile_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("profile-name")
+    }
+
+    /// profile-type. Default: `ipip`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn profile_type(&self) -> Result<Option<VirtualServerProfilesProfileType>, Error> {
+        self.0.word("profile-type")
+    }
+
+    /// profile-type-enums.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn profile_type_enums(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("profile-type-enums")
+    }
+
+    /// virtual-server-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn virtual_server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("virtual-server-name")
+    }
+}
+
+words! {
+    /// The words of `profile-type` of `asm/virtual-server-profiles`.
+    VirtualServerProfilesProfileType {
+        Access = "access",
+        Botdefenseasm = "botdefenseasm",
+        Http = "http",
+        Ipip = "ipip",
+        Tcp = "tcp",
+        Websecurity = "websecurity",
+    }
 }
 
 read_kind! {

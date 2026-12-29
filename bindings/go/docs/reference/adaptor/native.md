@@ -9,43 +9,50 @@ this process through cgo.
 
 ## Which calls need the package
 
-Every call of the front door needs `adaptor/native`. The bridge starts one
-process for each call, so it cannot hold a session, a transaction or a run.
+Use `adaptor/native` for operations that hold a session, a transaction or a run.
 
 | Need | Package | cgo |
 |---|---|---|
 | `Open`, `Device`, `Load`, `Transaction`, `Run`, `Outcome` | `adaptor/native` | Yes |
 | `RestDriver.Inspect`, `TmshDriver.Read`, `TmshWriter`, `Drivers.PreviewEstate`, timing and connection samples | `adaptor/native` | Yes |
 | Your `transport.Exchange` for a connection | `transport` (the interface), `adaptor/native` (the connection) | Yes |
-| Plans of an estate from saved observations, the model drafts, the profile decoders | The bridge | No |
+| Plans of an estate from saved observations, the model drafts, the profile decoders | `bigip.Client` | Yes |
 | The error taxonomy: `bigip.Error`, `bigip.Retryable` | `bigip` | No |
 
-The package needs a C compiler and `libbigip-control.a`. It finds the library in
-the folder of the package, or in a folder of `CGO_LDFLAGS`, for example
+The SDK needs a C compiler and `libbigip-control.a`. It finds the library in
+`adaptor/native`, or in a folder of `CGO_LDFLAGS`, for example
 `CGO_LDFLAGS=-L/opt/bigip/lib`. Without cgo the package has only its value types,
 so a program that calls `Open` does not compile.
 
 ## Open an adaptor
 
 ```go
+// Make a connection to a device. It opens at the first read.
 https, err := native.HTTPS("bigip.example:443", "deploy", native.TLSOptions{})
 if err != nil {
 	return err
 }
 defer https.Close()
+
+// Use the content of an archive as a second device.
 lab, err := native.Bytes("lab.ucs", content)
 if err != nil {
 	return err
 }
 defer lab.Close()
-adaptor, err := native.Open(ctx, native.Drivers{
-	"east-a": {native.RestDriver{Connection: https}},
-	"lab":    {native.ArchiveDriver{Connection: lab}},
+
+// Give each device a name, and tell which driver reads it. The journal keeps the state of
+// each change, for a recovery after a crash.
+adaptor, err := native.OpenDrivers(ctx, map[string]native.Driver{
+	"east-a": native.RestDriver{Connection: https},
+	"lab":    native.ArchiveDriver{Connection: lab},
 }, native.Providers{Journal: "/var/lib/shop/journal", Secrets: resolver, Credentials: password})
 if err != nil {
 	return err
 }
 defer adaptor.Close()
+
+// Select one device by its name. This step does not connect.
 device, err := adaptor.Device("east-a")
 ```
 
@@ -72,7 +79,8 @@ A `Connection` is the transport to one authority. It holds no password.
   do not permit.
 - A driver keeps a copy of its connection, so you can close yours after `Open`.
 
-A driver takes a connection. It is a Go value:
+A driver takes a connection. It is a Go value. A `*Connection` is also a driver: the
+library then selects the driver of the transport.
 
 - `RestDriver{Connection, Tmui}`: iControl REST, for reads and writes.
 - `TmshDriver{Connection, Tmui, ASM, Shell}`: tmsh, for reads and writes. `ASM`
@@ -82,12 +90,23 @@ A driver takes a connection. It is a Go value:
   the Configuration utility writes. It is only the `Tmui` option of a REST or a
   tmsh driver.
 
-`Drivers` give each authority one driver or more, in order, such as
-`native.Drivers{"east-a": {native.TmshDriver{Connection: fixture}, native.RestDriver{Connection: exchange}}}`.
-A read uses the next driver only when the one before it did not send. A write
-goes through the first driver that carries the whole change. More than one
-driver for an authority must all be REST or tmsh drivers: another list is the
-error `bigip.adaptor.drivers`.
+Pass one driver per authority to `OpenDrivers`. Use a list to set the order
+and a cache to keep recent observations. These wrappers can nest.
+
+```go
+ordered := native.NewListDriver(native.Ordered,
+    native.TmshDriver{Connection: shell}, native.RestDriver{Connection: https})
+cached := native.NewCachedDriver(ordered, native.CacheOptions{
+    MaxAge: 5 * time.Minute, MaxBytes: 64 << 20,
+})
+adaptor, err := native.OpenDrivers(ctx, map[string]native.Driver{"east-a": cached}, providers)
+```
+
+A read uses the next driver only when the previous one did not send. The first
+driver that can carry the whole change writes it. If the list must split a
+change into groups, call `Transaction.AcceptOrdered` before submitting.
+Existing `Open` calls with a `native.Drivers` map still use ordered entries.
+[See the shared driver tree and cache rules](../../../../../docs/design/api/adaptor.md#trees-of-drivers).
 
 `Providers` has three fields:
 
@@ -107,15 +126,42 @@ error `bigip.adaptor.drivers`.
 ## Load a view
 
 ```go
+// Read one pool, and follow its links to the monitors. Only this step reads the device.
 pool, err := device.Key("ltm/pool", "/P/checkout")
 view, err := device.Load(ctx, native.LoadOptions{Keys: []native.Key{pool}, Follow: []string{"monitor"}})
+
+// Get a field by its catalogue name. Examine its state before you use the value.
 observed, ok := view.Get(pool)
 mode, ok := observed.Field("load-balancing-mode")
-for _, part := range observed.Parts() { // the members
+
+// The parts of a pool are its members.
+for _, part := range observed.Parts() {
 	ratio, _ := part.Observation.Field("ratio")
 	fmt.Println(part.Name, ratio.Value)
 }
 ```
+
+The [typed objects](objects.md) are the usual way to read a view. Use the names of the
+catalogue, as here, only for a program that gets the kind or the field at run time.
+
+| Option of a load | Effect |
+| --- | --- |
+| `Kinds` | Reads every object of each kind, such as `ltm/pool`. |
+| `Keys` | Reads these objects. It sends less than a load of the kind. |
+| `Follow` | Also reads the objects at the end of each path of links. |
+| `Whole` | Says that the account sees every partition. |
+| `Partial` | Keeps the load if the device refuses a kind. `View.Refused` gives the error of each such kind. |
+
+`Device.Load` reads fresh evidence. Use `Device.LoadKept(ctx, options, time.Minute)`
+for a display or query that can use an earlier observation. The maximum age
+must satisfy both that call and the driver's cache limit. Transaction baselines,
+qualification, readback and recovery use fresh evidence.
+
+`Estate.Load` reads the same objects from every device of the adaptor, some at the same time. A
+device that fails has its error in place of its view.
+
+`Device.Identity` reads the version and the build. `Device.Access` reads the shell, the roles and
+the partitions of the account.
 
 `Device.Key` checks the catalogue kind, and does no I/O. `Key.Part` gives the key
 of a part, such as `pool.Part("ltm/pool/members", "/Common/web1:80")`, for
@@ -171,6 +217,28 @@ stable request ID. Reuse that request after an uncertain result to recover
 by readback. `ConfigSyncStatus` reads the persisted record. The operation
 requires a durable journal and a qualified shared software build.
 
+### Review and commit an estate stage
+
+`estate.Stage(options)` creates a stage for existing transaction drafts.
+Add each draft with `stage.UseDraft(draft)`. Save `stage.ID()` and keep the
+journal. `stage.Preview(ctx)` gives the traffic guarantee and the checked
+participant plans in switch order. Check each plan's blockers before you
+prepare the stage.
+
+`stage.Commit(ctx)` prepares and switches the stage. To stop before the
+decision, call `stage.Prepare(ctx)` first. The prepared handle has
+`Commit(ctx)` and `Stop(ctx)` methods. Either commit method returns the
+participant names, original run IDs, committed flags and any attempt or
+audit evidence. A false committed flag means the run did not make the change.
+
+If the commit reports a partial outcome, use `errors.As` to inspect
+`*bigip.PartialError`. After a lost reply, an ended wait or an
+`*native.EstateStageResultError` from commit, read the original stage with
+`estate.StageStatus(ctx, id)` and a fresh context. Check the decision and
+participant phases before proceeding. Keep the original journal and stage ID.
+See [Recover a checked change](../../errors-and-recovery.md) for the wait
+and recovery rules.
+
 `estate.WorkloadStage(options)` compiles a native document into an ordered
 stage. Under the `hold` policy, `options.ConfigSync` can attach manual sync
 groups to their writers. List the writer in the stage's authority order and
@@ -179,10 +247,12 @@ protected tmsh driver for every peer. `AcceptReceivingSave` authorizes the
 receiver to persist changes and `TrafficGroup` identifies the floating group
 for the active-member readiness check.
 
-`stage.Preview(ctx)` returns the prior peer evidence with the participant plans
-and the workload approval for `CommitApproved`. `stage.PreviewConfigSync(ctx)`
-reads just the prior group evidence. A
-reopened stage with the same options can `Recover` by readback after an
+`stage.PreviewTyped(ctx)` returns the prior peer evidence with the participant
+plans and the workload approval for `CommitApprovedTyped`.
+`CommitTyped` returns the same typed outcomes for an unapproved commit.
+The established `Preview`, `Commit` and `CommitApproved` methods still
+return JSON. `stage.PreviewConfigSync(ctx)` reads just the prior group
+evidence. A reopened stage with the same options can `Recover` by readback after an
 uncertain push. `Status` and `Recover` report the captured revision, peer
 evidence and serving member under the ConfigSync participant's label.
 
@@ -191,7 +261,10 @@ its devices reserved. Call `Recover` once more, read each device and decide
 which value is right. Then `estate.CloseStage(ctx, stage.ID(), "dana", "keep
 the new ratio")` ends the stage as `partial`. It changes no value on a device,
 and `Closed` of the status gives the actor, the reason and the time. It fails
-with `bigip.lock.held` while a run or a push of the stage has no known result.
+with `bigip.lock.held` while a push of the stage has no known result, or a run
+of a decided stage. A stage without a decision can end while a device does not
+answer: `FirstFailure` then names that device, and each device that keeps a
+change, with the objects.
 `Estate.Close` only frees the handle.
 
 `device.NetworkSettings(ctx, service)` reads the management DNS or NTP lists
@@ -274,13 +347,20 @@ or submitting through the transaction methods below.
 ## Change a device
 
 ```go
+// Start a change, and set the ratio of one member. These steps do not use the device.
 tx, err := device.Transaction("change-1")
 defer tx.Close()
 err = tx.Set(pool, []string{"members", "/P/web1:8443", "ratio"}, native.Integer(5))
+
+// Read the pool as it is now, and show what changes.
 err = tx.Load(ctx)
 preview, err := tx.Preview()
+
+// Write to the device, and wait for the result.
 outcome, err := tx.Commit(ctx)
 defer outcome.Close()
+
+// Give the member its old ratio again.
 reverted, err := outcome.Revert(ctx)
 ```
 
@@ -297,6 +377,7 @@ reverted, err := outcome.Revert(ctx)
 | `SetOwner` | No | Changes objects for an owner. A claim of another owner is a blocker. |
 | `SetAudit` | No | Audits on recovery by default, or after every commit with `always`. |
 | `Run` | No | The run, from admission |
+| `Fail`, `Err` | No | Stops the transaction with an error of the program, and returns it. A wrong edit of a [typed object](objects.md#change-an-object) does this. |
 | `AcceptIrreversible`, `ForbidIrreversible` | No | Accepts or refuses the steps that have no inverse |
 | `AcceptOrdered` | No | Accepts a plan that runs as ordered groups |
 | `Activation` | No | Sets how the change of an owner that traffic uses goes into effect |
@@ -335,12 +416,22 @@ reverted, err := outcome.Revert(ctx)
 ## Adopt objects for an owner
 
 ```go
+// Read the pool, and let a person examine it.
 review, err := device.Load(ctx, native.LoadOptions{Keys: []native.Key{pool}})
+
+// Record that the application shop owns the pool. The call fails if the pool changed after the
+// review. It writes to the journal, and not to the device.
 claims, err := device.Adopt(ctx, []native.Key{pool}, native.Adoption{
 	Owner: "shop", Managed: []string{"members"}, Actor: "ops", Approval: "CHG-1", Expected: review,
 })
+
+// A change of the pool must now name its owner.
 err = tx.SetOwner("shop")
-found, err := device.Claims([]native.Key{pool}) // nil for a key without a claim
+
+// Show the claims. A key without a claim gives nil.
+found, err := device.Claims([]native.Key{pool})
+
+// End the claim. The pool stays on the device.
 gone, err := device.Relinquish(ctx, []native.Key{pool}, "shop", "ops", "CHG-2")
 ```
 
@@ -360,11 +451,16 @@ gone, err := device.Relinquish(ctx, []native.Key{pool}, "shop", "ops", "CHG-2")
 ## Prepare, then switch
 
 ```go
+// Do each step before the switch, and wait. Nothing changes for the traffic yet. If the
+// program does not continue in two minutes, the library stops the change.
 tx.SetHoldLimit(2 * time.Minute)
 prepared, err := tx.Prepare(ctx)
 defer prepared.Close()
-// Do the other work of the change. The locks stay.
-outcome, err := prepared.Commit(ctx) // or prepared.Stop(ctx)
+
+// Do the other work of the change here. The library keeps the locks.
+
+// Switch the traffic to the new configuration. To stop, call prepared.Stop instead.
+outcome, err := prepared.Commit(ctx)
 ```
 
 - `Prepare` locks the footprint, runs each step before the switch, and stops
@@ -397,7 +493,9 @@ Go has no async form. Each call that does I/O blocks, and takes a
   work.
 - After admission, the run continues. `WaitError.Run` has its ID when it was
   known, and `tx.Run()` gives the run later. Call `run.Outcome(ctx)` to wait again.
-- `run.Stop(ctx)` is the one way to stop a run.
+- `run.Stop(ctx)` requests a safe stop. Check the
+  [returned status](../../errors-and-recovery.md#read-a-run-status) to see
+  if recovery is still needed.
 - A context that ended before the call starts no work. No run starts, and the
   library sends nothing.
 - Each wait has a call of the library. The deadline of the context is the limit
@@ -411,10 +509,13 @@ Go has no async form. Each call that does I/O blocks, and takes a
 ## Your exchange
 
 ```go
+// The library calls this function for each request.
 exchange := transport.ExchangeFunc(func(ctx context.Context, request *transport.Request) (*transport.Response, error) {
 	// Add the credentials and a time limit. Do not follow a redirect.
 	return &transport.Response{Status: 200, Header: header, Body: body}, nil
 })
+
+// The value true says that the function verifies the certificate of the device.
 connection, err := native.Exchange(exchange, true)
 driver := native.RestDriver{Connection: connection}
 ```
@@ -449,16 +550,22 @@ discarded. A run continues after `Close` of its handle.
 Each failure is an error of the taxonomy in the package `bigip`.
 
 ```go
+// Write to the device, and select what to do after a failure.
 _, err := tx.Commit(ctx)
 var doubt *bigip.InDoubtError
 switch {
 case errors.As(err, &doubt):
-	keep(doubt.Run) // the run ID; never send again
+	// The device possibly has the change. Keep the identifier of the run, and do not send
+	// the change again.
+	keep(doubt.Run)
 case errors.Is(err, bigip.ErrLostRace):
+	// Another program changed the object first.
 	planAgain()
 case errors.Is(err, bigip.ErrStale):
+	// The object changed after the load.
 	loadAndPlanAgain()
 case bigip.Retryable(err):
+	// The device got no change, for example because it was busy.
 	retryLater()
 }
 ```

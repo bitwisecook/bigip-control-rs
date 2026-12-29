@@ -8,39 +8,55 @@ package io.github.bitwisecook.bigip.model.cloud;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * cloud/services/iapp.
  *
- * <p>Kind <code>cloud/services/iapp</code>. Access: refer.
+ * <p>Kind <code>cloud/services/iapp</code>. Access: read.
  */
-public final class ServicesIapp extends TypedObject {
+public final class ServicesIapp extends TypedObject implements Named<ServicesIapp> {
     /** The kind. */
     public static final String KIND = "cloud/services/iapp";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ServicesIapp(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public ServicesIapp(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * items.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, ServicesIapp> allIn(View view) {
-        return all(view, KIND, ServicesIapp::new);
+    public Optional<List<String>> items() {
+        return readList("items", text -> text);
+    }
+
+    /**
+     * last-update-micros.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong lastUpdateMicros() {
+        return readInteger("last-update-micros");
     }
 }

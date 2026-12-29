@@ -3,14 +3,10 @@
 [Go manual](index.md#api-reference)
 
 ```go
-type Client struct {
-	Executable string
-}
+type Client struct{}
 ```
 
-Client runs the bigip-control-bridge program. Each call starts one process. If
-`Executable` is empty, the client runs `bigip-control-bridge` from PATH. The
-zero value is ready for use.
+The zero-value `Client` runs local operations through the linked BIG-IP library.
 
 ## Invoke
 
@@ -18,10 +14,15 @@ zero value is ready for use.
 func (client Client) Invoke(ctx context.Context, operation string, input any, result any) error
 ```
 
-Invoke runs one operation and decodes its result into the pointer `result`. If
-`ctx` ends, the bridge process stops. A rejected operation returns an
-`APIError`, which can be in a `declared.DeclarationError`, a
-`declared.DeclaredApplyError`, a `secret.SecretError` or a `tmsh.TmshError`. Failures of the process and of JSON return other errors.
+`Invoke` runs one local operation and decodes the reply into the pointer
+`result`. It checks `ctx` before and after the synchronous native call.
+Cancellation cannot interrupt an operation that is already running. A
+refused operation returns an `APIError`, which can be wrapped by a
+`declared.DeclarationError`, `declared.DeclaredApplyError`,
+`secret.SecretError` or `tmsh.TmshError`.
+
+For connected changes with an admitted run, use the
+[native adaptor recovery methods](errors-and-recovery.md#find-the-admitted-run).
 
 ## Functions of the layer packages
 
@@ -48,12 +49,14 @@ import (
 )
 
 func main() {
+	// Read a monitor rule with the linked native library.
 	policy, err := model.ParseMonitorPolicy(context.Background(), bigip.Client{}, "/Common/tcp")
 	if err != nil {
-	    log.Fatal(err)
+		log.Fatal(err)
 	}
-	result := policy
-	if err := json.NewEncoder(os.Stdout).Encode(result); err != nil {
+
+	// Show the parts of the rule as JSON.
+	if err := json.NewEncoder(os.Stdout).Encode(policy); err != nil {
 		log.Fatal(err)
 	}
 }

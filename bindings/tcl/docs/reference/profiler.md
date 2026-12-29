@@ -2,7 +2,7 @@
 
 [Tcl API reference](index.md) · [Profiling inputs and output](../../../../docs/guides/profiling.md)
 
-Create a client with `::bigip::Profiler new ?bridge?`.
+Create a client with `::bigip::Profiler new ?client?`.
 
 - `$profiler replay capture` reads the virtual server path, iRule, event and profiler log records. See the [replay input and output](../../../protocol/docs/profile-replay.md).
 - `$profiler disassemble record` reads a bytecode record and returns instructions and source ranges. See the [disassembly input and output](../../../protocol/docs/profile-disassemble.md).

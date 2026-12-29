@@ -14,8 +14,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        def _edit: (::BigIP::Transaction tx) -> OptionsEdit
+
         # Recursion.
         def recursion: () -> bool?
+        def recursion?: () -> bool
 
         # Version answer.
         def version: () -> String?
@@ -25,31 +28,32 @@ module BigIP
 
         # Check integrity.
         def check_integrity: () -> bool?
+        def check_integrity?: () -> bool
       end
 
       # The changes to one <tt>zonerunner/options</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
+      # <tt>clear_</tt> method to give it its default.
       class OptionsEdit < ::BigIP::Model::KindEdit
         KIND: String
 
         # Recursion.
-        def recursion=: (bool value) -> bool
-        # Clears <tt>recursion</tt>.
+        def recursion=: ((bool | ::BigIP::Model::later) value) -> void
+        # Gives <tt>recursion</tt> its default.
         def clear_recursion: () -> self
 
         # Version answer.
-        def version=: (String value) -> String
-        # Clears <tt>version</tt>.
+        def version=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>version</tt> its default.
         def clear_version: () -> self
 
         # Maximum journal size.
-        def max_journal_size=: (String value) -> String
-        # Clears <tt>max-journal-size</tt>.
+        def max_journal_size=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>max-journal-size</tt> its default.
         def clear_max_journal_size: () -> self
 
         # Check integrity.
-        def check_integrity=: (bool value) -> bool
-        # Clears <tt>check-integrity</tt>.
+        def check_integrity=: ((bool | ::BigIP::Model::later) value) -> void
+        # Gives <tt>check-integrity</tt> its default.
         def clear_check_integrity: () -> self
       end
 
@@ -60,6 +64,8 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        def _edit: (::BigIP::Transaction tx) -> RecordEdit
+
         # TTL.
         def ttl: () -> Integer?
 
@@ -68,18 +74,18 @@ module BigIP
       end
 
       # The changes to one <tt>zonerunner/record</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
+      # <tt>clear_</tt> method to give it its default.
       class RecordEdit < ::BigIP::Model::KindEdit
         KIND: String
 
         # TTL.
-        def ttl=: (Integer value) -> Integer
-        # Clears <tt>ttl</tt>.
+        def ttl=: ((Integer | ::BigIP::Model::later) value) -> void
+        # Gives <tt>ttl</tt> its default.
         def clear_ttl: () -> self
 
         # Data of each record, one on each line, in sorted order.
-        def data=: (String value) -> String
-        # Clears <tt>data</tt>.
+        def data=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>data</tt> its default.
         def clear_data: () -> self
       end
 
@@ -90,21 +96,23 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        def _edit: (::BigIP::Transaction tx) -> ViewObjectEdit
+
         # Clients that the view matches, after its own address.
         def match_clients: () -> String?
 
         # Loopback address of the view. The device sets it.
-        def address: () -> String?
+        def address: () -> ::BigIP::Address?
       end
 
       # The changes to one <tt>zonerunner/view</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
+      # <tt>clear_</tt> method to give it its default.
       class ViewObjectEdit < ::BigIP::Model::KindEdit
         KIND: String
 
         # Clients that the view matches, after its own address.
-        def match_clients=: (String value) -> String
-        # Clears <tt>match-clients</tt>.
+        def match_clients=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>match-clients</tt> its default.
         def clear_match_clients: () -> self
       end
 
@@ -114,6 +122,8 @@ module BigIP
       class Zone < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        def _edit: (::BigIP::Transaction tx) -> ZoneEdit
 
         # Zone type. Default: <tt>master</tt>. Only a replacement of the object changes it.
         def `type`: () -> String?
@@ -132,28 +142,28 @@ module BigIP
       end
 
       # The changes to one <tt>zonerunner/zone</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
+      # <tt>clear_</tt> method to give it its default.
       class ZoneEdit < ::BigIP::Model::KindEdit
         KIND: String
 
         # Zone type. Default: <tt>master</tt>. Only a replacement of the object changes it.
-        def `type=`: (String value) -> String
-        # Clears <tt>type</tt>.
+        def `type=`: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>type</tt> its default.
         def clear_type: () -> self
 
         # Clients that can send a dynamic update.
-        def allow_update=: (String value) -> String
-        # Clears <tt>allow-update</tt>.
+        def allow_update=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>allow-update</tt> its default.
         def clear_allow_update: () -> self
 
         # SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a replacement of the object changes it.
-        def soa=: (String value) -> String
-        # Clears <tt>soa</tt>.
+        def soa=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>soa</tt> its default.
         def clear_soa: () -> self
 
         # Name servers of the zone apex, with a space between them. Only a replacement of the object changes it.
-        def name_servers=: (String value) -> String
-        # Clears <tt>name-servers</tt>.
+        def name_servers=: ((String | ::BigIP::Model::later) value) -> void
+        # Gives <tt>name-servers</tt> its default.
         def clear_name_servers: () -> self
       end
     end

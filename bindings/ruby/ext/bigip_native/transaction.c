@@ -378,7 +378,7 @@ prepared_stop(VALUE self)
     wait_call call = {.op = OP_PREPARED_STOP, .subject = prepared->pointer};
     bigip_run_status *status = wait_for(&call, prepared->adaptor);
     RB_GC_GUARD(self);
-    VALUE value = status_value(status);
+    VALUE value = status_value(status, prepared->adaptor);
     bigip_run_status_free(status);
     return value;
 }

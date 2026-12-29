@@ -14,9 +14,10 @@
 
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use base64::Engine as _;
+use bigip_call::clock::Instant;
 use bigip_call::credential::CredentialSlot;
 use bigip_call::{Call, Class, Delivery, Problem, clock};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
@@ -70,6 +71,17 @@ pub enum Credentials {
         /// The place of the credentials provider.
         slot: CredentialSlot,
     },
+    /// A user and a password in each request, as `Basic`, with the password that
+    /// the credentials provider of the slot gives for each request. There is no
+    /// login and no token. The session never keeps the password.
+    EachRequest {
+        /// The user.
+        user: String,
+        /// The authority that the credentials provider gets.
+        authority: String,
+        /// The place of the credentials provider.
+        slot: CredentialSlot,
+    },
 }
 
 impl Credentials {
@@ -89,9 +101,10 @@ impl Credentials {
     #[must_use]
     pub fn user(&self) -> Option<&str> {
         match self {
-            Self::Basic { user, .. } | Self::Login { user, .. } | Self::Provided { user, .. } => {
-                Some(user)
-            }
+            Self::Basic { user, .. }
+            | Self::Login { user, .. }
+            | Self::Provided { user, .. }
+            | Self::EachRequest { user, .. } => Some(user),
             Self::Token(_) => None,
         }
     }
@@ -108,6 +121,7 @@ impl fmt::Debug for Credentials {
             Self::Token(_) => "Token(..)",
             Self::Login { .. } => "Login(..)",
             Self::Provided { .. } => "Provided(..)",
+            Self::EachRequest { .. } => "EachRequest(..)",
         })
     }
 }
@@ -230,10 +244,14 @@ impl<E: HttpExchange> Session<E> {
     /// request does not stop the requests of other threads.
     fn header(&self, call: &Call, renew: bool) -> Result<(String, String), Problem> {
         match &self.credentials {
-            Credentials::Basic { user, password } => {
-                let pair = format!("{user}:{password}");
-                let encoded = base64::engine::general_purpose::STANDARD.encode(pair);
-                Ok(("Authorization".into(), format!("Basic {encoded}")))
+            Credentials::Basic { user, password } => Ok(basic(user, password)),
+            Credentials::EachRequest {
+                user,
+                authority,
+                slot,
+            } => {
+                let password = slot.resolve(call, authority, user)?;
+                Ok(basic(user, password.reveal()))
             }
             Credentials::Token(token) => Ok((TOKEN_HEADER.into(), token.clone())),
             Credentials::Login {
@@ -317,7 +335,11 @@ impl<E: HttpExchange> Session<E> {
             _ => {
                 let mut problem =
                     native_error(reply.status, &reply.body, crate::steps::LOGIN.class);
-                problem.class = Class::Unauthenticated;
+                if let Some(limit) = token_limit(&problem) {
+                    problem = limit;
+                } else if problem.class != Class::Exhausted {
+                    problem.class = Class::Unauthenticated;
+                }
                 // A reply that this driver does not know can still have a
                 // token that works.
                 let problem = hide(problem, text.unwrap_or_default(), "<token>");
@@ -325,6 +347,29 @@ impl<E: HttpExchange> Session<E> {
             }
         }
     }
+}
+
+/// The problem of a login that BIG-IP refused only because the account has too
+/// many tokens. The user name and the password can be right.
+fn token_limit(problem: &Problem) -> Option<Problem> {
+    let text = problem.native.text.as_deref()?;
+    text.contains("maximum active login tokens").then(|| {
+        Problem::new(
+            Class::Exhausted,
+            "bigip.rest.token-limit",
+            "the account has the maximum number of login tokens on the device. Close other \
+             sessions of this account, or try again after their tokens end",
+        )
+        .step(crate::steps::LOGIN.class)
+        .delivered(problem.delivery)
+        .native((*problem.native).clone())
+    })
+}
+
+fn basic(user: &str, password: &str) -> (String, String) {
+    let pair = format!("{user}:{password}");
+    let encoded = base64::engine::general_purpose::STANDARD.encode(pair);
+    ("Authorization".into(), format!("Basic {encoded}"))
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -501,6 +546,46 @@ mod tests {
         serde_json::from_slice::<Value>(&reply.body).unwrap()["token"].clone()
     }
 
+    /// A device that answers each login with this status and text.
+    struct Refusing(u16, &'static str);
+
+    impl HttpExchange for Refusing {
+        fn exchange(&self, _: &Call, _: &HttpRequest) -> Result<HttpReply, Problem> {
+            Ok(HttpReply {
+                status: self.0,
+                headers: vec![],
+                body: json!({"code": self.0, "message": self.1})
+                    .to_string()
+                    .into_bytes(),
+            })
+        }
+    }
+
+    #[test]
+    fn a_login_over_a_limit_is_no_wrong_password() {
+        let limit = "user admin has reached maximum active login tokens";
+        for (status, text, class, code) in [
+            (400, limit, Class::Exhausted, "bigip.rest.token-limit"),
+            (429, "too many requests", Class::Exhausted, "bigip.rest.429"),
+            (
+                401,
+                "Authentication failed",
+                Class::Unauthenticated,
+                "bigip.rest.401",
+            ),
+        ] {
+            let credentials = Credentials::Login {
+                user: "admin".into(),
+                password: "right".into(),
+                provider: "tmos".into(),
+            };
+            let session = Session::new(Refusing(status, text), credentials);
+            let problem = session.exchange(&Call::new(), &get()).unwrap_err();
+            assert_eq!((problem.class, &*problem.code), (class, code));
+            assert_eq!(problem.native.text.as_deref(), Some(text));
+        }
+    }
+
     #[test]
     fn a_login_gives_one_token_for_many_requests_and_close_revokes_it() {
         let (session, call) = (login("right"), Call::new());
@@ -675,6 +760,40 @@ mod tests {
             seen[0]
                 .headers
                 .contains(&("Authorization".into(), "Basic YWRtaW46cHc=".into()))
+        );
+    }
+
+    #[test]
+    fn an_account_in_each_request_makes_no_login_and_takes_each_new_password() {
+        use bigip_call::credential::Password;
+
+        let slot = CredentialSlot::default();
+        let password = |value: &'static str| {
+            move |_: &Call, authority: &str, account: &str| {
+                assert_eq!((authority, account), ("bigip.example", "admin"));
+                Ok(Password::from(value))
+            }
+        };
+        let credentials = Credentials::EachRequest {
+            user: "admin".into(),
+            authority: "bigip.example".into(),
+            slot: slot.clone(),
+        };
+        let (session, call) = (Session::new(Device::default(), credentials), Call::new());
+        let none = session.exchange(&call, &get()).unwrap_err();
+        assert_eq!(none.code, "bigip.credentials.none");
+        slot.set(Arc::new(password("right")));
+        session.exchange(&call, &get()).unwrap();
+        slot.set(Arc::new(password("a:b")));
+        session.exchange(&call, &get()).unwrap();
+        session.close();
+        let seen = session.exchange.seen.lock().unwrap();
+        let headers: Vec<_> = seen.iter().map(|request| &request.headers).collect();
+        let sent = |value: &str| vec![("Authorization".to_owned(), value.to_owned())];
+        // No login, no token to give back, and no header of the caller.
+        assert_eq!(
+            headers,
+            [&sent("Basic YWRtaW46cmlnaHQ="), &sent("Basic YWRtaW46YTpi")]
         );
     }
 }

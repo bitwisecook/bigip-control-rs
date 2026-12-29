@@ -1,0 +1,18 @@
+digraph python_virtual_topology {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    load [label="Load a virtual server"];
+    virtual [label="Virtual has listener and references"];
+    links [label="VirtualLinks preserves names and state"];
+    pool [label="Pool has its configured members"];
+    member [label="Member points to a node"];
+    backend [label="Node has a backend address"];
+    rule [label="Rule has the configured iRule text"];
+    load -> virtual;
+    virtual -> links [label="Inspect before following"];
+    virtual -> pool [label="Follow default_pool"];
+    pool -> member [label="Read the member list"];
+    member -> backend [label="Follow node"];
+    virtual -> rule [label="Follow rules"];
+}

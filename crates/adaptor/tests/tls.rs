@@ -4,7 +4,11 @@
 //! The TLS findings read views. REST, tmsh and an archive give the same
 //! certificate fields, and the same SSL profiles.
 
-use std::{collections::BTreeMap, sync::Arc, time::UNIX_EPOCH};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+    time::UNIX_EPOCH,
+};
 
 use bigip_adaptor::{
     Bound, Read, Source, View,
@@ -12,10 +16,10 @@ use bigip_adaptor::{
     codec::rest::RestCodec,
     codec::tmsh::TmshCodec,
     load, tls,
-    tls::{Certificate, Certificates, Side, SslProfile},
+    tls::{Certificate, Certificates, ExpiryUnavailable, Side, SslProfile},
 };
 use bigip_call::{Call, Problem};
-use bigip_object::{Kind, ObjectRef};
+use bigip_object::{Kind, ObjectRef, Presence, ReadRefusal, UnreadReason, Value};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use bigip_transport::{TmshCarrier, TmshReply, TmshRequest};
 use bigip_transport_file::Bytes;
@@ -234,6 +238,105 @@ fn every_source_describes_the_same_certificates() {
 }
 
 #[test]
+fn file_expiry_inventory_is_independent_of_key_and_bundle_details() {
+    let read = Read::kind("sys/file/ssl-cert").whole();
+    let source = rest(|replies| {
+        let files = replies["/mgmt/tm/sys/file/ssl-cert"]["items"]
+            .as_array_mut()
+            .unwrap();
+        let bundle = &mut files[0];
+        bundle.as_object_mut().unwrap().remove("certificateKeySize");
+        bundle["bundleCertificatesReference"]["items"][0]["certificateKeySize"] = Json::Null;
+        files[1]["expirationDate"] = json!("soon");
+    });
+    let snapshot = view(source, &read);
+    let report = tls::certificate_expiry_inventory(&snapshot);
+    assert_eq!(report.authority, "east");
+    assert!(report.complete);
+    assert_eq!(report.refusal, None);
+    assert_eq!(report.files.len(), 3);
+
+    let by_name: BTreeMap<_, _> = report
+        .files
+        .iter()
+        .map(|file| (file.key.name.as_deref().unwrap(), &file.expires))
+        .collect();
+    assert_eq!(
+        by_name["/Common/legacy.crt"],
+        &Err(ExpiryUnavailable::Invalid)
+    );
+    assert_eq!(
+        by_name["/Common/www.crt"]
+            .as_ref()
+            .unwrap()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_secs(),
+        1_804_895_999
+    );
+    assert!(by_name["/Shop/api.crt"].is_ok());
+    assert!(
+        tls::certificates(&snapshot)
+            .unread
+            .iter()
+            .any(|file| file.path == "/Common/www.crt")
+    );
+}
+
+#[test]
+fn file_expiry_distinguishes_unread_metadata_from_unscoped_inventory() {
+    let read = Read::kind("sys/file/ssl-cert");
+    let unscoped = view(rest(|_| ()), &read);
+    let report = tls::certificate_expiry_inventory(&unscoped);
+    assert!(!report.complete);
+    assert_eq!(report.files.len(), 3);
+    assert!(report.files.iter().all(|file| file.expires.is_ok()));
+
+    let archive_view = view(saved(SAVED), &read);
+    let report = tls::certificate_expiry_inventory(&archive_view);
+    assert_eq!(report.files.len(), 3);
+    assert!(
+        report
+            .files
+            .iter()
+            .all(|file| matches!(file.expires, Err(ExpiryUnavailable::Unread(_))))
+    );
+}
+
+#[test]
+fn file_expiry_retains_refused_coverage_and_unproved_presence() {
+    let snapshot = view(rest(|_| ()), &Read::kind("sys/file/ssl-cert").whole());
+    let mut files: Vec<_> = snapshot.observations().values().cloned().collect();
+    files[0].presence = Presence::Unknown(UnreadReason::NotVisible);
+    files[1].presence = Presence::Absent;
+    let unknown = files[0].key.clone();
+    let absent = files[1].key.clone();
+    let refusal = ReadRefusal {
+        class: "denied".into(),
+        code: "fixture.denied".into(),
+        message: "no access to this kind".into(),
+    };
+    let coverage = snapshot.coverage().clone();
+    let snapshot = snapshot
+        .observed(files)
+        .with_read(
+            coverage,
+            BTreeMap::from([(Kind::new("sys/file/ssl-cert"), refusal.clone())]),
+        )
+        .with_read_at(UNIX_EPOCH);
+    let report = tls::certificate_expiry_inventory(&snapshot);
+    assert_eq!(report.read_at, Some(UNIX_EPOCH));
+    assert!(!report.complete);
+    assert_eq!(report.refusal, Some(refusal));
+    assert!(report.files.iter().all(|row| row.key != absent));
+    let row = report.files.iter().find(|row| row.key == unknown).unwrap();
+    assert_eq!(
+        row.expires,
+        Err(ExpiryUnavailable::PresenceUnknown(UnreadReason::NotVisible))
+    );
+}
+
+#[test]
 fn a_certificate_that_a_source_does_not_describe_is_not_lost() {
     let (view, text_only) = certificates(saved(SAVED));
     assert_eq!(text_only.certificates, []);
@@ -310,6 +413,150 @@ fn every_source_describes_the_same_profiles() {
             "server /Shop/to-origin /Common/f5-default Some([])",
         ]
     );
+}
+
+#[test]
+fn a_client_ssl_cipher_string_is_text_and_a_cipher_group_is_a_link() {
+    let read = Read::kind("ltm/profile/client-ssl")
+        .follow("cipher-group.allow")
+        .follow("cipher-group.require")
+        .follow("cipher-group.exclude");
+    let profile = |name: &str| ObjectRef::new("ltm/profile/client-ssl", name);
+    let legacy = profile("/Shop/legacy");
+    let pqc = profile("/Shop/pqc");
+    let group = ObjectRef::new("ltm/cipher/group", "/Common/pqc");
+    for (source, loaded) in [
+        ("REST", view(rest(|_| ()), &read)),
+        ("tmsh", view(TmshCodec::new(Shell(LISTED_PROFILES)), &read)),
+        ("archive", view(archive(&FILES), &read)),
+    ] {
+        // The cipher string stays text, including the operators and the word none.
+        for (reference, expected) in [(&legacy, "ECDHE:!RC4"), (&pqc, "none")] {
+            let found = loaded.observation(reference).unwrap();
+            assert_eq!(
+                found.field("ciphers").value(),
+                Some(&Value::from(expected)),
+                "{source}"
+            );
+        }
+        // The cipher-group field is a link to a separate object.
+        assert_eq!(
+            loaded
+                .get(&pqc)
+                .unwrap()
+                .link("cipher-group")
+                .unwrap()
+                .reference(),
+            &group,
+            "{source}"
+        );
+        // The profile reader uses the string directly, or finds the group in a parent.
+        let profiles = tls::ssl_profiles(&loaded).unwrap();
+        let ciphers = |path: &str| {
+            profiles
+                .iter()
+                .find(|p| p.side == Side::Client && p.path.to_string() == path)
+                .unwrap()
+                .ciphers
+                .as_ref()
+                .unwrap()
+        };
+        assert!(
+            matches!(ciphers("/Shop/legacy"), tls::Ciphers::Suites(suites) if suites == "ECDHE:!RC4"),
+            "{source}"
+        );
+        for path in ["/Shop/pqc", "/Shop/pqc-without-tls13"] {
+            assert!(
+                matches!(ciphers(path), tls::Ciphers::Group(group) if group.to_string() == "/Common/pqc"),
+                "{source} {path}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_client_ssl_server_name_is_text_in_each_source() {
+    let read = Read::kind("ltm/profile/client-ssl");
+    for (source, loaded) in [
+        ("REST", view(rest(|_| ()), &read)),
+        ("tmsh", view(TmshCodec::new(Shell(LISTED_PROFILES)), &read)),
+        ("archive", view(archive(&FILES), &read)),
+    ] {
+        // SNI uses a domain name or wildcard pattern, not an object name.
+        for (path, expected) in [
+            ("/Shop/legacy", "legacy.example.test"),
+            ("/Shop/pqc", "*.example.test"),
+            ("/Shop/pqc-without-tls13", "none"),
+        ] {
+            let reference = ObjectRef::new("ltm/profile/client-ssl", path);
+            let found = loaded.observation(&reference).unwrap();
+            assert_eq!(
+                found.field("server-name").value(),
+                Some(&Value::from(expected)),
+                "{source} {path}"
+            );
+            // A view exposes the field as text and does not make it a link.
+            assert_eq!(
+                loaded.get(&reference).unwrap().value("server-name"),
+                Some(&Value::from(expected)),
+                "{source} {path}"
+            );
+        }
+    }
+}
+
+#[test]
+fn client_ssl_options_retain_the_reported_flags_and_saved_omissions() {
+    let read = Read::kind("ltm/profile/client-ssl");
+    let profile = |path| ObjectRef::new("ltm/profile/client-ssl", path);
+    let legacy = profile("/Shop/legacy");
+    for (source, loaded) in [
+        ("REST", view(rest(|_| ()), &read)),
+        ("tmsh", view(TmshCodec::new(Shell(LISTED_PROFILES)), &read)),
+        ("archive", view(archive(&FILES), &read)),
+    ] {
+        for (reference, expected) in [
+            (
+                profile("/Shop/pqc"),
+                &[
+                    "dont-insert-empty-fragments",
+                    "no-tlsv1.1",
+                    "no-tlsv1",
+                    "no-ssl",
+                ][..],
+            ),
+            (
+                profile("/Shop/pqc-without-tls13"),
+                &["dont-insert-empty-fragments", "no-tlsv1.3"][..],
+            ),
+        ] {
+            let observation = loaded.observation(&reference).unwrap();
+            let options = observation.field("options");
+            // The current model keeps the flag set in one text value. Compare
+            // the members because the carriers need not write the same order.
+            let Some(Value::Text(text)) = options.value() else {
+                panic!("{source} {reference}: expected the reported option text");
+            };
+            let flags = text.trim().trim_start_matches('{').trim_end_matches('}');
+            assert_eq!(
+                flags.split_whitespace().collect::<BTreeSet<_>>(),
+                expected.iter().copied().collect(),
+                "{source} {reference}"
+            );
+        }
+        // The saved legacy stanza leaves options to its parent, whereas the
+        // connected sources report a value in their full-property replies.
+        assert_eq!(
+            loaded
+                .observation(&legacy)
+                .unwrap()
+                .field("options")
+                .value()
+                .is_some(),
+            source != "archive",
+            "{source}"
+        );
+    }
 }
 
 /// One source for more than one load.

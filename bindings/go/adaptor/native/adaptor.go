@@ -68,7 +68,19 @@ func (providers Providers) install(held *C.bigip_providers) error {
 // journal.
 type Adaptor struct{ h *handle }
 
-// Open opens an adaptor for the drivers of each authority.
+// OpenDrivers opens an adaptor with one driver per authority. Use [NewListDriver]
+// to select an ordered set of leaf or cached drivers. The adaptor retains its
+// drivers and their connections.
+func OpenDrivers(ctx context.Context, drivers map[string]Driver, providers Providers) (*Adaptor, error) {
+	entries := make(Drivers, len(drivers))
+	for authority, driver := range drivers {
+		entries[authority] = []Driver{driver}
+	}
+	return Open(ctx, entries, providers)
+}
+
+// Open opens an adaptor from the original authority map. Multiple entries for
+// one authority form an ordered list. New callers can use [OpenDrivers].
 func Open(ctx context.Context, drivers Drivers, providers Providers) (*Adaptor, error) {
 	if err := checkABI(); err != nil {
 		return nil, err
@@ -150,7 +162,9 @@ func (adaptor *Adaptor) Run(ctx context.Context, id string) (*Run, error) {
 	})
 }
 
-// RunForRequest finds the durable run for an earlier request ID.
+// RunForRequest finds the admitted run for an earlier request ID in this
+// adaptor's journal. Use the same durable journal when reopening it in
+// another process. Use [Adaptor.Run] if you already have the run ID.
 func (adaptor *Adaptor) RunForRequest(ctx context.Context, id string) (*Run, error) {
 	return adaptor.findRun(ctx, id, "request ID", func(ptr *C.bigip_adaptor, text *C.char, call *C.bigip_call, out **C.bigip_run, problem **C.bigip_error) C.bigip_result {
 		return C.bigip_adaptor_run_for_request(ptr, text, call, out, problem)

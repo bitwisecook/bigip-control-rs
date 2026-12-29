@@ -1,0 +1,343 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# The fields that name the account that did something, such as the one that made
+# a file. A `mention` is a link that does not hold its target: the account can be
+# deleted, and the field keeps the name. An account that is not in the
+# configuration, such as one of an LDAP server, is a link without a target.
+
+[source]
+name = "accounts"
+origin = "The public tmsh reference of BIG-IP 21.1, and lab reads of 21.1.0.4 over REST"
+scope = "public"
+layer = "reviewed"
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/aaa/kerberos-keytab-file#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/aaa/kerberos-keytab-file#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/aaa/ping-access-properties-file#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/aaa/ping-access-properties-file#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/epsec/epsec-package#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/epsec/epsec-package#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/policy/customization-group#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/policy/customization-group#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/policy/image-file#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/policy/image-file#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/policy/psync-data-file#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/policy/psync-data-file#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/cert#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/cert#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/key#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/key#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/classification/signature-definition#last-update-user"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/classification/urldb-file#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/classification/urldb-file#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/tacdb/customdb-file#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/tacdb/customdb-file#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/tacdb/licenseddb-file#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/tacdb/licenseddb-file#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/anti-fraud/engine-update#install-user"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/anti-fraud/signatures-update#install-user"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/datasync/update-file#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/datasync/update-file#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/ca-bundle-manager#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/diags/ihealth-request#qkview-user"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/apache-ssl-cert#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/apache-ssl-cert#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/browser-capabilities-db#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/browser-capabilities-db#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/dashboard-viewset#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/dashboard-viewset#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/data-group#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/data-group#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/device-capabilities-db#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/device-capabilities-db#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/external-monitor#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/external-monitor#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ifile#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ifile#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/lwtunneltbl#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/lwtunneltbl#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-crl#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-crl#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-csr#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-csr#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-key#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/ssl-key#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/system-ssl-cert#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/system-ssl-cert#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/system-ssl-key#created-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/system-ssl-key#updated-by"
+facts = { form = "link", to = ["auth/user"], mention = "true", device = "true" }

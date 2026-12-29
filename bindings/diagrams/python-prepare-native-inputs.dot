@@ -1,0 +1,13 @@
+digraph python_prepare_native_inputs {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    query [label="QueryValue\nOne query option"];
+    target [label="request_target()\nEncodes the HTTP target"];
+    argument [label="Argument\nOne word or group"];
+    command [label="Command\nKeeps the argument groups"];
+    protocol [label="invoke()\nReturns a versioned envelope"];
+    policy [label="Monitor policy parse\nLocal operation"];
+    query -> target;
+    argument -> command;
+    protocol -> policy;
+}

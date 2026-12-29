@@ -52,6 +52,7 @@ struct Items {
     nats: Vec<Nat>,
     snats: Vec<Snat>,
     dns_zones: Vec<DnsZone>,
+    providers: Vec<crate::Provider>,
     interfaces: Vec<Interface>,
     listeners: Vec<Listener>,
     folders: Vec<Folder>,
@@ -84,6 +85,7 @@ impl Items {
                 Item::Nat(item) => self.nats.push(*item),
                 Item::Snat(item) => self.snats.push(*item),
                 Item::DnsZone(item) => self.dns_zones.push(*item),
+                Item::Provider(item) => self.providers.push(*item),
                 Item::Interface(item) => self.interfaces.push(*item),
                 Item::Listener(item) => self.listeners.push(*item),
                 Item::Folder(item) => self.folders.push(*item),
@@ -184,9 +186,40 @@ impl Builder {
             self.find(zone.by.text(), &what);
             self.space(zone.space.text(), &what);
         }
+        let mut providers = HashSet::new();
+        for provider in &items.providers {
+            let what = format!(
+                "provider {}, {}",
+                provider.name,
+                at(provider.origin.as_deref())
+            );
+            if !providers.insert(&provider.name) {
+                self.wrong
+                    .push(format!("provider {} is there twice", provider.name));
+            }
+            if provider.kind.known().is_none() {
+                self.wrong.push(format!("{what} needs -kind"));
+            }
+            if provider.site.is_none()
+                && provider.on.list().is_empty()
+                && provider.endpoint.is_none()
+            {
+                self.wrong
+                    .push(format!("{what} needs -site, -on or -endpoint"));
+            }
+            if let Some(site) = provider.site.text()
+                && !self.snapshot.sites.contains(site)
+            {
+                self.wrong
+                    .push(format!("no site has the name {site} ({what})"));
+            }
+            self.find(provider.on.list(), &what);
+            self.find(provider.used_by.list(), &what);
+        }
         self.conflicts();
         let snapshot = &mut self.snapshot;
         snapshot.zones = items.dns_zones;
+        snapshot.providers = items.providers;
         snapshot.rules = items.rules;
         snapshot.lookups = items.lookups;
         // A wrong name can make a question useless, so the faults are first.

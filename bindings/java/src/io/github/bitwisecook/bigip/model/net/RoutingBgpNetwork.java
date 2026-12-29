@@ -8,39 +8,65 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
+import java.util.Optional;
 
 /**
  * net/routing/bgp/network.
  *
- * <p>Kind <code>net/routing/bgp/network</code>. Access: refer.
+ * <p>Kind <code>net/routing/bgp/network</code>. Access: read.
  */
-public final class RoutingBgpNetwork extends TypedObject {
+public final class RoutingBgpNetwork extends TypedObject implements Named<RoutingBgpNetwork> {
     /** The kind. */
     public static final String KIND = "net/routing/bgp/network";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public RoutingBgpNetwork(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public RoutingBgpNetwork(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * backdoor.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, RoutingBgpNetwork> allIn(View view) {
-        return all(view, KIND, RoutingBgpNetwork::new);
+    public Optional<Boolean> backdoor() {
+        return readFlag("backdoor");
+    }
+
+    /**
+     * route-map.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RoutingRouteMap> routeMap() {
+        return routeMapLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #routeMap}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<RoutingRouteMap>> routeMapLink() {
+        return readLink("route-map", RoutingRouteMap.class);
     }
 }

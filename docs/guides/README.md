@@ -11,7 +11,11 @@ Start at the highest layer that gives the output for your task:
 - To diagnose an exchange with a device or to write an adaptor, use the REST
   protocol or the transport directly.
 
-[![Hosts call application rollout, traffic allocation, estate planning, object lifecycle and the managed adaptor. The adaptor connects to iControl REST and HTTPS, tmsh, archives, and the typed model. Profiling connects to the managed adaptor and model.](management-stack.svg)](management-stack.svg)
+<a id="management-stack-diagram"></a>
+
+<!-- diagram: linked management-stack -->
+
+![The host can read through the adaptor, use profiling or start a release. The release selects traffic allocation and an estate plan. The object lifecycle uses the adaptor, which uses native drivers, archive readers and the typed model.](management-stack.svg)
 
 | Layer or integration | Entry points and contents of the guide |
 | --- | --- |
@@ -22,8 +26,32 @@ Start at the highest layer that gives the output for your task:
 | [Object lifecycle](object-lifecycle.md) | Observations, forward and inverse changes, checked attachment edits, fences and recovery |
 | [Estate orchestration](estate.md) | Authorities, plan validation, preflight, the journal, worker routes, compensation and retirement |
 | [Traffic and application releases](application.md) | Blue/green and canary stages, checks of the initial state, decisions, telemetry and fixture rollback |
+| [Application placement walkthrough](../design/checkout-workload.md) | Input, estate roles, object-to-device mapping, deployment sequence and workload forms |
 | [Profiling and diagnostics](profiling.md) | Timing, replay, line and branch attribution, disassembly, connection and packet data |
 | [Hosts and execution](hosts-and-execution.md) | CLI, language coverage, editor workflows, worker and persistence boundaries |
+
+## Follow a request through the stack
+
+An adaptor gives an observation for one authority. An estate orders checks and changes across authorities. An application selects the release stages. The execution layer owns checked changes and their journal.
+
+<a id="guide-readme-flow-diagram"></a>
+
+<!-- diagram: linked control-layers -->
+
+![The host chooses a direct read or a checked plan. Both paths use the adaptor and its driver.](control-layers.svg)
+
+[Read a device](managed-appliance.md) · [Plan a rollout](application.md) · [Select a Python API](../../bindings/python/docs/layers.md) · [Diagram source](control-layers.dot)
+
+## Find a diagram by task
+
+| Task | Diagram | Step through the flow |
+| --- | --- | --- |
+| Identify a layer and its owner | [Management stack blocks](#management-stack-diagram) and [request flow](#guide-readme-flow-diagram) | |
+| Connect an application, an estate and the device objects | [Checkout object mapping](../design/checkout-workload.md#object-mapping) and [HA and DNS topology](../design/estate-definition.md#map-dns-publication-to-the-ha-listener) | [Checkout timeline](../design/checkout-workload.md#checkout-timeline) |
+| Compose drivers and control cache freshness | [Driver tree](../design/api/adaptor.md#driver-composition-diagram) | |
+| Compare the five workload forms | [Workload inputs and ownership](../design/checkout-workload.md#choose-a-workload-form) | [Workload timeline](../design/diagrams/workload-timeline.html) |
+| Locate a refusal, a change or an uncertain reply | [Call sequence](../design/execution-timelines.md#checked-execution-sequence) and [run states](../design/execution-timelines.md#checked-execution-state) | [Checked execution timeline](../design/diagrams/execution-timeline.html) |
+| Set up a device and hand it to the estate | [Native and DO onboarding flow](../design/device-onboarding.md#follow-onboarding-to-estate-readiness) | [Onboarding timeline](../design/diagrams/onboarding-timeline.html) |
 
 ## Which execution paths are available?
 

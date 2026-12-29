@@ -25,16 +25,21 @@
 //! # Ok::<(), bigip_control::Error>(())
 //! ```
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
-use std::sync::{Arc, PoisonError, RwLock};
+use std::sync::{Arc, Mutex, PoisonError, RwLock};
+use std::time::Duration;
 
+use bigip_adaptor::access::Access;
 use bigip_adaptor::files::{
-    Fetched, Transfer,
+    Fetched, Permit, Transfer,
     artefact::{self, Artefact, ArtefactRef},
 };
-use bigip_adaptor::port::Unit;
-use bigip_adaptor::{Appliance, Bound, ObservationSource, Preview, Read, Source, View};
+use bigip_adaptor::port::{Guarantee, Unit};
+use bigip_adaptor::{
+    Appliance, Bound, Cached, Changes, DeviceIdentity, ObservationSource, Preview, Read, Source,
+    View,
+};
 use bigip_call::credential::CredentialProvider;
 use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Conflict, Error, Problem, RunRef};
@@ -47,6 +52,7 @@ use bigip_execution::{
 use bigip_object::{FieldState, ObjectRef, Observation, Value};
 use bigip_planner::{Change, Desired, Edit, FieldPath};
 use bigip_secrets::SecretResolver;
+use bigip_transport::HttpExchange;
 use serde_json::{Value as Json, json};
 
 use crate::transport::Connection;
@@ -59,10 +65,12 @@ mod release;
 mod traffic;
 
 pub use allocation::Allocations;
-pub use drivers::{Driver, Drivers};
+pub use bigip_adaptor::cache::{CacheOptions, CacheStatus};
+pub use drivers::{Driver, DriverRoute, ListDriver, ListRule};
 pub use release::{TrafficControl, TrafficScopes};
 
 pub use bigip_execution::estate::{Closure, EstateState, Phase, ReleasePolicy, SyncParticipant};
+pub use bigip_execution::{InQuestion, RunClosure, RunReview};
 pub use estate::{EstatePreview, EstateStatus, PreparedEstate};
 pub use traffic::{Cohort, EstateGuarantee, ServingPath, TrafficPlan};
 
@@ -71,9 +79,7 @@ const STORED_VERSION: u64 = 1;
 
 /// Seconds since 1970.
 fn now_seconds() -> u64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs())
+    bigip_call::clock::since_epoch().as_secs()
 }
 
 fn preview_digest(preview: &Json) -> String {
@@ -219,6 +225,12 @@ struct Registered {
     /// The writes in parallel of this process on the appliance.
     gate: Arc<Gate>,
     connections: Vec<Connection>,
+    rest: Option<Arc<dyn HttpExchange>>,
+    /// The caches in the driver of the device.
+    caches: Vec<Cached>,
+    /// The runs in doubt that the caches know. `None` before the first read of
+    /// the journal.
+    doubts: Arc<Mutex<Option<BTreeSet<String>>>>,
 }
 
 struct Shared {
@@ -256,21 +268,35 @@ impl std::fmt::Debug for Adaptor {
 }
 
 impl Adaptor {
-    /// Opens an adaptor for the drivers of each authority: one driver, or a
-    /// list in order. It puts the credentials provider in each connection
-    /// that has none. No I/O.
+    /// Opens an adaptor with one driver per authority. Use a [`ListDriver`]
+    /// for an authority that needs several drivers. The adaptor supplies the
+    /// credentials provider to each connection that has none. No I/O.
+    ///
+    /// ```
+    /// use bigip_control::blocking::{Adaptor, Driver, ListDriver, ListRule, Providers};
+    ///
+    /// # fn open(rest: Driver, tmsh: Driver) -> Result<Adaptor, bigip_control::Error> {
+    /// let driver = ListDriver::new([rest, tmsh], ListRule::Ordered);
+    /// Adaptor::open([("east", driver)], Providers::in_memory())
+    /// # }
+    /// ```
+    ///
+    /// Existing driver arrays and vectors convert to a list with [`ListRule::Ordered`].
     ///
     /// # Errors
     /// `invalid`, code `bigip.adaptor.duplicate`, for an authority that has
     /// drivers twice, and code `bigip.adaptor.drivers` for drivers that do not
     /// go together.
-    pub fn open<'a, D: Into<Drivers>>(
+    pub fn open<'a, D: Into<Driver>>(
         drivers: impl IntoIterator<Item = (&'a str, D)>,
         providers: Providers,
     ) -> Result<Self, Error> {
         let mut devices = BTreeMap::new();
+        // A device can be the ConfigSync peer of another one, so a write to one
+        // empties the caches of all.
+        let changes = Changes::default();
         for (authority, entry) in drivers {
-            let entry: Drivers = entry.into();
+            let entry: Driver = entry.into();
             if devices.contains_key(authority) {
                 return Err(Problem::new(
                     Class::Invalid,
@@ -281,8 +307,10 @@ impl Adaptor {
             }
             entry.fill(providers.credentials.as_ref());
             let reader = entry.reader(authority);
-            let (reads, writes) = entry.bind(authority, &providers)?;
-            let appliance = Appliance::new(authority, reads, writes);
+            let changes = changes.peer();
+            let opened = entry.open(authority, &providers, &changes)?;
+            let appliance =
+                Appliance::new(authority, opened.reads, opened.writes).with_changes(changes);
             let appliance = match reader {
                 Some(reader) => appliance.with_access_reader(reader),
                 None => appliance,
@@ -302,6 +330,9 @@ impl Adaptor {
                     place: Place::Any,
                     gate: Arc::new(Gate::default()),
                     connections: entry.connections(),
+                    rest: entry.rest(),
+                    caches: opened.caches,
+                    doubts: Arc::default(),
                 },
             );
         }
@@ -355,9 +386,9 @@ impl Adaptor {
             |r| r.appliance.with_reads(reads.clone()),
         );
         // A new source keeps the gate, so the writes that run now still hold it.
-        let (gate, connections) = devices.get(authority).map_or_else(
-            || (Arc::new(Gate::default()), Vec::new()),
-            |r| (Arc::clone(&r.gate), r.connections.clone()),
+        let (gate, connections, rest) = devices.get(authority).map_or_else(
+            || (Arc::new(Gate::default()), Vec::new(), None),
+            |r| (Arc::clone(&r.gate), r.connections.clone(), r.rest.clone()),
         );
         devices.insert(
             authority.into(),
@@ -366,6 +397,9 @@ impl Adaptor {
                 place,
                 gate,
                 connections,
+                rest,
+                caches: vec![],
+                doubts: Arc::default(),
             },
         );
     }
@@ -388,6 +422,23 @@ impl Adaptor {
             .unwrap_or_else(PoisonError::into_inner)
             .values()
             .any(|entry| entry.place == Place::Caller)
+    }
+
+    /// Each device, in the order of the names. No I/O.
+    #[must_use]
+    pub fn devices(&self) -> Vec<Device> {
+        let devices = self
+            .0
+            .devices
+            .read()
+            .unwrap_or_else(PoisonError::into_inner);
+        let names = devices.keys().cloned();
+        names
+            .map(|authority| Device {
+                adaptor: self.clone(),
+                authority,
+            })
+            .collect()
     }
 
     /// The device of an authority. No I/O.
@@ -443,7 +494,12 @@ impl Adaptor {
     }
 
     /// Continues each run of the journal that has no final outcome, and
-    /// removes what committed runs left once no late commit can use it.
+    /// removes what ended runs left on the device: their locks, and their
+    /// fences once no late commit can use them.
+    ///
+    /// While the device still works on a commit, it can hold the read of its
+    /// transaction for about 60 seconds, so this call can take a minute or more. If
+    /// the run is then still in doubt, a later call settles it.
     ///
     /// # Errors
     /// The problem of the journal.
@@ -488,6 +544,37 @@ impl Adaptor {
             })
     }
 
+    /// The caches of a device, which then know each run in doubt of the journal,
+    /// also those of an earlier process.
+    fn caches(&self, authority: &str) -> Result<Vec<Cached>, Error> {
+        let (caches, doubts, appliance) = {
+            let devices = self.0.devices.read();
+            let devices = devices.unwrap_or_else(PoisonError::into_inner);
+            match devices.get(authority) {
+                Some(r) if !r.caches.is_empty() => {
+                    (r.caches.clone(), r.doubts.clone(), r.appliance.clone())
+                }
+                _ => return Ok(vec![]),
+            }
+        };
+        let mut known = doubts.lock().unwrap_or_else(PoisonError::into_inner);
+        if known.as_ref().is_none_or(|known| !known.is_empty()) {
+            let now: BTreeSet<String> = bigip_execution::unsettled(&*self.0.store, authority)?
+                .into_iter()
+                .map(|run| format!("journal {}", run.0))
+                .collect();
+            let old = known.take().unwrap_or_default();
+            for run in now.difference(&old) {
+                appliance.changes().begin(run);
+            }
+            for run in old.difference(&now) {
+                appliance.changes().end(run);
+            }
+            *known = Some(now);
+        }
+        Ok(caches)
+    }
+
     fn with_executor<T>(
         &self,
         authority: &str,
@@ -497,19 +584,28 @@ impl Adaptor {
         work(&Executor::new(self.0.store.as_ref(), &appliance).gated(&gate))
     }
 
+    /// The exchange of the first REST driver of an authority, if it has one.
+    fn rest(&self, authority: &str) -> Result<Option<Arc<dyn HttpExchange>>, Error> {
+        let devices = self
+            .0
+            .devices
+            .read()
+            .unwrap_or_else(PoisonError::into_inner);
+        let registered = devices
+            .get(authority)
+            .ok_or_else(|| no_drivers(authority))?;
+        Ok(registered.rest.clone())
+    }
+
     fn appliance_and_gate(&self, authority: &str) -> Result<(Arc<Appliance>, Arc<Gate>), Error> {
         let devices = self
             .0
             .devices
             .read()
             .unwrap_or_else(PoisonError::into_inner);
-        let registered = devices.get(authority).ok_or_else(|| {
-            Problem::new(
-                Class::NotFound,
-                "bigip.adaptor.authority",
-                format!("no drivers for {authority}"),
-            )
-        })?;
+        let registered = devices
+            .get(authority)
+            .ok_or_else(|| no_drivers(authority))?;
         Ok((
             Arc::clone(&registered.appliance),
             Arc::clone(&registered.gate),
@@ -517,7 +613,53 @@ impl Adaptor {
     }
 }
 
-/// One device. Every verb for one device is on it.
+fn no_drivers(authority: &str) -> Problem {
+    Problem::new(
+        Class::NotFound,
+        "bigip.adaptor.authority",
+        format!("no drivers for {authority}"),
+    )
+}
+
+/// Samples and the LTM log of one device, over its REST driver.
+pub type Samples = bigip_adaptor::stats::rest::RestSamples<Arc<dyn HttpExchange>>;
+
+/// A handle to one authority and its configured driver or driver list.
+///
+/// Get a device with [`Adaptor::device`]. This lookup does no I/O. If the
+/// authority is not registered, it returns `bigip.adaptor.authority`.
+/// The device keeps a clone of the adaptor. Cloning the device shares that
+/// adaptor and its providers.
+///
+/// # Read a saved configuration
+///
+/// [`Self::load`] runs synchronously. The [`crate::Device`] form uses
+/// `.await` and normally runs the load on a worker. For a device configured
+/// with [`Place::Caller`], the async form calls the driver inline.
+///
+/// The archive example uses a device bound to a saved SCF. Load the listener
+/// and follow links to its default pool, monitors and rules.
+///
+/// ```no_run
+/// # use bigip_control::{Call, Error, Read, blocking::Device};
+/// # fn read_archive(device: &Device, call: Call) -> Result<(), Error> {
+/// let read = Read::kind("ltm/virtual")
+///     .follow("default-pool.monitor")
+///     .follow("rules");
+/// let view = device.load(&call, read)?;
+/// # let _ = view;
+/// # Ok(())
+/// # }
+/// ```
+///
+/// The view keeps evidence from the load. Its lookups do no I/O. A driver
+/// cache can supply evidence to `load`. Use [`Self::load_fresh`] to bypass
+/// cached results. To read changes to an open archive file, open a new
+/// archive-backed device.
+///
+/// The full example shows the pool `/Tenant/App/backend` and its saved
+/// members. [Run the full archive example](../../../crates/control/docs/read-a-snapshot.html#run-the-archive-example)
+/// or [follow the evidence in the observation diagram](../../../crates/control/docs/read-a-snapshot.html#observation-flow).
 #[derive(Clone, Debug)]
 pub struct Device {
     adaptor: Adaptor,
@@ -542,6 +684,41 @@ impl Device {
         )?)
     }
 
+    /// Opens a reader of iRule timing, connections, RRD history and the LTM log. It uses
+    /// the first REST driver of this device and its login, and each read
+    /// checks that the same member with the same build answers.
+    ///
+    /// # Errors
+    /// `unsupported`, code `bigip.connection.carrier`, for a device without a
+    /// REST driver, or a problem of the read of the identity.
+    pub fn samples(&self, call: &Call) -> Result<Samples, Error> {
+        let rest = self.adaptor.rest(&self.authority)?.ok_or_else(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.connection.carrier",
+                "this device has no REST driver for samples",
+            )
+            .device(&self.authority)
+        })?;
+        let samples = Samples::connect(call, rest);
+        Ok(samples.map_err(|problem| problem.device(&self.authority))?)
+    }
+
+    /// Reads one bounded RRD history window using this device's REST login.
+    ///
+    /// # Errors
+    /// The device has no REST driver, the utility read failed, or identity changed.
+    pub fn rrd_history(
+        &self,
+        call: &Call,
+        query: crate::stats::rrd::Query,
+    ) -> Result<crate::stats::rrd::Sample, Error> {
+        let samples = self.samples(call)?;
+        Ok(samples
+            .rrd_history(call, query)
+            .map_err(|problem| problem.device(&self.authority))?)
+    }
+
     /// Finds the catalogue file areas that this connection can read and write.
     ///
     /// # Errors
@@ -550,8 +727,24 @@ impl Device {
         Ok(self.adaptor.appliance(&self.authority)?.files(call)?)
     }
 
+    /// Reads the descriptions of the database variables from the device, by the
+    /// name of the variable in lower case. It transfers a file of about 430 KiB,
+    /// so keep the result. The values and their ranges need no such read.
+    ///
+    /// # Errors
+    /// The connection has no file carrier, or its account is not an administrator
+    /// who can use the device shell.
+    pub fn variable_descriptions(
+        &self,
+        call: &Call,
+    ) -> Result<BTreeMap<String, crate::variable::Description>, Error> {
+        Ok(self.files(call)?.variable_descriptions(call)?)
+    }
+
     /// Makes an artefact and reads back its size and digest. A UCS requires
     /// explicit approval to save the running configuration of all partitions.
+    /// `true` permits only this save. A [`Permit`] can also permit a UCS or an
+    /// SCF without encryption from a device in FIPS mode.
     ///
     /// # Errors
     /// The request is unqualified, the utility refused it, or readback failed.
@@ -559,10 +752,11 @@ impl Device {
         &self,
         call: &Call,
         request: &Artefact,
-        permit_save: bool,
+        permit: impl Into<Permit>,
     ) -> Result<ArtefactRef, Error> {
+        let permit = permit.into();
         let (appliance, gate) = self.adaptor.appliance_and_gate(&self.authority)?;
-        let _exclusive = if request.plan()?.saves && permit_save {
+        let _exclusive = if request.plan()?.saves && permit.save {
             let local = gate.enter_exclusive(call)?;
             let store = self.adaptor.0.store.as_ref();
             let shared = store.execution_lock(call, &self.authority, None)?;
@@ -572,7 +766,39 @@ impl Device {
         } else {
             None
         };
-        Ok(appliance.make_artefact(call, request, permit_save)?)
+        Ok(appliance.make_artefact(call, request, permit)?)
+    }
+
+    /// Saves the running configuration of the named partitions, so that it
+    /// survives a restart of the device. It saves each change in them, also a
+    /// change of another writer, and has no inverse. No other call of a device
+    /// does this by itself. No run of this adaptor changes the device during
+    /// the save.
+    ///
+    /// The save is sent once. An error with the delivery `maybe-delivered`
+    /// does not say whether the device saved. The program can call it again.
+    ///
+    /// # Errors
+    /// No partition or `Common`, a partition that the roles of the account do
+    /// not cover, a call that forbids irreversible steps, a run that is not
+    /// settled, or a problem of the driver.
+    pub fn save_partitions(&self, call: &Call, partitions: &[&str]) -> Result<(), Error> {
+        if call.forbids_irreversible() {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.preview.irreversible",
+                "a save of the configuration has no inverse",
+            )
+            .into());
+        }
+        let (appliance, gate) = self.adaptor.appliance_and_gate(&self.authority)?;
+        let _local = gate.enter_exclusive(call)?;
+        let store = self.adaptor.0.store.as_ref();
+        let _shared = store.execution_lock(call, &self.authority, None)?;
+        bigip_execution::config_sync::check_pending(store, &self.authority)?;
+        bigip_execution::estate::check_reserved(store, &self.authority, None)?;
+        let partitions = partitions.iter().map(|name| (*name).into()).collect();
+        Ok(appliance.save_partitions(call, &partitions)?)
     }
 
     /// Fetches a device artefact up to the caller's size limit and verifies its digest.
@@ -620,26 +846,9 @@ impl Device {
     /// kind uses its own key function, such as [`crate::pool`].
     ///
     /// # Errors
-    /// `invalid` for a kind that is not catalogued or a name that is not a
-    /// full path. A `sys/provision` object is in no partition: its name is the
-    /// module, such as `ltm`, and the old form `/ltm` gives the same key.
+    /// The errors of [`object_key`].
     pub fn key(&self, kind: &str, path: &str) -> Result<ObjectRef, Error> {
-        let kind = bigip_object::Kind::new(kind);
-        if kind.path() == bigip_planner::baseline::PROVISION {
-            let key = ObjectRef::new(kind.clone(), path);
-            let module = bigip_planner::baseline::module(&key)
-                .ok_or_else(|| bigip_adaptor::no_module(&key))?;
-            return Ok(ObjectRef::new(kind, module));
-        }
-        if bigip_adaptor::schema().get(&kind).is_none() || !path.starts_with('/') {
-            return Err(Problem::new(
-                Class::Invalid,
-                "bigip.key.invalid",
-                format!("{} {path} is not a key of a catalogued kind", kind.path()),
-            )
-            .into());
-        }
-        Ok(ObjectRef::new(kind, path))
+        object_key(kind, path)
     }
 
     /// A transaction from the stored form of its preview, made by
@@ -724,7 +933,8 @@ impl Device {
             typed_intent,
             creation_claims,
             claimed: vec![],
-            software: None,
+            partitions: bigip_adaptor::As3Partitions::default(),
+            facts: bigip_adaptor::Facts::default(),
             audit: stored["audit"]
                 .as_str()
                 .and_then(AuditPolicy::parse)
@@ -835,6 +1045,10 @@ impl Device {
     /// Previews the device-wide scope and possible restoration of omitted
     /// entries or properties. The preview contains no declaration values.
     ///
+    /// The document is JSON, such as `as_json` of a
+    /// [`Declaration`](crate::baseline::onboarding::declaration::Declaration).
+    /// A property that the types of the library know must have its type.
+    ///
     /// # Errors
     /// An invalid document or the problem of the driver.
     pub fn onboarding_preview(
@@ -844,6 +1058,72 @@ impl Device {
     ) -> Result<crate::baseline::onboarding::Preview, Error> {
         let appliance = self.adaptor.appliance(&self.authority)?;
         Ok(appliance.onboarding()?.preview(call, desired)?)
+    }
+
+    /// Reads the objects that a DO document names, and gives the value of now
+    /// and after for each native field that the document sets.
+    ///
+    /// The result has no secret. A property in `unmapped` of the view, such as
+    /// one of a licence, has no native field that the library knows. DO also
+    /// changes objects and fields that the document does not name, so use
+    /// [`Self::onboarding_preview`] too.
+    ///
+    /// # Errors
+    /// An invalid document or the problem of the driver. A kind that the device
+    /// refuses to read is not an error: its fields are not clear.
+    pub fn onboarding_changes(
+        &self,
+        call: &Call,
+        desired: &Json,
+    ) -> Result<crate::baseline::onboarding::DocumentChanges, Error> {
+        use bigip_adaptor::document_view as documents;
+
+        bigip_adaptor::baseline::onboarding::check_document(desired)?;
+        let schema = bigip_application::document::Schema::onboarding();
+        let authority = &*self.authority;
+        let mut found = documents::document_view(schema, authority, desired, None)?;
+        if found.needs_device() {
+            let devices = self.load_fresh(call, Read::kind("cm/device"))?;
+            let is_own = |one: &bigip_object::Object<'_>| {
+                one.value("self-device") == Some(&Value::from("true"))
+            };
+            let own = devices.objects().find(is_own);
+            if let Some(name) = own.and_then(bigip_object::Object::name) {
+                found = documents::document_view(schema, authority, desired, Some(name))?;
+            }
+        }
+        let device = self.load_known(call, found.read())?;
+        Ok(found.compared(&device))
+    }
+
+    /// Loads some keys, without those of each kind that the device refuses to
+    /// read, such as a kind of a module that it does not have.
+    fn load_known(&self, call: &Call, mut read: Read) -> Result<View, Error> {
+        let refusal = |error: &Error| {
+            matches!(
+                error.problem().class,
+                Class::Invalid | Class::Unsupported | Class::Denied | Class::Refused
+            )
+        };
+        let error = match self.load_fresh(call, read.clone()) {
+            Err(error) if refusal(&error) => error,
+            answer => return answer,
+        };
+        let mut kinds: BTreeMap<_, Vec<_>> = BTreeMap::new();
+        for key in read.names.drain(..) {
+            kinds.entry(key.kind.clone()).or_default().push(key);
+        }
+        for keys in kinds.into_values() {
+            match self.load_fresh(call, Read::keys(keys.clone())) {
+                Ok(_) => read.names.extend(keys),
+                Err(error) if refusal(&error) => {}
+                Err(error) => return Err(error),
+            }
+        }
+        if read.names.is_empty() {
+            return Err(error);
+        }
+        self.load_fresh(call, read)
     }
 
     /// Creates a journalled device transaction for a DO deployment.
@@ -867,14 +1147,16 @@ impl Device {
     /// The submission refuses a database variable that the device does not
     /// have, before it sends the document. DO tries such a document again for
     /// hours, and it has no cancel. [`Self::onboarding_preview`] gives these
-    /// names in `unknown_variables`.
+    /// names in `unknown_variables`. It also refuses a value that the device does
+    /// not permit, and the preview gives the reason in `wrong_variables`.
     ///
     /// The run waits for the task of the device until the deadline of the
     /// call, or 10 minutes without a deadline. A run that stops before the
     /// task ends is in doubt, and a later `outcome` reads the same task.
     ///
     /// # Errors
-    /// An invalid local document or an unversioned document reference.
+    /// An invalid local document, also one with a known property of a wrong
+    /// type, or an unversioned document reference.
     pub fn onboarding_deployment(
         &self,
         reviewed: &Json,
@@ -903,11 +1185,95 @@ impl Device {
         Ok(appliance.onboarding()?.task(call, id)?)
     }
 
-    /// Loads objects into an immutable view.
+    /// The version and the build of the device. It is one small read, so it
+    /// also shows whether the device answers.
+    ///
+    /// # Errors
+    /// `unavailable` for a device that does not answer, and `unsupported` for
+    /// an archive.
+    pub fn identity(&self, call: &Call) -> Result<DeviceIdentity, Error> {
+        Ok(self.adaptor.appliance(&self.authority)?.identity(call)?)
+    }
+
+    /// What the account of the first connection can see and change, or `None`
+    /// for a device without an account, such as an archive. The device is asked
+    /// one time.
+    ///
+    /// # Errors
+    /// The device did not give the roles of the account.
+    pub fn access(&self, call: &Call) -> Result<Option<Access>, Error> {
+        let appliance = self.adaptor.appliance(&self.authority)?;
+        Ok(appliance.session_access(call)?.cloned())
+    }
+
+    /// Loads objects into an immutable view. If the driver of the device has a
+    /// cache, the view can have an answer that the cache kept, and
+    /// [`View::read_at`] gives the time of the oldest one. A cache never
+    /// answers a transaction, a readback or a recovery.
     ///
     /// # Errors
     /// The problem of the source.
     pub fn load(&self, call: &Call, read: impl Into<Read>) -> Result<View, Error> {
+        self.load_kept(call, read, Duration::MAX)
+    }
+
+    /// As [`Self::load`], and the device answers. The caches keep the answer.
+    /// An archive that is open stays as it was: open a new device for a changed
+    /// file.
+    ///
+    /// # Errors
+    /// The problem of the source.
+    pub fn load_fresh(&self, call: &Call, read: impl Into<Read>) -> Result<View, Error> {
+        self.load_kept(call, read, Duration::ZERO)
+    }
+
+    /// As [`Self::load`], with answers that are less than `max_age` old.
+    ///
+    /// # Errors
+    /// The problem of the source.
+    pub fn load_kept(
+        &self,
+        call: &Call,
+        read: impl Into<Read>,
+        max_age: Duration,
+    ) -> Result<View, Error> {
+        self.adaptor.caches(&self.authority)?;
+        let appliance = self.adaptor.appliance(&self.authority)?;
+        Ok(appliance.load_kept(call, read, max_age)?)
+    }
+
+    /// The key of each object of a kind, without its settings. It uses the
+    /// caches as [`Self::load`] does.
+    ///
+    /// # Errors
+    /// The problem of the source, or `invalid` for an unknown kind.
+    pub fn names(&self, call: &Call, kind: &str) -> Result<Vec<ObjectRef>, Error> {
+        self.adaptor.caches(&self.authority)?;
+        let appliance = self.adaptor.appliance(&self.authority)?;
+        Ok(appliance.names_kept(call, &bigip_object::Kind::new(kind), Duration::MAX)?)
+    }
+
+    /// What each cache in the driver holds, in the order of the driver, with an
+    /// inner cache before the outer one. No I/O to the device.
+    ///
+    /// # Errors
+    /// The problem of the journal.
+    pub fn caches(&self) -> Result<Vec<CacheStatus>, Error> {
+        let caches = self.adaptor.caches(&self.authority)?;
+        Ok(caches.iter().map(Cached::status).collect())
+    }
+
+    /// Empties each cache of the device, for example after a change in the GUI.
+    ///
+    /// # Errors
+    /// `not-found` for an authority that the adaptor does not have.
+    pub fn clear_caches(&self) -> Result<(), Error> {
+        self.adaptor.appliance(&self.authority)?.changes().empty();
+        Ok(())
+    }
+
+    /// Loads objects past each cache, for work that leads to a write.
+    fn load_live(&self, call: &Call, read: impl Into<Read>) -> Result<View, Error> {
         Ok(self.adaptor.appliance(&self.authority)?.load(call, read)?)
     }
 
@@ -945,7 +1311,7 @@ impl Device {
     ) -> Result<crate::baseline::network::Settings, Error> {
         use crate::baseline::network::Settings;
         let key = service.key();
-        let view = self.load(call, Read::keys([key.clone()]))?;
+        let view = self.load_live(call, Read::keys([key.clone()]))?;
         view.observation(&key)
             .and_then(Settings::observed)
             .ok_or_else(|| {
@@ -1008,7 +1374,7 @@ impl Device {
         key: &ObjectRef,
     ) -> Result<S::State, Error> {
         use bigip_planner::baseline::step;
-        let view = self.load(call, Read::keys([key.clone()]))?;
+        let view = self.load_live(call, Read::keys([key.clone()]))?;
         view.observation(key)
             .and_then(|found| step::observed::<S>(key, found))
             .ok_or_else(|| step::incomplete(format!("no complete state of {key} was read")).into())
@@ -1144,6 +1510,32 @@ impl Device {
         self.draft_step(step, request_id)
     }
 
+    /// Reads the settings of each floating traffic group, and the devices that
+    /// can take one.
+    ///
+    /// # Errors
+    /// The problem of the driver, or an incomplete list.
+    pub fn traffic_groups(
+        &self,
+        call: &Call,
+    ) -> Result<crate::baseline::traffic_groups::Observed, Error> {
+        use bigip_planner::baseline::traffic_groups;
+        self.step_state::<traffic_groups::TrafficGroupStep>(call, &traffic_groups::key())
+    }
+
+    /// Drafts the creation, change or removal of one traffic group with its HA
+    /// order. The step does not sync the group or save the configuration.
+    ///
+    /// # Errors
+    /// A name or a setting outside the reviewed form.
+    pub fn change_traffic_group(
+        &self,
+        step: &crate::baseline::traffic_groups::TrafficGroupStep,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.draft_step(step, request_id)
+    }
+
     /// Reads the failover mode and the state of each traffic group.
     ///
     /// # Errors
@@ -1194,7 +1586,7 @@ impl Device {
     ) -> Result<crate::baseline::software::Inventory, Error> {
         use crate::baseline::software;
         let key = software::key();
-        let view = self.load(call, Read::keys([key.clone()]))?;
+        let view = self.load_live(call, Read::keys([key.clone()]))?;
         view.observation(&key)
             .and_then(software::observed)
             .ok_or_else(|| {
@@ -1218,7 +1610,7 @@ impl Device {
     ) -> Result<crate::baseline::software_boot::Evidence, Error> {
         use crate::baseline::software_boot;
         let key = software_boot::key();
-        let view = self.load(call, Read::keys([key.clone()]))?;
+        let view = self.load_live(call, Read::keys([key.clone()]))?;
         let evidence = view
             .observation(&key)
             .and_then(software_boot::observed)
@@ -1376,7 +1768,7 @@ impl Device {
         let review = serde_json::json!(template).to_string();
         let mut tx = self.transaction(request_id);
         tx.set_owner(owner);
-        for edit in bigip_planner::iapps_lx::creation(key, review, inputs) {
+        for edit in bigip_planner::iapps_lx::creation(key, template.id.as_str(), review, inputs) {
             tx.push(edit);
         }
         tx.bind_intent();
@@ -1695,6 +2087,146 @@ impl Device {
         Ok(tx)
     }
 
+    /// Plans the deployment of one tenant of an AS3 declaration. AS3 owns the
+    /// whole partition of the tenant, and deletes what the declaration does not
+    /// have. No I/O.
+    ///
+    /// Call [`Transaction::compare`] before the preview. Only a comparison on the
+    /// device shows what AS3 changes.
+    ///
+    /// # Errors
+    /// `invalid` if no owner is given, if the declaration does not have the
+    /// tenant, or if it has the value of a secret or a setting that the request
+    /// decides, such as `syncToGroup`.
+    #[cfg(feature = "document-types")]
+    pub fn as3_workload(
+        &self,
+        declaration: &crate::application::as3::Declaration,
+        tenant: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        use bigip_application::as3::deployment::TenantDocument;
+
+        let documents = TenantDocument::split(declaration)
+            .map_err(|error| invalid_tenant(tenant, &error.to_string()))?;
+        let document = documents.iter().find(|one| one.tenant() == tenant);
+        let document = document
+            .ok_or_else(|| invalid_tenant(tenant, "the declaration does not have the tenant"))?;
+        let action = bigip_planner::as3::Action::Deploy(document.declaration().clone());
+        self.as3_request(tenant, action, owner, request_id)
+    }
+
+    /// Plans the removal of an AS3 tenant with each object in its partition. No
+    /// I/O. Call [`Transaction::compare`] before the preview.
+    ///
+    /// # Errors
+    /// `invalid` if no owner is given, or for a name that is not one of a tenant.
+    #[cfg(feature = "document-types")]
+    pub fn as3_retirement(
+        &self,
+        tenant: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.as3_request(
+            tenant,
+            bigip_planner::as3::Action::Remove,
+            owner,
+            request_id,
+        )
+    }
+
+    /// Renders a template of FAST on the device. FAST makes no application, and
+    /// gets a marker in place of each secret.
+    ///
+    /// # Errors
+    /// `unsupported` for a device without FAST or without a route for writes, and
+    /// for a parameter with an address from an IPAM provider. `invalid` if the
+    /// template puts a secret in an open place, or the refusal of FAST.
+    #[cfg(feature = "document-types")]
+    pub fn fast_render(
+        &self,
+        call: &Call,
+        request: &crate::application::fast::deployment::RenderRequest,
+    ) -> Result<crate::application::fast::deployment::Rendered, Error> {
+        let appliance = self.adaptor.appliance(&self.authority)?;
+        Ok(appliance.render_fast(call, request)?)
+    }
+
+    /// Plans the deployment of an application that FAST rendered. AS3 deploys it
+    /// with the other applications of the tenant. No I/O.
+    ///
+    /// Call [`Transaction::compare`] before the preview, as for
+    /// [`Self::as3_workload`]. The owner gets the whole partition of the tenant.
+    ///
+    /// # Errors
+    /// `invalid` if no owner is given.
+    #[cfg(feature = "document-types")]
+    pub fn fast_workload(
+        &self,
+        rendered: &crate::application::fast::deployment::Rendered,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        let action = bigip_planner::as3::Action::Application {
+            name: rendered.application().to_owned(),
+            declaration: Some(rendered.declaration().clone()),
+        };
+        self.as3_request(rendered.tenant(), action, owner, request_id)
+    }
+
+    /// Plans the removal of one application of FAST. The other applications of
+    /// the tenant stay. No I/O. Call [`Transaction::compare`] before the preview.
+    ///
+    /// The last application of a tenant goes with [`Self::as3_retirement`].
+    ///
+    /// # Errors
+    /// `invalid` if no owner is given, or for a name that is not one of a tenant
+    /// or of an application.
+    #[cfg(feature = "document-types")]
+    pub fn fast_retirement(
+        &self,
+        tenant: &str,
+        application: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        if application.is_empty() || application.contains('/') {
+            return Err(invalid_tenant(tenant, "the application needs a name").into());
+        }
+        let action = bigip_planner::as3::Action::Application {
+            name: application.to_owned(),
+            declaration: None,
+        };
+        self.as3_request(tenant, action, owner, request_id)
+    }
+
+    #[cfg(feature = "document-types")]
+    fn as3_request(
+        &self,
+        tenant: &str,
+        action: bigip_planner::as3::Action,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        if owner.trim().is_empty() {
+            return Err(invalid_tenant(tenant, "an AS3 workload needs an owner").into());
+        }
+        let key = bigip_planner::as3::key(tenant).ok_or_else(|| {
+            invalid_tenant(tenant, "this is not the name of a tenant that AS3 can own")
+        })?;
+        let request = bigip_planner::as3::Request {
+            action,
+            review: None,
+        };
+        let mut tx = self.transaction(request_id);
+        tx.set_owner(owner);
+        tx.push(request.edit(key));
+        tx.bind_intent();
+        Ok(tx)
+    }
+
     /// Reads the state that this device reports for each object and entry that
     /// the workload writes, in the order of the plan. The report changes no run
     /// and no outcome. An object is unknown when the device gives no proof.
@@ -1771,7 +2303,8 @@ impl Device {
             creation_claims: None,
             owner: None,
             claimed: vec![],
-            software: None,
+            partitions: bigip_adaptor::As3Partitions::default(),
+            facts: bigip_adaptor::Facts::default(),
             audit: AuditPolicy::OnRecovery,
         }
     }
@@ -1826,7 +2359,7 @@ impl Device {
                 .into());
             }
         }
-        let live = self.load(call, keys)?;
+        let live = self.load_live(call, keys)?;
         let store = &self.adaptor.0.store;
         let at = now_seconds();
         let mut writes = Vec::new();
@@ -1933,7 +2466,7 @@ impl Device {
         let active: Vec<RunRecord> = store
             .all()?
             .into_iter()
-            .filter(|run| run.authority == self.authority && !run.state.is_final())
+            .filter(|run| run.authority == self.authority && run.is_open())
             .collect();
         let mut claims = Vec::new();
         for key in keys {
@@ -2117,6 +2650,11 @@ fn parts_field(owner: &ObjectRef, part: &ObjectRef) -> Result<String, Problem> {
         })
 }
 
+#[cfg(feature = "document-types")]
+fn invalid_tenant(tenant: &str, message: &str) -> Problem {
+    Problem::new(Class::Invalid, "bigip.preview.path", message).target(format!("/{tenant}"))
+}
+
 fn edit_of(owner: &ObjectRef, op: &bigip_planner::Operation) -> Result<Edit, Problem> {
     // The make or delete of a part names the part; a field of a part is a
     // path in the owner, through the field of its collection.
@@ -2172,6 +2710,43 @@ fn edit_of(owner: &ObjectRef, op: &bigip_planner::Operation) -> Result<Edit, Pro
     })
 }
 
+/// The modules whose objects are all in a partition. Of the WAF kinds, only
+/// the policy is: a signature and a signature set have a bare name.
+const PARTITIONED: [&str; 5] = ["apm", "gtm", "ltm", "pem", "security"];
+
+/// The key of an object of a kind that the program does not know. The only
+/// object of its kind has an empty name. No I/O.
+///
+/// # Errors
+/// `invalid` for a kind that is not catalogued, and for the name of an object
+/// in a partition that is not a full path. A `sys/provision` object is in no
+/// partition: its name is the module, such as `ltm`, and the old form `/ltm`
+/// gives the same key.
+pub fn object_key(kind: &str, name: &str) -> Result<ObjectRef, Error> {
+    let kind = bigip_object::Kind::new(kind);
+    if kind.path() == bigip_planner::baseline::PROVISION {
+        let key = ObjectRef::new(kind.clone(), name);
+        let module =
+            bigip_planner::baseline::module(&key).ok_or_else(|| bigip_adaptor::no_module(&key))?;
+        return Ok(ObjectRef::new(kind, module));
+    }
+    let path = kind.path();
+    let module = path.split('/').next().unwrap_or_default();
+    let partitioned = PARTITIONED.contains(&module) || path == "asm/policy";
+    let short = partitioned && !name.is_empty() && !name.starts_with('/');
+    if bigip_adaptor::schema().get(&kind).is_none() || short {
+        let text = format!("{path} {name} is not a key of a catalogued kind");
+        return Err(Problem::new(Class::Invalid, "bigip.key.invalid", text).into());
+    }
+    let key = ObjectRef {
+        parent: None,
+        kind,
+        name: (!name.is_empty()).then(|| name.into()),
+    };
+    bigip_planner::variables::check_name(&key)?;
+    Ok(key)
+}
+
 /// The full name of a member: a short name resolves in the partition of the
 /// pool.
 #[must_use]
@@ -2187,7 +2762,19 @@ pub fn member_name(pool: &ObjectRef, name: &str) -> String {
     format!("/{partition}/{name}")
 }
 
-/// A draft bound to one device. One owner; an edit does no I/O.
+/// A synchronous draft bound to one device.
+///
+/// Edit the draft, then use [`load`](Self::load) to read the baseline.
+/// Inspect [`preview`](Self::preview) to see the planned changes and blockers.
+/// Edits and previews do no I/O. [`qualify`](Self::qualify) reads again to check
+/// the baseline, capabilities and route. Qualification makes no device changes.
+///
+/// [`submit`](Self::submit) checks the change and records a [Run] with the
+/// request ID. [`commit`](Self::commit) also drives that run to an outcome.
+///
+/// See the [complete in-memory example](../../../crates/control/docs/check-a-change.html#run-the-checked-change)
+/// and the [admission and commit sequence](../../../docs/design/execution-timelines.html#admit-and-commit).
+/// For callers that await I/O, see [`bigip_control::Transaction`](crate::Transaction).
 #[derive(Debug)]
 pub struct Transaction {
     device: Device,
@@ -2202,7 +2789,7 @@ pub struct Transaction {
     /// True when the program accepts an ordered plan.
     ordered: bool,
     /// How long a prepared run waits for the program before it aborts.
-    hold_limit: std::time::Duration,
+    hold_limit: Duration,
     /// The owner that the transaction changes objects for.
     owner: Option<String>,
     /// The edits and owner supplied together by a typed onboarding or workload entry point.
@@ -2212,13 +2799,14 @@ pub struct Transaction {
     audit: AuditPolicy,
     /// The objects that another owner claims, as the last load read them.
     claimed: Vec<Problem>,
-    /// The software of the device, as the last load read it for a change that
-    /// needs it.
-    software: Option<bigip_adaptor::DeviceIdentity>,
+    /// What AS3 on the device means for the native changes.
+    partitions: bigip_adaptor::As3Partitions,
+    /// What the last load read for the preview besides the baseline.
+    facts: bigip_adaptor::Facts,
 }
 
 /// The hold limit of a prepared transaction when the program sets none.
-pub const HOLD_LIMIT: std::time::Duration = std::time::Duration::from_secs(300);
+pub const HOLD_LIMIT: Duration = Duration::from_secs(300);
 
 /// What a transaction does with a step that has no inverse.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -2246,6 +2834,7 @@ impl Transaction {
         self.approved.clone_from(&draft.approved);
         self.baseline = None;
         self.claimed.clear();
+        self.partitions = bigip_adaptor::As3Partitions::default();
         self.irreversible = draft.irreversible;
         self.ordered = draft.ordered;
         self.hold_limit = draft.hold_limit;
@@ -2319,7 +2908,8 @@ impl Transaction {
         &self.request_id
     }
 
-    /// The run, from admission.
+    /// Borrows the run handle recorded after admission. Clone the handle to
+    /// retain it after dropping the draft.
     #[must_use]
     pub fn run(&self) -> Option<&Run> {
         self.run.as_ref()
@@ -2455,7 +3045,7 @@ impl Transaction {
         ));
         keys.sort();
         keys.dedup();
-        self.baseline = Some(self.device.load(call, &keys)?);
+        self.baseline = Some(self.device.load_live(call, &keys)?);
         // The evidence of each secret: the token that the journal says this
         // library last wrote to the field, if the object did not change after
         // that write. The device never gives the value, and the `$M$` text
@@ -2472,7 +3062,8 @@ impl Transaction {
             } = edit
             {
                 *recorded = None;
-                let Some(owner) = baseline.and_then(|view| view.observation(key)) else {
+                let owner = bigip_planner::root(key);
+                let Some(owner) = baseline.and_then(|view| view.observation(owner)) else {
                     continue;
                 };
                 let (target, field) = match path.0.as_slice() {
@@ -2497,9 +3088,80 @@ impl Transaction {
             }
         }
         let appliance = self.device.adaptor.appliance(&self.device.authority)?;
-        self.software = None;
-        self.software = appliance.software_of(call, &self.preview());
+        self.facts = bigip_adaptor::Facts::default();
+        if let Some(baseline) = &self.baseline {
+            self.facts = appliance.facts(call, baseline, &self.preview());
+        }
+        self.partitions =
+            appliance.as3_partitions(call, &bigip_execution::changed_partitions(&self.edits));
         self.read_claims()
+    }
+
+    /// Compares each AS3 tenant of the transaction with the device, then reads the
+    /// baselines as [`Self::load`] does. The preview then names each object that
+    /// AS3 makes, changes or deletes.
+    ///
+    /// This is not only a read. AS3 makes and removes objects of its own, keeps a
+    /// record of the comparison, and can write the ID of the comparison to its
+    /// stored declaration. So a program calls it only when it has permission to
+    /// change the device. A protected input is sent to the device.
+    ///
+    /// # Errors
+    /// `conflict` if another owner has the tenant, `unsupported` for a device
+    /// without AS3 or without a route for writes, or the refusal of AS3.
+    pub fn compare(&mut self, call: &Call) -> Result<(), Error> {
+        use bigip_planner::as3;
+
+        self.check_typed_intent()?;
+        self.read_claims()?;
+        if let Some(problem) = self.claimed.first() {
+            return Err(problem.clone().into());
+        }
+        let appliance = self.device.adaptor.appliance(&self.device.authority)?;
+        for edit in &mut self.edits {
+            let Some(mut request) = as3::of_edit(edit) else {
+                continue;
+            };
+            let key = edit.key().clone();
+            request.review = Some(appliance.compare_tenant(call, &key, &request.action)?);
+            *edit = request.edit(key);
+        }
+        self.approved = None;
+        self.load(call)
+    }
+
+    /// Compares the undo of an AS3 request, and refuses it if someone changed the
+    /// tenant after the run with this readback.
+    fn compare_undo(&mut self, call: &Call, readback: Option<&str>) -> Result<(), Error> {
+        self.compare(call)?;
+        let now = self.baseline.iter().flat_map(View::observations);
+        let mut tenants = now.filter(|(key, _)| bigip_planner::as3::tenant(key).is_some());
+        let digest = bigip_adaptor::port::baseline_digest;
+        let changed = tenants.find(|(_, now)| readback != Some(&*digest(now)));
+        changed.map_or(Ok(()), |(key, _)| {
+            Err(Problem::new(
+                Class::Stale,
+                "bigip.preview.changed",
+                "nothing proves that AS3 has the tenant as the run left it, so an undo can remove a later change",
+            )
+            .target(key.to_string())
+            .into())
+        })
+    }
+
+    /// What the last [`Self::compare`] found for each AS3 tenant, by its name.
+    #[must_use]
+    pub fn tenant_reviews(&self) -> BTreeMap<String, bigip_planner::as3::Review> {
+        let review = |edit| {
+            let review = bigip_planner::as3::of_edit(edit)?.review?;
+            Some((bigip_planner::as3::tenant(edit.key())?.to_owned(), review))
+        };
+        self.edits.iter().filter_map(review).collect()
+    }
+
+    fn has_tenant(&self) -> bool {
+        let mut edits = self.edits.iter();
+        edits.any(|edit| bigip_planner::as3::tenant(edit.key()).is_some())
     }
 
     /// Every reason why the end result of the edits is not valid. Pure.
@@ -2521,9 +3183,16 @@ impl Transaction {
         let preview = match self.device.adaptor.appliance(&self.device.authority) {
             Ok(appliance) => match self.baseline.clone().map_or_else(empty, Ok) {
                 Ok(baseline) => {
-                    let mut preview =
-                        appliance.preview_on(&baseline, &self.edits, self.software.as_ref());
-                    preview.blockers.extend(self.claimed.iter().cloned());
+                    let mut preview = appliance.preview_on(&baseline, &self.edits, &self.facts);
+                    preview.blockers.extend(
+                        self.claimed
+                            .iter()
+                            .chain(&self.partitions.blockers)
+                            .cloned(),
+                    );
+                    preview
+                        .warnings
+                        .extend(self.partitions.warnings.iter().cloned());
                     if self.creation_claims == Some(bigip_adaptor::CreationClaims::Create) {
                         let units = preview.units_for_execution();
                         let unclaimed = bigip_execution::unclaimable(units, &self.edits);
@@ -2606,17 +3275,24 @@ impl Transaction {
         })
     }
 
-    /// Qualifies the preview, admits it with the request ID, and returns the
-    /// run without a wait. A second submit with the same ID and preview gives
-    /// the same run.
+    /// Qualifies the preview and records the admitted run with the request
+    /// ID. This synchronous call returns before [`Run::outcome`] drives the
+    /// run. Submitting the same request ID and preview gives the same run
+    /// if the change is still valid.
     ///
     /// # Errors
-    /// As [`Self::qualify`], or `conflict` for a reused request ID.
+    /// As [`Self::qualify`], or `conflict` for a reused request ID. A request ID
+    /// whose run committed is also refused when the device no longer has the
+    /// change, as after a restore.
     pub fn submit(&mut self, call: &Call) -> Result<Run, Error> {
         if let Some(run) = &self.run {
             return Ok(run.clone());
         }
+        let is_committed = self.has_committed()?;
         let preview = self.qualify(call)?;
+        if is_committed {
+            self.check_change_is_there(&preview)?;
+        }
         preview.admit_ordered(self.ordered)?;
         preview.admit_irreversible(
             self.irreversible == Irreversible::Accept,
@@ -2639,6 +3315,77 @@ impl Transaction {
         };
         self.run = Some(run.clone());
         Ok(run)
+    }
+
+    /// Whether the journal has a run of this request ID that committed.
+    fn has_committed(&self) -> Result<bool, Error> {
+        let id = bigip_execution::run_id(&self.request_id);
+        let run = self.device.adaptor.0.store.get(&id)?;
+        Ok(run.is_some_and(|run| run.state == RunState::Committed))
+    }
+
+    /// Refuses the request ID of a run that committed before this read, when the
+    /// read still shows the baseline of that run. A restore of the device does
+    /// this. The outcome of the run is then not the state of the device.
+    fn check_change_is_there(&self, preview: &Preview) -> Result<(), Error> {
+        let id = bigip_execution::run_id(&self.request_id);
+        let is_same = self
+            .device
+            .adaptor
+            .0
+            .store
+            .get(&id)?
+            .is_some_and(|run| run.digest == preview.digest());
+        let mut units = preview.units_for_execution().iter().flat_map(Unit::each);
+        // A read does not show a secret, so only another change is proof.
+        let is_missing = units.any(|unit| {
+            unit.guarantee != Guarantee::PerStep
+                && unit
+                    .operations
+                    .iter()
+                    .any(|op| !matches!(op.change, Change::Secret(_)))
+        });
+        if !is_same || !is_missing {
+            return Ok(());
+        }
+        Err(Problem::new(
+            Class::Conflict,
+            "bigip.request.reused",
+            format!(
+                "{id} committed with this request ID, but the device does not have its change now, as after a restore; use a new request ID to make the change again"
+            ),
+        )
+        .operation("adaptor.submit")
+        .into())
+    }
+
+    /// Finds the run that this request ID already has for the same change,
+    /// such as one of an earlier process, or none. It reads only the journal
+    /// and needs no baseline, so a program calls it before `load`. A found
+    /// run is then the run of this transaction.
+    ///
+    /// # Errors
+    /// `conflict` with `bigip.request.reused` if the run has another device,
+    /// owner or edits, or the problem of the journal.
+    pub fn find_run(&mut self) -> Result<Option<Run>, Error> {
+        if self.run.is_none() {
+            self.run = self
+                .device
+                .adaptor
+                .with_executor(&self.device.authority, |e| {
+                    Ok(e.for_owner(self.owner.as_deref()).find(
+                        &self.request_id,
+                        &self.edits,
+                        self.creation_claims.as_ref(),
+                    )?)
+                })?
+                .map(|id| Run {
+                    adaptor: self.device.adaptor.clone(),
+                    id,
+                    authority: self.device.authority.clone(),
+                });
+        }
+        Ok(self.run.clone())
     }
 
     /// Accepts the steps of the plan that have no inverse, such as a delete
@@ -2672,7 +3419,13 @@ impl Transaction {
         }
     }
 
-    /// Submits, then waits for the outcome of the run.
+    /// Submits, then drives the admitted run to an outcome.
+    ///
+    /// A time limit or cancellation can end this call after admission. Use
+    /// [`Self::run`] to check for the run, then use a fresh [Call] with
+    /// [`Run::outcome`] to continue it. Use [`Run::stop`] to request a safe stop.
+    ///
+    /// See [recover the run after a lost reply](../../../crates/control/docs/errors-and-recovery.html#replay-a-lost-rest-commit-reply).
     ///
     /// # Errors
     /// The error of the outcome: `InDoubt` with the run, `Conflict` for a lost
@@ -2683,7 +3436,7 @@ impl Transaction {
 
     /// Sets how long a prepared transaction waits for the program before
     /// it aborts. The default is [`HOLD_LIMIT`].
-    pub fn set_hold_limit(&mut self, limit: std::time::Duration) {
+    pub fn set_hold_limit(&mut self, limit: Duration) {
         self.hold_limit = limit;
     }
 
@@ -2713,7 +3466,11 @@ impl Transaction {
             )
             .into());
         }
+        let is_committed = self.has_committed()?;
         let preview = self.qualify(call)?;
+        if is_committed {
+            self.check_change_is_there(&preview)?;
+        }
         preview.admit_ordered(self.ordered)?;
         preview.admit_irreversible(
             self.irreversible == Irreversible::Accept,
@@ -2772,7 +3529,7 @@ struct Keeper {
 type Stop = (std::sync::Mutex<bool>, std::sync::Condvar);
 
 /// Waits for the stop. A stop from before the wait counts: its notification does not come again.
-fn stopped_within((flag, wake): &Stop, limit: std::time::Duration) -> bool {
+fn stopped_within((flag, wake): &Stop, limit: Duration) -> bool {
     let stopped = flag.lock().unwrap_or_else(PoisonError::into_inner);
     let (stopped, _) = wake
         .wait_timeout_while(stopped, limit, |stopped| !*stopped)
@@ -2787,7 +3544,7 @@ impl Prepared {
         let thread = {
             let (run, stop, estate) = (run.clone(), Arc::clone(&stop), estate.clone());
             std::thread::spawn(move || {
-                let every = std::time::Duration::from_secs(bigip_execution::LOCK_SECONDS / 4);
+                let every = Duration::from_secs(bigip_execution::LOCK_SECONDS / 4);
                 while !stopped_within(&stop, every) {
                     let kept = run.adaptor.with_executor(&run.authority, |e| {
                         Ok(e.for_estate(estate.as_deref())
@@ -2875,10 +3632,21 @@ pub struct RunStatus {
     pub state: String,
     /// The number of attempts.
     pub attempts: usize,
+    /// Why the run did not commit or is in doubt. `None` for a commit and for
+    /// a run that has not ended. A revert that committed, or that had nothing
+    /// to do, has `bigip.revert.gone` here when the device no longer shows an
+    /// object or an entry that the reverted run made. The message names each.
+    pub cause: Option<Problem>,
+    /// Who ended this run in doubt with [`Run::close`], and why.
+    pub closed: Option<RunClosure>,
 }
 
 impl From<RunRecord> for RunStatus {
     fn from(record: RunRecord) -> Self {
+        let cause = match record.state {
+            RunState::Admitted | RunState::Prepared => None,
+            _ => problem_of(&record).or_else(|| bigip_execution::not_found(&record)),
+        };
         let state = serde_json::to_value(record.state)
             .ok()
             .and_then(|v| v.as_str().map(str::to_owned))
@@ -2887,11 +3655,25 @@ impl From<RunRecord> for RunStatus {
             id: record.id,
             state,
             attempts: record.attempts.len(),
+            cause,
+            closed: record.closed,
         }
     }
 }
 
-/// The handle of a durable run.
+/// A cloneable handle to an admitted run.
+///
+/// Read the journal with [`status`](Self::status). Continue the run with
+/// [`outcome`](Self::outcome), or request a safe stop with [`stop`](Self::stop).
+/// Dropping the handle leaves the admitted run available for recovery.
+/// Store the [ID](Self::id) to reopen the run with [`Adaptor::run`].
+/// To reopen it in a new process, configure the same authority and persistent
+/// journal. If you have only the request ID, use [`Adaptor::run_for_request`].
+///
+/// See the [Rust recovery guide](../../../crates/control/docs/errors-and-recovery.html#inspect-or-continue-a-run)
+/// and the [recovery sequence](../../../docs/design/execution-timelines.html#recover-an-uncertain-result).
+/// See also the [checked run example](../../../crates/control/docs/check-a-change.html#verify-the-run-and-its-inverse).
+/// For awaitable calls, see [`crate::Run`].
 #[derive(Clone, Debug)]
 pub struct Run {
     adaptor: Adaptor,
@@ -2906,7 +3688,9 @@ impl Run {
         &self.id.0
     }
 
-    /// The status. It reads only the journal.
+    /// Reads a journal snapshot with the state, attempt count and cause.
+    /// This synchronous call makes no device requests. The [`RunStatus`]
+    /// owns its data.
     ///
     /// # Errors
     /// The problem of the journal.
@@ -2915,7 +3699,14 @@ impl Run {
             .with_executor(&self.authority, |e| Ok(e.status(&self.id)?.into()))
     }
 
-    /// Continues the run until it has an outcome or is in doubt.
+    /// Returns a recorded final outcome or continues the same run, which
+    /// can contact the device to verify or complete work.
+    ///
+    /// A timeout or [`Call::cancel`] can end the wait. Use a fresh [`Call`]
+    /// with the same run to wait again. To request a safe stop, use
+    /// [`Self::stop`]. See [admission and caller waits](../../../docs/design/async-calls.html#run-admission-and-caller-waits).
+    ///
+    /// See [recover the run after a lost reply](../../../crates/control/docs/errors-and-recovery.html#replay-a-lost-rest-commit-reply).
     ///
     /// # Errors
     /// As [`Transaction::commit`].
@@ -2926,14 +3717,74 @@ impl Run {
         outcome_of(&self.adaptor, &self.authority, &record)
     }
 
-    /// Asks the core to stop at the next safe point. Before an effect it
-    /// stops; after a possible submission it records only.
+    /// The temporary files that an AS3 deployment made, and which of them stay on
+    /// the device. Empty while the run has no result, because AS3 can still need
+    /// them. It reads only the journal.
     ///
     /// # Errors
     /// The problem of the journal.
+    pub fn temporary_files(&self) -> Result<Vec<bigip_planner::as3::files::TemporaryFile>, Error> {
+        let record = self
+            .adaptor
+            .with_executor(&self.authority, |e| Ok(e.status(&self.id)?))?;
+        let receipts = record
+            .attempts
+            .iter()
+            .filter_map(|one| one.receipt.as_ref());
+        let files = receipts.filter_map(bigip_adaptor::port::Receipt::from_json);
+        Ok(files
+            .flat_map(|receipt| match receipt {
+                bigip_adaptor::port::Receipt::As3 { files, .. } => files,
+                _ => vec![],
+            })
+            .collect())
+    }
+
+    /// Requests a stop at the next safe point. If the run is prepared,
+    /// this can contact the device to release staged work. After a possible
+    /// submission, this returns the current [`RunStatus`]. Use
+    /// [`Self::outcome`] to continue recovery as needed.
+    ///
+    /// # Errors
+    /// A problem reading the journal or stopping the run.
     pub fn stop(&self) -> Result<RunStatus, Error> {
         self.adaptor
             .with_executor(&self.authority, |e| Ok(e.stop(&self.id)?.into()))
+    }
+
+    /// Reads what the device shows for a run in doubt that no later read can
+    /// settle: a change of an iApp service or an iApps LX block whose answer
+    /// was lost. The digest of the review is the input of [`Self::close`].
+    /// It changes nothing on the device.
+    ///
+    /// # Errors
+    /// `conflict` with `bigip.run.not-closable` for each other run, or the
+    /// problem of the read or the journal.
+    pub fn review(&self, call: &Call) -> Result<RunReview, Error> {
+        self.adaptor
+            .with_executor(&self.authority, |e| Ok(e.review(call, &self.id)?))
+    }
+
+    /// Ends a run in doubt that a person reviewed. The run no longer holds the
+    /// device and is never sent again. Its state stays `in-doubt`, because the
+    /// result is still not known. It changes nothing on the device, and gives
+    /// no owner to an object that the run made: [`Device::adopt`] does.
+    ///
+    /// # Errors
+    /// `stale` with `bigip.preview.changed` if the device shows something else
+    /// than the review; `conflict` with `bigip.lock.held` before
+    /// [`RunReview::close_after`]; `invalid` with `bigip.run.closure` without
+    /// an actor or a reason; or as [`Self::review`].
+    pub fn close(
+        &self,
+        call: &Call,
+        digest: &str,
+        actor: &str,
+        reason: &str,
+    ) -> Result<RunStatus, Error> {
+        self.adaptor.with_executor(&self.authority, |e| {
+            Ok(e.close(call, &self.id, digest, (actor, reason))?.into())
+        })
     }
 }
 
@@ -2998,7 +3849,7 @@ fn outcome_of(
             problem: Problem::new(
                 Class::Conflict,
                 "bigip.fence.lost-race",
-                "an attempt of a different run committed the fence",
+                "another run changed the object first, so this run changed nothing",
             ),
             winner: record.winner.clone(),
         }))),
@@ -3071,6 +3922,13 @@ impl CommitOutcome {
     /// A new transaction that restores the values before the run, with its own
     /// request ID. A `Satisfied` run owns nothing, so it has no revert.
     ///
+    /// The status of the run of the revert has the cause `bigip.revert.gone` if
+    /// an object or an entry that this run made is no longer there under its
+    /// name. The revert puts back all the rest.
+    ///
+    /// A revert that ended and changed nothing, such as for a change of another
+    /// writer, can run again when its reason is gone.
+    ///
     /// # Errors
     /// `invalid` for a run that did not commit, or the error of the new
     /// commit.
@@ -3099,7 +3957,27 @@ impl CommitOutcome {
             )
             .into());
         }
-        self.inverse_draft()?.commit(call)
+        let store = self.run.adaptor.0.store.as_ref();
+        let (request, earlier) = bigip_execution::next_revert(store, &self.run.id.0)?;
+        let mut tx = self.inverse_draft()?;
+        tx.request_id = request;
+        if tx.has_tenant() {
+            // A new comparison differs from the one of an earlier revert.
+            if let Some(run) = tx.find_run()? {
+                return run.outcome(call);
+            }
+            let id = &self.run.id;
+            let readback = store.get(&id.0)?.and_then(|record| record.readback);
+            tx.compare_undo(call, readback.as_deref())?;
+        }
+        tx.commit(call).map_err(|error| match earlier {
+            Some(run) if error.problem().code == "bigip.request.reused" => {
+                let mut problem = error.problem().clone();
+                problem.message = reverted_before(&run);
+                problem.into()
+            }
+            _ => error,
+        })
     }
 
     /// The owner of the units that a run committed before it ended without its
@@ -3181,17 +4059,37 @@ impl CommitOutcome {
                 }
             }
         }
+        // The earlier actions of a rule and the earlier profiles of a virtual
+        // server can name an original.
+        let users: std::collections::BTreeSet<_> = tx
+            .edits
+            .iter()
+            .map(|edit| bigip_planner::root(edit.key()))
+            .filter(|key| ["ltm/policy", "ltm/virtual"].contains(&&*key.kind.path()))
+            .cloned()
+            .collect();
+        for key in users {
+            tx.push(Edit::AsNamed { key });
+        }
         for (key, copy) in copies {
             tx.push(Edit::SwitchBack { key, copy });
         }
-        // The revert of a switch back gives traffic to the copy again.
-        let edits = record.edits.iter().filter(|_| switched);
-        for edit in edits.filter_map(bigip_execution::json_edit) {
-            if let Edit::SwitchBack { key, copy } = edit {
-                tx.push(Edit::SwitchBack {
+        for edit in record.edits.iter().filter_map(bigip_execution::json_edit) {
+            match edit {
+                // The revert of a switch back gives traffic to the copy again.
+                Edit::SwitchBack { key, copy } if switched => tx.push(Edit::SwitchBack {
                     key: copy,
                     copy: key,
-                });
+                }),
+                // A change that went in place goes back in place.
+                Edit::Activation {
+                    ref key,
+                    mode: crate::Activation::InPlace,
+                } => {
+                    tx.push(Edit::AsNamed { key: key.clone() });
+                    tx.push(edit);
+                }
+                _ => {}
             }
         }
         tx.creation_claims = match record.creation_claims {
@@ -3207,6 +4105,28 @@ impl CommitOutcome {
             tx.bind_intent();
         }
         Ok(tx)
+    }
+}
+
+/// Why a run has no other revert, and what the program can do.
+fn reverted_before(run: &bigip_execution::RunRecord) -> String {
+    let id = &run.id;
+    match run.state {
+        RunState::Committed | RunState::Satisfied => {
+            format!("the run was reverted before, by {id}")
+        }
+        state if !state.is_final() => {
+            format!("an earlier revert, {id}, has no result yet: recover it first")
+        }
+        _ if run.done > 0 => {
+            let cause = run.cause.as_ref().map_or("", |(_, message)| message);
+            format!(
+                "an earlier revert, {id}, ended before it was complete ({cause}): finish what is not completed, then change back the rest with a new transaction"
+            )
+        }
+        _ => format!(
+            "an earlier revert, {id}, was refused by the device, and a part of it can have an effect: change back the rest with a new transaction"
+        ),
     }
 }
 
@@ -3254,7 +4174,7 @@ impl Estate {
         }
     }
 
-    /// The largest number of devices of a stage that prepare at the same time.
+    /// The largest number of devices that a read or a stage uses at the same time.
     /// The default is [`PARALLEL`], and a limit of 0 is 1.
     #[must_use]
     pub fn parallel(mut self, limit: usize) -> Self {
@@ -3583,10 +4503,35 @@ impl EstateTransaction {
 }
 
 #[cfg(test)]
+#[expect(
+    clippy::disallowed_methods,
+    reason = "a test runs on a host with a clock and threads"
+)]
 mod tests {
     use std::time::{Duration, Instant};
 
     use super::*;
+
+    #[test]
+    fn a_revert_that_ended_partway_says_what_is_left() {
+        let mut run: bigip_execution::RunRecord = serde_json::from_value(serde_json::json!({
+            "id": "r1", "request_id": "revert-r0", "authority": "a", "digest": "",
+            "edits": [], "units": [], "attempts": [], "state": "refused",
+            "cause": null, "winner": null, "committed_at": null, "released": false,
+        }))
+        .unwrap();
+        assert!(reverted_before(&run).contains("r1, was refused by the device"));
+
+        let cause =
+            "after 1 of 2 units committed: lost; not completed: apply apm profile access /P/a";
+        run.done = 1;
+        run.cause = Some(("bigip.commit.lost".into(), cause.into()));
+        for state in [RunState::Refused, RunState::NotCommitted] {
+            run.state = state;
+            let text = reverted_before(&run);
+            assert!(text.contains(cause) && !text.contains("refused"), "{text}");
+        }
+    }
 
     #[test]
     fn a_stop_before_the_wait_ends_it_at_once() {

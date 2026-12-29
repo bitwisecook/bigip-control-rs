@@ -1,0 +1,23 @@
+version: 1
+application: checkout
+owner: payments
+components:
+  health:
+    kind: ltm/monitor/tcp
+    role: edge
+    name: /Common/checkout-tcp
+    spec: {interval: 5, timeout: 16}
+  backend:
+    kind: ltm/pool
+    role: edge
+    name: /Common/checkout-backend
+    uses: {monitor: health}
+    spec:
+      members:
+        /Common/192.0.2.20:8443: {address: 192.0.2.20}
+  listener:
+    kind: ltm/virtual
+    role: edge
+    name: /Common/checkout
+    spec: {destination: '192.0.2.10:443', ip-protocol: tcp}
+    uses: {default-pool: backend}

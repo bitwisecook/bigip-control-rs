@@ -40,4 +40,23 @@ static VALUE key_part(VALUE self, VALUE kind, VALUE name) {
     return key_value(part, true, Qnil);
 }
 
-void define_key_methods(void) { rb_define_private_method(cKey, "native_part", key_part, 2); }
+/* AdaptorNative.key(kind, name) => Key */
+static VALUE key_new(VALUE self, VALUE kind, VALUE name) {
+    (void) self;
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    const char *kind_text = arena_text(memory, kind, "the kind");
+    const char *name_text = arena_text(memory, name, "the name");
+    bigip_key *key = NULL;
+    bigip_error *error = NULL;
+    if (bigip_key_new(kind_text, name_text, &key, &error) != BIGIP_SUCCEEDED) {
+        raise_error(error, Qnil, Qnil);
+    }
+    RB_GC_GUARD(holder);
+    return key_value(key, true, Qnil);
+}
+
+void define_key_methods(void) {
+    rb_define_private_method(cKey, "native_part", key_part, 2);
+    rb_define_singleton_method(mAdaptorNative, "key", key_new, 2);
+}

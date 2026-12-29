@@ -5,12 +5,13 @@ mod unproven;
 
 mod settled;
 
+use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
 use std::sync::{Arc, Mutex};
 
 use bigip_adaptor::codec::rest::RestCodec;
 use bigip_adaptor::port::{Outcome, Receipt, Recorder, Transactions};
 use bigip_control::application::iapps::{Name, ReviewedTemplate};
-use bigip_control::blocking::{Adaptor, Device, Drivers, Providers};
+use bigip_control::blocking::{Adaptor, Device, Driver, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Change, Class, Problem, pool};
@@ -33,10 +34,13 @@ enum WriteFault {
     PrerequisitesFailed,
     Refused,
     NoMessageId,
+    /// The service goes on after a 400 without a reason.
+    NoReason,
 }
 
 struct State {
     build: &'static str,
+    script_limit: u64,
     exists: bool,
     lost_reply: bool,
     deletes: u32,
@@ -105,34 +109,42 @@ impl State {
             ack["fullPath"] = json!("/P/other.app/other");
         }
         self.drift_after_acknowledgement(self.patch_fault);
+        if self.patch_fault == WriteFault::NoReason {
+            return Ok(no_reason());
+        }
         Ok(reply(200, &ack))
     }
 }
 
-struct Exchange(Mutex<State>);
+/// The device, and whether its REST service starts and has no paths yet.
+struct Exchange(Mutex<State>, AtomicBool);
 
 fn fixture(lost_reply: bool) -> (Device, Arc<Exchange>) {
     fixture_with(true, lost_reply)
 }
 
 fn fixture_with(exists: bool, lost_reply: bool) -> (Device, Arc<Exchange>) {
-    let exchange = Arc::new(Exchange(Mutex::new(State {
-        build: "0.0.3",
-        exists,
-        lost_reply,
-        deletes: 0,
-        creates: 0,
-        patches: 0,
-        revision: 7,
-        template_revision: 5,
-        input: "previous-input",
-        template_modified: false,
-        template_prerequisite_error: "",
-        patch_fault: WriteFault::None,
-        create_fault: WriteFault::None,
-    })));
+    let exchange = Arc::new(Exchange(
+        Mutex::new(State {
+            build: "0.0.3",
+            script_limit: 300,
+            exists,
+            lost_reply,
+            deletes: 0,
+            creates: 0,
+            patches: 0,
+            revision: 7,
+            template_revision: 5,
+            input: "previous-input",
+            template_modified: false,
+            template_prerequisite_error: "",
+            patch_fault: WriteFault::None,
+            create_fault: WriteFault::None,
+        }),
+        AtomicBool::new(false),
+    ));
     let driver = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
-    let adaptor = Adaptor::open([("edge", Drivers::from(driver))], Providers::in_memory()).unwrap();
+    let adaptor = Adaptor::open([("edge", Driver::from(driver))], Providers::in_memory()).unwrap();
     (adaptor.device("edge").unwrap(), exchange)
 }
 
@@ -159,9 +171,28 @@ fn refusal(fault: WriteFault) -> Option<HttpReply> {
     ))
 }
 
+fn no_reason() -> HttpReply {
+    reply(
+        400,
+        &json!({
+            "code": 400,
+            "message": "remoteSender:192.0.2.1, method:POST ",
+            "kind": ":resterrorresponse",
+        }),
+    )
+}
+
 impl HttpExchange for Exchange {
     fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        if let Some(reply) = bigip_transport_fixture::without_as3(request) {
+            return Ok(reply);
+        }
         let mut state = self.0.lock().unwrap();
+        if self.1.load(SeqCst) {
+            let path = request.path.trim_start_matches("/mgmt");
+            let message = format!("Public URI path not registered: {path}");
+            return Ok(reply(404, &json!({"code": 404, "message": message})));
+        }
         let response = match (request.method.as_str(), request.path.as_str()) {
             ("GET", SERVICE) if !state.exists => reply(404, &json!({"message": "absent"})),
             ("GET", SERVICE) => reply(200, &state.service()),
@@ -174,6 +205,10 @@ impl HttpExchange for Exchange {
                     "prerequisiteErrors": "",
                     "actions": [{"name": "definition", "implementation": "fixture-script"}],
                 }),
+            ),
+            ("GET", path) if path.starts_with("/mgmt/tm/sys/scriptd") => reply(
+                200,
+                &json!({"kind": "tm:sys:scriptd:scriptdstate", "maxScriptRunTime": state.script_limit}),
             ),
             ("GET", "/mgmt/tm/sys/version") => reply(
                 200,
@@ -211,6 +246,9 @@ impl HttpExchange for Exchange {
                 }
                 let fault = state.create_fault;
                 state.drift_after_acknowledgement(fault);
+                if fault == WriteFault::NoReason {
+                    return Ok(no_reason());
+                }
                 reply(200, &ack)
             }
             ("DELETE", SERVICE) => {
@@ -330,6 +368,13 @@ fn absence_cannot_attribute_a_lost_retirement_reply() {
         let receipt = receipts.0.lock().unwrap().last().cloned().unwrap();
         let receipt = Receipt::from_json(&receipt.to_json()).unwrap();
         let reopened = RestCodec::new(Arc::clone(&exchange));
+        // The reply of a service that starts does not show the retirement.
+        exchange.1.store(true, SeqCst);
+        let early = reopened.resolve(&call, unit, "run", "attempt", Some(&receipt));
+        assert!(matches!(early, Outcome::InDoubt { .. }), "{early:?}");
+        let read = device.iapp_service(&call, &name).unwrap_err();
+        assert_eq!(read.problem().class, Class::Unavailable);
+        exchange.1.store(false, SeqCst);
         let recovered = reopened.resolve(&call, unit, "run", "attempt", Some(&receipt));
         for outcome in [submitted, recovered] {
             if lost_reply {
@@ -477,6 +522,8 @@ fn a_change_that_big_ip_refuses_is_not_applied_and_shows_why() {
         (true, WriteFault::NoMessageId),
         (false, WriteFault::Refused),
         (false, WriteFault::NoMessageId),
+        (true, WriteFault::NoReason),
+        (false, WriteFault::NoReason),
     ] {
         let (device, exchange) = fixture_with(!is_new, false);
         let mut transaction = if is_new {
@@ -492,7 +539,7 @@ fn a_change_that_big_ip_refuses_is_not_applied_and_shows_why() {
         let codec = RestCodec::with_secrets(Arc::clone(&exchange), parameter_resolver());
         let outcome = codec.submit(&call, unit, "run", "attempt", &Receipts::default());
         assert_protected_inputs_redacted(&format!("{outcome:?}"));
-        if fault == WriteFault::NoMessageId {
+        if fault != WriteFault::Refused {
             assert!(matches!(outcome, Outcome::InDoubt { .. }), "{outcome:?}");
             continue;
         }
@@ -688,7 +735,7 @@ fn a_created_service_has_an_owner_until_it_is_retired() {
     let store = FileStore::open(&path).unwrap();
     let driver = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
     let device = Adaptor::open(
-        [("edge", Drivers::from(driver))],
+        [("edge", Driver::from(driver))],
         Providers::journal(&path).unwrap(),
     )
     .unwrap()
@@ -792,4 +839,223 @@ fn a_create_in_doubt_records_no_owner() {
     assert!(exchange.0.lock().unwrap().exists);
     assert_eq!(store.claims().unwrap(), []);
     std::fs::remove_dir_all(path).unwrap();
+}
+
+/// A journal with a create whose answer was lost, and its program.
+struct Doubt {
+    path: std::path::PathBuf,
+    store: bigip_control::journal::FileStore,
+    adaptor: Adaptor,
+    device: Device,
+    exchange: Arc<Exchange>,
+    run: String,
+}
+
+fn doubt(name: &str) -> Doubt {
+    use bigip_control::journal::{FileStore, RunState};
+
+    let path = std::env::temp_dir().join(format!("bigip-iapp-{name}-{}", std::process::id()));
+    let (_, exchange) = fixture_with(false, true);
+    let store = FileStore::open(&path).unwrap();
+    let driver = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
+    let adaptor = Adaptor::open(
+        [("edge", Driver::from(driver))],
+        Providers::journal(&path).unwrap(),
+    )
+    .unwrap();
+    let device = adaptor.device("edge").unwrap();
+    let mut tx = create(&device, 5);
+    tx.load(&Call::new()).unwrap();
+    let run = settle(&store, codec(&exchange), &tx, "payments", "create-iapp");
+    assert_eq!(run.state, RunState::InDoubt);
+    Doubt {
+        path,
+        store,
+        adaptor,
+        device,
+        exchange,
+        run: run.id,
+    }
+}
+
+impl Doubt {
+    fn run(&self) -> bigip_control::blocking::Run {
+        self.adaptor.run(&self.run).unwrap()
+    }
+
+    /// Moves the start of the doubt back by the limit of a late request.
+    fn wait(&self) {
+        use bigip_control::journal::Store;
+
+        let mut record = self.store.get(&self.run).unwrap().unwrap();
+        *record.doubt_since.as_mut().unwrap() -= record.late_request.unwrap();
+        self.store.put(&record).unwrap();
+    }
+
+    fn close(&self, digest: &str) -> Result<bigip_control::blocking::RunStatus, String> {
+        self.run()
+            .close(&Call::new(), digest, "engineer", "the service is there")
+            .map_err(|error| error.problem().code.clone())
+    }
+}
+
+#[test]
+fn a_person_ends_a_create_in_doubt_after_a_review() {
+    use bigip_adaptor::{Appliance, Bound, Writes};
+    use bigip_control::blocking::Adoption;
+
+    let call = Call::new();
+    let case = doubt("close");
+    let name = Name::parse("/P/shop").unwrap();
+    let key = bigip_control::ObjectRef::new("sys/application/service", &name.service());
+    let keys = std::slice::from_ref(&key);
+
+    let review = case.run().review(&call).unwrap();
+    assert_eq!(review.target, key);
+    assert_eq!(review.present.len(), 1);
+    assert_eq!(review.present[0].generation, Some(7));
+
+    // Another change of the device waits for the run.
+    let source = Arc::new(codec(&case.exchange));
+    let writes = Writes {
+        source: source.clone(),
+        transactions: source.clone(),
+    };
+    let appliance = Appliance::new("edge", Bound::Codec(source), Some(writes));
+    let mut retire = case
+        .device
+        .iapp_retirement(&name, "payments", Some("retire"))
+        .unwrap();
+    retire.load(&call).unwrap();
+    let edits: Vec<_> = retire.edits().cloned().collect();
+    let next = bigip_execution::Executor::new(&case.store, &appliance)
+        .for_owner(Some("payments"))
+        .admit("retire", &retire.preview(), &edits)
+        .unwrap();
+    let next = case.adaptor.run(&next.0).unwrap();
+    assert_eq!(
+        next.outcome(&call).unwrap_err().problem().code,
+        "bigip.lock.held"
+    );
+
+    let blank = case.run().close(&call, &review.digest, "engineer", " ");
+    assert_eq!(blank.unwrap_err().problem().code, "bigip.run.closure");
+    assert_eq!(case.close(&review.digest).unwrap_err(), "bigip.lock.held");
+    case.wait();
+    let status = case.close(&review.digest).unwrap();
+    assert_eq!(status.state, "in-doubt");
+    assert_eq!(status.closed.unwrap().digest, review.digest);
+    let again = case.run().review(&Call::new()).unwrap_err();
+    assert!(again.problem().message.contains("was closed already"));
+
+    // The result is still not known, and the request is not sent again.
+    let outcome = case.run().outcome(&call).unwrap_err();
+    assert_eq!(outcome.problem().code, "bigip.commit.unknown");
+    assert_eq!(
+        case.close(&review.digest).unwrap_err(),
+        "bigip.run.not-closable"
+    );
+    assert_eq!(case.exchange.0.lock().unwrap().creates, 1);
+    assert_eq!(case.device.claims(keys).unwrap(), [None]);
+
+    let adoption = Adoption {
+        owner: "payments".into(),
+        managed: vec![],
+        actor: "engineer".into(),
+        approval: "fixture".into(),
+    };
+    case.device.adopt(&call, keys, &adoption, None).unwrap();
+    case.exchange.0.lock().unwrap().lost_reply = false;
+    // The next change no longer waits.
+    assert!(next.outcome(&call).unwrap().is_committed());
+    assert_eq!(case.exchange.0.lock().unwrap().deletes, 1);
+    case.device.relinquish(keys, &adoption).unwrap();
+    std::fs::remove_dir_all(&case.path).unwrap();
+}
+
+#[test]
+fn a_close_needs_the_same_device_as_its_review() {
+    use bigip_control::journal::{LastWriter, Unproven};
+
+    let call = Call::new();
+    let case = doubt("review");
+    let present = case.run().review(&call).unwrap();
+    case.wait();
+    case.exchange.0.lock().unwrap().revision += 1;
+    assert_eq!(
+        case.close(&present.digest).unwrap_err(),
+        "bigip.preview.changed"
+    );
+    case.exchange.0.lock().unwrap().exists = false;
+    assert_eq!(
+        case.close(&present.digest).unwrap_err(),
+        "bigip.preview.changed"
+    );
+    assert_eq!(case.run().status().unwrap().closed, None);
+
+    let absent = case.run().review(&call).unwrap();
+    assert_eq!(absent.present, []);
+    assert!(case.close(&absent.digest).is_ok());
+
+    case.exchange.0.lock().unwrap().exists = true;
+    let name = Name::parse("/P/shop").unwrap();
+    assert_eq!(
+        case.device.iapp_last_writer(&call, &name).unwrap(),
+        Some(LastWriter::Unknown(Unproven::NotCommitted(
+            case.run.clone()
+        )))
+    );
+    std::fs::remove_dir_all(&case.path).unwrap();
+}
+
+#[test]
+fn the_wait_of_an_older_journal_starts_at_its_first_review() {
+    use bigip_control::journal::Store;
+
+    let case = doubt("older");
+    let mut record = case.store.get(&case.run).unwrap().unwrap();
+    record.doubt_since = None;
+    case.store.put(&record).unwrap();
+    let review = case.run().review(&Call::new()).unwrap();
+    assert_eq!(case.close(&review.digest).unwrap_err(), "bigip.lock.held");
+    case.wait();
+    assert!(case.close(&review.digest).is_ok());
+    std::fs::remove_dir_all(&case.path).unwrap();
+}
+
+/// An operator can raise the limit, and can lower it while the template runs.
+#[test]
+fn the_wait_follows_the_highest_script_limit_of_the_device() {
+    use bigip_control::journal::Store;
+
+    let case = doubt("limit");
+    let wait = |limit| {
+        case.exchange.0.lock().unwrap().script_limit = limit;
+        let review = case.run().review(&Call::new()).unwrap();
+        let since = case.store.get(&case.run).unwrap().unwrap().doubt_since;
+        review.close_after - since.unwrap()
+    };
+    assert_eq!([wait(300), wait(700), wait(60)], [390, 790, 790]);
+    std::fs::remove_dir_all(&case.path).unwrap();
+}
+
+#[test]
+fn an_acknowledged_change_is_not_closed() {
+    use bigip_control::journal::Store;
+
+    let case = doubt("acknowledged");
+    let mut record = case.store.get(&case.run).unwrap().unwrap();
+    let known = Receipt::IappCreation {
+        sent: true,
+        generation: Some(7),
+    };
+    record.attempts[0].receipt = Some(known.to_json());
+    case.store.put(&record).unwrap();
+    let refused = case.run().review(&Call::new()).unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.run.not-closable");
+    record.attempts[0].receipt = Some(json!({"later-version": {}}));
+    case.store.put(&record).unwrap();
+    let refused = case.run().review(&Call::new()).unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.run.not-closable");
+    std::fs::remove_dir_all(&case.path).unwrap();
 }

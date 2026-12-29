@@ -10,9 +10,11 @@
 //!   names the attempt. A higher active generation alone never resolves it,
 //!   and it is never sent again.
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
-use bigip_call::{Call, Class, Problem};
+use bigip_call::clock::{self, Instant};
+use bigip_call::{Call, Problem};
+use bigip_driver_rest::is_absent;
 use bigip_object::ObjectRef;
 use bigip_transport::HttpExchange;
 use serde_json::json;
@@ -52,6 +54,7 @@ pub fn access_apply_unit(profile: ObjectRef, active: Option<u64>) -> Unit {
         }],
         key: profile,
         route: ACCESS_APPLY_ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::AtomicFenced,
         baseline: active,
         baseline_digest: digest,
@@ -82,7 +85,7 @@ impl<E: HttpExchange> RestCodec<E> {
     fn active_generation(&self, call: &Call, profile: &ObjectRef) -> Result<Option<u64>, Problem> {
         match self.driver.get(call, &Self::object_path(profile)) {
             Ok(reply) => Ok(reply["tmGeneration"].as_u64()),
-            Err(problem) if problem.class == Class::NotFound => Ok(None),
+            Err(problem) if is_absent(&problem) => Ok(None),
             Err(problem) => Err(problem),
         }
     }
@@ -94,7 +97,7 @@ impl<E: HttpExchange> RestCodec<E> {
         let settle = crate::cycle::owned_by(&owner.kind).map_or(0, |c| c.settle);
         let wait = Duration::from_secs(settle);
         let end = Instant::now() + wait * 2;
-        std::thread::sleep(wait);
+        clock::sleep(wait).ok()?;
         loop {
             let reply = self
                 .driver
@@ -106,7 +109,7 @@ impl<E: HttpExchange> RestCodec<E> {
             match marker {
                 Some(bigip_object::Unapplied::No) => return Some("no"),
                 Some(bigip_object::Unapplied::Yes) if Instant::now() < end => {
-                    std::thread::sleep(Duration::from_secs(1));
+                    clock::sleep(Duration::from_secs(1)).ok()?;
                 }
                 Some(bigip_object::Unapplied::Yes) => return Some("yes"),
                 _ => return None,

@@ -1,0 +1,170 @@
+/* SPDX-License-Identifier: MIT */
+
+:root {
+  color-scheme: light dark;
+  --manual-page: #ffffff;
+  --manual-surface: #f2f6fa;
+  --manual-text: #17283a;
+  --manual-muted: #41576b;
+  --manual-link: #005783;
+  --manual-visited: #6a3e86;
+  --manual-border: #8ca2b5;
+  --manual-focus: #0069a6;
+  --manual-target: #deeffa;
+  --manual-warning: #fff0d6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --manual-page: #131d29;
+    --manual-surface: #1b2a3a;
+    --manual-text: #e8f0f7;
+    --manual-muted: #b7c8d8;
+    --manual-link: #9ad8ff;
+    --manual-visited: #d3baff;
+    --manual-border: #637d94;
+    --manual-focus: #f7c96a;
+    --manual-target: #263d53;
+    --manual-warning: #482e27;
+  }
+}
+
+:root,
+body,
+div.documentwrapper,
+div.body {
+  background-color: var(--manual-page);
+  color: var(--manual-text);
+}
+
+a,
+div.sphinxsidebar a,
+div.sphinxsidebar h3 a {
+  color: var(--manual-link);
+}
+
+a:visited,
+div.sphinxsidebar a:visited {
+  color: var(--manual-visited);
+}
+
+a:hover,
+div.sphinxsidebar a:hover {
+  color: var(--manual-link);
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--manual-focus);
+  outline-offset: 3px;
+}
+
+div.footer,
+div.footer a,
+div.sphinxsidebar p,
+div.sphinxsidebar h3,
+div.sphinxsidebar h4,
+a.headerlink {
+  color: var(--manual-muted);
+}
+
+div.sphinxsidebar ul,
+div.body h1,
+div.body h2,
+div.body h3,
+div.body h4,
+.doctools :is(h1, h2, h3, h4) {
+  color: var(--manual-text);
+}
+
+pre,
+div.highlight,
+div.admonition,
+div.topic,
+table.footnote,
+pre.doctools_example,
+div.doctools_synopsis,
+input,
+button {
+  background-color: var(--manual-surface);
+  color: var(--manual-text);
+}
+
+input,
+button,
+pre.doctools_example,
+div.doctools_synopsis {
+  border: 1px solid var(--manual-border);
+}
+
+div.warning,
+div.danger,
+div.error,
+div.caution,
+div.attention {
+  background-color: var(--manual-warning);
+}
+
+dt:target,
+div.viewcode-block:target,
+a.headerlink:hover,
+.hll,
+.highlighted {
+  background-color: var(--manual-target);
+  color: var(--manual-text);
+}
+
+code,
+tt,
+code.xref,
+tt.xref,
+div.admonition code.xref,
+div.admonition tt.xref,
+a:hover code,
+a:hover tt {
+  background-color: var(--manual-surface);
+  color: inherit;
+}
+
+ul.doctools_syntax,
+ul.doctools_requirements {
+  border-color: var(--manual-border);
+}
+
+pre code,
+pre tt,
+div.highlight pre {
+  background: transparent;
+}
+
+/* Standalone SVG documents handle their own colours. */
+svg[data-manual-diagram],
+main img[src$=".svg"],
+div.body img[src$=".svg"],
+object.graphviz {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  padding: .5rem;
+  border: 1px solid var(--manual-border);
+  border-radius: .4rem;
+}
+
+div.document,
+div.footer {
+  max-width: 76rem;
+}
+
+@media screen and (min-width: 941px) {
+  div.document,
+  div.footer {
+    width: calc(100% - 3rem);
+  }
+}
+
+/* Alabaster switches to a separate sidebar surface at narrow widths. */
+@media screen and (max-width: 940px) and (prefers-color-scheme: dark) {
+  div.sphinxsidebar {
+    background-color: var(--manual-surface);
+    color: var(--manual-text);
+  }
+}

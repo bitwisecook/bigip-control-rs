@@ -1,0 +1,18 @@
+digraph python_onboarding_bgp_peers {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    block [label="onboarding.RoutingBgp\nRead a local BGP declaration"];
+    neighbor [label="RoutingBgpNeighbors\nSelect a declared neighbour"];
+    neighbor_family [label="RoutingBgpNeighborsAddressFamilies\nRead neighbour settings for a family"];
+    group [label="RoutingBgpPeerGroups\nFollow the declared peer group"];
+    group_family [label="RoutingBgpPeerGroupsAddressFamilies\nRead shared settings for a family"];
+    maps [label="RoutingBgpPeerGroupsAddressFamiliesRouteMap\nFollow inbound and outbound route maps"];
+    native [label="model.net.RoutingBgp\nRead the native projection"];
+    native_neighbor [label="RoutingBgpNeighbor\nSelect by neighbour address"];
+    native_group [label="RoutingBgpPeerGroup\nSelect by group name"];
+    block -> neighbor -> neighbor_family;
+    neighbor -> group -> group_family -> maps;
+    block -> native;
+    native -> native_neighbor;
+    native -> native_group;
+}

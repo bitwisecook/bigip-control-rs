@@ -18,26 +18,29 @@ that you use.
 
 | Rust name | Role | Available through other bindings |
 | --- | --- | --- |
+| [access](../crates/adaptor/src/access.rs) | The roles of an account, and what they let it see and change | Rust, Python, Go, Java, Kotlin, Swift, Ruby, C++ and C. |
 | [allocation](../crates/execution/src/allocation.rs) | Reservations of an external allocator, such as an address, with a commit and a release | Rust and Python. |
 | [application](../crates/orchestrator/src/application.rs) | Blue/green and canary stages, and the state of a rollout | All bindings can plan stages. |
 | [driver::archive](../crates/drivers/archive/src/lib.rs) | Read-only SCF, UCS and QKView | All bindings give observations from an archive. |
-| [baseline](../crates/control/src/lib.rs) | Device readiness, onboarding, package inventory and baseline plans | Rust, C, Go and Python expose checked operations. Ansible and Terraform expose onboarding entry points. |
+| [baseline](../crates/control/src/lib.rs) | Device readiness, onboarding, package inventory and baseline plans | Rust, C, Go, Node.js and Python expose checked operations. The preview of Declarative Onboarding and the result of its tasks are in Rust, C and Node.js. Ansible and Terraform expose onboarding entry points. |
 | [blocking](../crates/control/src/blocking.rs) | Synchronous devices, views and checked transactions | Native SDKs use this facade for synchronous operations. |
 | [clock](../crates/call/src/clock.rs) | Timestamps, deadlines and clock evidence | Checked plans and run records report clock evidence when available. |
 | [credential](../crates/call/src/credential.rs) | Account credential callbacks and connection slots | Native SDKs expose credentials providers for checked connections. |
 | [driver](../crates/control/src/lib.rs) | Native REST, tmsh, statistics and archive interfaces | Use the driver coverage table below to find each interface. |
+| [field](../crates/adaptor/src/field.rs) | The value of a field, or the reason that the source gives none | Rust. The native bindings give the same errors. |
 | [files](../crates/adaptor/src/files.rs) | Catalogue file areas and typed artefact operations | Native Rust devices expose the file transfer facet. |
+| [inventory](../crates/adaptor/src/inventory.rs) | Projected pages and continuations over a pinned configuration observation | Rust exposes snapshots and scans. Installed native binding coverage is open. |
 | [application::declared](../crates/application/src/declared.rs) | Applications of the BIG-IP 21.1 Declarative API | All bindings can plan a change. All native bindings can also read the applications, check a plan and apply it. A write is possible only on 21.1.0.4, build 0.0.3. |
-| [estate](../crates/orchestrator/src/estate.rs) | Topology, traffic allocation, virtual transactions and the journal interface | All native bindings can do a check and a rehearsal on an isolated fixture with the shared transaction. All except Ruby can do a preview with connected readers. |
-| [Estate transaction](../crates/control/src/blocking/estate.rs) | Durable stage prepare, decision, switch and recovery | Rust and the [C ABI](c/docs/index.md#coordinate-an-estate-stage) expose stage transactions with optional DNS traffic paths. Python has them too, and Go runs the stage of a native workload. In these four, a person can end a stage that no recovery can finish. The other bindings run no stage. |
+| [estate](../crates/orchestrator/src/estate.rs) | Topology, traffic allocation, virtual transactions and the journal interface | Swift, Kotlin and Ruby expose connected manifest previews. The parity inventory reports which bindings expose fixture rehearsal and which workflows have installed evidence. |
+| [Estate transaction](../crates/control/src/blocking/estate.rs) | Durable stage prepare, decision, switch and recovery | Rust, the [C ABI](c/docs/index.md#coordinate-an-estate-stage) and Python expose stage transactions with optional DNS traffic paths. C++ and Go expose checked stages through the C ABI, including serving path definitions. Swift, Java and Kotlin expose checked stages for device participants. Swift also exposes DNS serving path declarations and preview evidence. Consult the parity inventory for runtime evidence and route limits. |
 | [journal](../crates/journal/src/lib.rs) | Encrypted checkpoints, so that an interrupted transaction can continue | Only in Rust. |
 | [estate::lifecycle](../crates/planner/src/lifecycle.rs) | Managed identity, observations, checked changes and fences | Plans use the identities and the observations. |
 | [logout](../crates/drivers/rest/src/logout.rs) | A wait at the end of a program, until each closed REST session gave its login token back | Python does it at exit. Go has `native.LogOut`, and C has `bigip_logout_wait` and `bigip_logout_all`. In the other native bindings, the close of a connection gives the token back. |
-| [managed](../crates/control/src/lib.rs) | Reads of the managed fields of one object, with a revision | Only in Rust. |
+| [managed](../crates/control/src/lib.rs) | Reads of managed fields and bounded projected REST collections | Rust, the [C ABI](c/docs/index.md#read-a-projected-rest-inventory), [C++](cpp/docs/read-a-snapshot.md#project-a-running-rest-collection), [Go](go/docs/read-a-snapshot.md#project-a-running-rest-collection), [Swift](swift/docs/core-workflow.md#project-a-running-rest-collection), [Java](java/docs/client.md#project-a-running-rest-collection), [Kotlin](kotlin/docs/core-workflow.md#project-a-running-rest-collection), [Python](python/docs/reference/adaptor/rest.md#project-a-running-rest-collection), [Node.js](js/typescript.md#project-a-running-rest-collection), [Ruby](ruby/docs/drivers.md#project-a-running-rest-collection) and [Tcl](tcl/docs/reference/libraries.md#project-a-running-rest-collection) expose bounded REST inventory. The browser package provides offline reads and planning, and currently requires a native host for live REST. |
 | [model](../crates/control/src/model/mod.rs) | Typed keys and fields for BIG-IP objects | Native bindings use these types to read views and stage edits. |
 | [LTM endpoint projection](../crates/adaptor/src/projection.rs) | Resolves pool member destinations from their address or linked node and their port | Shared by protocol views and drafts and the Rust object example. |
 | [projection](../crates/adaptor/src/projection.rs) | Observations that do not depend on a driver, monitor policies and connection reads | All bindings can parse a monitor policy. All native bindings give observations, and you select the driver. |
-| [Linked objects](../docs/design/object-model.md) | Linked objects, views and drafts | Python and Go have native classes for these. |
+| [Linked objects](../docs/design/object-model.md) | Linked objects, views and drafts | Python, Go and TypeScript have a class or type for each kind, with typed fields and links. |
 | [ObservationSource](../crates/adaptor/src/projection.rs) | The interface through which a planner reads any source | Estate previews read sessions and archives through it. |
 | [order](../crates/planner/src/order.rs) | Changes a draft to steps that are each valid when they run | Python and Go expose offline draft previews. |
 | [profile](../crates/profiler/src/lib.rs) | Timing and connection statistics, log replay and bytecode with its source lines | All native bindings read rule timing and sample the two sides of live connections. All bindings decode saved timing responses. The binding protocol also has replay and bytecode disassembly. |
@@ -50,6 +53,7 @@ that you use.
 | [transport::ssh](../crates/transports/ssh/src/lib.rs) | SSH and SFTP carrier | All native bindings can select the SSH carrier for reads. |
 | [tls](../crates/adaptor/src/tls.rs) | Findings on certificates, SSL profiles and ciphers, from the view of a device or an archive | Only in Rust. |
 | [transport](../crates/transports/core/src/lib.rs) | HTTPS transport, credentials and delivery status | The REST connection options of each native binding select the HTTPS transport. Each native binding also accepts a REST driver that you write. |
+| [variable](../crates/adaptor/src/variable.rs) | A database variable in its own type, with its range, its default and its description | Rust and C. Node.js has `typedValue`, `typedDefault` and `permits` on `sys.Db`. The description is in Rust only. |
 
 The [binding protocol](protocol/src/lib.rs) is a separate package that uses these modules. Its offline operations are available in every binding. Native hosts can also observe through live drivers.
 
@@ -100,9 +104,9 @@ have an address that is not resolved.
   counters use `uint64`. [Go API](go/docs/index.md)
 - **TypeScript** has typed requests and results for all five offline operations.
   Convert a decimal counter from the profiler to `bigint` before you calculate
-  with it. [TypeScript declarations](js/index.d.mts)
+  with it. [TypeScript source](js/index.mts)
 - **Tcl** has TclOO drivers and clients, which use a C extension and the shared
-  Rust library. Loaded views are typed dictionaries. Estate, release and
+  Rust library. A loaded view gives TclOO objects with a method for each field. Estate, release and
   profile results are TclOO records. Collections are Tcl lists of handles, and
   dictionaries with names as keys. [Tcl API](tcl/docs/index.md)
 - **C and C++** use the Rust parser for destinations. C returns the bytes of an
@@ -138,12 +142,14 @@ have an address that is not resolved.
 | `profile_timing_decode` | `Profiler parse_timing` | `profile.ParseRuleTiming` | `profile.parse_timing` |
 | `profile_timing_sample` | `RestDriver sample_timing` | `native.RestDriver.SampleRuleTiming` | `profile.sample_timing` |
 | `connection_sample` | `RestDriver sample_connections` | `native.RestDriver.SampleConnections` | `profile.connections.sample_connections` |
+| `connection_lookup` | No typed entry point yet | No typed entry point yet | `profile.connections.lookup_connections` |
 | `declared_plan` | `Application plan_declared` | `declared.PlanDeclared` | `declared.plan` |
 | `declared_applications` | `RestDriver declared_applications` | `native.RestDriver.DeclaredApplications` | `declared.applications` |
 | `declared_application` | `RestDriver declared_application` | `native.RestDriver.DeclaredApplication` | `declared.application` |
 | `declared_check` | `RestDriver check_declared` | `native.RestDriver.CheckDeclared` | `declared.check` |
 | `declared_compare` | `Application compare_declared` | `declared.CompareDeclared` | `declared.compare` |
 | `declared_rehearse` | `Application rehearse_declared` | `declared.RehearseDeclared` | `declared.rehearse` |
+| `document_read` | Not available | Not available | Not available |
 | `secret_map` | `SecretMap` | `secret.ParseSecretMap` | `SecretMap.loads` |
 | `secret_lookup` | `SecretMap lookup` | `SecretMap.Lookup` | `SecretMap.lookup` |
 | `tmsh_read` | `TmshDriver read` | `native.TmshDriver.Read` | `tmsh.read` |
@@ -151,6 +157,7 @@ have an address that is not resolved.
 | `estate_secrets` | `Estate secrets` | `estate.EstateSecrets` | `estate.secrets` |
 | `rest_bind` | `RestCatalogue request_target` | `rest.RESTRequestTarget` | `rest.request_target` |
 | `rest_inspect` | `RestDriver route` with `get/head/options` | `native.RestDriver.Inspect` | `rest.Route` with `get/head/options` |
+| `rest_inventory` | `RestDriver.inventory` | `native.RestDriver.Inventory` through the C ABI | `rest.inventory` through PyO3 |
 
 The table gives the shared binding protocol. For the layered Go SDK, use
 `native.Open`, `Adaptor.Device` and `Device.Load`. A loaded view owns its

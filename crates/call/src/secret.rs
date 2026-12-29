@@ -308,7 +308,7 @@ fn field(name: &str, value: &Value, path: String, found: &mut Secrets) -> Result
     let secret = is_secret_field(name);
     match value {
         Value::Object(fields) if secret || is_token(fields) => {
-            if !secret && !is_key_material(name) {
+            if !can_be_secret(name) && !is_key_material(name) {
                 return Err(TokenError::Field(path));
             }
             // The error of `serde` can contain the value, so it is not used.
@@ -353,9 +353,96 @@ pub fn is_secret_field(name: &str) -> bool {
     ];
     // Many other names with these endings are for a setting or a link, such as
     // `generateRefreshToken`.
-    const NAMES: [&str; 3] = ["customerkey", "mdmtoken", "token"];
+    const NAMES: [&str; 23] = [
+        "accesskey",
+        "apiauthkey",
+        "apikey",
+        "authkey",
+        "awssecretkey",
+        "bindpw",
+        "clientjwekey",
+        "clientsidekey",
+        "communityname",
+        "controlkey",
+        "cookiekey",
+        "customerkey",
+        "encryptionkey",
+        "encryptkey",
+        "hpkekey",
+        "jwtrefreshtokenenckey",
+        "masterkey",
+        "mdmtoken",
+        "restrictedkey",
+        "snmpcommunity",
+        "symunitkey",
+        "token",
+        "trapcommunity",
+    ];
     let name = letters(name);
-    NAMES.contains(&name.as_str()) || ENDINGS.iter().any(|ending| name.ends_with(ending))
+    // `preshared-key-encrypted` is the same secret as the device encrypts it.
+    let name = name.strip_suffix("encrypted").unwrap_or(&name);
+    NAMES.contains(&name) || ENDINGS.iter().any(|ending| name.ends_with(ending))
+}
+
+/// Returns true if a field of a kind is for a secret, by the path of the kind,
+/// such as `sys/snmp/communities`. It knows also the names that are a secret in
+/// some kinds only: the community of SNMP is a password, and that of BGP is not.
+#[must_use]
+pub fn is_secret(kind: &str, field: &str) -> bool {
+    is_secret_field(field)
+        || match letters(field).as_str() {
+            "community" => kind.contains("snmp"),
+            "key" => matches!(kind, "sys/dynad/key" | "sys dynad key"),
+            "registrationkey" | "addonkeys" => matches!(kind, "sys/license" | "sys license"),
+            _ => false,
+        }
+}
+
+/// Returns true if a field with this name is a secret in one kind at least. Use
+/// it to hide a value in text that has no kind.
+#[must_use]
+pub fn can_be_secret(field: &str) -> bool {
+    is_secret_field(field) || letters(field) == "community"
+}
+
+/// Returns true if the value of a database variable, `sys/db`, is a secret.
+///
+/// `text` says if the range of the variable permits any text, and is `None`
+/// when no source gave the range. A number or a switch about passwords is no
+/// secret.
+#[must_use]
+pub fn is_secret_variable(name: &str, text: Option<bool>) -> bool {
+    const SECRETS: [&str; 5] = [
+        "config.auditing.forward.sharedsecret",
+        "configsync.password",
+        "license.registrationkey",
+        "proxy.password",
+        "security.configpassword",
+    ];
+    // The other names of 21.1.0.4 with one of the words below.
+    const SETTINGS: [&str; 15] = [
+        "password.dcredit",
+        "password.difok",
+        "password.lcredit",
+        "password.maxdays",
+        "password.maxloginfailures",
+        "password.mindays",
+        "password.minlen",
+        "password.ocredit",
+        "password.remember",
+        "password.ucredit",
+        "password.unlock_time",
+        "password.warndays",
+        "pvasyncookies.secretupdate.interval",
+        "users.remoteauth.enforcepasswordpolicy",
+        "users.strictpasswords",
+    ];
+    let name = name.to_lowercase();
+    SECRETS.contains(&name.as_str())
+        || ["password", "secret", "passphrase"]
+            .iter()
+            .any(|word| name.contains(word))
+            && text.unwrap_or(!SETTINGS.contains(&name.as_str()))
 }
 
 fn is_key_material(name: &str) -> bool {
@@ -396,6 +483,8 @@ mod tests {
             "passphrase": {"source": "vault-prod", "secret": "kv/shop/key#pass", "version": "3"},
             "secret": {"source": "aws", "secret": "arn:aws:secretsmanager:eu-west-2:1:secret:x"},
         });
+        let community = json!({"community": {"secret": "snmp"}});
+        assert_eq!(tokens(&community).unwrap().len(), 1);
         let found = tokens(&fields).unwrap();
         let names: Vec<_> = found
             .iter()
@@ -425,6 +514,12 @@ mod tests {
             "mdm-token",
             "customerKey",
             "customer-key",
+            "bind-pw",
+            "aws-secret-key",
+            "encryptKey",
+            "auth-key-encrypted",
+            "preshared-key-encrypted",
+            "privacyPasswordEncrypted",
         ] {
             assert!(is_secret_field(name), "{name}");
         }
@@ -433,8 +528,36 @@ mod tests {
             "reuse-access-token",
             "userAgentToken",
             "key",
+            "signing-key",
+            "aws-access-key",
+            "encrypted",
         ] {
             assert!(!is_secret_field(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn a_community_is_secret_for_snmp_only() {
+        assert!(is_secret("ltm/monitor/snmp-dca", "community"));
+        assert!(is_secret("sys snmp traps", "community"));
+        assert!(!is_secret("net/routing/route-map/entries", "community"));
+        assert!(is_secret("sys/dynad/key", "key") && !is_secret("ltm/persistence", "key"));
+        assert!(can_be_secret("community") && !can_be_secret("communities"));
+    }
+
+    #[test]
+    fn a_variable_is_secret_by_its_name_and_its_range() {
+        for (name, text, secret) in [
+            ("ConfigSync.Password", Some(true), true),
+            ("license.registrationkey", None, true),
+            ("later.passphrase", Some(true), true),
+            ("later.passphrase", None, true),
+            ("later.password.days", Some(false), false),
+            ("password.minlen", None, false),
+            ("Users.StrictPasswords", None, false),
+            ("ui.advisory.text", Some(true), false),
+        ] {
+            assert_eq!(is_secret_variable(name, text), secret, "{name}");
         }
     }
 

@@ -79,3 +79,4 @@ unclean-shutdown uncleanShutdown enabled
 cert-extension-includes certExtensionIncludes -
 options tmOptions none
 app-service appService none
+hello-extension-includes helloExtensionIncludes -

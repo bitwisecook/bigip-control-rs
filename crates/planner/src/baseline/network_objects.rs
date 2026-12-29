@@ -194,7 +194,7 @@ pub fn canonical_prefix(text: &str) -> Option<String> {
 }
 
 /// Whether a destination has no address bits outside its prefix.
-fn network(text: &str) -> bool {
+pub(crate) fn network(text: &str) -> bool {
     let Some((host, length)) = text.rsplit_once('/') else {
         return false;
     };

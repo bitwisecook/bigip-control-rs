@@ -21,11 +21,14 @@ public enum CaCertificates: Sendable {
         _ body: (UnsafePointer<bigip_tls_options>) throws(BigipError) -> Result
     ) throws(BigipError) -> Result {
         let text = switch self { case .file(let text), .pem(let text): text }
-        return try text.withCString { pointer throws(BigipError) in
-            var tls = bigip_tls_options()
-            if case .file = self { tls.ca_file = pointer } else { tls.ca_pem = pointer }
-            return try body(&tls)
-        }
+        // `withCString` of an older standard library loses the type of the error.
+        return try text.withCString { pointer in
+            Swift.Result { () throws(BigipError) in
+                var tls = bigip_tls_options()
+                if case .file = self { tls.ca_file = pointer } else { tls.ca_pem = pointer }
+                return try body(&tls)
+            }
+        }.get()
     }
 }
 
@@ -75,6 +78,13 @@ public final class Connection: Sendable {
         Connection(try make { bigip_connection_ssh(authority, account, knownHosts, $0, $1) })
     }
 
+    /// Selects tmsh over an authenticated Bash login on a native SSH connection.
+    /// Give the result to a tmsh driver. This call does no I/O. The first request
+    /// verifies the Bash login and refuses a tmsh-only account.
+    public static func tmshOverBash(_ ssh: Connection) throws(BigipError) -> Connection {
+        Connection(try make { bigip_connection_tmsh_over_bash(ssh.handle.pointer, $0, $1) })
+    }
+
     /// The device shell and tmsh through the iControl REST driver of an HTTPS connection.
     public static func shellOverRest(_ https: Connection) throws(BigipError) -> Connection {
         Connection(try make { bigip_connection_shell_over_rest(https.handle.pointer, $0, $1) })
@@ -93,10 +103,12 @@ public final class Connection: Sendable {
 
     /// Bytes in memory, such as an archive, with a name for provenance. The connection keeps a copy.
     public static func bytes(name: String, content: [UInt8]) throws(BigipError) -> Connection {
-        try content.withUnsafeBufferPointer { buffer throws(BigipError) in
-            let bytes = bigip_bytes(data: buffer.baseAddress, length: buffer.count)
-            return Connection(try make { bigip_connection_bytes(name, bytes, $0, $1) })
-        }
+        try content.withUnsafeBufferPointer { buffer in
+            Result { () throws(BigipError) in
+                let bytes = bigip_bytes(data: buffer.baseAddress, length: buffer.count)
+                return Connection(try make { bigip_connection_bytes(name, bytes, $0, $1) })
+            }
+        }.get()
     }
 
     /// The fixture device, for tests: iControl REST and tmsh.

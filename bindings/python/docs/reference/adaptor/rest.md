@@ -1,8 +1,20 @@
 # Python REST driver
 
 [Python adaptor](index.md) · [REST method reference](../../../../../reference/python/rest/index.html)
+[`RestDriver`](../../../../../python-api/api/bigip_control.RestDriver.html#bigip_control.RestDriver) · [`Route`](../../../../../python-api/api/bigip_control.driver.rest.Route.html#bigip_control.driver.rest.Route) · [Adaptor in the architecture](../../../../../docs/design/layers.md#the-adaptor)
+
+## Choose typed or native REST reads
+
+The iControl REST [driver](../../../../../docs/glossary.rst#term-Driver) fetches native responses over an HTTPS [transport](../../../../../docs/glossary.rst#term-Transport). Use an adaptor to project ordinary object reads into the common model. Use a route directly to inspect the native response.
+
+<a id="rest-diagram"></a>
+
+<!-- diagram: linked control-layers -->
+
+![The host calls an estate or application layer, which sends the checked plan through execution and the adaptor.](../../../../../docs/guides/control-layers.svg)
 
 ```python
+# The connection has no password. The function "credentials" gives it at each login.
 driver = RestDriver(Connection.https(authority, account))
 providers = Providers(credentials=credentials)
 ```
@@ -37,3 +49,20 @@ template.
 The response has `status`, `headers`, the raw `content`, `text` and `json()`. For
 common objects, use the [typed classes](../../adaptor.md#typed-classes-for-each-kind)
 instead.
+
+
+## Project a running REST collection
+
+```python
+from bigip_control.driver.rest import inventory
+
+snapshot = inventory(
+    driver, authority="site", kind="ltm/monitor/http", partition="Common",
+    fields=("interval",), page_size=100, max_rows=1000, providers=providers,
+)
+```
+
+The snapshot carries the verified member, software version, build, and a
+UTC capture time. Each observation owns its native fields and generation.
+Use the rows for discovery and load fresh adaptor evidence for checked
+changes. A missing row does not establish absence.

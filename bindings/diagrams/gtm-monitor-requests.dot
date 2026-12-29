@@ -1,0 +1,32 @@
+digraph gtm_monitor_requests {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+
+    load [label="Device.load\nRead monitor definitions"];
+    get [label="View.get\nSelect the native kind"];
+
+    ftp [label="MonitorFtp"];
+    ftp_filename [label="filename"];
+    ftp_mode [label="mode"];
+
+    ldap [label="MonitorLdap"];
+    ldap_base [label="base"];
+    ldap_filter [label="filter"];
+    ldap_chase_referrals [label="chase_referrals"];
+
+    sip [label="MonitorSip"];
+    sip_request [label="request"];
+    sip_headers [label="headers"];
+
+    soap [label="MonitorSoap"];
+    soap_namespace [label="namespace"];
+    soap_method [label="method"];
+    soap_expect_fault [label="expect_fault"];
+
+    load -> get;
+    get -> { ftp ldap sip soap };
+    ftp -> { ftp_filename ftp_mode };
+    ldap -> { ldap_base ldap_filter ldap_chase_referrals };
+    sip -> { sip_request sip_headers };
+    soap -> { soap_namespace soap_method soap_expect_fault };
+}

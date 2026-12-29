@@ -3,7 +3,7 @@
 
 """Render the reference pages of all languages from the REST route and tmsh topic inventories."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 import gzip
 from hashlib import sha256
 from html import escape
@@ -15,7 +15,7 @@ from urllib.parse import urldefrag, urljoin
 
 import render_archive_reference as archive
 import render_rest_usage as usage
-from manual_examples import REST_ENV, example_block, example_source
+from manual_examples import REST_ENV, example_block, example_source, python_example
 
 from binding_catalogue import TMSH, TMSH_READS, rest_routes, route_methods, tmsh_topics
 
@@ -70,7 +70,7 @@ OBJECTS = {
 
 
 SETUP = {
-    "Python": "Run it from bindings/python/examples.",
+    "Python": usage.PYTHON_MANUAL_SETUP + " Change to bindings/python/examples.",
     "Go": "Run it from bindings/go/examples. The package connect in that folder opens the connection.",
     "Tcl": "Run it from bindings/tcl/examples. The script connect.tcl in that folder opens the connection.",
 }
@@ -114,11 +114,34 @@ OBJECT_PROGRAMS = {
 }
 
 
-def object_example(root, language, kind, sources, *, anchor=None):
+PYTHON_FIXTURE_OBJECTS = {
+    "monitor": "/Tenant/App/check",
+    "pool": "/Tenant/App/backend",
+    "rule": "/Tenant/App/policy",
+    "virtual": "/Tenant/App/checkout",
+    "dns_pool": "/Tenant/App/dns",
+    "wide_ip": "/Tenant/App/checkout.example.test",
+}
+
+
+def object_example(root, language, kind, sources, *, name="/Common/example", anchor=None):
     component, _ = COMPONENTS[kind]
     program, folder, runner = OBJECT_PROGRAMS[language]
     setup = usage.native_example_setup(language, "", "") + f"cd {folder}\n"
-    commands = "\n".join(f"{runner} {source} {component} /Common/example" for source in sources)
+    commands = "\n".join(f"{runner} {source} {component} {name}" for source in sources)
+    if language == "Python":
+        snippet = (
+            f"key = device.key({component!r}, {name!r})\n"
+            "found = device.load(keys=[key]).get(key)\n"
+            "if found is not None and found.observation is not None:\n"
+            "    print(found.observation.fields)\n"
+        )
+        return (
+            f"<p>{usage.PYTHON_MANUAL_SETUP} The excerpt uses a configured <code>Device</code>.</p>"
+            f"<pre><code>{escape(setup + commands)}</code></pre>"
+            "<p>The full program prints the object's name and the fields supplied by the source.</p>"
+            + python_example(program, snippet, anchor=anchor)
+        )
     return (
         "<p>Run it from the repository root. The arguments are the component and the full path of the object. "
         "The program prints the fields that the source has.</p>"
@@ -144,6 +167,19 @@ def pool_example(root, language, *, configuration):
         if configuration else
         "The adaptor reads all the member pages, and keeps the names of members that are not resolved."
     )
+    if language == "Python":
+        output = "print(pool.monitor.mode if pool.monitor else 'default')" if configuration else "print(list(pool.members))"
+        snippet = (
+            "from bigip_control.model import ltm\n\n"
+            "pool = device.load(ltm.Pool, '/Common/backend').get(ltm.Pool, '/Common/backend')\n"
+            "if pool is not None and pool.field_state('members').state == 'known':\n"
+            f"    {output}\n"
+        )
+        return (
+            f"<p>{REST_ENV} {setup} {details}</p><p>The excerpt uses a configured <code>Device</code>.</p>"
+            f"<p><code>{escape(command + arguments)}</code></p>"
+            + python_example(source, snippet, anchor="managed-python")
+        )
     return (
         f"<p>{REST_ENV} {setup} {details}</p>"
         f"<p><code>{escape(command + arguments)}</code></p>"
@@ -155,6 +191,20 @@ def pool_example(root, language, *, configuration):
 def monitor_example(root, language):
     source, command = MONITOR_EXAMPLES[language]
     setup = SETUP[language]
+    if language == "Python":
+        snippet = (
+            "from bigip_control.model import ltm\n\n"
+            "path = '/Common/tcp-check'\n"
+            "monitor = device.load(ltm.MonitorTcp, path).get(ltm.MonitorTcp, path)\n"
+            "if monitor is not None:\n"
+            "    print(monitor.interval, monitor.timeout)\n"
+        )
+        return (
+            f"<p>{REST_ENV} {setup} The excerpt uses a configured <code>Device</code>.</p>"
+            "<p>The full program prints the interval and timeout in seconds. It gives the revision for both values.</p>"
+            f"<p><code>{escape(command)} /Common/tcp-check</code></p>"
+            + python_example(source, snippet, anchor="managed-python")
+        )
     return (
         f"<p>{REST_ENV} {setup} The program reads the interval and the timeout together, in seconds, with one revision.</p>"
         f"<p><code>{escape(command)} /Common/tcp-check</code></p>"
@@ -172,6 +222,20 @@ def virtual_example(root, language, *, tmsh=False):
     else:
         command += " /Common/frontend"
         detail = "If the response does not contain a requested field, the result is unavailable."
+    if language == "Python":
+        snippet = (
+            "from bigip_control.model import ltm\n\n"
+            "path = '/Common/frontend'\n"
+            "listener = device.load(ltm.Virtual, path).get(ltm.Virtual, path)\n"
+            "if listener is not None:\n"
+            "    print(listener.destination, listener.links.default_pool.name, listener.rules.names)\n"
+        )
+        return (
+            f"<p>{REST_ENV} {setup} {detail}</p><p>The excerpt uses a configured <code>Device</code>.</p>"
+            "<p>The full program prints the destination, the default pool and the iRules in order.</p>"
+            f"<p><code>{escape(command)}</code></p>"
+            + python_example(source, snippet, anchor="managed-python")
+        )
     return (
         f"<p>{REST_ENV} {setup} The program reads the listener, the default pool and the ordered iRules with one revision. {detail}</p>"
         f"<p><code>{escape(command)}</code></p>"
@@ -195,6 +259,10 @@ def render_rest(root, page, language):
         route = f"routes/{identifier(path)}"
         groups[group].append(link(f"{route}/index.html", path))
         methods = route_methods(row)
+        python_read = next((method.lower() for method in ("GET", "HEAD", "OPTIONS") if method in methods), None)
+        example_link = ""
+        if language == "Python" and python_read:
+            example_link = f'<p>{link(f"{python_read}.html#python", f"Python {python_read.upper()} example")}</p>'
         content = listing(link(f"{method.lower()}.html", method) for method in sorted(methods))
         if not methods:
             content = "<p>This route has no method pages.</p>"
@@ -211,11 +279,18 @@ def render_rest(root, page, language):
             if is_virtual:
                 definitions += "<h2>Common identity and readback properties</h2>" + usage.response_table(usage.ITEM_FIELDS)
             definitions += "<h2>Published properties</h2>" + usage.properties(rows, virtual["fields"] if is_virtual else {})
-            page(f"rest/{route}/properties.html", f"Properties of {path}", definitions + property_links, "index.html")
-        page(f"rest/{route}/index.html", path, content + property_link + sources, "../../index.html")
+            page(f"rest/{route}/properties.html", f"Properties of {path}",
+                 definitions + property_links + example_link, "index.html")
+        page(f"rest/{route}/index.html", path, content + property_link + example_link + sources, "../../index.html")
         for method in sorted(methods):
             body = f"<p>{METHODS.get(method, 'Native HTTP method.')}</p>"
+            if language == "Python":
+                if method in usage.READ_METHODS:
+                    body += usage.python_route_definition(root, method)
+                body += "<!-- catalogue-system-context -->"
             body += usage.examples(path, method, language, root=root)
+            if method not in usage.READ_METHODS:
+                body += example_link
             if method == "GET" and any(item["kind"] == "collection" for item in row.get("vendor", [])):
                 body += "<h2>Collection response</h2><p>If the response has a collection envelope, the envelope has these keys.</p>" + usage.response_table(usage.COLLECTION_FIELDS)
             managed_get = language in MANAGED_REFERENCE_LANGUAGES and method == "GET"
@@ -253,7 +328,7 @@ def render_rest(root, page, language):
                     api = ("Java API for RestDriver.inspect", "io/github/bitwisecook/bigip/driver/RestDriver",
                            "inspect(io.github.bitwisecook.bigip.driver.RestMethod,java.lang.String,java.util.List,java.util.Map)")
                 elif language == "JavaScript":
-                    api = (f"JavaScript API for Route.{method.lower()}", "Route", method.lower())
+                    api = (f"JavaScript API for Route.{method.lower()}", "classes/Route", method.lower())
                 elif language == "TypeScript":
                     api = (f"TypeScript API for Route.{method.lower()}", "classes/Route", method.lower())
                 elif language == "Ruby":
@@ -269,7 +344,8 @@ def render_rest(root, page, language):
         page(f"rest/{group}.html", f"iControl REST {group}", listing(routes), "index.html")
     body = (
         "<p>Open a route to see the examples for each method, the properties and the vendor documentation. "
-        "The library does not send writes to a device.</p>"
+        + ("The Python route interface sends read-only requests.</p>" if language == "Python" else
+           "The library does not send writes to a device.</p>")
         + listing(link(f"{group}.html", f"{group} ({len(routes)} routes)") for group, routes in sorted(groups.items()))
     )
     page("rest/index.html", "iControl REST endpoint reference", body, "../catalogue.html")
@@ -288,7 +364,7 @@ TMSH_TOPOLOGY_PROGRAMS = {
          "-cp", "target/inspect-java/classes", "bindings/java/examples/driver/BigipTmsh.java"],
     ),
     "JavaScript": ("bindings/js/examples/driver/tmsh.mjs", ["node", "bindings/js/examples/driver/tmsh.mjs"]),
-    "TypeScript": ("bindings/js/examples/driver/tmsh.mts", ["npx", "tsx", "bindings/js/examples/driver/tmsh.mts"]),
+    "TypeScript": ("bindings/js/examples/driver/tmsh.mts", ["node", "bindings/js/examples/driver/tmsh.mts"]),
     "Ruby": ("bindings/ruby/examples/driver/tmsh.rb", ["ruby", "-I", "bindings/ruby/lib", "bindings/ruby/examples/driver/tmsh.rb"]),
 }
 
@@ -329,14 +405,35 @@ def tmsh_topology_api(language):
         return ("Ruby API for Device#load", "BigIP/Device", "method-i-load")
     if language == "TypeScript":
         return ("TypeScript API for Device.load", "classes/Device", "load")
-    return ("JavaScript API for Device.load", "Device", "load")
+    return ("JavaScript API for Device.load", "classes/Device", "load")
+
+
+def tmsh_topic_path(vendor_path):
+    return "tmsh/topics/" + vendor_path.split("/", 1)[1]
+
+
+def python_tmsh_aliases(root):
+    """Preserve distinct vendor topics on case-insensitive filesystems."""
+    topics = [tmsh_topic_path(path) for path, _ in tmsh_topics(root)]
+    case_count = Counter(path.casefold() for path in topics)
+    aliases = {}
+    for path in topics:
+        folded = path.casefold()
+        if path != folded and case_count[folded] > 1:
+            stem, suffix = folded.rsplit(".", 1)
+            disambiguator = sha256(path.encode()).hexdigest()[:10]
+            aliases[path] = f"{stem}-{disambiguator}.{suffix}"
+    return aliases
 
 
 def render_tmsh(root, page, language):
     modules = defaultdict(list)
+    aliases = python_tmsh_aliases(root) if language == "Python" else {}
     for path, title in tmsh_topics(root):
-        _, module, filename = path.split("/")
-        modules[module].append(link(f"topics/{module}/{filename}", title))
+        _, module, _ = path.split("/")
+        topic = tmsh_topic_path(path)
+        location = aliases.get(topic, topic)
+        modules[module].append(link(location.removeprefix("tmsh/"), title))
         body = "<p>" + link(urljoin(TMSH, path), "F5 syntax, options and examples") + "</p>"
         api = None
         if title in TMSH_READS:
@@ -352,8 +449,12 @@ def render_tmsh(root, page, language):
                     body += "<h2>Read through tmsh over HTTPS</h2>" + virtual_example(root, language, tmsh=True)
                 api = LOAD_API[language]
         else:
-            body += "<p>Binding availability: reference only.</p>"
-        page(f"tmsh/topics/{module}/{filename}", title, body, f"../../{module}.html", api)
+            if language == "Python":
+                body += ("<h2>Binding availability</h2><p>This topic describes vendor syntax. "
+                         "The Python managed adaptor does not expose a dedicated operation for it.</p>")
+            else:
+                body += "<p>Binding availability: reference only.</p>"
+        page(location, title, body, f"../../{module}.html", api)
     for module, topics in sorted(modules.items()):
         page(f"tmsh/{module}.html", f"tmsh {module}", listing(topics), "index.html")
     page(
@@ -389,11 +490,25 @@ def render_objects(root, page, language):
                 + "</p>"
             )
         else:
+            fixture_name = PYTHON_FIXTURE_OBJECTS.get(kind) if language == "Python" else None
+            if fixture_name:
+                example = object_example(root, language, kind, ("../../../fixtures/archive-objects.scf",),
+                                         name=fixture_name)
+            else:
+                example = object_example(root, language, kind, ("/path/to/snapshot.scf",))
             body = (
                 f"<p>{escape(description)}</p><p>Authority type: {authority}. Component: <code>{component}</code>.</p>"
-                "<h2>Read the object from a snapshot</h2>"
-                + object_example(root, language, kind, ("/path/to/snapshot.scf",))
+                "<h2>Read the object from a snapshot</h2>" + example
             )
+
+        if language == "Python" and kind == "pool":
+            body += "<h2>Read the bundled pool snapshot</h2>"
+            body += object_example(root, language, kind, ("../../../fixtures/archive-objects.scf",),
+                                   name=PYTHON_FIXTURE_OBJECTS[kind])
+
+        if language == "Python" and kind in reference_only:
+            body += ("<h2>Binding availability</h2><p>This topic identifies a catalogue kind or component. "
+                     "The snapshot example uses the generic object read and prints only the fields it can establish.</p>")
 
         if kind == "virtual":
             body += "<h2>Read the configuration over iControl REST</h2>" + virtual_example(root, language)

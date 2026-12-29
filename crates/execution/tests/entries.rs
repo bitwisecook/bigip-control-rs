@@ -401,7 +401,7 @@ fn dns() -> Device {
         entry("/P/b", json!({"destination": "192.0.2.2:80"})),
     ]}});
     let members = json!({"membersReference": {"items": [
-        entry("/P/edge:/P/a", json!({"memberOrder": 0, "ratio": 1})),
+        entry("/P/edge:/P/a", json!({"memberOrder": 0, "ratio": 1, "monitor": "default"})),
         entry("/P/edge:/P/b", json!({"memberOrder": 1, "ratio": 3})),
     ]}});
     let mut state = device.state();
@@ -485,6 +485,59 @@ fn a_dns_entry_and_its_pool_member_keep_the_order_of_the_others() {
     let planned = preview(&device, &both);
     assert_eq!(planned.blockers[0].code, "bigip.preview.exists");
     assert!(planned.blockers[0].message.contains("member-order 1"));
+}
+
+/// BIG-IP takes `none` for the monitor of a DNS pool and keeps `default`. A
+/// member keeps `none`, which REST writes as `/Common/none`.
+#[test]
+fn only_the_members_of_a_dns_pool_can_have_no_monitor() {
+    let device = dns();
+    let store = MemoryStore::default();
+    let pool = ObjectRef::new("gtm/pool/a", "/P/answers");
+    let set = |key: &ObjectRef, value: &str| Edit::Set {
+        key: key.clone(),
+        path: FieldPath::new(["monitor"]),
+        value: value.into(),
+    };
+    let new = ObjectRef::new("gtm/pool/a", "/P/new");
+    for edit in [set(&pool, "none"), add(new, &[("monitor", "none".into())])] {
+        let blocked = preview(&device, &[edit]).blockers;
+        assert_eq!(blocked[0].code, "bigip.preview.path");
+        assert!(
+            blocked[0]
+                .message
+                .ends_with("monitor none needs the form default")
+        );
+    }
+
+    let commit = |name: &str, edits: &[Edit]| {
+        let record = run(&device, &store, name, edits);
+        assert_eq!(record.state, RunState::Committed, "{record:#?}");
+        record
+    };
+    commit("pool", &[set(&pool, "/Common/tcp")]);
+    commit("default", &[set(&pool, "default")]);
+
+    let shown = |name: &str| {
+        let state = device.state();
+        let pool = &state.gtm["gtm/pool/a"]["/P/answers"];
+        let items = pool["membersReference"]["items"].as_array().unwrap();
+        let item = items.iter().find(|item| item["name"] == name);
+        item.map(|item| item["monitor"].clone())
+    };
+    let name = "/P/edge:/P/a";
+    let member = dns_member(name);
+    let first = shown(name);
+    let changed = commit("none", &[set(&member, "none")]);
+    assert_eq!(shown(name), Some(json!("/Common/none")));
+    let again = preview(&device, &[set(&member, "none")]);
+    assert_eq!(again.units_for_execution().len(), 0);
+    let removed = commit("remove", &[Edit::Delete { key: member }]);
+    assert_eq!(shown(name), None);
+    commit("restore", &inverse(&removed));
+    assert_eq!(shown(name), Some(json!("/Common/none")));
+    commit("undo", &inverse(&changed));
+    assert_eq!(shown(name), first);
 }
 
 /// LAB-81: the reply of a new pool has `membersReference`, and the reply of a
@@ -729,6 +782,171 @@ fn a_claim_of_an_entry_stops_each_edit_that_reaches_it() {
     assert_eq!(against(delete(&member("/P/web2:8443")), "payments"), other);
 }
 
+#[test]
+fn a_claimed_tenant_keeps_each_other_change_out_of_its_partition() {
+    let store = MemoryStore::default();
+    let tenant = |name: &str| bigip_planner::as3::key(name).unwrap();
+    let delete = |kind: &str, name: &str| Edit::Delete {
+        key: ObjectRef::new(kind, name),
+    };
+    let request = |name: &str| {
+        let request = bigip_planner::as3::Request {
+            action: bigip_planner::as3::Action::Remove,
+            review: None,
+        };
+        request.edit(tenant(name))
+    };
+    let against = |edit: Edit, owner: &str| {
+        let found = claims_against(&store, "east-a", &[edit], Some(owner), None).unwrap();
+        found.into_iter().map(|p| p.code).collect::<Vec<_>>()
+    };
+    let other = ["bigip.ownership.other"];
+    let claims = [
+        claim(&tenant("P"), "payments"),
+        claim(&ObjectRef::new("ltm/pool", "/Q/web"), "payments"),
+    ];
+    for one in &claims {
+        store.put_claim(one, None).unwrap();
+    }
+    for edit in [
+        delete("ltm/pool", "/P/web"),
+        delete("ltm/virtual", "/P/app/web"),
+        delete("sys/folder", "/P/app"),
+        delete("auth/partition", "P"),
+    ] {
+        assert_eq!(against(edit.clone(), "search"), other, "{edit:?}");
+        assert_eq!(against(edit.clone(), "payments"), other, "{edit:?}");
+    }
+    for name in ["/PP/web", "/Common/P", "/R/web"] {
+        assert_eq!(
+            against(delete("ltm/pool", name), "search"),
+            [""; 0],
+            "{name}"
+        );
+    }
+    assert_eq!(against(request("P"), "payments"), [""; 0]);
+    assert_eq!(against(request("P"), "search"), other);
+    assert_eq!(against(request("Q"), "payments"), other);
+    assert_eq!(against(request("R"), "search"), [""; 0]);
+}
+
+#[test]
+fn a_file_object_uses_its_physical_partition_for_as3_ownership() {
+    use bigip_execution::{changed_partitions, claim_id};
+    use bigip_planner::as3;
+    use bigip_planner::baseline::file_objects::{Checksum, FileKind, FileObject, FileStep};
+    use bigip_planner::baseline::step;
+
+    let tenant = |name| as3::key(name).unwrap();
+    let certificate = |name: &str| FileObject {
+        kind: FileKind::SslCert,
+        name: name.into(),
+    };
+    let remove = |object: &FileObject| {
+        step::edit(&FileStep::Remove {
+            object: object.clone(),
+            checksum: Checksum {
+                sha1: "a".repeat(40),
+                size: 12,
+            },
+        })
+        .unwrap()
+    };
+    let tenant_remove = |name| {
+        as3::Request {
+            action: as3::Action::Remove,
+            review: None,
+        }
+        .edit(tenant(name))
+    };
+    let conflicts = |store: &MemoryStore, edit| {
+        claims_against(store, "east-a", &[edit], Some("search"), None)
+            .unwrap()
+            .into_iter()
+            .map(|problem| problem.code)
+            .collect::<Vec<_>>()
+    };
+    let other = ["bigip.ownership.other"];
+    let common = certificate("/Common/example.crt");
+    let shop = certificate("/Shop/app/example.crt");
+    let shop_key = shop.key();
+    assert_eq!(
+        shop_key.name.as_deref(),
+        Some("/ssl-cert/Shop/app/example.crt")
+    );
+    assert!(changed_partitions(&[remove(&common)]).is_empty());
+    assert_eq!(
+        changed_partitions(&[remove(&shop)]).get(&tenant("Shop")),
+        Some(&shop_key)
+    );
+
+    let tenant_claims = MemoryStore::default();
+    for name in ["Shop", "ssl-cert"] {
+        tenant_claims
+            .put_claim(&claim(&tenant(name), "payments"), None)
+            .unwrap();
+    }
+    assert_eq!(
+        conflicts(&tenant_claims, remove(&common)),
+        [] as [String; 0]
+    );
+    assert_eq!(conflicts(&tenant_claims, remove(&shop)), other);
+    let kind_partition = certificate("/ssl-cert/example.crt");
+    assert_eq!(conflicts(&tenant_claims, remove(&kind_partition)), other);
+
+    let file_claims = MemoryStore::default();
+    let stored = claim(&shop_key, "payments");
+    let stored_id = claim_id("east-a", &shop_key);
+    file_claims.put_claim(&stored, None).unwrap();
+    file_claims
+        .put_claim(&claim(&common.key(), "payments"), None)
+        .unwrap();
+    let mut elsewhere = claim(&certificate("/Other/example.crt").key(), "payments");
+    elsewhere.authority = "west-a".into();
+    file_claims.put_claim(&elsewhere, None).unwrap();
+    assert_eq!(conflicts(&file_claims, tenant_remove("Shop")), other);
+    assert_eq!(
+        conflicts(&file_claims, tenant_remove("ssl-cert")),
+        [] as [String; 0]
+    );
+    assert_eq!(
+        conflicts(&file_claims, tenant_remove("Other")),
+        [] as [String; 0]
+    );
+    assert_eq!(conflicts(&file_claims, remove(&common)), other);
+    assert_eq!(file_claims.get_claim(&stored_id).unwrap(), Some(stored));
+}
+
+#[test]
+fn a_malformed_file_key_keeps_its_existing_claim_check() {
+    use bigip_planner::as3;
+    use bigip_planner::baseline::file_objects::{Checksum, FileKind, FileObject, FileStep};
+    use bigip_planner::baseline::step;
+
+    let store = MemoryStore::default();
+    let tenant = as3::key("ssl-cert").unwrap();
+    store.put_claim(&claim(&tenant, "payments"), None).unwrap();
+    let object = FileObject {
+        kind: FileKind::SslCert,
+        name: "/Shop".into(),
+    };
+    let key = object.key();
+    assert!(FileObject::from_key(&key).is_none());
+    assert_eq!(as3::partition_of(&key), Some(tenant));
+    let conflicts = claims_against(&store, "east-a", &[Edit::Delete { key }], None, None).unwrap();
+    assert_eq!(conflicts.len(), 1);
+    assert_eq!(conflicts[0].code, "bigip.ownership.other");
+
+    let edited = step::edit(&FileStep::Remove {
+        object,
+        checksum: Checksum {
+            sha1: "a".repeat(40),
+            size: 12,
+        },
+    });
+    assert_eq!(edited.unwrap_err().code, "bigip.preview.path");
+}
+
 /// The delete names only the object, and its inverse gives back each part
 /// (WB-086).
 #[test]
@@ -781,5 +999,53 @@ fn a_deleted_object_comes_back_with_its_parts_in_order() {
         let record = run(&device, &store, "undo", &inverse(&record));
         assert_eq!(record.state, RunState::Committed, "{kind}: {record:#?}");
         assert_eq!(stored(), before, "{kind}");
+    }
+}
+
+/// BIG-IP shows a cleared field as `none` or as an empty text. That is no change of
+/// another writer, and nothing to clear again.
+#[test]
+fn a_clear_shows_as_cleared_and_goes_back() {
+    let device = dns();
+    let records = [("one", "1"), ("two", "none"), ("three", "")];
+    let records = records.map(|(name, data)| (name.to_owned(), data.to_owned()));
+    device.state().data_groups = [("/P/hosts".to_owned(), (records.into(), 5))].into();
+    device.add_object(
+        "ltm/profile/client-ssl",
+        "/P/tls",
+        &json!({"serverName": "www.example.net", "cipherGroup": "/Common/f5-default"}),
+    );
+    let hosts = ObjectRef::new("ltm/data-group/internal", "/P/hosts");
+    let tls = ObjectRef::new("ltm/profile/client-ssl", "/P/tls");
+    for (key, path, value) in [
+        (&hosts, &["records", "one", "data"][..], "1"),
+        (&tls, &["server-name"], "www.example.net"),
+        (&tls, &["cipher-group"], "/Common/f5-default"),
+    ] {
+        let path = FieldPath::new(path.iter().copied());
+        let stored = || {
+            let state = device.state();
+            let tls = &state.gtm["ltm/profile/client-ssl"]["/P/tls"];
+            let words = ["serverName", "cipherGroup"].map(|word| tls[word].clone());
+            (state.data_groups["/P/hosts"].0.clone(), words)
+        };
+        let before = stored();
+        let clear = [Edit::Clear {
+            key: key.clone(),
+            path: path.clone(),
+        }];
+        let back = [Edit::Set {
+            key: key.clone(),
+            path: path.clone(),
+            value: value.into(),
+        }];
+        let store = MemoryStore::default();
+        let cleared = run(&device, &store, "clear", &clear);
+        assert_eq!(cleared.state, RunState::Committed, "{cleared:#?}");
+        assert_ne!(stored(), before, "{key} {path}");
+        assert_eq!(preview(&device, &clear).units, [], "{key} {path}");
+        let undone = run(&device, &store, &format!("revert-{}", cleared.id), &back);
+        assert_eq!(undone.state, RunState::Committed, "{undone:#?}");
+        assert_eq!(stored(), before, "{key} {path}");
     }
 }

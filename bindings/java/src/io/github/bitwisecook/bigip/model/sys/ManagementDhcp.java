@@ -8,9 +8,11 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -18,7 +20,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>sys/management-dhcp</code>. Access: read.
  */
-public final class ManagementDhcp extends TypedObject {
+public final class ManagementDhcp extends TypedObject implements Named<ManagementDhcp> {
     /** The kind. */
     public static final String KIND = "sys/management-dhcp";
 
@@ -26,30 +28,22 @@ public final class ManagementDhcp extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ManagementDhcp(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, ManagementDhcp> allIn(View view) {
-        return all(view, KIND, ManagementDhcp::new);
+    public ManagementDhcp(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * client-id.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> clientId() {
         return readText("client-id");
@@ -58,8 +52,9 @@ public final class ManagementDhcp extends TypedObject {
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -68,8 +63,9 @@ public final class ManagementDhcp extends TypedObject {
     /**
      * hostname.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> hostname() {
         return readText("hostname");
@@ -78,20 +74,72 @@ public final class ManagementDhcp extends TypedObject {
     /**
      * request-options.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> requestOptions() {
-        return readText("request-options");
+    public Optional<List<RequestOptions>> requestOptions() {
+        return readList("request-options", text -> word(text, RequestOptions.values()));
     }
 
     /**
      * send-options.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> sendOptions() {
-        return readText("send-options");
+    public Optional<List<SendOptions>> sendOptions() {
+        return readList("send-options", text -> word(text, SendOptions.values()));
+    }
+
+    /** The words of <code>request-options</code>. */
+    public enum RequestOptions implements Word {
+        /** <code>add</code>. */
+        ADD("add"),
+        /** <code>delete</code>. */
+        DELETE("delete"),
+        /** <code>modify</code>. */
+        MODIFY("modify"),
+        /** <code>replace-all-with</code>. */
+        REPLACE_ALL_WITH("replace-all-with"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RequestOptions(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>send-options</code>. */
+    public enum SendOptions implements Word {
+        /** <code>add</code>. */
+        ADD("add"),
+        /** <code>delete</code>. */
+        DELETE("delete"),
+        /** <code>modify</code>. */
+        MODIFY("modify"),
+        /** <code>replace-all-with</code>. */
+        REPLACE_ALL_WITH("replace-all-with"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SendOptions(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

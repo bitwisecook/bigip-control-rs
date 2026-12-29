@@ -86,3 +86,12 @@ pub fn deployment_edits(
 ) -> Result<[bigip_planner::Edit; 2], Problem> {
     crate::codec::onboarding::deployment_edits(reviewed, token)
 }
+
+/// Refuses a document that is not a local DO declaration, or that has a known
+/// property with a value of a wrong type.
+///
+/// # Errors
+/// The document is not valid. No value is in the error.
+pub fn check_document(document: &Json) -> Result<(), Problem> {
+    crate::codec::onboarding::check_document(document)
+}

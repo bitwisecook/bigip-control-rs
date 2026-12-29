@@ -74,6 +74,48 @@ public record Endpoint(Host host, Optional<String> folder, OptionalLong routeDom
         return Native.parse(NativeText.encode(source, "destination"));
     }
 
+    /** The shortest text of an IP address, as RFC 5952 writes it. */
+    static String text(InetAddress address) {
+        if (!(address instanceof Inet6Address)) return address.getHostAddress();
+        byte[] bytes = address.getAddress();
+        var groups = new int[8];
+        for (int i = 0; i < 8; i++) groups[i] = (bytes[2 * i] & 0xff) << 8 | bytes[2 * i + 1] & 0xff;
+        int start = -1, length = 1;
+        for (int i = 0; i < 8; i++) {
+            int end = i;
+            while (end < 8 && groups[end] == 0) end++;
+            if (end - i > length) {
+                start = i;
+                length = end - i;
+            }
+        }
+        var out = new StringBuilder();
+        for (int i = 0; i < 8; i++) {
+            if (i == start) {
+                out.append("::");
+                i += length - 1;
+            } else {
+                if (!out.isEmpty() && out.charAt(out.length() - 1) != ':') out.append(':');
+                out.append(Integer.toHexString(groups[i]));
+            }
+        }
+        return out.toString();
+    }
+
+    /** {@return the endpoint in the syntax of BIG-IP, such as {@code /Common/192.0.2.10%5:443}} */
+    @Override
+    public String toString() {
+        var name = switch (host) {
+            case Ip(InetAddress address) -> text(address);
+            case Fqdn(String dns) -> dns;
+        };
+        // An IPv6 address has a point before the port.
+        var before = name.indexOf(':') < 0 ? ":" : ".";
+        return folder.map(path -> path + "/").orElse("") + name
+            + (routeDomain.isPresent() ? "%" + routeDomain.getAsLong() : "")
+            + port.map(number -> before + number.spelling()).orElse("");
+    }
+
     /**
      * Resolves the endpoint of a configured pool member. It does not connect to a device or use DNS.
      *

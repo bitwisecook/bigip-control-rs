@@ -23,6 +23,7 @@ pub mod onboarding;
 pub mod software;
 pub mod software_boot;
 pub mod step;
+pub mod traffic_groups;
 pub mod trust;
 
 /// The kind that carries a module's resource provisioning.

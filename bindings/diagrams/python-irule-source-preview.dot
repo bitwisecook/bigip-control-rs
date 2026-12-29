@@ -1,0 +1,13 @@
+digraph python_irule_source_preview {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="Device.load\nLoad the saved rule view"];
+    rule [label="Rule.definition\nRead the available source"];
+    link [label="RuleLinks.signing_key\nCheck the signing-key reference"];
+    draft [label="RuleEdit.definition\nRecord the intended source locally"];
+    preview [label="Transaction.preview\nInspect source change and planned units"];
+    view -> rule;
+    rule -> link [label="read links"];
+    rule -> draft [label="Transaction.edit"];
+    draft -> preview [label="Transaction.load"];
+}

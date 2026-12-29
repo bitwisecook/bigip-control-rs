@@ -1,0 +1,13 @@
+digraph python_allocation_delivery {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.30];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    provider [label="Allocator.reserve()\nReceives an operation ID"];
+    error [label="ExtensionError\nReports a callback failure"];
+    delivery [label="Delivery\nDescribes request delivery"];
+    uncertain [label="InDoubtError\nReports an unresolved result"];
+    handle [label="Allocations.reserve()\nReopens the recorded operation"];
+    record [label="Reservation\nKeeps operation evidence"];
+    provider -> error -> delivery;
+    delivery -> uncertain [label="reply lost\nand inspection uncertain"];
+    uncertain -> handle -> record;
+}

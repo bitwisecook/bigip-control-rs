@@ -1,0 +1,11 @@
+digraph python_claimed_draft {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    adopt [label="Device.adopt()\nRead the object"];
+    claim [label="Claim\nRecord the owner and scope"];
+    transaction [label="Transaction\nCheck the requested owner"];
+    conflict [label="ConflictError\nRefuse another owner"];
+    relinquish [label="Device.relinquish()\nRemove the journal claim"];
+    adopt -> claim -> transaction -> conflict;
+    claim -> relinquish;
+}

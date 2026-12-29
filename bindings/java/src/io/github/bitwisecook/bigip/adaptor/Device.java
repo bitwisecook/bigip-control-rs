@@ -3,10 +3,48 @@
 
 package io.github.bitwisecook.bigip.adaptor;
 
+import java.time.Duration;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import io.github.bitwisecook.bigip.model.Target;
+import io.github.bitwisecook.bigip.secret.SecretToken;
+import io.github.bitwisecook.bigip.model.TypedObject;
 
-/** A device of an adaptor. More than one thread can use it. */
+/**
+ * Reads and changes objects of one authority. Use {@link Adaptor#device(String)} to select it.
+ * More than one thread can use the device.
+ *
+ * <p>{@link #load(LoadOptions)} waits for the configured source and returns a {@link View}.
+ * {@link AsyncAdaptor#device(String)} gives an {@link AsyncDevice}, whose
+ * {@link AsyncDevice#load(LoadOptions) load} returns a {@link BigipFuture} for the same read.
+ * Use {@link LoadOptions#follow(String...)} to include the objects reached by named links.
+ * Neither load changes the device configuration.
+ *
+ * <p>A view captures the evidence of one load. Its lookups do not contact the source.
+ * {@link View#observation(Key)} can return empty when the view has no evidence for the key.
+ * When it returns an observation, {@link Observation#presence()} distinguishes
+ * {@link Presence#UNKNOWN} from {@link Presence#ABSENT}. A saved file can omit fields or objects.
+ * Use {@link Observation#field(String)} to inspect the available fields. A typed lookup can throw
+ * {@link io.github.bitwisecook.bigip.errors.NotLoadedException} when the view has insufficient evidence.
+ *
+ * <p id="device-observation-diagram">
+ * <a href="../../../../../../docs/design/object-model.html#observation-flow-diagram">
+ * <img src="../../../../../../docs/guides/observation-flow.svg" alt="A source read returns evidence in a view">
+ * </a></p>
+ *
+ * <p><a href="../../../../../../python-api/glossary.html#term-Observation">Observation</a> ·
+ * <a href="../../../../../../python-api/glossary.html#term-View">View</a> ·
+ * <a href="../../../../../../docs/design/api/adaptor.html#follow-a-read-from-driver-to-typed-view">Adaptor and typed observations</a></p>
+ *
+ * <h2 id="device-saved-listener-example">Read a listener from saved configuration</h2>
+ * <p>This excerpt loads the virtual servers and follows their default pools, monitors and rules.
+ * The <a href="../../../../../../bindings/java/docs/getting-started.html#read-a-saved-listener-and-tls-association">complete Java example</a>
+ * uses the saved SCF. It shows the listener destination {@code 2001:db8::10%0.443} and default
+ * pool {@code /Tenant/App/backend}.</p>
+ *
+ * {@snippet file="adaptor/BigipArchive.java" region="loadSavedListener"}
+ */
 public final class Device {
     private final AsyncDevice device;
 
@@ -34,12 +72,36 @@ public final class Device {
     public View load(LoadOptions options) { return NativeCall.await(device.load(options)); }
 
     /**
-     * Loads every object of a kind.
+     * Waits for a read which may reuse an earlier observation. A
+     * {@link io.github.bitwisecook.bigip.driver.Driver#cached driver cache} can answer if
+     * the evidence is younger than both limits. Use {@link #load(LoadOptions)} for fresh
+     * evidence. Checked transaction reads stay fresh.
      *
-     * @param kind catalogue kind
+     * @param options what to read
+     * @param maxAge oldest allowed answer, rounded down to milliseconds
+     * @return a view of the selected objects
+     * @throws IllegalArgumentException if the maximum age is negative
+     */
+    public View loadKept(LoadOptions options, Duration maxAge) {
+        return NativeCall.await(device.loadKept(options, maxAge));
+    }
+
+    /**
+     * Loads every object of some classes.
+     *
+     * @param types classes, such as {@code Virtual.class}
      * @return the view
      */
-    public View load(String kind) { return load(LoadOptions.kind(kind)); }
+    @SafeVarargs
+    public final View load(Class<? extends TypedObject>... types) { return load(LoadOptions.of(types)); }
+
+    /**
+     * Loads every object of some kinds.
+     *
+     * @param kinds catalogue kinds
+     * @return the view
+     */
+    public View load(String... kinds) { return load(LoadOptions.kinds(kinds)); }
 
     /**
      * Loads objects by key.
@@ -48,6 +110,31 @@ public final class Device {
      * @return the view
      */
     public View load(Key... keys) { return load(LoadOptions.keys(List.of(keys))); }
+
+    /**
+     * Loads objects by their class and name.
+     *
+     * @param targets the objects, or their names, such as {@code Ref.to(Pool.class, "/Shop/web")}
+     * @return the view
+     */
+    public View load(Target... targets) {
+        return load(LoadOptions.keys(Arrays.stream(targets).map(Target::ref).toList()));
+    }
+
+    /**
+     * Reads the version and the build. It is one small read, so it also shows if the device answers.
+     *
+     * @return the version and the build
+     * @throws io.github.bitwisecook.bigip.errors.UnsupportedException for an archive
+     */
+    public DeviceIdentity identity() { return NativeCall.await(device.identity()); }
+
+    /**
+     * Reads what the account of the first connection can see.
+     *
+     * @return the access, or empty for a device without an account, such as an archive
+     */
+    public Optional<AccountAccess> access() { return NativeCall.await(device.access()); }
 
     /**
      * Reads statistics joined to a loaded view of this device.
@@ -118,6 +205,54 @@ public final class Device {
     }
 
     /**
+     * {@return the installed DO extension}
+     * @see AsyncDevice#onboardingExtension()
+     */
+    public OnboardingExtension onboardingExtension() {
+        return NativeCall.await(device.onboardingExtension());
+    }
+
+    /**
+     * Reads the possible scope of a DO deployment. Does not submit a task.
+     *
+     * @param document the desired DO declaration as JSON
+     * @return the scope report without declaration values
+     * @see AsyncDevice#onboardingPreview(String)
+     */
+    public String onboardingPreview(String document) { return NativeCall.await(device.onboardingPreview(document)); }
+
+    /**
+     * Compares native fields set by a DO declaration with fresh observations.
+     *
+     * @param document the desired DO declaration as JSON
+     * @return the comparison without secret values
+     * @see AsyncDevice#onboardingChanges(String)
+     */
+    public String onboardingChanges(String document) { return NativeCall.await(device.onboardingChanges(document)); }
+
+    /**
+     * Reads one DO task on this device.
+     *
+     * @param id task UUID
+     * @return the task observation
+     * @see AsyncDevice#onboardingTask(String)
+     */
+    public OnboardingTask onboardingTask(String id) { return NativeCall.await(device.onboardingTask(id)); }
+
+    /**
+     * Drafts a DO deployment. No I/O. Use {@link #onboardingPreview} to review the scope first.
+     *
+     * @param reviewed the reviewed DO declaration as JSON
+     * @param document a token for the exact version of the declaration to send
+     * @param requestId the durable request ID, or null to allocate one
+     * @return the checked deployment transaction
+     * @see AsyncDevice#onboardingDeployment(String, SecretToken, String)
+     */
+    public Transaction onboardingDeployment(String reviewed, SecretToken document, String requestId) {
+        return new Transaction(device, device.onboardingNative(reviewed, document, requestId));
+    }
+
+    /**
      * Drafts a Declarative API workload from JSON. No I/O.
      *
      * @param document the desired declaration
@@ -127,6 +262,14 @@ public final class Device {
      */
     public Transaction declaredWorkload(String document, String owner, String requestId) {
         return new Transaction(device, device.declaredNative(document, owner, requestId));
+    }
+
+    /**
+     * Drafts deployment for one AS3 tenant from JSON. AS3 owns that tenant's entire partition.
+     * Drafting makes no device request. Use {@link Transaction#compare()} before preview.
+     */
+    public Transaction as3Workload(String document, String tenant, String owner, String requestId) {
+        return new Transaction(device, device.as3Native(document, tenant, owner, requestId));
     }
 
     /**

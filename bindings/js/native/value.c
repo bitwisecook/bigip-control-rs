@@ -100,6 +100,19 @@ static napi_value pair(napi_env env, napi_value error, napi_value value) {
     return result;
 }
 
+/* The error of an argument that the library refused without an error of its own. */
+static napi_value refusal_value(napi_env env, const char *message) {
+    napi_value object;
+    napi_create_object(env, &object);
+    set_text(env, object, "kind", "error");
+    set_text(env, object, "code", "bigip.c.argument");
+    set_text(env, object, "class", "invalid");
+    set_text(env, object, "message", message);
+    set_text(env, object, "retry", "never");
+    set_text(env, object, "delivery", "not-sent");
+    return object;
+}
+
 static napi_value failed(napi_env env, bigip_error *error) {
     napi_value value = error_value(env, error);
     bigip_error_free(error);
@@ -264,12 +277,17 @@ static napi_value preview_value(napi_env env, const bigip_preview *preview) {
 }
 
 static napi_value status_value(napi_env env, const bigip_run_status *status) {
-    napi_value object, attempts;
+    napi_value object, attempts, cause;
     napi_create_object(env, &object);
     set_text(env, object, "id", bigip_run_status_id(status));
     set_text(env, object, "state", bigip_run_status_state(status));
     napi_create_uint32(env, bigip_run_status_attempts(status), &attempts);
     napi_set_named_property(env, object, "attempts", attempts);
+    const bigip_error *problem = bigip_run_status_cause(status);
+    if (problem != NULL) cause = error_value(env, problem);
+    else napi_get_null(env, &cause);
+    napi_set_named_property(env, object, "cause", cause);
+    napi_set_named_property(env, object, "closed", string_or_null(env, bigip_run_status_closed(status)));
     return object;
 }
 

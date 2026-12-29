@@ -187,6 +187,7 @@ final class FromNative {
 
     static RunStatus status(Object tree) {
         var parts = (Object[]) tree;
-        return new RunStatus(text(parts[0]), text(parts[1]), number(parts[2]));
+        return new RunStatus(text(parts[0]), text(parts[1]), number(parts[2]),
+            Optional.ofNullable(parts[3]).map(cause -> BigipException.describe(details(cause))));
     }
 }

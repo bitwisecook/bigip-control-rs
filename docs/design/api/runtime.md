@@ -12,6 +12,26 @@ Select the input, the control and the delivery independently. For example:
 
 Only an execution host must implement the durable semantics of a write. Pure planning, read-only appliance clients and independent audits do not use a run store.
 
+## Keep work identity when the execution host changes
+
+The [journal](../../glossary.rst#term-Journal) records the authorised work. A direct caller, queue or polling agent delivers the work reference. The worker claims the same identity and stores the result through the execution contract.
+
+<a id="runtime-flow-diagram"></a>
+
+<!-- diagram: linked execution-flow -->
+
+![The host submits a request ID. The journal stores the admitted run. The worker sends a scoped attempt and verifies its effect.](../../guides/execution-flow.svg)
+
+[Recover an admitted Python run](../async-calls.md#recovering-an-admitted-run) · [Understand worker ports](../execution-contracts.md#public-ports) · [Diagram source](../../guides/execution-flow.dot)
+
+<a id="runtime-worked-example"></a>
+
+In a checkout with the Python binding installed, run the fixture below. It opens the same admitted run through the blocking and asynchronous facades. Both report `committed`.
+
+```bash
+python bindings/python/examples/adaptor/durable_run.py
+```
+
 ## Host levels
 
 | Host | Uses | Owns |

@@ -4,14 +4,24 @@
 //! The raw layer: one operation of the binding protocol on a driver, without an adaptor.
 
 use std::collections::BTreeMap;
+use std::num::NonZeroUsize;
+use std::time::SystemTime;
 
-use bigip_control::{Class, Delivery, Problem, blocking::Providers};
-use bigip_control_protocol::{ConnectedDriver, adaptor::raw::Gate};
+use bigip_control::{
+    Class, Delivery, Kind, Problem, blocking::Providers, managed::InventoryRequest,
+};
+use bigip_control_protocol::{
+    ConnectedDriver, Failure,
+    adaptor::raw::{Gate, session},
+};
+use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
 use crate::call::{async_in_sync, wait};
 use crate::connection::{PyArchiveDriver, PyProviders, PyRestDriver, PyTmshDriver};
+use crate::error::raise_record;
 use crate::exchange::capture;
+use crate::observation::PyObservation;
 
 #[derive(FromPyObject)]
 pub(crate) enum PyConnectedDriver {
@@ -94,6 +104,80 @@ pub(crate) fn invoke_driver(
             ))
         },
     )
+}
+
+type Inventory = (String, String, String, String, u64, Vec<PyObservation>);
+
+/// Reads selected running fields through a native REST driver.
+#[pyfunction]
+#[pyo3(signature = (driver, authority, kind, partition, fields, page_size, max_rows, providers=None, timeout=None))]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the arguments describe the selection and native call"
+)]
+pub(crate) fn inventory_rest(
+    py: Python<'_>,
+    driver: &PyRestDriver,
+    authority: String,
+    kind: &str,
+    partition: String,
+    fields: Vec<String>,
+    page_size: usize,
+    max_rows: usize,
+    providers: Option<&PyProviders>,
+    timeout: Option<f64>,
+) -> PyResult<Inventory> {
+    let connection = driver.primary_connection();
+    if connection.1 || providers.is_some_and(|p| p.1) {
+        return Err(async_in_sync(py));
+    }
+    let request = InventoryRequest {
+        authority,
+        kind: Kind::new(kind),
+        partition,
+        fields: fields.into_iter().collect(),
+        page_size: NonZeroUsize::new(page_size)
+            .ok_or_else(|| PyValueError::new_err("inventory page size must be positive"))?,
+        max_rows: NonZeroUsize::new(max_rows)
+            .ok_or_else(|| PyValueError::new_err("inventory row budget must be positive"))?,
+    };
+    let driver = ConnectedDriver::Rest(connection.0.clone());
+    let providers = shared(providers);
+    let (result, raised) = wait(
+        py,
+        timeout,
+        false,
+        || None,
+        move |call| {
+            let gate = Gate::new(call.clone(), call.clone());
+            Ok(capture(|| {
+                session(&driver, &providers, &gate)?
+                    .rest_inventory(&request)
+                    .map_err(|error| Failure::from(Problem::from(error)))
+            }))
+        },
+    )?;
+    let result = result.map_err(|failure| {
+        let error = raise_record(py, &failure.record().to_string());
+        if let Some(raised) = raised {
+            error.set_cause(py, Some(raised));
+        }
+        error
+    })?;
+    let time = result
+        .read_at
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .map_or(0, |time| {
+            u64::try_from(time.as_millis()).unwrap_or(u64::MAX)
+        });
+    Ok((
+        result.authority,
+        result.identity.member,
+        result.identity.version,
+        result.identity.build,
+        time,
+        result.observations.into_iter().map(PyObservation).collect(),
+    ))
 }
 
 /// Runs one operation of an estate over the drivers of its authorities.

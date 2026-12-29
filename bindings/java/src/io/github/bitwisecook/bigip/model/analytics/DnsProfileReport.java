@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.analytics;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +23,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>analytics/dns-profile/report</code>. Access: read.
  */
-public final class DnsProfileReport extends TypedObject {
+public final class DnsProfileReport extends TypedObject implements Named<DnsProfileReport> {
     /** The kind. */
     public static final String KIND = "analytics/dns-profile/report";
 
@@ -27,30 +31,22 @@ public final class DnsProfileReport extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DnsProfileReport(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, DnsProfileReport> allIn(View view) {
-        return all(view, KIND, DnsProfileReport::new);
+    public DnsProfileReport(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * device.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> device() {
         return readText("device");
@@ -59,8 +55,9 @@ public final class DnsProfileReport extends TypedObject {
     /**
      * device-group.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> deviceGroup() {
         return readText("device-group");
@@ -69,8 +66,9 @@ public final class DnsProfileReport extends TypedObject {
     /**
      * device-list.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> deviceList() {
         return readText("device-list");
@@ -79,8 +77,9 @@ public final class DnsProfileReport extends TypedObject {
     /**
      * displayed-measure.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> displayedMeasure() {
         return readText("displayed-measure");
@@ -89,8 +88,9 @@ public final class DnsProfileReport extends TypedObject {
     /**
      * drilldown.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> drilldown() {
         return readText("drilldown");
@@ -99,18 +99,20 @@ public final class DnsProfileReport extends TypedObject {
     /**
      * email-addresses.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> emailAddresses() {
-        return readText("email-addresses");
+    public Optional<List<String>> emailAddresses() {
+        return readList("email-addresses", text -> text);
     }
 
     /**
      * file.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> file() {
         return readText("file");
@@ -119,18 +121,20 @@ public final class DnsProfileReport extends TypedObject {
     /**
      * format. Default: <code>csv-aggregated</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> format() {
-        return readText("format");
+    public Optional<Format> format() {
+        return readWord("format", Format.values());
     }
 
     /**
      * limit.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong limit() {
         return readInteger("limit");
@@ -139,18 +143,20 @@ public final class DnsProfileReport extends TypedObject {
     /**
      * measures.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> measures() {
-        return readText("measures");
+    public Optional<List<ValueOrText<Measures>>> measures() {
+        return readList("measures", text -> openWord(text, Measures.values()));
     }
 
     /**
      * order-by.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> orderBy() {
         return readText("order-by");
@@ -159,8 +165,9 @@ public final class DnsProfileReport extends TypedObject {
     /**
      * range.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> range() {
         return readText("range");
@@ -169,20 +176,182 @@ public final class DnsProfileReport extends TypedObject {
     /**
      * smtp-config-override.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> smtpConfigOverride() {
-        return readText("smtp-config-override");
+    public Optional<io.github.bitwisecook.bigip.model.sys.SmtpServer> smtpConfigOverride() {
+        return smtpConfigOverrideLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #smtpConfigOverride}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>>
+            smtpConfigOverrideLink() {
+        return readLink(
+                "smtp-config-override", io.github.bitwisecook.bigip.model.sys.SmtpServer.class);
     }
 
     /**
      * view-by.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> viewBy() {
-        return readText("view-by");
+    public Optional<ViewBy> viewBy() {
+        return readWord("view-by", ViewBy.values());
+    }
+
+    /** The words of <code>format</code>. */
+    public enum Format implements Word {
+        /** <code>csv-aggregated</code>. */
+        CSV_AGGREGATED("csv-aggregated"),
+        /** <code>csv-time-series</code>. */
+        CSV_TIME_SERIES("csv-time-series"),
+        /** <code>pdf</code>. */
+        PDF("pdf"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Format(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>measures</code>. */
+    public enum Measures implements Word {
+        /** <code>average-a-reqs</code>. */
+        AVERAGE_A_REQS("average-a-reqs"),
+        /** <code>average-aaaa-reqs</code>. */
+        AVERAGE_AAAA_REQS("average-aaaa-reqs"),
+        /** <code>average-any-reqs</code>. */
+        AVERAGE_ANY_REQS("average-any-reqs"),
+        /** <code>average-cname-reqs</code>. */
+        AVERAGE_CNAME_REQS("average-cname-reqs"),
+        /** <code>average-dns64fails</code>. */
+        AVERAGE_DNS64FAILS("average-dns64fails"),
+        /** <code>average-dns64reqs</code>. */
+        AVERAGE_DNS64REQS("average-dns64reqs"),
+        /** <code>average-dns64trans</code>. */
+        AVERAGE_DNS64TRANS("average-dns64trans"),
+        /** <code>average-drops</code>. */
+        AVERAGE_DROPS("average-drops"),
+        /** <code>average-fast-dns-allowed</code>. */
+        AVERAGE_FAST_DNS_ALLOWED("average-fast-dns-allowed"),
+        /** <code>average-fast-dns-drops</code>. */
+        AVERAGE_FAST_DNS_DROPS("average-fast-dns-drops"),
+        /** <code>average-fast-dns-queries</code>. */
+        AVERAGE_FAST_DNS_QUERIES("average-fast-dns-queries"),
+        /** <code>average-fast-dns-resp-ne</code>. */
+        AVERAGE_FAST_DNS_RESP_NE("average-fast-dns-resp-ne"),
+        /** <code>average-fast-dns-resp-nx</code>. */
+        AVERAGE_FAST_DNS_RESP_NX("average-fast-dns-resp-nx"),
+        /** <code>average-fast-dns-resp-rf</code>. */
+        AVERAGE_FAST_DNS_RESP_RF("average-fast-dns-resp-rf"),
+        /** <code>average-fast-dns-resp-tc</code>. */
+        AVERAGE_FAST_DNS_RESP_TC("average-fast-dns-resp-tc"),
+        /** <code>average-fast-dns-responses</code>. */
+        AVERAGE_FAST_DNS_RESPONSES("average-fast-dns-responses"),
+        /** <code>average-hdr-aa</code>. */
+        AVERAGE_HDR_AA("average-hdr-aa"),
+        /** <code>average-hdr-ad</code>. */
+        AVERAGE_HDR_AD("average-hdr-ad"),
+        /** <code>average-hdr-ra</code>. */
+        AVERAGE_HDR_RA("average-hdr-ra"),
+        /** <code>average-hdr-tc</code>. */
+        AVERAGE_HDR_TC("average-hdr-tc"),
+        /** <code>average-hints</code>. */
+        AVERAGE_HINTS("average-hints"),
+        /** <code>average-hit-ratio</code>. */
+        AVERAGE_HIT_RATIO("average-hit-ratio"),
+        /** <code>average-hw-inspected</code>. */
+        AVERAGE_HW_INSPECTED("average-hw-inspected"),
+        /** <code>average-improperly-formatted</code>. */
+        AVERAGE_IMPROPERLY_FORMATTED("average-improperly-formatted"),
+        /** <code>average-invalid-authority</code>. */
+        AVERAGE_INVALID_AUTHORITY("average-invalid-authority"),
+        /** <code>average-malformed</code>. */
+        AVERAGE_MALFORMED("average-malformed"),
+        /** <code>average-mx-reqs</code>. */
+        AVERAGE_MX_REQS("average-mx-reqs"),
+        /** <code>average-naptr-reqs</code>. */
+        AVERAGE_NAPTR_REQS("average-naptr-reqs"),
+        /** <code>average-ns-reqs</code>. */
+        AVERAGE_NS_REQS("average-ns-reqs"),
+        /** <code>average-other-reqs</code>. */
+        AVERAGE_OTHER_REQS("average-other-reqs"),
+        /** <code>average-ptr-reqs</code>. */
+        AVERAGE_PTR_REQS("average-ptr-reqs"),
+        /** <code>average-queries</code>. */
+        AVERAGE_QUERIES("average-queries"),
+        /** <code>average-r-noerror</code>. */
+        AVERAGE_R_NOERROR("average-r-noerror"),
+        /** <code>average-r-nxdomain</code>. */
+        AVERAGE_R_NXDOMAIN("average-r-nxdomain"),
+        /** <code>average-r-refused</code>. */
+        AVERAGE_R_REFUSED("average-r-refused"),
+        /** <code>average-r-servfail</code>. */
+        AVERAGE_R_SERVFAIL("average-r-servfail"),
+        /** <code>average-rejects</code>. */
+        AVERAGE_REJECTS("average-rejects"),
+        /** <code>average-responses</code>. */
+        AVERAGE_RESPONSES("average-responses"),
+        /** <code>average-soa-reqs</code>. */
+        AVERAGE_SOA_REQS("average-soa-reqs"),
+        /** <code>average-srv-reqs</code>. */
+        AVERAGE_SRV_REQS("average-srv-reqs"),
+        /** <code>average-success-queries</code>. */
+        AVERAGE_SUCCESS_QUERIES("average-success-queries"),
+        /** <code>average-todns</code>. */
+        AVERAGE_TODNS("average-todns"),
+        /** <code>average-txt-reqs</code>. */
+        AVERAGE_TXT_REQS("average-txt-reqs"),
+        ;
+
+        private final String text;
+
+        Measures(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>view-by</code>. */
+    public enum ViewBy implements Word {
+        /** <code>name</code>. */
+        NAME("name"),
+        /** <code>vs-name</code>. */
+        VS_NAME("vs-name"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ViewBy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

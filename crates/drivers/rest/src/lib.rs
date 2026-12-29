@@ -35,6 +35,13 @@ pub use session::{Credentials, Session};
 pub type SecretCheck<'a> =
     &'a dyn Fn(&str, &bigip_call::secret::SecretToken, &str) -> Result<(), Problem>;
 
+/// What the device says when the program that packs a UCS fails.
+const SAVE_FAILED: &str = "UCS saving process failed";
+
+/// The message of [`RestDriver::save_encrypted_ucs`] when the program that
+/// packs the UCS failed on the device.
+pub const LEFT_SOCKET: &str = "the encrypted UCS save did not succeed, and the device gives no cause. One known cause is a socket that an earlier encrypted save over tmsh left in the home folder of an account, such as /home/admin/.gnupg/S.gpg-agent. It stops each UCS save over REST. Remove it, or save over tmsh";
+
 /// Removes each value of a secret from the text of a problem.
 fn hide(mut problem: Problem, values: &[bigip_secrets::SecretValue]) -> Problem {
     for value in values {
@@ -172,7 +179,7 @@ pub struct RestDriver<E> {
 pub struct Transaction {
     /// Its ID.
     pub id: u64,
-    /// Its state, such as `STARTED`, `COMPLETED` or `FAILED`.
+    /// Its state, such as `UPDATING`, `COMPLETED` or `FAILED`.
     pub state: String,
     /// The failure text of the device, if any.
     pub failure: Option<String>,
@@ -489,6 +496,47 @@ impl<E: HttpExchange> RestDriver<E> {
         json_reply(&reply.body)
     }
 
+    /// The body of an encrypted UCS save, with the value of the passphrase.
+    fn encrypted_save(
+        &self,
+        name: &str,
+        token: &bigip_call::secret::SecretToken,
+    ) -> Result<zeroize::Zeroizing<String>, Problem> {
+        let refuse = |reason: &str, message: String| {
+            bigip_call::secret::problem(reason, message).delivered(Delivery::NotSent)
+        };
+        self.carries_secrets()?;
+        let resolver = self
+            .secrets
+            .as_deref()
+            .ok_or_else(|| refuse("no_resolver", "the driver has no secret resolver".into()))?;
+        let value = bigip_secrets::resolve(resolver, token)
+            .map_err(|error| refuse(error.reason(), error.to_string()))?;
+        let text = value.reveal_text().map_err(|_| {
+            refuse(
+                "invalid_value",
+                format!("the value for {token} is not text"),
+            )
+        })?;
+        let word = bigip_secrets::ucs_passphrase(text).ok_or_else(|| {
+            let mut problem = Problem::new(
+                Class::Invalid,
+                "bigip.artefact.passphrase",
+                bigip_secrets::UCS_PASSPHRASE,
+            )
+            .delivered(Delivery::NotSent);
+            problem.retry = bigip_call::Advice::Never;
+            problem
+        })?;
+        let mut body = json!({
+            "command": "save", "name": name,
+            "options": [{"passphrase": word.as_str()}],
+        });
+        let text = zeroize::Zeroizing::new(body.to_string());
+        zeroize_strings(&mut body);
+        Ok(text)
+    }
+
     /// Requests one encrypted UCS save through verified iControl REST.
     ///
     /// The caller qualifies the save and verifies the resulting file. This
@@ -508,7 +556,7 @@ impl<E: HttpExchange> RestDriver<E> {
             || !stem
                 .bytes()
                 .all(|byte| byte.is_ascii_alphanumeric() || b"_.-".contains(&byte))
-            || stem.starts_with('.')
+            || stem.starts_with(['.', '-'])
         {
             return Err(Problem::new(
                 Class::Invalid,
@@ -517,20 +565,23 @@ impl<E: HttpExchange> RestDriver<E> {
             ));
         }
         call.check()?;
-        let body = json!({
-            "command": "save", "name": name,
-            "options": [{"passphrase": passphrase}],
-        });
-        let (body, _) = self.filled(&body, &|_, _, _| Ok(()))?;
-        let body = zeroize::Zeroizing::new(body);
+        let body = self.encrypted_save(name, passphrase)?;
         let mut request = HttpRequest::new("POST", "/mgmt/tm/sys/ucs").json(&body);
         let result = self.send_raw(call, &request, RetryClass::Once);
         zeroize::Zeroize::zeroize(&mut request.body);
         let mut raw = result.map_err(|problem| {
+            // The device gives the passphrase back in its text, so no part of
+            // the text goes on.
+            let failed = problem.native.text.as_deref();
+            let is_cut_short = failed.is_some_and(|text| text.contains(SAVE_FAILED));
             let mut safe = Problem::new(
                 problem.class,
                 &problem.code,
-                "the encrypted UCS save did not succeed",
+                if is_cut_short {
+                    LEFT_SOCKET
+                } else {
+                    "the encrypted UCS save did not succeed"
+                },
             )
             .step(RetryClass::Once)
             .delivered(problem.delivery);
@@ -696,13 +747,12 @@ impl<E: HttpExchange> RestDriver<E> {
                     return Ok(reply);
                 }
                 Ok(reply) => {
-                    let mut problem = native_error(reply.status, &reply.body, class);
+                    let mut problem = reply_error(&request.path, &reply, class);
                     (self.classify)(&mut problem);
                     self.breaker.record(problem.class == Class::Unavailable);
-                    // A limit of requests: the device did not act on it, and
-                    // it can say when to come again.
+                    // A limit of requests: the device can say when to come again.
                     if reply.status == 429 {
-                        if tries.again_not_acted(&problem, retry_after(&reply.headers)) {
+                        if tries.again_limited(&problem, retry_after(&reply.headers)) {
                             continue;
                         }
                     } else if problem.class == Class::Unavailable
@@ -900,7 +950,20 @@ impl<E: HttpExchange> RestDriver<E> {
             match self.exchange.batch(call, &requests) {
                 Ok(replies) => {
                     self.breaker.record(false);
-                    return replies.iter().map(|reply| self.body(reply)).collect();
+                    let mut answered = paths.iter().zip(&replies);
+                    if let Some((path, limited)) = answered.find(|(_, reply)| reply.status == 429) {
+                        let mut problem = reply_error(path, limited, steps::READ.class);
+                        (self.classify)(&mut problem);
+                        if tries.again_limited(&problem, retry_after(&limited.headers)) {
+                            continue;
+                        }
+                        return Err(tries.fail(problem).source(SOURCE));
+                    }
+                    return paths
+                        .iter()
+                        .zip(&replies)
+                        .map(|(path, reply)| self.body(path, reply))
+                        .collect();
                 }
                 Err(problem) => {
                     self.breaker.record(problem.class == Class::Unavailable);
@@ -913,9 +976,9 @@ impl<E: HttpExchange> RestDriver<E> {
     }
 
     /// The JSON body of one reply of a batch, or its native error.
-    fn body(&self, reply: &HttpReply) -> Result<Value, Problem> {
+    fn body(&self, path: &str, reply: &HttpReply) -> Result<Value, Problem> {
         if !(200..300).contains(&reply.status) {
-            let mut problem = native_error(reply.status, &reply.body, steps::READ.class);
+            let mut problem = reply_error(path, reply, steps::READ.class);
             (self.classify)(&mut problem);
             return Err(problem);
         }
@@ -940,13 +1003,20 @@ impl<E: HttpExchange> RestDriver<E> {
     pub fn collection(&self, call: &Call, path: &str) -> Result<Vec<Value>, Problem> {
         let join = if path.contains('?') { '&' } else { '?' };
         let mut items: Vec<Value> = vec![];
+        let mut progress = CollectionProgress::default();
         loop {
-            let page = self.get(
+            let mut page = self.get(
                 call,
                 &format!("{path}{join}%24top={PAGE}&%24skip={}", items.len()),
             )?;
-            let count = add_page(&mut items, page, path)?;
-            if count < PAGE {
+            let found = page_items(&mut page, path)?;
+            // A service that ignores `$skip` must not keep the read running.
+            if found.first().is_some_and(|first| items.contains(first)) {
+                return Err(unpaged(format!("{path}: the same page came again")));
+            }
+            let more = progress.advance(&page, found.len(), PAGE, path)?;
+            items.extend(found);
+            if !more {
                 return Ok(items);
             }
         }
@@ -966,14 +1036,14 @@ impl<E: HttpExchange> RestDriver<E> {
         follow: std::time::Duration,
         done: fn(&Value) -> bool,
     ) -> Result<Value, Problem> {
-        let start = std::time::Instant::now();
+        let start = bigip_call::clock::Instant::now();
         loop {
             let task = self.get(call, path)?;
             if done(&task) || start.elapsed() >= follow {
                 return Ok(task);
             }
             call.check()?;
-            std::thread::sleep(std::time::Duration::from_millis(500));
+            bigip_call::clock::sleep(std::time::Duration::from_millis(500))?;
         }
     }
 
@@ -1062,6 +1132,57 @@ impl<E: HttpExchange> RestDriver<E> {
         zeroize::Zeroize::zeroize(&mut text);
         zeroize::Zeroize::zeroize(&mut request.body);
         result.map_err(|problem| hide(problem, &values))
+    }
+
+    /// Sends a document to a service that has its own form for a secret, one
+    /// time. `fill` puts the values of the tokens in the copy that goes out.
+    /// `accept` selects a reply with an error status that is an answer of the
+    /// service. Such a reply can hold a secret.
+    ///
+    /// # Errors
+    /// As [`Self::send_filled`]. The problem has no native text if the document
+    /// has a secret.
+    pub fn send_document(
+        &self,
+        call: &Call,
+        request: HttpRequest,
+        mut body: Value,
+        tokens: &[bigip_call::secret::SecretToken],
+        fill: impl FnOnce(&mut Value, &[bigip_secrets::SecretValue]) -> Result<(), Problem>,
+        accept: impl Fn(&HttpReply) -> bool,
+    ) -> Result<(u16, Value), Problem> {
+        let refuse = |reason: &str, message: String| {
+            bigip_call::secret::problem(reason, message).delivered(Delivery::NotSent)
+        };
+        let mut values = Vec::new();
+        if !tokens.is_empty() {
+            self.carries_secrets()?;
+            let resolver = self
+                .secrets
+                .as_deref()
+                .ok_or_else(|| refuse("no_resolver", "the driver has no secret resolver".into()))?;
+            for token in tokens {
+                let value = bigip_secrets::resolve(resolver, token)
+                    .map_err(|error| refuse(error.reason(), error.to_string()))?;
+                values.push(value);
+            }
+            self.sent_secret
+                .store(true, std::sync::atomic::Ordering::SeqCst);
+        }
+        let filled = fill(&mut body, &values);
+        let mut text = zeroize::Zeroizing::new(String::new());
+        if filled.is_ok() {
+            *text = body.to_string();
+        }
+        if !values.is_empty() {
+            zeroize_strings(&mut body);
+        }
+        filled.map_err(|problem| problem.delivered(Delivery::NotSent))?;
+        let mut request = request.json(&text);
+        let result = self.send_accepting(call, &request, RetryClass::Once, accept);
+        zeroize::Zeroize::zeroize(&mut request.body);
+        let reply = result.map_err(|problem| self.redact_native_error(hide(problem, &values)))?;
+        Ok((reply.status, json_reply(&reply.body)?))
     }
 
     /// The body as text, with the value of each secret token in its place,
@@ -1228,16 +1349,69 @@ pub fn page_items(page: &mut Value, path: &str) -> Result<Vec<Value>, Problem> {
     }
 }
 
-/// Adds the items of one page, and gives their number.
-fn add_page(items: &mut Vec<Value>, mut page: Value, path: &str) -> Result<usize, Problem> {
-    let found = page_items(&mut page, path)?;
-    // Without this test, a service that ignores `$skip` never stops.
-    if found.first().is_some_and(|first| items.contains(first)) {
-        return Err(unpaged(format!("{path}: the same page came again")));
+/// Tracks completion evidence for one offset-based native collection read.
+/// A stable item count does not establish a stable configuration revision.
+#[derive(Debug, Default)]
+pub struct CollectionProgress {
+    received: usize,
+    total: Option<u64>,
+    expected_page: bool,
+}
+
+impl CollectionProgress {
+    /// Validates a page and returns true when another offset must be read.
+    /// A native link is evidence of another page. The caller constructs the
+    /// next request from its original path and the number of items read so far.
+    ///
+    /// # Errors
+    /// `integrity` for malformed or contradictory pagination evidence.
+    pub fn advance(
+        &mut self,
+        page: &Value,
+        count: usize,
+        requested: usize,
+        path: &str,
+    ) -> Result<bool, Problem> {
+        let fail = |reason| unpaged(format!("{path}: {reason}"));
+        let advertised = page
+            .get("totalItems")
+            .map(|value| value.as_u64().ok_or_else(|| fail("invalid totalItems")))
+            .transpose()?;
+        if self
+            .total
+            .zip(advertised)
+            .is_some_and(|(first, new)| first != new)
+        {
+            return Err(fail("totalItems changed between pages"));
+        }
+        let total = advertised.or(self.total);
+        let linked = match page.get("nextLink") {
+            None | Some(Value::Null) => false,
+            Some(Value::String(link)) if !link.trim().is_empty() => true,
+            Some(_) => return Err(fail("invalid nextLink")),
+        };
+        let received = self
+            .received
+            .checked_add(count)
+            .ok_or_else(|| fail("item count overflow"))?;
+        let remaining = match total {
+            Some(total) if (received as u64) > total => {
+                return Err(fail("items exceed totalItems"));
+            }
+            Some(total) => (received as u64) < total,
+            None => count >= requested,
+        };
+        if linked && total == Some(received as u64) {
+            return Err(fail("nextLink contradicts totalItems"));
+        }
+        if count == 0 && (self.expected_page || linked || remaining) {
+            return Err(fail("the next page contains no items"));
+        }
+        self.received = received;
+        self.total = total;
+        self.expected_page = linked || (total.is_some() && remaining);
+        Ok(linked || remaining)
     }
-    let count = found.len();
-    items.extend(found);
-    Ok(count)
 }
 
 fn unpaged(message: String) -> Problem {
@@ -1277,14 +1451,9 @@ fn retry_after(headers: &[(String, String)]) -> Option<std::time::Duration> {
     let at = httpdate::parse_http_date(value).ok()?;
     let now = match header("date").map(httpdate::parse_http_date) {
         Some(Ok(now)) => now,
-        _ => now()?,
+        _ => bigip_call::clock::wall_time(),
     };
     Some(at.duration_since(now).unwrap_or_default())
-}
-
-/// The clock of this host. A WebAssembly host has no clock here.
-fn now() -> Option<std::time::SystemTime> {
-    (!cfg!(target_family = "wasm")).then(std::time::SystemTime::now)
 }
 
 fn json_reply(body: &[u8]) -> Result<Value, Problem> {
@@ -1334,13 +1503,21 @@ fn object_absence(reply: &HttpReply, path: &str, name: &str) -> bool {
 }
 
 /// Whether a failed read shows that the device has no such kind over REST: no
-/// service has the path. A module that is not provisioned gives the same reply.
+/// service has the path. A module that is not provisioned gives the same reply. For
+/// a path that every device has, the service only starts, and this gives false.
 #[must_use]
 pub fn is_no_kind(problem: &Problem) -> bool {
-    let unregistered = |text: &str| text.starts_with("Public URI path not registered");
+    let unregistered = |text: &str| text.starts_with(UNREGISTERED) && !is_starting(text);
     problem.code == "bigip.rest.no-kind"
         || (problem.native.status == Some(404)
             && problem.native.text.as_deref().is_some_and(unregistered))
+}
+
+/// Whether the device says that the object is not there. A reply that no service
+/// has the path says nothing about the object.
+#[must_use]
+pub fn is_absent(problem: &Problem) -> bool {
+    problem.class == Class::NotFound && !is_no_kind(problem)
 }
 
 /// Whether a failed read of one object proves that it is absent. The device names
@@ -1348,9 +1525,7 @@ pub fn is_no_kind(problem: &Problem) -> bool {
 /// `collection` that iControl REST has.
 #[must_use]
 pub fn proves_absence(problem: &Problem, collection: &str) -> bool {
-    problem.class == Class::NotFound
-        && !is_no_kind(problem)
-        && (problem.native.message_id.is_some() || is_collection(collection))
+    is_absent(problem) && (problem.native.message_id.is_some() || is_collection(collection))
 }
 
 #[cfg(not(target_family = "wasm"))]
@@ -1362,6 +1537,18 @@ fn is_collection(path: &str) -> bool {
 #[cfg(target_family = "wasm")]
 fn is_collection(_: &str) -> bool {
     false
+}
+
+/// The native error of a reply to a request for this path. A 404 without a body
+/// says that the REST service does not have the path. To a request with a
+/// `Content-Type`, 21.1.0.4 says the same in a text, so the problem has that text.
+fn reply_error(path: &str, reply: &HttpReply, step: RetryClass) -> Problem {
+    if reply.status != 404 || !reply.body.trim_ascii().is_empty() {
+        return native_error(reply.status, &reply.body, step);
+    }
+    let path = path.split('?').next().unwrap_or_default();
+    let path = path.strip_prefix("/mgmt").unwrap_or(path);
+    native_error(404, format!("{UNREGISTERED}: {path}").as_bytes(), step)
 }
 
 /// The native error of a reply with a failure status. A known role refusal
@@ -1389,11 +1576,27 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
         500..=599 => Class::Unavailable,
         _ => Class::Refused,
     };
+    // While the REST service starts, a path gives this reply for each object.
+    let starting = match status {
+        // Without the path, this can be a service that starts or a missing module.
+        404 if body.trim_ascii().is_empty() => true,
+        400 | 404 => is_starting(&text),
+        _ => false,
+    };
+    // On 21.1.0.4 the REST service answers a write that takes longer than about
+    // 60 seconds with a 400 or a 500 that gives no reason, and the write goes on.
+    // A read that waits for that write can get the same answer.
+    let unexplained = matches!(status, 400 | 500) && !gives_reason(status, envelope.as_ref(), body);
+    let class = if starting || unexplained {
+        Class::Unavailable
+    } else {
+        class
+    };
     let absent = status == 400 && is_absent_kind(&text);
     // A gateway error comes from the web front of the device, not from the
     // configuration: the request may have reached the service behind it.
     // On 21.1.0.4 a commit with a 502 reply took effect.
-    let delivery = if matches!(status, 502..=504) {
+    let delivery = if unexplained && step != RetryClass::Read || matches!(status, 502..=504) {
         Delivery::MaybeDelivered
     } else {
         Delivery::Answered
@@ -1405,11 +1608,12 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
             "the device does not have this kind of object, because of its version or its modules",
         )
     } else {
-        Problem::new(
-            class,
-            &format!("bigip.rest.{status}"),
-            format!("the device replied {status}"),
-        )
+        let message = if unexplained {
+            format!("the device replied {status} without a reason; it can still work on a change")
+        } else {
+            format!("the device replied {status}")
+        };
+        Problem::new(class, &format!("bigip.rest.{status}"), message)
     };
     problem
         .step(step)
@@ -1421,6 +1625,50 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
             text: Some(text),
             ..Native::default()
         })
+}
+
+/// Whether a 400 or a 500 says why the device refused the request. The reply to
+/// a slow write is a message with only the sender and the method, or, with a
+/// 500, a page of the web server.
+fn gives_reason(status: u16, envelope: Option<&Value>, body: &[u8]) -> bool {
+    match envelope {
+        Some(envelope) => envelope["message"].as_str().is_some_and(|message| {
+            let message = message.trim();
+            !message.is_empty() && !message.starts_with("remoteSender:")
+        }),
+        None => status == 400 && !body.trim_ascii().is_empty(),
+    }
+}
+
+/// The start of the text about a path that the REST service does not have.
+const UNREGISTERED: &str = "Public URI path not registered";
+
+/// The paths that each device has. 21.1.0.4 has each known collection below them
+/// with any set of modules that was seen, all with LTM.
+const ALWAYS: [&str; 7] = [
+    "/tm/sys",
+    "/tm/transaction",
+    "/tm/ltm",
+    "/tm/net",
+    "/tm/auth",
+    "/tm/cm",
+    "/tm/util",
+];
+
+/// Whether the text of a 400 or a 404 says that the REST service does not have
+/// the path yet. Up to 14 s after a restart, 21.1.0.4 gives two texts. It gives
+/// the second one also for a module that is not provisioned, so there the path
+/// decides.
+fn is_starting(text: &str) -> bool {
+    let path = text.strip_prefix(UNREGISTERED);
+    if let Some(path) = path.and_then(|rest| rest.strip_prefix(": ")) {
+        let path = path.strip_prefix("/mgmt").unwrap_or(path);
+        return ALWAYS.iter().any(|always| {
+            path.strip_prefix(always)
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with(['/', '?']))
+        });
+    }
+    text.starts_with("URI path ") && text.contains(" not registered")
 }
 
 /// Whether the text of a 400 says that no version or no module of this device
@@ -1562,6 +1810,48 @@ mod tests {
     }
 
     #[test]
+    fn a_short_page_with_a_link_continues_on_the_original_path() {
+        let driver = script(&[
+            json!({"items": [1], "nextLink": "https://other.invalid/different?%24skip=900"}),
+            json!({"items": [2], "totalItems": 2}),
+        ]);
+        let path = "/mgmt/tm/ltm/pool?expandSubcollections=true";
+        assert_eq!(
+            driver.collection(&Call::new(), path).unwrap(),
+            vec![json!(1), json!(2)]
+        );
+        assert_eq!(
+            *driver.exchange().1.lock().unwrap(),
+            [
+                format!("{path}&%24top={PAGE}&%24skip=0"),
+                format!("{path}&%24top={PAGE}&%24skip=1"),
+            ]
+        );
+    }
+
+    #[test]
+    fn incompatible_pagination_evidence_refuses_the_collection() {
+        for replies in [
+            vec![
+                json!({"items": [1], "totalItems": 2}),
+                json!({"items": [2], "totalItems": 3}),
+            ],
+            vec![json!({"items": [1], "totalItems": 0})],
+            vec![json!({"items": [1], "totalItems": "1"})],
+            vec![json!({"items": [1], "nextLink": 2})],
+            vec![json!({"items": [1], "totalItems": 1, "nextLink": "/more"})],
+            vec![
+                json!({"items": [1], "nextLink": "/more"}),
+                json!({"items": []}),
+            ],
+        ] {
+            let problem = script(&replies).collection(&Call::new(), "/x").unwrap_err();
+            assert_eq!(problem.code, "bigip.rest.pages", "{replies:?}");
+            assert_eq!(problem.class, Class::Integrity);
+        }
+    }
+
+    #[test]
     fn a_batch_gives_a_body_for_each_path_and_the_first_native_error() {
         let driver = script(&[json!({"a": 1}), json!({"b": 2})]);
         let bodies = driver
@@ -1579,6 +1869,62 @@ mod tests {
         let problem = driver.get_all(&Call::new(), &["/z".into()]).unwrap_err();
         assert_eq!(problem.class, Class::NotFound);
         assert_eq!(problem.native.status, Some(404));
+    }
+
+    #[test]
+    fn a_service_that_starts_does_not_prove_that_an_object_is_absent() {
+        let text = "URI path /tm/ltm/data-group/internal/~P~f not registered.";
+        let body = json!({"code": 404, "message": text}).to_string();
+        let problem = native_error(404, body.as_bytes(), steps::READ.class);
+        assert_eq!(problem.class, Class::Unavailable);
+        assert!(!proves_absence(
+            &problem,
+            "/mgmt/tm/ltm/data-group/internal"
+        ));
+        for (path, starts) in [
+            ("/tm/sys/version", true),
+            ("/tm/sys?$top=1", true),
+            ("/tm/transaction/17", true),
+            ("/tm/ltm/data-group/internal", true),
+            ("/tm/util/bash", true),
+            ("/tm/apm/policy/access-policy", false),
+            ("/tm/ltm/pool/~P~x", true),
+            ("/tm/ltm-other", false),
+            ("/tm/gtm/pool/a/~P~x", false),
+            ("/tm/system", false),
+            ("/shared/appsvcs/info", false),
+        ] {
+            let text = format!("Public URI path not registered: {path}");
+            let body = json!({"code": 404, "message": text}).to_string();
+            let problem = native_error(404, body.as_bytes(), steps::READ.class);
+            assert_eq!(problem.class == Class::Unavailable, starts, "{path}");
+            assert_eq!(is_no_kind(&problem), !starts, "{path}");
+            assert!(!is_absent(&problem), "{path}");
+
+            // Without the text, the path of the request decides.
+            let reply = HttpReply {
+                status: 404,
+                headers: vec![],
+                body: vec![],
+            };
+            let problem = reply_error(&format!("/mgmt{path}"), &reply, steps::READ.class);
+            assert_eq!(problem.class == Class::Unavailable, starts, "{path}");
+            assert_eq!(is_no_kind(&problem), !starts, "{path}");
+            assert!(!is_absent(&problem), "{path}");
+        }
+        for (body, class) in [
+            ("", Class::Unavailable),
+            ("\r\n", Class::Unavailable),
+            ("{}", Class::NotFound),
+        ] {
+            let problem = native_error(404, body.as_bytes(), steps::READ.class);
+            assert_eq!(problem.class, class, "{body:?}");
+            assert!(!is_no_kind(&problem));
+            assert_eq!(proves_absence(&problem, "/mgmt/tm/ltm/pool"), body == "{}");
+        }
+        let gone = json!({"code": 404, "message": "Task not found"}).to_string();
+        let problem = native_error(404, gone.as_bytes(), steps::READ.class);
+        assert_eq!(problem.class, Class::NotFound);
     }
 
     #[test]
@@ -1683,7 +2029,12 @@ mod tests {
             driver.transaction(&Call::new(), 7).unwrap().state,
             "COMPLETED"
         );
-        // A commit is not in the default policy: the limit is its error.
+        let replies = vec![Ok(ok()), Ok(limited.clone()), Ok(ok()), Ok(ok())];
+        let driver = RestDriver::new(Faults(Mutex::new(replies), Mutex::new(0)));
+        let paths = ["/mgmt/tm/a".to_owned(), "/mgmt/tm/b".to_owned()];
+        assert_eq!(driver.get_all(&Call::new(), &paths).unwrap().len(), 2);
+        assert_eq!(*driver.exchange().1.lock().unwrap(), 4);
+        // No write goes again: the limit is its error.
         let driver = RestDriver::new(Faults(Mutex::new(vec![Ok(limited)]), Mutex::new(0)));
         let problem = driver.commit(&Call::new(), 7).unwrap_err();
         assert_eq!(problem.class, Class::Exhausted);
@@ -1720,6 +2071,33 @@ mod tests {
         assert!(!RetryClass::Once.driver_may_resend(problem.delivery));
         let refused = native_error(400, br#"{"message":"01070734:3: bad"}"#, RetryClass::Once);
         assert_eq!(refused.delivery, Delivery::Answered);
+    }
+
+    #[test]
+    fn a_reply_without_a_reason_is_possibly_delivered() {
+        let slow = br#"{"code":400,"message":"remoteSender:192.0.2.1, method:PATCH ","referer":"192.0.2.1","restOperationId":7342793,"kind":":resterrorresponse"}"#;
+        let page = b"<html><head><title>Error 500 AsyncContext timeout</title></head></html>";
+        for (status, body) in [
+            (400, &slow[..]),
+            (400, br#"{"code":400}"#),
+            (400, b""),
+            (500, page),
+            (500, slow),
+            (500, b""),
+        ] {
+            let problem = native_error(status, body, RetryClass::Once);
+            assert_eq!(problem.delivery, Delivery::MaybeDelivered);
+            assert_eq!(problem.class, Class::Unavailable);
+            let read = native_error(status, body, RetryClass::Read);
+            assert_eq!(read.delivery, Delivery::Answered);
+            assert_eq!(read.class, Class::Unavailable);
+            assert!(read.message.contains("without a reason"));
+        }
+        let waf = br#"{"code":500,"message":"Could not update the Policy Attributes","kind":":resterrorresponse"}"#;
+        for (status, body) in [(400, &b"Bad Request"[..]), (500, waf)] {
+            let refused = native_error(status, body, RetryClass::Once);
+            assert_eq!(refused.delivery, Delivery::Answered);
+        }
     }
 
     #[test]

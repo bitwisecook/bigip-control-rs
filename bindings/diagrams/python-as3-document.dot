@@ -1,0 +1,18 @@
+digraph python_as3_document {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    parse [label="as3.parse"];
+    document [label="Document and findings"];
+    adc [label="Adc root"];
+    tenant [label="Tenant"];
+    application [label="Application"];
+    service [label="ServiceHttp"];
+    pool [label="Pool"];
+    parse -> document [label="Check local input"];
+    document -> adc [label="Read root"];
+    adc -> tenant [label="Select tenant"];
+    tenant -> application [label="Select application"];
+    application -> service [label="Select service"];
+    service -> pool [label="Follow pool link"];
+}

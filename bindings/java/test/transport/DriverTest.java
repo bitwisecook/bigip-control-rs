@@ -2,6 +2,7 @@
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
@@ -9,8 +10,11 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.atomic.AtomicInteger;
 import io.github.bitwisecook.bigip.adaptor.Estate;
 import io.github.bitwisecook.bigip.adaptor.Providers;
+import io.github.bitwisecook.bigip.adaptor.Value;
+import io.github.bitwisecook.bigip.driver.InventoryRequest;
 import io.github.bitwisecook.bigip.driver.RestDriver;
 import io.github.bitwisecook.bigip.driver.RestMethod;
+import io.github.bitwisecook.bigip.driver.TmshDriver;
 import io.github.bitwisecook.bigip.errors.BigipException;
 import io.github.bitwisecook.bigip.errors.InvalidException;
 import io.github.bitwisecook.bigip.transport.Connection;
@@ -41,6 +45,10 @@ public class DriverTest {
                     {"entries":{"version":{"nestedStats":{"entries":{
                         "Version":{"description":"21.1.0.1"},"Build":{"description":"0.0.26"}}}}}}""");
                 case "/mgmt/tm/cm/device" -> response(200, "{\"items\":[{\"selfDevice\":true,\"machineId\":\"lab\"}]}");
+                case "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition"
+                        + "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0" -> response(200, """
+                    {"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":1,"items":[
+                        {"name":"probe","partition":"Common","fullPath":"/Common/probe","generation":12,"interval":5}]}""");
                 default -> response(404, "{\"code\":404,\"message\":\"The requested object was not found.\"}");
             };
         }
@@ -128,8 +136,29 @@ public class DriverTest {
         assert sent.get() <= 1 : "the wait sent more requests";
     }
 
+    private static void checkInventory() {
+        var driver = new RestDriver(Connection.exchange(new Device()));
+        var request = new InventoryRequest("site", "ltm/monitor/http", "Common", List.of("interval"), 2, 2);
+        var inventory = driver.inventory(request).join();
+        assert inventory.authority().equals("site") && inventory.member().equals("machineId:lab");
+        assert inventory.version().equals("21.1.0.1") && inventory.build().equals("0.0.26");
+        assert inventory.readAt().toEpochMilli() > 0 && inventory.observations().size() == 1;
+        var row = inventory.observations().getFirst();
+        assert row.key().name().equals("/Common/probe") && row.revision().orElseThrow() == 12;
+        assert row.fields().size() == 1 && row.value("interval").orElseThrow().equals(new Value.Number(5));
+    }
+
+    private static void checkTmshOverBash() {
+        var ssh = Connection.ssh("bigip.invalid", "admin", Path.of("known_hosts"));
+        new TmshDriver(Connection.tmshOverBash(ssh));
+        assert fails(() -> Connection.tmshOverBash(Connection.https("bigip.invalid", "admin")))
+            .code().equals("bigip.connection.carrier");
+    }
+
     public static void main(String[] args) {
+        checkTmshOverBash();
         checkReads();
+        checkInventory();
         checkInterrupt();
     }
 }

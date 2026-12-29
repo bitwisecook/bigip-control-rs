@@ -9,13 +9,20 @@
  */
 
 import * as $kinds from "./_kinds.mjs";
+import type * as $auth from "./auth.mjs";
+import type * as $gtm from "./gtm.mjs";
+import type * as $ltm from "./ltm.mjs";
+import type * as $net from "./net.mjs";
+import type * as $sys from "./sys.mjs";
 
 /**
  * pem.
  *
  * Kind `pem`. Access: refer.
  */
-export class Pem extends $kinds.KindObject {
+export class Pem extends $kinds.KindObject<
+  "pem"
+> {
   static readonly KIND: "pem";
   static readonly ACCESS: "refer";
 }
@@ -25,27 +32,39 @@ export class Pem extends $kinds.KindObject {
  *
  * Kind `pem/forwarding-endpoint`. Access: read.
  */
-export class ForwardingEndpoint extends $kinds.KindObject {
+export class ForwardingEndpoint extends $kinds.KindObject<
+  "pem/forwarding-endpoint"
+> {
   static readonly KIND: "pem/forwarding-endpoint";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** endpoint-type. Default: `transparent`. */
   get endpointType(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** pool. */
-  get pool(): string | null;
+  get pool(): $ltm.Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
   /** snat-pool. */
-  get snatPool(): string | null;
+  get snatPool(): $ltm.Snatpool | null;
+  /** The full path that `snatPool` gives, also if the load did not read the object. */
+  get snatPoolName(): string | null;
   /** source-port. Default: `preserve`. */
-  get sourcePort(): string | null;
+  get sourcePort():
+    | $kinds.Word<"change" | "preserve" | "preserve-strict">
+    | null;
   /** translate-address. Default: `disabled`. */
-  get translateAddress(): string | null;
+  get translateAddress(): boolean | null;
   /** translate-service. Default: `disabled`. */
-  get translateService(): string | null;
+  get translateService(): boolean | null;
 }
 
 /**
@@ -53,43 +72,61 @@ export class ForwardingEndpoint extends $kinds.KindObject {
  *
  * Kind `pem/global-settings/analytics`. Access: read.
  */
-export class GlobalSettingsAnalytics extends $kinds.KindObject {
+export class GlobalSettingsAnalytics extends $kinds.KindObject<
+  "pem/global-settings/analytics"
+> {
   static readonly KIND: "pem/global-settings/analytics";
   static readonly ACCESS: "read";
   /** mode. Default: `disabled`. */
-  get mode(): string | null;
+  get mode(): boolean | null;
   /** subscriber-aware. Default: `disabled`. */
-  get subscriberAware(): string | null;
+  get subscriberAware(): boolean | null;
 }
 
 /**
  * pem/global-settings/gx.
  *
- * Kind `pem/global-settings/gx`. Access: refer.
+ * Kind `pem/global-settings/gx`. Access: read.
  */
-export class GlobalSettingsGx extends $kinds.KindObject {
+export class GlobalSettingsGx extends $kinds.KindObject<
+  "pem/global-settings/gx"
+> {
   static readonly KIND: "pem/global-settings/gx";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** gx-immediate-reporting. */
+  get gxImmediateReporting(): boolean | null;
+  /** gx-usage-record-merge. */
+  get gxUsageRecordMerge(): boolean | null;
 }
 
 /**
  * pem/global-settings/hsl-flow.
  *
- * Kind `pem/global-settings/hsl-flow`. Access: refer.
+ * Kind `pem/global-settings/hsl-flow`. Access: read.
  */
-export class GlobalSettingsHslFlow extends $kinds.KindObject {
+export class GlobalSettingsHslFlow extends $kinds.KindObject<
+  "pem/global-settings/hsl-flow"
+> {
   static readonly KIND: "pem/global-settings/hsl-flow";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** report-on-interim. */
+  get reportOnInterim(): boolean | null;
+  /** report-on-start. */
+  get reportOnStart(): boolean | null;
 }
 
 /**
  * pem/global-settings/hsl-report.
  *
- * Kind `pem/global-settings/hsl-report`. Access: refer.
+ * Kind `pem/global-settings/hsl-report`. Access: read.
  */
-export class GlobalSettingsHslReport extends $kinds.KindObject {
+export class GlobalSettingsHslReport extends $kinds.KindObject<
+  "pem/global-settings/hsl-report"
+> {
   static readonly KIND: "pem/global-settings/hsl-report";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** format-version. */
+  get formatVersion(): string | null;
 }
 
 /**
@@ -97,21 +134,29 @@ export class GlobalSettingsHslReport extends $kinds.KindObject {
  *
  * Kind `pem/global-settings/insert-content`. Access: read.
  */
-export class GlobalSettingsInsertContent extends $kinds.KindObject {
+export class GlobalSettingsInsertContent extends $kinds.KindObject<
+  "pem/global-settings/insert-content"
+> {
   static readonly KIND: "pem/global-settings/insert-content";
   static readonly ACCESS: "read";
   /** max-duration. Default: `86400`. */
-  get maxDuration(): bigint | null;
+  get maxDuration(): number | null;
 }
 
 /**
  * pem/global-settings/policy.
  *
- * Kind `pem/global-settings/policy`. Access: refer.
+ * Kind `pem/global-settings/policy`. Access: read.
  */
-export class GlobalSettingsPolicy extends $kinds.KindObject {
+export class GlobalSettingsPolicy extends $kinds.KindObject<
+  "pem/global-settings/policy"
+> {
   static readonly KIND: "pem/global-settings/policy";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** mandatory-action-list. */
+  get mandatoryActionList(): string | null;
+  /** single-rule-match-mode. */
+  get singleRuleMatchMode(): boolean | null;
 }
 
 /**
@@ -119,7 +164,9 @@ export class GlobalSettingsPolicy extends $kinds.KindObject {
  *
  * Kind `pem/global-settings/quota-mgmt`. Access: read.
  */
-export class GlobalSettingsQuotaMgmt extends $kinds.KindObject {
+export class GlobalSettingsQuotaMgmt extends $kinds.KindObject<
+  "pem/global-settings/quota-mgmt"
+> {
   static readonly KIND: "pem/global-settings/quota-mgmt";
   static readonly ACCESS: "read";
   /** default-rating-group. */
@@ -135,13 +182,17 @@ export class GlobalSettingsQuotaMgmt extends $kinds.KindObject {
  *
  * Kind `pem/global-settings/session-mgmt-attributes`. Access: read.
  */
-export class GlobalSettingsSessionMgmtAttributes extends $kinds.KindObject {
+export class GlobalSettingsSessionMgmtAttributes extends $kinds.KindObject<
+  "pem/global-settings/session-mgmt-attributes"
+> {
   static readonly KIND: "pem/global-settings/session-mgmt-attributes";
   static readonly ACCESS: "read";
   /** clear-on-nas-reboot. Default: `disabled`. */
-  get clearOnNasReboot(): string | null;
+  get clearOnNasReboot(): boolean | null;
   /** flow-term-on-sess-delete. */
-  get flowTermOnSessDelete(): string | null;
+  get flowTermOnSessDelete(): boolean | null;
+  /** mode. */
+  get mode(): boolean | null;
 }
 
 /**
@@ -149,15 +200,19 @@ export class GlobalSettingsSessionMgmtAttributes extends $kinds.KindObject {
  *
  * Kind `pem/global-settings/subscriber-activity-log`. Access: read.
  */
-export class GlobalSettingsSubscriberActivityLog extends $kinds.KindObject {
+export class GlobalSettingsSubscriberActivityLog extends $kinds.KindObject<
+  "pem/global-settings/subscriber-activity-log"
+> {
   static readonly KIND: "pem/global-settings/subscriber-activity-log";
   static readonly ACCESS: "read";
   /** tm-name. */
   get tmName(): string | null;
   /** publisher. */
-  get publisher(): string | null;
+  get publisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `publisher` gives, also if the load did not read the object. */
+  get publisherName(): string | null;
   /** static-subscriber-ids. */
-  get staticSubscriberIds(): $kinds.Links | null;
+  get staticSubscriberIds(): $kinds.Links<Subscriber>;
 }
 
 /**
@@ -165,17 +220,27 @@ export class GlobalSettingsSubscriberActivityLog extends $kinds.KindObject {
  *
  * Kind `pem/interception-endpoint`. Access: read.
  */
-export class InterceptionEndpoint extends $kinds.KindObject {
+export class InterceptionEndpoint extends $kinds.KindObject<
+  "pem/interception-endpoint"
+> {
   static readonly KIND: "pem/interception-endpoint";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** persistence. Default: `disabled`. */
-  get persistence(): string | null;
+  get persistence():
+    | $kinds.Word<"destination-ip" | "disabled" | "source-ip">
+    | null;
   /** pool. */
-  get pool(): string | null;
+  get pool(): $ltm.Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
 }
 
 /**
@@ -183,11 +248,15 @@ export class InterceptionEndpoint extends $kinds.KindObject {
  *
  * Kind `pem/irule`. Access: read.
  */
-export class Irule extends $kinds.KindObject {
+export class Irule extends $kinds.KindObject<
+  "pem/irule"
+> {
   static readonly KIND: "pem/irule";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** check. */
   get check(): string | null;
   /** priority. */
@@ -201,21 +270,31 @@ export class Irule extends $kinds.KindObject {
  *
  * Kind `pem/listener`. Access: read.
  */
-export class Listener extends $kinds.KindObject {
+export class Listener extends $kinds.KindObject<
+  "pem/listener"
+> {
   static readonly KIND: "pem/listener";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** profile-spm. */
-  get profileSpm(): string | null;
+  get profileSpm(): ProfileSpm | null;
+  /** The full path that `profileSpm` gives, also if the load did not read the object. */
+  get profileSpmName(): string | null;
   /** profile-subscriber-mgmt. */
-  get profileSubscriberMgmt(): string | null;
+  get profileSubscriberMgmt(): ProfileSubscriberMgmt | null;
+  /** The full path that `profileSubscriberMgmt` gives, also if the load did not read the object. */
+  get profileSubscriberMgmtName(): string | null;
   /** virtual-servers. */
-  get virtualServers(): $kinds.Links | null;
+  get virtualServers(): $kinds.Links<$gtm.Listener>;
 }
 
 /**
@@ -223,21 +302,27 @@ export class Listener extends $kinds.KindObject {
  *
  * Kind `pem/policy`. Access: read.
  */
-export class Policy extends $kinds.KindObject {
+export class Policy extends $kinds.KindObject<
+  "pem/policy"
+> {
   static readonly KIND: "pem/policy";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** status. Default: `enabled`. */
-  get status(): string | null;
+  get status(): boolean | null;
   /** transactional. Default: `disabled`. */
-  get transactional(): string | null;
+  get transactional(): boolean | null;
   /** rules. */
-  get rules(): string | null;
+  get rules(): $kinds.Parts<PolicyRule>;
 }
 
 /**
@@ -245,27 +330,33 @@ export class Policy extends $kinds.KindObject {
  *
  * Kind `pem/policy/rules`. Access: read.
  */
-export class PolicyRules extends $kinds.KindObject {
+export class PolicyRule extends $kinds.KindObject<
+  "pem/policy/rules"
+> {
   static readonly KIND: "pem/policy/rules";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): Policy;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** dscp-marking-downlink. Default: `64`. */
-  get dscpMarkingDownlink(): string | null;
+  get dscpMarkingDownlink(): number | null;
   /** dscp-marking-uplink. Default: `64`. */
-  get dscpMarkingUplink(): string | null;
+  get dscpMarkingUplink(): number | null;
   /** gate-status. Default: `enabled`. */
-  get gateStatus(): string | null;
+  get gateStatus(): boolean | null;
   /** intercept. */
   get intercept(): string | null;
   /** irule. */
   get irule(): string | null;
   /** l2-marking-downlink. Default: `8`. */
-  get l2MarkingDownlink(): string | null;
+  get l2MarkingDownlink(): number | null;
   /** l2-marking-uplink. Default: `8`. */
-  get l2MarkingUplink(): string | null;
+  get l2MarkingUplink(): number | null;
   /** precedence. */
-  get precedence(): bigint | null;
+  get precedence(): number | null;
   /** qos-rate-pir-downlink. */
   get qosRatePirDownlink(): string | null;
   /** qos-rate-pir-uplink. */
@@ -275,13 +366,13 @@ export class PolicyRules extends $kinds.KindObject {
   /** tcl-filter. */
   get tclFilter(): string | null;
   /** tcp-analytics-enable. Default: `disabled`. */
-  get tcpAnalyticsEnable(): string | null;
+  get tcpAnalyticsEnable(): boolean | null;
   /** tcp-optimization-downlink. */
   get tcpOptimizationDownlink(): string | null;
   /** tcp-optimization-uplink. */
   get tcpOptimizationUplink(): string | null;
   /** flow-info-filters. */
-  get flowInfoFilters(): string | null;
+  get flowInfoFilters(): $kinds.Parts<PolicyRuleFlowInfoFilter>;
 }
 
 /**
@@ -289,31 +380,41 @@ export class PolicyRules extends $kinds.KindObject {
  *
  * Kind `pem/policy/rules/flow-info-filters`. Access: read.
  */
-export class PolicyRulesFlowInfoFilters extends $kinds.KindObject {
+export class PolicyRuleFlowInfoFilter extends $kinds.KindObject<
+  "pem/policy/rules/flow-info-filters"
+> {
   static readonly KIND: "pem/policy/rules/flow-info-filters";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): PolicyRule;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** dscp-code. Default: `64`. */
-  get dscpCode(): string | null;
+  get dscpCode(): number | null;
   /** dst-ip-addr. */
   get dstIpAddr(): string | null;
   /** dst-port. Default: `0`. */
-  get dstPort(): bigint | null;
+  get dstPort(): number | null;
   /** from-vlan. */
-  get fromVlan(): string | null;
+  get fromVlan(): $net.TunnelsTunnel | $net.Vlan | $net.VlanGroup | null;
+  /** The full path that `fromVlan` gives, also if the load did not read the object. */
+  get fromVlanName(): string | null;
   /** ip-addr-type. Default: `any`. */
   get ipAddrType(): string | null;
   /** l2-endpoint. Default: `disabled`. */
-  get l2Endpoint(): string | null;
+  get l2Endpoint(): $kinds.Word<"disabled" | "vlan"> | null;
   /** operation. Default: `match`. */
-  get operation(): string | null;
+  get operation(): $kinds.Word<"match" | "nomatch"> | null;
   /** proto. Default: `any`. */
-  get proto(): string | null;
+  get proto(): $kinds.Word<"tcp" | "udp" | "any"> | null;
   /** src-ip-addr. */
   get srcIpAddr(): string | null;
   /** src-port. Default: `0`. */
-  get srcPort(): bigint | null;
+  get srcPort(): number | null;
+  /** ecn-detection. */
+  get ecnDetection(): boolean | null;
 }
 
 /**
@@ -321,33 +422,47 @@ export class PolicyRulesFlowInfoFilters extends $kinds.KindObject {
  *
  * Kind `pem/profile/diameter-endpoint`. Access: read.
  */
-export class ProfileDiameterEndpoint extends $kinds.KindObject {
+export class ProfileDiameterEndpoint extends $kinds.KindObject<
+  "pem/profile/diameter-endpoint"
+> {
   static readonly KIND: "pem/profile/diameter-endpoint";
   static readonly ACCESS: "read";
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileDiameterEndpoint | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** destination-host. */
   get destinationHost(): string | null;
   /** destination-realm. */
   get destinationRealm(): string | null;
   /** msg-max-retransmits. */
-  get msgMaxRetransmits(): bigint | null;
+  get msgMaxRetransmits(): number | null;
   /** msg-retransmit-delay. */
-  get msgRetransmitDelay(): bigint | null;
+  get msgRetransmitDelay(): number | null;
   /** origin-host. */
   get originHost(): string | null;
   /** origin-realm. */
   get originRealm(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** pem-protocol-profile-gx. */
-  get pemProtocolProfileGx(): string | null;
+  get pemProtocolProfileGx(): ProtocolProfileGx | null;
+  /** The full path that `pemProtocolProfileGx` gives, also if the load did not read the object. */
+  get pemProtocolProfileGxName(): string | null;
   /** pem-protocol-profile-gy. */
   get pemProtocolProfileGy(): string | null;
   /** product-name. */
   get productName(): string | null;
   /** supported-apps. */
-  get supportedApps(): string | null;
+  get supportedApps(): $kinds.Word<"Gx" | "Gy" | "Sd"> | null;
+  /** gx-session-id-prefix. */
+  get gxSessionIdPrefix(): string | null;
+  /** gy-session-id-prefix. */
+  get gySessionIdPrefix(): string | null;
+  /** sd-session-id-prefix. */
+  get sdSessionIdPrefix(): string | null;
 }
 
 /**
@@ -355,25 +470,41 @@ export class ProfileDiameterEndpoint extends $kinds.KindObject {
  *
  * Kind `pem/profile/radius-aaa`. Access: read.
  */
-export class ProfileRadiusAaa extends $kinds.KindObject {
+export class ProfileRadiusAaa extends $kinds.KindObject<
+  "pem/profile/radius-aaa"
+> {
   static readonly KIND: "pem/profile/radius-aaa";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileRadiusAaa | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
-  /** password. */
-  get password(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
+  /**
+   * password.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get password(): never;
   /** retransmission-timeout. Default: `5`. */
-  get retransmissionTimeout(): bigint | null;
-  /** shared-secret. */
-  get sharedSecret(): string | null;
+  get retransmissionTimeout(): number | null;
+  /**
+   * shared-secret.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get sharedSecret(): never;
   /** transaction-timeout. Default: `30`. */
-  get transactionTimeout(): bigint | null;
+  get transactionTimeout(): number | null;
 }
 
 /**
@@ -381,27 +512,37 @@ export class ProfileRadiusAaa extends $kinds.KindObject {
  *
  * Kind `pem/profile/spm`. Access: read.
  */
-export class ProfileSpm extends $kinds.KindObject {
+export class ProfileSpm extends $kinds.KindObject<
+  "pem/profile/spm"
+> {
   static readonly KIND: "pem/profile/spm";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileSpm | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** fast-pem. Default: `enabled`. */
-  get fastPem(): string | null;
+  get fastPem(): $kinds.Word<"enable" | "disable"> | null;
   /** fast-vs-name. */
-  get fastVsName(): string | null;
+  get fastVsName(): $ltm.Virtual | null;
+  /** The full path that `fastVsName` gives, also if the load did not read the object. */
+  get fastVsNameName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** global-policies-high-precedence. */
-  get globalPoliciesHighPrecedence(): $kinds.Links | null;
+  get globalPoliciesHighPrecedence(): $kinds.Links<Policy>;
   /** global-policies-low-precedence. */
-  get globalPoliciesLowPrecedence(): $kinds.Links | null;
+  get globalPoliciesLowPrecedence(): $kinds.Links<Policy>;
   /** unknown-subscriber-policies. */
-  get unknownSubscriberPolicies(): $kinds.Links | null;
+  get unknownSubscriberPolicies(): $kinds.Links<Policy>;
 }
 
 /**
@@ -409,21 +550,29 @@ export class ProfileSpm extends $kinds.KindObject {
  *
  * Kind `pem/profile/subscriber-mgmt`. Access: read.
  */
-export class ProfileSubscriberMgmt extends $kinds.KindObject {
+export class ProfileSubscriberMgmt extends $kinds.KindObject<
+  "pem/profile/subscriber-mgmt"
+> {
   static readonly KIND: "pem/profile/subscriber-mgmt";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileSubscriberMgmt | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** drop-unknown-traffic-from-server-side. */
-  get dropUnknownTrafficFromServerSide(): string | null;
+  get dropUnknownTrafficFromServerSide(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** sess-creation-from-server-side. Default: `enabled`. */
-  get sessCreationFromServerSide(): string | null;
+  get sessCreationFromServerSide(): boolean | null;
 }
 
 /**
@@ -431,25 +580,46 @@ export class ProfileSubscriberMgmt extends $kinds.KindObject {
  *
  * Kind `pem/protocol/diameter-avp`. Access: read.
  */
-export class ProtocolDiameterAvp extends $kinds.KindObject {
+export class ProtocolDiameterAvp extends $kinds.KindObject<
+  "pem/protocol/diameter-avp"
+> {
   static readonly KIND: "pem/protocol/diameter-avp";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** avp-code. Default: `1`. */
-  get avpCode(): bigint | null;
+  get avpCode(): number | null;
   /** data-type. Default: `octetstring`. */
-  get dataType(): string | null;
+  get dataType():
+    | $kinds.Word<
+      | "enumerated"
+      | "float32"
+      | "float64"
+      | "grouped"
+      | "integer32"
+      | "integer64"
+      | "octetstring"
+      | "rat-type"
+      | "time"
+      | "unsigned32"
+      | "unsigned64"
+      | "utf8string"
+    >
+    | null;
   /** description. */
   get description(): string | null;
   /** length. */
-  get length(): bigint | null;
+  get length(): number | null;
   /** parent-avp. */
   get parentAvp(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** vendor-id. */
-  get vendorId(): bigint | null;
+  get vendorId(): number | null;
 }
 
 /**
@@ -457,7 +627,9 @@ export class ProtocolDiameterAvp extends $kinds.KindObject {
  *
  * Kind `pem/protocol/profile/diameter`. Access: refer.
  */
-export class ProtocolProfileDiameter extends $kinds.KindObject {
+export class ProtocolProfileDiameter extends $kinds.KindObject<
+  "pem/protocol/profile/diameter"
+> {
   static readonly KIND: "pem/protocol/profile/diameter";
   static readonly ACCESS: "refer";
 }
@@ -467,15 +639,21 @@ export class ProtocolProfileDiameter extends $kinds.KindObject {
  *
  * Kind `pem/protocol/profile/gx`. Access: read.
  */
-export class ProtocolProfileGx extends $kinds.KindObject {
+export class ProtocolProfileGx extends $kinds.KindObject<
+  "pem/protocol/profile/gx"
+> {
   static readonly KIND: "pem/protocol/profile/gx";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -483,17 +661,25 @@ export class ProtocolProfileGx extends $kinds.KindObject {
  *
  * Kind `pem/protocol/profile/radius`. Access: read.
  */
-export class ProtocolProfileRadius extends $kinds.KindObject {
+export class ProtocolProfileRadius extends $kinds.KindObject<
+  "pem/protocol/profile/radius"
+> {
   static readonly KIND: "pem/protocol/profile/radius";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** subscriber-id-type. Default: `e164`. */
-  get subscriberIdType(): string | null;
+  get subscriberIdType():
+    | $kinds.Word<"e164" | "imsi" | "nai" | "private">
+    | null;
 }
 
 /**
@@ -501,27 +687,45 @@ export class ProtocolProfileRadius extends $kinds.KindObject {
  *
  * Kind `pem/protocol/radius-avp`. Access: read.
  */
-export class ProtocolRadiusAvp extends $kinds.KindObject {
+export class ProtocolRadiusAvp extends $kinds.KindObject<
+  "pem/protocol/radius-avp"
+> {
   static readonly KIND: "pem/protocol/radius-avp";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** data-type. Default: `string`. */
-  get dataType(): string | null;
+  get dataType():
+    | $kinds.Word<
+      | "3gpp-rat-type"
+      | "3gpp-user-location-info"
+      | "integer"
+      | "ipaddr"
+      | "ipv6addr"
+      | "ipv6prefix"
+      | "octet"
+      | "string"
+      | "time"
+    >
+    | null;
   /** description. */
   get description(): string | null;
   /** max-length. Default: `253`. */
-  get maxLength(): bigint | null;
+  get maxLength(): number | null;
   /** min-length. Default: `1`. */
-  get minLength(): bigint | null;
+  get minLength(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** type. Default: `1`. */
-  get type(): bigint | null;
+  get type(): number | null;
   /** vendor-id. */
-  get vendorId(): bigint | null;
+  get vendorId(): number | null;
   /** vendor-type. */
-  get vendorType(): bigint | null;
+  get vendorType(): number | null;
 }
 
 /**
@@ -529,29 +733,39 @@ export class ProtocolRadiusAvp extends $kinds.KindObject {
  *
  * Kind `pem/quota-mgmt/rating-group`. Access: read.
  */
-export class QuotaMgmtRatingGroup extends $kinds.KindObject {
+export class QuotaMgmtRatingGroup extends $kinds.KindObject<
+  "pem/quota-mgmt/rating-group"
+> {
   static readonly KIND: "pem/quota-mgmt/rating-group";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** default-forwarding-endpoint. */
   get defaultForwardingEndpoint(): string | null;
   /** default-quota-breach-action. Default: `terminate`. */
   get defaultQuotaBreachAction(): string | null;
   /** default-quota-holding-time. Default: `0`. */
-  get defaultQuotaHoldingTime(): bigint | null;
+  get defaultQuotaHoldingTime(): number | null;
   /** default-threshold. Default: `0`. */
-  get defaultThreshold(): bigint | null;
+  get defaultThreshold(): number | null;
   /** default-validity-time. Default: `0`. */
-  get defaultValidityTime(): bigint | null;
+  get defaultValidityTime(): number | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** rating-group-id. */
-  get ratingGroupId(): bigint | null;
+  get ratingGroupId(): number | null;
   /** request-on-install. Default: `no`. */
-  get requestOnInstall(): string | null;
+  get requestOnInstall(): boolean | null;
+  /** default-breach-action. */
+  get defaultBreachAction():
+    | $kinds.Word<"terminate" | "allow" | "redirect">
+    | null;
 }
 
 /**
@@ -559,17 +773,23 @@ export class QuotaMgmtRatingGroup extends $kinds.KindObject {
  *
  * Kind `pem/reporting/format-script`. Access: read.
  */
-export class ReportingFormatScript extends $kinds.KindObject {
+export class ReportingFormatScript extends $kinds.KindObject<
+  "pem/reporting/format-script"
+> {
   static readonly KIND: "pem/reporting/format-script";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** definition. */
   get definition(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -577,13 +797,19 @@ export class ReportingFormatScript extends $kinds.KindObject {
  *
  * Kind `pem/service-chain-endpoint`. Access: read.
  */
-export class ServiceChainEndpoint extends $kinds.KindObject {
+export class ServiceChainEndpoint extends $kinds.KindObject<
+  "pem/service-chain-endpoint"
+> {
   static readonly KIND: "pem/service-chain-endpoint";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -591,13 +817,15 @@ export class ServiceChainEndpoint extends $kinds.KindObject {
  *
  * Kind `pem/sessiondb`. Access: read.
  */
-export class Sessiondb extends $kinds.KindObject {
+export class Sessiondb extends $kinds.KindObject<
+  "pem/sessiondb"
+> {
   static readonly KIND: "pem/sessiondb";
   static readonly ACCESS: "read";
   /** attr. */
   get attr(): string | null;
   /** blade. */
-  get blade(): bigint | null;
+  get blade(): number | null;
   /** called-station-id. */
   get calledStationId(): string | null;
   /** calling-station-id. */
@@ -615,7 +843,7 @@ export class Sessiondb extends $kinds.KindObject {
   /** include-deleted. Default: `no`. */
   get includeDeleted(): string | null;
   /** max-count. */
-  get maxCount(): bigint | null;
+  get maxCount(): number | null;
   /** policy. */
   get policy(): string | null;
   /** resume-from. */
@@ -629,7 +857,7 @@ export class Sessiondb extends $kinds.KindObject {
   /** subscriber-id. */
   get subscriberId(): string | null;
   /** tmm. */
-  get tmm(): bigint | null;
+  get tmm(): number | null;
   /** user-location-info. */
   get userLocationInfo(): string | null;
   /** user-name. */
@@ -643,7 +871,9 @@ export class Sessiondb extends $kinds.KindObject {
  *
  * Kind `pem/sfc/metadata-format`. Access: manage.
  */
-export class SfcMetadataFormat extends $kinds.KindObject {
+export class SfcMetadataFormat extends $kinds.KindObject<
+  "pem/sfc/metadata-format"
+> {
   static readonly KIND: "pem/sfc/metadata-format";
   static readonly ACCESS: "manage";
   /** Description. */
@@ -652,22 +882,27 @@ export class SfcMetadataFormat extends $kinds.KindObject {
   get definition(): string | null;
 }
 
-/**
- * The changes to one `pem/sfc/metadata-format` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class SfcMetadataFormatEdit extends $kinds.KindEdit {
-  static readonly KIND: "pem/sfc/metadata-format";
+/** The fields of `pem/sfc/metadata-format` that an edit can set. */
+export interface SfcMetadataFormatFields {
   /** Description. */
-  get description(): never;
-  set description(value: string);
-  /** Clears `description`. */
-  clearDescription(): void;
+  description?: string;
   /** Definition of the format. */
-  get definition(): never;
-  set definition(value: string);
-  /** Clears `definition`. */
-  clearDefinition(): void;
+  definition?: string;
+}
+
+/** The changes to one `pem/sfc/metadata-format` in a transaction. */
+export class SfcMetadataFormatEdit extends $kinds.KindEdit<
+  "pem/sfc/metadata-format",
+  SfcMetadataFormatFields,
+  keyof SfcMetadataFormatFields
+> {
+  static readonly KIND: "pem/sfc/metadata-format";
+  /** Creates the object with these fields. No I/O. */
+  static add(
+    tx: $kinds.EditTarget,
+    key: $kinds.Key<"pem/sfc/metadata-format">,
+    fields?: SfcMetadataFormatFields,
+  ): SfcMetadataFormatEdit;
 }
 
 /**
@@ -675,7 +910,9 @@ export class SfcMetadataFormatEdit extends $kinds.KindEdit {
  *
  * Kind `pem/stats/action`. Access: refer.
  */
-export class StatsAction extends $kinds.KindObject {
+export class StatsAction extends $kinds.KindObject<
+  "pem/stats/action"
+> {
   static readonly KIND: "pem/stats/action";
   static readonly ACCESS: "refer";
 }
@@ -685,7 +922,9 @@ export class StatsAction extends $kinds.KindObject {
  *
  * Kind `pem/stats/dtos`. Access: refer.
  */
-export class StatsDtos extends $kinds.KindObject {
+export class StatsDtos extends $kinds.KindObject<
+  "pem/stats/dtos"
+> {
   static readonly KIND: "pem/stats/dtos";
   static readonly ACCESS: "refer";
 }
@@ -695,7 +934,9 @@ export class StatsDtos extends $kinds.KindObject {
  *
  * Kind `pem/stats/gx`. Access: refer.
  */
-export class StatsGx extends $kinds.KindObject {
+export class StatsGx extends $kinds.KindObject<
+  "pem/stats/gx"
+> {
   static readonly KIND: "pem/stats/gx";
   static readonly ACCESS: "refer";
 }
@@ -705,7 +946,9 @@ export class StatsGx extends $kinds.KindObject {
  *
  * Kind `pem/stats/gy`. Access: refer.
  */
-export class StatsGy extends $kinds.KindObject {
+export class StatsGy extends $kinds.KindObject<
+  "pem/stats/gy"
+> {
   static readonly KIND: "pem/stats/gy";
   static readonly ACCESS: "refer";
 }
@@ -715,7 +958,9 @@ export class StatsGy extends $kinds.KindObject {
  *
  * Kind `pem/stats/hsl`. Access: refer.
  */
-export class StatsHsl extends $kinds.KindObject {
+export class StatsHsl extends $kinds.KindObject<
+  "pem/stats/hsl"
+> {
   static readonly KIND: "pem/stats/hsl";
   static readonly ACCESS: "refer";
 }
@@ -725,7 +970,9 @@ export class StatsHsl extends $kinds.KindObject {
  *
  * Kind `pem/stats/hudnode-opt`. Access: refer.
  */
-export class StatsHudnodeOpt extends $kinds.KindObject {
+export class StatsHudnodeOpt extends $kinds.KindObject<
+  "pem/stats/hudnode-opt"
+> {
   static readonly KIND: "pem/stats/hudnode-opt";
   static readonly ACCESS: "refer";
 }
@@ -735,7 +982,9 @@ export class StatsHudnodeOpt extends $kinds.KindObject {
  *
  * Kind `pem/stats/multiple-ip`. Access: refer.
  */
-export class StatsMultipleIp extends $kinds.KindObject {
+export class StatsMultipleIp extends $kinds.KindObject<
+  "pem/stats/multiple-ip"
+> {
   static readonly KIND: "pem/stats/multiple-ip";
   static readonly ACCESS: "refer";
 }
@@ -745,7 +994,9 @@ export class StatsMultipleIp extends $kinds.KindObject {
  *
  * Kind `pem/stats/persistence`. Access: refer.
  */
-export class StatsPersistence extends $kinds.KindObject {
+export class StatsPersistence extends $kinds.KindObject<
+  "pem/stats/persistence"
+> {
   static readonly KIND: "pem/stats/persistence";
   static readonly ACCESS: "refer";
 }
@@ -755,7 +1006,9 @@ export class StatsPersistence extends $kinds.KindObject {
  *
  * Kind `pem/stats/radius`. Access: refer.
  */
-export class StatsRadius extends $kinds.KindObject {
+export class StatsRadius extends $kinds.KindObject<
+  "pem/stats/radius"
+> {
   static readonly KIND: "pem/stats/radius";
   static readonly ACCESS: "refer";
 }
@@ -765,7 +1018,9 @@ export class StatsRadius extends $kinds.KindObject {
  *
  * Kind `pem/stats/sd`. Access: refer.
  */
-export class StatsSd extends $kinds.KindObject {
+export class StatsSd extends $kinds.KindObject<
+  "pem/stats/sd"
+> {
   static readonly KIND: "pem/stats/sd";
   static readonly ACCESS: "refer";
 }
@@ -775,7 +1030,9 @@ export class StatsSd extends $kinds.KindObject {
  *
  * Kind `pem/stats/subscriber`. Access: refer.
  */
-export class StatsSubscriber extends $kinds.KindObject {
+export class StatsSubscriber extends $kinds.KindObject<
+  "pem/stats/subscriber"
+> {
   static readonly KIND: "pem/stats/subscriber";
   static readonly ACCESS: "refer";
 }
@@ -785,7 +1042,9 @@ export class StatsSubscriber extends $kinds.KindObject {
  *
  * Kind `pem/stats/tethering`. Access: refer.
  */
-export class StatsTethering extends $kinds.KindObject {
+export class StatsTethering extends $kinds.KindObject<
+  "pem/stats/tethering"
+> {
   static readonly KIND: "pem/stats/tethering";
   static readonly ACCESS: "refer";
 }
@@ -795,19 +1054,36 @@ export class StatsTethering extends $kinds.KindObject {
  *
  * Kind `pem/subscriber`. Access: read.
  */
-export class Subscriber extends $kinds.KindObject {
+export class Subscriber extends $kinds.KindObject<
+  "pem/subscriber"
+> {
   static readonly KIND: "pem/subscriber";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** ip-address-list. */
-  get ipAddressList(): string | null;
+  get ipAddressList(): readonly string[] | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** subscriber-id-type. Default: `imsi`. */
-  get subscriberIdType(): string | null;
+  get subscriberIdType():
+    | $kinds.Word<
+      | "dhcp"
+      | "dhcp-custom"
+      | "e164"
+      | "imsi"
+      | "mac-address"
+      | "mac-dhcp"
+      | "nai"
+      | "private"
+    >
+    | null;
   /** policies. */
-  get policies(): $kinds.Links | null;
+  get policies(): $kinds.Links<Policy>;
 }
 
 /**
@@ -815,21 +1091,40 @@ export class Subscriber extends $kinds.KindObject {
  *
  * Kind `pem/subscriber-attribute`. Access: read.
  */
-export class SubscriberAttribute extends $kinds.KindObject {
+export class SubscriberAttribute extends $kinds.KindObject<
+  "pem/subscriber-attribute"
+> {
   static readonly KIND: "pem/subscriber-attribute";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** export. Default: `enabled`. */
-  get export(): string | null;
+  get export(): boolean | null;
   /** tm-import. Default: `enabled`. */
   get tmImport(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** well-known-attr-id. Default: `not-defined`. */
-  get wellKnownAttrId(): string | null;
+  get wellKnownAttrId():
+    | $kinds.Word<
+      | "called-station-id"
+      | "calling-station-id"
+      | "imeisv"
+      | "imsi"
+      | "ipaddr"
+      | "not-defined"
+      | "subs-id"
+      | "user-location-info"
+    >
+    | null;
+  /** import. */
+  get import(): boolean | null;
 }
 
 /**
@@ -837,7 +1132,9 @@ export class SubscriberAttribute extends $kinds.KindObject {
  *
  * Kind `pem/subscribers`. Access: refer.
  */
-export class Subscribers extends $kinds.KindObject {
+export class Subscribers extends $kinds.KindObject<
+  "pem/subscribers"
+> {
   static readonly KIND: "pem/subscribers";
   static readonly ACCESS: "refer";
 }

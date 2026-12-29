@@ -37,6 +37,7 @@ fn unit(op: Operation) -> Unit {
     Unit {
         key: op.owner().clone(),
         route: "route:test:1".into(),
+        driver: None,
         guarantee: Guarantee::AtomicFenced,
         baseline: Some(1),
         baseline_digest: String::new(),
@@ -309,6 +310,7 @@ fn a_device_setting_needs_a_role_for_the_whole_device() {
         (trust::KIND, "/device"),
         (device_groups::KIND, "/device"),
         (failover::KIND, "/device"),
+        (traffic_groups::KIND, "/device"),
         (software::KIND, "/device"),
         (software_boot::KIND, "/device"),
         (extensions::KIND, "/extension-packages"),

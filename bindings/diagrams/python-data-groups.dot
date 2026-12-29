@@ -1,0 +1,15 @@
+digraph python_data_groups {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="Device.load\nLoad from the local SCF"];
+    internal [label="DataGroupInternal\nRecords stored in configuration"];
+    record [label="DataGroupInternalRecord\nOne named value"];
+    external [label="DataGroupExternal\nSaved group with a file reference"];
+    reference [label="DataGroupExternalLinks\nFile name and link evidence"];
+    file [label="FileDataGroup\nLoaded saved file metadata"];
+    view -> internal;
+    view -> external;
+    internal -> record [label="records"];
+    external -> reference [label="links"];
+    reference -> file [label="follow external_file_name"];
+}

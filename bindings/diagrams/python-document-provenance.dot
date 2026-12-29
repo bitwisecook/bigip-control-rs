@@ -1,0 +1,17 @@
+digraph python_document_provenance {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    document [label="Parsed document"];
+    objects [label="Objects at one level"];
+    block [label="Typed document block"];
+    location [label="Block path and parent"];
+    user [label="Source of a reference"];
+    unknown [label="Block with an unknown class"];
+    document -> objects [label="Find by name"];
+    objects -> block [label="Select by type"];
+    document -> unknown [label="Inspect a finding"];
+    block -> location [label="Get the source location"];
+    unknown -> location [label="Read the original input"];
+    location -> user [label="Find a block that refers here"];
+}

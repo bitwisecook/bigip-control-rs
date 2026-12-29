@@ -1,0 +1,12 @@
+digraph python_model_observation {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    load [label="Device.load"];
+    view [label="View.get"];
+    typed [label="Typed observation"];
+    field [label="Observed field"];
+    load -> view [label="Return a view"];
+    view -> typed [label="Find by key"];
+    typed -> field [label="Read recorded value"];
+}

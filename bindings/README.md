@@ -1,40 +1,50 @@
 # BIG-IP language bindings
 
 [Build and install the binding packages](../docs/build-bindings.md) ·
-[API and driver coverage](coverage.md)
+[API and driver coverage](coverage.md) ·
+[Architecture diagrams and timelines](../docs/guides/README.md#find-a-diagram-by-task) ·
+[Architecture and design](../docs/design/layers.md) ·
+[Device onboarding](../docs/design/device-onboarding.md) ·
+[Project plan](../docs/plan.md)
 
-These clients share version 1 of the offline BIG-IP API.
+The SDK runs in your program and shares version 1 of the offline protocol.
 
-- Rust, Python, Ruby, Tcl, JavaScript and TypeScript run the operations in their own
-  process. The typed API of C, C++ and Java also runs in process.
-- The browser runs them in WebAssembly.
-- Go, and the raw clients of C, C++ and Java, start
-  `bigip-control-bridge binding`. This program reads one UTF-8 JSON request from
-  stdin and writes one JSON response.
-  [Build the bridge](../docs/build-bindings.md#build-from-source) for these clients.
-- With a driver that you write, Go runs the operations on a device in its own process,
-  with a [native module](../docs/build-bindings.md#native-modules-for-your-own-driver).
+- Rust links the SDK as Rust crates. C, C++ and Swift link the C SDK. Go links it through cgo.
+- Python, Ruby and Tcl load native extensions. Java and Kotlin use JNI. JavaScript and TypeScript in Node.js use the Node-API addon.
+- The browser loads the WebAssembly module.
+
+For shell scripts, use [`f5ctl` and the shell libraries](https://github.com/bitwisecook/f5-cli/blob/main/shell/README.md).
+The [f5-cli repository](https://github.com/bitwisecook/f5-cli) also provides the BIG-IP agent skills and MCP server.
 
 Start with the [SDK examples by layer and language](examples.md), which you can
 run. Each manual links to its public reference. The
 [native documentation builds](../docs/native-tools.md) page gives the tools for
 each language.
+Use the [shared workflow guide](../docs/guides/binding-workflows.md) to find the
+design, diagram and example inputs behind each language manual.
+Find [error handling and recovery for your language](../docs/design/errors.md#error-handling-by-language).
 
-| Language | Manual | Documentation source | Example |
-| --- | --- | --- | --- |
-| Rust | [Rust binding](../crates/control/docs/index.md) | [Rustdoc](../crates/control/src/lib.rs) | [Example](examples.md#rust) |
-| Python | [Python binding](python/docs/api/index.rst) | [Sphinx](https://github.com/bitwisecook/bigip-control-rs/blob/main/bindings/python/docs/api/index.rst) | [Example](examples.md#python) |
-| Go | [Go binding](go/doc.go) | [Package documentation](https://github.com/bitwisecook/bigip-control-rs/blob/main/bindings/go/doc.go) | [Example](examples.md#go) |
-| C | [C binding](c/docs/index.md) | [Doxygen](c/manual.dox) | [Example](examples.md#c-c11) |
-| C++ | [C++ binding](cpp/docs/index.md) | [Doxygen](cpp/manual.dox) | [Example](examples.md#c-c17) |
-| Tcl | [Tcl binding](tcl/bigip.man) | [doctools](https://github.com/bitwisecook/bigip-control-rs/blob/main/bindings/tcl/bigip.man) | [Example](examples.md#tcl) |
-| Ruby | [Ruby binding](ruby/docs/index.md) | [RDoc](ruby/README.rdoc) | [Example](examples.md#ruby) |
-| Java | [Java binding](java/docs/index.md) | [Javadoc](java/src/io/github/bitwisecook/bigip/package-info.java) | [Example](examples.md#java) |
-| JavaScript | [Node.js guide](js/README.md) | | [Example](examples.md#javascript) |
-| TypeScript | [TypeScript guide](js/typescript.md) | [TSDoc declarations](js/index.d.mts) | [Example](examples.md#typescript) |
-| WebAssembly | [Browser manual](wasm/README.md) | | [Example](examples.md#webassembly) |
-| Swift | [Swift binding](swift/README.md) | | [Consumer](swift/Examples/Consumer/Sources/Consumer/main.swift) |
-| Kotlin | [Kotlin binding](kotlin/README.md) | | [Test](kotlin/test/adaptor/AdaptorTest.kt) |
+Open your guide for setup, then choose the saved listener or checkout exercise.
+These exercises use saved configuration and local fixtures. Use the
+[device onboarding checks](../docs/design/device-onboarding.md#check-the-local-configuration-gate)
+and [checkout readiness checks](../docs/design/checkout-workload.md#preview-and-prepare)
+before planning a connected run.
+
+| Language | Manual | Documentation source | Examples | Getting Started |
+| --- | --- | --- | --- | --- |
+| Rust | [Rust binding](../crates/control/docs/index.md) | [Rustdoc](../crates/control/src/lib.rs) | [Example](examples.md#rust) | [Guide](../crates/control/docs/getting-started.md) · [Saved listener](../crates/control/docs/getting-started.md#read-a-saved-listener-and-tls-association) · [Checkout rehearsal](../crates/control/docs/getting-started.md#rehearse-checkout-publication-and-rollback) |
+| Python | [Python binding](python/docs/api/index.rst) | [Sphinx](https://github.com/bitwisecook/bigip-control-rs/blob/main/bindings/python/docs/api/index.rst) | [Example](examples.md#python) | [Guide](python/docs/getting-started.md) · [Saved listener](python/docs/getting-started.md#read-a-listener-and-check-its-tls-reference) · [Checkout rehearsal](python/docs/getting-started.md#rehearse-an-application-across-ltm-and-dns) |
+| Go | [Go binding](go/doc.go) | [Package documentation](https://github.com/bitwisecook/bigip-control-rs/blob/main/bindings/go/doc.go) | [Example](examples.md#go) | [Guide](go/docs/getting-started.md) · [Saved listener](go/docs/getting-started.md#read-a-saved-listener-and-tls-association) · [Checkout rehearsal](go/docs/getting-started.md#rehearse-checkout-publication-and-rollback) |
+| C | [C binding](c/docs/index.md) | [Doxygen](c/manual.dox) | [Example](examples.md#c-c11) | [Guide](c/docs/getting-started.md) · [Saved listener](c/docs/getting-started.md#read-a-saved-listener-and-tls-association) · [Checkout rehearsal](c/docs/getting-started.md#rehearse-checkout-publication-and-rollback) |
+| C++ | [C++ binding](cpp/docs/index.md) | [Doxygen](cpp/manual.dox) | [Example](examples.md#c-c17) | [Guide](cpp/docs/getting-started.md) · [Saved listener](cpp/docs/getting-started.md#read-a-saved-listener-and-tls-association) · [Checkout rehearsal](cpp/docs/getting-started.md#rehearse-checkout-publication-and-rollback) |
+| Tcl | [Tcl binding](tcl/bigip.man) | [doctools](https://github.com/bitwisecook/bigip-control-rs/blob/main/bindings/tcl/bigip.man) | [Example](examples.md#tcl) | [Guide](tcl/docs/getting-started.md) · [Saved listener](tcl/docs/getting-started.md#read-a-saved-listener-and-tls-association) · [Checkout rehearsal](tcl/docs/getting-started.md#rehearse-checkout-publication-and-rollback) |
+| Ruby | [Ruby binding](ruby/docs/index.md) | [RDoc](ruby/README.rdoc) | [Example](examples.md#ruby) | [Guide](ruby/docs/getting-started.md) · [Saved listener](ruby/docs/getting-started.md#read-a-saved-listener-and-tls-association) · [Checkout rehearsal](ruby/docs/getting-started.md#rehearse-checkout-publication-and-rollback) |
+| Java | [Java binding](java/docs/index.md) | [Javadoc](java/src/io/github/bitwisecook/bigip/package-info.java) | [Example](examples.md#java) | [Guide](java/docs/getting-started.md) · [Saved listener](java/docs/getting-started.md#read-a-saved-listener-and-tls-association) · [Checkout rehearsal](java/docs/getting-started.md#rehearse-checkout-publication-and-rollback) |
+| JavaScript | [Node.js guide](js/README.md) | | [Example](examples.md#javascript) | [Guide](js/docs/getting-started.md) · [Saved listener](js/docs/getting-started.md#read-a-saved-listener-and-tls-association) · [Checkout rehearsal](js/docs/getting-started.md#rehearse-checkout-publication-and-rollback) |
+| TypeScript | [TypeScript guide](js/typescript.md) | [TypeScript source](js/index.mts) | [Example](examples.md#typescript) | [Guide](js/docs/getting-started.md) · [Saved listener](js/docs/getting-started.md#read-a-saved-listener-and-tls-association) · [Checkout rehearsal](js/docs/getting-started.md#rehearse-checkout-publication-and-rollback) |
+| WebAssembly | [Browser manual](wasm/README.md) | | [Example](examples.md#webassembly) | [Guide](wasm/docs/getting-started.md) · [Saved listener](wasm/docs/getting-started.md#read-a-saved-listener-and-its-pool) · [Checkout rehearsal](wasm/docs/getting-started.md#rehearse-checkout-publication-and-rollback) |
+| Swift | [Swift binding](swift/README.md) | | [Consumer](swift/Examples/Consumer/Sources/Consumer/main.swift) | [Guide](swift/docs/getting-started.md) · [Saved listener](swift/docs/getting-started.md#follow-the-listeners-tls-configuration) · [Checkout plan](swift/docs/getting-started.md#plan-and-preview-an-estate) |
+| Kotlin | [Kotlin binding](kotlin/README.md) | | [Test](kotlin/test/adaptor/AdaptorTest.kt) | [Guide](kotlin/docs/getting-started.md) · [Saved listener](kotlin/docs/getting-started.md#follow-the-listeners-tls-configuration) · [Checkout plan](kotlin/docs/application-and-estate.md#preview-an-estate) |
 
 ## Management stack
 
@@ -72,8 +82,7 @@ and the [release fixture](../fixtures/estate/checkout-two-site-release.json).
 Disassembly accepts the same document as `f5-query profile disassemble`.
 Counters are decimal strings, because JSON numbers cannot hold large counts.
 
-The bridge runs only the operations that need no device. A connected operation runs
-in the native library, on a driver of the program.
+These operations use local input. A connected operation uses a driver of the program.
 
 ## Rust dependency source
 

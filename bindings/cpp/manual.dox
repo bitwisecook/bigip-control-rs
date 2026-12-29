@@ -1,9 +1,14 @@
 /**
  * @page cpp_binding BIG-IP C++ binding
  *
- * Build bigip.o with a C11 compiler, as the C manual shows. Include cpp/bigip.hpp and
- * link bigip.o into your POSIX C++17 application. Put bigip-control-bridge on PATH, or
- * give its path as the second argument.
+ * Include cpp/bigip.hpp and link the native C SDK library. On Linux, build
+ * the complete offline JSON example from the source checkout:
+ * @code{.sh}
+ * c++ -std=c++17 -I"$BIGIP_SDK/include" bindings/cpp/examples/layers.cpp \
+ *   "$BIGIP_SDK/lib/libbigip-control.a" -lpthread -ldl -lm -o layers-cpp
+ * @endcode
+ *
+ * @ref bigip::invoke "bigip::invoke()" runs the protocol in your process.
  *
  * @code{.cpp}
  * #include "cpp/bigip.hpp"
@@ -17,12 +22,15 @@
  * @endcode
  *
  * bigip::invoke returns the JSON reply as a std::string. Use a JSON library to read the
- * result or the error. If the process fails, the function throws std::runtime_error. If
+ * result or the error. If the library cannot return a reply, it throws std::runtime_error. If
  * the request contains a NUL byte, it throws std::invalid_argument.
  *
  * Run doxygen c/Doxyfile from the binding folder to make this manual.
  *
- * The typed API does not use the bridge program. See @ref cpp_endpoint_example,
+ * For checked changes, see <a href="../bindings/cpp/docs/errors-and-recovery.html">
+ * errors and recovery</a>, @ref cpp_checked_run_example and @ref cpp_estate_example.
+ *
+ * For the typed API, see @ref cpp_endpoint_example,
  * @ref cpp_archive_example and @ref cpp_tmsh_example. For iControl REST, see
  * @ref cpp_rest_example and @ref cpp_rest_target_example.
  *
@@ -30,6 +38,17 @@
  * the folder cpp/bigip, with the same name as the C header of the layer. Each C++ header
  * includes the C header of its layer. The examples are in folders with the same names as
  * the layers.
+ *
+ * @section cpp_compose_drivers Compose drivers for one authority
+ *
+ * Give the adaptor one driver for each authority. The ordered driver selects the route.
+ * Use bigip::Driver::ordered() to group children and bigip::Driver::cached() to add a cache.
+ * Use bigip::Device::load() for a fresh observation. Use bigip::Device::load_kept() to allow reuse.
+ * The age must be below both limits. Transaction baselines, readback and recovery use fresh evidence.
+ *
+ * <img src="../docs/design/diagrams/driver-composition.svg" alt="The adaptor receives one driver for an authority, with an optional cache over the ordered children.">
+ *
+ * <a href="../bindings/cpp/docs/index.html#cpp-compose-rest-and-tmsh">C++ example and complete fixture</a>.
  */
 
 /**
@@ -330,6 +349,22 @@
  */
 
 /**
+ * @page cpp_certificate_path_example Go from a virtual server to its certificate and key
+ *
+ * The program reads a UCS archive, and changes nothing. From the Unix SDK folder, compile
+ * the program and run it:
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude cpp/examples/adaptor/certificate_path.cpp lib/libbigip-control.a -lpthread -ldl -lm -o cpp_certificate_path
+ * ./cpp_certificate_path backup.ucs /Shop/checkout
+ * @endcode
+ *
+ * The program shows the serial number of each certificate, and tells if the key is the key
+ * of the certificate. It never shows the key.
+ *
+ * @include certificate_path.cpp
+ */
+
+/**
  * @page cpp_virtual_configuration_example Read a virtual server's configuration
  *
  * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. From the Unix SDK folder, compile
@@ -415,4 +450,55 @@
  * <img src="../bindings/cpp/examples/estate/estate-readers.svg" alt="C++ previews the east configuration from SCF, then blocks DNS publication because no DNS driver was supplied.">
  * @endhtmlonly
  * @include estate_readers.cpp
+ */
+
+/**
+ * @page cpp_checked_run_example Check a transaction and read its run in C++
+ *
+ * @ref bigip::Transaction::load reads the baseline for the draft.
+ * @ref bigip::Transaction::preview shows the proposed footprint without device I/O.
+ * @ref bigip::Transaction::qualify checks the current footprint before a write.
+ *
+ * @anchor cpp_checked_run_flow
+ * <img src="../docs/guides/execution-flow.svg" alt="The host admits the plan, records its run and verifies the attempt before returning an outcome.">
+ *
+ * <a href="../bindings/cpp/docs/errors-and-recovery.html#checked-run-context">Open the linked execution diagram</a> or
+ * <a href="../docs/design/execution-timelines.html#admit-and-commit">read the admission and evidence contract</a>.
+ *
+ * @section cpp_checked_run_wait Control the wait
+ *
+ * @ref bigip::Transaction::submit qualifies and admits the change, then returns a
+ * Run. @ref bigip::Transaction::commit also waits for the outcome. Both calls
+ * are synchronous for the caller. A bounded @ref bigip::Call limits that wait.
+ * If the wait ends before admission, there may be no run. After admission,
+ * a cancelled wait leaves the run active. The exception's
+ * @ref bigip::error::run_id can give the ID. @ref bigip::Transaction::run can still
+ * give the handle. Use a fresh Call to continue the run, or request a safe stop with
+ * @ref bigip::Run::stop "bigip::Run::stop()".
+ *
+ * @section cpp_checked_run_lookup Read the admitted run
+ *
+ * Open the same run with @ref bigip::Adaptor::run "bigip::Adaptor::run()". A new process needs the same
+ * durable journal and authority setup. @ref bigip::Run::status reads a copy from
+ * the journal. @ref bigip::Run::outcome continues or obtains the same outcome.
+ *
+ * @code{.cpp}
+ * const auto handle = outcome.run();
+ * const std::string run_id(handle.id());
+ * const auto recorded = adaptor.run(run_id).status();
+ * check(recorded.state == "committed", "committed run");
+ * @endcode
+ *
+ * The Run handle manages its native lifetime. Copy the string view returned by
+ * @ref bigip::Run::id when you keep the ID after that handle. The copied
+ * @ref bigip::RunStatus owns its text and error detail.
+ *
+ * @section cpp_checked_run_full Complete fixture
+ *
+ * Compile and run the complete program as shown in the
+ * <a href="../bindings/cpp/docs/check-a-change.html#run-the-checked-change">C++ manual</a>.
+ * It previews ratio 5, reads the committed run and verifies the inverse restores ratio 2.
+ * It uses an in-memory device and journal.
+ *
+ * @include checked_change.cpp
  */

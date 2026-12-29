@@ -60,7 +60,7 @@ id = "admin#*"
 operations = "*"
 
 # Resource Administrator. Its changes are only those with a lab result
-# (LAB-09, LAB-31 and LAB-70), so a change of another kind stays refused.
+# (LAB-09, LAB-31, LAB-70 and the lab run for `sys db`), so a change of another kind stays refused.
 
 [[record]]
 part = "roles"
@@ -122,6 +122,14 @@ operations = "set-field"
 part = "roles"
 record = "grant"
 id = "resource-admin#sys/provision"
+
+[record.facts]
+operations = "set-field"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "resource-admin#sys/db"
 
 [record.facts]
 operations = "set-field"

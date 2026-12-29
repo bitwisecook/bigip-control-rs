@@ -303,6 +303,80 @@ fn the_devices_of_a_dns_server_have_their_addresses() {
     );
 }
 
+/// From the folder `/`, tmsh writes `Common/none` for a member without a monitor.
+#[test]
+fn a_dns_member_without_a_monitor_has_none() {
+    let pool = owner("gtm/pool/a", "/P/new");
+    let edits = [add(pool.clone(), &[])];
+    for (word, monitor) in [
+        ("Common/none", "none"),
+        ("none", "none"),
+        ("default", "default"),
+        ("Common/tcp", "/Common/tcp"),
+    ] {
+        let text = format!(
+            "gtm pool a P/new {{\n    members {{\n        P/edge:P/a {{\n            monitor {word}\n        }}\n    }}\n}}\n"
+        );
+        let seen = &baselines_of(&text, &edits)[&pool];
+        let part = seen.parts.values().next().unwrap();
+        assert_eq!(
+            part.field("monitor").value(),
+            Some(&monitor.into()),
+            "{word}"
+        );
+    }
+}
+
+/// BIG-IP keeps `default` for `none` in a pool of addresses. A pool of another
+/// type has no monitor, and REST drops one without a message.
+#[test]
+fn a_dns_pool_takes_no_monitor_that_the_device_does_not_keep() {
+    for (pool, value, code) in [
+        ("a", "none", Some("bigip.preview.path")),
+        ("aaaa", "none", Some("bigip.preview.path")),
+        ("aaaa", "default", None),
+        ("aaaa", "/Common/tcp", None),
+        ("cname", "none", Some("bigip.preview.incomplete-baseline")),
+        ("mx", "none", Some("bigip.preview.incomplete-baseline")),
+        ("naptr", "none", Some("bigip.preview.incomplete-baseline")),
+        ("srv", "none", Some("bigip.preview.incomplete-baseline")),
+    ] {
+        let key = |name| owner(&format!("gtm/pool/{pool}"), name);
+        let text = format!("gtm pool {pool} P/old {{\n    ttl 30\n}}\n");
+        let set = Edit::Set {
+            key: key("/P/old"),
+            path: FieldPath::new(["monitor"]),
+            value: value.into(),
+        };
+        for edit in [set, add(key("/P/new"), &[("monitor", value.into())])] {
+            let edits = [edit];
+            let seen = baselines_of(&text, &edits);
+            let blockers = plan_with(&seen, &edits, Some(bigip_adaptor::schema())).blockers;
+            let found: Vec<_> = blockers.iter().map(|b| &*b.code).collect();
+            assert_eq!(found, Vec::from_iter(code), "{pool} {value}: {blockers:?}");
+        }
+    }
+}
+
+/// tmsh refuses a monitor of the other members, and REST drops it without a
+/// message.
+#[test]
+fn only_a_dns_member_with_an_address_has_a_monitor() {
+    for (pool, has) in [
+        ("a", true),
+        ("aaaa", true),
+        ("cname", false),
+        ("mx", false),
+        ("naptr", false),
+        ("srv", false),
+    ] {
+        let kind = Kind::new(&format!("gtm/pool/{pool}/members"));
+        let known = bigip_adaptor::schema().get(&kind).unwrap();
+        assert_eq!(known.get("monitor").is_some(), has, "{pool}");
+        assert!(known.get("ratio").is_some(), "{pool}");
+    }
+}
+
 #[test]
 fn a_flag_with_two_keywords_is_read_from_each() {
     let pool = owner("gtm/pool/a", "/P/answers");
@@ -349,7 +423,7 @@ fn the_records_of_a_data_group_are_entries() {
         [
             ("a key", Some("two words".into())),
             ("b.example.net", Some("v1".into())),
-            ("c.example.net", None),
+            ("c.example.net", Some("".into())),
         ]
     );
     assert_eq!(
@@ -359,6 +433,47 @@ fn the_records_of_a_data_group_are_entries() {
             "modify ltm data-group internal /P/hosts records modify { b.example.net { data v2 } }",
             "modify ltm data-group internal /P/hosts records add { d.example.net { data \"v 2\" } }",
         ]
+    );
+}
+
+/// Over REST, BIG-IP 21.1.0.4 removes a quotation mark from the data of a record
+/// if there is no backslash before it. It takes the name of a record as it is.
+/// A REST change sends the whole list.
+#[test]
+fn a_quotation_mark_in_a_record_stays_on_each_carrier() {
+    let device = "ltm data-group internal /P/d {\n    records {\n        \"\\\"one\\\" a\" {\n            data \"a \\\"b\\\" c\"\n        }\n    }\n    type string\n}\n";
+    let group = owner("ltm/data-group/internal", "/P/d");
+    let record = |name: &str| group.clone().part("ltm/data-group/internal/records", name);
+    let change = |name: &str| {
+        let edits = [add(record(name), &[("data", "say \"hi\" \\d".into())])];
+        let baselines = baselines_of(device, &edits);
+        let plan = plan(&baselines, &edits);
+        assert_eq!(plan.blockers, []);
+        ChangeSet {
+            baselines: baselines.into_values().collect(),
+            operations: plan.operations,
+        }
+    };
+    let added = change("the \"two\"");
+    let part = added.baselines[0].parts.values().next().unwrap();
+    assert_eq!(part.field("data").value(), Some(&"a \"b\" c".into()));
+
+    let rest = bigip_adaptor::codec::rest::units(&added).unwrap();
+    let [Step::Rest { body, .. }] = rest[0].steps.as_slice() else {
+        panic!("{:?}", rest[0].steps)
+    };
+    let written = serde_json::json!([
+        {"name": "\"one\" a", "data": "a \\\"b\\\" c"},
+        {"name": "the \"two\"", "data": "say \\\"hi\\\" \\d"},
+    ]);
+    assert_eq!(body["records"], written);
+    let tmsh = units(&added).unwrap();
+    let Step::Tmsh { command } = &tmsh[0].steps[0] else {
+        panic!("{:?}", tmsh[0].steps)
+    };
+    assert!(
+        command.ends_with("add { \"the \\\"two\\\"\" { data \"say \\\"hi\\\" \\d\" } }"),
+        "{command}"
     );
 }
 
@@ -1005,6 +1120,85 @@ gtm pool a /P/four {
         [
             step("delete { /P/edge:/P/d }"),
             step("add { /P/edge:/P/a { member-order 0 } /P/edge:/P/b { member-order 1 } }"),
+        ]
+    );
+}
+
+/// The entries of SNMP have a folder in a file and over REST, and none in the
+/// list of tmsh. BIG-IP has no kind of its own for them, so tmsh changes them
+/// through `sys snmp`, and a REST change goes to the address of the entry: a
+/// PATCH of `sys/snmp` would replace the whole list.
+#[test]
+fn an_entry_of_snmp_is_changed_on_its_own() {
+    let device = "sys snmp {\n    communities {\n        one {\n            access ro\n            community-name kept\n        }\n    }\n    traps {\n        out {\n            port 162\n        }\n    }\n    users {\n        reader {\n            access ro\n        }\n    }\n}\n";
+    let snmp = ObjectRef {
+        kind: Kind::new("sys/snmp"),
+        name: None,
+        parent: None,
+    };
+    let entry = |list: &str, name: &str| snmp.clone().part(&*format!("sys/snmp/{list}"), name);
+    let set = |list: &str, name: &str, field: &str, value: Value| Edit::Set {
+        key: entry(list, name),
+        path: FieldPath::new([field]),
+        value,
+    };
+    let edits = [
+        add(
+            entry("communities", "/Common/two"),
+            &[("source", "192.0.2.92".into())],
+        ),
+        set("communities", "/Common/one", "access", "rw".into()),
+        set("traps", "/Common/out", "port", Value::Integer(1162)),
+        Edit::Delete {
+            key: entry("users", "/Common/reader"),
+        },
+    ];
+    let baselines = baselines_of(device, &edits);
+    let plan = plan(&baselines, &edits);
+    assert_eq!(plan.blockers, []);
+    let change = ChangeSet {
+        baselines: baselines.into_values().collect(),
+        operations: plan.operations,
+    };
+    let units_of = |units: Vec<bigip_adaptor::port::Unit>| -> Vec<Step> {
+        units.into_iter().flat_map(|unit| unit.steps).collect()
+    };
+    let command = |text: &str| Step::Tmsh {
+        command: format!("modify sys snmp {text}"),
+    };
+    assert_eq!(
+        units_of(units(&change).unwrap()),
+        [
+            command("users delete { /Common/reader }"),
+            command("communities modify { /Common/one { access rw } }"),
+            command("traps modify { /Common/out { port 1162 } }"),
+            command("communities add { /Common/two { source 192.0.2.92 } }"),
+        ]
+    );
+    let request = |method: &str, path: &str, body: serde_json::Value| Step::Rest {
+        method: method.into(),
+        path: format!("/mgmt/tm/sys/snmp/{path}"),
+        body,
+    };
+    assert_eq!(
+        units_of(bigip_adaptor::codec::rest::units(&change).unwrap()),
+        [
+            request("DELETE", "users/~Common~reader", serde_json::Value::Null),
+            request(
+                "PATCH",
+                "communities/~Common~one",
+                serde_json::json!({"access": "rw"})
+            ),
+            request(
+                "PATCH",
+                "traps/~Common~out",
+                serde_json::json!({"port": 1162})
+            ),
+            request(
+                "POST",
+                "communities",
+                serde_json::json!({"name": "two", "source": "192.0.2.92"}),
+            ),
         ]
     );
 }

@@ -8,9 +8,14 @@ package io.github.bitwisecook.bigip.model.wom;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +24,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>wom/local-endpoint</code>. Access: read.
  */
-public final class LocalEndpoint extends TypedObject {
+public final class LocalEndpoint extends TypedObject implements Named<LocalEndpoint> {
     /** The kind. */
     public static final String KIND = "wom/local-endpoint";
 
@@ -27,50 +32,44 @@ public final class LocalEndpoint extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public LocalEndpoint(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, LocalEndpoint> allIn(View view) {
-        return all(view, KIND, LocalEndpoint::new);
+    public LocalEndpoint(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * addresses.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> addresses() {
-        return readText("addresses");
+    public Optional<List<ValueOrText<Address>>> addresses() {
+        return readList("addresses", text -> ValueOrText.parse(text, Address::parse));
     }
 
     /**
      * allow-nat. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> allowNat() {
-        return readText("allow-nat");
+    public Optional<Boolean> allowNat() {
+        return readFlag("allow-nat");
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -79,28 +78,31 @@ public final class LocalEndpoint extends TypedObject {
     /**
      * endpoint. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> endpoint() {
-        return readText("endpoint");
+    public Optional<Boolean> endpoint() {
+        return readFlag("endpoint");
     }
 
     /**
      * internal-forwarding. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> internalForwarding() {
-        return readText("internal-forwarding");
+    public Optional<Boolean> internalForwarding() {
+        return readFlag("internal-forwarding");
     }
 
     /**
      * ip-encap-mtu.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong ipEncapMtu() {
         return readInteger("ip-encap-mtu");
@@ -109,8 +111,9 @@ public final class LocalEndpoint extends TypedObject {
     /**
      * ip-encap-profile.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ipEncapProfile() {
         return readText("ip-encap-profile");
@@ -119,50 +122,134 @@ public final class LocalEndpoint extends TypedObject {
     /**
      * ip-encap-type. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> ipEncapType() {
-        return readText("ip-encap-type");
+    public Optional<ValueOrText<IpEncapType>> ipEncapType() {
+        return readOpenWord("ip-encap-type", IpEncapType.values());
     }
 
     /**
      * no-route. Default: <code>passthru</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> noRoute() {
-        return readText("no-route");
+    public Optional<NoRoute> noRoute() {
+        return readWord("no-route", NoRoute.values());
     }
 
     /**
      * server-ssl.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> serverSsl() {
-        return readText("server-ssl");
+    public Optional<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl> serverSsl() {
+        return serverSslLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #serverSsl}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl>> serverSslLink() {
+        return readLink("server-ssl", io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl.class);
     }
 
     /**
      * snat. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> snat() {
-        return readText("snat");
+    public Optional<Snat> snat() {
+        return readWord("snat", Snat.values());
     }
 
     /**
      * tunnel-port. Default: <code>443</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong tunnelPort() {
         return readInteger("tunnel-port");
+    }
+
+    /** The words of <code>ip-encap-type</code>. */
+    public enum IpEncapType implements Word {
+        /** <code>gre</code>. */
+        GRE("gre"),
+        /** <code>ipip</code>. */
+        IPIP("ipip"),
+        /** <code>ipsec</code>. */
+        IPSEC("ipsec"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        IpEncapType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>no-route</code>. */
+    public enum NoRoute implements Word {
+        /** <code>drop</code>. */
+        DROP("drop"),
+        /** <code>passthru</code>. */
+        PASSTHRU("passthru"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        NoRoute(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>snat</code>. */
+    public enum Snat implements Word {
+        /** <code>local</code>. */
+        LOCAL("local"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>remote</code>. */
+        REMOTE("remote"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Snat(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

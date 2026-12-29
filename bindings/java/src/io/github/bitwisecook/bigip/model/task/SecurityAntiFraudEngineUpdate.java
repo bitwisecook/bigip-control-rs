@@ -8,16 +8,16 @@ package io.github.bitwisecook.bigip.model.task;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
-
-import java.util.Map;
 
 /**
  * task/security/anti-fraud/engine-update.
  *
  * <p>Kind <code>task/security/anti-fraud/engine-update</code>. Access: refer.
  */
-public final class SecurityAntiFraudEngineUpdate extends TypedObject {
+public final class SecurityAntiFraudEngineUpdate extends TypedObject
+        implements Named<SecurityAntiFraudEngineUpdate> {
     /** The kind. */
     public static final String KIND = "task/security/anti-fraud/engine-update";
 
@@ -25,22 +25,13 @@ public final class SecurityAntiFraudEngineUpdate extends TypedObject {
     public static final Access ACCESS = Access.REFER;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SecurityAntiFraudEngineUpdate(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, SecurityAntiFraudEngineUpdate> allIn(View view) {
-        return all(view, KIND, SecurityAntiFraudEngineUpdate::new);
+    public SecurityAntiFraudEngineUpdate(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 }

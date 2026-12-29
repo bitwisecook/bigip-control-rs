@@ -34,5 +34,5 @@ This command sends the first record of a bytecode export in JSON Lines format.
 ```sh
 head -n 1 bytecode.jsonl |
   jq -Rs '{version:1, operation:"profile_disassemble", input:.}' |
-  bigip-control-bridge binding | jq '.result.instructions[:3]'
+  cargo run --quiet --locked -p bigip-control-protocol --example requests -- /dev/stdin | jq '.result.instructions[:3]'
 ```

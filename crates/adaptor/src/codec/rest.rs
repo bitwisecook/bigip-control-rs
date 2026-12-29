@@ -11,7 +11,6 @@
 //! change.
 
 use std::sync::Arc;
-use std::time::Duration;
 
 use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Delivery, Problem};
@@ -24,12 +23,14 @@ use serde_json::{Value as Json, json};
 mod access_copy;
 mod cycle;
 mod managed;
+mod managed_inventory;
 mod parts;
 mod reply;
 
 pub use cycle::{ACCESS_APPLY_ROUTE, WAF_BULK_ROUTE, access_apply_unit, waf_bulk_unit};
 pub use managed::ManagedReads;
-pub use parts::PART_ROUTE;
+pub use managed_inventory::{InventoryRequest, ProjectedInventory};
+pub use parts::{PART_ROUTE, is_subcollection};
 pub use reply::{ReplyError, read_object};
 pub(crate) use reply::{link_name, unfit, unfit_as_text};
 
@@ -44,13 +45,14 @@ pub(crate) fn object_path(key: &ObjectRef) -> String {
 
 use super::{extensions, iapps, iapps_lx, onboarding, script};
 use crate::baseline::first_contact::{self, Probe};
+use crate::codec::tmsh::software;
 use crate::codec::zonerunner::{is_zonerunner, unreached};
 use crate::port::{
     ChangeSet, Fence, Guarantee, Need, Outcome, Proof, QueueReceipt, Receipt, Recorder, Step,
     Transactions, Unit, commit_error, expect, fence_name, next_check, operation_name,
 };
 use crate::{Batch, DeviceIdentity, Native, POOL, ReadPlan, Source};
-use bigip_driver_rest::{is_no_kind, proves_absence};
+use bigip_driver_rest::{is_absent, is_no_kind, proves_absence};
 use bigip_planner::baseline::first_contact as bootstrap;
 use bigip_planner::baseline::onboarding as onboarding_plan;
 
@@ -66,19 +68,6 @@ pub const OBJECT_ROUTE: &str = "route:rest-object:1";
 pub const MEMBER_ROUTE: &str = "route:ltm-pool-member:1";
 /// The message ID of "already exists".
 const EXISTS: &str = crate::EXISTS_ID;
-
-/// The time after the send of a commit when no transaction can still take
-/// effect: the idle limit of 120 s and then the execution limit of 300 s.
-const TRANSACTION_LIFE: Duration = Duration::from_secs(420);
-
-fn possibly_delivered() -> Problem {
-    Problem::new(
-        Class::Unavailable,
-        "bigip.commit.unknown",
-        "the commit was possibly delivered",
-    )
-    .delivered(Delivery::MaybeDelivered)
-}
 
 /// The REST codec over one exchange.
 #[derive(Debug)]
@@ -237,7 +226,9 @@ impl<E: HttpExchange> RestCodec<E> {
         }
         let reply = match self.driver.get(call, &Self::fence_path(unit)) {
             Ok(reply) => reply,
-            Err(problem) if problem.class == Class::NotFound => return Ok(None),
+            Err(problem) if is_absent(&problem) => {
+                return Ok(None);
+            }
             Err(problem) => return Err(problem),
         };
         let records = reply["records"].as_array().into_iter().flatten();
@@ -383,6 +374,7 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
     }
     crate::codec::dns::drop_copies(&mut input);
     crate::codec::ssl::settle(&mut input, "/");
+    crate::codec::device_file(&mut input);
     let parts = reply.as_object().into_iter().flatten();
     let parts = parts.filter(|(key, _)| key.ends_with("Reference"));
     let parts = parts
@@ -449,7 +441,7 @@ pub(super) fn sees_partition<E: HttpExchange>(
     );
     match driver.get(call, &path) {
         Ok(_) => Ok(true),
-        Err(problem) if matches!(problem.class, Class::NotFound | Class::Denied) => Ok(false),
+        Err(problem) if is_absent(&problem) || problem.class == Class::Denied => Ok(false),
         Err(problem) => Err(problem),
     }
 }
@@ -466,7 +458,7 @@ pub(super) fn folder_owner<E: HttpExchange>(
             .as_str()
             .filter(|owner| !matches!(*owner, "" | "none"))
             .map(Into::into)),
-        Err(problem) if problem.class == Class::NotFound => Ok(None),
+        Err(problem) if is_absent(&problem) => Ok(None),
         Err(problem) => Err(problem),
     }
 }
@@ -555,6 +547,44 @@ impl<E: HttpExchange> Source for RestCodec<E> {
         stats::read_rest(call, &self.driver, view, kind, &Reading::live(route)).map(Some)
     }
 
+    fn own_fields(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+    ) -> Result<Option<std::collections::BTreeSet<Box<str>>>, Problem> {
+        let path = format!("{}?options=non-default-properties", object_path(key));
+        let reply = self.driver.get(call, &path)?;
+        let names = reply.as_object().into_iter().flatten();
+        let names = names.map(|(name, _)| name.as_str());
+        Ok(Some(crate::codec::catalogue_names(
+            &key.kind,
+            names,
+            |field| &field.rest,
+        )))
+    }
+
+    fn waf_sync_groups(
+        &self,
+        call: &Call,
+    ) -> Result<Option<std::collections::BTreeSet<String>>, Problem> {
+        let reply = self.driver.get(call, "/mgmt/tm/cm/device-group")?;
+        let groups = reply["items"].as_array().into_iter().flatten();
+        crate::copy::waf_sync_groups(groups.map(|group| {
+            let text = |field: &str| group[field].as_str();
+            (text("fullPath").unwrap_or_default().into(), text("asmSync"))
+        }))
+        .map(Some)
+    }
+
+    fn hardware(&self, call: &Call) -> Result<Option<String>, Problem> {
+        let reply = self.driver.get(call, software::REST_MEMBERS)?;
+        if reply["items"].as_array().is_none_or(Vec::is_empty) {
+            let reply = self.driver.get(call, software::REST_HARDWARE)?;
+            return Ok(software::rest_hardware_member(&reply));
+        }
+        Ok(software::rest_member(&reply))
+    }
+
     fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
         let reply = self.driver.get(call, "/mgmt/tm/sys/version")?;
         let entries = reply["entries"]
@@ -621,6 +651,23 @@ impl<E: HttpExchange> Source for RestCodec<E> {
         }
         crate::codec::firewall::activations(self, call, &mut batch);
         Ok(batch)
+    }
+
+    fn names(&self, call: &Call, kind: &Kind) -> Result<Option<Vec<ObjectRef>>, Problem> {
+        if kind.as_str().ends_with(" *") || !crate::cache::is_plain(kind) {
+            return Ok(None);
+        }
+        let Contents::Items(items) = self
+            .pages(call, kind, "%24select=fullPath")
+            .map_err(|problem| problem.operation("adaptor.names"))?
+        else {
+            return Ok(None);
+        };
+        // Some services leave the full path out of their items.
+        Ok(items
+            .iter()
+            .map(|item| Some(ObjectRef::new(kind.clone(), item["fullPath"].as_str()?)))
+            .collect())
     }
 }
 
@@ -737,6 +784,11 @@ impl<E: HttpExchange> RestCodec<E> {
                 let read = self.lx_block_into(call, key, batch);
                 return without_service(key, batch, read);
             }
+            #[cfg(feature = "document-types")]
+            bigip_planner::as3::KIND => {
+                let read = self.as3_read_into(call, key, batch);
+                return without_service(key, batch, read);
+            }
             bigip_planner::baseline::extensions::KIND => {
                 return self.extensions_read_into(call, key, batch);
             }
@@ -753,6 +805,7 @@ impl<E: HttpExchange> RestCodec<E> {
             | bigip_planner::baseline::trust::KIND
             | bigip_planner::baseline::device_groups::KIND
             | bigip_planner::baseline::failover::KIND
+            | bigip_planner::baseline::traffic_groups::KIND
             | bigip_planner::baseline::counters::KIND
             | bigip_planner::baseline::file_objects::KIND => {
                 return Err(Problem::new(
@@ -838,10 +891,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 return Ok(());
             }
             _ if crate::codec::asm::is_waf(kind) => {
-                if kind.as_str() == "asm policy" {
-                    self.asm().read_all(call, kind, batch)?;
-                }
-                return Ok(());
+                return self.asm().read_all(call, kind, batch);
             }
             _ => {}
         }
@@ -931,10 +981,19 @@ impl<E: HttpExchange> RestCodec<E> {
     ///
     /// A kind without names, such as `sys dns`, answers with its one object.
     fn contents(&self, call: &Call, kind: &Kind) -> Result<Contents, Problem> {
+        let contents = self.pages(call, kind, "expandSubcollections=true")?;
+        if let Contents::Items(items) = &contents {
+            check_names(kind, items)?;
+        }
+        Ok(contents)
+    }
+
+    fn pages(&self, call: &Call, kind: &Kind, option: &str) -> Result<Contents, Problem> {
         let mut items: Vec<Json> = vec![];
+        let mut progress = bigip_driver_rest::CollectionProgress::default();
         loop {
             let path = format!(
-                "/mgmt/tm/{}?expandSubcollections=true&%24top={PAGE}&%24skip={}",
+                "/mgmt/tm/{}?{option}&%24top={PAGE}&%24skip={}",
                 kind.path(),
                 items.len()
             );
@@ -952,18 +1011,14 @@ impl<E: HttpExchange> RestCodec<E> {
             if page.first().is_some_and(|first| items.contains(first)) {
                 return Err(unreadable(format!("{kind}: the same page came again")));
             }
-            let count = page.len();
+            let more = progress
+                .advance(&reply, page.len(), PAGE, &kind.to_string())
+                .map_err(|problem| problem.operation("adaptor.load"))?;
             items.extend(page);
-            match reply["totalItems"].as_u64() {
-                Some(total) if items.len() as u64 == total => break,
-                Some(total) if count > 0 && (items.len() as u64) < total => {}
-                None if count < PAGE => break,
-                None => {}
-                _ => return Err(unreadable(format!("{kind}: the pages do not add up"))),
+            if !more {
+                return Ok(Contents::Items(items));
             }
         }
-        check_names(kind, &items)?;
-        Ok(Contents::Items(items))
     }
 }
 
@@ -980,6 +1035,12 @@ pub(super) fn unsupported(key: &ObjectRef, message: String) -> Problem {
 fn rest_value(kind: &Kind, key: &ObjectRef, name: &str, value: &Value) -> Result<Json, Problem> {
     let known = field(kind, name);
     Ok(match &*crate::codec::writable(kind, name, value) {
+        Value::Integer(_) if known.is_some_and(|f| f.form == Form::Time) => {
+            return Err(unsupported(
+                key,
+                format!("{name} is a time, which cannot be written"),
+            ));
+        }
         Value::Integer(n) => json!(n),
         Value::Flag(b) => match known.and_then(|f| f.opposite.as_ref()) {
             None => json!(b),
@@ -1009,6 +1070,7 @@ fn rest_default(kind: &Kind, key: &ObjectRef, name: &str) -> Result<Json, Proble
         .ok_or_else(|| unsupported(key, format!("the catalogue does not know {name}")))?;
     match (&known.form, known.omitted.as_deref()) {
         (Form::Links(_), _) => Ok(json!([])),
+        (Form::List(_), Some(text)) => rest_value(kind, key, name, &known.form.read(text)),
         (Form::Integer, Some(text)) => Ok(text
             .parse::<i64>()
             .map_or_else(|_| json!(text), |n| json!(n))),
@@ -1019,6 +1081,7 @@ fn rest_default(kind: &Kind, key: &ObjectRef, name: &str) -> Result<Json, Proble
         {
             Ok(json!("none"))
         }
+        (Form::List(_), None) => Ok(json!([])),
         _ => Err(unsupported(
             key,
             format!("the catalogue has no default for {name}"),
@@ -1309,6 +1372,12 @@ pub(crate) fn projection_digest(object: &Observation, ops: &[&Operation]) -> Str
     {
         hash.update(format!("{word}{}", state_text(&object.field(crate::CODE))));
     }
+    // The plan checked the value against the range, and a reset writes the default.
+    if bigip_planner::variables::is_variable(&object.key.kind) {
+        for field in bigip_planner::variables::RULES {
+            hash.update(format!("{field}{}", state_text(&object.field(field))));
+        }
+    }
     // A change of a script writes each of its fields again.
     if script::is_script(&object.key.kind) && ops.iter().any(|op| op.field.is_some()) {
         for (name, state) in &object.fields {
@@ -1401,6 +1470,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
                 routes.dedup();
                 routes.join("+")
             },
+            driver: None,
             guarantee: Guarantee::AtomicFenced,
             baseline: object.provenance.revision,
             fence: fence_name(owner, &digest),
@@ -1462,7 +1532,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 .flatten()
                 .filter_map(|r| r["data"].as_str().map(str::to_owned))
                 .collect()),
-            Err(problem) if problem.class == Class::NotFound => Ok(vec![]),
+            Err(problem) if is_absent(&problem) => Ok(vec![]),
             Err(problem) => Err(problem),
         }
     }
@@ -1498,7 +1568,7 @@ impl<E: HttpExchange> RestCodec<E> {
             ),
         ) {
             Ok(_) => Ok(true),
-            Err(problem) if problem.class == Class::NotFound => Ok(false),
+            Err(problem) if is_absent(&problem) => Ok(false),
             Err(problem) => Err(problem),
         }
     }
@@ -1636,6 +1706,12 @@ impl<E: HttpExchange> RestCodec<E> {
     /// Runs steps as one REST transaction, with no fence and no receipt: a
     /// lock change, which `holds` settles when its reply is lost.
     fn run_steps(&self, call: &Call, steps: &[Step]) -> Result<(), Problem> {
+        let transaction = self.queue_steps(call, steps)?;
+        self.commit_steps(call, transaction)
+    }
+
+    /// Queues steps in a new REST transaction. Without a commit, nothing changes.
+    fn queue_steps(&self, call: &Call, steps: &[Step]) -> Result<u64, Problem> {
         let transaction = self.driver.begin(call)?;
         for step in steps {
             let Step::Rest { method, path, body } = step else {
@@ -1651,6 +1727,10 @@ impl<E: HttpExchange> RestCodec<E> {
                 return Err(cause);
             }
         }
+        Ok(transaction)
+    }
+
+    fn commit_steps(&self, call: &Call, transaction: u64) -> Result<(), Problem> {
         match self.driver.commit(call, transaction) {
             Ok(state) if state.state == "COMPLETED" => Ok(()),
             Ok(state) => Err(Problem::new(
@@ -1690,9 +1770,9 @@ impl<E: HttpExchange> RestCodec<E> {
     /// sends the commit again.
     ///
     /// An open transaction of this attempt is deleted, so it cannot commit any
-    /// more. One that is not found settles only after [`TRANSACTION_LIFE`]:
-    /// before that, another account or a restart of the service can hide a
-    /// commit that still runs. In both cases the fence is read last, because a
+    /// more. One that is not found settles only after `TRANSACTION_LIFE`:
+    /// before that, a restart of the service can hide a commit that still
+    /// runs. In both cases the fence is read last, because a
     /// commit can end just before the transaction goes.
     fn settle_unreceived(
         &self,
@@ -1718,17 +1798,13 @@ impl<E: HttpExchange> RestCodec<E> {
                 Ok(ours)
             }) {
                 Ok(true) => deleted = true,
-                Ok(false) => return doubt(possibly_delivered()),
-                Err(cause) if cause.class == Class::NotFound => {}
+                Ok(false) => return doubt(crate::port::possibly_delivered()),
+                Err(cause) if is_absent(&cause) => {}
                 Err(cause) => return doubt(cause),
             }
         }
-        let expired = match receipt {
-            Some(Receipt::Rest { at: Some(at), .. }) => {
-                crate::port::epoch_now() >= at.saturating_add(TRANSACTION_LIFE.as_secs())
-            }
-            _ => false,
-        };
+        let expired =
+            matches!(receipt, Some(Receipt::Rest { at, .. }) if crate::port::expired(*at));
         // In a partition that the account does not see, a fence reads as absent.
         let settles = unit.fence_form() != Fence::None
             && (deleted || expired)
@@ -1746,7 +1822,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 ),
             }
         } else {
-            doubt(possibly_delivered())
+            doubt(crate::port::possibly_delivered())
         };
         self.by_fence(call, unit, run, attempt, receipt.cloned(), absent)
     }
@@ -1811,15 +1887,16 @@ impl<E: HttpExchange> RestCodec<E> {
                     ),
                 },
             },
-            Ok(state) if state.state == "STARTED" => {
+            // `STARTED` without a command, and `UPDATING` with one.
+            Ok(state) if matches!(state.state.as_str(), "STARTED" | "UPDATING") => {
                 self.settle_unreceived(call, unit, run, attempt, receipt, Some(transaction))
             }
             Ok(_) => Outcome::InDoubt {
                 next_check: next_check(),
                 receipt: receipt.cloned(),
-                cause: possibly_delivered(),
+                cause: crate::port::possibly_delivered(),
             },
-            Err(problem) if problem.class == Class::NotFound => {
+            Err(problem) if is_absent(&problem) => {
                 self.settle_unreceived(call, unit, run, attempt, receipt, None)
             }
             Err(cause) => Outcome::InDoubt {
@@ -1844,6 +1921,12 @@ impl<E: HttpExchange> crate::codec::firewall::Compiler for RestCodec<E> {
             entry["nestedStats"]["entries"]["pccdStatus"]["description"].as_str()
         });
         crate::codec::firewall::State::read(word)
+    }
+
+    fn is_missing(&self, _: &Call, problem: &Problem) -> bool {
+        // The reply names the module that the device does not have.
+        is_no_kind(problem)
+            && (problem.native.text.as_deref()).is_some_and(|text| text.ends_with(": afm"))
     }
 
     fn on_demand(
@@ -1872,6 +1955,41 @@ impl<E: HttpExchange> crate::codec::firewall::Compiler for RestCodec<E> {
 }
 
 impl<E: HttpExchange> Transactions for RestCodec<E> {
+    #[cfg(feature = "document-types")]
+    fn compare_tenant(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+        action: &bigip_planner::as3::Action,
+    ) -> Result<bigip_planner::as3::Review, Problem> {
+        self.as3_review(call, key, action)
+    }
+
+    #[cfg(feature = "document-types")]
+    fn render_fast(
+        &self,
+        call: &Call,
+        request: &bigip_application::fast::deployment::RenderRequest,
+    ) -> Result<bigip_application::fast::deployment::Rendered, Problem> {
+        self.fast_render(call, request)
+    }
+
+    #[cfg(feature = "document-types")]
+    fn tidy(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        receipt: &Receipt,
+        outcome: &Outcome,
+    ) -> Option<Receipt> {
+        self.as3_tidy(call, unit, attempt, receipt, outcome)
+    }
+
+    fn engines(&self) -> bool {
+        true
+    }
+
     fn carries_secrets(&self) -> Result<(), Problem> {
         self.driver.carries_secrets()
     }
@@ -1891,6 +2009,8 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             extensions::ROUTE,
             iapps::ROUTE,
             iapps_lx::ROUTE,
+            #[cfg(feature = "document-types")]
+            crate::codec::AS3_ROUTE,
             WAF_BULK_ROUTE,
             ACCESS_APPLY_ROUTE,
             crate::codec::firewall::ROUTE,
@@ -1934,6 +2054,8 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         let (lx_blocks, rest) = split(&rest, |key| {
             key.kind.path() == bigip_application::iapps_lx::KIND
         });
+        #[cfg(feature = "document-types")]
+        let (tenants, rest) = split(&rest, |key| key.kind.path() == bigip_planner::as3::KIND);
         let (packages, rest) = split(&rest, |key| {
             key.kind.path() == bigip_planner::baseline::extensions::KIND
         });
@@ -1942,6 +2064,8 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         out.extend(onboarding::unit(&baseline)?);
         out.extend(iapps::unit(&iapp)?);
         out.extend(iapps_lx::unit(&lx_blocks)?);
+        #[cfg(feature = "document-types")]
+        out.extend(crate::codec::as3::units(&tenants)?);
         out.extend(extensions::unit(&packages)?);
         out.extend(crate::codec::declared::units(&declared)?);
         out.extend(crate::codec::asm::units(&waf)?);
@@ -1989,6 +2113,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
                 | extensions::ROUTE
                 | iapps::ROUTE
                 | iapps_lx::ROUTE
+                | crate::codec::AS3_ROUTE
                 | WAF_BULK_ROUTE
                 | ACCESS_APPLY_ROUTE
                 | crate::codec::firewall::ROUTE
@@ -2003,10 +2128,14 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             onboarding::ROUTE => self.onboarding_submit(call, unit, attempt, recorder),
             iapps::ROUTE => self.iapp_submit(call, unit, attempt, recorder),
             iapps_lx::ROUTE => self.lx_submit(call, unit, attempt, recorder),
+            #[cfg(feature = "document-types")]
+            crate::codec::AS3_ROUTE => self.as3_submit(call, unit, attempt, recorder),
             extensions::ROUTE => self.extension_submit(call, unit, attempt, recorder),
-            WAF_BULK_ROUTE => self.asm().submit(call, unit, attempt, recorder),
-            crate::copy::WAF_COPY_ROUTE => self.asm().stage_copy(call, unit, attempt),
-            crate::copy::access::ACCESS_COPY_ROUTE => self.stage_access_copy(call, unit, attempt),
+            WAF_BULK_ROUTE => self.asm().submit(call, unit, attempt, recorder, self),
+            crate::copy::WAF_COPY_ROUTE => self.asm().stage_copy(call, unit, attempt, recorder),
+            crate::copy::access::ACCESS_COPY_ROUTE => {
+                self.stage_access_copy(call, unit, attempt, recorder)
+            }
             ACCESS_APPLY_ROUTE => self.apply_submit(call, unit, run, attempt, recorder),
             crate::codec::firewall::ROUTE => {
                 crate::codec::firewall::submit(self, call, unit, attempt, recorder)
@@ -2043,16 +2172,21 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             onboarding::ROUTE => self.onboarding_resolve(call, unit, attempt, receipt),
             iapps::ROUTE => self.iapp_resolve(call, unit, attempt, receipt),
             iapps_lx::ROUTE => self.lx_resolve(call, unit, attempt, receipt),
+            #[cfg(feature = "document-types")]
+            crate::codec::AS3_ROUTE => self.as3_resolve(call, unit, attempt, receipt),
             extensions::ROUTE => self.extension_resolve(call, unit, attempt, receipt),
-            WAF_BULK_ROUTE => self.asm().resolve(call, unit, attempt, receipt),
-            crate::copy::WAF_COPY_ROUTE => {
-                self.asm()
-                    .copy_outcome(call, unit.key.name.as_deref().unwrap_or_default(), attempt)
-            }
-            crate::copy::access::ACCESS_COPY_ROUTE => self.access_copy_outcome(
+            WAF_BULK_ROUTE => self.asm().resolve(call, unit, attempt, receipt, self),
+            crate::copy::WAF_COPY_ROUTE => self.asm().resolve_copy(
                 call,
                 unit.key.name.as_deref().unwrap_or_default(),
                 attempt,
+                receipt,
+            ),
+            crate::copy::access::ACCESS_COPY_ROUTE => self.resolve_access_copy(
+                call,
+                unit.key.name.as_deref().unwrap_or_default(),
+                attempt,
+                receipt,
             ),
             ACCESS_APPLY_ROUTE => self.apply_resolve(call, unit, run, attempt, receipt),
             crate::codec::firewall::ROUTE => {
@@ -2071,7 +2205,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         };
         match transaction {
             Some(transaction) => match self.driver.discard(call, transaction) {
-                Err(problem) if problem.class != Class::NotFound => Err(problem),
+                Err(problem) if !is_absent(&problem) => Err(problem),
                 _ => Ok(()),
             },
             // Every other path is never sent again, so nothing stays to revoke.
@@ -2104,9 +2238,34 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         );
         match self.driver.get(call, &path) {
             Ok(_) => Ok(true),
-            Err(problem) if problem.class == Class::NotFound => Ok(false),
+            Err(problem) if is_absent(&problem) => Ok(false),
             Err(problem) => Err(problem),
         }
+    }
+
+    fn holder(&self, call: &Call, key: &ObjectRef) -> Result<Option<crate::lock::Holder>, Problem> {
+        let path = format!(
+            "/mgmt/tm/ltm/data-group/internal/~{}~{}",
+            crate::lock::partition(key),
+            crate::lock::lock_group(key)
+        );
+        let group = match self.driver.get(call, &path) {
+            Ok(group) => group,
+            Err(problem) if is_absent(&problem) => return Ok(None),
+            Err(problem) => return Err(problem),
+        };
+        let records: Vec<(String, String)> = group["records"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|record| {
+                Some((
+                    record["name"].as_str()?.to_owned(),
+                    record["data"].as_str()?.to_owned(),
+                ))
+            })
+            .collect();
+        Ok(crate::lock::holder(&records))
     }
 
     fn release_steps(&self, held: &[(ObjectRef, String)]) -> Result<Vec<Step>, Problem> {
@@ -2122,14 +2281,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
     }
 
     fn fence_epoch(&self, call: &Call, key: &ObjectRef) -> Result<Option<u64>, Problem> {
-        let partition = key
-            .name
-            .as_deref()
-            .unwrap_or_default()
-            .trim_start_matches('/')
-            .split('/')
-            .next()
-            .unwrap_or("Common");
+        let partition = crate::lock::first_folder(key);
         let prefix = crate::port::fence_prefix(key);
         let reply = match self.driver.get(
             call,
@@ -2138,7 +2290,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             ),
         ) {
             Ok(reply) => reply,
-            Err(problem) if problem.class == Class::NotFound => Json::Null,
+            Err(problem) if is_absent(&problem) => Json::Null,
             Err(problem) => return Err(problem.operation("adaptor.qualify")),
         };
         // The records of the fences of roles that cannot make data groups.
@@ -2150,7 +2302,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             ),
         ) {
             Ok(reply) => reply,
-            Err(problem) if problem.class == Class::NotFound => Json::Null,
+            Err(problem) if is_absent(&problem) => Json::Null,
             Err(problem) => return Err(problem.operation("adaptor.qualify")),
         };
         let names = |reply: &Json, list: &str| {
@@ -2188,7 +2340,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
                         .driver
                         .send(call, &request, crate::steps::DRAFT_DELETE.class)
                     {
-                        Err(problem) if problem.class != Class::NotFound => Err(problem),
+                        Err(problem) if !is_absent(&problem) => Err(problem),
                         _ => Ok(()),
                     }
                 }
@@ -2239,7 +2391,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             .driver
             .send(call, &request, crate::steps::FENCE_RELEASE.class)
         {
-            Err(problem) if problem.class != Class::NotFound => Err(problem),
+            Err(problem) if !is_absent(&problem) => Err(problem),
             _ => Ok(()),
         }
     }
@@ -2376,5 +2528,49 @@ mod typed_writes {
         };
         assert_eq!(body, &json!({"rules": []}));
         assert_eq!(unit.needs[0].operation, "clear-field");
+    }
+
+    /// The device shows a cleared field as the value that the clear sent, or as
+    /// an empty text where that is `none`. Each one has to read as cleared, or the
+    /// next preview sends the clear again and a revert takes it for the change of
+    /// another writer.
+    #[test]
+    fn each_field_reads_as_cleared_after_its_clear() {
+        let (mut seen, mut wrong) = (0, Vec::new());
+        // The operands of an LTM policy are written as the text of a rule.
+        let kinds = crate::schema().kinds();
+        for known in kinds.filter(|known| !known.kind.path().starts_with("ltm/policy")) {
+            let key = ObjectRef::new(known.kind.clone(), "/P/x");
+            for field in &known.fields {
+                let Ok((name, sent)) = rest_field(&known.kind, &key, &field.name, &Change::Clear)
+                else {
+                    continue;
+                };
+                if name != rest_name_of(&known.kind, &field.name) {
+                    continue;
+                }
+                let sent = match &sent {
+                    Json::String(text) => text.clone(),
+                    Json::Number(number) => number.to_string(),
+                    _ => continue,
+                };
+                let empty = (sent == "none").then(String::new);
+                for text in [Some(sent), empty].into_iter().flatten() {
+                    seen += 1;
+                    let state = crate::state_of(field, &text);
+                    if state != FieldState::Unset
+                        && !bigip_planner::rule_text::is_cleared(field, &state)
+                    {
+                        wrong.push(format!(
+                            "{} {} {text:?}: {state}",
+                            key.kind.path(),
+                            field.name
+                        ));
+                    }
+                }
+            }
+        }
+        assert!(seen > 1000, "{seen}");
+        assert_eq!(wrong, <[String; 0]>::default());
     }
 }

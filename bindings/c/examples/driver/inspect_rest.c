@@ -1,15 +1,24 @@
 // SPDX-License-Identifier: MIT
 
+// Read any route of iControl REST, and show the status, the headers and the body.
+//
+// The program accepts only GET, HEAD and OPTIONS, so it changes nothing. Set BIGIP_HOST,
+// BIGIP_USERNAME and BIGIP_PASSWORD.
+//
+//   ./inspect_rest GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend -- '$select=name'
+
 #include "../connect.h"
 
 int main(int argc, char **argv) {
     if (argc < 3) stop("usage: c_inspect_rest GET|HEAD|OPTIONS TEMPLATE [KEY ...] [-- NAME=VALUE ...]");
+    // Only methods that read are permitted.
     bigip_rest_request request = {.route = argv[2]};
     if (strcmp(argv[1], "GET") == 0) request.method = BIGIP_REST_GET;
     else if (strcmp(argv[1], "HEAD") == 0) request.method = BIGIP_REST_HEAD;
     else if (strcmp(argv[1], "OPTIONS") == 0) request.method = BIGIP_REST_OPTIONS;
     else stop("Unsupported REST inspection method");
 
+    // Get the keys for the template, and the query parameters after "--".
     const char **keys = calloc((size_t)argc, sizeof *keys);
     bigip_rest_query *query = calloc((size_t)argc, sizeof *query);
     if (!keys || !query) stop("Cannot allocate request arguments");
@@ -28,6 +37,7 @@ int main(int argc, char **argv) {
     }
     request.parameters = keys;
     request.query = query;
+    // Send the request. The library puts the keys in the route, and escapes them.
     bigip_driver *driver = open_rest();
     bigip_providers *providers = open_providers();
     bigip_rest_response *reply = NULL;
@@ -38,6 +48,7 @@ int main(int argc, char **argv) {
     free(query);
     free(keys);
 
+    // Show the reply. The body has the original bytes of the device.
     printf("HTTP %u\n", (unsigned)bigip_rest_response_status(reply));
     for (size_t i = 0; i < bigip_rest_response_header_count(reply); ++i) {
         bigip_rest_header header;

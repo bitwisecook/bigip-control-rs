@@ -15,6 +15,11 @@
 //! BIGIP_SHELL='ssh lab bash -s' cargo run -p bigip-control --example live_cycles -- JOURNAL
 //! ```
 
+#![expect(
+    clippy::disallowed_methods,
+    reason = "this program runs on a host with a clock and threads"
+)]
+
 mod support;
 
 use std::sync::{Arc, Mutex};
@@ -22,7 +27,7 @@ use std::time::Duration;
 
 use bigip_adaptor::codec::rest::RestCodec;
 use bigip_adaptor::port::{Outcome, Receipt, Recorder, Step, Transactions};
-use bigip_control::blocking::{Adaptor, Device, Drivers, Providers};
+use bigip_control::blocking::{Adaptor, Device, Driver, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
@@ -382,7 +387,7 @@ fn main() {
         [
             (
                 "lab",
-                Drivers::from(RestDriver::new(Connection::exchange(exchange.clone()))),
+                Driver::from(RestDriver::new(Connection::exchange(exchange.clone()))),
             ),
             (
                 "lab-tmsh",

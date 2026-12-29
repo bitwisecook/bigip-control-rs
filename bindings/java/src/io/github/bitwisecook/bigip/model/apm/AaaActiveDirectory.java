@@ -8,9 +8,12 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +22,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>apm/aaa/active-directory</code>. Access: read.
  */
-public final class AaaActiveDirectory extends TypedObject {
+public final class AaaActiveDirectory extends TypedObject implements Named<AaaActiveDirectory> {
     /** The kind. */
     public static final String KIND = "apm/aaa/active-directory";
 
@@ -27,30 +30,22 @@ public final class AaaActiveDirectory extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AaaActiveDirectory(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, AaaActiveDirectory> allIn(View view) {
-        return all(view, KIND, AaaActiveDirectory::new);
+    public AaaActiveDirectory(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * admin-encrypted-password.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> adminEncryptedPassword() {
         return readText("admin-encrypted-password");
@@ -59,8 +54,9 @@ public final class AaaActiveDirectory extends TypedObject {
     /**
      * admin-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> adminName() {
         return readText("admin-name");
@@ -69,28 +65,44 @@ public final class AaaActiveDirectory extends TypedObject {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * cleanup-cache. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> cleanupCache() {
-        return readText("cleanup-cache");
+    public Optional<CleanupCache> cleanupCache() {
+        return readWord("cleanup-cache", CleanupCache.values());
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -99,8 +111,9 @@ public final class AaaActiveDirectory extends TypedObject {
     /**
      * domain.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> domain() {
         return readText("domain");
@@ -109,8 +122,9 @@ public final class AaaActiveDirectory extends TypedObject {
     /**
      * domain-controller.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> domainController() {
         return readText("domain-controller");
@@ -119,8 +133,9 @@ public final class AaaActiveDirectory extends TypedObject {
     /**
      * group-cache-ttl. Default: <code>30</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong groupCacheTtl() {
         return readInteger("group-cache-ttl");
@@ -129,8 +144,9 @@ public final class AaaActiveDirectory extends TypedObject {
     /**
      * kdc-lockout-duration. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong kdcLockoutDuration() {
         return readInteger("kdc-lockout-duration");
@@ -139,48 +155,75 @@ public final class AaaActiveDirectory extends TypedObject {
     /**
      * location-specific. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> locationSpecific() {
-        return readText("location-specific");
+    public Optional<Boolean> locationSpecific() {
+        return readFlag("location-specific");
     }
 
     /**
      * padata. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> padata() {
-        return readText("padata");
+    public Optional<ValueOrText<Padata>> padata() {
+        return readOpenWord("padata", Padata.values());
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * pool.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> pool() {
-        return readText("pool");
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Pool> pool() {
+        return poolLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #pool}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Pool>> poolLink() {
+        return readLink("pool", io.github.bitwisecook.bigip.model.ltm.Pool.class);
     }
 
     /**
      * pso-cache-ttl. Default: <code>30</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong psoCacheTtl() {
         return readInteger("pso-cache-ttl");
@@ -189,8 +232,9 @@ public final class AaaActiveDirectory extends TypedObject {
     /**
      * timeout. Default: <code>15</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong timeout() {
         return readInteger("timeout");
@@ -199,10 +243,119 @@ public final class AaaActiveDirectory extends TypedObject {
     /**
      * use-pool. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> usePool() {
-        return readText("use-pool");
+    public Optional<Boolean> usePool() {
+        return readFlag("use-pool");
+    }
+
+    /**
+     * kdc-validation. Default: <code>disabled</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> kdcValidation() {
+        return readFlag("kdc-validation");
+    }
+
+    /**
+     * keytab-file-obj.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> keytabFileObj() {
+        return readText("keytab-file-obj");
+    }
+
+    /**
+     * service-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> serviceName() {
+        return readText("service-name");
+    }
+
+    /** The words of <code>cleanup-cache</code>. */
+    public enum CleanupCache implements Word {
+        /** <code>pso</code>. */
+        PSO("pso"),
+        /** <code>group</code>. */
+        GROUP("group"),
+        /** <code>kerberos</code>. */
+        KERBEROS("kerberos"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        CleanupCache(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>padata</code>. */
+    public enum Padata implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>aes128-cts-hmac-sha1-96</code>. */
+        AES128_CTS_HMAC_SHA1_96("aes128-cts-hmac-sha1-96"),
+        /** <code>aes256-cts-hmac-sha1-96</code>. */
+        AES256_CTS_HMAC_SHA1_96("aes256-cts-hmac-sha1-96"),
+        /** <code>des-cbc-crc</code>. */
+        DES_CBC_CRC("des-cbc-crc"),
+        /** <code>des-cbc-md4</code>. */
+        DES_CBC_MD4("des-cbc-md4"),
+        /** <code>des-cbc-md5</code>. */
+        DES_CBC_MD5("des-cbc-md5"),
+        /** <code>des-cbc-raw</code>. */
+        DES_CBC_RAW("des-cbc-raw"),
+        /** <code>des-hmac-sha1</code>. */
+        DES_HMAC_SHA1("des-hmac-sha1"),
+        /** <code>des3-cbc-env</code>. */
+        DES3_CBC_ENV("des3-cbc-env"),
+        /** <code>des3-cbc-raw</code>. */
+        DES3_CBC_RAW("des3-cbc-raw"),
+        /** <code>des3-cbc-sha</code>. */
+        DES3_CBC_SHA("des3-cbc-sha"),
+        /** <code>des3-cbc-sha1</code>. */
+        DES3_CBC_SHA1("des3-cbc-sha1"),
+        /** <code>dsa-sha1-cms</code>. */
+        DSA_SHA1_CMS("dsa-sha1-cms"),
+        /** <code>md5-rsa-cms</code>. */
+        MD5_RSA_CMS("md5-rsa-cms"),
+        /** <code>rc2-cbc-env</code>. */
+        RC2_CBC_ENV("rc2-cbc-env"),
+        /** <code>rc4-hmac</code>. */
+        RC4_HMAC("rc4-hmac"),
+        /** <code>rc4-hmac-exp</code>. */
+        RC4_HMAC_EXP("rc4-hmac-exp"),
+        ;
+
+        private final String text;
+
+        Padata(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

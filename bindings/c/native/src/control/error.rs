@@ -89,6 +89,13 @@ impl ErrorHandle {
     }
 }
 
+impl ErrorHandle {
+    pub(super) fn copy(&self) -> Self {
+        let record = serde_json::from_slice(self.record.as_bytes()).unwrap_or_default();
+        Self::of_record(&record)
+    }
+}
+
 impl From<&CoreError> for ErrorHandle {
     fn from(error: &CoreError) -> Self {
         Self::of_record(&bigip_control::record::record(error))

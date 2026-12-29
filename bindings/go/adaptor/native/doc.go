@@ -6,7 +6,7 @@
 // change them through a transaction, which gives a durable run and its outcome.
 //
 //	https, err := native.HTTPS("bigip.example:443", "deploy", native.TLSOptions{})
-//	adaptor, err := native.Open(ctx, native.Drivers{"east-a": {native.RestDriver{Connection: https}}},
+//	adaptor, err := native.OpenDrivers(ctx, map[string]native.Driver{"east-a": native.RestDriver{Connection: https}},
 //		native.Providers{Credentials: password})
 //	device, err := adaptor.Device("east-a")
 //	pool, err := device.Key("ltm/pool", "/P/checkout")
@@ -17,8 +17,7 @@
 //
 // The package needs cgo, a C compiler and libbigip-control.a. It finds the
 // library in its own folder, or in a folder of CGO_LDFLAGS. Without cgo the package has only the value types,
-// so a program that opens an adaptor does not compile. The bridge cannot hold a
-// session, a transaction or a run, so no call of this package works through it.
+// so a program that opens an adaptor does not compile.
 //
 // # Connections and drivers
 //
@@ -27,23 +26,54 @@
 // your own exchange. It holds no password: at each login the driver asks
 // [Providers.Credentials]. A driver takes a connection: [RestDriver],
 // [TmshDriver] or [ArchiveDriver]. A [TmuiDriver] is an option of a REST or a
-// tmsh driver. [Drivers] give each authority one driver or more, in order.
+// tmsh driver. [OpenDrivers] takes one driver per authority. [NewListDriver]
+// sets an ordered composition and [NewCachedDriver] wraps a driver in a read
+// cache. [Device.LoadKept] explicitly permits recent observations. [Device.Load]
+// and operations that protect a write read fresh evidence. Existing programs
+// can continue to pass [Drivers] to [Open].
+//
+// For example, give the adaptor one driver that combines a REST driver and
+// a tmsh driver for the same device:
+//
+//	ordered := native.NewListDriver(native.Ordered, rest, tmsh)
+//	cached := native.NewCachedDriver(ordered, native.CacheOptions{
+//	    MaxAge: time.Second, MaxBytes: 1 << 20,
+//	})
+//	adaptor, err := native.OpenDrivers(ctx, map[string]native.Driver{"east-a": cached}, providers)
+//
+// [The driver diagram] shows the selection rule and cache between the
+// adaptor and the device. Call [Device.LoadKept] for a display that accepts
+// an earlier observation. Call [Device.Load] when it needs a fresh view.
 //
 // # Waits
 //
-// Go has no async form. Each call that does I/O blocks, and takes a
-// [context.Context]. The end of the context ends the wait, and never the run.
-// Then the call returns a [*WaitError], which unwraps to the error of the
-// context, so errors.Is(err, context.DeadlineExceeded) works. A context that
-// ended before the call starts no work, and sends nothing. A run that was
-// admitted continues: [Transaction.Run] gives it, and [Run.Outcome] waits for it
-// again. [Run.Stop] is the one way to stop a run. Use goroutines for
+// Native calls are synchronous for the caller. A [context.Context] limits the
+// wait when the method accepts one. A [WaitError] unwraps to the context error,
+// so errors.Is(err, context.DeadlineExceeded) works. A context that ended
+// before the call prevents new work. After admission the run continues.
+// [Run.Stop] requests a stop at the next safe point. Use goroutines for
 // concurrency.
 //
 // Each wait has a call of the library. The deadline of the context is its
 // limit, and the end of the context cancels it, so the C call returns at once on
 // the goroutine of the wait. A context with no deadline and no Done channel,
 // such as context.Background(), runs the work in line, with no limit.
+//
+// # Resume an admitted transaction
+//
+// Save the request ID before [Transaction.Submit] or [Transaction.Commit].
+// Submit returns a run after admission. Commit also waits for its outcome.
+// A [WaitError] can include the run ID. When a run has been admitted,
+// [Transaction.Run] can give the same run while you still have the transaction.
+//
+// To resume from another process, open the same durable [journal] with the same
+// authority setup. Use [Adaptor.Run] with the run ID, or [Adaptor.RunForRequest]
+// with the request ID. Use a fresh context. [Run.Status] reads the journal;
+// [Run.Outcome] continues the existing run or returns its outcome. Use
+// [Run.Stop] when you want to request a safe stop.
+//
+// The [recovery guide] shows the same sequence with a linked execution diagram
+// and an offline fixture that loses the reply to one commit.
 //
 // # Handles
 //
@@ -69,4 +99,8 @@
 // A failure is an error of the taxonomy of the package bigip: a [*bigip.Error],
 // a [*bigip.RefusedError], a [*bigip.InDoubtError] or a [*bigip.PartialError].
 // Use errors.Is with a sentinel such as bigip.ErrStale, and [bigip.Retryable].
+//
+// [journal]: https://bitwisecook.github.io/bigip-control-rs/python-api/glossary.html#term-Journal
+// [recovery guide]: https://bitwisecook.github.io/bigip-control-rs/bindings/go/docs/errors-and-recovery.html#find-the-admitted-run
+// [The driver diagram]: https://bitwisecook.github.io/bigip-control-rs/docs/design/api/adaptor.html#driver-composition-diagram
 package native

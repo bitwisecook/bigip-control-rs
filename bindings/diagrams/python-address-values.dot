@@ -1,0 +1,34 @@
+digraph python_address_values {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    input [label="BIG-IP input text"];
+    plain [label="Standard Python IP address"];
+    address [label="Address is either scoped IP type"];
+    target [label="Destination is either IP and port type"];
+    endpoint [label="Endpoint keeps path and spelling"];
+    parse [label="Parse an IP address"];
+    scoped [label="Attach a route domain"];
+    v4 [label="Scoped IPv4 address"];
+    v6 [label="Scoped IPv6 address"];
+    port [label="Check a port number"];
+    destination [label="Build an IP destination"];
+    d4 [label="IPv4 destination"];
+    d6 [label="IPv6 destination"];
+    network [label="Network keeps host bits and prefix"];
+    input -> endpoint;
+    input -> parse;
+    input -> network;
+    plain -> scoped [label="Attach the domain"];
+    parse -> scoped;
+    scoped -> v4;
+    scoped -> v6;
+    v4 -> address;
+    v6 -> address;
+    scoped -> destination;
+    port -> destination;
+    destination -> d4;
+    destination -> d6;
+    d4 -> target;
+    d6 -> target;
+}

@@ -8,9 +8,11 @@ package io.github.bitwisecook.bigip.model.auth;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +21,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>auth/remote-role/role-info</code>. Access: read.
  */
-public final class RemoteRoleRoleInfo extends TypedObject {
+public final class RemoteRoleRoleInfo extends TypedObject implements Named<RemoteRoleRoleInfo> {
     /** The kind. */
     public static final String KIND = "auth/remote-role/role-info";
 
@@ -27,30 +29,22 @@ public final class RemoteRoleRoleInfo extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public RemoteRoleRoleInfo(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, RemoteRoleRoleInfo> allIn(View view) {
-        return all(view, KIND, RemoteRoleRoleInfo::new);
+    public RemoteRoleRoleInfo(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * attribute.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> attribute() {
         return readText("attribute");
@@ -59,28 +53,31 @@ public final class RemoteRoleRoleInfo extends TypedObject {
     /**
      * console.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> console() {
-        return readText("console");
+    public Optional<Console> console() {
+        return readWord("console", Console.values());
     }
 
     /**
      * deny.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> deny() {
-        return readText("deny");
+    public Optional<Boolean> deny() {
+        return readFlag("deny");
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -89,8 +86,9 @@ public final class RemoteRoleRoleInfo extends TypedObject {
     /**
      * line-order.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong lineOrder() {
         return readInteger("line-order");
@@ -99,20 +97,108 @@ public final class RemoteRoleRoleInfo extends TypedObject {
     /**
      * role.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> role() {
-        return readText("role");
+    public Optional<Role> role() {
+        return readWord("role", Role.values());
     }
 
     /**
      * user-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> userPartition() {
-        return readText("user-partition");
+    public Optional<Partition> userPartition() {
+        return userPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #userPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Partition>> userPartitionLink() {
+        return readLink("user-partition", Partition.class);
+    }
+
+    /** The words of <code>console</code>. */
+    public enum Console implements Word {
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>tmsh</code>. */
+        TMSH("tmsh"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Console(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>role</code>. */
+    public enum Role implements Word {
+        /** <code>acceleration-policy-editor</code>. */
+        ACCELERATION_POLICY_EDITOR("acceleration-policy-editor"),
+        /** <code>admin</code>. */
+        ADMIN("admin"),
+        /** <code>fraud-protection-manager</code>. */
+        FRAUD_PROTECTION_MANAGER("fraud-protection-manager"),
+        /** <code>application-editor</code>. */
+        APPLICATION_EDITOR("application-editor"),
+        /** <code>auditor</code>. */
+        AUDITOR("auditor"),
+        /** <code>certificate-manager</code>. */
+        CERTIFICATE_MANAGER("certificate-manager"),
+        /** <code>firewall-manager</code>. */
+        FIREWALL_MANAGER("firewall-manager"),
+        /** <code>guest</code>. */
+        GUEST("guest"),
+        /** <code>irule-manager</code>. */
+        IRULE_MANAGER("irule-manager"),
+        /** <code>log-manager</code>. */
+        LOG_MANAGER("log-manager"),
+        /** <code>manager</code>. */
+        MANAGER("manager"),
+        /** <code>no-access</code>. */
+        NO_ACCESS("no-access"),
+        /** <code>operator</code>. */
+        OPERATOR("operator"),
+        /** <code>resource-admin</code>. */
+        RESOURCE_ADMIN("resource-admin"),
+        /** <code>user-manager</code>. */
+        USER_MANAGER("user-manager"),
+        /** <code>web-application-security-administrator</code>. */
+        WEB_APPLICATION_SECURITY_ADMINISTRATOR("web-application-security-administrator"),
+        /** <code>web-application-security-editor</code>. */
+        WEB_APPLICATION_SECURITY_EDITOR("web-application-security-editor"),
+        /** <code>web-application-security-operations-administrator</code>. */
+        WEB_APPLICATION_SECURITY_OPERATIONS_ADMINISTRATOR(
+                "web-application-security-operations-administrator"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Role(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>asm/policy/filetype</code> in a transaction. A setter sets a field, and
@@ -22,11 +21,10 @@ public final class PolicyFiletypeEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyFiletypeEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyFiletypeEdit(Draft tx, Named<PolicyFiletype> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,182 +41,273 @@ public final class PolicyFiletypeEdit extends Edit {
     /**
      * Sets: File type. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setNameValue(String value) {
-        change("name", value, "clearName");
+    public PolicyFiletypeEdit setNameValue(String value) {
+        change("name", value);
+        return this;
     }
 
-    /** Clears <code>name</code>: the field takes its default. */
-    public void clearName() {
+    /**
+     * Clears <code>name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyFiletypeEdit clearName() {
         clearField("name");
+        return this;
     }
 
     /**
      * Sets: Type. Default: <code>explicit</code>. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setType(String value) {
-        change("type", value, "clearType");
+    public PolicyFiletypeEdit setType(PolicyFiletype.Type value) {
+        change("type", value);
+        return this;
     }
 
-    /** Clears <code>type</code>: the field takes its default. */
-    public void clearType() {
+    /**
+     * Clears <code>type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyFiletypeEdit clearType() {
         clearField("type");
+        return this;
     }
 
     /**
      * Sets: Allowed. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAllowed(boolean value) {
-        change("allowed", Value.of(value));
+    public PolicyFiletypeEdit setAllowed(boolean value) {
+        change("allowed", value);
+        return this;
     }
 
-    /** Clears <code>allowed</code>: the field takes its default. */
-    public void clearAllowed() {
+    /**
+     * Clears <code>allowed</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyFiletypeEdit clearAllowed() {
         clearField("allowed");
+        return this;
     }
 
     /**
      * Sets: Staging.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setPerformStaging(boolean value) {
-        change("perform-staging", Value.of(value));
+    public PolicyFiletypeEdit setPerformStaging(boolean value) {
+        change("perform-staging", value);
+        return this;
     }
 
-    /** Clears <code>perform-staging</code>: the field takes its default. */
-    public void clearPerformStaging() {
+    /**
+     * Clears <code>perform-staging</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyFiletypeEdit clearPerformStaging() {
         clearField("perform-staging");
+        return this;
     }
 
     /**
      * Sets: Check URL length. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCheckUrlLength(boolean value) {
-        change("check-url-length", Value.of(value));
+    public PolicyFiletypeEdit setCheckUrlLength(boolean value) {
+        change("check-url-length", value);
+        return this;
     }
 
-    /** Clears <code>check-url-length</code>: the field takes its default. */
-    public void clearCheckUrlLength() {
+    /**
+     * Clears <code>check-url-length</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyFiletypeEdit clearCheckUrlLength() {
         clearField("check-url-length");
+        return this;
     }
 
     /**
      * Sets: URL length.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setUrlLength(long value) {
-        change("url-length", Value.of(value));
+    public PolicyFiletypeEdit setUrlLength(long value) {
+        change("url-length", value);
+        return this;
     }
 
-    /** Clears <code>url-length</code>: the field takes its default. */
-    public void clearUrlLength() {
+    /**
+     * Clears <code>url-length</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyFiletypeEdit clearUrlLength() {
         clearField("url-length");
+        return this;
     }
 
     /**
      * Sets: Check request length. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCheckRequestLength(boolean value) {
-        change("check-request-length", Value.of(value));
+    public PolicyFiletypeEdit setCheckRequestLength(boolean value) {
+        change("check-request-length", value);
+        return this;
     }
 
-    /** Clears <code>check-request-length</code>: the field takes its default. */
-    public void clearCheckRequestLength() {
+    /**
+     * Clears <code>check-request-length</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyFiletypeEdit clearCheckRequestLength() {
         clearField("check-request-length");
+        return this;
     }
 
     /**
      * Sets: Request length.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setRequestLength(long value) {
-        change("request-length", Value.of(value));
+    public PolicyFiletypeEdit setRequestLength(long value) {
+        change("request-length", value);
+        return this;
     }
 
-    /** Clears <code>request-length</code>: the field takes its default. */
-    public void clearRequestLength() {
+    /**
+     * Clears <code>request-length</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyFiletypeEdit clearRequestLength() {
         clearField("request-length");
+        return this;
     }
 
     /**
      * Sets: Check query string length. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCheckQueryStringLength(boolean value) {
-        change("check-query-string-length", Value.of(value));
+    public PolicyFiletypeEdit setCheckQueryStringLength(boolean value) {
+        change("check-query-string-length", value);
+        return this;
     }
 
-    /** Clears <code>check-query-string-length</code>: the field takes its default. */
-    public void clearCheckQueryStringLength() {
+    /**
+     * Clears <code>check-query-string-length</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyFiletypeEdit clearCheckQueryStringLength() {
         clearField("check-query-string-length");
+        return this;
     }
 
     /**
      * Sets: Query string length.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setQueryStringLength(long value) {
-        change("query-string-length", Value.of(value));
+    public PolicyFiletypeEdit setQueryStringLength(long value) {
+        change("query-string-length", value);
+        return this;
     }
 
-    /** Clears <code>query-string-length</code>: the field takes its default. */
-    public void clearQueryStringLength() {
+    /**
+     * Clears <code>query-string-length</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyFiletypeEdit clearQueryStringLength() {
         clearField("query-string-length");
+        return this;
     }
 
     /**
      * Sets: Check POST data length. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCheckPostDataLength(boolean value) {
-        change("check-post-data-length", Value.of(value));
+    public PolicyFiletypeEdit setCheckPostDataLength(boolean value) {
+        change("check-post-data-length", value);
+        return this;
     }
 
-    /** Clears <code>check-post-data-length</code>: the field takes its default. */
-    public void clearCheckPostDataLength() {
+    /**
+     * Clears <code>check-post-data-length</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyFiletypeEdit clearCheckPostDataLength() {
         clearField("check-post-data-length");
+        return this;
     }
 
     /**
      * Sets: POST data length.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setPostDataLength(long value) {
-        change("post-data-length", Value.of(value));
+    public PolicyFiletypeEdit setPostDataLength(long value) {
+        change("post-data-length", value);
+        return this;
     }
 
-    /** Clears <code>post-data-length</code>: the field takes its default. */
-    public void clearPostDataLength() {
+    /**
+     * Clears <code>post-data-length</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyFiletypeEdit clearPostDataLength() {
         clearField("post-data-length");
+        return this;
     }
 
     /**
      * Sets: Apply response signatures. Default: <code>false</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setResponseCheck(boolean value) {
-        change("response-check", Value.of(value));
+    public PolicyFiletypeEdit setResponseCheck(boolean value) {
+        change("response-check", value);
+        return this;
     }
 
-    /** Clears <code>response-check</code>: the field takes its default. */
-    public void clearResponseCheck() {
+    /**
+     * Clears <code>response-check</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyFiletypeEdit clearResponseCheck() {
         clearField("response-check");
+        return this;
     }
 }

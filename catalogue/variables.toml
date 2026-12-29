@@ -1,0 +1,57 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# The database variables. The device gives the range and the default of each one
+# with its value, so no name and no range is here.
+
+[source]
+name = "variables"
+origin = "The public tmsh reference of sys db, and lab reads of 21.1.0.4 over tmsh, REST and archives"
+scope = "public"
+layer = "reviewed"
+
+[[kind]]
+id = "sys/db"
+# A saved configuration has only the variables that are not at their default.
+supplied = true
+
+[[kind.field]]
+name = "value"
+form = "text"
+display = "Value"
+
+[[kind.field]]
+name = "default-value"
+form = "text"
+rest = "defaultValue"
+device = true
+display = "Default value"
+
+[[kind.field]]
+name = "value-range"
+form = "text"
+rest = "valueRange"
+device = true
+display = "Range of the value"
+
+[[kind.field]]
+name = "scf-config"
+form = "text"
+rest = "scfConfig"
+keywords = ["false", "true"]
+device = true
+display = "In a single configuration file"
+
+# Only the files of the device have these two, and no reply of tmsh or REST.
+
+[[kind.field]]
+name = "realm"
+form = "text"
+device = true
+display = "Realm"
+
+[[kind.field]]
+name = "description"
+form = "text"
+device = true
+display = "Description"

@@ -16,7 +16,9 @@ use std::{
 };
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-use bigip_adaptor::files::ssh_collection::{Collect, SecretValue, SshConnection, SshError, fetch};
+use bigip_adaptor::files::ssh_collection::{
+    Collect, SecretValue, SshConnection, SshError, fetch, fetch_with,
+};
 use bigip_call::Call;
 use bigip_transport::FileCarrier;
 use russh::{
@@ -32,6 +34,8 @@ const ADMINISTRATOR_FILE: &str = "/var/local/ucs/bigip-a.ucs";
 
 /// The encrypted fixture has this passphrase.
 const PASSPHRASE: &str = "dummy pass 1";
+/// The socket that an encrypted save leaves.
+const SOCKET: &str = "/home/admin/.gnupg/S.gpg-agent";
 const WORD: &str = "\"dummy pass 1\"";
 const ENCRYPTED_UCS: &[u8] = include_bytes!("../../../fixtures/archives/encrypted.ucs");
 
@@ -66,6 +70,7 @@ struct State {
     commands: Vec<String>,
     fault: Option<Fault>,
     forbids_export: bool,
+    fips: bool,
     tmsh_login: bool,
 }
 
@@ -139,6 +144,15 @@ impl Device {
             let text = format!("sys db security.configexport {{\n    value \"{value}\"\n}}\n");
             return (0, text.into_bytes());
         }
+        for (variable, value) in [
+            ("security.fips140.compliance", self.state().fips),
+            ("security.commoncriteria", false),
+        ] {
+            if command == format!("list sys db {variable} value") {
+                let text = format!("sys db {variable} {{\n    value \"{value}\"\n}}\n");
+                return (0, text.into_bytes());
+            }
+        }
         self.state().execs.push(exec.into());
         (self.save(command), command.as_bytes().to_vec())
     }
@@ -184,6 +198,9 @@ impl Device {
             let path = format!("/var/local/{file}");
             let content = encrypted.map_or_else(|| file.into_bytes(), |_| ENCRYPTED_UCS.to_vec());
             state.files.insert(path, content);
+        }
+        if encrypted.is_some() {
+            state.files.insert(SOCKET.into(), Vec::new());
         }
         if partial {
             return 1;
@@ -642,7 +659,16 @@ fn a_passphrase_that_tmsh_cannot_take_sends_nothing() {
     let device = Device::default();
     let (connection, _hosts) = device.serve();
     let name = "snapshot".parse().unwrap();
-    for text in ["", "one\nsave sys config", "a'b", "a\"b", "a$b", "a\\b"] {
+    for text in [
+        "",
+        "one\nsave sys config",
+        "a'b",
+        "a\"b",
+        "a$b",
+        "a\\b",
+        "a`b",
+        " a",
+    ] {
         let passphrase = SecretValue::from(text.to_owned());
         let refused = fetch(&connection, Collect::Scf, &name, Some(&passphrase), None);
         assert!(matches!(refused, Err(SshError::Passphrase)), "{refused:?}");
@@ -676,6 +702,40 @@ fn a_device_that_forbids_the_export_saves_nothing() {
     );
     assert!(matches!(refused, Err(SshError::ExportForbidden)));
     assert_eq!(device.state().commands, [""; 0]);
+
+    // With the permission, the device decides.
+    let name = "a".parse().unwrap();
+    let get = || fetch_with(&connection, Collect::Scf, &name, None, None, true);
+    assert!(get().unwrap().unencrypted_export);
+    device.state().fault = Some(Fault::Save);
+    let refused = get().unwrap_err();
+    // The text of this failure is not about the export.
+    assert!(matches!(refused, SshError::Command { .. }), "{refused}");
+}
+
+#[test]
+fn a_device_in_fips_mode_gives_an_unencrypted_file_only_with_the_permission() {
+    for tmsh_login in [false, true] {
+        let device = Device::default();
+        device.state().fips = true;
+        device.state().tmsh_login = tmsh_login;
+        let (connection, _hosts) = device.serve();
+        let name = "a".parse().unwrap();
+        for collect in [Collect::Scf, Collect::Ucs, Collect::Both] {
+            let refused = fetch(&connection, collect, &name, None, None).unwrap_err();
+            assert!(matches!(refused, SshError::Unencrypted(_)), "{refused}");
+            assert_eq!(device.state().commands, [""; 0]);
+        }
+        let got = fetch_with(&connection, Collect::Scf, &name, None, None, true).unwrap();
+        assert!(got.unencrypted_export);
+        assert_ne!(got.scf, "");
+        assert_eq!(device.files(), [""; 0]);
+
+        let passphrase = SecretValue::from(PASSPHRASE.to_owned());
+        let got = fetch(&connection, Collect::Ucs, &name, Some(&passphrase), None).unwrap();
+        assert!(!got.unencrypted_export);
+        assert_eq!(got.ucs.as_deref(), Some(ENCRYPTED_UCS));
+    }
 }
 
 #[test]

@@ -13,6 +13,26 @@ A host selects [direct invocation, push, pull or a mixture](api/runtime.md#work-
 
 To connect a queue, a customer implements one publish operation and connects a consumer to the worker entry point. An acknowledgement from a broker proves delivery only.
 
+## Follow an admitted operation across processes
+
+The orchestrator records the decision. A delivery channel moves the work reference. The worker claims it, sends a scoped [attempt](../glossary.rst#term-Attempt) and records verification evidence. A caller that loses its wait can resume through the journal.
+
+<a id="execution-contracts-flow-diagram"></a>
+
+<!-- diagram: linked execution-flow -->
+
+![The host submits a request ID. The journal stores the admitted run. The worker sends a scoped attempt and verifies its effect.](../guides/execution-flow.svg)
+
+[Recover an admitted Python run](async-calls.md#recovering-an-admitted-run) · [Select a host runner](api/runtime.md) · [Diagram source](../guides/execution-flow.dot)
+
+<a id="execution-contracts-worked-example"></a>
+
+In a checkout with the Python binding installed, run the fixture below. It opens the same admitted run through the blocking and asynchronous facades. Both report `committed`.
+
+```bash
+python bindings/python/examples/adaptor/durable_run.py
+```
+
 ## Separate orchestrator and agent processes
 
 The customer runs an orchestrator service and any number of agents. The service can operate fully from intent, policy, inventory and returned evidence. Only agents must have network paths and credentials for the devices that they manage.
@@ -434,6 +454,21 @@ which version of the inputs it still has. Only a committed run that acknowledged
 that generation is proof. A later generation is reported as outside the journal,
 with no name, because the device does not record one. Other cases stay unknown.
 The report covers the service or the block, not the objects that it made.
+
+**The end of an engine run in doubt.** When the answer to a change of a classic
+iApp or an iApps LX block is lost, no later read can settle the run, because the
+device does not show who made the change. The run then holds the whole device.
+`Run::review` reads the objects of the change and gives a digest. `Run::close`
+reads them again, and records the actor, the reason, the time and the digest. It
+refuses when the device shows something else, does not answer, or can still work
+on the request. For an iApp service, the earliest close is
+the `max-script-run-time` of `sys scriptd` plus 90 seconds in the queue, after the run
+was first in doubt. The review reads the limit from the device, and the run keeps the
+highest one. On 21.1.0.4 a template never ran after a wait of 62 seconds or more. For an
+iApps LX block it is 300 seconds, which is provisional. A later effect stays possible. The state stays `in-doubt`, the
+run holds nothing and sends nothing more, and it gives no owner to the instance.
+A run that can still settle, that has locks or a draft, or that belongs to a
+stage cannot be closed.
 
 **Objects of an engine.** BIG-IP marks an object of an iApp or of a declaration
 with `appService`. A direct edit of such an object, or of its parts, is refused

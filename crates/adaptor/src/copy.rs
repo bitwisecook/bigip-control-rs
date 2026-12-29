@@ -14,7 +14,7 @@
 //!   the logical key keeps other cooperating writers off it, so the codec
 //!   reads it just before the switch and picks a create or a change.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_object::{FieldState, ObjectRef, Observation, Presence, Value};
@@ -24,7 +24,9 @@ use serde_json::{Value as Json, json};
 
 use crate::codec::asm::AsmCodec;
 use crate::lock::GroupChange;
-use crate::port::{Evidence, Guarantee, Need, Outcome, Proof, Step, Unit, next_check};
+use crate::port::{
+    Evidence, Guarantee, Need, Outcome, Proof, Receipt, Recorder, Step, Unit, epoch_now, next_check,
+};
 
 pub mod access;
 pub mod successor;
@@ -91,6 +93,7 @@ pub fn waf_copy_unit(source: &ObjectRef, copy: &ObjectRef) -> Unit {
     Unit {
         key: copy.clone(),
         route: WAF_COPY_ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::Atomic,
         baseline: None,
         baseline_digest: name.into(),
@@ -142,6 +145,7 @@ pub fn generation_unit(key: &ObjectRef, current: &str, previous: &str, tmsh: boo
     Unit {
         key: group.clone(),
         route: GENERATION_ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::Atomic,
         baseline: None,
         baseline_digest: format!("{current} {previous}"),
@@ -224,7 +228,7 @@ fn resolve(
 /// virtual servers of an access profile.
 #[must_use]
 pub fn user_kinds(kind: &bigip_object::Kind) -> Vec<bigip_object::Kind> {
-    if crate::codec::asm::is_waf(kind) {
+    if crate::codec::asm::is_policy(kind) {
         return vec![bigip_object::Kind::new("ltm/policy")];
     }
     match crate::cycle::cycle_of(kind) {
@@ -279,6 +283,126 @@ fn waf_actions(
             } => Some((key, &rule.key, &action.key, text)),
             _ => None,
         })
+}
+
+/// The device groups with `asm-sync` enabled, from the name and the setting of
+/// each group. The trust group is on every device, so a list without it is not
+/// complete.
+///
+/// # Errors
+/// A list that is not complete, or a group without the setting.
+pub(crate) fn waf_sync_groups<'a>(
+    groups: impl Iterator<Item = (String, Option<&'a str>)>,
+) -> Result<BTreeSet<String>, Problem> {
+    let incomplete = |what: String| {
+        Err(Problem::new(
+            Class::Stale,
+            "bigip.preview.incomplete-baseline",
+            what,
+        ))
+    };
+    let mut on = BTreeSet::new();
+    let mut complete = false;
+    for (name, setting) in groups {
+        complete |= name == "/Common/device_trust_group";
+        match setting {
+            Some("enabled") => {
+                on.insert(name);
+            }
+            Some("disabled") => {}
+            _ => return incomplete(format!("the device group {name} shows no asm-sync")),
+        }
+    }
+    if !complete {
+        return incomplete("the list of the device groups is not complete".into());
+    }
+    Ok(on)
+}
+
+/// Why a change of a WAF policy that traffic uses is not safe on this device. The
+/// WAF synchronisation of BIG-IP replaces the WAF configuration of a unit with that
+/// of another one. A copy has another name there, so BIG-IP makes it again with
+/// default values. A change in place gets its old value back.
+///
+/// # Errors
+/// The problem of a call that ended.
+pub(crate) fn waf_sync_problem(
+    call: &Call,
+    source: &dyn crate::Source,
+    preview: &crate::Preview,
+) -> Result<Option<Problem>, Problem> {
+    let mut units = preview.units_for_execution().iter().flat_map(Unit::each);
+    let copy = units.find(|unit| unit.route == WAF_COPY_ROUTE);
+    let copied = copy.map(|unit| logical(&unit.key).to_string());
+    let mut in_place = preview.in_place.iter().filter_map(|one| {
+        let policies = preview.units_for_execution().iter().flat_map(Unit::each);
+        let mut policies = policies.filter(|unit| unit.route == crate::codec::asm::ROUTE);
+        policies.find_map(|unit| {
+            let name = unit.key.to_string();
+            (one.target.as_deref() == Some(&*name)).then_some(name)
+        })
+    });
+    let (original, way, synchronised, unread, effect) = if let Some(original) = copied {
+        (
+            original,
+            "through a copy",
+            "bigip.copy.synchronised",
+            "bigip.copy.sync-unread",
+            "replace the copy on the other unit with a policy that has default values",
+        )
+    } else if let Some(original) = in_place.next() {
+        (
+            original,
+            "in place",
+            IN_PLACE_SYNCHRONISED,
+            IN_PLACE_UNREAD,
+            "later replace the change with the old values of another unit",
+        )
+    } else {
+        return Ok(None);
+    };
+    let refuse = |code: &str, text: String| {
+        let problem = Problem::new(Class::Unsupported, code, text);
+        Ok(Some(problem.target(original.clone())))
+    };
+    let unreadable = |why: &str| {
+        refuse(
+            unread,
+            format!(
+                "{original} changes {way}, which is not safe where a device group has asm-sync enabled, and this setting cannot be read: {why}"
+            ),
+        )
+    };
+    match source.waf_sync_groups(call) {
+        Ok(Some(groups)) if groups.is_empty() => Ok(None),
+        Ok(Some(groups)) => {
+            let groups: Vec<_> = groups.into_iter().collect();
+            refuse(
+                synchronised,
+                format!(
+                    "{original} changes {way}, and asm-sync is enabled in the device group {}: the WAF synchronisation of BIG-IP can {effect}, so disable asm-sync there first",
+                    groups.join(", ")
+                ),
+            )
+        }
+        Ok(None) => unreadable("the source does not show the device groups"),
+        Err(problem) if matches!(problem.class, Class::Cancelled | Class::Deadline) => Err(problem),
+        Err(problem) => unreadable(&problem.message),
+    }
+}
+
+const IN_PLACE_SYNCHRONISED: &str = "bigip.activation.synchronised";
+const IN_PLACE_UNREAD: &str = "bigip.activation.sync-unread";
+
+/// Whether [`waf_sync_problem`] stops these edits. A revert in place goes on,
+/// because without it a program could not take its change back.
+pub(crate) fn waf_sync_stops(problem: &Problem, edits: &[bigip_planner::Edit]) -> bool {
+    let in_place = [IN_PLACE_SYNCHRONISED, IN_PLACE_UNREAD].contains(&&*problem.code);
+    let is_revert = edits.iter().any(|edit| {
+        matches!(edit, bigip_planner::Edit::AsNamed { key }
+            if problem.target.as_deref() == Some(&*key.to_string()))
+    });
+    !(in_place && is_revert)
 }
 
 /// The WAF policy that a step of [`retarget_step`] attaches, if it is one.
@@ -488,7 +612,13 @@ impl<X: HttpExchange> AsmCodec<X> {
     /// the source, then an import under the name of the copy. A copy that
     /// exists is the same content, so the stage is done.
     #[must_use]
-    pub fn stage_copy(&self, call: &Call, unit: &Unit, attempt: &str) -> Outcome {
+    pub fn stage_copy(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        recorder: &dyn Recorder,
+    ) -> Outcome {
         let not_sent = |cause: Problem| Outcome::NotCommitted {
             proof: Proof::NotSent,
             cause,
@@ -543,29 +673,44 @@ impl<X: HttpExchange> AsmCodec<X> {
         };
         let renamed = rename(&document, &copy);
         let import = json!({"file": renamed, "fullPath": copy});
+        let receipt = Receipt::Apply {
+            owner: unit.key.clone(),
+            task: None,
+            active_before: None,
+            sent: true,
+            at: Some(epoch_now()),
+        };
+        if let Err(cause) = recorder.receipt(attempt, &receipt) {
+            return not_sent(cause);
+        }
+        let in_doubt = |cause| Outcome::InDoubt {
+            receipt: Some(receipt.clone()),
+            next_check: next_check(),
+            cause,
+        };
         match self.task(call, IMPORT_PATH, &import) {
             Ok(_) => match self.settle(call, &copy) {
-                Ok(()) => self.copy_outcome(call, &copy, attempt),
-                Err(cause) => Outcome::InDoubt {
-                    receipt: None,
-                    next_check: next_check(),
-                    cause,
-                },
+                Ok(()) => self.resolve_copy(call, &copy, attempt, None),
+                Err(cause) => in_doubt(cause),
             },
             Err(cause) if cause.delivery == Delivery::NotSent => not_sent(cause),
-            Err(cause) => Outcome::InDoubt {
-                receipt: None,
-                next_check: next_check(),
-                cause,
-            },
+            Err(cause) => in_doubt(cause),
         }
     }
 
-    /// The outcome of a stage from the policies that the service lists.
+    /// The outcome of a stage from the policies and the imports that the service
+    /// lists. With the receipt of an import that the service does not list, an
+    /// absent copy is no proof until the request can no longer arrive.
     #[must_use]
-    pub fn copy_outcome(&self, call: &Call, copy: &str, attempt: &str) -> Outcome {
+    pub fn resolve_copy(
+        &self,
+        call: &Call,
+        copy: &str,
+        attempt: &str,
+        receipt: Option<&Receipt>,
+    ) -> Outcome {
         let in_doubt = |cause: Problem| Outcome::InDoubt {
-            receipt: None,
+            receipt: receipt.cloned(),
             next_check: next_check(),
             cause,
         };
@@ -574,15 +719,18 @@ impl<X: HttpExchange> AsmCodec<X> {
         let imports = self
             .driver()
             .get(call, &format!("{IMPORT_PATH}?%24select=id,fullPath,status"));
-        let running =
-            match &imports {
-                Ok(tasks) => tasks["items"].as_array().into_iter().flatten().any(|t| {
-                    t["fullPath"].as_str() == Some(copy) && !crate::codec::asm::is_final(t)
-                }),
-                Err(cause) if cause.class == Class::NotFound => false,
-                Err(cause) => return in_doubt(cause.clone()),
-            };
-        if running {
+        let imports: Vec<bool> = match &imports {
+            Ok(tasks) => tasks["items"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter(|task| task["fullPath"].as_str() == Some(copy))
+                .map(crate::codec::asm::is_final)
+                .collect(),
+            Err(cause) if bigip_driver_rest::is_absent(cause) => vec![],
+            Err(cause) => return in_doubt(cause.clone()),
+        };
+        if imports.contains(&false) {
             return in_doubt(
                 Problem::new(
                     Class::Unavailable,
@@ -597,19 +745,22 @@ impl<X: HttpExchange> AsmCodec<X> {
                 attempt: attempt.into(),
                 readback: bare(),
             },
-            Ok(None) => Outcome::NotCommitted {
-                proof: Proof::NotSent,
-                cause: Problem::new(
-                    Class::Refused,
-                    "bigip.waf.copy",
-                    format!("the import ended, and {copy} does not exist"),
-                ),
+            Ok(None) => match receipt {
+                Some(Receipt::Apply { sent: true, at, .. })
+                    if imports.is_empty() && !crate::port::expired(*at) =>
+                {
+                    in_doubt(crate::port::possibly_delivered())
+                }
+                _ => Outcome::NotCommitted {
+                    proof: Proof::NotSent,
+                    cause: Problem::new(
+                        Class::Refused,
+                        "bigip.waf.copy",
+                        format!("no import of {copy} runs, and the copy does not exist"),
+                    ),
+                },
             },
-            Err(cause) => Outcome::InDoubt {
-                receipt: None,
-                next_check: next_check(),
-                cause,
-            },
+            Err(cause) => in_doubt(cause),
         }
     }
 
@@ -659,7 +810,7 @@ impl<X: HttpExchange> AsmCodec<X> {
             .driver()
             .send(call, &request, crate::steps::WAF_COPY_DELETE.class)
         {
-            Err(problem) if problem.class != Class::NotFound => Err(problem),
+            Err(problem) if !bigip_driver_rest::is_absent(&problem) => Err(problem),
             _ => Ok(()),
         }
     }
@@ -680,13 +831,13 @@ impl<X: HttpExchange> AsmCodec<X> {
             Ok(self.driver().get(call, &path)?["isModified"].as_bool() == Some(true))
         };
         self.task(call, crate::codec::asm::APPLY_PATH, &link)?;
-        let start = std::time::Instant::now();
+        let start = bigip_call::clock::Instant::now();
         while !modified()? {
             if start.elapsed() >= SETTLE {
                 return Ok(());
             }
             call.check()?;
-            std::thread::sleep(std::time::Duration::from_secs(1));
+            bigip_call::clock::sleep(std::time::Duration::from_secs(1))?;
         }
         self.task(call, crate::codec::asm::APPLY_PATH, &link)?;
         Ok(())

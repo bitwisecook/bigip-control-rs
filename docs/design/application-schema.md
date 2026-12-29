@@ -12,9 +12,42 @@ An application is a set of components, the references between them and the place
 | Resource graph | The planner, or a host that supplies the graph directly | One or more typed resources for each instance. Each resource has its native key, desired value, dependencies and control points. |
 | Operations | The module pack and the driver | Checked writes, policy apply, verification and their inverses |
 
+## Translate application intent to resource shapes
+
+The application schema describes resources and the relationships between them. Module packs translate a component into [kinds](../glossary.rst#term-Kind) and values. The estate planner uses that graph with inventory and placement rules. Execution receives only a checked plan.
+
+<a id="application-schema-flow-diagram"></a>
+
+<!-- diagram: linked plan-flow -->
+
+![Desired resources enter the estate planner. Qualify the preview before admitting checked execution.](../guides/plan-flow.svg)
+
+[Plan a two-site release](../../bindings/python/docs/reference/application/plan.md) · [Define a module pack](application-schema.md#module-packs) · [Diagram source](../guides/plan-flow.dot)
+
+<a id="application-schema-worked-example"></a>
+
+Run the fixture with the Python binding installed. Inspect the east canary and the allocations for both sites in the promotion stage.
+
+```bash
+python bindings/python/examples/estate/estate.py release fixtures/estate/checkout-two-site-release.json
+```
+
+Follow [checkout from application input to deployed objects](checkout-workload.md#application-input). The worked example gives the exact native component fields, their placement and keys, the deployment sequence, and the ownership boundary of each supported workload form.
+
 ## Application document
 
-This example uses five modules at more than one site. Its LTM pack has a registered [customer split mechanism](#how-a-split-becomes-device-changes).
+Start with the [native checkout YAML](diagrams/checkout-workload.yaml).
+The [native parser](../../crates/application/src/native.rs) accepts YAML or
+JSON with `version`, `application`, `owner` and `components`. Add `packs`
+for composite kinds and `dimensions` for repeated components. Compile the
+parsed document with a role binding to its authority. Follow the [checkout
+preview and deployment walkthrough](checkout-workload.md#preview-and-prepare)
+to see where a draft enters checked execution.
+
+The following design sketch shows five modules at more than one site. Its
+LTM pack has a registered [customer split mechanism](#how-a-split-becomes-device-changes).
+Use the checkout YAML above as executable input. The current native parser
+rejects top-level `labels`, `imports` and `release` from this sketch.
 
 ```yaml
 version: 1
@@ -98,7 +131,8 @@ release:
     - {waf-mode: blocking}
 ```
 
-No module, tier or DNS name is mandatory. For one listener on a single HA pair, change the example as follows:
+The design does not require a separate tier or DNS name. To adapt the
+sketch for one listener on a single HA pair, change the following items.
 
 1. Remove `public-name` and `answers`.
 2. Bind `site` to the site of the pair.
@@ -120,7 +154,9 @@ In a release stage, `where` limits the change to the selected dimension values. 
 | `covers` | The default is `object`. `listed` limits the component to the [fields and entries that it lists](#fields-left-out). |
 | `labels`, `requires`, `constraints` | Selection keys, capabilities other than those that the kind implies, and placement limits |
 
-You can also [build a document in code](shared-catalogue.md#how-to-make-changes) with typed classes in each binding language. The result is the same document, with the same validation and digest.
+Use the [native component definition](../../crates/application/src/native.rs)
+for the fields accepted by the current parser. The table also includes
+fields from the wider design. See [typed forms in the language bindings](shared-catalogue.md#how-to-make-changes).
 
 ### References and slots
 
@@ -366,6 +402,8 @@ listener:
 - `snat` is `none`, `automap` or a component of the kind `ltm/snatpool`. It has the place of `source-address-translation`, which takes no plain word. A type that is not one of these, such as `lsn`, cannot be changed.
 - `vlans` in `uses` is a list of VLANs. **Without `vlans-enabled: true` in `spec`, the virtual server listens on every VLAN except these.** With `vlans-enabled: true` and no VLAN, it listens nowhere. The preview says so in `warnings`.
 - A reference in `spec`, such as `defaults-from`, needs its full name: `/Common/http`, and not `http`. The preview refuses a name without a folder, because the device completes it, and then a second preview and a revert see a different value. The members of a SNAT pool can be bare addresses. They go in the partition of the pool.
+- A list in `spec`, such as `rules`, takes references and full paths in one order: `rules: [/Common/_sys_https_redirect, {ref: redirect}]`. (BIG-IP refuses this iRule on a virtual server without an HTTP profile.) Then an object that the document does not make needs no borrowed component. The plan requires the object, and never writes, claims or removes it. If it is absent, the preview has the blocker `bigip.preview.absent`. This is also true for one full path in a field with one kind, such as `default-pool`, but not for a `strategy`.
+- A path does not tell the kind of a monitor or of an interface in `vlans`, so those lists take only references. Add such an object as a borrowed component.
 - The source of an iRule goes in `code`, or in a content artefact through `document`, and not in both. BIG-IP takes only ASCII text in an iRule, also in a comment, so the preview refuses other text and gives its line.
 - Over REST, the application is one transaction. A workload cannot make an iRule over tmsh yet: tmsh takes no iRule in a transaction, so its write has no fence for the claim. The preview refuses the document before anything is sent. Use REST, or make the iRule first and declare it as `management: borrowed`.
 
@@ -444,6 +482,7 @@ routing:
 
 - The report gives the words of the device for the availability, the enabled state and the reason. A disabled object can be available.
 - REST and tmsh give the status of `ltm/virtual`, `ltm/pool` and `ltm/pool/members`. The other kinds are unknown.
+- An archive has no state of the running system. Each object that it has is `Unknown(Unsupported)`, and one that it does not have is `Absent`.
 - The report leaves out a borrowed object, and an entry in `preserved`.
 - Any other failure of a read, such as a lost connection, is an error.
 
@@ -645,7 +684,7 @@ hosts:
     records: {api.example.net: v2, www.example.net: v1, plain.example.net: null}
 ```
 
-Each record is an entry with its own edit, claim and inverse. The stage changes only the records that it lists, and a record with `null` gets no data. `unlisted: preserve` is the default and the only choice. REST writes the whole table under one fence, with the records of other writers as it read them. A record of an `ip` table needs its prefix length, because the device adds one. No device has qualified these writes.
+Each record is an entry with its own edit, claim and inverse. The stage changes only the records that it lists, and a record with `null` gets no data. `unlisted: preserve` is the default and the only choice. REST writes the whole table under one fence, with the records of other writers as it read them. A record of an `ip` table needs its prefix length and the short form of its address, such as `2001:db8::7/128`, because the device keeps that form. The network of all addresses is `0.0.0.0` or `::`, without a prefix. The preview refuses another form and gives the one to use. LAB-124 qualified these writes, but not a write that removes the data of a record.
 
 The concrete compiler has one content codec: the format `irule` for `ltm/rule` and `gtm/rule`. It refuses each other format and kind. It does not yet extract the references of an iRule, so declare them as components.
 

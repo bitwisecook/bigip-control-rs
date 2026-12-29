@@ -79,7 +79,7 @@ private suspend fun read(adaptor: Adaptor): Map<String, Any> {
     val device = adaptor.device("east-a")
     val pool = device.key("ltm/pool", POOL)
     return mapOf("result" to result {
-        device.load(pool).get(pool).orElseThrow().presence().name.lowercase()
+        device.load(pool).observation(pool).orElseThrow().presence().name.lowercase()
     })
 }
 

@@ -1,0 +1,14 @@
+digraph python_model_edit {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    select [label="Transaction.edit"];
+    draft [label="Typed local draft"];
+    field [label="Set a proposed value"];
+    clear [label="Clear the proposed value"];
+    commit [label="Transaction.commit"];
+    select -> draft [label="Open a local draft"];
+    draft -> field;
+    field -> clear [label="Request the default instead"];
+    draft -> commit [style=dashed, label="Separate checked operation"];
+}

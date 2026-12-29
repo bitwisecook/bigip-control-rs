@@ -136,8 +136,10 @@ impl Executor<'_> {
         shared: &Mutex<RunRecord>,
         outcome: &Outcome,
     ) -> Result<(), Problem> {
-        let Outcome::Committed { readback, .. } = outcome else {
-            return Ok(());
+        let (readback, is_committed) = match outcome {
+            Outcome::Committed { readback, .. } => (readback, true),
+            Outcome::Satisfied { readback } => (readback, false),
+            _ => return Ok(()),
         };
         let record = shared.lock().map_err(store_problem)?;
         if record.attempts.is_empty() && record.creation_claims.is_none() {
@@ -151,6 +153,19 @@ impl Executor<'_> {
             )
         })?;
         let unit = Unit::from_json(&attempt.unit)?;
+        if !is_committed {
+            // The tenant is there, so its partition has an owner. After a removal
+            // without an answer the claim stays, because a late request can still
+            // remove a new tenant.
+            return match unit.engine_instance(readback) {
+                Some(instance @ EngineInstance::Made(_))
+                    if bigip_planner::as3::tenant(&unit.key).is_some() =>
+                {
+                    self.settle_engine_instance(&record, &instance, readback)
+                }
+                _ => Ok(()),
+            };
+        }
         self.settle_adopted(&record, &unit)?;
         if let Some(instance) = unit.engine_instance(readback) {
             return self.settle_engine_instance(&record, &instance, readback);

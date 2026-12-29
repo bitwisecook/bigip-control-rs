@@ -29,8 +29,7 @@
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
-use bigip_call::secret::is_secret_field;
-use bigip_control_generator::{Access, Field, Form, Interface, Kind};
+use bigip_control_generator::{Access, Field, Form, Interface, Kind, Shape};
 
 use crate::hosts::{self, Scope};
 
@@ -124,6 +123,8 @@ pub(crate) enum Value {
     Int64(i64),
     /// True or false.
     Bool(bool),
+    /// The words of a list.
+    List(Vec<Box<str>>),
 }
 
 /// One attribute.
@@ -221,7 +222,7 @@ fn block(
     for field in &hosts::fields(kind) {
         // These values belong to the secret resolver. Terraform persists
         // ordinary attribute values in its plan and state.
-        if is_secret_field(&field.id) {
+        if field.secret {
             continue;
         }
         let name = names.add(&field.id, hosts::field(&field.label, reserved))?;
@@ -235,7 +236,7 @@ fn block(
                 kind: part.id.clone(),
                 computed,
                 description: hosts::field_text(field),
-                block: block(interface, &part, computed, true, unfit)?,
+                block: block(interface, part, computed, true, unfit)?,
             });
             continue;
         }
@@ -266,13 +267,16 @@ fn attribute(
     unfit: &mut Vec<(Box<str>, Box<str>, Box<str>)>,
 ) -> Attribute {
     let ty = match field.form {
+        // Terraform and the library both read a number in a text.
+        Form::Integer if field.shape() == Shape::IntegerOrWord => Type::String,
         Form::Integer => Type::Int64,
         Form::Flag => Type::Bool,
-        Form::Links => Type::StringList,
+        Form::Links | Form::List => Type::StringList,
         Form::Text
         | Form::Address
         | Form::Endpoint
         | Form::Network
+        | Form::Target
         | Form::Link
         | Form::Monitors
         | Form::Parts
@@ -317,7 +321,10 @@ fn value(ty: &Type, text: &str) -> Option<Value> {
             "false" => Some(Value::Bool(false)),
             _ => None,
         },
-        Type::StringList => None,
+        Type::StringList => {
+            let words = text.split_whitespace().filter(|word| *word != "none");
+            Some(Value::List(words.map(Into::into).collect()))
+        }
     }
 }
 
@@ -372,6 +379,7 @@ impl Imports {
 
 const SCHEMA: &str = "github.com/hashicorp/terraform-plugin-framework/resource/schema";
 const PLAN: &str = "github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier";
+const ATTR: &str = "github.com/hashicorp/terraform-plugin-framework/attr";
 const TYPES: &str = "github.com/hashicorp/terraform-plugin-framework/types";
 
 /// The name of the type of an attribute in the schema package, and the
@@ -434,6 +442,16 @@ fn render_attribute(out: &mut String, imports: &mut Imports, attribute: &Attribu
             Value::String(text) => format!("{package}.StaticString({})", quote(text)),
             Value::Int64(number) => format!("{package}.StaticInt64({number})"),
             Value::Bool(flag) => format!("{package}.StaticBool({flag})"),
+            Value::List(words) => {
+                let (attr, types) = (imports.use_(ATTR), imports.use_(TYPES));
+                let words = words
+                    .iter()
+                    .map(|word| format!("{types}.StringValue({})", quote(word)));
+                let words = words.collect::<Vec<_>>().join(", ");
+                format!(
+                    "{package}.StaticValue({types}.ListValueMust({types}.StringType, []{attr}.Value{{{words}}}))"
+                )
+            }
         };
         let _ = writeln!(out, "Default: {text},");
     }
@@ -693,18 +711,23 @@ mod tests {
 
     #[test]
     fn each_managed_kind_is_a_resource_or_a_block_and_each_default_fits() {
-        fn reach(block: &Block, kinds: &mut BTreeSet<Box<str>>) {
+        fn reach(block: &Block, kinds: &mut BTreeSet<Box<str>>, read: &mut BTreeSet<Box<str>>) {
             for nested in &block.blocks {
-                kinds.insert(nested.kind.clone());
-                reach(&nested.block, kinds);
+                let found = if nested.computed {
+                    &mut *read
+                } else {
+                    &mut *kinds
+                };
+                found.insert(nested.kind.clone());
+                reach(&nested.block, kinds, read);
             }
         }
         let interface = Interface::built().unwrap();
         let schema = built();
-        let mut kinds = BTreeSet::new();
+        let (mut kinds, mut read) = (BTreeSet::new(), BTreeSet::new());
         for resource in &schema.resources {
             kinds.insert(resource.kind.clone());
-            reach(&resource.block, &mut kinds);
+            reach(&resource.block, &mut kinds, &mut read);
         }
         let managed: BTreeSet<Box<str>> = interface
             .modules
@@ -719,8 +742,24 @@ mod tests {
                 "ltm/profile/client-ssl/cert-key-chain".into(),
             ])
             .collect();
-        assert_eq!(kinds, managed);
+        assert!(kinds.is_subset(&managed), "{kinds:?}");
+        // A block that only the device sets can be of either sort.
+        let missing: Vec<_> = managed.difference(&kinds).collect();
+        assert!(
+            missing.iter().all(|kind| read.contains(*kind)),
+            "{missing:?}"
+        );
         assert_eq!(schema.unfit, []);
+    }
+
+    #[test]
+    fn a_list_of_words_has_its_default_as_a_list() {
+        let interface = Interface::built().unwrap();
+        let files = files(&interface).unwrap();
+        let ltm = &files[std::path::Path::new("internal/schema/zz_ltm.go")];
+        assert!(ltm.contains(
+            "types.ListValueMust(types.StringType, []attr.Value{types.StringValue(\"alpn\"), types.StringValue(\"npn\")})"
+        ));
     }
 
     #[test]

@@ -22,10 +22,13 @@
 //! - **Load.** [`rest_activation`] and [`tmsh_activation`] read the markers
 //!   that the catalogue names, so `load` gives the activation of each owner.
 
+pub(crate) mod draft;
+
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 use bigip_call::{Class, Problem};
+use bigip_conf_tree::objects::quote;
 use bigip_object::{
     Activation, Applier, FieldState, Form, Kind, ObjectRef, Observation, Presence, Unapplied,
     Value, catalogue::Part,
@@ -70,6 +73,9 @@ pub struct Cycle {
     pub members: Vec<Box<str>>,
     /// `kind.field` of a member that is outside the cycle.
     pub outside: Vec<Box<str>>,
+    /// The members that wait for nothing while no other member uses them, so
+    /// a create or a delete of one needs no apply of its own.
+    pub unused: Vec<Box<str>>,
     /// How the device keeps a stored change.
     pub stored: Stored,
     /// The apply.
@@ -113,6 +119,21 @@ impl Cycle {
         let Some(field) = field else { return true };
         let id = format!("{}.{field}", kind.path());
         !self.outside.iter().any(|outside| **outside == *id)
+    }
+
+    /// True when a unit has a change that waits for the apply. The device
+    /// refuses to delete a list that is in use, and a new one has no user yet:
+    /// the unit that adds or removes the user brings the apply.
+    fn waits(&self, unit: &Unit) -> bool {
+        use bigip_planner::Change;
+        unit.operations.is_empty()
+            || unit.operations.iter().any(|op| {
+                // An entry of a list is content, not the list.
+                let kind = &op.target.kind;
+                let whole = matches!(op.change, Change::Create(_) | Change::Delete);
+                let unused = whole && self.unused.iter().any(|one| **one == *kind.path());
+                !unused && self.inside(kind, op.field.as_deref())
+            })
     }
 
     /// The draft of an owner: the same name in the draft folder.
@@ -173,6 +194,7 @@ pub fn cycles() -> &'static [Cycle] {
                     owner: Kind::new(&record.id),
                     members: list("members"),
                     outside: list("outside"),
+                    unused: list("unused"),
                     stored,
                     apply,
                     idempotent: record.get("idempotent") != Some("no"),
@@ -381,26 +403,37 @@ pub fn arrange_with(
         digests: access_digests(baselines, &units),
         list: Vec::new(),
     };
-    for unit in units {
+    let is_copied = |unit: &Unit, cycle: &Cycle| {
+        cycle.apply == Apply::Task
+            && unit.route == crate::codec::asm::ROUTE
+            && !unit.operations.is_empty()
+            && baselines.get(&unit.key).is_some_and(crate::copy::attached)
+            && by_copy(&unit.key, cycle)
+    };
+    let mut rules = draft::Rules::default();
+    for unit in &units {
+        if cycle_of(&unit.key.kind).is_some_and(|cycle| is_copied(unit, cycle)) {
+            rules.copied(&unit.key, &waf_copy(unit));
+        }
+    }
+    for mut unit in units {
         let Some(cycle) = cycle_of(&unit.key.kind) else {
             out.push(unit);
             continue;
         };
-        let inside = unit.operations.is_empty()
-            || unit
-                .operations
-                .iter()
-                .any(|op| cycle.inside(&op.owner().kind, op.field.as_deref()));
+        let inside = cycle.waits(&unit);
         match cycle.apply {
-            Apply::Publish => out.extend(drafted(baselines, cycle, unit)?),
+            Apply::Publish => {
+                rules.write(&mut unit);
+                out.extend(drafted(baselines, cycle, unit)?);
+            }
             // The WAF service takes the apply as the last request of the
             // bulk task of the stores, so both commit together.
             Apply::Task
                 if unit.route == crate::codec::asm::ROUTE && !unit.operations.is_empty() =>
             {
                 pending(baselines, cycle, &unit.key)?;
-                let attached = baselines.get(&unit.key).is_some_and(crate::copy::attached);
-                if attached && by_copy(&unit.key, cycle) {
+                if is_copied(&unit, cycle) {
                     out.extend(waf_copied(baselines, unit, tmsh)?);
                 } else {
                     out.push(applied_in_task(unit));
@@ -452,19 +485,31 @@ pub fn arrange_with(
         }
     }
     compiled(baselines, &mut out, tmsh)?;
-    // Insert each apply after its last store, from the end, so the indexes
-    // hold.
+    insert_applies(baselines, &mut out, applies, &copies.list)?;
+    out.extend(switches(baselines, &copies.list, choices, tmsh)?);
+    draft::join(&mut out, &rules);
+    Ok(out)
+}
+
+/// Inserts the apply of each owner with a revision after its last store.
+fn insert_applies(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    out: &mut Vec<Unit>,
+    mut applies: Vec<(ObjectRef, &Cycle, Driver, usize)>,
+    copies: &[AccessCopy],
+) -> Result<(), Problem> {
     for (owner, cycle, ..) in &applies {
         // A copy that a stopped run left has stores of this same change, and
         // no traffic uses it.
-        if !copies.list.iter().any(|copy| copy.copy == *owner) {
+        if !copies.iter().any(|copy| copy.copy == *owner) {
             pending(baselines, cycle, owner)?;
         }
     }
+    // From the end, so the indexes hold.
     applies.sort_by_key(|entry| std::cmp::Reverse(entry.3));
     for (owner, cycle, driver, at) in applies {
         // A staged copy starts at generation 0.
-        let staged = copies.list.iter().any(|c| c.copy == owner);
+        let staged = copies.iter().any(|c| c.copy == owner);
         let active = baselines
             .get(&owner)
             .and_then(|o| o.activation.as_ref().and_then(|a| a.active))
@@ -475,10 +520,9 @@ pub fn arrange_with(
             Driver::Tmsh => tmsh_increment(owner.clone(), active),
         };
         out.insert(at, apply);
-        exposed_after(&mut out, &owner, at);
+        exposed_after(out, &owner, at);
     }
-    out.extend(switches(baselines, &copies.list, choices, tmsh)?);
-    Ok(out)
+    Ok(())
 }
 
 /// The switch of each copy, and of each object that gets traffic back: the
@@ -497,7 +541,7 @@ fn switches(
         if let Some(cycle) = cycle_of(&original.kind) {
             pending(baselines, cycle, original)?;
         }
-        if crate::codec::asm::is_waf(&original.kind) {
+        if crate::codec::asm::is_policy(&original.kind) {
             out.extend(waf_switch(baselines, copy, original, tmsh)?);
         } else {
             out.extend(access_switch(baselines, copy, original, tmsh));
@@ -506,7 +550,7 @@ fn switches(
     Ok(out)
 }
 
-/// Adds the apply of the firewall after the last store of a rule or a list.
+/// Adds the apply of the firewall after the last store that waits for one.
 /// The compiler also takes what other writers stored, so nothing can wait.
 fn compiled(
     baselines: &BTreeMap<ObjectRef, Observation>,
@@ -519,8 +563,12 @@ fn compiled(
         let Some(cycle) = cycle_of(&unit.key.kind).filter(|cycle| cycle.apply == Apply::Run) else {
             continue;
         };
-        pending(baselines, cycle, &unit.key)?;
         let activation = baselines.get(&unit.key).and_then(|o| o.activation.as_ref());
+        // Without the firewall module, no compiler owns the object.
+        if !cycle.waits(unit) || activation.is_some_and(|a| a.owner == unit.key) {
+            continue;
+        }
+        pending(baselines, cycle, &unit.key)?;
         automatic |= activation.is_some_and(|a| a.applier == Applier::Device);
         found = Some((index, cycle));
     }
@@ -743,6 +791,7 @@ fn access_switch(
                 footprint: vec![server.to_string()],
                 baseline: baseline.and_then(|o| o.provenance.revision),
                 route: route.into(),
+                driver: None,
                 guarantee: Guarantee::AtomicFenced,
                 guard: vec![],
                 joined: vec![],
@@ -775,6 +824,13 @@ fn slash_copy(name: &str, digest: &str) -> String {
     format!("{folder}/{}", crate::copy::copy_name(short, digest))
 }
 
+/// The copy that a change of a WAF policy goes to.
+fn waf_copy(unit: &Unit) -> ObjectRef {
+    let source = unit.key.name.as_deref().unwrap_or_default();
+    let name = crate::copy::copy_name(source, &unit.baseline_digest);
+    ObjectRef::new(unit.key.kind.clone(), &name)
+}
+
 /// The units of a change of a WAF policy that traffic uses: stage a copy,
 /// store the change in it and apply it, then switch each LTM policy that
 /// enables the policy to the copy, with the record of generations.
@@ -794,8 +850,7 @@ fn waf_copied(
             &source,
         ));
     }
-    let copy_name = crate::copy::copy_name(&source_name, &unit.baseline_digest);
-    let copy = ObjectRef::new(source.kind.clone(), &copy_name);
+    let copy = waf_copy(&unit);
     let mut out = vec![crate::copy::waf_copy_unit(&source, &copy)];
     out.push(applied_in_task(rekeyed(unit, &source, &copy)));
     out.extend(waf_switch(baselines, &source, &copy, tmsh)?);
@@ -836,6 +891,7 @@ fn waf_switch(
         let retarget = Unit {
             key: policy.clone(),
             route: route.into(),
+            driver: None,
             guarantee: Guarantee::AtomicFenced,
             baseline: baseline.and_then(|o| o.provenance.revision),
             fence: fence_name(policy, &digest),
@@ -910,7 +966,8 @@ fn pending(
     let Some(observation) = baselines.get(owner) else {
         return Ok(());
     };
-    if observation.presence != Presence::Present {
+    // The state of the firewall is known for a new object too.
+    if observation.presence != Presence::Present && observation.activation.is_none() {
         return Ok(());
     }
     match observation.activation.as_ref().map(|a| a.unapplied) {
@@ -1050,7 +1107,7 @@ fn drafted(
             body: json!({"command": "publish", "name": draft_name}),
         },
         Driver::Tmsh => Step::Tmsh {
-            command: format!("publish {} {draft_name}", owner.kind.as_str()),
+            command: format!("publish {} {}", owner.kind.as_str(), quote(&draft_name)),
         },
     });
     unit.needs.push(Need {
@@ -1103,13 +1160,18 @@ fn create_draft(unit: &Unit, driver: Driver, owner_name: &str) -> Unit {
             body: json!({}),
         },
         Driver::Tmsh => Step::Tmsh {
-            command: format!("modify {} {owner_name} create-draft", owner.kind.as_str()),
+            command: format!(
+                "modify {} {} create-draft",
+                owner.kind.as_str(),
+                quote(owner_name)
+            ),
         },
     };
     let digest = format!("create-draft {}", unit.baseline_digest);
     Unit {
         key: owner.clone(),
         route: unit.route.clone(),
+        driver: None,
         guarantee: Guarantee::AtomicFenced,
         baseline: unit.baseline,
         fence: fence_name(owner, &digest),
@@ -1151,11 +1213,11 @@ fn to_draft(step: &mut Step, owner: &ObjectRef, owner_name: &str, draft_name: &s
             }
         }
         Step::Tmsh { command } | Step::TmshSecret { command, .. } => {
-            let words = format!(" {owner_name}");
+            let words = format!(" {}", quote(owner_name));
             if let Some(at) = command.find(&words) {
                 let end = at + words.len();
                 if command[end..].is_empty() || command[end..].starts_with(' ') {
-                    command.replace_range(at + 1..end, draft_name);
+                    command.replace_range(at + 1..end, &quote(draft_name));
                 }
             }
         }
@@ -1175,11 +1237,13 @@ fn tmsh_increment(owner: ObjectRef, active: Option<u64>) -> Unit {
         footprint: vec![owner.to_string()],
         steps: vec![Step::Tmsh {
             command: format!(
-                "modify {} {name} generation-action increment",
-                owner.kind.as_str()
+                "modify {} {} generation-action increment",
+                owner.kind.as_str(),
+                quote(&name)
             ),
         }],
         route: crate::codec::tmsh::ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::AtomicFenced,
         baseline: active,
         baseline_digest: digest,

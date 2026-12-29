@@ -1,0 +1,13 @@
+digraph python_native_bfd {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    load [label="Device.load\nRead saved BFD configuration"];
+    bfd [label="RoutingBfd\nRead slow timer and member names"];
+    vlan [label="RoutingBfdVlan\nRead the selected VLAN settings"];
+    peer [label="RoutingBfdMultihopPeer\nRead the selected peer settings"];
+    route [label="RoutingBfdLinks.route_domain\nFollow the configured route domain"];
+    load -> bfd;
+    bfd -> vlan;
+    bfd -> peer;
+    bfd -> route;
+}

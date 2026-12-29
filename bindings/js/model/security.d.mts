@@ -9,13 +9,20 @@
  */
 
 import * as $kinds from "./_kinds.mjs";
+import type * as $auth from "./auth.mjs";
+import type * as $cm from "./cm.mjs";
+import type * as $ltm from "./ltm.mjs";
+import type * as $net from "./net.mjs";
+import type * as $sys from "./sys.mjs";
 
 /**
  * security.
  *
  * Kind `security`. Access: refer.
  */
-export class Security extends $kinds.KindObject {
+export class Security extends $kinds.KindObject<
+  "security"
+> {
   static readonly KIND: "security";
   static readonly ACCESS: "refer";
 }
@@ -25,23 +32,43 @@ export class Security extends $kinds.KindObject {
  *
  * Kind `security/analytics/settings`. Access: read.
  */
-export class AnalyticsSettings extends $kinds.KindObject {
+export class AnalyticsSettings extends $kinds.KindObject<
+  "security/analytics/settings"
+> {
   static readonly KIND: "security/analytics/settings";
   static readonly ACCESS: "read";
   /** collect-all-dos-statistic. Default: `disabled`. */
   get collectAllDosStatistic(): string | null;
   /** collected-stats-external-logging. */
-  get collectedStatsExternalLogging(): string | null;
+  get collectedStatsExternalLogging(): boolean | null;
   /** collected-stats-internal-logging. Default: `enabled`. */
-  get collectedStatsInternalLogging(): string | null;
+  get collectedStatsInternalLogging(): boolean | null;
   /** tm-name. */
   get tmName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** publisher. */
-  get publisher(): string | null;
+  get publisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `publisher` gives, also if the load did not read the object. */
+  get publisherName(): string | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
+  /** dns-collect-stats. Default: `enabled`. */
+  get dnsCollectStats(): string | null;
+  /** dosl3-collect-stats. Default: `enabled`. */
+  get dosl3CollectStats(): string | null;
+  /** fw-acl-collect-stats. Default: `enabled`. */
+  get fwAclCollectStats(): string | null;
+  /** fw-drops-collect-stats. Default: `enabled`. */
+  get fwDropsCollectStats(): string | null;
+  /** ip-reputation-collect-stats. Default: `enabled`. */
+  get ipReputationCollectStats(): string | null;
+  /** sip-collect-stats. Default: `enabled`. */
+  get sipCollectStats(): string | null;
 }
 
 /**
@@ -49,7 +76,9 @@ export class AnalyticsSettings extends $kinds.KindObject {
  *
  * Kind `security/anti-fraud/engine-update`. Access: read.
  */
-export class AntiFraudEngineUpdate extends $kinds.KindObject {
+export class AntiFraudEngineUpdate extends $kinds.KindObject<
+  "security/anti-fraud/engine-update"
+> {
   static readonly KIND: "security/anti-fraud/engine-update";
   static readonly ACCESS: "read";
   /** current-version-create-datetime. */
@@ -58,20 +87,24 @@ export class AntiFraudEngineUpdate extends $kinds.KindObject {
   get downloadAvailable(): string | null;
   /** file. */
   get file(): string | null;
-  /** install-datetime. */
-  get installDatetime(): string | null;
-  /** install-user. */
-  get installUser(): string | null;
+  /** install-datetime. Unit: seconds since 1970. The device sets it. */
+  get installDatetime(): Date | null;
+  /** install-user. The device sets it. */
+  get installUser(): $auth.User | null;
+  /** The full path that `installUser` gives, also if the load did not read the object. */
+  get installUserName(): string | null;
   /** message. */
   get message(): string | null;
   /** tm-name. */
   get tmName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** progress-status. Default: `none`. */
   get progressStatus(): string | null;
-  /** progress-status-datetime. */
-  get progressStatusDatetime(): string | null;
+  /** progress-status-datetime. Unit: seconds since 1970. The device sets it. */
+  get progressStatusDatetime(): Date | null;
   /** readme. */
   get readme(): string | null;
 }
@@ -81,23 +114,31 @@ export class AntiFraudEngineUpdate extends $kinds.KindObject {
  *
  * Kind `security/anti-fraud/profile`. Access: read.
  */
-export class AntiFraudProfile extends $kinds.KindObject {
+export class AntiFraudProfile extends $kinds.KindObject<
+  "security/anti-fraud/profile"
+> {
   static readonly KIND: "security/anti-fraud/profile";
   static readonly ACCESS: "read";
   /** alert-client-side-caching. Default: `enabled`. */
-  get alertClientSideCaching(): string | null;
+  get alertClientSideCaching(): boolean | null;
   /** alert-identifier. */
   get alertIdentifier(): string | null;
   /** alert-path. Default: `/rstats/`. */
   get alertPath(): string | null;
   /** alert-pool. */
-  get alertPool(): string | null;
+  get alertPool(): $ltm.Pool | null;
+  /** The full path that `alertPool` gives, also if the load did not read the object. */
+  get alertPoolName(): string | null;
   /** alert-publisher. */
-  get alertPublisher(): string | null;
+  get alertPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `alertPublisher` gives, also if the load did not read the object. */
+  get alertPublisherName(): string | null;
   /** alert-token-header. Default: `Alert-Token`. */
   get alertTokenHeader(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** before-load-function. */
   get beforeLoadFunction(): string | null;
   /** case-insensitive. Default: `false`. */
@@ -107,53 +148,129 @@ export class AntiFraudProfile extends $kinds.KindObject {
   /** check-path-info. Default: `disabled`. */
   get checkPathInfo(): string | null;
   /** cloud-service-pool. */
-  get cloudServicePool(): string | null;
+  get cloudServicePool(): $ltm.Pool | null;
+  /** The full path that `cloudServicePool` gives, also if the load did not read the object. */
+  get cloudServicePoolName(): string | null;
   /** config-location. Default: `/UGZKSAIVUD/`. */
   get configLocation(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): AntiFraudProfile | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** encryption-staging-mode. Default: `disabled`. */
-  get encryptionStagingMode(): string | null;
+  get encryptionStagingMode(): boolean | null;
   /** gui-type-bitmask. Default: `30`. */
-  get guiTypeBitmask(): bigint | null;
+  get guiTypeBitmask(): number | null;
   /** inspected-users. */
   get inspectedUsers(): string | null;
   /** javascript-location. Default: `/NJIUYTGHN/`. */
   get javascriptLocation(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** risk-engine-publisher. */
-  get riskEnginePublisher(): string | null;
+  get riskEnginePublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `riskEnginePublisher` gives, also if the load did not read the object. */
+  get riskEnginePublisherName(): string | null;
   /** suggested-username-header. Default: `Ajax-Username`. */
   get suggestedUsernameHeader(): string | null;
   /** trigger-irule. Default: `disabled`. */
-  get triggerIrule(): string | null;
+  get triggerIrule(): $kinds.Word<"enabled" | "disabled"> | null;
   /** whitelist-custom-alerts. */
-  get whitelistCustomAlerts(): string | null;
+  get whitelistCustomAlerts(): readonly string[] | null;
   /** users. */
-  get users(): string | null;
+  get users(): $kinds.Parts<AntiFraudProfileUser>;
+  /** dummy-alert-html-maximum-length. */
+  get dummyAlertHtmlMaximumLength(): number | null;
+  /** geolocation. */
+  get geolocation(): boolean | null;
+  /** javascript-grace-threshold. */
+  get javascriptGraceThreshold(): number | null;
+  /** javascript-removal-location. */
+  get javascriptRemovalLocation(): string | null;
+  /** local-syslog-publisher. */
+  get localSyslogPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `localSyslogPublisher` gives, also if the load did not read the object. */
+  get localSyslogPublisherName(): string | null;
+  /** referrer-info-header. */
+  get referrerInfoHeader(): string | null;
+  /** risk-engine-path. */
+  get riskEnginePath(): string | null;
 }
 
 /**
  * security/anti-fraud/profile/rules.
  *
- * Kind `security/anti-fraud/profile/rules`. Access: refer.
+ * Kind `security/anti-fraud/profile/rules`. Access: read.
  */
-export class AntiFraudProfileRules extends $kinds.KindObject {
+export class AntiFraudProfileRule extends $kinds.KindObject<
+  "security/anti-fraud/profile/rules"
+> {
   static readonly KIND: "security/anti-fraud/profile/rules";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** action. Default: `web-service`. */
+  get action(): string | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** duration. Default: `1440`. */
+  get duration(): number | null;
+  /** enforce-policy. Default: `time-limited`. */
+  get enforcePolicy(): string | null;
+  /** min-score. */
+  get minScore(): number | null;
+  /** payload. Default: `username=%USERNAME%&client_ip=%CLIENT_IP%&event_type=%EVENT_TYPE%&score=%SCORE%&host=%HOST%&application_cookies=%APPLICATION_COOKIES%&transaction_id=%TRANSACTION_ID%&fingerprint=%FINGERPRINT%`. */
+  get payload(): string | null;
+  /** pool. */
+  get pool(): $ltm.Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
+  /** publisher. */
+  get publisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `publisher` gives, also if the load did not read the object. */
+  get publisherName(): string | null;
+  /** url. */
+  get url(): string | null;
 }
 
 /**
  * security/anti-fraud/profile/urls.
  *
- * Kind `security/anti-fraud/profile/urls`. Access: refer.
+ * Kind `security/anti-fraud/profile/urls`. Access: read.
  */
-export class AntiFraudProfileUrls extends $kinds.KindObject {
+export class AntiFraudProfileUrl extends $kinds.KindObject<
+  "security/anti-fraud/profile/urls"
+> {
   static readonly KIND: "security/anti-fraud/profile/urls";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** name. */
+  get nameValue(): string | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** include-query-string. Default: `disabled`. */
+  get includeQueryString(): $kinds.Word<"enabled" | "disabled"> | null;
+  /** inject-javascript. Default: `enabled`. */
+  get injectJavascript(): $kinds.Word<"enabled" | "disabled"> | null;
+  /** mobilesafe-encryption. Default: `disabled`. */
+  get mobilesafeEncryption(): $kinds.Word<"enabled" | "disabled"> | null;
+  /** priority. */
+  get priority(): number | null;
+  /** type. Default: `explicit`. */
+  get type(): $kinds.Word<"explicit" | "wildcard"> | null;
+  /** before-load-function. */
+  get beforeLoadFunction(): string | null;
+  /** destination-urls. */
+  get destinationUrls(): readonly string[] | null;
+  /** fallback-to-base-url. */
+  get fallbackToBaseUrl(): boolean | null;
 }
 
 /**
@@ -161,11 +278,15 @@ export class AntiFraudProfileUrls extends $kinds.KindObject {
  *
  * Kind `security/anti-fraud/profile/users`. Access: read.
  */
-export class AntiFraudProfileUsers extends $kinds.KindObject {
+export class AntiFraudProfileUser extends $kinds.KindObject<
+  "security/anti-fraud/profile/users"
+> {
   static readonly KIND: "security/anti-fraud/profile/users";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): AntiFraudProfile;
   /** modes. */
-  get modes(): string | null;
+  get modes(): $kinds.Parts<AntiFraudProfileUserMode>;
 }
 
 /**
@@ -173,11 +294,15 @@ export class AntiFraudProfileUsers extends $kinds.KindObject {
  *
  * Kind `security/anti-fraud/profile/users/modes`. Access: read.
  */
-export class AntiFraudProfileUsersModes extends $kinds.KindObject {
+export class AntiFraudProfileUserMode extends $kinds.KindObject<
+  "security/anti-fraud/profile/users/modes"
+> {
   static readonly KIND: "security/anti-fraud/profile/users/modes";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): AntiFraudProfileUser;
   /** duration. */
-  get duration(): bigint | null;
+  get duration(): number | null;
   /** enforce-policy. */
   get enforcePolicy(): string | null;
   /** first-login-time. */
@@ -189,7 +314,9 @@ export class AntiFraudProfileUsersModes extends $kinds.KindObject {
  *
  * Kind `security/anti-fraud/signatures-update`. Access: read.
  */
-export class AntiFraudSignaturesUpdate extends $kinds.KindObject {
+export class AntiFraudSignaturesUpdate extends $kinds.KindObject<
+  "security/anti-fraud/signatures-update"
+> {
   static readonly KIND: "security/anti-fraud/signatures-update";
   static readonly ACCESS: "read";
   /** current-version-create-datetime. */
@@ -198,24 +325,28 @@ export class AntiFraudSignaturesUpdate extends $kinds.KindObject {
   get downloadAvailable(): string | null;
   /** file. */
   get file(): string | null;
-  /** install-datetime. */
-  get installDatetime(): string | null;
-  /** install-user. */
-  get installUser(): string | null;
+  /** install-datetime. Unit: seconds since 1970. The device sets it. */
+  get installDatetime(): Date | null;
+  /** install-user. The device sets it. */
+  get installUser(): $auth.User | null;
+  /** The full path that `installUser` gives, also if the load did not read the object. */
+  get installUserName(): string | null;
   /** message. */
   get message(): string | null;
   /** tm-name. */
   get tmName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** progress-status. Default: `none`. */
   get progressStatus(): string | null;
-  /** progress-status-datetime. */
-  get progressStatusDatetime(): string | null;
+  /** progress-status-datetime. Unit: seconds since 1970. The device sets it. */
+  get progressStatusDatetime(): Date | null;
   /** readme. */
   get readme(): string | null;
   /** update-automatically. Default: `disabled`. */
-  get updateAutomatically(): string | null;
+  get updateAutomatically(): boolean | null;
 }
 
 /**
@@ -223,7 +354,9 @@ export class AntiFraudSignaturesUpdate extends $kinds.KindObject {
  *
  * Kind `security/blacklist-publisher/all-blacklist-publisher`. Access: refer.
  */
-export class BlacklistPublisherAllBlacklistPublisher extends $kinds.KindObject {
+export class BlacklistPublisherAllBlacklistPublisher extends $kinds.KindObject<
+  "security/blacklist-publisher/all-blacklist-publisher"
+> {
   static readonly KIND: "security/blacklist-publisher/all-blacklist-publisher";
   static readonly ACCESS: "refer";
 }
@@ -234,14 +367,20 @@ export class BlacklistPublisherAllBlacklistPublisher extends $kinds.KindObject {
  * Kind `security/blacklist-publisher/blacklist-publisher-stats`. Access: read.
  */
 export class BlacklistPublisherBlacklistPublisherStats
-  extends $kinds.KindObject {
+  extends $kinds.KindObject<
+    "security/blacklist-publisher/blacklist-publisher-stats"
+  > {
   static readonly KIND:
     "security/blacklist-publisher/blacklist-publisher-stats";
   static readonly ACCESS: "read";
   /** category-name. */
-  get categoryName(): string | null;
+  get categoryName(): BlacklistPublisherCategory | null;
+  /** The full path that `categoryName` gives, also if the load did not read the object. */
+  get categoryNameName(): string | null;
   /** profile-name. */
-  get profileName(): string | null;
+  get profileName(): BlacklistPublisherProfile | null;
+  /** The full path that `profileName` gives, also if the load did not read the object. */
+  get profileNameName(): string | null;
 }
 
 /**
@@ -249,7 +388,9 @@ export class BlacklistPublisherBlacklistPublisherStats
  *
  * Kind `security/blacklist-publisher/by-addr`. Access: refer.
  */
-export class BlacklistPublisherByAddr extends $kinds.KindObject {
+export class BlacklistPublisherByAddr extends $kinds.KindObject<
+  "security/blacklist-publisher/by-addr"
+> {
   static readonly KIND: "security/blacklist-publisher/by-addr";
   static readonly ACCESS: "refer";
 }
@@ -259,7 +400,9 @@ export class BlacklistPublisherByAddr extends $kinds.KindObject {
  *
  * Kind `security/blacklist-publisher/by-category`. Access: refer.
  */
-export class BlacklistPublisherByCategory extends $kinds.KindObject {
+export class BlacklistPublisherByCategory extends $kinds.KindObject<
+  "security/blacklist-publisher/by-category"
+> {
   static readonly KIND: "security/blacklist-publisher/by-category";
   static readonly ACCESS: "refer";
 }
@@ -269,15 +412,21 @@ export class BlacklistPublisherByCategory extends $kinds.KindObject {
  *
  * Kind `security/blacklist-publisher/category`. Access: read.
  */
-export class BlacklistPublisherCategory extends $kinds.KindObject {
+export class BlacklistPublisherCategory extends $kinds.KindObject<
+  "security/blacklist-publisher/category"
+> {
   static readonly KIND: "security/blacklist-publisher/category";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** profile-names. */
-  get profileNames(): $kinds.Links | null;
+  get profileNames(): $kinds.Links<BlacklistPublisherProfile>;
 }
 
 /**
@@ -285,41 +434,79 @@ export class BlacklistPublisherCategory extends $kinds.KindObject {
  *
  * Kind `security/blacklist-publisher/profile`. Access: read.
  */
-export class BlacklistPublisherProfile extends $kinds.KindObject {
+export class BlacklistPublisherProfile extends $kinds.KindObject<
+  "security/blacklist-publisher/profile"
+> {
   static readonly KIND: "security/blacklist-publisher/profile";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** route-advertisement-nexthop. */
   get routeAdvertisementNexthop(): string | null;
   /** route-domain. */
-  get routeDomain(): string | null;
+  get routeDomain(): $net.RouteDomain | null;
+  /** The full path that `routeDomain` gives, also if the load did not read the object. */
+  get routeDomainName(): string | null;
   /** traffic-group. Default: `none`. */
-  get trafficGroup(): string | null;
+  get trafficGroup(): $cm.TrafficGroup | null;
+  /** The full path that `trafficGroup` gives, also if the load did not read the object. */
+  get trafficGroupName(): string | null;
+  /** bgp-flowspec-advertisement-action. */
+  get bgpFlowspecAdvertisementAction():
+    | $kinds.Word<"drop" | "rate-limit" | "qos">
+    | null;
+  /** bgp-flowspec-dscp-value. */
+  get bgpFlowspecDscpValue(): number | null;
+  /** bgp-flowspec-rate-limit. */
+  get bgpFlowspecRateLimit(): number | null;
+  /** route-advertisement-nexthop-v6. */
+  get routeAdvertisementNexthopV6(): string | null;
 }
 
 /**
  * security/bot-defense/anomaly.
  *
- * Kind `security/bot-defense/anomaly`. Access: refer.
+ * Kind `security/bot-defense/anomaly`. Access: read.
  */
-export class BotDefenseAnomaly extends $kinds.KindObject {
+export class BotDefenseAnomaly extends $kinds.KindObject<
+  "security/bot-defense/anomaly"
+> {
   static readonly KIND: "security/bot-defense/anomaly";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** category. */
+  get category(): BotDefenseAnomalyCategory | null;
+  /** The full path that `category` gives, also if the load did not read the object. */
+  get categoryName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** type. */
+  get type(): string | null;
 }
 
 /**
  * security/bot-defense/anomaly-category.
  *
- * Kind `security/bot-defense/anomaly-category`. Access: refer.
+ * Kind `security/bot-defense/anomaly-category`. Access: read.
  */
-export class BotDefenseAnomalyCategory extends $kinds.KindObject {
+export class BotDefenseAnomalyCategory extends $kinds.KindObject<
+  "security/bot-defense/anomaly-category"
+> {
   static readonly KIND: "security/bot-defense/anomaly-category";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** description. */
+  get description(): string | null;
+  /** tm-class. */
+  get tmClass(): BotDefenseClass | null;
+  /** The full path that `tmClass` gives, also if the load did not read the object. */
+  get tmClassName(): string | null;
 }
 
 /**
@@ -327,35 +514,53 @@ export class BotDefenseAnomalyCategory extends $kinds.KindObject {
  *
  * Kind `security/bot-defense/asm-profile`. Access: read.
  */
-export class BotDefenseAsmProfile extends $kinds.KindObject {
+export class BotDefenseAsmProfile extends $kinds.KindObject<
+  "security/bot-defense/asm-profile"
+> {
   static readonly KIND: "security/bot-defense/asm-profile";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** flags. Default: `0`. */
-  get flags(): bigint | null;
+  get flags(): number | null;
   /** inject-javascript. Default: `disabled`. */
-  get injectJavascript(): string | null;
+  get injectJavascript(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** send-brute-force-challenge. Default: `disabled`. */
-  get sendBruteForceChallenge(): string | null;
+  get sendBruteForceChallenge(): boolean | null;
   /** send-javascript-challenge. Default: `disabled`. */
-  get sendJavascriptChallenge(): string | null;
+  get sendJavascriptChallenge(): boolean | null;
   /** send-javascript-efoxy. Default: `disabled`. */
-  get sendJavascriptEfoxy(): string | null;
+  get sendJavascriptEfoxy(): boolean | null;
   /** send-javascript-fingerprint. Default: `disabled`. */
-  get sendJavascriptFingerprint(): string | null;
+  get sendJavascriptFingerprint(): boolean | null;
+  /** clientside-in-use. */
+  get clientsideInUse(): string | null;
+  /** persistent-data-validity-period. */
+  get persistentDataValidityPeriod(): number | null;
 }
 
 /**
  * security/bot-defense/class.
  *
- * Kind `security/bot-defense/class`. Access: refer.
+ * Kind `security/bot-defense/class`. Access: read.
  */
-export class BotDefenseClass extends $kinds.KindObject {
+export class BotDefenseClass extends $kinds.KindObject<
+  "security/bot-defense/class"
+> {
   static readonly KIND: "security/bot-defense/class";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** description. */
+  get description(): string | null;
+  /** templates. */
+  get templates(): $kinds.Parts<BotDefenseClassTemplate>;
+  /** type. */
+  get type(): string | null;
 }
 
 /**
@@ -363,19 +568,45 @@ export class BotDefenseClass extends $kinds.KindObject {
  *
  * Kind `security/bot-defense/class/templates`. Access: refer.
  */
-export class BotDefenseClassTemplates extends $kinds.KindObject {
+export class BotDefenseClassTemplate extends $kinds.KindObject<
+  "security/bot-defense/class/templates"
+> {
   static readonly KIND: "security/bot-defense/class/templates";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): BotDefenseClass;
 }
 
 /**
  * security/bot-defense/micro-service.
  *
- * Kind `security/bot-defense/micro-service`. Access: refer.
+ * Kind `security/bot-defense/micro-service`. Access: read.
  */
-export class BotDefenseMicroService extends $kinds.KindObject {
+export class BotDefenseMicroService extends $kinds.KindObject<
+  "security/bot-defense/micro-service"
+> {
   static readonly KIND: "security/bot-defense/micro-service";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** action. */
+  get action(): string | null;
+  /** anomaly. */
+  get anomaly(): BotDefenseAnomaly | null;
+  /** The full path that `anomaly` gives, also if the load did not read the object. */
+  get anomalyName(): string | null;
+  /** classes. */
+  get classes(): $kinds.Parts<BotDefenseMicroServiceClass>;
+  /** description. */
+  get description(): string | null;
+  /** detection-threshold. */
+  get detectionThreshold(): number | null;
+  /** detection-time. */
+  get detectionTime(): number | null;
+  /** intent. */
+  get intent(): string | null;
+  /** mitigation-time. */
+  get mitigationTime(): number | null;
+  /** type. */
+  get type(): string | null;
 }
 
 /**
@@ -383,41 +614,152 @@ export class BotDefenseMicroService extends $kinds.KindObject {
  *
  * Kind `security/bot-defense/micro-service/classes`. Access: refer.
  */
-export class BotDefenseMicroServiceClasses extends $kinds.KindObject {
+export class BotDefenseMicroServiceClass extends $kinds.KindObject<
+  "security/bot-defense/micro-service/classes"
+> {
   static readonly KIND: "security/bot-defense/micro-service/classes";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): BotDefenseMicroService;
 }
 
 /**
  * security/bot-defense/profile.
  *
- * Kind `security/bot-defense/profile`. Access: refer.
+ * Kind `security/bot-defense/profile`. Access: read.
  */
-export class BotDefenseProfile extends $kinds.KindObject {
+export class BotDefenseProfile extends $kinds.KindObject<
+  "security/bot-defense/profile"
+> {
   static readonly KIND: "security/bot-defense/profile";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** allow-browser-access. */
+  get allowBrowserAccess(): boolean | null;
+  /** anomaly-category-overrides. */
+  get anomalyCategoryOverrides(): $kinds.Parts<
+    BotDefenseProfileAnomalyCategoryOverride
+  >;
+  /** anomaly-overrides. */
+  get anomalyOverrides(): $kinds.Parts<BotDefenseProfileAnomalyOverride>;
+  /** api-access-strict-mitigation. */
+  get apiAccessStrictMitigation(): boolean | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** browser-mitigation-action. */
+  get browserMitigationAction():
+    | $kinds.Word<"block" | "honeypot-page" | "redirect-to-pool" | "tcp-reset">
+    | null;
+  /** class-overrides. */
+  get classOverrides(): $kinds.Parts<BotDefenseProfileClassOverride>;
+  /** cross-domain-requests. */
+  get crossDomainRequests():
+    | $kinds.Word<"allow-all" | "validate-bulk" | "validate-upon-request">
+    | null;
+  /** defaults-from. */
+  get defaultsFrom(): BotDefenseProfile | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** deviceid-mode. */
+  get deviceidMode():
+    | $kinds.Word<"generate-after-access" | "generate-before-access" | "none">
+    | null;
+  /** dos-attack-strict-mitigation. */
+  get dosAttackStrictMitigation(): boolean | null;
+  /** enforcement-mode. */
+  get enforcementMode(): $kinds.Word<"blocking" | "transparent"> | null;
+  /** enforcement-readiness-period. */
+  get enforcementReadinessPeriod(): number | null;
+  /** external-domains. */
+  get externalDomains(): $kinds.Parts<BotDefenseProfileExternalDomain>;
+  /** grace-period. */
+  get gracePeriod(): number | null;
+  /** micro-services. */
+  get microServices(): $kinds.Parts<BotDefenseProfileMicroService>;
+  /** perform-challenge-in-transparent. */
+  get performChallengeInTransparent(): boolean | null;
+  /** redirect-to-pool-name. */
+  get redirectToPoolName(): $ltm.Pool | null;
+  /** The full path that `redirectToPoolName` gives, also if the load did not read the object. */
+  get redirectToPoolNameName(): string | null;
+  /** signature-category-overrides. */
+  get signatureCategoryOverrides(): $kinds.Parts<
+    BotDefenseProfileSignatureCategoryOverride
+  >;
+  /** signature-overrides. */
+  get signatureOverrides(): $kinds.Parts<BotDefenseProfileSignatureOverride>;
+  /** signature-staging-upon-update. */
+  get signatureStagingUponUpdate(): boolean | null;
+  /** single-page-application. */
+  get singlePageApplication(): boolean | null;
+  /** site-domains. */
+  get siteDomains(): $kinds.Parts<BotDefenseProfileSiteDomain>;
+  /** staged-signatures. */
+  get stagedSignatures(): $kinds.Parts<BotDefenseProfileStagedSignature>;
+  /** template. */
+  get template(): $kinds.Word<"balanced" | "relaxed" | "strict"> | null;
+  /** whitelist. */
+  get whitelist(): $kinds.Parts<BotDefenseProfileWhitelist>;
 }
 
 /**
  * security/bot-defense/profile/anomaly-category-overrides.
  *
- * Kind `security/bot-defense/profile/anomaly-category-overrides`. Access: refer.
+ * Kind `security/bot-defense/profile/anomaly-category-overrides`. Access: read.
  */
-export class BotDefenseProfileAnomalyCategoryOverrides
-  extends $kinds.KindObject {
+export class BotDefenseProfileAnomalyCategoryOverride extends $kinds.KindObject<
+  "security/bot-defense/profile/anomaly-category-overrides"
+> {
   static readonly KIND:
     "security/bot-defense/profile/anomaly-category-overrides";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): BotDefenseProfile;
+  /** action. */
+  get action():
+    | $kinds.Word<
+      | "alarm"
+      | "block"
+      | "captcha"
+      | "none"
+      | "tcp-reset"
+      | "redirect-to-pool"
+      | "honeypot-page"
+    >
+    | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
  * security/bot-defense/profile/anomaly-overrides.
  *
- * Kind `security/bot-defense/profile/anomaly-overrides`. Access: refer.
+ * Kind `security/bot-defense/profile/anomaly-overrides`. Access: read.
  */
-export class BotDefenseProfileAnomalyOverrides extends $kinds.KindObject {
+export class BotDefenseProfileAnomalyOverride extends $kinds.KindObject<
+  "security/bot-defense/profile/anomaly-overrides"
+> {
   static readonly KIND: "security/bot-defense/profile/anomaly-overrides";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): BotDefenseProfile;
+  /** action. */
+  get action():
+    | $kinds.Word<
+      | "alarm"
+      | "block"
+      | "captcha"
+      | "none"
+      | "tcp-reset"
+      | "redirect-to-pool"
+      | "honeypot-page"
+    >
+    | null;
 }
 
 /**
@@ -425,9 +767,13 @@ export class BotDefenseProfileAnomalyOverrides extends $kinds.KindObject {
  *
  * Kind `security/bot-defense/profile/class-overrides`. Access: refer.
  */
-export class BotDefenseProfileClassOverrides extends $kinds.KindObject {
+export class BotDefenseProfileClassOverride extends $kinds.KindObject<
+  "security/bot-defense/profile/class-overrides"
+> {
   static readonly KIND: "security/bot-defense/profile/class-overrides";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): BotDefenseProfile;
 }
 
 /**
@@ -435,19 +781,71 @@ export class BotDefenseProfileClassOverrides extends $kinds.KindObject {
  *
  * Kind `security/bot-defense/profile/external-domains`. Access: refer.
  */
-export class BotDefenseProfileExternalDomains extends $kinds.KindObject {
+export class BotDefenseProfileExternalDomain extends $kinds.KindObject<
+  "security/bot-defense/profile/external-domains"
+> {
   static readonly KIND: "security/bot-defense/profile/external-domains";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): BotDefenseProfile;
 }
 
 /**
  * security/bot-defense/profile/micro-services.
  *
- * Kind `security/bot-defense/profile/micro-services`. Access: refer.
+ * Kind `security/bot-defense/profile/micro-services`. Access: read.
  */
-export class BotDefenseProfileMicroServices extends $kinds.KindObject {
+export class BotDefenseProfileMicroService extends $kinds.KindObject<
+  "security/bot-defense/profile/micro-services"
+> {
   static readonly KIND: "security/bot-defense/profile/micro-services";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): BotDefenseProfile;
+  /** action. */
+  get action():
+    | $kinds.Word<
+      | "alarm"
+      | "block"
+      | "captcha"
+      | "none"
+      | "tcp-reset"
+      | "redirect-to-pool"
+      | "honeypot-page"
+    >
+    | null;
+  /** allow-browser-access. */
+  get allowBrowserAccess(): boolean | null;
+  /** browser-mitigation-action. */
+  get browserMitigationAction():
+    | $kinds.Word<"block" | "honeypot-page" | "redirect-to-pool" | "tcp-reset">
+    | null;
+  /** class-overrides. */
+  get classOverrides(): $kinds.Parts<
+    BotDefenseProfileMicroServiceClassOverride
+  >;
+  /** description. */
+  get description(): string | null;
+  /** detection-threshold. */
+  get detectionThreshold(): number | null;
+  /** detection-time. */
+  get detectionTime(): number | null;
+  /** enforcement-mode. */
+  get enforcementMode():
+    | $kinds.Word<"blocking" | "profile-default" | "transparent">
+    | null;
+  /** hostname. */
+  get hostname(): string | null;
+  /** match-order. */
+  get matchOrder(): number | null;
+  /** mitigation-time. */
+  get mitigationTime(): number | null;
+  /** type. */
+  get type(): BotDefenseMicroService | null;
+  /** The full path that `type` gives, also if the load did not read the object. */
+  get typeName(): string | null;
+  /** urls. */
+  get urls(): $kinds.Parts<BotDefenseProfileMicroServiceUrl>;
 }
 
 /**
@@ -455,43 +853,90 @@ export class BotDefenseProfileMicroServices extends $kinds.KindObject {
  *
  * Kind `security/bot-defense/profile/micro-services/class-overrides`. Access: refer.
  */
-export class BotDefenseProfileMicroServicesClassOverrides
-  extends $kinds.KindObject {
+export class BotDefenseProfileMicroServiceClassOverride
+  extends $kinds.KindObject<
+    "security/bot-defense/profile/micro-services/class-overrides"
+  > {
   static readonly KIND:
     "security/bot-defense/profile/micro-services/class-overrides";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): BotDefenseProfileMicroService;
 }
 
 /**
  * security/bot-defense/profile/micro-services/urls.
  *
- * Kind `security/bot-defense/profile/micro-services/urls`. Access: refer.
+ * Kind `security/bot-defense/profile/micro-services/urls`. Access: read.
  */
-export class BotDefenseProfileMicroServicesUrls extends $kinds.KindObject {
+export class BotDefenseProfileMicroServiceUrl extends $kinds.KindObject<
+  "security/bot-defense/profile/micro-services/urls"
+> {
   static readonly KIND: "security/bot-defense/profile/micro-services/urls";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): BotDefenseProfileMicroService;
+  /** match-order. */
+  get matchOrder(): number | null;
+  /** url. */
+  get url(): string | null;
 }
 
 /**
  * security/bot-defense/profile/signature-category-overrides.
  *
- * Kind `security/bot-defense/profile/signature-category-overrides`. Access: refer.
+ * Kind `security/bot-defense/profile/signature-category-overrides`. Access: read.
  */
-export class BotDefenseProfileSignatureCategoryOverrides
-  extends $kinds.KindObject {
+export class BotDefenseProfileSignatureCategoryOverride
+  extends $kinds.KindObject<
+    "security/bot-defense/profile/signature-category-overrides"
+  > {
   static readonly KIND:
     "security/bot-defense/profile/signature-category-overrides";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): BotDefenseProfile;
+  /** action. */
+  get action():
+    | $kinds.Word<
+      | "alarm"
+      | "block"
+      | "captcha"
+      | "none"
+      | "tcp-reset"
+      | "redirect-to-pool"
+      | "honeypot-page"
+    >
+    | null;
 }
 
 /**
  * security/bot-defense/profile/signature-overrides.
  *
- * Kind `security/bot-defense/profile/signature-overrides`. Access: refer.
+ * Kind `security/bot-defense/profile/signature-overrides`. Access: read.
  */
-export class BotDefenseProfileSignatureOverrides extends $kinds.KindObject {
+export class BotDefenseProfileSignatureOverride extends $kinds.KindObject<
+  "security/bot-defense/profile/signature-overrides"
+> {
   static readonly KIND: "security/bot-defense/profile/signature-overrides";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): BotDefenseProfile;
+  /** action. */
+  get action():
+    | $kinds.Word<
+      | "alarm"
+      | "block"
+      | "captcha"
+      | "none"
+      | "rate-limit"
+      | "tcp-reset"
+      | "redirect-to-pool"
+      | "honeypot-page"
+    >
+    | null;
+  /** rate-limit-tps. */
+  get rateLimitTps(): number | null;
 }
 
 /**
@@ -499,69 +944,155 @@ export class BotDefenseProfileSignatureOverrides extends $kinds.KindObject {
  *
  * Kind `security/bot-defense/profile/site-domains`. Access: refer.
  */
-export class BotDefenseProfileSiteDomains extends $kinds.KindObject {
+export class BotDefenseProfileSiteDomain extends $kinds.KindObject<
+  "security/bot-defense/profile/site-domains"
+> {
   static readonly KIND: "security/bot-defense/profile/site-domains";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): BotDefenseProfile;
 }
 
 /**
  * security/bot-defense/profile/staged-signatures.
  *
- * Kind `security/bot-defense/profile/staged-signatures`. Access: refer.
+ * Kind `security/bot-defense/profile/staged-signatures`. Access: read.
  */
-export class BotDefenseProfileStagedSignatures extends $kinds.KindObject {
+export class BotDefenseProfileStagedSignature extends $kinds.KindObject<
+  "security/bot-defense/profile/staged-signatures"
+> {
   static readonly KIND: "security/bot-defense/profile/staged-signatures";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): BotDefenseProfile;
+  /** since. */
+  get since(): string | null;
 }
 
 /**
  * security/bot-defense/profile/whitelist.
  *
- * Kind `security/bot-defense/profile/whitelist`. Access: refer.
+ * Kind `security/bot-defense/profile/whitelist`. Access: read.
  */
-export class BotDefenseProfileWhitelist extends $kinds.KindObject {
+export class BotDefenseProfileWhitelist extends $kinds.KindObject<
+  "security/bot-defense/profile/whitelist"
+> {
   static readonly KIND: "security/bot-defense/profile/whitelist";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): BotDefenseProfile;
+  /** disable-mitigation. */
+  get disableMitigation(): boolean | null;
+  /** disable-verification. */
+  get disableVerification(): boolean | null;
+  /** geolocation. */
+  get geolocation(): string | null;
+  /** match-order. */
+  get matchOrder(): number | null;
+  /** source-address. */
+  get sourceAddress(): string | null;
+  /** url. */
+  get url(): string | null;
 }
 
 /**
  * security/bot-defense/signature.
  *
- * Kind `security/bot-defense/signature`. Access: refer.
+ * Kind `security/bot-defense/signature`. Access: read.
  */
-export class BotDefenseSignature extends $kinds.KindObject {
+export class BotDefenseSignature extends $kinds.KindObject<
+  "security/bot-defense/signature"
+> {
   static readonly KIND: "security/bot-defense/signature";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** category. */
+  get category(): BotDefenseSignatureCategory | null;
+  /** The full path that `category` gives, also if the load did not read the object. */
+  get categoryName(): string | null;
+  /** domains. */
+  get domains(): readonly string[] | null;
+  /** risk. Default: `medium`. */
+  get risk(): $kinds.Word<"high" | "low" | "medium" | "na"> | null;
+  /** rule. */
+  get rule(): string | null;
+  /** signature-references. */
+  get signatureReferences(): string | null;
+  /** user-defined. */
+  get userDefined(): string | null;
 }
 
 /**
  * security/bot-defense/signature-category.
  *
- * Kind `security/bot-defense/signature-category`. Access: refer.
+ * Kind `security/bot-defense/signature-category`. Access: read.
  */
-export class BotDefenseSignatureCategory extends $kinds.KindObject {
+export class BotDefenseSignatureCategory extends $kinds.KindObject<
+  "security/bot-defense/signature-category"
+> {
   static readonly KIND: "security/bot-defense/signature-category";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** class. */
+  get class(): BotDefenseClass | null;
+  /** The full path that `class` gives, also if the load did not read the object. */
+  get className(): string | null;
+  /** tm-class. */
+  get tmClass(): BotDefenseClass | null;
+  /** The full path that `tmClass` gives, also if the load did not read the object. */
+  get tmClassName(): string | null;
+  /** user-defined. */
+  get userDefined(): string | null;
 }
 
 /**
  * security/bot-defense/template.
  *
- * Kind `security/bot-defense/template`. Access: refer.
+ * Kind `security/bot-defense/template`. Access: read.
  */
-export class BotDefenseTemplate extends $kinds.KindObject {
+export class BotDefenseTemplate extends $kinds.KindObject<
+  "security/bot-defense/template"
+> {
   static readonly KIND: "security/bot-defense/template";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** api-access-strict-mitigation. */
+  get apiAccessStrictMitigation(): string | null;
+  /** deviceid-mode. */
+  get deviceidMode(): string | null;
+  /** dos-attack-strict-mitigation. */
+  get dosAttackStrictMitigation(): string | null;
 }
 
 /**
  * security/cloud-services/application.
  *
- * Kind `security/cloud-services/application`. Access: refer.
+ * Kind `security/cloud-services/application`. Access: read.
  */
-export class CloudServicesApplication extends $kinds.KindObject {
+export class CloudServicesApplication extends $kinds.KindObject<
+  "security/cloud-services/application"
+> {
   static readonly KIND: "security/cloud-services/application";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** application-id. */
+  get applicationId(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** endpoints. */
+  get endpoints(): readonly string[] | null;
+  /** parameters. */
+  get parameters(): $kinds.Parts<CloudServicesApplicationParameter>;
+  /** service-class. */
+  get serviceClass(): $kinds.Word<"globapp"> | null;
 }
 
 /**
@@ -569,7 +1100,9 @@ export class CloudServicesApplication extends $kinds.KindObject {
  *
  * Kind `security/cloud-services/application-stats`. Access: refer.
  */
-export class CloudServicesApplicationStats extends $kinds.KindObject {
+export class CloudServicesApplicationStats extends $kinds.KindObject<
+  "security/cloud-services/application-stats"
+> {
   static readonly KIND: "security/cloud-services/application-stats";
   static readonly ACCESS: "refer";
 }
@@ -577,11 +1110,19 @@ export class CloudServicesApplicationStats extends $kinds.KindObject {
 /**
  * security/cloud-services/application/parameters.
  *
- * Kind `security/cloud-services/application/parameters`. Access: refer.
+ * Kind `security/cloud-services/application/parameters`. Access: read.
  */
-export class CloudServicesApplicationParameters extends $kinds.KindObject {
+export class CloudServicesApplicationParameter extends $kinds.KindObject<
+  "security/cloud-services/application/parameters"
+> {
   static readonly KIND: "security/cloud-services/application/parameters";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): CloudServicesApplication;
+  /** status. */
+  get status(): string | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -589,7 +1130,9 @@ export class CloudServicesApplicationParameters extends $kinds.KindObject {
  *
  * Kind `security/cloud-services/asm-cloud-services`. Access: refer.
  */
-export class CloudServicesAsmCloudServices extends $kinds.KindObject {
+export class CloudServicesAsmCloudServices extends $kinds.KindObject<
+  "security/cloud-services/asm-cloud-services"
+> {
   static readonly KIND: "security/cloud-services/asm-cloud-services";
   static readonly ACCESS: "refer";
 }
@@ -599,7 +1142,9 @@ export class CloudServicesAsmCloudServices extends $kinds.KindObject {
  *
  * Kind `security/cloud-services/cmd`. Access: refer.
  */
-export class CloudServicesCmd extends $kinds.KindObject {
+export class CloudServicesCmd extends $kinds.KindObject<
+  "security/cloud-services/cmd"
+> {
   static readonly KIND: "security/cloud-services/cmd";
   static readonly ACCESS: "refer";
 }
@@ -607,21 +1152,83 @@ export class CloudServicesCmd extends $kinds.KindObject {
 /**
  * security/cloud-services/connector.
  *
- * Kind `security/cloud-services/connector`. Access: refer.
+ * Kind `security/cloud-services/connector`. Access: read.
  */
-export class CloudServicesConnector extends $kinds.KindObject {
+export class CloudServicesConnector extends $kinds.KindObject<
+  "security/cloud-services/connector"
+> {
   static readonly KIND: "security/cloud-services/connector";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** activation-note. */
+  get activationNote(): string | null;
+  /** activation-time. */
+  get activationTime(): string | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /**
+   * clientside-key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get clientsideKey(): never;
+  /** clientside-url. */
+  get clientsideUrl(): string | null;
+  /**
+   * control-key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get controlKey(): never;
+  /** control-url. */
+  get controlUrl(): string | null;
+  /** deployment-id. */
+  get deploymentId(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** expiration-time. */
+  get expirationTime(): string | null;
+  /** params. */
+  get params(): string | null;
 }
 
 /**
  * security/cloud-services/endpoint.
  *
- * Kind `security/cloud-services/endpoint`. Access: refer.
+ * Kind `security/cloud-services/endpoint`. Access: read.
  */
-export class CloudServicesEndpoint extends $kinds.KindObject {
+export class CloudServicesEndpoint extends $kinds.KindObject<
+  "security/cloud-services/endpoint"
+> {
   static readonly KIND: "security/cloud-services/endpoint";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** api. */
+  get api(): $kinds.Parts<CloudServicesEndpointApi>;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** cache-size. Default: `0`. */
+  get cacheSize(): number | null;
+  /** compression. Default: `disabled`. */
+  get compression(): boolean | null;
+  /** description. */
+  get description(): string | null;
+  /** dns-resolver. */
+  get dnsResolver(): $net.DnsResolver | null;
+  /** The full path that `dnsResolver` gives, also if the load did not read the object. */
+  get dnsResolverName(): string | null;
+  /** hostname. */
+  get hostname(): string | null;
+  /** max-connections. Default: `0`. */
+  get maxConnections(): number | null;
+  /** service-class. */
+  get serviceClass(): string | null;
+  /** ssl-profile. */
+  get sslProfile(): $ltm.ProfileServerSsl | null;
+  /** The full path that `sslProfile` gives, also if the load did not read the object. */
+  get sslProfileName(): string | null;
 }
 
 /**
@@ -629,7 +1236,9 @@ export class CloudServicesEndpoint extends $kinds.KindObject {
  *
  * Kind `security/cloud-services/endpoint-stats`. Access: refer.
  */
-export class CloudServicesEndpointStats extends $kinds.KindObject {
+export class CloudServicesEndpointStats extends $kinds.KindObject<
+  "security/cloud-services/endpoint-stats"
+> {
   static readonly KIND: "security/cloud-services/endpoint-stats";
   static readonly ACCESS: "refer";
 }
@@ -639,19 +1248,35 @@ export class CloudServicesEndpointStats extends $kinds.KindObject {
  *
  * Kind `security/cloud-services/endpoint/api`. Access: refer.
  */
-export class CloudServicesEndpointApi extends $kinds.KindObject {
+export class CloudServicesEndpointApi extends $kinds.KindObject<
+  "security/cloud-services/endpoint/api"
+> {
   static readonly KIND: "security/cloud-services/endpoint/api";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): CloudServicesEndpoint;
 }
 
 /**
  * security/datasync/background-tasks.
  *
- * Kind `security/datasync/background-tasks`. Access: refer.
+ * Kind `security/datasync/background-tasks`. Access: read.
  */
-export class DatasyncBackgroundTasks extends $kinds.KindObject {
+export class DatasyncBackgroundTasks extends $kinds.KindObject<
+  "security/datasync/background-tasks"
+> {
   static readonly KIND: "security/datasync/background-tasks";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** daily-start-time. */
+  get dailyStartTime(): string | null;
+  /** daily-start-time-must-be-after. */
+  get dailyStartTimeMustBeAfter(): string | null;
+  /** daily-start-time-must-be-before. */
+  get dailyStartTimeMustBeBefore(): string | null;
 }
 
 /**
@@ -659,23 +1284,29 @@ export class DatasyncBackgroundTasks extends $kinds.KindObject {
  *
  * Kind `security/datasync/device-stats`. Access: read.
  */
-export class DatasyncDeviceStats extends $kinds.KindObject {
+export class DatasyncDeviceStats extends $kinds.KindObject<
+  "security/datasync/device-stats"
+> {
   static readonly KIND: "security/datasync/device-stats";
   static readonly ACCESS: "read";
   /** activation-epoch. */
-  get activationEpoch(): bigint | null;
+  get activationEpoch(): number | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** device. */
   get device(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** profile-chksum. */
-  get profileChksum(): bigint | null;
+  get profileChksum(): number | null;
   /** rows-available. */
-  get rowsAvailable(): bigint | null;
+  get rowsAvailable(): number | null;
   /** rows-in-use. */
-  get rowsInUse(): bigint | null;
+  get rowsInUse(): number | null;
   /** table. Default: `error`. */
   get table(): string | null;
 }
@@ -685,43 +1316,53 @@ export class DatasyncDeviceStats extends $kinds.KindObject {
  *
  * Kind `security/datasync/global-profile`. Access: read.
  */
-export class DatasyncGlobalProfile extends $kinds.KindObject {
+export class DatasyncGlobalProfile extends $kinds.KindObject<
+  "security/datasync/global-profile"
+> {
   static readonly KIND: "security/datasync/global-profile";
   static readonly ACCESS: "read";
   /** activation-epoch. Default: `2147483647`. */
-  get activationEpoch(): string | null;
+  get activationEpoch(): number | "auto" | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** create-timestamp. Default: `0`. */
-  get createTimestamp(): bigint | null;
+  get createTimestamp(): number | null;
   /** deactivation-epoch. Default: `2147483647`. */
-  get deactivationEpoch(): string | null;
+  get deactivationEpoch(): number | "deactivated" | "always-active" | null;
   /** grace-time. Default: `2147483647`. */
-  get graceTime(): string | null;
+  get graceTime(): number | "default" | null;
   /** hash-alg. Default: `default`. */
   get hashAlg(): string | null;
   /** mac-alg. Default: `default`. */
   get macAlg(): string | null;
-  /** master-key. Default: `auto`. */
-  get masterKey(): string | null;
+  /**
+   * master-key. Default: `auto`.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get masterKey(): never;
   /** max-rows. Default: `2147483647`. */
-  get maxRows(): string | null;
+  get maxRows(): number | "default" | null;
   /** min-rows. Default: `2147483647`. */
-  get minRows(): string | null;
+  get minRows(): number | "default" | null;
   /** mode-of-op. Default: `default`. */
   get modeOfOp(): string | null;
   /** params. */
   get params(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** regen-interval. Default: `2147483647`. */
-  get regenInterval(): string | null;
+  get regenInterval(): number | "default" | "none" | null;
   /** regen-time-offset. Default: `2147483647`. */
-  get regenTimeOffset(): string | null;
+  get regenTimeOffset(): number | "default" | null;
   /** rsa-bits. Default: `2147483647`. */
-  get rsaBits(): string | null;
+  get rsaBits(): number | "default" | "none" | null;
   /** rsa-exp. Default: `default`. */
-  get rsaExp(): string | null;
+  get rsaExp(): $kinds.Word<"none" | "rsa-3" | "rsa-f4" | "default"> | null;
   /** scramble-alg. Default: `default`. */
   get scrambleAlg(): string | null;
   /** table. Default: `error`. */
@@ -733,31 +1374,39 @@ export class DatasyncGlobalProfile extends $kinds.KindObject {
  *
  * Kind `security/datasync/local-profile`. Access: read.
  */
-export class DatasyncLocalProfile extends $kinds.KindObject {
+export class DatasyncLocalProfile extends $kinds.KindObject<
+  "security/datasync/local-profile"
+> {
   static readonly KIND: "security/datasync/local-profile";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** buf-size. */
-  get bufSize(): bigint | null;
+  get bufSize(): number | null;
   /** ds-area. Default: `none`. */
-  get dsArea(): string | null;
+  get dsArea(): $kinds.Word<"none" | "asm" | "fps"> | null;
   /** gen-pause-sec. */
-  get genPauseSec(): bigint | null;
+  get genPauseSec(): number | null;
   /** gen-timeout-sec. */
-  get genTimeoutSec(): bigint | null;
+  get genTimeoutSec(): number | null;
   /** keep-conf-files. */
-  get keepConfFiles(): bigint | null;
+  get keepConfFiles(): number | null;
   /** max-gen-rows. */
-  get maxGenRows(): string | null;
+  get maxGenRows(): number | "infinite" | null;
   /** min-cpu-percent. */
-  get minCpuPercent(): bigint | null;
+  get minCpuPercent(): number | null;
   /** min-mem-mb. */
-  get minMemMb(): bigint | null;
+  get minMemMb(): number | null;
   /** offline-until-gen. */
-  get offlineUntilGen(): string | null;
+  get offlineUntilGen():
+    | $kinds.Word<"enable" | "disable" | "disabled" | "enabled">
+    | null;
   /** rows-bulk. */
-  get rowsBulk(): bigint | null;
+  get rowsBulk(): number | null;
+  /** max-iowait-percent. Default: `0`. */
+  get maxIowaitPercent(): number | null;
 }
 
 /**
@@ -765,37 +1414,47 @@ export class DatasyncLocalProfile extends $kinds.KindObject {
  *
  * Kind `security/datasync/update-file`. Access: read.
  */
-export class DatasyncUpdateFile extends $kinds.KindObject {
+export class DatasyncUpdateFile extends $kinds.KindObject<
+  "security/datasync/update-file"
+> {
   static readonly KIND: "security/datasync/update-file";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
-  get mode(): bigint | null;
+  get mode(): number | null;
   /** original-create-comment. */
   get originalCreateComment(): string | null;
   /** original-create-device. */
   get originalCreateDevice(): string | null;
-  /** original-create-time. */
-  get originalCreateTime(): string | null;
+  /** original-create-time. Unit: seconds since 1970. The device sets it. */
+  get originalCreateTime(): Date | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
-  get revision(): bigint | null;
+  get revision(): number | null;
   /** size. */
-  get size(): bigint | null;
+  get size(): number | null;
   /** source-path. */
   get sourcePath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
 }
 
 /**
@@ -803,7 +1462,9 @@ export class DatasyncUpdateFile extends $kinds.KindObject {
  *
  * Kind `security/debug/drop-redirect-stats`. Access: refer.
  */
-export class DebugDropRedirectStats extends $kinds.KindObject {
+export class DebugDropRedirectStats extends $kinds.KindObject<
+  "security/debug/drop-redirect-stats"
+> {
   static readonly KIND: "security/debug/drop-redirect-stats";
   static readonly ACCESS: "refer";
 }
@@ -813,7 +1474,9 @@ export class DebugDropRedirectStats extends $kinds.KindObject {
  *
  * Kind `security/debug/matcher`. Access: refer.
  */
-export class DebugMatcher extends $kinds.KindObject {
+export class DebugMatcher extends $kinds.KindObject<
+  "security/debug/matcher"
+> {
   static readonly KIND: "security/debug/matcher";
   static readonly ACCESS: "refer";
 }
@@ -821,21 +1484,39 @@ export class DebugMatcher extends $kinds.KindObject {
 /**
  * security/debug/register.
  *
- * Kind `security/debug/register`. Access: refer.
+ * Kind `security/debug/register`. Access: read.
  */
-export class DebugRegister extends $kinds.KindObject {
+export class DebugRegister extends $kinds.KindObject<
+  "security/debug/register"
+> {
   static readonly KIND: "security/debug/register";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** description. */
+  get description(): string | null;
+  /** match-ip-version. */
+  get matchIpVersion(): boolean | null;
+  /** protocol. */
+  get protocol(): string | null;
 }
 
 /**
  * security/device-id/attribute.
  *
- * Kind `security/device-id/attribute`. Access: refer.
+ * Kind `security/device-id/attribute`. Access: read.
  */
-export class DeviceIdAttribute extends $kinds.KindObject {
+export class DeviceIdAttribute extends $kinds.KindObject<
+  "security/device-id/attribute"
+> {
   static readonly KIND: "security/device-id/attribute";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** collect. Default: `enabled`. */
+  get collect(): boolean | null;
+  /** id. Default: `0`. */
+  get id(): number | null;
 }
 
 /**
@@ -843,7 +1524,9 @@ export class DeviceIdAttribute extends $kinds.KindObject {
  *
  * Kind `security/device/device-context`. Access: read.
  */
-export class DeviceDeviceContext extends $kinds.KindObject {
+export class DeviceDeviceContext extends $kinds.KindObject<
+  "security/device/device-context"
+> {
   static readonly KIND: "security/device/device-context";
   static readonly ACCESS: "read";
   /** description. */
@@ -851,7 +1534,9 @@ export class DeviceDeviceContext extends $kinds.KindObject {
   /** tm-name. */
   get tmName(): string | null;
   /** nat-policy. */
-  get natPolicy(): string | null;
+  get natPolicy(): NatPolicy | null;
+  /** The full path that `natPolicy` gives, also if the load did not read the object. */
+  get natPolicyName(): string | null;
   /** nat-rules. */
   get natRules(): string | null;
 }
@@ -861,11 +1546,15 @@ export class DeviceDeviceContext extends $kinds.KindObject {
  *
  * Kind `security/device/device-context/nat-rules`. Access: read.
  */
-export class DeviceDeviceContextNatRules extends $kinds.KindObject {
+export class DeviceDeviceContextNatRules extends $kinds.KindObject<
+  "security/device/device-context/nat-rules"
+> {
   static readonly KIND: "security/device/device-context/nat-rules";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -873,19 +1562,25 @@ export class DeviceDeviceContextNatRules extends $kinds.KindObject {
  *
  * Kind `security/dns/profile`. Access: read.
  */
-export class DnsProfile extends $kinds.KindObject {
+export class DnsProfile extends $kinds.KindObject<
+  "security/dns/profile"
+> {
   static readonly KIND: "security/dns/profile";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** header-opcode-exclusion. */
   get headerOpcodeExclusion(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** query-type-filter. */
   get queryTypeFilter(): string | null;
   /** query-type-inclusion. Default: `no`. */
-  get queryTypeInclusion(): string | null;
+  get queryTypeInclusion(): boolean | null;
 }
 
 /**
@@ -893,7 +1588,9 @@ export class DnsProfile extends $kinds.KindObject {
  *
  * Kind `security/dos/auto-thresholds/heavy-urls`. Access: refer.
  */
-export class DosAutoThresholdsHeavyUrls extends $kinds.KindObject {
+export class DosAutoThresholdsHeavyUrls extends $kinds.KindObject<
+  "security/dos/auto-thresholds/heavy-urls"
+> {
   static readonly KIND: "security/dos/auto-thresholds/heavy-urls";
   static readonly ACCESS: "refer";
 }
@@ -903,7 +1600,9 @@ export class DosAutoThresholdsHeavyUrls extends $kinds.KindObject {
  *
  * Kind `security/dos/auto-thresholds/stress-based`. Access: refer.
  */
-export class DosAutoThresholdsStressBased extends $kinds.KindObject {
+export class DosAutoThresholdsStressBased extends $kinds.KindObject<
+  "security/dos/auto-thresholds/stress-based"
+> {
   static readonly KIND: "security/dos/auto-thresholds/stress-based";
   static readonly ACCESS: "refer";
 }
@@ -913,7 +1612,9 @@ export class DosAutoThresholdsStressBased extends $kinds.KindObject {
  *
  * Kind `security/dos/auto-thresholds/top-device-ids`. Access: refer.
  */
-export class DosAutoThresholdsTopDeviceIds extends $kinds.KindObject {
+export class DosAutoThresholdsTopDeviceIds extends $kinds.KindObject<
+  "security/dos/auto-thresholds/top-device-ids"
+> {
   static readonly KIND: "security/dos/auto-thresholds/top-device-ids";
   static readonly ACCESS: "refer";
 }
@@ -923,7 +1624,9 @@ export class DosAutoThresholdsTopDeviceIds extends $kinds.KindObject {
  *
  * Kind `security/dos/auto-thresholds/top-geolocations`. Access: refer.
  */
-export class DosAutoThresholdsTopGeolocations extends $kinds.KindObject {
+export class DosAutoThresholdsTopGeolocations extends $kinds.KindObject<
+  "security/dos/auto-thresholds/top-geolocations"
+> {
   static readonly KIND: "security/dos/auto-thresholds/top-geolocations";
   static readonly ACCESS: "refer";
 }
@@ -933,7 +1636,9 @@ export class DosAutoThresholdsTopGeolocations extends $kinds.KindObject {
  *
  * Kind `security/dos/auto-thresholds/top-source-ips`. Access: refer.
  */
-export class DosAutoThresholdsTopSourceIps extends $kinds.KindObject {
+export class DosAutoThresholdsTopSourceIps extends $kinds.KindObject<
+  "security/dos/auto-thresholds/top-source-ips"
+> {
   static readonly KIND: "security/dos/auto-thresholds/top-source-ips";
   static readonly ACCESS: "refer";
 }
@@ -943,7 +1648,9 @@ export class DosAutoThresholdsTopSourceIps extends $kinds.KindObject {
  *
  * Kind `security/dos/auto-thresholds/top-urls`. Access: refer.
  */
-export class DosAutoThresholdsTopUrls extends $kinds.KindObject {
+export class DosAutoThresholdsTopUrls extends $kinds.KindObject<
+  "security/dos/auto-thresholds/top-urls"
+> {
   static readonly KIND: "security/dos/auto-thresholds/top-urls";
   static readonly ACCESS: "refer";
 }
@@ -953,7 +1660,9 @@ export class DosAutoThresholdsTopUrls extends $kinds.KindObject {
  *
  * Kind `security/dos/auto-thresholds/tps-based`. Access: refer.
  */
-export class DosAutoThresholdsTpsBased extends $kinds.KindObject {
+export class DosAutoThresholdsTpsBased extends $kinds.KindObject<
+  "security/dos/auto-thresholds/tps-based"
+> {
   static readonly KIND: "security/dos/auto-thresholds/tps-based";
   static readonly ACCESS: "refer";
 }
@@ -961,21 +1670,49 @@ export class DosAutoThresholdsTpsBased extends $kinds.KindObject {
 /**
  * security/dos/autodos-file-object.
  *
- * Kind `security/dos/autodos-file-object`. Access: refer.
+ * Kind `security/dos/autodos-file-object`. Access: read.
  */
-export class DosAutodosFileObject extends $kinds.KindObject {
+export class DosAutodosFileObject extends $kinds.KindObject<
+  "security/dos/autodos-file-object"
+> {
   static readonly KIND: "security/dos/autodos-file-object";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** ca-file. */
+  get caFile(): $sys.FileSslCert | null;
+  /** The full path that `caFile` gives, also if the load did not read the object. */
+  get caFileName(): string | null;
+  /** certificate-verification. */
+  get certificateVerification(): boolean | null;
+  /** source-path. */
+  get sourcePath(): string | null;
 }
 
 /**
  * security/dos/behavioral-signature.
  *
- * Kind `security/dos/behavioral-signature`. Access: refer.
+ * Kind `security/dos/behavioral-signature`. Access: read.
  */
-export class DosBehavioralSignature extends $kinds.KindObject {
+export class DosBehavioralSignature extends $kinds.KindObject<
+  "security/dos/behavioral-signature"
+> {
   static readonly KIND: "security/dos/behavioral-signature";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** alias. */
+  get alias(): string | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** origin-vs. */
+  get originVs(): string | null;
+  /** shared. Default: `enabled`. */
+  get shared(): string | null;
+  /** status. Default: `new`. */
+  get status(): $kinds.Word<"approved" | "new" | "revoked"> | null;
 }
 
 /**
@@ -983,19 +1720,27 @@ export class DosBehavioralSignature extends $kinds.KindObject {
  *
  * Kind `security/dos/bot-signature`. Access: read.
  */
-export class DosBotSignature extends $kinds.KindObject {
+export class DosBotSignature extends $kinds.KindObject<
+  "security/dos/bot-signature"
+> {
   static readonly KIND: "security/dos/bot-signature";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** category. */
-  get category(): string | null;
+  get category(): DosBotSignatureCategory | null;
+  /** The full path that `category` gives, also if the load did not read the object. */
+  get categoryName(): string | null;
   /** domains. */
-  get domains(): string | null;
+  get domains(): readonly string[] | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** risk. Default: `medium`. */
-  get risk(): string | null;
+  get risk(): $kinds.Word<"medium" | "high" | "low" | "na"> | null;
   /** rule. */
   get rule(): string | null;
   /** signature-references. */
@@ -1009,15 +1754,21 @@ export class DosBotSignature extends $kinds.KindObject {
  *
  * Kind `security/dos/bot-signature-category`. Access: read.
  */
-export class DosBotSignatureCategory extends $kinds.KindObject {
+export class DosBotSignatureCategory extends $kinds.KindObject<
+  "security/dos/bot-signature-category"
+> {
   static readonly KIND: "security/dos/bot-signature-category";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** type. Default: `malicious`. */
-  get type(): string | null;
+  get type(): $kinds.Word<"benign" | "malicious"> | null;
   /** user-defined. Default: `true`. */
   get userDefined(): string | null;
 }
@@ -1027,17 +1778,39 @@ export class DosBotSignatureCategory extends $kinds.KindObject {
  *
  * Kind `security/dos/device-config`. Access: read.
  */
-export class DosDeviceConfig extends $kinds.KindObject {
+export class DosDeviceConfig extends $kinds.KindObject<
+  "security/dos/device-config"
+> {
   static readonly KIND: "security/dos/device-config";
   static readonly ACCESS: "read";
   /** auto-threshold-sensitivity. Default: `50`. */
-  get autoThresholdSensitivity(): bigint | null;
+  get autoThresholdSensitivity(): number | null;
   /** log-publisher. */
-  get logPublisher(): string | null;
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** threshold-sensitivity. Default: `medium`. */
-  get thresholdSensitivity(): string | null;
+  get thresholdSensitivity(): $kinds.Word<"low" | "medium" | "high"> | null;
+  /** dns-dos-mitigation-percentage. */
+  get dnsDosMitigationPercentage(): number | null;
+  /** ip-uncommon-protolist. */
+  get ipUncommonProtolist(): DosIpUncommonProtolist | null;
+  /** The full path that `ipUncommonProtolist` gives, also if the load did not read the object. */
+  get ipUncommonProtolistName(): string | null;
+  /** network-dos-mitigation-percentage. */
+  get networkDosMitigationPercentage(): number | null;
+  /** sip-dos-mitigation-percentage. */
+  get sipDosMitigationPercentage(): number | null;
+  /** syn-cookie-dsr-flow-reset-by. */
+  get synCookieDsrFlowResetBy():
+    | $kinds.Word<"bigip" | "client" | "none">
+    | null;
+  /** syn-cookie-whitelist. */
+  get synCookieWhitelist(): boolean | null;
 }
 
 /**
@@ -1045,7 +1818,9 @@ export class DosDeviceConfig extends $kinds.KindObject {
  *
  * Kind `security/dos/dns-nxdomain-stat`. Access: refer.
  */
-export class DosDnsNxdomainStat extends $kinds.KindObject {
+export class DosDnsNxdomainStat extends $kinds.KindObject<
+  "security/dos/dns-nxdomain-stat"
+> {
   static readonly KIND: "security/dos/dns-nxdomain-stat";
   static readonly ACCESS: "refer";
 }
@@ -1053,51 +1828,152 @@ export class DosDnsNxdomainStat extends $kinds.KindObject {
 /**
  * security/dos/dos-signature.
  *
- * Kind `security/dos/dos-signature`. Access: refer.
+ * Kind `security/dos/dos-signature`. Access: read.
  */
-export class DosDosSignature extends $kinds.KindObject {
+export class DosDosSignature extends $kinds.KindObject<
+  "security/dos/dos-signature"
+> {
   static readonly KIND: "security/dos/dos-signature";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** alias. */
+  get alias(): string | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** approval-state. Default: `unapproved`. */
+  get approvalState(): $kinds.Word<"unapproved" | "manually-approved"> | null;
+  /** description. */
+  get description(): string | null;
+  /** family. */
+  get family(): $kinds.Word<"dns" | "network" | "http" | "tls"> | null;
+  /** hardware-offload. Default: `enabled`. */
+  get hardwareOffload(): boolean | null;
+  /** manual-detection-threshold. Default: `infinite`. */
+  get manualDetectionThreshold(): number | "infinite" | null;
+  /** manual-mitigation-threshold. Default: `infinite`. */
+  get manualMitigationThreshold(): number | "infinite" | null;
+  /** multiplier-mitigation-percentage. Default: `inherited-default`. */
+  get multiplierMitigationPercentage(): number | "inherited-default" | null;
+  /** origin. Default: `user-defined`. */
+  get origin(): $kinds.Word<"dynamic-bdos" | "user-defined"> | null;
+  /** parent-context. */
+  get parentContext(): string | null;
+  /** parent-context-type. Default: `unspecified`. */
+  get parentContextType():
+    | $kinds.Word<"device" | "virtual-server" | "device-netflow">
+    | null;
+  /** parent-profile. */
+  get parentProfile(): DosDeviceConfig | DosProfile | null;
+  /** The full path that `parentProfile` gives, also if the load did not read the object. */
+  get parentProfileName(): string | null;
+  /** predicates. */
+  get predicates(): readonly string[] | null;
+  /** shareability-state. Default: `not-shareable`. */
+  get shareabilityState():
+    | $kinds.Word<"not-shareable" | "fully-shareable">
+    | null;
+  /** state. Default: `disabled`. */
+  get state():
+    | $kinds.Word<"disabled" | "learn-only" | "detect-only" | "mitigate">
+    | null;
+  /** tags. */
+  get tags(): readonly string[] | null;
+  /** threshold-mode. Default: `manual`. */
+  get thresholdMode():
+    | $kinds.Word<
+      | "manual"
+      | "manual-multiplier-mitigation"
+      | "stress-based-mitigation"
+      | "fully-automatic"
+    >
+    | null;
+  /** type. Default: `persistent`. */
+  get type(): $kinds.Word<"dynamic" | "persistent"> | null;
 }
 
 /**
  * security/dos/dynamic-signatures.
  *
- * Kind `security/dos/dynamic-signatures`. Access: refer.
+ * Kind `security/dos/dynamic-signatures`. Access: read.
  */
-export class DosDynamicSignatures extends $kinds.KindObject {
+export class DosDynamicSignatures extends $kinds.KindObject<
+  "security/dos/dynamic-signatures"
+> {
   static readonly KIND: "security/dos/dynamic-signatures";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** context-name. */
+  get contextName(): string | null;
+  /** detection-threshold. Default: `0`. */
+  get detectionThreshold(): number | null;
+  /** enforce. Default: `disabled`. */
+  get enforce(): boolean | null;
+  /** mitigation-threshold. Default: `0`. */
+  get mitigationThreshold(): number | null;
+  /** status. Default: `enabled`. */
+  get status(): boolean | null;
 }
 
 /**
  * security/dos/ip-uncommon-protolist.
  *
- * Kind `security/dos/ip-uncommon-protolist`. Access: refer.
+ * Kind `security/dos/ip-uncommon-protolist`. Access: read.
  */
-export class DosIpUncommonProtolist extends $kinds.KindObject {
+export class DosIpUncommonProtolist extends $kinds.KindObject<
+  "security/dos/ip-uncommon-protolist"
+> {
   static readonly KIND: "security/dos/ip-uncommon-protolist";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** description. */
+  get description(): string | null;
+  /** entries. */
+  get entries(): readonly string[] | null;
 }
 
 /**
  * security/dos/ipv6-ext-hdr.
  *
- * Kind `security/dos/ipv6-ext-hdr`. Access: refer.
+ * Kind `security/dos/ipv6-ext-hdr`. Access: read.
  */
-export class DosIpv6ExtHdr extends $kinds.KindObject {
+export class DosIpv6ExtHdr extends $kinds.KindObject<
+  "security/dos/ipv6-ext-hdr"
+> {
   static readonly KIND: "security/dos/ipv6-ext-hdr";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** frame-types. */
+  get frameTypes(): readonly string[] | null;
 }
 
 /**
  * security/dos/l4bdos-file-object.
  *
- * Kind `security/dos/l4bdos-file-object`. Access: refer.
+ * Kind `security/dos/l4bdos-file-object`. Access: read.
  */
-export class DosL4bdosFileObject extends $kinds.KindObject {
+export class DosL4bdosFileObject extends $kinds.KindObject<
+  "security/dos/l4bdos-file-object"
+> {
   static readonly KIND: "security/dos/l4bdos-file-object";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** ca-file. */
+  get caFile(): $sys.FileSslCert | null;
+  /** The full path that `caFile` gives, also if the load did not read the object. */
+  get caFileName(): string | null;
+  /** certificate-verification. */
+  get certificateVerification(): boolean | null;
+  /** context-name. */
+  get contextName(): $ltm.Virtual | null;
+  /** The full path that `contextName` gives, also if the load did not read the object. */
+  get contextNameName(): string | null;
+  /** source-path. */
+  get sourcePath(): string | null;
 }
 
 /**
@@ -1105,11 +1981,15 @@ export class DosL4bdosFileObject extends $kinds.KindObject {
  *
  * Kind `security/dos/network-whitelist`. Access: read.
  */
-export class DosNetworkWhitelist extends $kinds.KindObject {
+export class DosNetworkWhitelist extends $kinds.KindObject<
+  "security/dos/network-whitelist"
+> {
   static readonly KIND: "security/dos/network-whitelist";
   static readonly ACCESS: "read";
   /** address-list. */
-  get addressList(): string | null;
+  get addressList(): $net.AddressList | FirewallAddressList | null;
+  /** The full path that `addressList` gives, also if the load did not read the object. */
+  get addressListName(): string | null;
   /** description. */
   get description(): string | null;
 }
@@ -1119,29 +1999,53 @@ export class DosNetworkWhitelist extends $kinds.KindObject {
  *
  * Kind `security/dos/profile`. Access: read.
  */
-export class DosProfile extends $kinds.KindObject {
+export class DosProfile extends $kinds.KindObject<
+  "security/dos/profile"
+> {
   static readonly KIND: "security/dos/profile";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** http-whitelist. */
-  get httpWhitelist(): string | null;
+  get httpWhitelist(): $net.AddressList | FirewallAddressList | null;
+  /** The full path that `httpWhitelist` gives, also if the load did not read the object. */
+  get httpWhitelistName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** threshold-sensitivity. Default: `medium`. */
-  get thresholdSensitivity(): string | null;
+  get thresholdSensitivity(): $kinds.Word<"medium" | "high" | "low"> | null;
   /** whitelist. */
-  get whitelist(): string | null;
+  get whitelist(): $net.AddressList | FirewallAddressList | null;
+  /** The full path that `whitelist` gives, also if the load did not read the object. */
+  get whitelistName(): string | null;
   /** application. */
-  get application(): string | null;
+  get application(): $kinds.Parts<DosProfileApplication>;
   /** dos-network. */
-  get dosNetwork(): string | null;
+  get dosNetwork(): $kinds.Parts<DosProfileDosNetwork>;
   /** protocol-dns. */
-  get protocolDns(): string | null;
+  get protocolDns(): $kinds.Parts<DosProfileProtocolDns>;
   /** protocol-sip. */
-  get protocolSip(): string | null;
+  get protocolSip(): $kinds.Parts<DosProfileProtocolSip>;
+  /** creation-time. */
+  get creationTime(): string | null;
+  /** creation-user. The device sets it. */
+  get creationUser(): $auth.User | null;
+  /** The full path that `creationUser` gives, also if the load did not read the object. */
+  get creationUserName(): string | null;
+  /** custom-signatures. */
+  get customSignatures(): $kinds.Parts<DosProfileCustomSignature>;
+  /** last-modified-time. */
+  get lastModifiedTime(): string | null;
+  /** modify-user. The device sets it. */
+  get modifyUser(): $auth.User | null;
+  /** The full path that `modifyUser` gives, also if the load did not read the object. */
+  get modifyUserName(): string | null;
 }
 
 /**
@@ -1149,27 +2053,61 @@ export class DosProfile extends $kinds.KindObject {
  *
  * Kind `security/dos/profile/application`. Access: read.
  */
-export class DosProfileApplication extends $kinds.KindObject {
+export class DosProfileApplication extends $kinds.KindObject<
+  "security/dos/profile/application"
+> {
   static readonly KIND: "security/dos/profile/application";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): DosProfile;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** single-page-application. Default: `disabled`. */
-  get singlePageApplication(): string | null;
+  get singlePageApplication(): boolean | null;
   /** trigger-irule. */
-  get triggerIrule(): string | null;
+  get triggerIrule(): boolean | null;
   /** url-patterns. */
   get urlPatterns(): string | null;
+  /** fastl4-acceleration-profile. */
+  get fastl4AccelerationProfile(): $ltm.ProfileFastl4 | null;
+  /** The full path that `fastl4AccelerationProfile` gives, also if the load did not read the object. */
+  get fastl4AccelerationProfileName(): string | null;
+  /** rtbh-duration-sec. */
+  get rtbhDurationSec(): number | null;
+  /** rtbh-enable. */
+  get rtbhEnable(): boolean | null;
+  /** scrubbing-duration-sec. */
+  get scrubbingDurationSec(): number | null;
+  /** scrubbing-enable. */
+  get scrubbingEnable(): boolean | null;
 }
 
 /**
  * security/dos/profile/custom-signatures.
  *
- * Kind `security/dos/profile/custom-signatures`. Access: refer.
+ * Kind `security/dos/profile/custom-signatures`. Access: read.
  */
-export class DosProfileCustomSignatures extends $kinds.KindObject {
+export class DosProfileCustomSignature extends $kinds.KindObject<
+  "security/dos/profile/custom-signatures"
+> {
   static readonly KIND: "security/dos/profile/custom-signatures";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): DosProfile;
+  /** manual-detection-threshold. */
+  get manualDetectionThreshold(): number | null;
+  /** manual-mitigation-threshold. */
+  get manualMitigationThreshold(): number | null;
+  /** state. */
+  get state():
+    | $kinds.Word<"detect-only" | "disabled" | "learn-only" | "mitigate">
+    | null;
+  /** threshold-mode. */
+  get thresholdMode():
+    | $kinds.Word<"fully-automatic" | "manual" | "stress-based-mitigation">
+    | null;
 }
 
 /**
@@ -1177,13 +2115,21 @@ export class DosProfileCustomSignatures extends $kinds.KindObject {
  *
  * Kind `security/dos/profile/dos-network`. Access: read.
  */
-export class DosProfileDosNetwork extends $kinds.KindObject {
+export class DosProfileDosNetwork extends $kinds.KindObject<
+  "security/dos/profile/dos-network"
+> {
   static readonly KIND: "security/dos/profile/dos-network";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): DosProfile;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** behavioral-analysis. Default: `disabled`. */
   get behavioralAnalysis(): string | null;
+  /** multiplier-mitigation-percentage. */
+  get multiplierMitigationPercentage(): number | null;
 }
 
 /**
@@ -1191,19 +2137,33 @@ export class DosProfileDosNetwork extends $kinds.KindObject {
  *
  * Kind `security/dos/profile/protocol-dns`. Access: read.
  */
-export class DosProfileProtocolDns extends $kinds.KindObject {
+export class DosProfileProtocolDns extends $kinds.KindObject<
+  "security/dos/profile/protocol-dns"
+> {
   static readonly KIND: "security/dos/profile/protocol-dns";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): DosProfile;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** prot-err-atck-rate-incr. Default: `500`. */
-  get protErrAtckRateIncr(): bigint | null;
+  get protErrAtckRateIncr(): number | null;
   /** prot-err-atck-rate-limit. Default: `10000`. */
-  get protErrAtckRateLimit(): bigint | null;
+  get protErrAtckRateLimit(): number | null;
   /** prot-err-atck-rate-threshold. Default: `1000`. */
-  get protErrAtckRateThreshold(): bigint | null;
+  get protErrAtckRateThreshold(): number | null;
   /** prot-err-attack-detection. Default: `disabled`. */
   get protErrAttackDetection(): string | null;
+  /** dns-security. */
+  get dnsSecurity(): DnsProfile | null;
+  /** The full path that `dnsSecurity` gives, also if the load did not read the object. */
+  get dnsSecurityName(): string | null;
+  /** multiplier-mitigation-percentage. */
+  get multiplierMitigationPercentage(): number | null;
+  /** use-from-dns-profile. */
+  get useFromDnsProfile(): boolean | null;
 }
 
 /**
@@ -1211,19 +2171,27 @@ export class DosProfileProtocolDns extends $kinds.KindObject {
  *
  * Kind `security/dos/profile/protocol-sip`. Access: read.
  */
-export class DosProfileProtocolSip extends $kinds.KindObject {
+export class DosProfileProtocolSip extends $kinds.KindObject<
+  "security/dos/profile/protocol-sip"
+> {
   static readonly KIND: "security/dos/profile/protocol-sip";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): DosProfile;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** prot-err-atck-rate-increase. Default: `500`. */
-  get protErrAtckRateIncrease(): bigint | null;
+  get protErrAtckRateIncrease(): number | null;
   /** prot-err-atck-rate-limit. Default: `10000`. */
-  get protErrAtckRateLimit(): bigint | null;
+  get protErrAtckRateLimit(): number | null;
   /** prot-err-atck-rate-threshold. Default: `1000`. */
-  get protErrAtckRateThreshold(): bigint | null;
+  get protErrAtckRateThreshold(): number | null;
   /** prot-err-attack-detection. Default: `disabled`. */
   get protErrAttackDetection(): string | null;
+  /** multiplier-mitigation-percentage. */
+  get multiplierMitigationPercentage(): number | null;
 }
 
 /**
@@ -1231,7 +2199,9 @@ export class DosProfileProtocolSip extends $kinds.KindObject {
  *
  * Kind `security/dos/spva-stats`. Access: refer.
  */
-export class DosSpvaStats extends $kinds.KindObject {
+export class DosSpvaStats extends $kinds.KindObject<
+  "security/dos/spva-stats"
+> {
   static readonly KIND: "security/dos/spva-stats";
   static readonly ACCESS: "refer";
 }
@@ -1241,7 +2211,9 @@ export class DosSpvaStats extends $kinds.KindObject {
  *
  * Kind `security/dos/stress-stats`. Access: refer.
  */
-export class DosStressStats extends $kinds.KindObject {
+export class DosStressStats extends $kinds.KindObject<
+  "security/dos/stress-stats"
+> {
   static readonly KIND: "security/dos/stress-stats";
   static readonly ACCESS: "refer";
 }
@@ -1251,13 +2223,17 @@ export class DosStressStats extends $kinds.KindObject {
  *
  * Kind `security/dos/udp-portlist`. Access: read.
  */
-export class DosUdpPortlist extends $kinds.KindObject {
+export class DosUdpPortlist extends $kinds.KindObject<
+  "security/dos/udp-portlist"
+> {
   static readonly KIND: "security/dos/udp-portlist";
   static readonly ACCESS: "read";
   /** description. */
   get description(): string | null;
   /** list-type. */
-  get listType(): string | null;
+  get listType():
+    | $kinds.Word<"exclude-listed-ports" | "include-listed-ports">
+    | null;
 }
 
 /**
@@ -1265,7 +2241,9 @@ export class DosUdpPortlist extends $kinds.KindObject {
  *
  * Kind `security/dos/virtual`. Access: refer.
  */
-export class DosVirtual extends $kinds.KindObject {
+export class DosVirtual extends $kinds.KindObject<
+  "security/dos/virtual"
+> {
   static readonly KIND: "security/dos/virtual";
   static readonly ACCESS: "refer";
 }
@@ -1275,15 +2253,21 @@ export class DosVirtual extends $kinds.KindObject {
  *
  * Kind `security/firewall/address-list`. Access: read.
  */
-export class FirewallAddressList extends $kinds.KindObject {
+export class FirewallAddressList extends $kinds.KindObject<
+  "security/firewall/address-list"
+> {
   static readonly KIND: "security/firewall/address-list";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1291,23 +2275,31 @@ export class FirewallAddressList extends $kinds.KindObject {
  *
  * Kind `security/firewall/config-change-log`. Access: read.
  */
-export class FirewallConfigChangeLog extends $kinds.KindObject {
+export class FirewallConfigChangeLog extends $kinds.KindObject<
+  "security/firewall/config-change-log"
+> {
   static readonly KIND: "security/firewall/config-change-log";
   static readonly ACCESS: "read";
   /** log-changes. Default: `automatic`. */
   get logChanges(): string | null;
   /** log-publisher. */
-  get logPublisher(): string | null;
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
 }
 
 /**
  * security/firewall/config-entity-id.
  *
- * Kind `security/firewall/config-entity-id`. Access: refer.
+ * Kind `security/firewall/config-entity-id`. Access: read.
  */
-export class FirewallConfigEntityId extends $kinds.KindObject {
+export class FirewallConfigEntityId extends $kinds.KindObject<
+  "security/firewall/config-entity-id"
+> {
   static readonly KIND: "security/firewall/config-entity-id";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** entity-id. */
+  get entityId(): number | null;
 }
 
 /**
@@ -1315,7 +2307,9 @@ export class FirewallConfigEntityId extends $kinds.KindObject {
  *
  * Kind `security/firewall/container-stat`. Access: refer.
  */
-export class FirewallContainerStat extends $kinds.KindObject {
+export class FirewallContainerStat extends $kinds.KindObject<
+  "security/firewall/container-stat"
+> {
   static readonly KIND: "security/firewall/container-stat";
   static readonly ACCESS: "refer";
 }
@@ -1325,7 +2319,9 @@ export class FirewallContainerStat extends $kinds.KindObject {
  *
  * Kind `security/firewall/context-stat`. Access: refer.
  */
-export class FirewallContextStat extends $kinds.KindObject {
+export class FirewallContextStat extends $kinds.KindObject<
+  "security/firewall/context-stat"
+> {
   static readonly KIND: "security/firewall/context-stat";
   static readonly ACCESS: "refer";
 }
@@ -1335,7 +2331,9 @@ export class FirewallContextStat extends $kinds.KindObject {
  *
  * Kind `security/firewall/current-state`. Access: refer.
  */
-export class FirewallCurrentState extends $kinds.KindObject {
+export class FirewallCurrentState extends $kinds.KindObject<
+  "security/firewall/current-state"
+> {
   static readonly KIND: "security/firewall/current-state";
   static readonly ACCESS: "refer";
 }
@@ -1345,13 +2343,17 @@ export class FirewallCurrentState extends $kinds.KindObject {
  *
  * Kind `security/firewall/fqdn-entity`. Access: read.
  */
-export class FirewallFqdnEntity extends $kinds.KindObject {
+export class FirewallFqdnEntity extends $kinds.KindObject<
+  "security/firewall/fqdn-entity"
+> {
   static readonly KIND: "security/firewall/fqdn-entity";
   static readonly ACCESS: "read";
   /** id. */
-  get id(): bigint | null;
+  get id(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1359,7 +2361,9 @@ export class FirewallFqdnEntity extends $kinds.KindObject {
  *
  * Kind `security/firewall/fqdn-info`. Access: read.
  */
-export class FirewallFqdnInfo extends $kinds.KindObject {
+export class FirewallFqdnInfo extends $kinds.KindObject<
+  "security/firewall/fqdn-info"
+> {
   static readonly KIND: "security/firewall/fqdn-info";
   static readonly ACCESS: "read";
   /** fqdn. */
@@ -1371,17 +2375,25 @@ export class FirewallFqdnInfo extends $kinds.KindObject {
  *
  * Kind `security/firewall/global-fqdn-policy`. Access: read.
  */
-export class FirewallGlobalFqdnPolicy extends $kinds.KindObject {
+export class FirewallGlobalFqdnPolicy extends $kinds.KindObject<
+  "security/firewall/global-fqdn-policy"
+> {
   static readonly KIND: "security/firewall/global-fqdn-policy";
   static readonly ACCESS: "read";
   /** description. */
   get description(): string | null;
   /** dns-resolver. */
-  get dnsResolver(): string | null;
+  get dnsResolver(): $net.DnsResolver | null;
+  /** The full path that `dnsResolver` gives, also if the load did not read the object. */
+  get dnsResolverName(): string | null;
   /** tm-name. */
   get tmName(): string | null;
   /** refresh-interval. Default: `60`. */
-  get refreshInterval(): bigint | null;
+  get refreshInterval(): number | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -1389,19 +2401,27 @@ export class FirewallGlobalFqdnPolicy extends $kinds.KindObject {
  *
  * Kind `security/firewall/global-rules`. Access: read.
  */
-export class FirewallGlobalRules extends $kinds.KindObject {
+export class FirewallGlobalRules extends $kinds.KindObject<
+  "security/firewall/global-rules"
+> {
   static readonly KIND: "security/firewall/global-rules";
   static readonly ACCESS: "read";
   /** description. */
   get description(): string | null;
   /** enforced-policy. */
-  get enforcedPolicy(): string | null;
+  get enforcedPolicy(): FirewallPolicy | null;
+  /** The full path that `enforcedPolicy` gives, also if the load did not read the object. */
+  get enforcedPolicyName(): string | null;
   /** tm-name. */
   get tmName(): string | null;
   /** service-policy. */
-  get servicePolicy(): string | null;
+  get servicePolicy(): $net.ServicePolicy | null;
+  /** The full path that `servicePolicy` gives, also if the load did not read the object. */
+  get servicePolicyName(): string | null;
   /** staged-policy. */
-  get stagedPolicy(): string | null;
+  get stagedPolicy(): FirewallPolicy | null;
+  /** The full path that `stagedPolicy` gives, also if the load did not read the object. */
+  get stagedPolicyName(): string | null;
   /** active. The device sets it. */
   get active(): string | null;
   /** enforced-policy-rules. */
@@ -1415,11 +2435,15 @@ export class FirewallGlobalRules extends $kinds.KindObject {
  *
  * Kind `security/firewall/global-rules/active`. Access: read.
  */
-export class FirewallGlobalRulesActive extends $kinds.KindObject {
+export class FirewallGlobalRulesActive extends $kinds.KindObject<
+  "security/firewall/global-rules/active"
+> {
   static readonly KIND: "security/firewall/global-rules/active";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -1427,11 +2451,15 @@ export class FirewallGlobalRulesActive extends $kinds.KindObject {
  *
  * Kind `security/firewall/global-rules/enforced-policy-rules`. Access: read.
  */
-export class FirewallGlobalRulesEnforcedPolicyRules extends $kinds.KindObject {
+export class FirewallGlobalRulesEnforcedPolicyRules extends $kinds.KindObject<
+  "security/firewall/global-rules/enforced-policy-rules"
+> {
   static readonly KIND: "security/firewall/global-rules/enforced-policy-rules";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -1439,11 +2467,15 @@ export class FirewallGlobalRulesEnforcedPolicyRules extends $kinds.KindObject {
  *
  * Kind `security/firewall/global-rules/staged-policy-rules`. Access: read.
  */
-export class FirewallGlobalRulesStagedPolicyRules extends $kinds.KindObject {
+export class FirewallGlobalRulesStagedPolicyRules extends $kinds.KindObject<
+  "security/firewall/global-rules/staged-policy-rules"
+> {
   static readonly KIND: "security/firewall/global-rules/staged-policy-rules";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -1451,7 +2483,9 @@ export class FirewallGlobalRulesStagedPolicyRules extends $kinds.KindObject {
  *
  * Kind `security/firewall/ipi-category-info`. Access: refer.
  */
-export class FirewallIpiCategoryInfo extends $kinds.KindObject {
+export class FirewallIpiCategoryInfo extends $kinds.KindObject<
+  "security/firewall/ipi-category-info"
+> {
   static readonly KIND: "security/firewall/ipi-category-info";
   static readonly ACCESS: "refer";
 }
@@ -1461,7 +2495,9 @@ export class FirewallIpiCategoryInfo extends $kinds.KindObject {
  *
  * Kind `security/firewall/management-ip-rules`. Access: read.
  */
-export class FirewallManagementIpRules extends $kinds.KindObject {
+export class FirewallManagementIpRules extends $kinds.KindObject<
+  "security/firewall/management-ip-rules"
+> {
   static readonly KIND: "security/firewall/management-ip-rules";
   static readonly ACCESS: "read";
   /** description. */
@@ -1469,7 +2505,7 @@ export class FirewallManagementIpRules extends $kinds.KindObject {
   /** tm-name. */
   get tmName(): string | null;
   /** rules. */
-  get rules(): string | null;
+  get rules(): $kinds.Parts<FirewallManagementIpRulesRules>;
 }
 
 /**
@@ -1477,13 +2513,21 @@ export class FirewallManagementIpRules extends $kinds.KindObject {
  *
  * Kind `security/firewall/management-ip-rules/rules`. Access: read.
  */
-export class FirewallManagementIpRulesRules extends $kinds.KindObject {
+export class FirewallManagementIpRulesRules extends $kinds.KindObject<
+  "security/firewall/management-ip-rules/rules"
+> {
   static readonly KIND: "security/firewall/management-ip-rules/rules";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): FirewallManagementIpRules;
   /** action. Default: `none`. */
-  get action(): string | null;
+  get action():
+    | $kinds.Word<"accept" | "accept-decisively" | "drop" | "reject">
+    | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** container-name. */
   get containerName(): string | null;
   /** description. */
@@ -1491,17 +2535,23 @@ export class FirewallManagementIpRulesRules extends $kinds.KindObject {
   /** ip-protocol. */
   get ipProtocol(): string | null;
   /** log. Default: `no`. */
-  get log(): string | null;
+  get log(): boolean | null;
   /** place-after. */
   get placeAfter(): string | null;
   /** place-before. */
   get placeBefore(): string | null;
   /** rule-list. */
-  get ruleList(): string | null;
+  get ruleList(): FirewallRuleList | null;
+  /** The full path that `ruleList` gives, also if the load did not read the object. */
+  get ruleListName(): string | null;
   /** schedule. */
-  get schedule(): string | null;
+  get schedule(): FirewallSchedule | null;
+  /** The full path that `schedule` gives, also if the load did not read the object. */
+  get scheduleName(): string | null;
   /** status. Default: `enabled`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"disabled" | "enabled" | "scheduled"> | null;
+  /** uuid. */
+  get uuid(): $kinds.Word<"auto-generate"> | null;
 }
 
 /**
@@ -1509,19 +2559,21 @@ export class FirewallManagementIpRulesRules extends $kinds.KindObject {
  *
  * Kind `security/firewall/matching-rule`. Access: read.
  */
-export class FirewallMatchingRule extends $kinds.KindObject {
+export class FirewallMatchingRule extends $kinds.KindObject<
+  "security/firewall/matching-rule"
+> {
   static readonly KIND: "security/firewall/matching-rule";
   static readonly ACCESS: "read";
   /** dest-addr. */
   get destAddr(): string | null;
   /** dest-port. */
-  get destPort(): bigint | null;
+  get destPort(): number | null;
   /** protocol. */
   get protocol(): string | null;
   /** source-addr. */
   get sourceAddr(): string | null;
   /** source-port. */
-  get sourcePort(): bigint | null;
+  get sourcePort(): number | null;
   /** vlan. Default: `unset`. */
   get vlan(): string | null;
 }
@@ -1531,7 +2583,9 @@ export class FirewallMatchingRule extends $kinds.KindObject {
  *
  * Kind `security/firewall/on-demand-compilation`. Access: read.
  */
-export class FirewallOnDemandCompilation extends $kinds.KindObject {
+export class FirewallOnDemandCompilation extends $kinds.KindObject<
+  "security/firewall/on-demand-compilation"
+> {
   static readonly KIND: "security/firewall/on-demand-compilation";
   static readonly ACCESS: "read";
   /** mode. Default: `disabled`. */
@@ -1543,7 +2597,9 @@ export class FirewallOnDemandCompilation extends $kinds.KindObject {
  *
  * Kind `security/firewall/on-demand-rule-deploy`. Access: read.
  */
-export class FirewallOnDemandRuleDeploy extends $kinds.KindObject {
+export class FirewallOnDemandRuleDeploy extends $kinds.KindObject<
+  "security/firewall/on-demand-rule-deploy"
+> {
   static readonly KIND: "security/firewall/on-demand-rule-deploy";
   static readonly ACCESS: "read";
   /** mode. Default: `disabled`. */
@@ -1555,49 +2611,65 @@ export class FirewallOnDemandRuleDeploy extends $kinds.KindObject {
  *
  * Kind `security/firewall/policy`. Access: manage.
  */
-export class FirewallPolicy extends $kinds.KindObject {
+export class FirewallPolicy extends $kinds.KindObject<
+  "security/firewall/policy"
+> {
   static readonly KIND: "security/firewall/policy";
   static readonly ACCESS: "manage";
-  /** Rules. */
-  get rules(): $kinds.Parts<FirewallPolicyRules>;
-  /** app-service. */
-  get appService(): string | null;
-  /** copy-from. */
-  get copyFrom(): string | null;
-  /** description. */
+  /** Description. */
   get description(): string | null;
+  /** Rules. */
+  get rules(): $kinds.Parts<FirewallPolicyRule>;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** copy-from. */
+  get copyFrom(): FirewallPolicy | null;
+  /** The full path that `copyFrom` gives, also if the load did not read the object. */
+  get copyFromName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
-/**
- * The changes to one `security/firewall/policy` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class FirewallPolicyEdit extends $kinds.KindEdit {
-  static readonly KIND: "security/firewall/policy";
-  /** Rules. */
-  get rules(): $kinds.PartsEdit<FirewallPolicyRulesEdit>;
+/** The fields of `security/firewall/policy` that an edit can set. */
+export interface FirewallPolicyFields {
+  /** Description. */
+  description?: string;
   /** app-service. */
-  get appService(): never;
-  set appService(value: string);
-  /** Clears `app-service`. */
-  clearAppService(): void;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** copy-from. */
-  get copyFrom(): never;
-  set copyFrom(value: string);
-  /** Clears `copy-from`. */
-  clearCopyFrom(): void;
-  /** description. */
-  get description(): never;
-  set description(value: string);
-  /** Clears `description`. */
-  clearDescription(): void;
+  copyFrom?: $kinds.LinkInput<"security/firewall/policy">;
   /** tm-partition. */
-  get tmPartition(): never;
-  set tmPartition(value: string);
-  /** Clears `tm-partition`. */
-  clearTmPartition(): void;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
+}
+
+/** The parts of `security/firewall/policy` that an edit can set, by name. A part that is not here stays as it is. */
+export interface FirewallPolicyParts {
+  /** Rules. */
+  rules?: Readonly<Record<string, FirewallPolicyRuleFields>>;
+}
+
+/** The changes to one `security/firewall/policy` in a transaction. */
+export class FirewallPolicyEdit extends $kinds.KindEdit<
+  "security/firewall/policy",
+  FirewallPolicyFields & FirewallPolicyParts,
+  keyof FirewallPolicyFields
+> {
+  static readonly KIND: "security/firewall/policy";
+  /** Creates the object with these fields. No I/O. */
+  static add(
+    tx: $kinds.EditTarget,
+    key: $kinds.Key<"security/firewall/policy">,
+    fields?: FirewallPolicyFields & FirewallPolicyParts,
+  ): FirewallPolicyEdit;
+  /** Rules. */
+  get rules(): $kinds.PartsEdit<
+    FirewallPolicyRuleEdit,
+    FirewallPolicyRuleFields
+  >;
 }
 
 /**
@@ -1605,122 +2677,100 @@ export class FirewallPolicyEdit extends $kinds.KindEdit {
  *
  * Kind `security/firewall/policy/rules`. Access: manage.
  */
-export class FirewallPolicyRules extends $kinds.KindObject {
+export class FirewallPolicyRule extends $kinds.KindObject<
+  "security/firewall/policy/rules"
+> {
   static readonly KIND: "security/firewall/policy/rules";
   static readonly ACCESS: "manage";
-  /** Source address lists. */
-  get sourceAddressLists(): $kinds.Links | null;
-  /** action. Default: `none`. */
-  get action(): string | null;
-  /** app-service. */
-  get appService(): string | null;
-  /** description. */
+  /** The object that has this part. */
+  get parent(): FirewallPolicy;
+  /** Description. */
   get description(): string | null;
+  /** Source address lists. */
+  get sourceAddressLists(): $kinds.Links<FirewallAddressList>;
+  /** action. Default: `none`. */
+  get action():
+    | $kinds.Word<"accept" | "accept-decisively" | "drop" | "reject">
+    | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** ip-protocol. */
   get ipProtocol(): string | null;
   /** irule. */
-  get irule(): string | null;
+  get irule(): $ltm.Rule | null;
+  /** The full path that `irule` gives, also if the load did not read the object. */
+  get iruleName(): string | null;
   /** irule-sample-rate. Default: `1`. */
-  get iruleSampleRate(): bigint | null;
+  get iruleSampleRate(): number | null;
   /** log. Default: `no`. */
-  get log(): string | null;
+  get log(): boolean | null;
   /** place-after. */
   get placeAfter(): string | null;
   /** place-before. */
   get placeBefore(): string | null;
   /** rule-list. */
-  get ruleList(): string | null;
+  get ruleList(): FirewallRuleList | null;
+  /** The full path that `ruleList` gives, also if the load did not read the object. */
+  get ruleListName(): string | null;
   /** schedule. */
-  get schedule(): string | null;
+  get schedule(): FirewallSchedule | null;
+  /** The full path that `schedule` gives, also if the load did not read the object. */
+  get scheduleName(): string | null;
   /** service-policy. */
-  get servicePolicy(): string | null;
+  get servicePolicy(): $net.ServicePolicy | null;
+  /** The full path that `servicePolicy` gives, also if the load did not read the object. */
+  get servicePolicyName(): string | null;
   /** status. Default: `enabled`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"disabled" | "enabled" | "scheduled"> | null;
   /** virtual-server. */
-  get virtualServer(): string | null;
+  get virtualServer(): $ltm.Virtual | null;
+  /** The full path that `virtualServer` gives, also if the load did not read the object. */
+  get virtualServerName(): string | null;
 }
 
-/**
- * The changes to one `security/firewall/policy/rules` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class FirewallPolicyRulesEdit extends $kinds.KindEdit {
-  static readonly KIND: "security/firewall/policy/rules";
+/** The fields of `security/firewall/policy/rules` that an edit can set. */
+export interface FirewallPolicyRuleFields {
+  /** Description. */
+  description?: string;
   /** Source address lists. */
-  get sourceAddressLists(): never;
-  set sourceAddressLists(value: readonly $kinds.LinkInput[]);
-  /** Clears `source-address-lists`. */
-  clearSourceAddressLists(): void;
+  sourceAddressLists?: $kinds.LinksInput<"security/firewall/address-list">;
   /** action. Default: `none`. */
-  get action(): never;
-  set action(value: string);
-  /** Clears `action`. */
-  clearAction(): void;
+  action?: $kinds.Word<"accept" | "accept-decisively" | "drop" | "reject">;
   /** app-service. */
-  get appService(): never;
-  set appService(value: string);
-  /** Clears `app-service`. */
-  clearAppService(): void;
-  /** description. */
-  get description(): never;
-  set description(value: string);
-  /** Clears `description`. */
-  clearDescription(): void;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** ip-protocol. */
-  get ipProtocol(): never;
-  set ipProtocol(value: string);
-  /** Clears `ip-protocol`. */
-  clearIpProtocol(): void;
+  ipProtocol?: string;
   /** irule. */
-  get irule(): never;
-  set irule(value: string);
-  /** Clears `irule`. */
-  clearIrule(): void;
+  irule?: $kinds.LinkInput<"ltm/rule">;
   /** irule-sample-rate. Default: `1`. */
-  get iruleSampleRate(): never;
-  set iruleSampleRate(value: bigint | number);
-  /** Clears `irule-sample-rate`. */
-  clearIruleSampleRate(): void;
+  iruleSampleRate?: number | bigint;
   /** log. Default: `no`. */
-  get log(): never;
-  set log(value: string);
-  /** Clears `log`. */
-  clearLog(): void;
+  log?: boolean;
   /** place-after. */
-  get placeAfter(): never;
-  set placeAfter(value: string);
-  /** Clears `place-after`. */
-  clearPlaceAfter(): void;
+  placeAfter?: string;
   /** place-before. */
-  get placeBefore(): never;
-  set placeBefore(value: string);
-  /** Clears `place-before`. */
-  clearPlaceBefore(): void;
+  placeBefore?: string;
   /** rule-list. */
-  get ruleList(): never;
-  set ruleList(value: string);
-  /** Clears `rule-list`. */
-  clearRuleList(): void;
+  ruleList?: $kinds.LinkInput<"security/firewall/rule-list">;
   /** schedule. */
-  get schedule(): never;
-  set schedule(value: string);
-  /** Clears `schedule`. */
-  clearSchedule(): void;
+  schedule?: $kinds.LinkInput<"security/firewall/schedule">;
   /** service-policy. */
-  get servicePolicy(): never;
-  set servicePolicy(value: string);
-  /** Clears `service-policy`. */
-  clearServicePolicy(): void;
+  servicePolicy?: $kinds.LinkInput<"net/service-policy">;
   /** status. Default: `enabled`. */
-  get status(): never;
-  set status(value: string);
-  /** Clears `status`. */
-  clearStatus(): void;
+  status?: "disabled" | "enabled" | "scheduled";
   /** virtual-server. */
-  get virtualServer(): never;
-  set virtualServer(value: string);
-  /** Clears `virtual-server`. */
-  clearVirtualServer(): void;
+  virtualServer?: $kinds.LinkInput<"ltm/virtual">;
+}
+
+/** The changes to one `security/firewall/policy/rules` in a transaction. */
+export class FirewallPolicyRuleEdit extends $kinds.KindEdit<
+  "security/firewall/policy/rules",
+  FirewallPolicyRuleFields,
+  keyof FirewallPolicyRuleFields
+> {
+  static readonly KIND: "security/firewall/policy/rules";
 }
 
 /**
@@ -1728,15 +2778,21 @@ export class FirewallPolicyRulesEdit extends $kinds.KindEdit {
  *
  * Kind `security/firewall/port-list`. Access: read.
  */
-export class FirewallPortList extends $kinds.KindObject {
+export class FirewallPortList extends $kinds.KindObject<
+  "security/firewall/port-list"
+> {
   static readonly KIND: "security/firewall/port-list";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1744,19 +2800,25 @@ export class FirewallPortList extends $kinds.KindObject {
  *
  * Kind `security/firewall/port-misuse-policy`. Access: read.
  */
-export class FirewallPortMisusePolicy extends $kinds.KindObject {
+export class FirewallPortMisusePolicy extends $kinds.KindObject<
+  "security/firewall/port-misuse-policy"
+> {
   static readonly KIND: "security/firewall/port-misuse-policy";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** drop-on-l7-mismatch. Default: `yes`. */
-  get dropOnL7Mismatch(): string | null;
+  get dropOnL7Mismatch(): boolean | null;
   /** log-on-l7-mismatch. Default: `no`. */
-  get logOnL7Mismatch(): string | null;
+  get logOnL7Mismatch(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1764,17 +2826,23 @@ export class FirewallPortMisusePolicy extends $kinds.KindObject {
  *
  * Kind `security/firewall/rule-list`. Access: read.
  */
-export class FirewallRuleList extends $kinds.KindObject {
+export class FirewallRuleList extends $kinds.KindObject<
+  "security/firewall/rule-list"
+> {
   static readonly KIND: "security/firewall/rule-list";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** rules. */
-  get rules(): string | null;
+  get rules(): $kinds.Parts<FirewallRuleListRule>;
 }
 
 /**
@@ -1782,35 +2850,65 @@ export class FirewallRuleList extends $kinds.KindObject {
  *
  * Kind `security/firewall/rule-list/rules`. Access: read.
  */
-export class FirewallRuleListRules extends $kinds.KindObject {
+export class FirewallRuleListRule extends $kinds.KindObject<
+  "security/firewall/rule-list/rules"
+> {
   static readonly KIND: "security/firewall/rule-list/rules";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): FirewallRuleList;
   /** action. Default: `none`. */
-  get action(): string | null;
+  get action():
+    | $kinds.Word<"accept" | "accept-decisively" | "drop" | "reject">
+    | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** ip-protocol. */
-  get ipProtocol(): string | null;
+  get ipProtocol():
+    | $kinds.Word<"any" | "igmp" | "ospf" | "pim" | "tcp" | "udp">
+    | null;
   /** irule. */
-  get irule(): string | null;
+  get irule(): $ltm.Rule | null;
+  /** The full path that `irule` gives, also if the load did not read the object. */
+  get iruleName(): string | null;
   /** irule-sample-rate. Default: `1`. */
-  get iruleSampleRate(): bigint | null;
+  get iruleSampleRate(): number | null;
   /** log. Default: `no`. */
-  get log(): string | null;
+  get log(): boolean | null;
   /** place-after. */
   get placeAfter(): string | null;
   /** place-before. */
   get placeBefore(): string | null;
   /** schedule. */
-  get schedule(): string | null;
+  get schedule(): FirewallSchedule | null;
+  /** The full path that `schedule` gives, also if the load did not read the object. */
+  get scheduleName(): string | null;
   /** service-policy. */
-  get servicePolicy(): string | null;
+  get servicePolicy(): $net.ServicePolicy | null;
+  /** The full path that `servicePolicy` gives, also if the load did not read the object. */
+  get servicePolicyName(): string | null;
   /** status. Default: `enabled`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"disabled" | "enabled" | "scheduled"> | null;
   /** virtual-server. */
-  get virtualServer(): string | null;
+  get virtualServer(): $ltm.Virtual | null;
+  /** The full path that `virtualServer` gives, also if the load did not read the object. */
+  get virtualServerName(): string | null;
+  /** classification-policy. */
+  get classificationPolicy(): string | null;
+  /** ips-profile. */
+  get ipsProfile(): ProtocolInspectionProfile | null;
+  /** The full path that `ipsProfile` gives, also if the load did not read the object. */
+  get ipsProfileName(): string | null;
+  /** rule-list. */
+  get ruleList(): FirewallRuleList | null;
+  /** The full path that `ruleList` gives, also if the load did not read the object. */
+  get ruleListName(): string | null;
+  /** uuid. */
+  get uuid(): $kinds.Word<"auto-generate"> | null;
 }
 
 /**
@@ -1818,7 +2916,9 @@ export class FirewallRuleListRules extends $kinds.KindObject {
  *
  * Kind `security/firewall/rule-stat`. Access: refer.
  */
-export class FirewallRuleStat extends $kinds.KindObject {
+export class FirewallRuleStat extends $kinds.KindObject<
+  "security/firewall/rule-stat"
+> {
   static readonly KIND: "security/firewall/rule-stat";
   static readonly ACCESS: "refer";
 }
@@ -1828,11 +2928,15 @@ export class FirewallRuleStat extends $kinds.KindObject {
  *
  * Kind `security/firewall/schedule`. Access: read.
  */
-export class FirewallSchedule extends $kinds.KindObject {
+export class FirewallSchedule extends $kinds.KindObject<
+  "security/firewall/schedule"
+> {
   static readonly KIND: "security/firewall/schedule";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** daily-hour-end. Default: `86400`. */
   get dailyHourEnd(): string | null;
   /** daily-hour-start. Default: `0`. */
@@ -1842,11 +2946,23 @@ export class FirewallSchedule extends $kinds.KindObject {
   /** date-valid-start. Default: `0`. */
   get dateValidStart(): string | null;
   /** days-of-week. Default: `127`. */
-  get daysOfWeek(): string | null;
+  get daysOfWeek():
+    | readonly $kinds.Word<
+      | "monday"
+      | "tuesday"
+      | "wednesday"
+      | "thursday"
+      | "friday"
+      | "saturday"
+      | "sunday"
+    >[]
+    | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1854,17 +2970,25 @@ export class FirewallSchedule extends $kinds.KindObject {
  *
  * Kind `security/firewall/user-domain`. Access: read.
  */
-export class FirewallUserDomain extends $kinds.KindObject {
+export class FirewallUserDomain extends $kinds.KindObject<
+  "security/firewall/user-domain"
+> {
   static readonly KIND: "security/firewall/user-domain";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** domain. */
   get domain(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
+  /** ifmap-service. */
+  get ifmapService(): readonly string[] | null;
 }
 
 /**
@@ -1872,15 +2996,21 @@ export class FirewallUserDomain extends $kinds.KindObject {
  *
  * Kind `security/firewall/user-group-entity`. Access: read.
  */
-export class FirewallUserGroupEntity extends $kinds.KindObject {
+export class FirewallUserGroupEntity extends $kinds.KindObject<
+  "security/firewall/user-group-entity"
+> {
   static readonly KIND: "security/firewall/user-group-entity";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** id. */
-  get id(): bigint | null;
+  get id(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1888,25 +3018,35 @@ export class FirewallUserGroupEntity extends $kinds.KindObject {
  *
  * Kind `security/firewall/user-list`. Access: read.
  */
-export class FirewallUserList extends $kinds.KindObject {
+export class FirewallUserList extends $kinds.KindObject<
+  "security/firewall/user-list"
+> {
   static readonly KIND: "security/firewall/user-list";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
  * security/firewall/uuid-default-autogenerate.
  *
- * Kind `security/firewall/uuid-default-autogenerate`. Access: refer.
+ * Kind `security/firewall/uuid-default-autogenerate`. Access: read.
  */
-export class FirewallUuidDefaultAutogenerate extends $kinds.KindObject {
+export class FirewallUuidDefaultAutogenerate extends $kinds.KindObject<
+  "security/firewall/uuid-default-autogenerate"
+> {
   static readonly KIND: "security/firewall/uuid-default-autogenerate";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** mode. */
+  get mode(): string | null;
 }
 
 /**
@@ -1915,7 +3055,9 @@ export class FirewallUuidDefaultAutogenerate extends $kinds.KindObject {
  * Kind `security/flowspec-route-injector/flowspec-advertised-route-info`. Access: refer.
  */
 export class FlowspecRouteInjectorFlowspecAdvertisedRouteInfo
-  extends $kinds.KindObject {
+  extends $kinds.KindObject<
+    "security/flowspec-route-injector/flowspec-advertised-route-info"
+  > {
   static readonly KIND:
     "security/flowspec-route-injector/flowspec-advertised-route-info";
   static readonly ACCESS: "refer";
@@ -1924,31 +3066,83 @@ export class FlowspecRouteInjectorFlowspecAdvertisedRouteInfo
 /**
  * security/flowspec-route-injector/profile.
  *
- * Kind `security/flowspec-route-injector/profile`. Access: refer.
+ * Kind `security/flowspec-route-injector/profile`. Access: read.
  */
-export class FlowspecRouteInjectorProfile extends $kinds.KindObject {
+export class FlowspecRouteInjectorProfile extends $kinds.KindObject<
+  "security/flowspec-route-injector/profile"
+> {
   static readonly KIND: "security/flowspec-route-injector/profile";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** max-flowspec-routes-limit. */
+  get maxFlowspecRoutesLimit(): number | null;
+  /** neighbor. */
+  get neighbor(): $kinds.Parts<FlowspecRouteInjectorProfileNeighbor>;
+  /** route-domain. */
+  get routeDomain(): $net.RouteDomain | null;
+  /** The full path that `routeDomain` gives, also if the load did not read the object. */
+  get routeDomainName(): string | null;
+  /** rules. */
+  get rules(): $kinds.Parts<FlowspecRouteInjectorProfileRule>;
+  /** security-log-profile. */
+  get securityLogProfile(): $sys.LogConfigPublisher | null;
+  /** The full path that `securityLogProfile` gives, also if the load did not read the object. */
+  get securityLogProfileName(): string | null;
 }
 
 /**
  * security/flowspec-route-injector/profile/neighbor.
  *
- * Kind `security/flowspec-route-injector/profile/neighbor`. Access: refer.
+ * Kind `security/flowspec-route-injector/profile/neighbor`. Access: read.
  */
-export class FlowspecRouteInjectorProfileNeighbor extends $kinds.KindObject {
+export class FlowspecRouteInjectorProfileNeighbor extends $kinds.KindObject<
+  "security/flowspec-route-injector/profile/neighbor"
+> {
   static readonly KIND: "security/flowspec-route-injector/profile/neighbor";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): FlowspecRouteInjectorProfile;
+  /** adj-out. */
+  get adjOut(): boolean | null;
+  /** bgp-multiple-instance. */
+  get bgpMultipleInstance(): boolean | null;
+  /** extended-asn-cap. */
+  get extendedAsnCap(): boolean | null;
+  /** graceful-restart. */
+  get gracefulRestart(): boolean | null;
+  /** graceful-restart-time. */
+  get gracefulRestartTime(): number | null;
+  /** hold-time. */
+  get holdTime(): number | null;
+  /** local-address. */
+  get localAddress(): string | null;
+  /** local-as. */
+  get localAs(): number | null;
+  /** remote-as. */
+  get remoteAs(): number | null;
+  /** router-id. */
+  get routerId(): string | null;
 }
 
 /**
  * security/flowspec-route-injector/profile/rules.
  *
- * Kind `security/flowspec-route-injector/profile/rules`. Access: refer.
+ * Kind `security/flowspec-route-injector/profile/rules`. Access: read.
  */
-export class FlowspecRouteInjectorProfileRules extends $kinds.KindObject {
+export class FlowspecRouteInjectorProfileRule extends $kinds.KindObject<
+  "security/flowspec-route-injector/profile/rules"
+> {
   static readonly KIND: "security/flowspec-route-injector/profile/rules";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): FlowspecRouteInjectorProfile;
+  /** remove-config-upon-expiry. */
+  get removeConfigUponExpiry(): boolean | null;
 }
 
 /**
@@ -1956,11 +3150,15 @@ export class FlowspecRouteInjectorProfileRules extends $kinds.KindObject {
  *
  * Kind `security/http/file-type`. Access: read.
  */
-export class HttpFileType extends $kinds.KindObject {
+export class HttpFileType extends $kinds.KindObject<
+  "security/http/file-type"
+> {
   static readonly KIND: "security/http/file-type";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -1968,11 +3166,15 @@ export class HttpFileType extends $kinds.KindObject {
  *
  * Kind `security/http/mandatory-header`. Access: read.
  */
-export class HttpMandatoryHeader extends $kinds.KindObject {
+export class HttpMandatoryHeader extends $kinds.KindObject<
+  "security/http/mandatory-header"
+> {
   static readonly KIND: "security/http/mandatory-header";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -1980,21 +3182,29 @@ export class HttpMandatoryHeader extends $kinds.KindObject {
  *
  * Kind `security/http/profile`. Access: read.
  */
-export class HttpProfile extends $kinds.KindObject {
+export class HttpProfile extends $kinds.KindObject<
+  "security/http/profile"
+> {
   static readonly KIND: "security/http/profile";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** case-insensitive. Default: `true`. */
   get caseInsensitive(): boolean | null;
   /** case-sensitive. Default: `true`. */
   get caseSensitive(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): HttpProfile | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -2002,17 +3212,25 @@ export class HttpProfile extends $kinds.KindObject {
  *
  * Kind `security/ip-intelligence/blacklist-category`. Access: read.
  */
-export class IpIntelligenceBlacklistCategory extends $kinds.KindObject {
+export class IpIntelligenceBlacklistCategory extends $kinds.KindObject<
+  "security/ip-intelligence/blacklist-category"
+> {
   static readonly KIND: "security/ip-intelligence/blacklist-category";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** bl-match-direction. Default: `source`. */
-  get blMatchDirection(): string | null;
+  get blMatchDirection():
+    | $kinds.Word<"destination" | "source" | "source-and-destination">
+    | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -2020,7 +3238,9 @@ export class IpIntelligenceBlacklistCategory extends $kinds.KindObject {
  *
  * Kind `security/ip-intelligence/category`. Access: read.
  */
-export class IpIntelligenceCategory extends $kinds.KindObject {
+export class IpIntelligenceCategory extends $kinds.KindObject<
+  "security/ip-intelligence/category"
+> {
   static readonly KIND: "security/ip-intelligence/category";
   static readonly ACCESS: "read";
   /** ip-ttl. */
@@ -2034,15 +3254,21 @@ export class IpIntelligenceCategory extends $kinds.KindObject {
  *
  * Kind `security/ip-intelligence/feed-list`. Access: read.
  */
-export class IpIntelligenceFeedList extends $kinds.KindObject {
+export class IpIntelligenceFeedList extends $kinds.KindObject<
+  "security/ip-intelligence/feed-list"
+> {
   static readonly KIND: "security/ip-intelligence/feed-list";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -2050,7 +3276,9 @@ export class IpIntelligenceFeedList extends $kinds.KindObject {
  *
  * Kind `security/ip-intelligence/fqdn-entity`. Access: refer.
  */
-export class IpIntelligenceFqdnEntity extends $kinds.KindObject {
+export class IpIntelligenceFqdnEntity extends $kinds.KindObject<
+  "security/ip-intelligence/fqdn-entity"
+> {
   static readonly KIND: "security/ip-intelligence/fqdn-entity";
   static readonly ACCESS: "refer";
 }
@@ -2060,17 +3288,27 @@ export class IpIntelligenceFqdnEntity extends $kinds.KindObject {
  *
  * Kind `security/ip-intelligence/global-policy`. Access: read.
  */
-export class IpIntelligenceGlobalPolicy extends $kinds.KindObject {
+export class IpIntelligenceGlobalPolicy extends $kinds.KindObject<
+  "security/ip-intelligence/global-policy"
+> {
   static readonly KIND: "security/ip-intelligence/global-policy";
   static readonly ACCESS: "read";
   /** description. */
   get description(): string | null;
   /** ip-intelligence-policy. */
-  get ipIntelligencePolicy(): string | null;
+  get ipIntelligencePolicy(): IpIntelligencePolicy | null;
+  /** The full path that `ipIntelligencePolicy` gives, also if the load did not read the object. */
+  get ipIntelligencePolicyName(): string | null;
   /** tm-name. */
   get tmName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -2078,15 +3316,21 @@ export class IpIntelligenceGlobalPolicy extends $kinds.KindObject {
  *
  * Kind `security/ip-intelligence/info`. Access: read.
  */
-export class IpIntelligenceInfo extends $kinds.KindObject {
+export class IpIntelligenceInfo extends $kinds.KindObject<
+  "security/ip-intelligence/info"
+> {
   static readonly KIND: "security/ip-intelligence/info";
   static readonly ACCESS: "read";
   /** address. */
   get address(): string | null;
   /** route-domain. */
-  get routeDomain(): string | null;
+  get routeDomain(): $net.RouteDomain | null;
+  /** The full path that `routeDomain` gives, also if the load did not read the object. */
+  get routeDomainName(): string | null;
   /** virtual-server. */
-  get virtualServer(): string | null;
+  get virtualServer(): $ltm.Virtual | null;
+  /** The full path that `virtualServer` gives, also if the load did not read the object. */
+  get virtualServerName(): string | null;
 }
 
 /**
@@ -2094,23 +3338,31 @@ export class IpIntelligenceInfo extends $kinds.KindObject {
  *
  * Kind `security/ip-intelligence/policy`. Access: read.
  */
-export class IpIntelligencePolicy extends $kinds.KindObject {
+export class IpIntelligencePolicy extends $kinds.KindObject<
+  "security/ip-intelligence/policy"
+> {
   static readonly KIND: "security/ip-intelligence/policy";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** default-action. Default: `drop`. */
-  get defaultAction(): string | null;
+  get defaultAction(): $kinds.Word<"accept" | "drop"> | null;
   /** default-log-blacklist-hit-only. Default: `no`. */
-  get defaultLogBlacklistHitOnly(): string | null;
+  get defaultLogBlacklistHitOnly():
+    | $kinds.Word<"no" | "yes" | "limited">
+    | null;
   /** default-log-blacklist-whitelist-hit. Default: `no`. */
-  get defaultLogBlacklistWhitelistHit(): string | null;
+  get defaultLogBlacklistWhitelistHit(): boolean | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** feed-lists. */
-  get feedLists(): $kinds.Links | null;
+  get feedLists(): $kinds.Links<IpIntelligenceFeedList>;
 }
 
 /**
@@ -2118,7 +3370,9 @@ export class IpIntelligencePolicy extends $kinds.KindObject {
  *
  * Kind `security/log/antifraud-storage-field`. Access: refer.
  */
-export class LogAntifraudStorageField extends $kinds.KindObject {
+export class LogAntifraudStorageField extends $kinds.KindObject<
+  "security/log/antifraud-storage-field"
+> {
   static readonly KIND: "security/log/antifraud-storage-field";
   static readonly ACCESS: "refer";
 }
@@ -2128,7 +3382,9 @@ export class LogAntifraudStorageField extends $kinds.KindObject {
  *
  * Kind `security/log/nat-end-inbound-storage-field`. Access: refer.
  */
-export class LogNatEndInboundStorageField extends $kinds.KindObject {
+export class LogNatEndInboundStorageField extends $kinds.KindObject<
+  "security/log/nat-end-inbound-storage-field"
+> {
   static readonly KIND: "security/log/nat-end-inbound-storage-field";
   static readonly ACCESS: "refer";
 }
@@ -2138,7 +3394,9 @@ export class LogNatEndInboundStorageField extends $kinds.KindObject {
  *
  * Kind `security/log/nat-end-outbound-storage-field`. Access: refer.
  */
-export class LogNatEndOutboundStorageField extends $kinds.KindObject {
+export class LogNatEndOutboundStorageField extends $kinds.KindObject<
+  "security/log/nat-end-outbound-storage-field"
+> {
   static readonly KIND: "security/log/nat-end-outbound-storage-field";
   static readonly ACCESS: "refer";
 }
@@ -2148,7 +3406,9 @@ export class LogNatEndOutboundStorageField extends $kinds.KindObject {
  *
  * Kind `security/log/nat-errors-storage-field`. Access: refer.
  */
-export class LogNatErrorsStorageField extends $kinds.KindObject {
+export class LogNatErrorsStorageField extends $kinds.KindObject<
+  "security/log/nat-errors-storage-field"
+> {
   static readonly KIND: "security/log/nat-errors-storage-field";
   static readonly ACCESS: "refer";
 }
@@ -2158,7 +3418,9 @@ export class LogNatErrorsStorageField extends $kinds.KindObject {
  *
  * Kind `security/log/nat-quota-ex-storage-field`. Access: refer.
  */
-export class LogNatQuotaExStorageField extends $kinds.KindObject {
+export class LogNatQuotaExStorageField extends $kinds.KindObject<
+  "security/log/nat-quota-ex-storage-field"
+> {
   static readonly KIND: "security/log/nat-quota-ex-storage-field";
   static readonly ACCESS: "refer";
 }
@@ -2168,7 +3430,9 @@ export class LogNatQuotaExStorageField extends $kinds.KindObject {
  *
  * Kind `security/log/nat-start-inb-storage-field`. Access: refer.
  */
-export class LogNatStartInbStorageField extends $kinds.KindObject {
+export class LogNatStartInbStorageField extends $kinds.KindObject<
+  "security/log/nat-start-inb-storage-field"
+> {
   static readonly KIND: "security/log/nat-start-inb-storage-field";
   static readonly ACCESS: "refer";
 }
@@ -2178,7 +3442,9 @@ export class LogNatStartInbStorageField extends $kinds.KindObject {
  *
  * Kind `security/log/nat-start-outb-storage-field`. Access: refer.
  */
-export class LogNatStartOutbStorageField extends $kinds.KindObject {
+export class LogNatStartOutbStorageField extends $kinds.KindObject<
+  "security/log/nat-start-outb-storage-field"
+> {
   static readonly KIND: "security/log/nat-start-outb-storage-field";
   static readonly ACCESS: "refer";
 }
@@ -2188,11 +3454,15 @@ export class LogNatStartOutbStorageField extends $kinds.KindObject {
  *
  * Kind `security/log/network-storage-field`. Access: read.
  */
-export class LogNetworkStorageField extends $kinds.KindObject {
+export class LogNetworkStorageField extends $kinds.KindObject<
+  "security/log/network-storage-field"
+> {
   static readonly KIND: "security/log/network-storage-field";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -2200,41 +3470,71 @@ export class LogNetworkStorageField extends $kinds.KindObject {
  *
  * Kind `security/log/profile`. Access: read.
  */
-export class LogProfile extends $kinds.KindObject {
+export class LogProfile extends $kinds.KindObject<
+  "security/log/profile"
+> {
   static readonly KIND: "security/log/profile";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** built-in. Default: `disabled`. */
-  get builtIn(): string | null;
+  get builtIn(): boolean | null;
   /** description. */
   get description(): string | null;
   /** dos-network-publisher. */
-  get dosNetworkPublisher(): string | null;
+  get dosNetworkPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `dosNetworkPublisher` gives, also if the load did not read the object. */
+  get dosNetworkPublisherName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** protocol-dns-dos-publisher. */
-  get protocolDnsDosPublisher(): string | null;
+  get protocolDnsDosPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `protocolDnsDosPublisher` gives, also if the load did not read the object. */
+  get protocolDnsDosPublisherName(): string | null;
   /** protocol-sip-dos-publisher. */
-  get protocolSipDosPublisher(): string | null;
+  get protocolSipDosPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `protocolSipDosPublisher` gives, also if the load did not read the object. */
+  get protocolSipDosPublisherName(): string | null;
   /** application. */
-  get application(): string | null;
+  get application(): $kinds.Parts<LogProfileApplication>;
   /** network. */
-  get network(): string | null;
+  get network(): $kinds.Parts<LogProfileNetwork>;
   /** protocol-dns. */
-  get protocolDns(): string | null;
+  get protocolDns(): $kinds.Parts<LogProfileProtocolDns>;
   /** protocol-sip. */
-  get protocolSip(): string | null;
+  get protocolSip(): $kinds.Parts<LogProfileProtocolSip>;
+  /** antifraud. */
+  get antifraud(): $kinds.Parts<LogProfileAntifraud>;
+  /** hidden. */
+  get hidden(): string | null;
 }
 
 /**
  * security/log/profile/antifraud.
  *
- * Kind `security/log/profile/antifraud`. Access: refer.
+ * Kind `security/log/profile/antifraud`. Access: read.
  */
-export class LogProfileAntifraud extends $kinds.KindObject {
+export class LogProfileAntifraud extends $kinds.KindObject<
+  "security/log/profile/antifraud"
+> {
   static readonly KIND: "security/log/profile/antifraud";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): LogProfile;
+  /** encode-fields. */
+  get encodeFields(): $kinds.Links<LogAntifraudStorageField>;
+  /** events. */
+  get events(): $kinds.Parts<LogProfileAntifraudEvent>;
+  /** rate-limit-template. */
+  get rateLimitTemplate(): string | null;
+  /** remote-publisher. */
+  get remotePublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `remotePublisher` gives, also if the load did not read the object. */
+  get remotePublisherName(): string | null;
 }
 
 /**
@@ -2242,9 +3542,13 @@ export class LogProfileAntifraud extends $kinds.KindObject {
  *
  * Kind `security/log/profile/antifraud/events`. Access: refer.
  */
-export class LogProfileAntifraudEvents extends $kinds.KindObject {
+export class LogProfileAntifraudEvent extends $kinds.KindObject<
+  "security/log/profile/antifraud/events"
+> {
   static readonly KIND: "security/log/profile/antifraud/events";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): LogProfileAntifraud;
 }
 
 /**
@@ -2252,37 +3556,66 @@ export class LogProfileAntifraudEvents extends $kinds.KindObject {
  *
  * Kind `security/log/profile/application`. Access: read.
  */
-export class LogProfileApplication extends $kinds.KindObject {
+export class LogProfileApplication extends $kinds.KindObject<
+  "security/log/profile/application"
+> {
   static readonly KIND: "security/log/profile/application";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): LogProfile;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** facility. Default: `local0`. */
-  get facility(): string | null;
+  get facility():
+    | $kinds.Word<
+      | "local0"
+      | "local1"
+      | "local2"
+      | "local3"
+      | "local4"
+      | "local5"
+      | "local6"
+      | "local7"
+    >
+    | null;
   /** guarantee-logging. Default: `disabled`. */
-  get guaranteeLogging(): string | null;
+  get guaranteeLogging(): boolean | null;
   /** guarantee-response-logging. Default: `disabled`. */
-  get guaranteeResponseLogging(): string | null;
+  get guaranteeResponseLogging(): boolean | null;
   /** local-storage. Default: `enabled`. */
-  get localStorage(): string | null;
+  get localStorage(): boolean | null;
   /** logic-operation. Default: `or`. */
-  get logicOperation(): string | null;
+  get logicOperation(): $kinds.Word<"and" | "or"> | null;
   /** maximum-entry-length. Default: `2k`. */
-  get maximumEntryLength(): string | null;
+  get maximumEntryLength(): $kinds.Word<"1k" | "2k" | "10k" | "64k"> | null;
   /** maximum-header-size. Default: `0`. */
-  get maximumHeaderSize(): string | null;
+  get maximumHeaderSize(): number | "any" | null;
   /** maximum-query-size. Default: `0`. */
-  get maximumQuerySize(): string | null;
+  get maximumQuerySize(): number | "any" | null;
   /** maximum-request-size. Default: `0`. */
-  get maximumRequestSize(): string | null;
+  get maximumRequestSize(): number | "any" | null;
   /** protocol. Default: `tcp`. */
-  get protocol(): string | null;
+  get protocol(): $kinds.Word<"udp" | "tcp" | "tcp-rfc3195"> | null;
   /** remote-storage. Default: `none`. */
-  get remoteStorage(): string | null;
+  get remoteStorage():
+    | $kinds.Word<
+      "remote" | "splunk" | "arcsight" | "bigiq" | "grpc" | "splunk-extended"
+    >
+    | null;
   /** report-anomalies. Default: `disabled`. */
-  get reportAnomalies(): string | null;
+  get reportAnomalies(): boolean | null;
   /** response-logging. Default: `none`. */
-  get responseLogging(): string | null;
+  get responseLogging(): $kinds.Word<"none" | "illegal" | "all"> | null;
+  /** filter-gui-config-level. */
+  get filterGuiConfigLevel(): $kinds.Word<"advanced" | "basic"> | null;
+  /** gui-config-level. */
+  get guiConfigLevel(): $kinds.Word<"advanced" | "basic"> | null;
+  /** logger-type. */
+  get loggerType(): $kinds.Word<"local" | "remote"> | null;
+  /** report-challenge-failure-messages. */
+  get reportChallengeFailureMessages(): boolean | null;
 }
 
 /**
@@ -2290,13 +3623,21 @@ export class LogProfileApplication extends $kinds.KindObject {
  *
  * Kind `security/log/profile/network`. Access: read.
  */
-export class LogProfileNetwork extends $kinds.KindObject {
+export class LogProfileNetwork extends $kinds.KindObject<
+  "security/log/profile/network"
+> {
   static readonly KIND: "security/log/profile/network";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): LogProfile;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** publisher. */
-  get publisher(): string | null;
+  get publisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `publisher` gives, also if the load did not read the object. */
+  get publisherName(): string | null;
 }
 
 /**
@@ -2304,13 +3645,21 @@ export class LogProfileNetwork extends $kinds.KindObject {
  *
  * Kind `security/log/profile/protocol-dns`. Access: read.
  */
-export class LogProfileProtocolDns extends $kinds.KindObject {
+export class LogProfileProtocolDns extends $kinds.KindObject<
+  "security/log/profile/protocol-dns"
+> {
   static readonly KIND: "security/log/profile/protocol-dns";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): LogProfile;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** publisher. */
-  get publisher(): string | null;
+  get publisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `publisher` gives, also if the load did not read the object. */
+  get publisherName(): string | null;
 }
 
 /**
@@ -2318,13 +3667,21 @@ export class LogProfileProtocolDns extends $kinds.KindObject {
  *
  * Kind `security/log/profile/protocol-sip`. Access: read.
  */
-export class LogProfileProtocolSip extends $kinds.KindObject {
+export class LogProfileProtocolSip extends $kinds.KindObject<
+  "security/log/profile/protocol-sip"
+> {
   static readonly KIND: "security/log/profile/protocol-sip";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): LogProfile;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** publisher. */
-  get publisher(): string | null;
+  get publisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `publisher` gives, also if the load did not read the object. */
+  get publisherName(): string | null;
 }
 
 /**
@@ -2332,11 +3689,15 @@ export class LogProfileProtocolSip extends $kinds.KindObject {
  *
  * Kind `security/log/protocol-dns-storage-field`. Access: read.
  */
-export class LogProtocolDnsStorageField extends $kinds.KindObject {
+export class LogProtocolDnsStorageField extends $kinds.KindObject<
+  "security/log/protocol-dns-storage-field"
+> {
   static readonly KIND: "security/log/protocol-dns-storage-field";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -2344,11 +3705,15 @@ export class LogProtocolDnsStorageField extends $kinds.KindObject {
  *
  * Kind `security/log/protocol-sip-storage-field`. Access: read.
  */
-export class LogProtocolSipStorageField extends $kinds.KindObject {
+export class LogProtocolSipStorageField extends $kinds.KindObject<
+  "security/log/protocol-sip-storage-field"
+> {
   static readonly KIND: "security/log/protocol-sip-storage-field";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -2356,11 +3721,15 @@ export class LogProtocolSipStorageField extends $kinds.KindObject {
  *
  * Kind `security/log/remote-format`. Access: read.
  */
-export class LogRemoteFormat extends $kinds.KindObject {
+export class LogRemoteFormat extends $kinds.KindObject<
+  "security/log/remote-format"
+> {
   static readonly KIND: "security/log/remote-format";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** format. */
   get format(): string | null;
 }
@@ -2370,17 +3739,21 @@ export class LogRemoteFormat extends $kinds.KindObject {
  *
  * Kind `security/log/storage-field`. Access: read.
  */
-export class LogStorageField extends $kinds.KindObject {
+export class LogStorageField extends $kinds.KindObject<
+  "security/log/storage-field"
+> {
   static readonly KIND: "security/log/storage-field";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** format. Default: `s`. */
   get format(): string | null;
   /** hidden. Default: `false`. */
-  get hidden(): string | null;
+  get hidden(): boolean | null;
   /** id. */
-  get id(): bigint | null;
+  get id(): number | null;
 }
 
 /**
@@ -2388,7 +3761,9 @@ export class LogStorageField extends $kinds.KindObject {
  *
  * Kind `security/malicious-sources/device-ids`. Access: refer.
  */
-export class MaliciousSourcesDeviceIds extends $kinds.KindObject {
+export class MaliciousSourcesDeviceIds extends $kinds.KindObject<
+  "security/malicious-sources/device-ids"
+> {
   static readonly KIND: "security/malicious-sources/device-ids";
   static readonly ACCESS: "refer";
 }
@@ -2398,7 +3773,9 @@ export class MaliciousSourcesDeviceIds extends $kinds.KindObject {
  *
  * Kind `security/malicious-sources/ip-addresses`. Access: refer.
  */
-export class MaliciousSourcesIpAddresses extends $kinds.KindObject {
+export class MaliciousSourcesIpAddresses extends $kinds.KindObject<
+  "security/malicious-sources/ip-addresses"
+> {
   static readonly KIND: "security/malicious-sources/ip-addresses";
   static readonly ACCESS: "refer";
 }
@@ -2408,17 +3785,23 @@ export class MaliciousSourcesIpAddresses extends $kinds.KindObject {
  *
  * Kind `security/nat/destination-translation`. Access: read.
  */
-export class NatDestinationTranslation extends $kinds.KindObject {
+export class NatDestinationTranslation extends $kinds.KindObject<
+  "security/nat/destination-translation"
+> {
   static readonly KIND: "security/nat/destination-translation";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** type. */
-  get type(): string | null;
+  get type(): $kinds.Word<"static-nat" | "static-pat"> | null;
 }
 
 /**
@@ -2426,7 +3809,9 @@ export class NatDestinationTranslation extends $kinds.KindObject {
  *
  * Kind `security/nat/pba-debug`. Access: refer.
  */
-export class NatPbaDebug extends $kinds.KindObject {
+export class NatPbaDebug extends $kinds.KindObject<
+  "security/nat/pba-debug"
+> {
   static readonly KIND: "security/nat/pba-debug";
   static readonly ACCESS: "refer";
 }
@@ -2436,17 +3821,23 @@ export class NatPbaDebug extends $kinds.KindObject {
  *
  * Kind `security/nat/policy`. Access: read.
  */
-export class NatPolicy extends $kinds.KindObject {
+export class NatPolicy extends $kinds.KindObject<
+  "security/nat/policy"
+> {
   static readonly KIND: "security/nat/policy";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** rules. */
-  get rules(): string | null;
+  get rules(): $kinds.Parts<NatPolicyRule>;
 }
 
 /**
@@ -2454,23 +3845,31 @@ export class NatPolicy extends $kinds.KindObject {
  *
  * Kind `security/nat/policy/rules`. Access: read.
  */
-export class NatPolicyRules extends $kinds.KindObject {
+export class NatPolicyRule extends $kinds.KindObject<
+  "security/nat/policy/rules"
+> {
   static readonly KIND: "security/nat/policy/rules";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): NatPolicy;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** ip-protocol. */
   get ipProtocol(): string | null;
   /** log-profile. */
-  get logProfile(): string | null;
+  get logProfile(): LogProfile | null;
+  /** The full path that `logProfile` gives, also if the load did not read the object. */
+  get logProfileName(): string | null;
   /** place-after. */
   get placeAfter(): string | null;
   /** place-before. */
   get placeBefore(): string | null;
   /** status. Default: `enabled`. */
-  get status(): string | null;
+  get status(): boolean | null;
 }
 
 /**
@@ -2478,13 +3877,17 @@ export class NatPolicyRules extends $kinds.KindObject {
  *
  * Kind `security/nat/source-translation`. Access: read.
  */
-export class NatSourceTranslation extends $kinds.KindObject {
+export class NatSourceTranslation extends $kinds.KindObject<
+  "security/nat/source-translation"
+> {
   static readonly KIND: "security/nat/source-translation";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** client-connection-limit. Default: `0`. */
-  get clientConnectionLimit(): bigint | null;
+  get clientConnectionLimit(): number | null;
   /** description. */
   get description(): string | null;
   /** egress-interfaces-disabled. Default: `false`. */
@@ -2492,51 +3895,93 @@ export class NatSourceTranslation extends $kinds.KindObject {
   /** egress-interfaces-enabled. Default: `false`. */
   get egressInterfacesEnabled(): boolean | null;
   /** hairpin-mode. Default: `disabled`. */
-  get hairpinMode(): string | null;
+  get hairpinMode(): boolean | null;
   /** icmp-echo. Default: `disabled`. */
-  get icmpEcho(): string | null;
+  get icmpEcho(): boolean | null;
   /** inbound-mode. Default: `none`. */
-  get inboundMode(): string | null;
+  get inboundMode():
+    | $kinds.Word<"endpoint-independent-filtering" | "explicit" | "none">
+    | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** pat-mode. Default: `napt`. */
-  get patMode(): string | null;
+  get patMode(): $kinds.Word<"deterministic" | "napt" | "pba"> | null;
   /** route-advertisement. Default: `disabled`. */
-  get routeAdvertisement(): string | null;
+  get routeAdvertisement(): boolean | null;
   /** type. */
-  get type(): string | null;
+  get type(): $kinds.Word<"dynamic-pat" | "static-nat" | "static-pat"> | null;
   /** egress-interfaces. */
-  get egressInterfaces(): $kinds.Links | null;
+  get egressInterfaces(): $kinds.Links<$net.TunnelsTunnel>;
+  /** eif-timeout. */
+  get eifTimeout(): number | null;
+  /** exclude-address-lists. */
+  get excludeAddressLists(): $kinds.Links<
+    $net.AddressList | FirewallAddressList
+  >;
+  /** exclude-addresses. */
+  get excludeAddresses(): readonly string[] | null;
+  /** nat-stats-profile. */
+  get natStatsProfile(): $ltm.ProfileNatStats | null;
+  /** The full path that `natStatsProfile` gives, also if the load did not read the object. */
+  get natStatsProfileName(): string | null;
+  /** proxy-arp. */
+  get proxyArp(): boolean | null;
 }
 
 /**
  * security/packet-filter/default-rules.
  *
- * Kind `security/packet-filter/default-rules`. Access: refer.
+ * Kind `security/packet-filter/default-rules`. Access: read.
  */
-export class PacketFilterDefaultRules extends $kinds.KindObject {
+export class PacketFilterDefaultRules extends $kinds.KindObject<
+  "security/packet-filter/default-rules"
+> {
   static readonly KIND: "security/packet-filter/default-rules";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** policy. */
+  get policy(): PacketFilterPolicy | null;
+  /** The full path that `policy` gives, also if the load did not read the object. */
+  get policyName(): string | null;
 }
 
 /**
  * security/packet-filter/policy.
  *
- * Kind `security/packet-filter/policy`. Access: refer.
+ * Kind `security/packet-filter/policy`. Access: read.
  */
-export class PacketFilterPolicy extends $kinds.KindObject {
+export class PacketFilterPolicy extends $kinds.KindObject<
+  "security/packet-filter/policy"
+> {
   static readonly KIND: "security/packet-filter/policy";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** description. */
+  get description(): string | null;
+  /** rules. */
+  get rules(): $kinds.Parts<PacketFilterPolicyRule>;
 }
 
 /**
  * security/packet-filter/policy/rules.
  *
- * Kind `security/packet-filter/policy/rules`. Access: refer.
+ * Kind `security/packet-filter/policy/rules`. Access: read.
  */
-export class PacketFilterPolicyRules extends $kinds.KindObject {
+export class PacketFilterPolicyRule extends $kinds.KindObject<
+  "security/packet-filter/policy/rules"
+> {
   static readonly KIND: "security/packet-filter/policy/rules";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): PacketFilterPolicy;
+  /** action. */
+  get action(): $kinds.Word<"accept" | "drop"> | null;
+  /** description. */
+  get description(): string | null;
+  /** log. */
+  get log(): boolean | null;
+  /** status. */
+  get status(): boolean | null;
 }
 
 /**
@@ -2544,7 +3989,9 @@ export class PacketFilterPolicyRules extends $kinds.KindObject {
  *
  * Kind `security/packet-filter/rule-stat`. Access: refer.
  */
-export class PacketFilterRuleStat extends $kinds.KindObject {
+export class PacketFilterRuleStat extends $kinds.KindObject<
+  "security/packet-filter/rule-stat"
+> {
   static readonly KIND: "security/packet-filter/rule-stat";
   static readonly ACCESS: "refer";
 }
@@ -2554,7 +4001,9 @@ export class PacketFilterRuleStat extends $kinds.KindObject {
  *
  * Kind `security/presentation/tmui/attacks`. Access: refer.
  */
-export class PresentationTmuiAttacks extends $kinds.KindObject {
+export class PresentationTmuiAttacks extends $kinds.KindObject<
+  "security/presentation/tmui/attacks"
+> {
   static readonly KIND: "security/presentation/tmui/attacks";
   static readonly ACCESS: "refer";
 }
@@ -2565,7 +4014,9 @@ export class PresentationTmuiAttacks extends $kinds.KindObject {
  * Kind `security/presentation/tmui/auto-discovered-protected-object`. Access: refer.
  */
 export class PresentationTmuiAutoDiscoveredProtectedObject
-  extends $kinds.KindObject {
+  extends $kinds.KindObject<
+    "security/presentation/tmui/auto-discovered-protected-object"
+  > {
   static readonly KIND:
     "security/presentation/tmui/auto-discovered-protected-object";
   static readonly ACCESS: "refer";
@@ -2576,7 +4027,9 @@ export class PresentationTmuiAutoDiscoveredProtectedObject
  *
  * Kind `security/presentation/tmui/netflow-details`. Access: refer.
  */
-export class PresentationTmuiNetflowDetails extends $kinds.KindObject {
+export class PresentationTmuiNetflowDetails extends $kinds.KindObject<
+  "security/presentation/tmui/netflow-details"
+> {
   static readonly KIND: "security/presentation/tmui/netflow-details";
   static readonly ACCESS: "refer";
 }
@@ -2586,7 +4039,9 @@ export class PresentationTmuiNetflowDetails extends $kinds.KindObject {
  *
  * Kind `security/presentation/tmui/netflow-list`. Access: refer.
  */
-export class PresentationTmuiNetflowList extends $kinds.KindObject {
+export class PresentationTmuiNetflowList extends $kinds.KindObject<
+  "security/presentation/tmui/netflow-list"
+> {
   static readonly KIND: "security/presentation/tmui/netflow-list";
   static readonly ACCESS: "refer";
 }
@@ -2596,7 +4051,9 @@ export class PresentationTmuiNetflowList extends $kinds.KindObject {
  *
  * Kind `security/presentation/tmui/profile-details`. Access: refer.
  */
-export class PresentationTmuiProfileDetails extends $kinds.KindObject {
+export class PresentationTmuiProfileDetails extends $kinds.KindObject<
+  "security/presentation/tmui/profile-details"
+> {
   static readonly KIND: "security/presentation/tmui/profile-details";
   static readonly ACCESS: "refer";
 }
@@ -2606,7 +4063,9 @@ export class PresentationTmuiProfileDetails extends $kinds.KindObject {
  *
  * Kind `security/presentation/tmui/profile-list`. Access: refer.
  */
-export class PresentationTmuiProfileList extends $kinds.KindObject {
+export class PresentationTmuiProfileList extends $kinds.KindObject<
+  "security/presentation/tmui/profile-list"
+> {
   static readonly KIND: "security/presentation/tmui/profile-list";
   static readonly ACCESS: "refer";
 }
@@ -2616,7 +4075,9 @@ export class PresentationTmuiProfileList extends $kinds.KindObject {
  *
  * Kind `security/presentation/tmui/signature-details`. Access: refer.
  */
-export class PresentationTmuiSignatureDetails extends $kinds.KindObject {
+export class PresentationTmuiSignatureDetails extends $kinds.KindObject<
+  "security/presentation/tmui/signature-details"
+> {
   static readonly KIND: "security/presentation/tmui/signature-details";
   static readonly ACCESS: "refer";
 }
@@ -2626,7 +4087,9 @@ export class PresentationTmuiSignatureDetails extends $kinds.KindObject {
  *
  * Kind `security/presentation/tmui/signature-list`. Access: refer.
  */
-export class PresentationTmuiSignatureList extends $kinds.KindObject {
+export class PresentationTmuiSignatureList extends $kinds.KindObject<
+  "security/presentation/tmui/signature-list"
+> {
   static readonly KIND: "security/presentation/tmui/signature-list";
   static readonly ACCESS: "refer";
 }
@@ -2636,7 +4099,9 @@ export class PresentationTmuiSignatureList extends $kinds.KindObject {
  *
  * Kind `security/presentation/tmui/virtual-details`. Access: refer.
  */
-export class PresentationTmuiVirtualDetails extends $kinds.KindObject {
+export class PresentationTmuiVirtualDetails extends $kinds.KindObject<
+  "security/presentation/tmui/virtual-details"
+> {
   static readonly KIND: "security/presentation/tmui/virtual-details";
   static readonly ACCESS: "refer";
 }
@@ -2646,7 +4111,9 @@ export class PresentationTmuiVirtualDetails extends $kinds.KindObject {
  *
  * Kind `security/presentation/tmui/virtual-list`. Access: refer.
  */
-export class PresentationTmuiVirtualList extends $kinds.KindObject {
+export class PresentationTmuiVirtualList extends $kinds.KindObject<
+  "security/presentation/tmui/virtual-list"
+> {
   static readonly KIND: "security/presentation/tmui/virtual-list";
   static readonly ACCESS: "refer";
 }
@@ -2657,7 +4124,9 @@ export class PresentationTmuiVirtualList extends $kinds.KindObject {
  * Kind `security/protected-servers/auto-discovery/protected-server`. Access: refer.
  */
 export class ProtectedServersAutoDiscoveryProtectedServer
-  extends $kinds.KindObject {
+  extends $kinds.KindObject<
+    "security/protected-servers/auto-discovery/protected-server"
+  > {
   static readonly KIND:
     "security/protected-servers/auto-discovery/protected-server";
   static readonly ACCESS: "refer";
@@ -2668,7 +4137,9 @@ export class ProtectedServersAutoDiscoveryProtectedServer
  *
  * Kind `security/protected-servers/netflow-protected-server`. Access: refer.
  */
-export class ProtectedServersNetflowProtectedServer extends $kinds.KindObject {
+export class ProtectedServersNetflowProtectedServer extends $kinds.KindObject<
+  "security/protected-servers/netflow-protected-server"
+> {
   static readonly KIND: "security/protected-servers/netflow-protected-server";
   static readonly ACCESS: "refer";
 }
@@ -2678,7 +4149,9 @@ export class ProtectedServersNetflowProtectedServer extends $kinds.KindObject {
  *
  * Kind `security/protected-servers/netflow-tmc-stat`. Access: refer.
  */
-export class ProtectedServersNetflowTmcStat extends $kinds.KindObject {
+export class ProtectedServersNetflowTmcStat extends $kinds.KindObject<
+  "security/protected-servers/netflow-tmc-stat"
+> {
   static readonly KIND: "security/protected-servers/netflow-tmc-stat";
   static readonly ACCESS: "refer";
 }
@@ -2686,11 +4159,43 @@ export class ProtectedServersNetflowTmcStat extends $kinds.KindObject {
 /**
  * security/protected-servers/traffic-matching-criteria.
  *
- * Kind `security/protected-servers/traffic-matching-criteria`. Access: refer.
+ * Kind `security/protected-servers/traffic-matching-criteria`. Access: read.
  */
-export class ProtectedServersTrafficMatchingCriteria extends $kinds.KindObject {
+export class ProtectedServersTrafficMatchingCriteria extends $kinds.KindObject<
+  "security/protected-servers/traffic-matching-criteria"
+> {
   static readonly KIND: "security/protected-servers/traffic-matching-criteria";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** description. */
+  get description(): string | null;
+  /** destination-address-inline. */
+  get destinationAddressInline(): string | null;
+  /** destination-address-list. */
+  get destinationAddressList(): $net.AddressList | FirewallAddressList | null;
+  /** The full path that `destinationAddressList` gives, also if the load did not read the object. */
+  get destinationAddressListName(): string | null;
+  /** destination-port-inline. */
+  get destinationPortInline(): number | null;
+  /** destination-port-list. */
+  get destinationPortList(): $net.PortList | FirewallPortList | null;
+  /** The full path that `destinationPortList` gives, also if the load did not read the object. */
+  get destinationPortListName(): string | null;
+  /** route-domain. */
+  get routeDomain(): $net.RouteDomain | "any" | null;
+  /** The full path that `routeDomain` gives, also if the load did not read the object. */
+  get routeDomainName(): string | null;
+  /** source-address-inline. */
+  get sourceAddressInline(): string | null;
+  /** source-address-list. */
+  get sourceAddressList(): $net.AddressList | FirewallAddressList | null;
+  /** The full path that `sourceAddressList` gives, also if the load did not read the object. */
+  get sourceAddressListName(): string | null;
+  /** source-port-inline. */
+  get sourcePortInline(): number | null;
+  /** source-port-list. */
+  get sourcePortList(): $net.PortList | FirewallPortList | null;
+  /** The full path that `sourcePortList` gives, also if the load did not read the object. */
+  get sourcePortListName(): string | null;
 }
 
 /**
@@ -2698,7 +4203,9 @@ export class ProtectedServersTrafficMatchingCriteria extends $kinds.KindObject {
  *
  * Kind `security/protected-zone`. Access: refer.
  */
-export class ProtectedZone extends $kinds.KindObject {
+export class ProtectedZone extends $kinds.KindObject<
+  "security/protected-zone"
+> {
   static readonly KIND: "security/protected-zone";
   static readonly ACCESS: "refer";
 }
@@ -2706,75 +4213,155 @@ export class ProtectedZone extends $kinds.KindObject {
 /**
  * security/protocol-inspection/auto-update/settings.
  *
- * Kind `security/protocol-inspection/auto-update/settings`. Access: refer.
+ * Kind `security/protocol-inspection/auto-update/settings`. Access: read.
  */
-export class ProtocolInspectionAutoUpdateSettings extends $kinds.KindObject {
+export class ProtocolInspectionAutoUpdateSettings extends $kinds.KindObject<
+  "security/protocol-inspection/auto-update/settings"
+> {
   static readonly KIND: "security/protocol-inspection/auto-update/settings";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** auto-update-interval. */
+  get autoUpdateInterval(): string | null;
+  /** enabled. */
+  get enabled(): string | null;
 }
 
 /**
  * security/protocol-inspection/auto-update/status.
  *
- * Kind `security/protocol-inspection/auto-update/status`. Access: refer.
+ * Kind `security/protocol-inspection/auto-update/status`. Access: read.
  */
-export class ProtocolInspectionAutoUpdateStatus extends $kinds.KindObject {
+export class ProtocolInspectionAutoUpdateStatus extends $kinds.KindObject<
+  "security/protocol-inspection/auto-update/status"
+> {
   static readonly KIND: "security/protocol-inspection/auto-update/status";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** last-updated-time. The device sets it. */
+  get lastUpdatedTime(): string | null;
+  /** message. The device sets it. */
+  get message(): string | null;
+  /** progress-status. The device sets it. */
+  get progressStatus(): string | null;
 }
 
 /**
  * security/protocol-inspection/common-config.
  *
- * Kind `security/protocol-inspection/common-config`. Access: refer.
+ * Kind `security/protocol-inspection/common-config`. Access: read.
  */
-export class ProtocolInspectionCommonConfig extends $kinds.KindObject {
+export class ProtocolInspectionCommonConfig extends $kinds.KindObject<
+  "security/protocol-inspection/common-config"
+> {
   static readonly KIND: "security/protocol-inspection/common-config";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** compliance. */
+  get compliance(): readonly string[] | null;
+  /** description. */
+  get description(): string | null;
+  /** service. */
+  get service(): readonly string[] | null;
 }
 
 /**
  * security/protocol-inspection/common-config-compliance-meta.
  *
- * Kind `security/protocol-inspection/common-config-compliance-meta`. Access: refer.
+ * Kind `security/protocol-inspection/common-config-compliance-meta`. Access: read.
  */
 export class ProtocolInspectionCommonConfigComplianceMeta
-  extends $kinds.KindObject {
+  extends $kinds.KindObject<
+    "security/protocol-inspection/common-config-compliance-meta"
+  > {
   static readonly KIND:
     "security/protocol-inspection/common-config-compliance-meta";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** description. */
+  get description(): string | null;
+  /** id. */
+  get id(): number | null;
 }
 
 /**
  * security/protocol-inspection/common-config-service-meta.
  *
- * Kind `security/protocol-inspection/common-config-service-meta`. Access: refer.
+ * Kind `security/protocol-inspection/common-config-service-meta`. Access: read.
  */
 export class ProtocolInspectionCommonConfigServiceMeta
-  extends $kinds.KindObject {
+  extends $kinds.KindObject<
+    "security/protocol-inspection/common-config-service-meta"
+  > {
   static readonly KIND:
     "security/protocol-inspection/common-config-service-meta";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** description. */
+  get description(): string | null;
+  /** id. */
+  get id(): number | null;
+  /** service. */
+  get service(): string | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
  * security/protocol-inspection/compliance.
  *
- * Kind `security/protocol-inspection/compliance`. Access: refer.
+ * Kind `security/protocol-inspection/compliance`. Access: read.
  */
-export class ProtocolInspectionCompliance extends $kinds.KindObject {
+export class ProtocolInspectionCompliance extends $kinds.KindObject<
+  "security/protocol-inspection/compliance"
+> {
   static readonly KIND: "security/protocol-inspection/compliance";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** accuracy. */
+  get accuracy(): string | null;
+  /** action. */
+  get action(): string | null;
+  /** deprecated. */
+  get deprecated(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** direction. */
+  get direction(): string | null;
+  /** documentation. */
+  get documentation(): string | null;
+  /** id. */
+  get id(): number | null;
+  /** log. */
+  get log(): string | null;
+  /** performance-impact. */
+  get performanceImpact(): string | null;
+  /** protocol. */
+  get protocol(): string | null;
+  /** risk. */
+  get risk(): string | null;
+  /** service. */
+  get service(): string | null;
+  /** subscription. */
+  get subscription(): string | null;
+  /** value. */
+  get value(): string | null;
+  /** value-type. */
+  get valueType(): string | null;
 }
 
 /**
  * security/protocol-inspection/compliance-enums.
  *
- * Kind `security/protocol-inspection/compliance-enums`. Access: refer.
+ * Kind `security/protocol-inspection/compliance-enums`. Access: read.
  */
-export class ProtocolInspectionComplianceEnums extends $kinds.KindObject {
+export class ProtocolInspectionComplianceEnums extends $kinds.KindObject<
+  "security/protocol-inspection/compliance-enums"
+> {
   static readonly KIND: "security/protocol-inspection/compliance-enums";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** insp-id. */
+  get inspId(): number | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -2782,7 +4369,9 @@ export class ProtocolInspectionComplianceEnums extends $kinds.KindObject {
  *
  * Kind `security/protocol-inspection/compliance-map`. Access: refer.
  */
-export class ProtocolInspectionComplianceMap extends $kinds.KindObject {
+export class ProtocolInspectionComplianceMap extends $kinds.KindObject<
+  "security/protocol-inspection/compliance-map"
+> {
   static readonly KIND: "security/protocol-inspection/compliance-map";
   static readonly ACCESS: "refer";
 }
@@ -2792,7 +4381,9 @@ export class ProtocolInspectionComplianceMap extends $kinds.KindObject {
  *
  * Kind `security/protocol-inspection/compliance-objects`. Access: refer.
  */
-export class ProtocolInspectionComplianceObjects extends $kinds.KindObject {
+export class ProtocolInspectionComplianceObjects extends $kinds.KindObject<
+  "security/protocol-inspection/compliance-objects"
+> {
   static readonly KIND: "security/protocol-inspection/compliance-objects";
   static readonly ACCESS: "refer";
 }
@@ -2802,7 +4393,9 @@ export class ProtocolInspectionComplianceObjects extends $kinds.KindObject {
  *
  * Kind `security/protocol-inspection/learning-stats`. Access: refer.
  */
-export class ProtocolInspectionLearningStats extends $kinds.KindObject {
+export class ProtocolInspectionLearningStats extends $kinds.KindObject<
+  "security/protocol-inspection/learning-stats"
+> {
   static readonly KIND: "security/protocol-inspection/learning-stats";
   static readonly ACCESS: "refer";
 }
@@ -2812,7 +4405,9 @@ export class ProtocolInspectionLearningStats extends $kinds.KindObject {
  *
  * Kind `security/protocol-inspection/learning-suggestions`. Access: refer.
  */
-export class ProtocolInspectionLearningSuggestions extends $kinds.KindObject {
+export class ProtocolInspectionLearningSuggestions extends $kinds.KindObject<
+  "security/protocol-inspection/learning-suggestions"
+> {
   static readonly KIND: "security/protocol-inspection/learning-suggestions";
   static readonly ACCESS: "refer";
 }
@@ -2820,11 +4415,45 @@ export class ProtocolInspectionLearningSuggestions extends $kinds.KindObject {
 /**
  * security/protocol-inspection/profile.
  *
- * Kind `security/protocol-inspection/profile`. Access: refer.
+ * Kind `security/protocol-inspection/profile`. Access: read.
  */
-export class ProtocolInspectionProfile extends $kinds.KindObject {
+export class ProtocolInspectionProfile extends $kinds.KindObject<
+  "security/protocol-inspection/profile"
+> {
   static readonly KIND: "security/protocol-inspection/profile";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** auto-add-new-inspections. */
+  get autoAddNewInspections(): $kinds.Word<"on" | "off"> | null;
+  /** auto-publish-suggestion. */
+  get autoPublishSuggestion(): $kinds.Word<"on" | "off"> | null;
+  /** avr-stat-collect. */
+  get avrStatCollect(): $kinds.Word<"on" | "off"> | null;
+  /** common-config. */
+  get commonConfig(): ProtocolInspectionCommonConfig | null;
+  /** The full path that `commonConfig` gives, also if the load did not read the object. */
+  get commonConfigName(): string | null;
+  /** common-config-merge-type. */
+  get commonConfigMergeType(): $kinds.Word<"merge" | "replace"> | null;
+  /** compliance-enable. */
+  get complianceEnable(): $kinds.Word<"on" | "off"> | null;
+  /** defaults-from. */
+  get defaultsFrom(): ProtocolInspectionProfile | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** signature-enable. */
+  get signatureEnable(): $kinds.Word<"on" | "off"> | null;
+  /** staging-confidence. */
+  get stagingConfidence(): number | null;
+  /** staging-period. */
+  get stagingPeriod(): number | null;
+  /** system-enable. */
+  get systemEnable(): $kinds.Word<"on" | "off"> | null;
 }
 
 /**
@@ -2832,7 +4461,9 @@ export class ProtocolInspectionProfile extends $kinds.KindObject {
  *
  * Kind `security/protocol-inspection/profile-status`. Access: refer.
  */
-export class ProtocolInspectionProfileStatus extends $kinds.KindObject {
+export class ProtocolInspectionProfileStatus extends $kinds.KindObject<
+  "security/protocol-inspection/profile-status"
+> {
   static readonly KIND: "security/protocol-inspection/profile-status";
   static readonly ACCESS: "refer";
 }
@@ -2840,21 +4471,33 @@ export class ProtocolInspectionProfileStatus extends $kinds.KindObject {
 /**
  * security/protocol-inspection/service.
  *
- * Kind `security/protocol-inspection/service`. Access: refer.
+ * Kind `security/protocol-inspection/service`. Access: read.
  */
-export class ProtocolInspectionService extends $kinds.KindObject {
+export class ProtocolInspectionService extends $kinds.KindObject<
+  "security/protocol-inspection/service"
+> {
   static readonly KIND: "security/protocol-inspection/service";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** description. */
+  get description(): string | null;
+  /** id. */
+  get id(): number | null;
+  /** ports. */
+  get ports(): string | null;
 }
 
 /**
  * security/protocol-inspection/service-config-enums.
  *
- * Kind `security/protocol-inspection/service-config-enums`. Access: refer.
+ * Kind `security/protocol-inspection/service-config-enums`. Access: read.
  */
-export class ProtocolInspectionServiceConfigEnums extends $kinds.KindObject {
+export class ProtocolInspectionServiceConfigEnums extends $kinds.KindObject<
+  "security/protocol-inspection/service-config-enums"
+> {
   static readonly KIND: "security/protocol-inspection/service-config-enums";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -2862,7 +4505,9 @@ export class ProtocolInspectionServiceConfigEnums extends $kinds.KindObject {
  *
  * Kind `security/protocol-inspection/service-config-map`. Access: refer.
  */
-export class ProtocolInspectionServiceConfigMap extends $kinds.KindObject {
+export class ProtocolInspectionServiceConfigMap extends $kinds.KindObject<
+  "security/protocol-inspection/service-config-map"
+> {
   static readonly KIND: "security/protocol-inspection/service-config-map";
   static readonly ACCESS: "refer";
 }
@@ -2872,7 +4517,9 @@ export class ProtocolInspectionServiceConfigMap extends $kinds.KindObject {
  *
  * Kind `security/protocol-inspection/service-config-objects`. Access: refer.
  */
-export class ProtocolInspectionServiceConfigObjects extends $kinds.KindObject {
+export class ProtocolInspectionServiceConfigObjects extends $kinds.KindObject<
+  "security/protocol-inspection/service-config-objects"
+> {
   static readonly KIND: "security/protocol-inspection/service-config-objects";
   static readonly ACCESS: "refer";
 }
@@ -2880,11 +4527,59 @@ export class ProtocolInspectionServiceConfigObjects extends $kinds.KindObject {
 /**
  * security/protocol-inspection/signature.
  *
- * Kind `security/protocol-inspection/signature`. Access: refer.
+ * Kind `security/protocol-inspection/signature`. Access: read.
  */
-export class ProtocolInspectionSignature extends $kinds.KindObject {
+export class ProtocolInspectionSignature extends $kinds.KindObject<
+  "security/protocol-inspection/signature"
+> {
   static readonly KIND: "security/protocol-inspection/signature";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** accuracy. */
+  get accuracy(): $kinds.Word<"high" | "low" | "medium"> | null;
+  /** action. */
+  get action(): $kinds.Word<"accept" | "drop" | "reject"> | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** attack-type. */
+  get attackType(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** direction. */
+  get direction(): $kinds.Word<"any" | "to-client" | "to-server"> | null;
+  /** documentation. */
+  get documentation(): string | null;
+  /** id. */
+  get id(): number | null;
+  /** last-updated. Unit: seconds since 1970. */
+  get lastUpdated(): Date | null;
+  /** log. */
+  get log(): boolean | null;
+  /** performance-impact. */
+  get performanceImpact(): $kinds.Word<"high" | "low" | "medium"> | null;
+  /** protocol. */
+  get protocol(): $kinds.Word<"any" | "tcp" | "udp"> | null;
+  /** reference-links. */
+  get referenceLinks(): string | null;
+  /** references. */
+  get references(): string | null;
+  /** revision. */
+  get revision(): number | null;
+  /** risk. */
+  get risk(): $kinds.Word<"critical" | "high" | "low" | "medium"> | null;
+  /** service. */
+  get service(): ProtocolInspectionService | null;
+  /** The full path that `service` gives, also if the load did not read the object. */
+  get serviceName(): string | null;
+  /** sig. */
+  get sig(): string | null;
+  /** subscription. */
+  get subscription(): number | null;
+  /** systems. */
+  get systems(): string | null;
+  /** user-defined. */
+  get userDefined(): boolean | null;
 }
 
 /**
@@ -2892,7 +4587,9 @@ export class ProtocolInspectionSignature extends $kinds.KindObject {
  *
  * Kind `security/protocol-inspection/staging`. Access: refer.
  */
-export class ProtocolInspectionStaging extends $kinds.KindObject {
+export class ProtocolInspectionStaging extends $kinds.KindObject<
+  "security/protocol-inspection/staging"
+> {
   static readonly KIND: "security/protocol-inspection/staging";
   static readonly ACCESS: "refer";
 }
@@ -2900,11 +4597,35 @@ export class ProtocolInspectionStaging extends $kinds.KindObject {
 /**
  * security/protocol-inspection/system.
  *
- * Kind `security/protocol-inspection/system`. Access: refer.
+ * Kind `security/protocol-inspection/system`. Access: read.
  */
-export class ProtocolInspectionSystem extends $kinds.KindObject {
+export class ProtocolInspectionSystem extends $kinds.KindObject<
+  "security/protocol-inspection/system"
+> {
   static readonly KIND: "security/protocol-inspection/system";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** accuracy. */
+  get accuracy(): string | null;
+  /** action. */
+  get action(): string | null;
+  /** deprecated. */
+  get deprecated(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** documentation. */
+  get documentation(): string | null;
+  /** id. */
+  get id(): number | null;
+  /** log. */
+  get log(): string | null;
+  /** performance-impact. */
+  get performanceImpact(): string | null;
+  /** risk. */
+  get risk(): string | null;
+  /** value. */
+  get value(): string | null;
+  /** value-type. */
+  get valueType(): string | null;
 }
 
 /**
@@ -2912,7 +4633,9 @@ export class ProtocolInspectionSystem extends $kinds.KindObject {
  *
  * Kind `security/protocol-inspection/updates`. Access: refer.
  */
-export class ProtocolInspectionUpdates extends $kinds.KindObject {
+export class ProtocolInspectionUpdates extends $kinds.KindObject<
+  "security/protocol-inspection/updates"
+> {
   static readonly KIND: "security/protocol-inspection/updates";
   static readonly ACCESS: "refer";
 }
@@ -2922,7 +4645,9 @@ export class ProtocolInspectionUpdates extends $kinds.KindObject {
  *
  * Kind `security/protocol-inspection/virtual-servers`. Access: refer.
  */
-export class ProtocolInspectionVirtualServers extends $kinds.KindObject {
+export class ProtocolInspectionVirtualServers extends $kinds.KindObject<
+  "security/protocol-inspection/virtual-servers"
+> {
   static readonly KIND: "security/protocol-inspection/virtual-servers";
   static readonly ACCESS: "refer";
 }
@@ -2932,7 +4657,9 @@ export class ProtocolInspectionVirtualServers extends $kinds.KindObject {
  *
  * Kind `security/scrubber/dwbl-scrubber-category-stats`. Access: refer.
  */
-export class ScrubberDwblScrubberCategoryStats extends $kinds.KindObject {
+export class ScrubberDwblScrubberCategoryStats extends $kinds.KindObject<
+  "security/scrubber/dwbl-scrubber-category-stats"
+> {
   static readonly KIND: "security/scrubber/dwbl-scrubber-category-stats";
   static readonly ACCESS: "refer";
 }
@@ -2942,7 +4669,9 @@ export class ScrubberDwblScrubberCategoryStats extends $kinds.KindObject {
  *
  * Kind `security/scrubber/dwbl-scrubber-stat`. Access: refer.
  */
-export class ScrubberDwblScrubberStat extends $kinds.KindObject {
+export class ScrubberDwblScrubberStat extends $kinds.KindObject<
+  "security/scrubber/dwbl-scrubber-stat"
+> {
   static readonly KIND: "security/scrubber/dwbl-scrubber-stat";
   static readonly ACCESS: "refer";
 }
@@ -2950,11 +4679,27 @@ export class ScrubberDwblScrubberStat extends $kinds.KindObject {
 /**
  * security/scrubber/profile.
  *
- * Kind `security/scrubber/profile`. Access: refer.
+ * Kind `security/scrubber/profile`. Access: read.
  */
-export class ScrubberProfile extends $kinds.KindObject {
+export class ScrubberProfile extends $kinds.KindObject<
+  "security/scrubber/profile"
+> {
   static readonly KIND: "security/scrubber/profile";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** advertisement-ttl. */
+  get advertisementTtl(): number | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** limit. */
+  get limit(): string | null;
+  /** scrubber-netflow-protected-server. */
+  get scrubberNetflowProtectedServer(): $kinds.Parts<
+    ScrubberProfileScrubberNetflowProtectedServer
+  >;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -2962,7 +4707,9 @@ export class ScrubberProfile extends $kinds.KindObject {
  *
  * Kind `security/scrubber/profile/scrubber-categories`. Access: refer.
  */
-export class ScrubberProfileScrubberCategories extends $kinds.KindObject {
+export class ScrubberProfileScrubberCategory extends $kinds.KindObject<
+  "security/scrubber/profile/scrubber-categories"
+> {
   static readonly KIND: "security/scrubber/profile/scrubber-categories";
   static readonly ACCESS: "refer";
 }
@@ -2970,13 +4717,45 @@ export class ScrubberProfileScrubberCategories extends $kinds.KindObject {
 /**
  * security/scrubber/profile/scrubber-netflow-protected-server.
  *
- * Kind `security/scrubber/profile/scrubber-netflow-protected-server`. Access: refer.
+ * Kind `security/scrubber/profile/scrubber-netflow-protected-server`. Access: read.
  */
 export class ScrubberProfileScrubberNetflowProtectedServer
-  extends $kinds.KindObject {
+  extends $kinds.KindObject<
+    "security/scrubber/profile/scrubber-netflow-protected-server"
+  > {
   static readonly KIND:
     "security/scrubber/profile/scrubber-netflow-protected-server";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): ScrubberProfile;
+  /** advertisement-method. */
+  get advertisementMethod():
+    | $kinds.Word<
+      "bgp-flowspec-method" | "bgp-method" | "none-method" | "silverline-method"
+    >
+    | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** bgp-flowspec-advertisement-action. */
+  get bgpFlowspecAdvertisementAction():
+    | $kinds.Word<"drop" | "redirect" | "rate-limit" | "qos">
+    | null;
+  /** bgp-flowspec-dscp-value. */
+  get bgpFlowspecDscpValue(): number | null;
+  /** bgp-flowspec-rate-limit. */
+  get bgpFlowspecRateLimit(): number | null;
+  /** blacklist-category. */
+  get blacklistCategory(): IpIntelligenceBlacklistCategory | null;
+  /** The full path that `blacklistCategory` gives, also if the load did not read the object. */
+  get blacklistCategoryName(): string | null;
+  /** next-hop. */
+  get nextHop(): string | null;
+  /** next-hop-v6. */
+  get nextHopV6(): string | null;
+  /** route-domain-name. */
+  get routeDomainName(): string | null;
 }
 
 /**
@@ -2984,7 +4763,9 @@ export class ScrubberProfileScrubberNetflowProtectedServer
  *
  * Kind `security/scrubber/profile/scrubber-rt-domain`. Access: refer.
  */
-export class ScrubberProfileScrubberRtDomain extends $kinds.KindObject {
+export class ScrubberProfileScrubberRtDomain extends $kinds.KindObject<
+  "security/scrubber/profile/scrubber-rt-domain"
+> {
   static readonly KIND: "security/scrubber/profile/scrubber-rt-domain";
   static readonly ACCESS: "refer";
 }
@@ -2995,7 +4776,9 @@ export class ScrubberProfileScrubberRtDomain extends $kinds.KindObject {
  * Kind `security/scrubber/profile/scrubber-rt-domain/scrubber-rd-network-prefix`. Access: refer.
  */
 export class ScrubberProfileScrubberRtDomainScrubberRdNetworkPrefix
-  extends $kinds.KindObject {
+  extends $kinds.KindObject<
+    "security/scrubber/profile/scrubber-rt-domain/scrubber-rd-network-prefix"
+  > {
   static readonly KIND:
     "security/scrubber/profile/scrubber-rt-domain/scrubber-rd-network-prefix";
   static readonly ACCESS: "refer";
@@ -3006,7 +4789,9 @@ export class ScrubberProfileScrubberRtDomainScrubberRdNetworkPrefix
  *
  * Kind `security/scrubber/profile/scrubber-virtual-server`. Access: refer.
  */
-export class ScrubberProfileScrubberVirtualServer extends $kinds.KindObject {
+export class ScrubberProfileScrubberVirtualServer extends $kinds.KindObject<
+  "security/scrubber/profile/scrubber-virtual-server"
+> {
   static readonly KIND: "security/scrubber/profile/scrubber-virtual-server";
   static readonly ACCESS: "refer";
 }
@@ -3016,7 +4801,9 @@ export class ScrubberProfileScrubberVirtualServer extends $kinds.KindObject {
  *
  * Kind `security/scrubber/unredirect`. Access: refer.
  */
-export class ScrubberUnredirect extends $kinds.KindObject {
+export class ScrubberUnredirect extends $kinds.KindObject<
+  "security/scrubber/unredirect"
+> {
   static readonly KIND: "security/scrubber/unredirect";
   static readonly ACCESS: "refer";
 }
@@ -3024,21 +4811,47 @@ export class ScrubberUnredirect extends $kinds.KindObject {
 /**
  * security/shared-objects/address-list.
  *
- * Kind `security/shared-objects/address-list`. Access: refer.
+ * Kind `security/shared-objects/address-list`. Access: read.
  */
-export class SharedObjectsAddressList extends $kinds.KindObject {
+export class SharedObjectsAddressList extends $kinds.KindObject<
+  "security/shared-objects/address-list"
+> {
   static readonly KIND: "security/shared-objects/address-list";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** address-lists. */
+  get addressLists(): readonly string[] | null;
+  /** addresses. */
+  get addresses(): readonly string[] | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** fqdns. */
+  get fqdns(): readonly string[] | null;
+  /** geo. */
+  get geo(): readonly string[] | null;
 }
 
 /**
  * security/shared-objects/port-list.
  *
- * Kind `security/shared-objects/port-list`. Access: refer.
+ * Kind `security/shared-objects/port-list`. Access: read.
  */
-export class SharedObjectsPortList extends $kinds.KindObject {
+export class SharedObjectsPortList extends $kinds.KindObject<
+  "security/shared-objects/port-list"
+> {
   static readonly KIND: "security/shared-objects/port-list";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** port-lists. */
+  get portLists(): readonly string[] | null;
 }
 
 /**
@@ -3046,7 +4859,9 @@ export class SharedObjectsPortList extends $kinds.KindObject {
  *
  * Kind `security/ssh/ciphers`. Access: refer.
  */
-export class SshCiphers extends $kinds.KindObject {
+export class SshCiphers extends $kinds.KindObject<
+  "security/ssh/ciphers"
+> {
   static readonly KIND: "security/ssh/ciphers";
   static readonly ACCESS: "refer";
 }
@@ -3056,21 +4871,31 @@ export class SshCiphers extends $kinds.KindObject {
  *
  * Kind `security/ssh/profile`. Access: read.
  */
-export class SshProfile extends $kinds.KindObject {
+export class SshProfile extends $kinds.KindObject<
+  "security/ssh/profile"
+> {
   static readonly KIND: "security/ssh/profile";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** timeout. Default: `0`. */
-  get timeout(): bigint | null;
+  get timeout(): number | null;
   /** auth-info. */
-  get authInfo(): string | null;
+  get authInfo(): $kinds.Parts<SshProfileAuthInfo>;
   /** rules. */
-  get rules(): string | null;
+  get rules(): $kinds.Parts<SshProfileRule>;
+  /** lang-env-tolerance. */
+  get langEnvTolerance():
+    | $kinds.Word<"any" | "common" | "default-value" | "none">
+    | null;
 }
 
 /**
@@ -3078,11 +4903,17 @@ export class SshProfile extends $kinds.KindObject {
  *
  * Kind `security/ssh/profile/auth-info`. Access: read.
  */
-export class SshProfileAuthInfo extends $kinds.KindObject {
+export class SshProfileAuthInfo extends $kinds.KindObject<
+  "security/ssh/profile/auth-info"
+> {
   static readonly KIND: "security/ssh/profile/auth-info";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): SshProfile;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -3090,19 +4921,25 @@ export class SshProfileAuthInfo extends $kinds.KindObject {
  *
  * Kind `security/ssh/profile/rules`. Access: read.
  */
-export class SshProfileRules extends $kinds.KindObject {
+export class SshProfileRule extends $kinds.KindObject<
+  "security/ssh/profile/rules"
+> {
   static readonly KIND: "security/ssh/profile/rules";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): SshProfile;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** identity-groups. */
-  get identityGroups(): string | null;
+  get identityGroups(): readonly string[] | null;
   /** identity-users. */
-  get identityUsers(): string | null;
+  get identityUsers(): readonly string[] | null;
   /** log. Default: `no`. */
-  get log(): string | null;
+  get log(): boolean | null;
 }
 
 /**
@@ -3110,7 +4947,9 @@ export class SshProfileRules extends $kinds.KindObject {
  *
  * Kind `security/ssh/sshplugin-stats`. Access: read.
  */
-export class SshSshpluginStats extends $kinds.KindObject {
+export class SshSshpluginStats extends $kinds.KindObject<
+  "security/ssh/sshplugin-stats"
+> {
   static readonly KIND: "security/ssh/sshplugin-stats";
   static readonly ACCESS: "read";
   /** profile-name. */
@@ -3124,9 +4963,15 @@ export class SshSshpluginStats extends $kinds.KindObject {
 /**
  * security/zone.
  *
- * Kind `security/zone`. Access: refer.
+ * Kind `security/zone`. Access: read.
  */
-export class Zone extends $kinds.KindObject {
+export class Zone extends $kinds.KindObject<
+  "security/zone"
+> {
   static readonly KIND: "security/zone";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** description. */
+  get description(): string | null;
+  /** vlans. */
+  get vlans(): $kinds.Links<$net.TunnelsTunnel | $net.Vlan | $net.VlanGroup>;
 }

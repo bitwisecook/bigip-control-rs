@@ -8,9 +8,10 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +19,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>sys/daemon-log-settings/tmm</code>. Access: read.
  */
-public final class DaemonLogSettingsTmm extends TypedObject {
+public final class DaemonLogSettingsTmm extends TypedObject implements Named<DaemonLogSettingsTmm> {
     /** The kind. */
     public static final String KIND = "sys/daemon-log-settings/tmm";
 
@@ -26,122 +27,397 @@ public final class DaemonLogSettingsTmm extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DaemonLogSettingsTmm(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, DaemonLogSettingsTmm> allIn(View view) {
-        return all(view, KIND, DaemonLogSettingsTmm::new);
+    public DaemonLogSettingsTmm(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * arp-log-level.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> arpLogLevel() {
-        return readText("arp-log-level");
+    public Optional<ArpLogLevel> arpLogLevel() {
+        return readWord("arp-log-level", ArpLogLevel.values());
     }
 
     /**
      * http-compression-log-level.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> httpCompressionLogLevel() {
-        return readText("http-compression-log-level");
+    public Optional<HttpCompressionLogLevel> httpCompressionLogLevel() {
+        return readWord("http-compression-log-level", HttpCompressionLogLevel.values());
     }
 
     /**
      * http-log-level.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> httpLogLevel() {
-        return readText("http-log-level");
+    public Optional<HttpLogLevel> httpLogLevel() {
+        return readWord("http-log-level", HttpLogLevel.values());
     }
 
     /**
      * ip-log-level.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> ipLogLevel() {
-        return readText("ip-log-level");
+    public Optional<IpLogLevel> ipLogLevel() {
+        return readWord("ip-log-level", IpLogLevel.values());
     }
 
     /**
      * irule-log-level.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> iruleLogLevel() {
-        return readText("irule-log-level");
+    public Optional<IruleLogLevel> iruleLogLevel() {
+        return readWord("irule-log-level", IruleLogLevel.values());
     }
 
     /**
      * layer4-log-level.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> layer4LogLevel() {
-        return readText("layer4-log-level");
+    public Optional<Layer4LogLevel> layer4LogLevel() {
+        return readWord("layer4-log-level", Layer4LogLevel.values());
     }
 
     /**
      * net-log-level.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> netLogLevel() {
-        return readText("net-log-level");
+    public Optional<NetLogLevel> netLogLevel() {
+        return readWord("net-log-level", NetLogLevel.values());
     }
 
     /**
      * os-log-level.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> osLogLevel() {
-        return readText("os-log-level");
+    public Optional<OsLogLevel> osLogLevel() {
+        return readWord("os-log-level", OsLogLevel.values());
     }
 
     /**
      * pva-log-level.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> pvaLogLevel() {
-        return readText("pva-log-level");
+    public Optional<PvaLogLevel> pvaLogLevel() {
+        return readWord("pva-log-level", PvaLogLevel.values());
     }
 
     /**
      * ssl-log-level.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> sslLogLevel() {
-        return readText("ssl-log-level");
+    public Optional<SslLogLevel> sslLogLevel() {
+        return readWord("ssl-log-level", SslLogLevel.values());
+    }
+
+    /** The words of <code>arp-log-level</code>. */
+    public enum ArpLogLevel implements Word {
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>error</code>. */
+        ERROR("error"),
+        /** <code>informational</code>. */
+        INFORMATIONAL("informational"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        /** <code>warning</code>. */
+        WARNING("warning"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ArpLogLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>http-compression-log-level</code>. */
+    public enum HttpCompressionLogLevel implements Word {
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>error</code>. */
+        ERROR("error"),
+        /** <code>informational</code>. */
+        INFORMATIONAL("informational"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        /** <code>warning</code>. */
+        WARNING("warning"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        HttpCompressionLogLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>http-log-level</code>. */
+    public enum HttpLogLevel implements Word {
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>error</code>. */
+        ERROR("error"),
+        /** <code>informational</code>. */
+        INFORMATIONAL("informational"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        /** <code>warning</code>. */
+        WARNING("warning"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        HttpLogLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ip-log-level</code>. */
+    public enum IpLogLevel implements Word {
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>informational</code>. */
+        INFORMATIONAL("informational"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        /** <code>warning</code>. */
+        WARNING("warning"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        IpLogLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>irule-log-level</code>. */
+    public enum IruleLogLevel implements Word {
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>error</code>. */
+        ERROR("error"),
+        /** <code>informational</code>. */
+        INFORMATIONAL("informational"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        /** <code>warning</code>. */
+        WARNING("warning"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        IruleLogLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>layer4-log-level</code>. */
+    public enum Layer4LogLevel implements Word {
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>informational</code>. */
+        INFORMATIONAL("informational"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Layer4LogLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>net-log-level</code>. */
+    public enum NetLogLevel implements Word {
+        /** <code>critical</code>. */
+        CRITICAL("critical"),
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>error</code>. */
+        ERROR("error"),
+        /** <code>informational</code>. */
+        INFORMATIONAL("informational"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        /** <code>warning</code>. */
+        WARNING("warning"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        NetLogLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>os-log-level</code>. */
+    public enum OsLogLevel implements Word {
+        /** <code>alert</code>. */
+        ALERT("alert"),
+        /** <code>critical</code>. */
+        CRITICAL("critical"),
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>emergency</code>. */
+        EMERGENCY("emergency"),
+        /** <code>error</code>. */
+        ERROR("error"),
+        /** <code>informational</code>. */
+        INFORMATIONAL("informational"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        /** <code>warning</code>. */
+        WARNING("warning"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        OsLogLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>pva-log-level</code>. */
+    public enum PvaLogLevel implements Word {
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>informational</code>. */
+        INFORMATIONAL("informational"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        PvaLogLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ssl-log-level</code>. */
+    public enum SslLogLevel implements Word {
+        /** <code>alert</code>. */
+        ALERT("alert"),
+        /** <code>critical</code>. */
+        CRITICAL("critical"),
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>emergency</code>. */
+        EMERGENCY("emergency"),
+        /** <code>error</code>. */
+        ERROR("error"),
+        /** <code>informational</code>. */
+        INFORMATIONAL("informational"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        /** <code>warning</code>. */
+        WARNING("warning"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SslLogLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

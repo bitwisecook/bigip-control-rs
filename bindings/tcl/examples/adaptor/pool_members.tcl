@@ -1,7 +1,11 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-# Reads the members of a pool in one load.
+# Show the address and the port of each member of a pool.
+#
+# The program reads a device with iControl REST. It changes nothing.
+#
+#   tclsh pool_members.tcl /Common/web --with-monitor
 
 source [file join [file dirname [info script]] .. connect.tcl]
 
@@ -10,24 +14,24 @@ if {$argc != 1 && !$withMonitor} {
     error "usage: pool_members.tcl QUALIFIED_POOL ?--with-monitor?"
 }
 
-proc or_dash {value} {return [expr {$value eq {} ? "-" : $value}]}
-
 set driver [connect::rest]
 try {
-    set pool [connect::object $driver ltm/pool [lindex $argv 0]]
-    if {![dict exists $pool fields members] || [dict get $pool fields members state] ne "known"} {
-        error "the member list of [lindex $argv 0] is not known"
-    }
-    dict for {name member} [dict get $pool parts] {
-        set endpoint [::bigip::Endpoint of_member $member]
+    # Read the pool. Its members come with it.
+    set pool [connect::object $driver ltm::Pool [lindex $argv 0]]
+
+    # Show each member. A member with a DNS name has no IP address, so it has a hyphen.
+    dict for {name member} [$pool members] {
+        set endpoint [$member endpoint]
         if {$endpoint eq {} || [$endpoint ip] eq {}} {
             puts "$name -"
         } else {
-            puts "$name [$endpoint ip] [or_dash [$endpoint route_domain]] [or_dash [$endpoint port]]"
+            puts "$name [$endpoint ip] [connect::or_dash [$endpoint route_domain]] [connect::or_dash [$endpoint port]]"
         }
     }
+
+    # Show how the pool uses its monitors. With "at_least", a minimum number of them must succeed.
     if {$withMonitor} {
-        set policy [::bigip::MonitorPolicy parse [connect::value $pool monitor]]
+        set policy [$pool monitor]
         set minimum [$policy minimum]
         puts "policy [$policy mode][expr {$minimum in {{} null} ? {} : ":$minimum"}]"
         puts "revision [connect::revision $pool]"

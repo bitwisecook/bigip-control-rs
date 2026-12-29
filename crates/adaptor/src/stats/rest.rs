@@ -1,11 +1,16 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! iRule timing and connection samples from one verified REST appliance.
+//! iRule timing, connection samples and the LTM log from one verified REST appliance.
 
-use std::{net::IpAddr, str::FromStr};
+use std::{
+    net::IpAddr,
+    num::NonZeroUsize,
+    str::FromStr,
+    time::{SystemTime, UNIX_EPOCH},
+};
 
-use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem};
+use bigip_call::{Call, Class, Delivery, DeviceIdentity, Native, Problem};
 use bigip_conf_tree::value::{IPAddress, ValueError};
 use bigip_driver_rest::{
     RestDriver,
@@ -13,13 +18,25 @@ use bigip_driver_rest::{
     steps,
 };
 use bigip_profiler::{
-    CONNECTION_STATS_KIND, ConnectionLeg, ConnectionSnapshot, Counter, TimingSample,
-    decode_connections, decode_timing,
+    CONNECTION_STATS_KIND, Connection as NativeConnection, ConnectionLeg, Counter, TimingSample,
+    decode_connection_rows, decode_timing,
 };
 use bigip_transport::{HttpExchange, HttpRequest};
 use serde::Serialize;
 
+mod connection_filter;
+pub use connection_filter::{
+    ConnectionEnd, ConnectionLookup, ConnectionLookupSample, EndpointMatch,
+};
+
+const CONNECTION_STATS: &str = "/mgmt/tm/sys/connection";
 const RULE_STATS: &str = "/mgmt/tm/ltm/rule/{resource-id}/stats";
+const LOG_KIND: &str = "tm:sys:log:logstats";
+/// The start of the text of a 400 for a range without a record.
+const NO_RECORD: &str = "No log message found";
+/// The start of the line that the device sends in place of a long log. A line
+/// of the log starts with its time.
+const TOO_MANY_LINES: &str = "Maximum line count (";
 
 /// A qualified iRule and its bound statistics route.
 #[derive(Clone, Debug)]
@@ -56,10 +73,17 @@ impl FromStr for Rule {
 }
 
 /// A REST sampler pinned to the member and running build it opened on.
-#[derive(Debug)]
 pub struct RestSamples<E> {
     driver: RestDriver<E>,
     identity: DeviceIdentity,
+}
+
+impl<E> std::fmt::Debug for RestSamples<E> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RestSamples")
+            .field("identity", &self.identity)
+            .finish_non_exhaustive()
+    }
 }
 
 impl<E: HttpExchange> RestSamples<E> {
@@ -79,6 +103,35 @@ impl<E: HttpExchange> RestSamples<E> {
             driver: RestDriver::new(exchange),
             identity,
         }
+    }
+
+    /// Reads one bounded RRD history window through the logged-in REST utility.
+    /// The physical member and running build are checked before and after the read.
+    ///
+    /// # Errors
+    /// The utility is unavailable to the login, the response is invalid, or the
+    /// device identity changed.
+    pub fn rrd_history(
+        &self,
+        call: &Call,
+        query: super::rrd::Query,
+    ) -> Result<super::rrd::Sample, Problem> {
+        let call = &call.fresh();
+        let read_started_at = bigip_call::clock::wall_time();
+        let subject = "RRD history";
+        self.driver
+            .verify_appliance(call, &self.identity, subject)?;
+        let shell = bigip_transport_shell_over_rest::ShellOverRest::new(RestDriver::new(
+            self.driver.exchange(),
+        ));
+        let history = super::rrd::fetch(call, &shell, query)?;
+        self.driver
+            .verify_appliance(call, &self.identity, subject)?;
+        Ok(super::rrd::Sample {
+            device: self.identity.clone(),
+            read_started_at,
+            history,
+        })
     }
 
     /// Reads timing counters for one qualified iRule.
@@ -109,24 +162,126 @@ impl<E: HttpExchange> RestSamples<E> {
         query: ConnectionQuery,
     ) -> Result<ConnectionSample, Problem> {
         let port = query.listener_port;
-        let path = format!("/mgmt/tm/sys/connection?options=cs-server-port,{port},all-properties");
-        let table = self.read(call, &path, |body, warning| {
-            if body.get("kind")?.as_str()? != CONNECTION_STATS_KIND {
-                return None;
-            }
-            if no_connections(body) {
-                return Some(ConnectionTable {
-                    query,
-                    connections: Vec::new(),
-                    warning,
-                });
-            }
-            connection_table(query, decode_connections(body, port, warning)?)
-        })?;
+        let options = format!("cs-server-port,{port},all-properties");
+        let (connections, warning) =
+            self.read_connection_rows(call, &options, None, |row| row.listener.port == Some(port))?;
         Ok(ConnectionSample {
             device: self.identity.clone(),
-            table,
+            table: ConnectionTable {
+                query,
+                connections,
+                warning,
+            },
         })
+    }
+
+    /// Asks the device for a conjunction of endpoint filters on the two legs.
+    /// Keeps the device identity, caller's selector, host time and any device
+    /// warning. Rows that do not prove the selector invalidate the response.
+    /// # Errors
+    /// Invalid filters, a role or transport error, an out-of-scope reply, a
+    /// response exceeding the row budget, or a change of identity.
+    pub fn lookup_connections(
+        &self,
+        call: &Call,
+        query: ConnectionLookup,
+    ) -> Result<ConnectionLookupSample, Problem> {
+        query.validate()?;
+        let read_started_at = bigip_call::clock::wall_time();
+        let options = query.options();
+        let (connections, warning) =
+            self.read_connection_rows(call, &options, Some(query.max_rows()), |row| {
+                query.matches(row)
+            })?;
+        Ok(ConnectionLookupSample {
+            device: self.identity.clone(),
+            query,
+            read_started_at,
+            connections,
+            warning,
+        })
+    }
+
+    fn read_connection_rows(
+        &self,
+        call: &Call,
+        options: &str,
+        limit: Option<NonZeroUsize>,
+        matches: impl Fn(&Connection) -> bool,
+    ) -> Result<(Vec<Connection>, Option<String>), Problem> {
+        // A literal percent in an address is the route-domain delimiter, not a URI escape.
+        let escaped = options.replace('%', "%25");
+        let path = format!("{CONNECTION_STATS}?options={escaped}");
+        self.read(call, &path, |body, warning| {
+            let link = body.get("selfLink")?.as_str()?;
+            let target = self.driver.exchange().page_path(link)?;
+            if !connection_scope(&target, options) || !connection_envelope(body) {
+                return None;
+            }
+            let Some(entries) = body.get("entries") else {
+                return Some(Ok((Vec::new(), warning)));
+            };
+            let count = entries.as_object()?.len();
+            if let Some(limit) = limit.filter(|limit| count > limit.get()) {
+                return Some(Err(Problem::new(
+                    Class::Invalid,
+                    "bigip.connection.row-limit",
+                    format!("the device returned {count} connections, exceeding the row budget of {limit}"),
+                )
+                .delivered(Delivery::Answered)));
+            }
+            let rows = decode_connection_rows(body)?
+                .into_iter()
+                .map(connection)
+                .collect::<Option<Vec<_>>>()?;
+            rows.iter().all(matches).then_some(Ok((rows, warning)))
+        })?
+    }
+
+    /// Reads the LTM log from a time to now, newest record first, as the
+    /// device sends it. A range without a record gives an empty text. The time
+    /// goes to the device in whole seconds, rounded down.
+    /// # Errors
+    /// `invalid`, code `bigip.log.too-many-lines`, when the device does not send
+    /// the log because it has too many lines since that time: 10,000 on 21.1.0.4.
+    /// Start later. A time before 1970, a role or transport error, an invalid reply, or a
+    /// change of identity.
+    pub fn ltm_log(&self, call: &Call, since: SystemTime) -> Result<String, Problem> {
+        let since = utc(since).ok_or_else(|| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.transport.request",
+                "the start of the log range is before 1970 or after 9999",
+            )
+            .delivered(Delivery::NotSent)
+        })?;
+        let path = format!("/mgmt/tm/sys/log/ltm/stats?options=range,{since}");
+        let log = self.read(call, &path, |body, _| {
+            if body.get("kind")?.as_str()? != LOG_KIND {
+                return None;
+            }
+            let text = body.pointer("/apiRawValues/apiAnonymous")?;
+            text.as_str().map(str::to_owned)
+        });
+        match log {
+            Err(problem) if no_record(&problem) => {
+                self.driver.verify_appliance(call, &self.identity, &path)?;
+                Ok(String::new())
+            }
+            Ok(log) if log.lines().any(|line| line.starts_with(TOO_MANY_LINES)) => {
+                Err(Problem::new(
+                    Class::Invalid,
+                    "bigip.log.too-many-lines",
+                    format!("the log has too many lines since {since}; start later"),
+                )
+                .delivered(Delivery::Answered)
+                .native(Native {
+                    text: Some(log),
+                    ..Native::default()
+                }))
+            }
+            log => log,
+        }
     }
 
     fn read<T>(
@@ -143,8 +298,9 @@ impl<E: HttpExchange> RestSamples<E> {
             .into_iter()
             .find(|(name, _)| name.eq_ignore_ascii_case("x-f5-api-status"))
             .map(|(_, warning)| warning);
-        let value = serde_json::from_slice(&reply.body)
-            .ok()
+        let value = (reply.status == 200)
+            .then(|| serde_json::from_slice(&reply.body).ok())
+            .flatten()
             .and_then(|body| decode(&body, warning))
             .ok_or_else(|| {
                 Problem::new(
@@ -159,16 +315,73 @@ impl<E: HttpExchange> RestSamples<E> {
     }
 }
 
-/// Whether the reply has only its kind, its link and the title of an empty
-/// table: BIG-IP leaves out `entries` when no connection matches (LAB-73).
-fn no_connections(body: &serde_json::Value) -> bool {
+fn no_record(problem: &Problem) -> bool {
+    let text = problem.native.text.as_deref();
+    problem.native.status == Some(400) && text.is_some_and(|text| text.starts_with(NO_RECORD))
+}
+
+/// The time in UTC, such as `2026-12-24T15:04:05Z`.
+pub(crate) fn utc(time: SystemTime) -> Option<String> {
+    let seconds = time.duration_since(UNIX_EPOCH).ok()?.as_secs();
+    let (days, rest) = (seconds / 86_400, seconds % 86_400);
+    // The calendar repeats each 400 years. Here a year starts in March, so
+    // that the leap day is its last day.
+    let day = days + 719_468;
+    let (era, day) = (day / 146_097, day % 146_097);
+    let year = (day - day / 1_460 + day / 36_524 - day / 146_096) / 365;
+    let day = day - (365 * year + year / 4 - year / 100);
+    let month = (5 * day + 2) / 153;
+    let date = day - (153 * month + 2) / 5 + 1;
+    let (month, next) = if month < 10 {
+        (month + 3, 0)
+    } else {
+        (month - 9, 1)
+    };
+    let year = era * 400 + year + next;
+    let (hour, minute, second) = (rest / 3_600, rest / 60 % 60, rest % 60);
+    (year <= 9_999)
+        .then(|| format!("{year:04}-{month:02}-{date:02}T{hour:02}:{minute:02}:{second:02}Z"))
+}
+
+/// Verifies the echoed filter on the already origin-checked link. BIG-IP
+/// uses comma- or space-separated options and can append a REST protocol version.
+fn connection_scope(target: &str, options: &str) -> bool {
+    let Some((CONNECTION_STATS, query)) = target.split_once('?') else {
+        return false;
+    };
+    let mut matched = false;
+    let mut version_seen = false;
+    for (name, value) in form_urlencoded::parse(query.as_bytes()) {
+        match name.as_ref() {
+            "options"
+                if !matched && (value == options || value.split(' ').eq(options.split(','))) =>
+            {
+                matched = true;
+            }
+            "ver"
+                if !version_seen
+                    && value.split('.').all(|part| {
+                        !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_digit())
+                    }) =>
+            {
+                version_seen = true;
+            }
+            _ => return false,
+        }
+    }
+    matched
+}
+
+/// Recognises the connection reply envelope. An empty table can omit
+/// `entries` and include the title, as observed in LAB-73. Unknown or paginated framing cannot
+/// establish what the requested table contains.
+fn connection_envelope(body: &serde_json::Value) -> bool {
     let Some(fields) = body.as_object() else {
         return false;
     };
-    let link = fields.get("selfLink").and_then(|link| link.as_str());
-    link.is_some_and(|link| link.contains("/mgmt/tm/sys/connection"))
+    body.get("kind").and_then(serde_json::Value::as_str) == Some(CONNECTION_STATS_KIND)
         && fields.iter().all(|(key, value)| match key.as_str() {
-            "kind" | "selfLink" => true,
+            "kind" | "selfLink" | "entries" => true,
             "apiRawValues" => *value == serde_json::json!({"apiAnonymous": "Sys::Connections\n"}),
             _ => false,
         })
@@ -233,59 +446,54 @@ pub struct LegCounters {
     pub packets_sent: Option<Counter>,
 }
 
-fn connection_table(
-    query: ConnectionQuery,
-    snapshot: ConnectionSnapshot,
-) -> Option<ConnectionTable> {
-    let connections = snapshot
-        .connections
-        .into_iter()
-        .map(|row| {
-            Some(Connection {
-                client: endpoint(
-                    row.client_side.client_address.as_deref(),
-                    row.client_side.client_port,
-                )
-                .ok()??,
-                listener: endpoint(
-                    row.client_side.server_address.as_deref(),
-                    row.client_side.server_port,
-                )
-                .ok()??,
-                appliance: endpoint(
-                    row.server_side.client_address.as_deref(),
-                    row.server_side.client_port,
-                )
-                .ok()?,
-                origin: endpoint(
-                    row.server_side.server_address.as_deref(),
-                    row.server_side.server_port,
-                )
-                .ok()?,
-                ip_protocol: row
-                    .protocol
-                    .map(|value| u8::try_from(value.0))
-                    .transpose()
-                    .ok()?,
-                client_leg: counters(&row.client_side),
-                origin_leg: counters(&row.server_side),
-                idle_seconds: row.idle_seconds,
-                slot: row.slot,
-                tmm: row.tmm,
-            })
-        })
-        .collect::<Option<_>>()?;
-    Some(ConnectionTable {
-        query,
-        connections,
-        warning: snapshot.warning,
+fn connection(row: NativeConnection) -> Option<Connection> {
+    Some(Connection {
+        client: endpoint(
+            row.client_side.client_address.as_deref(),
+            row.client_side.client_port,
+        )
+        .ok()??,
+        listener: endpoint(
+            row.client_side.server_address.as_deref(),
+            row.client_side.server_port,
+        )
+        .ok()??,
+        appliance: endpoint(
+            row.server_side.client_address.as_deref(),
+            row.server_side.client_port,
+        )
+        .ok()?,
+        origin: endpoint(
+            row.server_side.server_address.as_deref(),
+            row.server_side.server_port,
+        )
+        .ok()?,
+        ip_protocol: row
+            .protocol
+            .map(|value| u8::try_from(value.0))
+            .transpose()
+            .ok()?,
+        client_leg: counters(&row.client_side),
+        origin_leg: counters(&row.server_side),
+        idle_seconds: row.idle_seconds,
+        slot: row.slot,
+        tmm: row.tmm,
     })
 }
 
+/// Distinguishes an omitted endpoint from malformed evidence. In particular,
+/// do not turn an out-of-range explicit route domain into an unqualified IP.
 fn endpoint(address: Option<&str>, port: Option<u16>) -> Result<Option<Endpoint>, ValueError> {
-    address
-        .map(|address| IPAddress::parse(address).map(|address| Endpoint { address, port }))
-        .transpose()
+    let Some(text) = address else {
+        return Ok(None);
+    };
+    let address = IPAddress::parse(text)?;
+    if text.contains('%') && address.route_domain.is_none() {
+        return Err(ValueError(
+            "the connection route domain is out of range".into(),
+        ));
+    }
+    Ok(Some(Endpoint { address, port }))
 }
 
 fn counters(leg: &ConnectionLeg) -> LegCounters {

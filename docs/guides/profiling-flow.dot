@@ -1,0 +1,12 @@
+digraph profiling_flow {
+  graph [rankdir=LR, bgcolor="transparent", pad=0.15, ranksep=0.45];
+  node [shape=box, style="rounded,filled", fontname="sans-serif", fontsize=11, color="#37546b", fillcolor="#edf5fb", fontcolor="#16334a", margin="0.13,0.10"];
+  edge [fontname="sans-serif", fontsize=9, color="#37546b", fontcolor="#16334a"];
+
+  source [label="BIG-IP timing reply\nor saved capture", fillcolor="#f5f2e8"];
+  profiler [label="Profiler"];
+  report [label="Timing, replay or\nbytecode report"];
+
+  source -> profiler [label="decode"];
+  profiler -> report [label="expose typed values"];
+}
