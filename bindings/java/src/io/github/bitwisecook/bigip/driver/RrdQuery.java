@@ -14,7 +14,7 @@ import java.util.Objects;
  * @param end inclusive upper timestamp, at whole-second precision
  * @param resolutionSeconds requested archive resolution, in seconds
  */
-public record RrdQuery(RrdDataset dataset, Instant start, Instant end, int resolutionSeconds) {
+public record RrdQuery(RrdDataset dataset, Instant start, Instant end, long resolutionSeconds) {
     /** Checks the window and resolution before any device access. */
     public RrdQuery {
         Objects.requireNonNull(dataset, "dataset");
@@ -22,7 +22,7 @@ public record RrdQuery(RrdDataset dataset, Instant start, Instant end, int resol
         Objects.requireNonNull(end, "end");
         if (start.getEpochSecond() <= 0 || !end.isAfter(start) || start.getNano() != 0 || end.getNano() != 0)
             throw new IllegalArgumentException("RRD history requires an increasing absolute window at whole-second precision");
-        if (resolutionSeconds <= 0)
-            throw new IllegalArgumentException("RRD history requires a positive resolution");
+        if (resolutionSeconds <= 0 || resolutionSeconds > 0xffff_ffffL)
+            throw new IllegalArgumentException("RRD history requires a positive unsigned 32-bit resolution");
     }
 }

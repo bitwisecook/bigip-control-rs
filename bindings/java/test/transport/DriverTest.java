@@ -71,6 +71,7 @@ public class DriverTest {
         final CountDownLatch release = new CountDownLatch(1);
         final boolean changeMember;
         final boolean hold;
+        long resolution = 30;
 
         RrdDevice(boolean changeMember, boolean hold) {
             this.changeMember = changeMember;
@@ -85,7 +86,7 @@ public class DriverTest {
                 reads.incrementAndGet();
                 assert request.method().equals("POST");
                 assert new String(request.body(), UTF_8).contains(
-                    "rrdtool fetch /var/rrd/memory AVERAGE --resolution 30 --start 1700000000 --end 1700000110");
+                    "rrdtool fetch /var/rrd/memory AVERAGE --resolution " + resolution + " --start 1700000000 --end 1700000110");
                 started.countDown();
                 if (hold) assert release.await(10, TimeUnit.SECONDS) : "fixture release did not arrive";
                 return RestResponse.of(200, HEADERS, """
@@ -213,6 +214,10 @@ public class DriverTest {
         var last = result.rows().getLast();
         assert last.time().equals(Instant.ofEpochSecond(1_700_000_100));
         assert last.first().orElseThrow() == 90 && last.second().orElseThrow() == 25.25;
+
+        device.resolution = 0xffff_ffffL;
+        var wide = new RrdQuery(query.dataset(), query.start(), query.end(), device.resolution);
+        assert driver.rrdHistory(wide).get(5, TimeUnit.SECONDS).query().resolutionSeconds() == 0xffff_ffffL;
 
         var changed = new RrdDevice(true, false);
         try {

@@ -185,7 +185,7 @@ static jobjectArray rrd_result(JNIEnv *env, const bigip_rrd_sample *sample) {
 
 JNIEXPORT jobjectArray JNICALL Java_io_github_bitwisecook_bigip_driver_Driver_00024Native_rrdHistory(
     JNIEnv *env, jclass type, jlong driver, jlong providers, jint dataset, jlong start,
-    jlong end, jint resolution, jlong call
+    jlong end, jlong resolution, jlong call
 ) {
     (void)type;
     const bigip_rrd_query query = {

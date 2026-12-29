@@ -16,7 +16,7 @@ data class RrdQuery(
     val dataset: RrdDataset,
     val start: Instant,
     val end: Instant,
-    val resolutionSeconds: Int,
+    val resolutionSeconds: Long,
 ) {
     internal fun java() = JavaRrdQuery(dataset, start, end, resolutionSeconds)
 }

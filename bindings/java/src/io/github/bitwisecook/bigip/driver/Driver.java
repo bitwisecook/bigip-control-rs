@@ -242,7 +242,7 @@ public abstract sealed class Driver implements Iterable<Driver> permits RestDriv
             byte[][] fields, int pageSize, int maxRows, long call);
 
         static native Object[] rrdHistory(long driver, long providers, int dataset, long start,
-                                          long end, int resolution, long call);
+                                          long end, long resolution, long call);
 
         static native byte[] requestTarget(byte[] route, byte[][] parameters, byte[][] query);
     }
