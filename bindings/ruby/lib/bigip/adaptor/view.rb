@@ -23,6 +23,23 @@ module BigIP
     end
     private_class_method :new
 
+    def self.from_projection(name, field) # :nodoc:
+      state = field.fetch("state").to_sym
+      typed = field["value"]
+      value = state == :known ? projected_value(typed) : field["raw"]&.freeze
+      new(name.freeze, state, value, typed && typed.fetch("type").to_sym)
+    end
+
+    def self.projected_value(typed)
+      value = typed.fetch("value")
+      case typed.fetch("type")
+      when "integer" then Integer(value, 10)
+      when "list" then value.map { |item| projected_value(item) }.freeze
+      else value.freeze
+      end
+    end
+    private_class_method :projected_value
+
     def known?
       state == :known
     end
@@ -105,6 +122,18 @@ module BigIP
       freeze
     end
     private_class_method :new
+
+    def self.from_projection(row, parent = nil) # :nodoc:
+      identity = row.fetch("key")
+      kind = identity.fetch("kind")
+      name = identity.fetch("name")
+      key = parent ? parent.part(kind, name) : AdaptorNative.key(kind, name)
+      fields = row.fetch("fields").to_h { |field, state| [field, Field.from_projection(field, state)] }
+      parts = row.fetch("parts").to_h { |part, record| [part, from_projection(record, key)] }
+      revision = row["revision"]
+      new(key, row.fetch("source").freeze, row.fetch("presence").to_sym,
+          revision && Integer(revision, 10), fields.freeze, parts.freeze, {}.freeze, {}.freeze)
+    end
 
     # The Field of a catalogue name, or nil if the source did not give it.
     def field(name)

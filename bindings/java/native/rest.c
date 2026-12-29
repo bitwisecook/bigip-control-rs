@@ -84,3 +84,57 @@ JNIEXPORT jbyteArray JNICALL Java_io_github_bitwisecook_bigip_driver_Driver_0002
     arena_free(&memory);
     return result;
 }
+
+#define REST_INVENTORY "io/github/bitwisecook/bigip/adaptor/RestInventory"
+
+static jobject inventory_result(JNIEnv *env, const bigip_rest_inventory *inventory) {
+    jni_context c;
+    if (!context_init(env, &c)) return NULL;
+    jclass type = (*env)->FindClass(env, REST_INVENTORY);
+    if (type == NULL) return NULL;
+    jmethodID decode = (*env)->GetStaticMethodID(env, type, "decode", "([Ljava/lang/Object;)L" REST_INVENTORY ";");
+    if (decode == NULL) return NULL;
+    jobjectArray tree = objects(&c, 6);
+    put(&c, tree, 0, text(&c, bigip_rest_inventory_authority(inventory)));
+    put(&c, tree, 1, text(&c, bigip_rest_inventory_member(inventory)));
+    put(&c, tree, 2, text(&c, bigip_rest_inventory_version(inventory)));
+    put(&c, tree, 3, text(&c, bigip_rest_inventory_build(inventory)));
+    put(&c, tree, 4, box(&c, bigip_rest_inventory_read_at_ms(inventory)));
+    size_t count = bigip_rest_inventory_count(inventory);
+    jobjectArray rows = objects(&c, count);
+    for (size_t i = 0; i < count && !failed(&c); ++i) {
+        put(&c, rows, i, observation_tree(&c, bigip_rest_inventory_at(inventory, i)));
+    }
+    put(&c, tree, 5, rows);
+    return failed(&c) ? NULL : (*env)->CallStaticObjectMethod(env, type, decode, tree);
+}
+
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_driver_Driver_00024Native_inventory(
+    JNIEnv *env, jclass type, jlong driver, jlong providers, jbyteArray authority, jbyteArray kind,
+    jbyteArray partition, jobjectArray fields, jint page_size, jint max_rows, jlong call
+) {
+    (void)type;
+    arena memory = {0};
+    bigip_rest_inventory_request request = {
+        .authority = arena_text(env, &memory, authority),
+        .kind = arena_text(env, &memory, kind),
+        .partition = arena_text(env, &memory, partition),
+        .page_size = (size_t)page_size,
+        .max_rows = (size_t)max_rows,
+    };
+    request.fields = arena_texts(env, &memory, fields, &request.field_count);
+    bigip_rest_inventory *inventory = NULL;
+    bigip_error *error = NULL;
+    jobject result = NULL;
+    if (!(*env)->ExceptionCheck(env)) {
+        if (bigip_driver_inventory_rest(POINTER(const bigip_driver, driver), POINTER(const bigip_providers, providers),
+                                        &request, CALL(call), &inventory, &error) != BIGIP_SUCCEEDED) {
+            throw_error(env, error);
+        } else {
+            result = inventory_result(env, inventory);
+        }
+    }
+    bigip_rest_inventory_free(inventory);
+    arena_free(&memory);
+    return result;
+}

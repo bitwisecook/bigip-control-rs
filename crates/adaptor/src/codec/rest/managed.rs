@@ -49,6 +49,10 @@ impl<E: HttpExchange> ManagedReads<E> {
         &self.identity.member
     }
 
+    pub(super) fn bound_driver(&self) -> (&bigip_driver_rest::RestDriver<E>, &DeviceIdentity) {
+        (self.codec.driver(), &self.identity)
+    }
+
     /// Loads the named REST object and projects the requested fields.
     /// # Errors
     /// The writer changed, the key or projection was invalid, the carrier

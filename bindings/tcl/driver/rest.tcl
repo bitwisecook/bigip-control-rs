@@ -20,6 +20,23 @@ oo::define ::bigip::RestResponse method bytes {} {
     }
 }
 
+# Reads a bounded field projection from one running partition. The result is for discovery.
+oo::define ::bigip::RestDriver method inventory {authority kind partition args} {
+    set options [::bigip::_options $args {-fields {} -page_size 100 -max_rows 1000 -providers {} -timeout 0}]
+    set page_size [dict get $options -page_size]
+    set max_rows [dict get $options -max_rows]
+    if {![regexp {^[1-9][0-9]*$} $page_size] || $page_size > 500} {
+        ::bigip::_invalid "page_size must be an integer from 1 through 500"
+    }
+    if {![regexp {^[1-9][0-9]*$} $max_rows]} {
+        ::bigip::_invalid "max_rows must be a positive integer"
+    }
+    set input [dict create authority $authority kind $kind partition $partition \
+        fields [dict get $options -fields] page_size $page_size max_rows $max_rows]
+    set wait [dict remove $options -fields -page_size -max_rows]
+    return [my own ::bigip::RestInventory [my Invoke rest_inventory rest_inventory $input $wait]]
+}
+
 # One route of the catalogue on a device, for example /mgmt/tm/ltm/pool. It only reads. An HTTP error
 # status is a response, and not an error. The options are those of a raw method.
 #
