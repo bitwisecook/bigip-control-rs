@@ -113,6 +113,21 @@ An archive and a live session have the same read API. A difference in provenance
 | `transaction` | Optional request ID and run deadlines → a transaction | No I/O. Binds a draft to the device and to the journal of the adaptor. |
 | `close` | Drain deadline → nothing | Stops new calls and releases the sessions that the appliance owns. A run that is not complete stays in the journal, and `adaptor.recover()` continues it. Does not change resources that the caller owns. |
 
+### Bounded configuration discovery over REST
+
+The Rust `managed::ManagedReads` reader can inventory one concrete REST
+configuration kind in one partition. Supply an `InventoryRequest` with
+catalogue field names, a page size and a total row budget. An empty field
+set requests just identity and generation. The reader sends the projection
+and partition filter to BIG-IP, checks each returned object's partition,
+and verifies the same appliance and build before and after the collection.
+If the collection exceeds the budget, the call fails with no partial result.
+
+Use the results for discovery. An offset scan of the running configuration
+does not prove a single device revision or visibility into objects the
+account could not see. An omitted selected field remains unread. Use a
+regular load when you need expanded child objects or change qualification.
+
 A customer can implement only `ObservationSource`, or a user driver, as the [two entries](../layers.md#sources) say. Its `scan` can read a single key instead, or it can return an explicit unsupported outcome. A batch read can use a bounded number of `observe` calls instead. Direct reads and previews do not use an executor.
 
 A live write goes through a transaction, and always has a durable journal: the journal of the adaptor, or the durable execution ports of a host behind it. Another process finds the same run with `adaptor.run(id)`. An object has no implicit `save()`. These are three separate decisions:

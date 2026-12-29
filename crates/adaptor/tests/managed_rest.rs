@@ -1,11 +1,14 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-use std::{collections::VecDeque, sync::Mutex};
+use std::{collections::VecDeque, num::NonZeroUsize, sync::Mutex};
 
-use bigip_adaptor::{codec::rest::ManagedReads, projection::Projected};
+use bigip_adaptor::{
+    codec::rest::{InventoryRequest, ManagedReads},
+    projection::Projected,
+};
 use bigip_call::{Call, Class, Delivery, Problem};
-use bigip_object::ObjectId;
+use bigip_object::{FieldState, Kind, ObjectId, UnreadReason};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use serde_json::{Value, json};
 
@@ -16,6 +19,7 @@ const ROUTE: &str = "/mgmt/tm/ltm/pool/~Tenant~Apps~backend?expandSubcollections
 struct Fixture {
     replies: Mutex<VecDeque<(u16, Value)>>,
     peer_changes: bool,
+    inventory_requests: Mutex<Vec<String>>,
 }
 
 impl HttpExchange for Fixture {
@@ -40,6 +44,10 @@ impl HttpExchange for Fixture {
                 )
             }
             ROUTE => self.replies.lock().unwrap().pop_front().unwrap(),
+            path if path.starts_with("/mgmt/tm/ltm/pool?") => {
+                self.inventory_requests.lock().unwrap().push(path.into());
+                self.replies.lock().unwrap().pop_front().unwrap()
+            }
             other => panic!("unexpected REST path: {other}"),
         };
         Ok(HttpReply {
@@ -182,10 +190,190 @@ fn managed_rest_preserves_denial_and_discards_reads_after_a_peer_change() {
     let fixture = Fixture {
         replies: Mutex::new(VecDeque::from([(200, pool(1, None))])),
         peer_changes: true,
+        ..Fixture::default()
     };
     let reader = ManagedReads::connect(&call, &fixture).unwrap();
     let error = reader.observe(&call, None, &id, &fields).unwrap_err();
     assert_eq!(error.class, Class::Integrity);
     assert_eq!(error.code, "bigip.device.identity-changed");
     assert_eq!(error.delivery, Delivery::Answered);
+}
+
+fn inventory() -> InventoryRequest {
+    InventoryRequest {
+        authority: "site".into(),
+        partition: "Tenant".into(),
+        kind: Kind::new("ltm/pool"),
+        fields: ["description".into()].into(),
+        page_size: NonZeroUsize::new(2).unwrap(),
+        max_rows: NonZeroUsize::new(3).unwrap(),
+    }
+}
+
+fn collection(items: Value, total: usize) -> Value {
+    let mut reply = json!({"kind": "tm:ltm:pool:poolcollectionstate", "totalItems": total});
+    reply["items"] = items;
+    reply
+}
+
+#[test]
+fn inventory_projects_on_the_wire_and_preserves_a_missing_field() {
+    let mut first = collection(
+        json!([{
+            "name": "backend", "partition": "Tenant", "fullPath": POOL, "description": "pool",
+            "generation": 15, "monitor": "/Common/tcp"
+        }]),
+        2,
+    );
+    first["nextLink"] = json!("https://unrelated.invalid/more");
+    let second = collection(
+        json!([{
+            "name": "other", "partition": "Tenant", "fullPath": "/Tenant/Apps/other", "generation": 7
+        }]),
+        2,
+    );
+    let fixture = Fixture {
+        replies: Mutex::new(VecDeque::from([(200, first), (200, second)])),
+        ..Fixture::default()
+    };
+    let call = Call::new();
+    let reader = ManagedReads::connect(&call, &fixture).unwrap();
+    let result = reader.inventory(&call, &inventory()).unwrap();
+    assert_eq!(result.identity.member, "machineId:east");
+    assert_eq!(result.authority, "site");
+    let [first, second] = result.observations.as_slice() else {
+        panic!("expected two rows")
+    };
+    assert_eq!(first.key.name.as_deref(), Some(POOL));
+    assert_eq!(first.provenance.revision, Some(15));
+    assert!(!first.provenance.complete);
+    assert_eq!(first.fields.len(), 1);
+    assert_eq!(
+        first.fields["description"].value(),
+        Some(&bigip_object::Value::from("pool"))
+    );
+    assert_eq!(
+        second.fields["description"],
+        FieldState::Unread(UnreadReason::Unsupported)
+    );
+    let prefix = "/mgmt/tm/ltm/pool?%24select=description%2CfullPath%2Cgeneration%2Cname%2Cpartition&%24filter=partition%20eq%20Tenant";
+    assert_eq!(
+        *fixture.inventory_requests.lock().unwrap(),
+        [
+            format!("{prefix}&%24top=2&%24skip=0"),
+            format!("{prefix}&%24top=2&%24skip=1")
+        ]
+    );
+}
+
+#[test]
+fn inventory_rejects_an_out_of_scope_row_and_a_budget_overrun() {
+    let wrong = collection(
+        json!([{
+            "name": "backend", "partition": "Tenant", "fullPath": "/Outside/backend"
+        }]),
+        1,
+    );
+    let over = collection(json!([]), 4);
+    for (reply, code) in [
+        (wrong, "bigip.inventory.reply"),
+        (over, "bigip.inventory.budget"),
+    ] {
+        let fixture = Fixture {
+            replies: Mutex::new(VecDeque::from([(200, reply)])),
+            ..Fixture::default()
+        };
+        let call = Call::new();
+        let reader = ManagedReads::connect(&call, &fixture).unwrap();
+        let problem = reader.inventory(&call, &inventory()).unwrap_err();
+        assert_eq!(problem.code, code);
+        assert_eq!(fixture.inventory_requests.lock().unwrap().len(), 1);
+    }
+}
+
+#[test]
+fn inventory_rejects_a_repeated_identity_even_if_its_generation_changed() {
+    let reply = |generation| {
+        collection(
+            json!([{
+                "name": "backend", "partition": "Tenant", "fullPath": POOL, "generation": generation
+            }]),
+            2,
+        )
+    };
+    let fixture = Fixture {
+        replies: Mutex::new(VecDeque::from([(200, reply(12)), (200, reply(13))])),
+        ..Fixture::default()
+    };
+    let call = Call::new();
+    let reader = ManagedReads::connect(&call, &fixture).unwrap();
+    let problem = reader.inventory(&call, &inventory()).unwrap_err();
+    assert_eq!(
+        (problem.code.as_str(), problem.delivery),
+        ("bigip.inventory.reply", Delivery::Answered)
+    );
+}
+
+#[test]
+fn inventory_rechecks_member_and_refuses_unqualified_projection_before_collection() {
+    let fixture = Fixture {
+        replies: Mutex::new(VecDeque::from([(200, collection(json!([]), 0))])),
+        peer_changes: true,
+        ..Fixture::default()
+    };
+    let call = Call::new();
+    let reader = ManagedReads::connect(&call, &fixture).unwrap();
+    let mut request = inventory();
+    request.fields = ["members".into()].into();
+    assert_eq!(
+        reader.inventory(&call, &request).unwrap_err().class,
+        Class::Unsupported
+    );
+    assert!(fixture.inventory_requests.lock().unwrap().is_empty());
+    assert_eq!(
+        reader.inventory(&call, &inventory()).unwrap_err().code,
+        "bigip.device.identity-changed"
+    );
+    assert_eq!(fixture.inventory_requests.lock().unwrap().len(), 1);
+}
+
+#[test]
+fn identity_only_inventory_checks_exact_bound_without_inventing_coverage() {
+    let response = |items| json!({"kind":"tm:ltm:pool:poolcollectionstate", "items":items});
+    let row = |name| {
+        json!({
+            "name": name, "partition": "Tenant", "fullPath": format!("/Tenant/{name}"), "generation": 1
+        })
+    };
+    let mut request = inventory();
+    request.fields.clear();
+    request.max_rows = NonZeroUsize::MIN;
+    for (second, expected) in [
+        (response(json!([])), None),
+        (response(json!([row("b")])), Some("bigip.inventory.budget")),
+    ] {
+        let fixture = Fixture {
+            replies: Mutex::new(VecDeque::from([
+                (200, response(json!([row("a")]))),
+                (200, second),
+            ])),
+            ..Fixture::default()
+        };
+        let call = Call::new();
+        let reader = ManagedReads::connect(&call, &fixture).unwrap();
+        let result = reader.inventory(&call, &request);
+        if let Some(code) = expected {
+            assert_eq!(result.unwrap_err().code, code);
+        } else {
+            let result = result.unwrap();
+            assert_eq!(result.observations.len(), 1);
+            assert!(result.observations[0].fields.is_empty());
+            assert!(!result.observations[0].provenance.complete);
+        }
+        let paths = fixture.inventory_requests.lock().unwrap();
+        assert_eq!(paths.len(), 2);
+        assert!(paths[0].contains("%24select=fullPath%2Cgeneration%2Cname%2Cpartition&"));
+        assert!(paths[0].ends_with("%24top=1&%24skip=0"));
+        assert!(paths[1].ends_with("%24top=1&%24skip=1"));
+    }
 }

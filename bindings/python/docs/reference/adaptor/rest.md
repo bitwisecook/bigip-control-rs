@@ -49,3 +49,20 @@ template.
 The response has `status`, `headers`, the raw `content`, `text` and `json()`. For
 common objects, use the [typed classes](../../adaptor.md#typed-classes-for-each-kind)
 instead.
+
+
+## Project a running REST collection
+
+```python
+from bigip_control.driver.rest import inventory
+
+snapshot = inventory(
+    driver, authority="site", kind="ltm/monitor/http", partition="Common",
+    fields=("interval",), page_size=100, max_rows=1000, providers=providers,
+)
+```
+
+The snapshot carries the verified member, software version, build, and a
+UTC capture time. Each observation owns its native fields and generation.
+Use the rows for discovery and load fresh adaptor evidence for checked
+changes. A missing row does not establish absence.

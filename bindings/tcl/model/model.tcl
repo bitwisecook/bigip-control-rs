@@ -268,6 +268,11 @@ foreach {name fields} {
     BasicBlock {start_pc - end_pc -}
     FlowEdge {from_pc - to_pc - kind - lane -}
     RestResponse {status - headers - encoding - body -}
+    RestInventory {authority - member - version - build - read_at_ms counter observations {list InventoryObservation}}
+    InventoryObservation {key InventoryKey source - presence - revision counter fields {map InventoryField}}
+    InventoryKey {kind - name -}
+    InventoryField {state - value InventoryValue raw ?}
+    InventoryValue {type - value -}
 } {
     oo::class create ::bigip::$name {superclass ::bigip::Record}
     foreach {field shape} $fields {

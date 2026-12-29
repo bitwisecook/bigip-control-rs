@@ -873,7 +873,7 @@ enum class Presence : std::int32_t {
     unknown = -1 /**< No source can tell. */
 };
 
-/** The facts about one object from one source. A View lends it, so it is valid while the View lives. */
+/** The facts about one object from one source. Valid while the owning View or RestInventory lives. */
 class Observation {
 public:
     KeyView key() const noexcept { return KeyView(bigip_observation_key(observation_)); }
@@ -956,6 +956,7 @@ public:
 
 private:
     friend class View;
+    friend class RestInventory;
     friend struct detail::Handles;
     Observation(const bigip_observation *observation, const bigip_view *view) noexcept
         : observation_(observation), view_(view) {}
@@ -2579,6 +2580,8 @@ struct ArchiveOptions {
 class Providers;
 class DeclaredPlan;
 class RestResponse;
+struct InventoryRequest;
+class RestInventory;
 class TmshQuery;
 class TmshWriter;
 struct ConnectionSample;
@@ -2723,6 +2726,8 @@ public:
               typename Query = std::initializer_list<std::pair<std::string_view, std::string_view>>>
     RestResponse inspect(RestMethod method, std::string_view route, const std::vector<Parameter> &parameters,
                          const Query &query = {}, const RequestOptions &options = {}) const;
+    /** Reads selected running fields from one REST collection within a row budget. */
+    RestInventory inventory(const InventoryRequest &request, const RequestOptions &options = {}) const;
     /**
      * Reads the timing counters of an iRule through iControl REST. If the device changes during the
      * read, it throws integrity_error. See @ref cpp_sample_timing_example.

@@ -15,8 +15,6 @@ static jobject field_tree(const jni_context *c, const bigip_field *field) {
     return keep(c, tree);
 }
 
-static jobject observation_tree(const jni_context *c, const bigip_observation *observation);
-
 static jobject part_tree(const jni_context *c, const bigip_observation *observation, size_t index) {
     if (!frame(c)) return NULL;
     jobjectArray tree = objects(c, 2);
@@ -51,7 +49,7 @@ static jobject sources_tree(const jni_context *c, const bigip_observation *obser
 
 /* Object[]{key, source, Long presence, Long revision or null, Object[] fields, Object[] parts,
  * Object[] sources}. */
-static jobject observation_tree(const jni_context *c, const bigip_observation *observation) {
+jobject observation_tree(const jni_context *c, const bigip_observation *observation) {
     if (observation == NULL || !frame(c)) return NULL;
     jobjectArray tree = objects(c, 7);
     put(c, tree, 0, key_tree(c, bigip_observation_key(observation)));

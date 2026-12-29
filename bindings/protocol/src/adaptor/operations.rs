@@ -33,6 +33,7 @@ pub(crate) fn invoke(
 ) -> Result<Value, Failure> {
     match operation {
         "rest_inspect" => rest::inspect(input, transport),
+        "rest_inventory" => rest::inventory(input, transport),
         "profile_timing_sample" => rest::timing(input, transport),
         "connection_sample" => rest::connections(input, transport),
         "declared_applications" => declared::applications(input, transport),
@@ -87,6 +88,13 @@ mod tests {
                 "/mgmt/tm/cm/device" => {
                     json!({"items": [{"selfDevice": true, "machineId": "lab"}]})
                 }
+                "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition&%24filter=partition%20eq%20Common&%24top=2&%24skip=0" =>
+                {
+                    json!({"kind": "tm:ltm:monitor:http:httpcollectionstate", "totalItems": 1, "items": [{
+                        "partition": "Common", "name": "probe", "fullPath": "/Common/probe",
+                        "generation": 9_007_199_254_740_993_u64, "interval": 5,
+                    }]})
+                }
                 path => panic!("unexpected request for {path}"),
             };
             Ok(HttpReply {
@@ -107,6 +115,23 @@ mod tests {
         let reply = invoke_value_over("rest_inspect", inspect(), device.clone()).unwrap();
         assert_eq!(reply["status"], 200);
         assert!(device.reads.load(Ordering::Relaxed) > 0);
+    }
+
+    #[test]
+    fn a_projection_keeps_generation_and_selected_fields() {
+        let input = json!({
+            "authority": "site", "kind": "ltm/monitor/http", "partition": "Common",
+            "fields": ["interval"], "page_size": 2, "max_rows": 2
+        });
+        let result = invoke_value_over("rest_inventory", input.clone(), Device::default()).unwrap();
+        assert_eq!(result["member"], "machineId:lab");
+        assert_eq!(result["observations"][0]["revision"], "9007199254740993");
+        assert_eq!(
+            result["observations"][0]["fields"],
+            json!({"interval": {"state": "known", "value": {"type": "integer", "value": "5"}}})
+        );
+        let offline = invoke_value("rest_inventory", input).unwrap_err();
+        assert!(offline.message.contains("needs a driver"));
     }
 
     #[test]
