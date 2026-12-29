@@ -569,38 +569,6 @@ pub extern "C" fn bigip_device_software_inventory(
     })
 }
 
-/// Reads a scoped native persistence count as JSON.
-/// Free the result with the text-free function.
-///
-/// # Safety
-/// The query is a readable C string.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_device_persistence_count(
-    device: Option<&DeviceHandle>,
-    query: *const c_char,
-    call: Option<&CallHandle>,
-    out: Out<'_, *mut c_char>,
-    error: ErrorOut<'_>,
-) -> u32 {
-    // SAFETY: the caller promises a readable query.
-    let query = unsafe { text_in(query, "persistence query") };
-    json_out(out, error, || {
-        let device = device
-            .ok_or_else(|| invalid("missing device"))?
-            .device
-            .clone();
-        let query =
-            serde_json::from_str(query?).map_err(|_| invalid("invalid persistence query"))?;
-        let report = wait(
-            call,
-            || None,
-            move |call| device.persistence_count(call, &query),
-        )?;
-        serde_json::to_value(report)
-            .map_err(|_| invalid("cannot represent the persistence response"))
-    })
-}
-
 /// Reads the statistics facet for a kind against the supplied configuration view.
 /// Free the JSON result with the text-free function.
 ///

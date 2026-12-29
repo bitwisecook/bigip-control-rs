@@ -1648,6 +1648,28 @@ static void a_persistence_count_is_scoped_to_the_verified_device(void) {
     assert(strstr(json, "\"records\":0") && strstr(json, "baseMac:02:00:00:00:00:01"));
     assert(strstr(json, "\"route_domain\":0") && reads == 1);
     bigip_text_free(json);
+    bigip_persistence_query typed = {
+        .by = BIGIP_PERSISTENCE_CLIENT, .family = 4, .ip_bytes = {192, 0, 2, 10},
+        .has_route_domain = true,
+    };
+    bigip_persistence_count *count = NULL;
+    assert(bigip_device_read_persistence_count(device, &typed, NULL, &count, NULL) == BIGIP_SUCCEEDED);
+    bigip_persistence_info info;
+    assert(count && bigip_persistence_count_info(count, &info));
+    const char member[] = "baseMac:02:00:00:00:00:01";
+    assert(info.device.member.length == sizeof member - 1);
+    assert(memcmp(info.device.member.data, member, sizeof member - 1) == 0);
+    assert(info.records == 0 && info.read_started_seconds > 0 && info.read_started_nanoseconds < 1000000000);
+    assert(!bigip_persistence_count_info(count, NULL) && !bigip_persistence_count_info(NULL, &info));
+
+    bigip_error *error = NULL;
+    bigip_persistence_count *failed = count;
+    typed.port = 443; /* Invalid on a client selector. */
+    assert(bigip_device_read_persistence_count(device, &typed, NULL, &failed, &error) == BIGIP_FAILED);
+    assert(failed == NULL && reads == 2);
+    expect_code(error, "bigip.c.argument");
+    bigip_persistence_count_free(count);
+    bigip_persistence_count_free(NULL);
     bigip_device_free(device);
     bigip_adaptor_free(adaptor);
     bigip_connection_free(connection);

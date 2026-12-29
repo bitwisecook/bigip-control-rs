@@ -10,6 +10,7 @@
 #include "model.hpp"
 #include "../../c/bigip/control.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
@@ -1818,6 +1819,29 @@ struct OnboardingTask {
     std::optional<std::string> message_id; /**< Native message identifier, if reported. */
 };
 
+/** Matches persistence records associated with one client address. */
+struct PersistenceClient { Address address; };
+
+/** Matches persistence records associated with one node address. */
+struct PersistenceNode { Address address; };
+
+/** Matches persistence records associated with an exact pool member. */
+struct PersistencePoolMember {
+    std::string pool; /**< Fully qualified pool path. */
+    Address address;
+    std::uint16_t port; /**< Nonzero member port. */
+};
+
+using PersistenceQuery = std::variant<PersistenceClient, PersistenceNode, PersistencePoolMember>;
+
+/** A complete scoped persistence count attributed to one physical member. */
+struct PersistenceCount {
+    DeviceIdentity device;
+    PersistenceQuery query;
+    std::chrono::time_point<std::chrono::system_clock, std::chrono::nanoseconds> read_started_at;
+    std::uint64_t records;
+};
+
 /** What an adoption records. */
 struct Adoption {
     std::string_view owner = {}; /**< The owner, such as an application. */
@@ -1955,6 +1979,50 @@ public:
             return bigip_device_statistics(device_.get(), view.view_.get(), kind_text.c_str(),
                                            call.native(), out, error);
         });
+    }
+
+    /** Counts scoped records through a protected tmsh driver. Returns no persistence keys or rows. */
+    PersistenceCount persistence_count(const PersistenceQuery &query, const Call &call = Call::none()) const {
+        bigip_persistence_query request{};
+        std::string pool;
+        std::visit([&](const auto &scope) {
+            using Scope = std::decay_t<decltype(scope)>;
+            if constexpr (std::is_same_v<Scope, PersistencePoolMember>) {
+                pool = detail::c_text(scope.pool);
+                request.pool = pool.c_str();
+                request.port = scope.port;
+                request.by = BIGIP_PERSISTENCE_POOL_MEMBER;
+            } else {
+                request.by = std::is_same_v<Scope, PersistenceClient>
+                    ? BIGIP_PERSISTENCE_CLIENT : BIGIP_PERSISTENCE_NODE;
+            }
+            request.has_route_domain = scope.address.route_domain.has_value();
+            request.route_domain = scope.address.route_domain.value_or(0);
+            std::visit([&](const auto &ip) {
+                request.family = ip.size() == 4 ? 4 : 6;
+                std::copy(ip.begin(), ip.end(), request.ip_bytes);
+            }, scope.address.ip);
+        }, query);
+
+        bigip_persistence_count *result = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_read_persistence_count(device_.get(), &request, call.native(), &result, error);
+        });
+        const detail::Owned<bigip_persistence_count, bigip_persistence_count_free> owned(result);
+        bigip_persistence_info info{};
+        if (!bigip_persistence_count_info(owned.get(), &info))
+            throw std::logic_error("Missing BIG-IP persistence count");
+
+        using namespace std::chrono;
+        const auto fraction = nanoseconds{info.read_started_nanoseconds};
+        const auto maximum = duration_cast<seconds>(nanoseconds::max() - fraction).count();
+        if (info.read_started_seconds > static_cast<std::uint64_t>(maximum))
+            throw std::overflow_error("The BIG-IP persistence read time is not representable");
+        const auto time = time_point<system_clock, nanoseconds>{
+            seconds{static_cast<seconds::rep>(info.read_started_seconds)} + fraction
+        };
+        return {{detail::read_text(info.device.member), detail::read_text(info.device.version),
+                 detail::read_text(info.device.build)}, query, time, info.records};
     }
 
     /**
@@ -2993,6 +3061,11 @@ private:
 namespace adaptor {
 using Adaptor = ::bigip::Adaptor;
 using Device = ::bigip::Device;
+using PersistenceClient = ::bigip::PersistenceClient;
+using PersistenceNode = ::bigip::PersistenceNode;
+using PersistencePoolMember = ::bigip::PersistencePoolMember;
+using PersistenceQuery = ::bigip::PersistenceQuery;
+using PersistenceCount = ::bigip::PersistenceCount;
 using Transaction = ::bigip::Transaction;
 using View = ::bigip::View;
 using Run = ::bigip::Run;

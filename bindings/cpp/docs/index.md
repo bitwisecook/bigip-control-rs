@@ -343,6 +343,23 @@ server leg. A route domain or port that the device did not report is empty.
 
 [C++ sampling reference](../../../c-family-api/cpp_sample_connections_example.html)
 
+## Count scoped persistence records
+
+Call `Device::persistence_count` through a protected tmsh driver. Use a
+`PersistenceClient`, `PersistenceNode` or `PersistencePoolMember` selector.
+`parse_address` keeps an explicit route domain, including zero.
+
+```cpp
+const auto count = device.persistence_count(bigip::adaptor::PersistencePoolMember{
+    "/Tenant/App/web", bigip::parse_address("2001:db8::1%0"), 8443
+});
+```
+
+The observation owns its query and physical member identity, with an exact
+`std::uint64_t` count and nanosecond read-start time. An incomplete reply or
+a member change throws `bigip::integrity_error`. Pass a `bigip::Call` to
+cancel the wait. [Shared persistence contract](../../protocol/docs/connection-sample.md#count-scoped-persistence-records)
+
 ## Plan a declared application
 
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in one

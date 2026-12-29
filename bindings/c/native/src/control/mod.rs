@@ -26,6 +26,7 @@ mod key;
 mod lent;
 mod links;
 mod logout;
+mod persistence;
 mod preview;
 pub(crate) mod raw;
 mod run;

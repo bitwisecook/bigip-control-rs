@@ -337,7 +337,14 @@ connection alongside the configuration driver to include it in route selection.
 
 ## Count scoped persistence records
 
-Call `bigip_device_persistence_count` on a device with a protected tmsh source.
+Call `bigip_device_read_persistence_count` on a device with a protected tmsh
+source. Set `by` to the client, node or pool-member selector and supply the
+address in network order. For an exact pool member, supply the qualified
+`pool` and nonzero `port`. A `bigip_persistence_count_info` view borrows the
+member identity and gives the exact count and host read time. Release the
+owning handle with `bigip_persistence_count_free`.
+
+The `bigip_device_persistence_count` entry returns the same observation as JSON.
 For a retiring member, pass a JSON scope such as
 
 ```json

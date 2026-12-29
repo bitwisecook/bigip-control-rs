@@ -5873,7 +5873,6 @@ scope = "Read a bounded native persistence count scoped to a client, node or poo
 owner = "SDK observation integration"
 
 [parity_contract.open]
-cpp = "Expose the native persistence count with typed selectors."
 ruby = "Expose the native persistence count with typed selectors."
 tcl = "Expose the native persistence count with typed selectors."
 wasm = "Qualify a protected browser-compatible persistence carrier."
@@ -5930,3 +5929,9 @@ symbol = "Device.persistenceCount"
 source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
 fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
 manual = "bindings/kotlin/docs/core-workflow.html#count-scoped-persistence-records"
+
+[parity_contract.bindings.cpp]
+symbol = "Device::persistence_count"
+source = "bindings/cpp/bigip/control.hpp"
+fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
+manual = "bindings/cpp/docs/index.html#count-scoped-persistence-records"
