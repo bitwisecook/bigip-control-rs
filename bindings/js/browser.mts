@@ -20,7 +20,8 @@ export type {
 } from "./browser-rest.mjs";
 export type { PersistenceCount, PersistenceQuery } from "./adaptor/persistence.mjs";
 export type {
-  ConnectionEnd, ConnectionLookup, ConnectionLookupSample, ConnectionReadTime, ConnectionRow, DeviceIdentity, EndpointMatch,
+  ConnectionEnd, ConnectionEndpoint, ConnectionLookup, ConnectionLookupSample, ConnectionReadTime, ConnectionRow,
+  DeviceIdentity, EndpointMatch, LegCounters,
 } from "./profile/profile.mjs";
 export { planRelease } from "./application/application.mjs";
 export { Declaration, DeclaredPlan } from "./driver/declared.mjs";
