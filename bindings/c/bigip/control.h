@@ -1200,6 +1200,10 @@ bigip_result bigip_device_iapp_retirement(const bigip_device *device, const char
 bigip_result bigip_device_declared_workload(const bigip_device *device, const char *document,
                                             const char *owner, const char *request_id,
                                             bigip_transaction **transaction, bigip_error **error);
+/** Drafts deployment for one AS3 tenant from JSON. The declaration owns the tenant's entire partition. No I/O. */
+bigip_result bigip_device_as3_workload(const bigip_device *device, const char *document, const char *tenant,
+                                       const char *owner, const char *request_id,
+                                       bigip_transaction **transaction, bigip_error **error);
 /** Drafts irreversible retirement of one Declarative API application at /partition/name with an explicit owner. No I/O. */
 bigip_result bigip_device_declared_retirement(const bigip_device *device, const char *path,
                                               const char *owner, const char *request_id,
@@ -1338,6 +1342,9 @@ bigip_result bigip_transaction_stored(const bigip_transaction *transaction, char
 /** Reads the baseline of each object that the edits name. */
 bigip_result bigip_transaction_load(bigip_transaction *transaction, const bigip_call *call,
                                     bigip_error **error);
+/** Runs AS3 comparison and loads the baseline. AS3 can record state on the device. Requires write permission. */
+bigip_result bigip_transaction_compare(bigip_transaction *transaction, const bigip_call *call,
+                                       bigip_error **error);
 /**
  * Previews a transaction against its current baseline without device I/O or run admission.
  *
