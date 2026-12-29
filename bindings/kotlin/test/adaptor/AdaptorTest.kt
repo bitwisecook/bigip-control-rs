@@ -16,6 +16,8 @@ import io.github.bitwisecook.bigip.errors.NotFoundException
 import io.github.bitwisecook.bigip.errors.StaleException
 import io.github.bitwisecook.bigip.errors.InvalidException
 import io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor
+import io.github.bitwisecook.bigip.kotlin.adaptor.InventoryQuery
+import io.github.bitwisecook.bigip.adaptor.Key
 import io.github.bitwisecook.bigip.kotlin.adaptor.Providers
 import io.github.bitwisecook.bigip.kotlin.adaptor.Run
 import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
@@ -38,6 +40,8 @@ import java.util.Optional
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -555,7 +559,9 @@ suspend fun aComposedDriverKeepsEarlierReadsOnlyWhenAsked() {
 suspend fun aRestDriverProjectsRunningInventory() {
     val target = "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition" +
         "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0"
+    val calls = AtomicInteger()
     val driver = RestDriver(Connection.exchange(Exchange { request ->
+        calls.incrementAndGet()
         check(request.method() == "GET")
         val body = when (request.target()) {
             "/mgmt/tm/sys/version" -> """
@@ -564,20 +570,59 @@ suspend fun aRestDriverProjectsRunningInventory() {
             """.trimIndent()
             "/mgmt/tm/cm/device" -> """{"items":[{"selfDevice":true,"machineId":"lab"}]}"""
             target -> """
-                {"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":1,"items":[
-                    {"name":"probe","partition":"Common","fullPath":"/Common/probe","generation":12,"interval":5}]}
+                {"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":2,"items":[
+                    {"name":"probe","partition":"Common","fullPath":"/Common/probe","generation":12,"interval":5},
+                    {"name":"probe-b","partition":"Common","fullPath":"/Common/probe-b","generation":13,"interval":6}]}
             """.trimIndent()
             else -> error("Unexpected route ${request.target()}")
         }
         RestResponse.of(200, mapOf("Content-Type" to listOf("application/json")), body.toByteArray())
     }))
-    val inventory = driver.inventory(InventoryRequest("site", "ltm/monitor/http", "Common", listOf("interval"), 2, 2))
+    val request = InventoryRequest("site", "ltm/monitor/http", "Common", listOf("interval"), 2, 2)
+    val inventory = driver.inventory(request)
     check(inventory.authority() == "site" && inventory.member() == "machineId:lab")
     check(inventory.version() == "21.1.0.1" && inventory.build() == "0.0.26" && inventory.readAt().toEpochMilli() > 0)
-    val row = inventory.observations().single()
+    check(inventory.observations().size == 2)
+    val row = inventory.observations().first()
     check(row.key().name() == "/Common/probe" && row.revision().orElseThrow() == 12L)
     check(row.fields().size == 1 &&
         row.value("interval").orElseThrow() == Value.Number(5))
+
+    val (scan, sibling) = driver.inventorySnapshot(listOf(request)).use { snapshot ->
+        check(snapshot.member == "machineId:lab")
+        check(snapshot.observation(Key("ltm/monitor/http", "/Common/probe"))?.revision()?.orElseThrow() == 12L)
+        snapshot.scan(InventoryQuery("ltm/monitor/http", fields = emptyList())) to
+            snapshot.scan(InventoryQuery("ltm/monitor/http"))
+    }
+    val before = calls.get()
+    scan.use {
+        sibling.use {
+            check(scan.sharesRevision(sibling) && !scan.hasCoverage)
+            scan.page(1).use { first ->
+                val cursor = checkNotNull(first.next)
+                check(first.rows.single().fields().isEmpty())
+                try {
+                    sibling.page(1, cursor).close()
+                    error("A different scan accepted the cursor")
+                } catch (error: BigipException) {
+                    check(error.code() == "bigip.inventory.continuation")
+                }
+                coroutineScope {
+                    val cancelled = launch(start = CoroutineStart.UNDISPATCHED) {
+                        cancel()
+                        scan.page(1, cursor).close()
+                        error("Cancelled page was delivered")
+                    }
+                    cancelled.join()
+                    check(cancelled.isCancelled)
+                }
+                scan.page(1, cursor).use { second ->
+                    check(second.rows.single().key().name() == "/Common/probe-b" && second.next == null)
+                }
+            }
+        }
+    }
+    check(calls.get() == before)
 }
 
 private fun tmshOverBashRequiresNativeSsh() {

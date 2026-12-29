@@ -12,6 +12,7 @@ import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 import io.github.bitwisecook.bigip.NativeText;
 import io.github.bitwisecook.bigip.adaptor.Providers;
+import io.github.bitwisecook.bigip.adaptor.InventorySnapshot;
 import io.github.bitwisecook.bigip.adaptor.RestInventory;
 import io.github.bitwisecook.bigip.profile.ConnectionSample;
 import io.github.bitwisecook.bigip.profile.RuleTiming;
@@ -127,6 +128,44 @@ public final class RestDriver extends Driver {
         return requestAsync(providers, (driver, provided, call) ->
             Native.inventory(driver, provided, authority, kind, partition, fields, request.pageSize(),
                 request.maxRows(), call));
+    }
+
+    /**
+     * Captures related projections from one verified member and authority.
+     * @param projections bounded collection requests with distinct object keys
+     * @return the owned discovery snapshot
+     */
+    public CompletableFuture<InventorySnapshot> inventorySnapshot(List<InventoryRequest> projections) {
+        return inventorySnapshot(projections, Providers.inMemory());
+    }
+
+    /**
+     * Captures related projections with one cancellable native call.
+     * @param projections bounded collection requests with distinct object keys
+     * @param providers credentials of the account
+     * @return the owned discovery snapshot
+     */
+    public CompletableFuture<InventorySnapshot> inventorySnapshot(List<InventoryRequest> projections,
+                                                                  Providers providers) {
+        var requests = List.copyOf(projections);
+        if (requests.isEmpty()) throw new IllegalArgumentException("An inventory snapshot needs a capture");
+        var encoded = new byte[requests.size()][][];
+        var limits = new int[Math.multiplyExact(requests.size(), 2)];
+        for (int i = 0; i < requests.size(); i++) {
+            var request = requests.get(i);
+            var projection = new byte[Math.addExact(request.fields().size(), 3)][];
+            projection[0] = NativeText.encode(request.authority(), "inventory authority");
+            projection[1] = NativeText.encode(request.kind(), "inventory kind");
+            projection[2] = NativeText.encode(request.partition(), "inventory partition");
+            for (int field = 0; field < request.fields().size(); field++) {
+                projection[field + 3] = NativeText.encode(request.fields().get(field), "inventory field");
+            }
+            encoded[i] = projection;
+            limits[2 * i] = request.pageSize();
+            limits[2 * i + 1] = request.maxRows();
+        }
+        return requestAsync(providers, (driver, provided, call) ->
+            Native.inventorySnapshot(driver, provided, encoded, limits, call), InventorySnapshot::close);
     }
 
     /**

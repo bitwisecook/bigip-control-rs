@@ -5,6 +5,8 @@ package io.github.bitwisecook.bigip.kotlin.driver
 
 import io.github.bitwisecook.bigip.adaptor.RestInventory
 import io.github.bitwisecook.bigip.driver.InventoryRequest as JavaInventoryRequest
+import io.github.bitwisecook.bigip.kotlin.adaptor.InventorySnapshot
+import io.github.bitwisecook.bigip.kotlin.adaptor.awaitOwned
 import io.github.bitwisecook.bigip.kotlin.adaptor.Providers
 import io.github.bitwisecook.bigip.driver.ArchiveDriver as JavaArchiveDriver
 import io.github.bitwisecook.bigip.driver.ArchiveFormat
@@ -101,6 +103,13 @@ class RestDriver(override val connection: Connection, val tmui: TmuiDriver? = nu
     /** Reads selected running fields for discovery. Cancellation ends the native wait. */
     suspend fun inventory(request: InventoryRequest, providers: Providers = Providers.inMemory()): RestInventory =
         coroutineScope { java.inventory(request.java(), providers.java(this)).await() }
+
+    /** Captures related projections in one owned snapshot. Cancellation ends the native wait. */
+    suspend fun inventorySnapshot(
+        projections: List<InventoryRequest>, providers: Providers = Providers.inMemory(),
+    ): InventorySnapshot = coroutineScope {
+        InventorySnapshot(java.inventorySnapshot(projections.map { it.java() }, providers.java(this)).awaitOwned())
+    }
 }
 
 /**

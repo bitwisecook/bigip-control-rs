@@ -5,10 +5,15 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.atomic.AtomicInteger;
 import io.github.bitwisecook.bigip.adaptor.Estate;
+import io.github.bitwisecook.bigip.adaptor.InventoryScan;
+import io.github.bitwisecook.bigip.adaptor.InventorySnapshot;
+import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.adaptor.Providers;
 import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.driver.InventoryRequest;
@@ -49,6 +54,15 @@ public class DriverTest {
                         + "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0" -> response(200, """
                     {"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":1,"items":[
                         {"name":"probe","partition":"Common","fullPath":"/Common/probe","generation":12,"interval":5}]}""");
+                case "/mgmt/tm/ltm/virtual?%24select=fullPath%2Cgeneration%2Cname%2Cpartition%2Cpool"
+                        + "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0" -> response(200, """
+                    {"kind":"tm:ltm:virtual:virtualcollectionstate","totalItems":2,"items":[
+                        {"name":"a","partition":"Common","fullPath":"/Common/a","generation":1,"pool":"/Common/back"},
+                        {"name":"b","partition":"Common","fullPath":"/Common/b","generation":2,"pool":"/Common/missing"}]}""");
+                case "/mgmt/tm/ltm/pool?%24select=fullPath%2Cgeneration%2Cname%2Cpartition"
+                        + "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0" -> response(200, """
+                    {"kind":"tm:ltm:pool:poolcollectionstate","totalItems":1,"items":[
+                        {"name":"back","partition":"Common","fullPath":"/Common/back","generation":42}]}""");
                 default -> response(404, "{\"code\":404,\"message\":\"The requested object was not found.\"}");
             };
         }
@@ -155,10 +169,62 @@ public class DriverTest {
             .code().equals("bigip.connection.carrier");
     }
 
+    private static void checkInventorySnapshot() {
+        var device = new Device();
+        var calls = new AtomicInteger();
+        device.beforeResponse = calls::incrementAndGet;
+        var driver = new RestDriver(Connection.exchange(device));
+        var pool = new InventoryRequest("site", "ltm/pool", "Common", List.of(), 2, 2);
+        var virtual = new InventoryRequest("site", "ltm/virtual", "Common", List.of("default-pool"), 2, 2);
+        var front = new Key("ltm/virtual", "/Common/a");
+        var pending = new Key("ltm/virtual", "/Common/b");
+        var backend = new Key("ltm/pool", "/Common/back");
+        InventoryScan selected;
+        InventoryScan all;
+        int before;
+        try (var snapshot = driver.inventorySnapshot(List.of(pool, virtual)).join()) {
+            assert snapshot.authority().equals("site") && snapshot.member().equals("machineId:lab");
+            assert snapshot.version().equals("21.1.0.1") && snapshot.build().equals("0.0.26");
+            assert snapshot.readAt().toEpochMilli() > 0;
+            before = calls.get();
+            var link = snapshot.link(front, "default-pool");
+            assert link.state() == InventorySnapshot.LinkState.RESOLVED;
+            assert link.target().orElseThrow().equals(snapshot.observation(backend).orElseThrow());
+            assert snapshot.link(pending, "default-pool").state() == InventorySnapshot.LinkState.NOT_LOADED;
+            selected = snapshot.scan(new InventoryScan.Query("ltm/virtual",
+                Optional.of("Common"), Optional.of(List.of()))).join();
+            all = snapshot.scan(new InventoryScan.Query("ltm/virtual")).join();
+        }
+        try (selected; all; var first = selected.page(1).join()) {
+            assert selected.sharesRevision(all) && !selected.hasCoverage();
+            assert first.rows().getFirst().key().equals(front) && first.rows().getFirst().fields().isEmpty();
+            var cursor = first.next().orElseThrow();
+            try {
+                all.page(1, cursor).join();
+                throw new AssertionError("A different scan accepted the cursor");
+            } catch (CompletionException error) {
+                assert ((BigipException) error.getCause()).code().equals("bigip.inventory.continuation");
+            }
+            try (var second = selected.page(1, cursor).join(); var allRows = all.page(2).join()) {
+                assert second.rows().getFirst().key().equals(pending) && second.next().isEmpty();
+                assert allRows.rows().getFirst().value("default-pool").orElseThrow()
+                    .equals(new Value.Text("/Common/back"));
+            }
+        }
+        assert calls.get() == before;
+        try {
+            driver.inventorySnapshot(List.of(pool, pool)).join();
+            throw new AssertionError("Duplicate object keys were accepted");
+        } catch (CompletionException error) {
+            assert ((BigipException) error.getCause()).code().equals("bigip.inventory.duplicate");
+        }
+    }
+
     public static void main(String[] args) {
         checkTmshOverBash();
         checkReads();
         checkInventory();
+        checkInventorySnapshot();
         checkInterrupt();
     }
 }

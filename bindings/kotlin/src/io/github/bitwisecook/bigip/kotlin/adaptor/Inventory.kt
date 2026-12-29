@@ -1,0 +1,91 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+package io.github.bitwisecook.bigip.kotlin.adaptor
+
+import io.github.bitwisecook.bigip.adaptor.InventoryScan as JavaInventoryScan
+import io.github.bitwisecook.bigip.adaptor.InventorySnapshot as JavaInventorySnapshot
+import io.github.bitwisecook.bigip.adaptor.Key
+import io.github.bitwisecook.bigip.adaptor.Observation
+import java.util.Optional
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CompletionException
+import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.suspendCancellableCoroutine
+
+/** Wait for an owned result, releasing it if coroutine cancellation wins delivery. */
+@OptIn(ExperimentalCoroutinesApi::class)
+@Suppress("DEPRECATION")
+internal suspend fun <T : AutoCloseable> CompletableFuture<T>.awaitOwned(): T =
+    suspendCancellableCoroutine { continuation ->
+        continuation.invokeOnCancellation { cancel(false) }
+        whenComplete { value, thrown ->
+            if (thrown != null) {
+                val cause = (thrown as? CompletionException)?.cause ?: thrown
+                continuation.resumeWithException(cause)
+            } else {
+                continuation.resume(value) { value.close() }
+            }
+        }
+    }
+
+/** A local inventory selection. Null fields keep all fields and an empty list keeps identity and provenance. */
+data class InventoryQuery(val kind: String, val partition: String? = null, val fields: List<String>? = null) {
+    internal fun java() = JavaInventoryScan.Query(kind, Optional.ofNullable(partition), Optional.ofNullable(fields))
+}
+
+/** A pinned view across related REST captures from one verified member. */
+class InventorySnapshot internal constructor(private val java: JavaInventorySnapshot) : AutoCloseable {
+    val authority get() = java.authority()
+    val member get() = java.member()
+    val version get() = java.version()
+    val build get() = java.build()
+    val readAt get() = java.readAt()
+
+    /** Returns the exact captured observation when available. */
+    fun observation(key: Key): Observation? = java.observation(key).orElse(null)
+
+    /** Resolves a direct configuration link within the captured view. */
+    fun link(key: Key, field: String): InventoryLink {
+        val link = java.link(key, field)
+        return InventoryLink(link.state(), link.target().orElse(null))
+    }
+
+    /** Indexes a local query. The scan can outlive the snapshot. */
+    suspend fun scan(query: InventoryQuery): InventoryScan = InventoryScan(java.scan(query.java()).awaitOwned())
+
+    override fun close() = java.close()
+}
+
+/** A direct relationship and the evidence for resolving it. */
+data class InventoryLink(val state: JavaInventorySnapshot.LinkState, val target: Observation?)
+
+/** The continuation of one exact scan. */
+class InventoryCursor internal constructor(internal val java: JavaInventoryScan.Cursor) : AutoCloseable {
+    override fun close() = java.close()
+}
+
+/** Owned observations. A null next cursor marks exhaustion of the local scan. */
+class InventoryPage internal constructor(private val java: JavaInventoryScan.Page) : AutoCloseable {
+    val rows: List<Observation> = java.rows()
+    val next: InventoryCursor? = java.next().orElse(null)?.let(::InventoryCursor)
+
+    /** Releases the continuation. Rows stay readable. */
+    override fun close() = java.close()
+}
+
+/** An owned, local query over a pinned view. */
+class InventoryScan internal constructor(private val java: JavaInventoryScan) : AutoCloseable {
+    /** Whether the source proves collection coverage. */
+    val hasCoverage: Boolean get() = java.hasCoverage()
+
+    /** Whether both scans see the same pinned revision. */
+    fun sharesRevision(other: InventoryScan): Boolean = java.sharesRevision(other.java)
+
+    /** Returns a bounded page. Cancelling leaves the input cursor available for retry. */
+    suspend fun page(limit: Int, after: InventoryCursor? = null): InventoryPage =
+        InventoryPage(java.page(limit, after?.java).awaitOwned())
+
+    override fun close() = java.close()
+}
