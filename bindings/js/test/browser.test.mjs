@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-test("the browser package gives each request to the WebAssembly module, and has no driver", async () => {
+test("the browser package dispatches offline requests through WebAssembly", async () => {
   const exported = await import("../dist/browser.mjs");
   const { BigipError, MonitorPolicy, driverCapabilities, useModule } = exported;
   assert.deepEqual(Object.keys(exported).filter(name => /Resolver|Agent|SecretValue|resolve|Driver|Adaptor|Connection/.test(name)), []);
@@ -21,7 +21,7 @@ test("the browser package gives each request to the WebAssembly module, and has 
     return JSON.stringify({ version: 1, result: { mode: "all_of", monitors: ["/Common/tcp"] } });
   });
   assert.deepEqual(driverCapabilities, {
-    archive: "read-only", rest: "native-host-required", tmsh: "native-host-required",
+    archive: "read-only", rest: "native-host-required", inventory: "read-only", tmsh: "native-host-required",
   });
   assert.equal(Object.isFrozen(driverCapabilities), true);
   assert.equal(MonitorPolicy.parse("/Common/tcp").monitors[0].name, "tcp");

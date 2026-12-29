@@ -4,6 +4,9 @@
 //! Offline BIG-IP operations for a browser.
 
 mod front;
+mod inventory;
+
+pub use inventory::NativeInventorySet;
 
 use bigip_control::Report;
 use wasm_bindgen::prelude::*;

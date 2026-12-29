@@ -15,6 +15,12 @@ import type { InventoryLink } from "./driver/inventory.mjs";
 import { copiedObservation, viewOf } from "./adaptor/view.mjs";
 import type { ObservedObject, View } from "./adaptor/view.mjs";
 
+export { BrowserInventorySet } from "./browser-inventory.mjs";
+export type {
+  BrowserInventoryExchange, BrowserInventoryIdentity, BrowserInventoryModule, BrowserInventoryNative,
+  BrowserInventoryOptions,
+} from "./browser-inventory.mjs";
+export type { InventoryRequest, InventoryScope, RestInventory } from "./driver/inventory.mjs";
 export { planRelease } from "./application/application.mjs";
 export { Declaration, DeclaredPlan } from "./driver/declared.mjs";
 export { Route } from "./driver/rest.mjs";
@@ -36,6 +42,8 @@ export const driverCapabilities = Object.freeze({
   archive: "read-only",
   /** iControl REST connections are possible only from a native host. */
   rest: "native-host-required",
+  /** Bounded projected inventory through an explicitly configured browser HTTPS origin. */
+  inventory: "read-only",
   /** Remote tmsh commands are possible only from a native host. */
   tmsh: "native-host-required",
 } as const);

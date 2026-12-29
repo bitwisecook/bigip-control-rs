@@ -479,7 +479,7 @@ fn scan_view(
 /// One offline SDK snapshot assembled from native REST discovery documents.
 #[wasm_bindgen]
 #[derive(Debug)]
-pub struct NativeProjectedSnapshot(ProjectedSnapshot);
+pub struct NativeProjectedSnapshot(pub(crate) Arc<ProjectedSnapshot>);
 
 #[wasm_bindgen]
 impl NativeProjectedSnapshot {
@@ -493,7 +493,7 @@ impl NativeProjectedSnapshot {
             .into_iter()
             .map(|text| read_document(&text).map_err(Error::from))
             .collect::<Outcome<Vec<_>>>())?;
-        js(ProjectedSnapshot::new(&Call::new(), captures).map_err(Error::from)).map(Self)
+        js(ProjectedSnapshot::new(&Call::new(), captures).map_err(Error::from)).map(|snapshot| Self(Arc::new(snapshot)))
     }
 
     /// The physical member recorded by the host.

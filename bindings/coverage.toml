@@ -5933,9 +5933,6 @@ rust = "rust:inventory::Inventory::page"
 scope = "Page through a local pinned snapshot. Continue the exact scan, preserve the field projection and expose source coverage separately from page exhaustion."
 owner = "SDK observation integration"
 
-[parity_contract.open]
-wasm = "Exercise offline paging and cursor validation on WASM. Live REST acquisition depends on a native host."
-
 [parity_contract.bindings.rust]
 symbol = "Inventory::page"
 source = "crates/adaptor/src/inventory.rs"
@@ -6008,9 +6005,6 @@ rust = "rust:inventory::ProjectedInventorySet::refresh"
 scope = "Replace selected projected collections from a pinned member and publish one new discovery revision after all reads succeed."
 owner = "SDK observation integration"
 
-[parity_contract.open]
-wasm = "Qualify refresh through a browser-compatible projected inventory carrier."
-
 [parity_contract.bindings.rust]
 symbol = "ProjectedInventorySet::refresh"
 source = "crates/adaptor/src/inventory/refresh.rs"
@@ -6082,3 +6076,9 @@ symbol = "InventorySet.refresh"
 source = "bindings/js/driver/inventory.mts"
 fixture = "bindings/js/test/transport/inventory.types.mts"
 manual = "bindings/js/README.md#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.wasm]
+symbol = "NativeInventorySet::refresh"
+source = "bindings/wasm/src/inventory.rs"
+fixture = "bindings/wasm/test/driver/inventory-refresh.mjs"
+manual = "bindings/wasm/README.md#refresh-selected-inventory-collections"

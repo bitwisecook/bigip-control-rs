@@ -10,9 +10,9 @@ use std::{
 
 use bigip_call::{Call, Class, DeviceIdentity, Problem};
 use bigip_object::Kind;
-use bigip_transport::HttpExchange;
+use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 
-use crate::codec::rest::{InventoryRequest, ManagedReads, ProjectedInventory};
+use crate::codec::rest::{InventoryRequest, ManagedReads, ProjectedInventory, inventory_over};
 
 use super::{ProjectedSnapshot, Revision};
 
@@ -64,31 +64,7 @@ impl ProjectedInventorySet {
         reader: &ManagedReads<E>,
         requests: impl IntoIterator<Item = InventoryRequest>,
     ) -> Result<Self, Problem> {
-        call.check()?;
-        let mut plan = BTreeMap::new();
-        let mut authority = None;
-        for request in requests {
-            call.check()?;
-            if authority.get_or_insert_with(|| request.authority.clone()) != &request.authority {
-                return Err(Problem::new(
-                    Class::Integrity,
-                    "bigip.inventory.authority",
-                    "the inventory plan includes more than one authority",
-                ));
-            }
-            if plan
-                .insert(InventoryScope::from(&request), request)
-                .is_some()
-            {
-                return Err(scope_problem(
-                    "the inventory plan repeats a collection scope",
-                ));
-            }
-        }
-        if plan.is_empty() {
-            return Err(scope_problem("the inventory plan has no collection scope"));
-        }
-
+        let plan = capture_plan(call, requests)?;
         let mut collections = BTreeMap::new();
         for (scope, request) in plan {
             call.check()?;
@@ -96,12 +72,45 @@ impl ProjectedInventorySet {
             collections.insert(scope, Arc::new(Collection { request, capture }));
         }
         call.check()?;
-        Ok(Self {
-            identity: reader.identity().clone(),
+        Ok(Self::new(reader.identity().clone(), collections))
+    }
+
+    /// Captures a fixed projection plan over an asynchronous HTTP carrier.
+    /// The carrier must use one authenticated HTTPS origin, reject redirects
+    /// and bound response bodies.
+    ///
+    /// # Errors
+    /// Invalid plan, unverified member or build, failed exchange or cancelled call.
+    pub async fn capture_over<F, Reply>(
+        call: &Call,
+        identity: DeviceIdentity,
+        requests: impl IntoIterator<Item = InventoryRequest>,
+        mut send: F,
+    ) -> Result<Self, Problem>
+    where
+        F: FnMut(HttpRequest) -> Reply,
+        Reply: Future<Output = Result<HttpReply, Problem>>,
+    {
+        let plan = capture_plan(call, requests)?;
+        let mut collections = BTreeMap::new();
+        for (scope, request) in plan {
+            let capture = inventory_over(call, &identity, &request, &mut send).await?;
+            collections.insert(scope, Arc::new(Collection { request, capture }));
+        }
+        call.check()?;
+        Ok(Self::new(identity, collections))
+    }
+
+    fn new(
+        identity: DeviceIdentity,
+        collections: BTreeMap<InventoryScope, Arc<Collection>>,
+    ) -> Self {
+        Self {
+            identity,
             collections,
             revision: Revision(Arc::new(())),
             view: OnceLock::new(),
-        })
+        }
     }
 
     /// The verified physical member and running build.
@@ -140,11 +149,50 @@ impl ProjectedInventorySet {
         reader: &ManagedReads<E>,
         scopes: &[InventoryScope],
     ) -> Result<(), Problem> {
+        let plan = self.refresh_plan(call, reader.identity(), scopes)?;
+        let mut replacements = Vec::new();
+        for (scope, request) in plan {
+            let capture = reader.inventory(call, &request)?;
+            replacements.push((scope, Arc::new(Collection { request, capture })));
+        }
+        self.publish(call, replacements)
+    }
+
+    /// Refreshes selected scopes over an asynchronous carrier with the same
+    /// identity, projection and atomic publication rules as [Self::refresh].
+    ///
+    /// # Errors
+    /// Unknown scope, unverified member or build, failed exchange or cancelled call.
+    pub async fn refresh_over<F, Reply>(
+        &mut self,
+        call: &Call,
+        scopes: &[InventoryScope],
+        mut send: F,
+    ) -> Result<(), Problem>
+    where
+        F: FnMut(HttpRequest) -> Reply,
+        Reply: Future<Output = Result<HttpReply, Problem>>,
+    {
+        let plan = self.refresh_plan(call, &self.identity, scopes)?;
+        let mut replacements = Vec::new();
+        for (scope, request) in plan {
+            let capture = inventory_over(call, &self.identity, &request, &mut send).await?;
+            replacements.push((scope, Arc::new(Collection { request, capture })));
+        }
+        self.publish(call, replacements)
+    }
+
+    fn refresh_plan(
+        &self,
+        call: &Call,
+        identity: &DeviceIdentity,
+        scopes: &[InventoryScope],
+    ) -> Result<Vec<(InventoryScope, InventoryRequest)>, Problem> {
         call.check()?;
         if scopes.is_empty() {
-            return Ok(());
+            return Ok(Vec::new());
         }
-        if reader.identity() != &self.identity {
+        if identity != &self.identity {
             return Err(Problem::new(
                 Class::Integrity,
                 "bigip.device.identity-changed",
@@ -158,24 +206,22 @@ impl ProjectedInventorySet {
             let collection = self.collections.get(scope).ok_or_else(|| {
                 scope_problem("the inventory refresh has an uncaptured collection scope")
             })?;
-            plan.push((scope, &collection.request));
+            plan.push((scope.clone(), collection.request.clone()));
         }
-        let mut replacements = Vec::new();
-        for (scope, request) in plan {
-            call.check()?;
-            let capture = reader.inventory(call, request)?;
-            replacements.push((
-                scope.clone(),
-                Arc::new(Collection {
-                    request: request.clone(),
-                    capture,
-                }),
-            ));
-        }
+        Ok(plan)
+    }
+
+    fn publish(
+        &mut self,
+        call: &Call,
+        replacements: Vec<(InventoryScope, Arc<Collection>)>,
+    ) -> Result<(), Problem> {
         call.check()?;
-        self.collections.extend(replacements);
-        self.revision = Revision(Arc::new(()));
-        self.view = OnceLock::new();
+        if !replacements.is_empty() {
+            self.collections.extend(replacements);
+            self.revision = Revision(Arc::new(()));
+            self.view = OnceLock::new();
+        }
         Ok(())
     }
 
@@ -197,9 +243,41 @@ impl ProjectedInventorySet {
                 .values()
                 .map(|collection| collection.capture.clone()),
         )?;
-        view.revision = self.revision.clone();
+        view.owned.revision = self.revision.clone();
         Ok(Arc::clone(self.view.get_or_init(|| Arc::new(view))))
     }
+}
+
+fn capture_plan(
+    call: &Call,
+    requests: impl IntoIterator<Item = InventoryRequest>,
+) -> Result<BTreeMap<InventoryScope, InventoryRequest>, Problem> {
+    call.check()?;
+    let mut plan = BTreeMap::new();
+    let mut authority = None;
+    for request in requests {
+        call.check()?;
+        if authority.get_or_insert_with(|| request.authority.clone()) != &request.authority {
+            return Err(Problem::new(
+                Class::Integrity,
+                "bigip.inventory.authority",
+                "the inventory plan includes more than one authority",
+            ));
+        }
+        if plan
+            .insert(InventoryScope::from(&request), request)
+            .is_some()
+        {
+            return Err(scope_problem(
+                "the inventory plan repeats a collection scope",
+            ));
+        }
+    }
+    if plan.is_empty() {
+        return Err(scope_problem("the inventory plan has no collection scope"));
+    }
+
+    Ok(plan)
 }
 
 fn scope_problem(message: &'static str) -> Problem {
