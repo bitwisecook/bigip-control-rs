@@ -6039,8 +6039,6 @@ owner = "SDK observation integration"
 
 [parity_contract.open]
 swift = "Expose the qualified keys and resolver as native Swift types."
-java = "Expose qualified keys and asynchronous resolver through JNI."
-kotlin = "Expose a suspending lookup with attributed matches."
 wasm = "Expose offline snapshot lookup and explicit host-supplied evidence."
 
 [parity_contract.bindings.rust]
@@ -6096,3 +6094,15 @@ symbol = "ConnectedEstate workload_associations"
 source = "bindings/tcl/adaptor/association.tcl"
 fixture = "bindings/tcl/tests/adaptor/test-workload-associations.tcl"
 manual = "bindings/tcl/docs/reference/adaptor/adaptor.md#find-workload-associations"
+
+[parity_contract.bindings.java]
+symbol = "CheckedEstate.workloadAssociations and AsyncEstate.workloadAssociations"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/AsyncEstate.java"
+fixture = "bindings/java/test/adaptor/WorkloadAssociationsTest.java"
+manual = "bindings/java/docs/estate-stages.md#find-workload-associations"
+
+[parity_contract.bindings.kotlin]
+symbol = "CheckedEstate.workloadAssociations"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/CheckedEstate.kt"
+fixture = "bindings/kotlin/test/adaptor/WorkloadAssociationsTest.kt"
+manual = "bindings/kotlin/docs/estate-stages.md#find-workload-associations"

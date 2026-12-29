@@ -35,6 +35,10 @@ final class Native {
     static native Object[] adaptorRecover(long adaptor, long call);
 
     static native long estateOpen(long adaptor);
+    static native Object[] estateWorkloadAssociations(long estate, byte[][] selector, byte[][] key,
+        WorkloadAssociations.Bridge resolver, long call);
+    static native boolean associationActive(long answer);
+    static native boolean associationAdd(long answer, byte[][] evidence, Object[][] rows);
     static native void estateFree(long estate);
     static native long estateStage(long estate, byte[] release, byte[] name, byte[][] authorities, byte[] policy);
     static native void estateStageFree(long stage);
