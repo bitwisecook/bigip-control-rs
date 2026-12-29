@@ -35,3 +35,28 @@ timestamps, and diagnostic values and can outlive the view. Check completeness
 before interpreting an empty report as absence. For each file, use its expiry
 timestamp or the typed unavailable reason. The expiry describes the configured
 file and uses signed Unix seconds with a nanosecond offset.
+
+## Verify a fleet TLS rollout
+
+Use `native.VerifyTLSRollout(request, inventory, proofs, now)` with the
+approved generation, scoped configuration and independently collected
+TLS handshakes. Use physical member identities, qualified listener paths,
+hexadecimal SHA-256 digests and whole Unix seconds. For a default-profile
+connection, leave `ServerName` empty and supply the expected
+`VerificationName` in the approved selection.
+
+```go
+report, err := native.VerifyTLSRollout(request, inventory, proofs, nowUnixSeconds)
+if err != nil {
+    return err
+}
+if report.Complete {
+    // All approved paths have matching configuration and handshake evidence.
+}
+```
+
+A held rollout returns a report with `Complete` false. Read
+`ScopeHolds` and `Selections` for the reasons. Invalid input returns a
+typed SDK error. The report owns its data and the call performs no I/O.
+
+[Fleet evidence contract](../../../../../docs/design/agent-sdk-acceptance.md#reconcile-the-fleet-tls-rollout)

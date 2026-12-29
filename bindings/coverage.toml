@@ -5739,6 +5739,12 @@ source = "bindings/cpp/bigip/tls_rollout.hpp"
 fixture = "bindings/cpp/tests/adaptor/tls_rollout_test.cpp"
 manual = "bindings/cpp/docs/index.md#verify-a-fleet-tls-rollout"
 
+[parity_contract.bindings.go]
+symbol = "VerifyTLSRollout"
+source = "bindings/go/adaptor/native/tls_rollout_cgo.go"
+fixture = "bindings/go/adaptor/native/tls_rollout_test.go"
+manual = "bindings/go/docs/reference/adaptor/index.md#verify-a-fleet-tls-rollout"
+
 [[parity_contract]]
 id = "execution.preview"
 layer = "Execution"
