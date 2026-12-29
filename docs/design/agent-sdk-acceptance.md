@@ -102,13 +102,36 @@ The staged read-only F5Q evaluator returned scoped configuration, graph
 relationships and source-grouped scalars through the authenticated broker in
 Chrome on lab1–3. In the 480-origin fixture, the broker preserved scope and
 rejected contradictory device identities. Configuration search and per-agent
-F5Q admit up to 2,048 candidate origins. Live traffic and estate inventory
-still cap fan-out at 64. Broker scheduling belongs to the consumer. SDK
+F5Q admit up to 2,048 candidate origins. Live traffic and the unpaged
+inventory route still cap fan-out at 64. Broker scheduling belongs to the consumer. SDK
 acceptance requires immutable source identity and revision, bounded reads,
 cancellation, and explicit coverage for missing, refused or conflicting
 sources. Repeat the connected query using the published SDK and F5Q packages.
 [Live F5Q evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/390b89b96e7c1b6a1aee60baf11ae25df4ff1c0d/docs/lab-validation.md#live-f5q-on-lab13)
 · [Fan-out evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/390b89b96e7c1b6a1aee60baf11ae25df4ff1c0d/docs/mock-lab.md#estate-search-across-480-agent-origins)
+
+The private simulator served 4.8 million materialised REST records through
+120 agents. Chrome displayed the exact IP results in 379 ms including
+debounce, with coverage from all 120 sources. Three sampled property or
+absent-name queries returned partial coverage after upstream deadlines.
+In isolated index benchmarks, a one-device refresh fell from 132.74 to
+11.06 ms at 40,000 records and from 215.40 to 45.30 ms at 112,000 records,
+with identical search results. Track collection, decoding and browser
+latency separately from index updates. Full-estate runs at 100 million
+records and sustained WAN load remain open.
+[Sharded search and refresh measurements](https://github.com/bitwisecook/bigip-estate-reference/blob/706b7104d8b48f7021e94401c44dc55df0828d1b/docs/device-scale/index.html#sharded-search)
+
+The paged estate map retains a bounded snapshot and validates tracker
+authority and agent incarnation on every page. Chrome covered all 30,000
+simulated devices across 120 origins. An isolated 480-origin fixture checked
+lease replacement at the same address, a counted gap for an omitted device
+and a 16-read concurrency ceiling. The same broker build passed staged
+authenticated inventory, identity, IP search, F5Q and RRD checks on lab1–3.
+For the published SDK consumer replay, hold one inventory revision across
+pages, reject stale source identity and scope on continuation, and report
+omitted or timed-out sources explicitly. Map fan-out and snapshot retention
+belong to the broker.
+[Paged map and coverage evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/706b7104d8b48f7021e94401c44dc55df0828d1b/docs/lab-validation.md)
 
 The live namespace promoted seven RC5 image bases and retained staged overlays
 for audit, scale and F5Q. A scoped native lab1 deployment created a verified
