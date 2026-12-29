@@ -5586,13 +5586,13 @@ manual = "bindings/python/docs/reference/adaptor/index.html#probe-a-serving-tls-
 symbol = "probeTLSHandshake"
 source = "bindings/js/transport/tls-handshake.mts"
 fixture = "bindings/js/test/installed/tls-handshake.mjs"
-manual = "bindings/js/README.md#probe-a-serving-tls-listener"
+manual = "bindings/js/README.html#probe-a-serving-tls-listener"
 
 [parity_contract.bindings.typescript]
 symbol = "probeTLSHandshake"
 source = "bindings/js/transport/tls-handshake.mts"
 fixture = "bindings/js/test/installed/tls-handshake.mjs"
-manual = "bindings/js/typescript.md#probe-a-serving-tls-listener"
+manual = "bindings/js/typescript.html#probe-a-serving-tls-listener"
 
 [[parity_contract]]
 id = "transport.tmsh-over-bash"
