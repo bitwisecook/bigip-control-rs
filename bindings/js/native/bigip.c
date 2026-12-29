@@ -84,6 +84,7 @@ static char *utf8(napi_env env, napi_value value) {
 #include "model.c"
 #include "error.c"
 #include "tls_rollout.c"
+#include "tls_handshake.c"
 #include "exports.c"
 
 NAPI_MODULE_INIT() { return adaptor_init(env, exports) ? exports : NULL; }

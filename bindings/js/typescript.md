@@ -640,3 +640,27 @@ A held rollout returns `complete: false`, with fleet-wide reasons in
 leaf can still produce `wrong-served-leaf` when the listener serves an older
 certificate. The function is synchronous in both Node.js entry points and
 verifies the supplied evidence without contacting the appliance.
+
+## Probe a serving TLS listener
+
+```ts
+import { probeTLSHandshake, type TLSHandshakeObservation } from "bigip-control/transport";
+
+const evidence: TLSHandshakeObservation = await probeTLSHandshake(endpoint, {
+  verificationName: "checkout.example",
+  sni: "omit",
+  caPem,
+  timeoutMs: 3000,
+});
+```
+
+The native probe connects once to a literal IPv4 or bracketed IPv6 socket
+address with port. Both `"send"` and `"omit"` verify the DNS name against the
+explicit PEM roots. The observation owns the DER and fingerprint byte arrays,
+and `startedAtUnixNs` is a `bigint`. Use the sync entry for a direct result
+with the same types and SDK errors.
+
+Attribute the physical member independently when the endpoint is shared.
+The Wasm package evaluates supplied rollout evidence in the browser.
+
+[Serving evidence contract](../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)

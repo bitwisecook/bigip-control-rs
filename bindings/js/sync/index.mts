@@ -67,6 +67,8 @@ export type {
   ProvisionLevel, Readiness, ReadinessFlags, SoftwareImage, SoftwareInventory, SoftwareRelease,
 } from "../baseline/index.mjs";
 export { SecretToken } from "../secret/index.mjs";
+export { probeTLSHandshakeSync as probeTLSHandshake } from "../transport/tls-handshake.mjs";
+export type { TLSHandshakeObservation, TLSHandshakeOptions, TLSSNIMode } from "../transport/tls-handshake.mjs";
 export { ArchiveDriver, TmctlDriver, TmuiDriver } from "../transport/index.mjs";
 export type {
   ArchiveFormat, ArchiveOptions, ConnectedDriver, ConnectionKind, HttpsOptions, RestOptions, TmshOptions,

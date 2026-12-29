@@ -74,6 +74,15 @@ export interface RawVariableRange {
 
 export type RawCertificateTimestamp = readonly [seconds: bigint, nanoseconds: number];
 
+export interface RawTLSHandshake {
+  readonly endpoint: string;
+  readonly verifiedName: string;
+  readonly sni: "send" | "omit";
+  readonly startedAt: readonly [bigint, number];
+  readonly trustRootsSHA256: Uint8Array;
+  readonly leafDER: Uint8Array;
+}
+
 export interface RawCertificateExpiry {
   readonly authority: string;
   readonly readAt: RawCertificateTimestamp | null;
@@ -259,6 +268,10 @@ export interface Native {
   viewUsers(view: ViewHandle, at: ObjectIndex): Result<RawLinks>;
   viewCheckField(view: ViewHandle, at: ObjectIndex, field: string): Result<null>;
   viewCheckParts(view: ViewHandle, at: ObjectIndex, field: string, kind: string): Result<null>;
+  probeTLSHandshake(sync: true, endpoint: string, name: string, sendSNI: boolean, caPem: string,
+    timeoutMs: number): Result<RawTLSHandshake>;
+  probeTLSHandshake(sync: false, endpoint: string, name: string, sendSNI: boolean, caPem: string,
+    timeoutMs: number): Promise<Result<RawTLSHandshake>>;
   verifyTLSRollout(rollout: TLSRollout, inventory: TLSConfiguredInventory, proofs: readonly TLSHandshakeProof[],
     now: bigint): Result<RawTLSRolloutVerification>;
   viewCertificateExpiry(view: ViewHandle): Result<RawCertificateExpiry>;

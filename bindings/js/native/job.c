@@ -27,7 +27,8 @@ enum {
     OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER, OP_PREPARED_COMMIT, OP_PREPARED_STOP,
     OP_ADOPT, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_FIND_RUN, OP_RUN_FOR_REQUEST,
     OP_WORKLOAD_STATUS, OP_READINESS, OP_LICENSE, OP_FIRST_CONTACT, OP_NETWORK, OP_SOFTWARE,
-    OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE
+    OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE,
+    OP_TLS_HANDSHAKE
 };
 
 /*
@@ -78,6 +79,14 @@ typedef struct {
     const char *statistics_kind;
     handle *view;
     napi_ref view_ref;
+    /* OP_TLS_HANDSHAKE */
+    struct {
+        const char *endpoint;
+        const char *name;
+        uint32_t sni;
+        bigip_bytes ca_pem;
+        uint64_t timeout_ms;
+    } handshake;
     /* the result */
     bigip_result result;
     bigip_error *error;
@@ -152,6 +161,11 @@ static void execute(job *self) {
     case OP_LOAD:
         self->result = bigip_device_load_kept(subject, &self->load, self->max_age_ms,
                                               (bigip_view **)&self->out, error);
+        break;
+    case OP_TLS_HANDSHAKE:
+        self->result = bigip_tls_probe_handshake(self->handshake.endpoint, self->handshake.name,
+            self->handshake.sni, self->handshake.ca_pem, self->handshake.timeout_ms,
+            (bigip_tls_handshake **)&self->out, error);
         break;
     case OP_STATISTICS:
         self->result = bigip_device_statistics_tagged(subject, self->view->ptr, self->statistics_kind, call,
@@ -280,9 +294,12 @@ static void job_free(napi_env env, job *self) {
     bigip_secret_resolver_free(self->resolver);
     bigip_error_free(self->error);
     if (gives_text(self->op)) bigip_text_free(self->out);
+    if (self->op == OP_TLS_HANDSHAKE) bigip_tls_handshake_free(self->out);
     arena_free(&self->texts);
     free(self);
 }
+
+static napi_value tls_handshake_value(napi_env env, const bigip_tls_handshake *observation);
 
 /* The value of a finished job, on the thread of the environment. It takes the output. */
 static napi_value job_value(napi_env env, job *self) {
@@ -305,6 +322,10 @@ static napi_value job_value(napi_env env, job *self) {
     }
     switch (self->op) {
     case OP_OPEN: value = wrap(env, H_ADAPTOR, out); break;
+    case OP_TLS_HANDSHAKE:
+        value = tls_handshake_value(env, out);
+        bigip_tls_handshake_free(out);
+        break;
     case OP_LOAD: {
         /* The view keeps the native view for later operations against it. */
         value = view_value(env, out);

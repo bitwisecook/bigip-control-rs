@@ -6,6 +6,8 @@ import assert from "node:assert/strict";
 test("the browser package gives each request to the WebAssembly module, and has no driver", async () => {
   const exported = await import("../dist/browser.mjs");
   const { BigipError, MonitorPolicy, driverCapabilities, useModule } = exported;
+  assert.equal("probeTLSHandshake" in exported, false);
+  assert.equal(typeof exported.verifyTLSRollout, "function");
   assert.deepEqual(Object.keys(exported).filter(name => /Resolver|Agent|SecretValue|resolve|Driver|Adaptor|Connection/.test(name)), []);
   assert.throws(() => MonitorPolicy.parse("/Common/tcp"), { code: "bigip.call.no-native" });
   assert.throws(() => useModule({}), TypeError);

@@ -10,6 +10,7 @@ import { scenario } from "../../../js/test/adaptor/tls-rollout.fixture.mjs";
 const [entry, browserEntry, fixtureRoot] = process.argv.slice(2);
 const wasm = await import(entry);
 const browser = await import(browserEntry);
+assert.equal("probeTLSHandshake" in browser, false);
 const wasmFile = new URL("index_bg.wasm", entry);
 wasm.initSync({ module: readFileSync(fileURLToPath(wasmFile)) });
 
