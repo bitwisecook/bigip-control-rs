@@ -206,13 +206,13 @@ display = "Caption"
 [[kind.field]]
 name = "color"
 form = "integer"
-default = "1"
+default = "0"
 display = "Colour"
 
 [[kind.field]]
 name = "item-type"
 form = "text"
-default = "action"
+default = "entry"
 rest = "itemType"
 display = "Item type"
 

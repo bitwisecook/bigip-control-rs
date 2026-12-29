@@ -42,6 +42,12 @@ facts = { keywords = ["sdd-v2", "sdd-v3"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "wom/deduplication#dictionary-size"
+facts = { device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "wom/endpoint-discovery#auto-save"
 facts = { keywords = ["disabled", "enabled"], closed = true }
 
@@ -271,7 +277,7 @@ facts = { keywords = ["none", "cache-refresh"], closed = true }
 part = "model"
 record = "field"
 id = "wom/remote-endpoint#dedup-codec"
-facts = { keywords = ["sdd-v2", "sdd-v3"] }
+facts = { keywords = ["sdd-v2", "sdd-v3"], device = "true", unstated = "unread" }
 
 [[record]]
 part = "model"
