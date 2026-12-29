@@ -6,7 +6,7 @@
 package objects
 
 // Catalogue is the digest of the compiled catalogue of the types.
-const Catalogue = "sha256:1517525b5ba4fd1069fd6e17f604ec733c651c4520443be28155fa0e8de97588"
+const Catalogue = "sha256:87a335b9d8e79c222650a9186fce6cf280aba886d35cb39721e583a6dd2e859b"
 
 var types = map[string]func(node) Object{
 	"access/addressspace/discover":                                wrap[AccessAddressspaceDiscover],

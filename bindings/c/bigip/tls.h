@@ -61,6 +61,69 @@ bool bigip_tls_handshake_get_summary(const bigip_tls_handshake *observation,
 /** Free the observation. NULL is safe. */
 void bigip_tls_handshake_free(bigip_tls_handshake *observation);
 
+/** One endpoint of the live socket. The scope ID is zero for IPv4. */
+typedef struct {
+    const char *ip; /**< Literal IP without a port, route domain or scope suffix. */
+    uint16_t port; /**< The socket port. */
+    uint32_t scope_id; /**< IPv6 interface scope ID, if present. */
+} bigip_tls_socket_endpoint;
+
+/** Addresses and handshake evidence from one verified, still-open connection. */
+typedef struct {
+    bigip_tls_socket_endpoint local; /**< The source address used by the client. */
+    bigip_tls_socket_endpoint peer; /**< The destination reached by the client. */
+    bigip_tls_handshake_summary handshake; /**< Evidence from the same socket. */
+} bigip_tls_inspection_summary;
+
+/**
+ * Inspects the verified socket on the calling thread. The token and all
+ * summary pointers are borrowed for this callback. Copy any evidence needed
+ * later. Returning false withholds the owned result. The callback must return
+ * normally and must not unwind or leave via longjmp.
+ */
+typedef bool (*bigip_tls_inspect_function)(void *context, uint64_t token,
+    const bigip_tls_inspection_summary *summary);
+
+/**
+ * Verify a fresh TLS connection, invoke the callback once while it is open,
+ * and close it on return, including on failure. TLS trust failures never
+ * invoke the callback. The timeout covers the handshake and inspection. The
+ * caller must bound external work using the remaining budget. The callback
+ * must leave the outer call's output and error slots untouched. A late
+ * successful callback returns no observation. Free an accepted result with
+ * bigip_tls_handshake_free().
+ */
+bigip_result bigip_tls_inspect_handshake(const char *endpoint, const char *verification_name,
+    uint32_t sni, bigip_bytes ca_pem, uint64_t timeout_ms, bigip_tls_inspect_function inspect,
+    void *context, bigip_tls_handshake **out, bigip_error **error);
+
+/**
+ * Return the positive remaining budget in whole milliseconds, rounded down.
+ * Fails when less than one millisecond remains. Inspection operations accept
+ * only the current token on its callback thread. No token owns a connection.
+ */
+bigip_result bigip_tls_inspection_remaining_ms(uint64_t token, uint64_t *out, bigip_error **error);
+
+/**
+ * Read application data once with the handshake's deadline. Capacity is 1
+ * through 65536 bytes. A successful zero count means end of stream. The
+ * caller owns the buffer. Only the returned prefix has been written.
+ */
+bigip_result bigip_tls_inspection_read(uint64_t token, uint8_t *buffer, size_t capacity,
+    size_t *out, bigip_error **error);
+
+/**
+ * Write application data once with the handshake's deadline. The input is 1
+ * through 65536 bytes and stays readable for the call. A successful short
+ * count leaves the remainder with the caller. A failed write does not prove
+ * that the peer received no data.
+ */
+bigip_result bigip_tls_inspection_write(uint64_t token, bigip_bytes bytes, size_t *out,
+    bigip_error **error);
+
+/** Flush TLS output using the original handshake deadline. */
+bigip_result bigip_tls_inspection_flush(uint64_t token, bigip_error **error);
+
 /** The available expiry value or the reason it is unavailable. */
 enum bigip_certificate_expiry_state {
     BIGIP_CERTIFICATE_EXPIRES = 1, /**< Row carries an expiry. */

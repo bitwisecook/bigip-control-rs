@@ -846,3 +846,26 @@ physical serving member separately before submitting a fleet rollout proof.
 
 [Native C test](../tests/transport/tls_handshake_test.c) ·
 [Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Inspect a verified TLS connection
+
+Call `bigip_tls_inspect_handshake()` when a serving observation must be
+attributed while the connection remains open. The callback receives the
+actual local and peer IP addresses and ports, the verified certificate
+evidence, and a token for the current thread. The addresses do not include
+BIG-IP route domains. Supply the reviewed domains when constructing a
+`bigip_tcp_tuple` for a management-side exact read.
+
+Call `bigip_tls_inspection_remaining_ms()` before a management read and cap
+its call budget to the returned positive milliseconds. Use the inspection
+read, write and flush functions to send and read approved application traffic
+on the same TLS socket. Handle short counts. A failed write can have sent data.
+
+The callback must return normally. Return false to withhold the result. A
+trusted handshake whose inspection finishes late also gives no observation.
+Once the callback returns, the native connection closes and its token cannot
+be used. Copy evidence you need from the callback, or keep the owned handshake
+result and free it with `bigip_tls_handshake_free()`.
+
+[Native C inspection test](../tests/transport/tls_inspection_test.c) ·
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)

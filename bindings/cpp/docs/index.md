@@ -680,3 +680,29 @@ the physical serving member separately before submitting a fleet rollout proof.
 
 [Native C++ test](../tests/transport/tls_handshake_test.cpp) ·
 [Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Inspect a verified TLS connection
+
+Use `bigip::tls::with_verified_connection` from `bigip/tls.hpp` to keep a
+verified socket open while matching its connection row.
+
+```cpp
+auto [handshake, sample] = bigip::tls::with_verified_connection(
+    endpoint, verification_name, bigip::tls::Sni::omit, ca_pem,
+    std::chrono::seconds{3}, [&](const bigip::tls::LiveConnection &live) {
+        const bigip::stats::TcpTuple tuple{
+            {live.local.ip, live.local.port, client_route_domain},
+            {live.peer.ip, live.peer.port, listener_route_domain}};
+        bigip::Call call(live.remaining());
+        return sampler.exact(tuple, {&providers, &call});
+    });
+```
+
+The callback can send an approved request using `write()`, `flush()` and
+`read()`. Each operation uses the same deadline. Use `remaining()` to bound
+external work. The socket closes on return. A callback exception is rethrown
+after closure. Success returns owned handshake evidence and the callback's
+value. A callback with no return value yields just the evidence.
+
+[Native C++ inspection test](../tests/transport/tls_inspection_test.cpp) ·
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)

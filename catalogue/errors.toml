@@ -1863,6 +1863,24 @@ facts = { class = "any", advice = "never", template = "a switch needs a unit" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.tls.inspection-deadline"
+facts = { class = "deadline", advice = "never", template = "the verified TLS inspection has no remaining budget" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.inspection-io"
+facts = { class = "unavailable", advice = "never", template = "application I/O on the verified TLS connection failed" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.inspection-refused"
+facts = { class = "refused", advice = "never", template = "the caller refused the verified TLS inspection" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.tls.probe-clock"
 facts = { class = "internal", advice = "operator-action", template = "TLS observation time is out of range" }
 

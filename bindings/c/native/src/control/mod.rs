@@ -33,6 +33,7 @@ mod run;
 mod tcp;
 mod tls;
 mod tls_handshake;
+mod tls_inspection;
 mod tls_rollout;
 mod transaction;
 mod value;

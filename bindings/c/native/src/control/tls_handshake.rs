@@ -11,14 +11,14 @@ use std::{
 
 use bigip_control::transport::https::{
     CaCertificates,
-    handshake::{self, Sni},
+    handshake::{self, Observation, Sni},
 };
 use bigip_control::{Class, Problem};
 
 use crate::ffi::{Bytes, Out};
 
 use super::{
-    error::{ErrorOut, borrowed, invalid, status, text},
+    error::{ErrorOut, Outcome, borrowed, invalid, status, text},
     tls::Timestamp,
     value::text_in,
 };
@@ -45,6 +45,70 @@ pub struct HandshakeSummary {
     leaf_der: Bytes,
 }
 
+impl Handshake {
+    pub(super) fn from_observation(evidence: Observation, sni: u32) -> Outcome<Self> {
+        let started_at = Timestamp::from_time(evidence.started_at).ok_or_else(|| {
+            Problem::new(
+                Class::Internal,
+                "bigip.tls.probe-clock",
+                "TLS observation time is out of range",
+            )
+        })?;
+        Ok(Self {
+            endpoint: text(&evidence.endpoint.to_string()),
+            verified_name: text(&evidence.verified_name),
+            sni,
+            started_at,
+            trust_roots_sha256: evidence.trust_roots_sha256,
+            leaf_der: evidence.leaf_der,
+        })
+    }
+
+    pub(super) fn summary(&self) -> HandshakeSummary {
+        HandshakeSummary {
+            endpoint: borrowed(Some(&self.endpoint)),
+            verified_name: borrowed(Some(&self.verified_name)),
+            sni: self.sni,
+            started_at: self.started_at,
+            trust_roots_sha256: self.trust_roots_sha256.as_slice().into(),
+            leaf_der: self.leaf_der.as_slice().into(),
+        }
+    }
+}
+
+pub(super) fn sni_mode(sni: u32) -> Outcome<Sni> {
+    match sni {
+        SEND => Ok(Sni::Send),
+        OMIT => Ok(Sni::Omit),
+        _ => Err(invalid("invalid TLS SNI mode")),
+    }
+}
+
+/// # Safety
+/// The strings and PEM must be readable during parsing, and the name must stay
+/// readable for the lifetime of the returned reference.
+pub(super) unsafe fn inputs<'a>(
+    endpoint: *const c_char,
+    verification_name: *const c_char,
+    ca_pem: &Bytes,
+) -> Outcome<(SocketAddr, &'a str, CaCertificates)> {
+    // SAFETY: the caller keeps the strings and PEM bytes readable for this call.
+    let (endpoint, verification_name, pem) = unsafe {
+        (
+            text_in(endpoint, "TLS endpoint")?,
+            text_in(verification_name, "TLS verification name")?,
+            ca_pem
+                .readable()
+                .map_err(|error| invalid(error.to_string()))?,
+        )
+    };
+    let endpoint = endpoint
+        .parse::<SocketAddr>()
+        .map_err(|_| invalid("expected a literal TLS socket address and port"))?;
+    let roots = CaCertificates::from_pem(pem).map_err(|error| error.problem())?;
+    Ok((endpoint, verification_name, roots))
+}
+
 /// # Safety
 /// The two strings and the counted PEM buffer must be readable for the call.
 #[unsafe(no_mangle)]
@@ -62,25 +126,10 @@ pub unsafe extern "C" fn bigip_tls_probe_handshake(
         if !output_present {
             return Err(invalid("missing TLS handshake output slot"));
         }
-        let mode = match sni {
-            SEND => Sni::Send,
-            OMIT => Sni::Omit,
-            _ => return Err(invalid("invalid TLS SNI mode")),
-        };
-        // SAFETY: the caller keeps the strings and PEM bytes readable for this call.
-        let (endpoint, verification_name, pem) = unsafe {
-            (
-                text_in(endpoint, "TLS endpoint")?,
-                text_in(verification_name, "TLS verification name")?,
-                ca_pem
-                    .readable()
-                    .map_err(|error| invalid(error.to_string()))?,
-            )
-        };
-        let endpoint = endpoint
-            .parse::<SocketAddr>()
-            .map_err(|_| invalid("expected a literal TLS socket address and port"))?;
-        let roots = CaCertificates::from_pem(pem).map_err(|error| error.problem())?;
+        let mode = sni_mode(sni)?;
+        // SAFETY: the caller keeps both strings and the counted PEM buffer live.
+        let (endpoint, verification_name, roots) =
+            unsafe { inputs(endpoint, verification_name, &ca_pem)? };
         let evidence = handshake::verify(
             endpoint,
             verification_name,
@@ -89,21 +138,7 @@ pub unsafe extern "C" fn bigip_tls_probe_handshake(
             Duration::from_millis(timeout_ms),
         )
         .map_err(|error| error.problem())?;
-        let started_at = Timestamp::from_time(evidence.started_at).ok_or_else(|| {
-            Problem::new(
-                Class::Internal,
-                "bigip.tls.probe-clock",
-                "TLS observation time is out of range",
-            )
-        })?;
-        Ok(Handshake {
-            endpoint: text(&evidence.endpoint.to_string()),
-            verified_name: text(&evidence.verified_name),
-            sni,
-            started_at,
-            trust_roots_sha256: evidence.trust_roots_sha256,
-            leaf_der: evidence.leaf_der,
-        })
+        Handshake::from_observation(evidence, sni)
     })
 }
 
@@ -115,14 +150,7 @@ pub extern "C" fn bigip_tls_handshake_get_summary(
     let (Some(observation), Some(out)) = (observation, out) else {
         return false;
     };
-    out.write(HandshakeSummary {
-        endpoint: borrowed(Some(&observation.endpoint)),
-        verified_name: borrowed(Some(&observation.verified_name)),
-        sni: observation.sni,
-        started_at: observation.started_at,
-        trust_roots_sha256: observation.trust_roots_sha256.as_slice().into(),
-        leaf_der: observation.leaf_der.as_slice().into(),
-    });
+    out.write(observation.summary());
     true
 }
 

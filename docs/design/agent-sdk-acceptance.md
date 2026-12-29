@@ -417,6 +417,14 @@ approved application request on that same TLS session. The SDK rejects a
 successful callback that finishes after the deadline and closes the socket
 on return. The callback's result remains separate from the TLS evidence.
 
+The [C inspection API](../../bindings/c/docs/index.md#inspect-a-verified-tls-connection)
+and [C++ inspection API](../../bindings/cpp/docs/index.md#inspect-a-verified-tls-connection)
+expose the same scoped socket through the native library. Installed loopback
+fixtures sent one HTTP HEAD over the verified session and matched its actual
+TCP tuple through a separate protected management connection before closure.
+Physical member and selector qualification still need the reviewed live
+Device Operations workflow.
+
 Device Operations checks traffic-group ownership before and after matching
 the exact tuple because a standby can carry a mirrored row. Preserve both
 checks and any reviewed HTTP probe during consumer qualification. Run the
