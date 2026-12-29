@@ -128,3 +128,27 @@ The RrdSample contains the verified member and build, the read start time,
 the observed cadence where known, and decoded rows. A null reading marks
 an unknown value, while 0.0 is a measured value. Cancelling the coroutine
 cancels the native wait.
+
+## Export original RRD files
+
+Call the suspending `Device.rrdArchive` from the Kotlin adaptor with the
+JVM's typed `RrdArchive` provider contract.
+
+```kotlin
+val request = RrdArchive.Request(RrdDataset.CPU, 2 * 1024 * 1024)
+val archive = adaptor.device("east").rrdArchive(origin, request, provider)
+val original = archive.bytes()
+val evidence = archive.receipt()
+```
+
+Use the origin of the same authenticated physical appliance, including its
+boot identifier. The provider opens an immutable or coordinated snapshot and
+supplies a receipt after EOF. Snapshot callbacks run on a native worker,
+so they can use an ordinary input stream with finite I/O deadlines.
+Coroutine cancellation cancels native admission of further chunks. The worker
+closes an acquired snapshot when the current callback returns.
+
+After verifying the origin, byte limit, snapshot receipt, header and SHA-256,
+the SDK returns owned bytes through a read-only JVM buffer. Choose a provider
+with verified snapshot consistency for the target appliance. Use
+[Read RRD history](#read-rrd-history) for sampled values.

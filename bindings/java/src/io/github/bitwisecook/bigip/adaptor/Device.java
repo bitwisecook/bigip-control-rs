@@ -137,6 +137,20 @@ public final class Device {
     public Optional<AccountAccess> access() { return NativeCall.await(device.access()); }
 
     /**
+     * Copies one original RRD image from a stable snapshot with a verified receipt.
+     *
+     * @param expected required physical source including boot identity
+     * @param request fixed dataset and byte limit
+     * @param provider a qualified provider tied to the same authenticated appliance
+     * @return the verified archive and receipt
+     */
+    public RrdArchive rrdArchive(RrdArchive.Origin expected, RrdArchive.Request request,
+                                 RrdArchive.Provider provider) {
+        return NativeCall.await(device.rrdArchive(expected, request, provider),
+            "The original RRD copy was cancelled");
+    }
+
+    /**
      * Reads statistics joined to a loaded view of this device.
      *
      * @param view view returned by a load of this device

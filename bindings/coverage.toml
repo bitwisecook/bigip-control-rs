@@ -5953,8 +5953,6 @@ scope = "Read original bounded RRD bytes through a qualified host provider, matc
 owner = "SDK observation integration"
 
 [parity_contract.open]
-java = "Expose the provider contract and owned archive through JNI."
-kotlin = "Expose an idiomatic qualified provider and archive type."
 ruby = "Expose qualified provider admission and owned bytes in the native library."
 tcl = "Expose qualified provider admission and bytearray results in the native package."
 wasm = "Qualify import of an archive and its evidence through an explicit trusted host."
@@ -6006,3 +6004,15 @@ symbol = "Device.rrdArchive"
 source = "bindings/js/adaptor/device.mts"
 fixture = "bindings/js/test/index.types.mts"
 manual = "bindings/js/typescript.md#export-original-rrd-files"
+
+[parity_contract.bindings.java]
+symbol = "Device.rrdArchive"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/Device.java"
+fixture = "bindings/java/test/adaptor/RrdArchiveTest.java"
+manual = "bindings/java/docs/client.md#export-original-rrd-files"
+
+[parity_contract.bindings.kotlin]
+symbol = "Device.rrdArchive"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
+fixture = "bindings/kotlin/test/adaptor/RrdArchiveTest.kt"
+manual = "bindings/kotlin/docs/core-workflow.md#export-original-rrd-files"

@@ -406,6 +406,7 @@ def java_package(package, scratch, env):
     # The tests of the typed layer: lifecycle, secrets, cancellation, errors and durable outcomes.
     run("javac", "--release", "21", "-encoding", "UTF-8", "-cp", f"{jar}{os.pathsep}{example}", "-d", example,
         BINDING / "java/test/adaptor/AdaptorTest.java", BINDING / "java/test/model/KindsTest.java",
+        BINDING / "java/test/adaptor/RrdArchiveTest.java",
         BINDING / "java/test/adaptor/OnboardingTest.java",
         BINDING / "java/test/adaptor/EstateStageTest.java",
         BINDING / "java/test/model/LinksTest.java", BINDING / "java/test/model/VariablesTest.java",
@@ -418,6 +419,7 @@ def java_package(package, scratch, env):
                       '-Djava.library.path="$1" -cp "classes:$2" "$3"',
                       loader, package, jar, BINDING / "java/examples/model/BigipEndpoint.java", env=env)
     run(*java, "AdaptorTest", env=env)
+    run(java_executable, *java[1:], "RrdArchiveTest", env=offline_env)
     run(*java, "OnboardingTest", env=env)
     run(*java, "EstateStageTest", env=env)
     run(*java, "KindsTest", env=env)
@@ -508,6 +510,8 @@ def kotlin_package(package, scratch, env):
                       'javac --release 21 -d classes "$0" && cp="classes:$1" && shift && exec java -cp "$cp" "$@"',
                       loader, runtime, *options, "KindsTestKt", env=env)
     run(*java, "AdaptorTestKt", env=env)
+    java_executable = shutil.which("java", path=env["PATH"])
+    run(java_executable, *java[1:], "RrdArchiveTestKt", env=dict(env, PATH=""))
     run(*java, "OnboardingTestKt", env=env)
     run(*java, "EstateStageTestKt", env=env)
     run(*java, "KindsTestKt", env=env)
