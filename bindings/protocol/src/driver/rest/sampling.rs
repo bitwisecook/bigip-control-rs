@@ -57,26 +57,12 @@ pub(crate) fn connections(input: Value, transport: impl HttpExchange) -> Result<
     )?)
 }
 
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct RrdInput {
-    dataset: rrd::Dataset,
-    start: u64,
-    end: u64,
-    resolution: u32,
-}
-
 pub(crate) fn rrd_history(
     input: Value,
     transport: impl HttpExchange + 'static,
 ) -> Result<Value, Failure> {
-    let RrdInput {
-        dataset,
-        start,
-        end,
-        resolution,
-    } = serde_json::from_value(input)?;
-    let query = rrd::Query::new(dataset, start, end, resolution)?;
+    let input: crate::rrd::Selection = serde_json::from_value(input)?;
+    let query = input.query()?;
     let sample = Session::over(transport)
         .and_then(|session| sample_rrd_history(&session, query))
         .map_err(|error| rest_read_failure(error.into()))?;

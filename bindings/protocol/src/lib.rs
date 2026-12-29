@@ -40,6 +40,7 @@ pub mod model;
 pub mod observation;
 pub mod onboarding;
 mod read_error;
+mod rrd;
 pub use read_error::ReadError;
 pub mod run_review;
 pub mod secret;
@@ -500,6 +501,7 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
             let timing = parse_rule_timing(&input.rule, &input.document).map_err(refused_input)?;
             Ok(serde_json::to_value(timing)?)
         }
+        "rrd_history_decode" => rrd::decode(input),
         "declared_plan" => Ok(serde_json::to_value(declared::plan(input)?)?),
         "declared_compare" => Ok(serde_json::to_value(declared::compare(input)?)?),
         #[cfg(not(target_family = "wasm"))]

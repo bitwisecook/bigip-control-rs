@@ -5869,7 +5869,12 @@ owner = "SDK observation integration"
 
 [parity_contract.open]
 go = "Expose history with a context-aware wait and typed timestamped rows."
-wasm = "Qualify history through an explicit trusted carrier and keep browser portability separate from the appliance shell."
+
+[parity_contract.bindings.wasm]
+symbol = "readHostedRrdHistory"
+source = "bindings/js/browser-rrd.mts"
+fixture = "bindings/wasm/test/adaptor/rrd-history.mjs"
+manual = "bindings/wasm/README.md#read-rrd-history"
 
 [parity_contract.bindings.ruby]
 symbol = "rrd_history"

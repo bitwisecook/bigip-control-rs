@@ -266,3 +266,44 @@ east traffic to green. The next stage promotes the two sites.
 - [Module initialisation](#big-ip-browser-webassembly)
 - [invoke](docs/invoke.md)
 - [Operations and error codes](../protocol/docs/README.md)
+
+
+## Read RRD history
+
+Use `decodeRrdHistory` to chart a saved `rrdtool fetch … AVERAGE` response
+locally. The decoder uses the same bounded Rust parser as the native driver.
+The caller supplies the dataset and absolute window. Saved text provides no
+verified appliance identity or collection time.
+
+```javascript
+import init, { invoke, useBrowserClock } from "bigip-control-wasm";
+import { decodeRrdHistory, useModule } from "bigip-control-wasm/browser";
+
+await init();
+useBrowserClock();
+useModule(invoke);
+const query = {
+  dataset: "memory",
+  start: new Date("2026-12-29T07:00:00Z"),
+  end: new Date("2026-12-29T07:10:00Z"),
+  resolutionSeconds: 60,
+};
+if (savedFile.size > 32 * 1024) throw new RangeError("RRD export exceeds 32 KiB");
+const history = decodeRrdHistory(query, await savedFile.text());
+```
+
+Use `readHostedRrdHistory(query, expectedDevice, reader, signal)` for a live
+read through an application-managed trusted host. The `reader` callback
+receives the selected window, expected physical member and running build, and
+the optional `AbortSignal`. It returns an `RrdSample` with `Date` fields.
+A Node host can use its in-process `RestDriver.rrdHistory` for the approved
+device. Authenticate the caller and resolve the authorised driver on the
+host. Keep appliance credentials there. If the callback crosses HTTP, use an
+authenticated origin and revive the dates before returning the sample.
+
+The helper verifies the returned member, build, window, columns and rows
+before publishing a copy. Cancellation discards a late result. The host
+handles cancellation of its device request. The browser package makes no
+requests on its own and has no appliance-shell entry point. Unknown readings
+are `null`. The requested resolution and observed archive cadence are separate
+fields.

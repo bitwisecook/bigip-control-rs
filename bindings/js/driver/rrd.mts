@@ -27,14 +27,18 @@ export interface RrdRow {
   readonly values: readonly [number | null, number | null];
 }
 
-/** Owned history from one verified member and software build. */
-export interface RrdSample {
-  readonly device: Readonly<DeviceIdentity>;
+/** Owned rows for the selected dataset and observed archive cadence. */
+export interface RrdHistory {
   readonly query: RrdQuery;
-  readonly readStartedAt: Date;
   readonly columns: readonly [string, string];
   readonly observedStepSeconds: number | null;
   readonly rows: readonly RrdRow[];
+}
+
+/** Owned history from one verified member and software build. */
+export interface RrdSample extends RrdHistory {
+  readonly device: Readonly<DeviceIdentity>;
+  readonly readStartedAt: Date;
 }
 
 export type RawRrdQuery = readonly [dataset: number, start: number, end: number, resolution: number];
@@ -58,14 +62,18 @@ export function rrdSelection(query: RrdQuery): RawRrdQuery {
   return [dataset, start, end, resolution];
 }
 
-export function rrdSampleOf(selection: RawRrdQuery, history: RawRrdHistory): RrdSample {
+export function rrdQueryOf(selection: RawRrdQuery): RrdQuery {
   const [dataset, start, end, resolutionSeconds] = selection;
+  return Object.freeze({
+    dataset: datasets[dataset]!, start: new Date(start * 1000), end: new Date(end * 1000), resolutionSeconds,
+  });
+}
+
+export function rrdSampleOf(selection: RawRrdQuery, history: RawRrdHistory): RrdSample {
   const [member, version, build, readStartedAt, first, second, step, rows] = history;
   return Object.freeze({
     device: Object.freeze({ member, version, build }),
-    query: Object.freeze({
-      dataset: datasets[dataset]!, start: new Date(start * 1000), end: new Date(end * 1000), resolutionSeconds,
-    }),
+    query: rrdQueryOf(selection),
     readStartedAt: new Date(Number(readStartedAt)),
     columns: Object.freeze([first, second] as const),
     observedStepSeconds: step === null ? null : Number(step),

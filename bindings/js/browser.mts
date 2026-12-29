@@ -14,6 +14,9 @@ import type { Statistics } from "./adaptor/statistics.mjs";
 import { viewOf } from "./adaptor/view.mjs";
 import type { View } from "./adaptor/view.mjs";
 
+export { decodeRrdHistory, readHostedRrdHistory } from "./browser-rrd.mjs";
+export type { HostedRrdReader } from "./browser-rrd.mjs";
+export type { RrdDataset, RrdHistory, RrdQuery, RrdRow, RrdSample } from "./driver/rrd.mjs";
 export { planRelease } from "./application/application.mjs";
 export { Declaration, DeclaredPlan } from "./driver/declared.mjs";
 export { Route } from "./driver/rest.mjs";
@@ -23,6 +26,7 @@ export { Endpoint, Folder, MonitorPolicy, ObjectPath } from "./model/_values.mjs
 export { DecodedBytecode, RuleTiming, disassemble, replay } from "./profile/profile.mjs";
 export { SecretMap, SecretToken } from "./secret/secret.mjs";
 export type { Statistics, StatisticObject, StatisticSample, StatisticValue } from "./adaptor/statistics.mjs";
+export type { DeviceIdentity } from "./profile/profile.mjs";
 export type { Key, KeyRecord } from "./adaptor/key.mjs";
 export type {
   Field, FieldRecord, ObservedObject, ObservedObjectRecord, Value, ValueRecord, View, ViewRecord,

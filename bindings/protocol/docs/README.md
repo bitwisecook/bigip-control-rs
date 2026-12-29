@@ -81,3 +81,9 @@ The reply contains `device`, `read_started_at_ms` (Unix milliseconds), and
 `observed_step_seconds` (or null), and `rows`. Each row has `unix_seconds`
 and `values` in column order. Unknown readings are null and zero is a
 measured value.
+
+
+For saved output, `rrd_history_decode` accepts the same selection as `query`
+and the decoded text of one AVERAGE fetch as `output`. It returns the
+`history` object without a device or read timestamp. It applies the same
+size, column, cadence and row checks and performs no I/O.
