@@ -449,6 +449,23 @@ A :class:`~bigip_control.driver.rest.Route` is a route template of the catalogue
    bigip_control.driver.rest.QueryValue
    bigip_control.driver.rest.Response
 
+Device RRD history
+~~~~~~~~~~~~~~~~~~
+
+Read a bounded AVERAGE history window through a trusted REST connection.
+The result owns its consolidated rows, the verified appliance identity,
+and the observed cadence.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.driver.rest.rrd_history
+   bigip_control.driver.rest.RRDDataset
+   bigip_control.driver.rest.RRDQuery
+   bigip_control.driver.rest.RRDSample
+   bigip_control.driver.rest.RRDRow
+
 Custom REST transports
 ~~~~~~~~~~~~~~~~~~~~~~
 

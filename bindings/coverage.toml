@@ -5871,12 +5871,17 @@ owner = "SDK observation integration"
 go = "Expose history with a context-aware wait and typed timestamped rows."
 java = "Expose typed history and cancellation through JNI."
 kotlin = "Expose typed history through the native JNI binding."
-python = "Expose native history with typed rows and a UTC read time."
 javascript = "Expose native history through Node-API."
 typescript = "Declare and test native history, observed cadence and unknown values."
 ruby = "Expose typed native history and its member attribution."
 tcl = "Expose bounded device history through the native Tcl package."
 wasm = "Qualify history through an explicit trusted carrier and keep browser portability separate from the appliance shell."
+
+[parity_contract.bindings.python]
+symbol = "rrd_history"
+source = "bindings/python/python/bigip_control/driver/rest.py"
+fixture = "bindings/python/tests/driver/test_rest.py"
+manual = "bindings/python/docs/reference/adaptor/rest.md#read-rrd-history"
 
 [parity_contract.bindings.rust]
 symbol = "RestSamples::rrd_history"

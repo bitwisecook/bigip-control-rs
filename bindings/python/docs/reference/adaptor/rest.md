@@ -66,3 +66,16 @@ The snapshot carries the verified member, software version, build, and a
 UTC capture time. Each observation owns its native fields and generation.
 Use the rows for discovery and load fresh adaptor evidence for checked
 changes. A missing row does not establish absence.
+
+## Read RRD history
+
+Use `bigip_control.driver.rest.rrd_history(driver, query, providers=providers)`
+with an `RRDQuery` for CPU, TMM memory, throughput, or connections. Set
+timezone-aware, whole-second dates for the exclusive start and inclusive
+end, along with a requested archive resolution. Use a trusted REST
+connection and a login with access to the device's shell utility.
+
+The sample owns its rows and records the verified physical member, software
+build, UTC read start, and observed cadence where known. Each consolidated
+row has one value for each column. Unknown values are `None` and an observed
+zero is `0.0`. Set `timeout` in seconds to limit the wait.
