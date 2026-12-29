@@ -10,6 +10,7 @@ namespace eval raw_test {
     variable identity [dict create \
         /mgmt/tm/sys/version {{"entries":{"version":{"nestedStats":{"entries":{"Version":{"description":"21.1.0.1"},"Build":{"description":"0.0.26"}}}}}}} \
         /mgmt/tm/cm/device {{"items":[{"selfDevice":true,"machineId":"lab"}]}}]
+    variable projected /mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition&%24filter=partition%20eq%20Common&%24top=2&%24skip=0
     variable before {}
     variable paths {}
 }
@@ -41,6 +42,13 @@ proc raw_test::send {name request} {
     lappend paths $path
     eval $before
     set headers [list Set-Cookie a=1 Set-Cookie b=\u00e9]
+    variable projected
+    if {[dict get $request target] eq $projected} {
+        same [dict get $request method] GET
+        return {status 200 body {{"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":1,"items":[
+            {"name":"probe","fullPath":"/Common/probe","partition":"Common","generation":9007199254740993,"interval":5}
+        ]}}}
+    }
     if {[dict exists $identity $path]} {
         return [dict create status 200 headers $headers body [dict get $identity $path]]
     }
@@ -205,6 +213,31 @@ proc raw_test::a_reply_is_read_or_in_doubt {} {
     same [string length [::bigip::_native_reply "{\"result\":\"$text\"}"]] [string length $text]
 }
 
+proc raw_test::a_driver_projects_running_fields {} {
+    set exchange [::bigip::Exchange new {::raw_test::send {two words}} -verify_tls 1]
+    set connection [::bigip::Connection exchange $exchange]
+    set driver [::bigip::RestDriver new $connection]
+    try {
+        set snapshot [$driver inventory site ltm/monitor/http Common -fields {interval} -page_size 2 -max_rows 2]
+        same [list [$snapshot authority] [$snapshot member] [$snapshot version] [$snapshot build]] \
+            {site machineId:lab 21.1.0.1 0.0.26}
+        same [expr {[$snapshot read_at_ms] > 0}] 1
+        same [llength [$snapshot observations]] 1
+        set row [lindex [$snapshot observations] 0]
+        same [[$row key] name] /Common/probe
+        same [$row revision] 9007199254740993
+        set field [dict get [$row fields] interval]
+        same [$field state] known
+        same [[$field value] type] integer
+        same [[$field value] value] 5
+    } finally {
+        $driver destroy
+        $connection destroy
+        $exchange destroy
+    }
+}
+
+raw_test::a_driver_projects_running_fields
 raw_test::an_exchange_carries_a_route
 raw_test::a_scoped_lookup_preserves_both_legs
 raw_test::a_reply_is_read_or_in_doubt
