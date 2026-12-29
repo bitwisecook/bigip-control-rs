@@ -36,6 +36,27 @@ complete list. Each file also records whether its expiry was available. The
 projection uses the retained view and does no I/O. Use a fresh TLS connection
 to check the certificate served by each listener.
 
+## Verify a fleet TLS rollout
+
+Use ``TLSRollout/verify(_:inventory:handshakes:now:)`` with the approved request,
+observed configuration inventory and independent handshake receipts. Each path
+names the physical member, qualified listener and selection route. For a test
+of the listener without SNI, use `.defaultProfile` and omit `serverName`.
+Supply the reviewed verification name even for that path. Timestamps are
+whole Unix seconds as `UInt64`.
+
+```swift
+import BigipAdaptor
+
+let report = try TLSRollout.verify(request, inventory: inventory, handshakes: proofs, now: nowUnixSeconds)
+let heldPaths = report.selections.filter { $0.status != .verified }
+```
+
+Check `report.complete` before completing the rollout. A matching configured
+leaf can still produce `.wrongServedLeaf` when the listener serves a fallback.
+Inspect `scopeHolds` for fleet-wide reasons and `selections` for evidence status
+in approved path order. The verifier uses the supplied evidence without I/O.
+
 ## Run a checked change
 
 From the same directory, run the pool example.
