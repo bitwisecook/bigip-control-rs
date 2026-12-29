@@ -52,6 +52,11 @@ namespace eval ::bigip {
     dict set shapes tmsh_change {action text command tmsh_command commands {list tmsh_command} \
         configuration text mode text}
     dict set shapes tmsh_secret {token json value text}
+    dict set shapes tcp_identity {member text version text build text}
+    dict set shapes tcp_endpoint {ip text route_domain uint port uint}
+    dict set shapes tcp_owner {group text local text members {list text}}
+    dict set shapes tcp_scope {kind text owner tcp_owner virtual_server text virtual_address text}
+    dict set shapes tcp_request {expected tcp_identity client tcp_endpoint listener tcp_endpoint scope tcp_scope}
     dict set shapes tmsh_read_request {query tmsh_query}
     dict set shapes tmsh_change_request {change tmsh_change limit_seconds number \
         secrets {list tmsh_secret}}
@@ -115,6 +120,37 @@ proc ::bigip::_tmsh_output {output} {
 oo::define ::bigip::TmshDriver method read {query args} {
     return [::bigip::_tmsh_output [my Invoke tmsh_read tmsh_read_request \
         [dict create query [dict merge {action list} $query]] $args]]
+}
+
+# Encodes an exact endpoint without resolving a hostname or inferring its route domain.
+proc ::bigip::_tcp_endpoint {endpoint} {
+    if {![info object isa typeof $endpoint ::bigip::Endpoint]} {
+        ::bigip::_invalid "TCP evidence requires a ::bigip::Endpoint"
+    }
+    set port [$endpoint port]
+    set domain [$endpoint route_domain]
+    set ip [$endpoint ip]
+    if {$ip eq {} || [$endpoint folder] ne {} || $domain eq {} || $port eq {} || $port == 0} {
+        ::bigip::_invalid "a TCP endpoint requires a literal unqualified IP address, port and explicit route domain"
+    }
+    return [dict create ip $ip route_domain $domain port $port]
+}
+
+# Reads an exact client-side tuple with physical member verification and optional ownership
+# or listener checks. The request keeps the raw method timeout and credential semantics.
+oo::define ::bigip::TmshDriver method tcp_connection {expected client listener args} {
+    set options [::bigip::_options $args {-scope {kind exact} -providers {} -timeout 0}]
+    set query [dict create expected $expected client [::bigip::_tcp_endpoint $client] \
+        listener [::bigip::_tcp_endpoint $listener] scope [dict get $options -scope]]
+    set sample [my Invoke tmsh_tcp_connection tcp_request $query [dict remove $options -scope]]
+    if {[dict get $sample result match] eq "unique"} {
+        foreach field {translated_source origin} {
+            if {[dict get $sample result connection $field] eq "null"} {
+                dict unset sample result connection $field
+            }
+        }
+    }
+    return $sample
 }
 
 # Returns a TmshWriter for the device of the driver. It opens no connection. -limit is the longest

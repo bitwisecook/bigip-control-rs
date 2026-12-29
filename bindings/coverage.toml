@@ -5719,8 +5719,13 @@ source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/driver/Drivers.
 fixture = "bindings/kotlin/test/driver/TcpEvidenceTest.kt"
 manual = "bindings/kotlin/docs/getting-started.html#read-an-exact-tcp-connection"
 
+[parity_contract.bindings.tcl]
+symbol = "TmshDriver tcp_connection"
+source = "bindings/tcl/driver/tmsh.tcl"
+fixture = "bindings/tcl/tests/driver/test-tcp-evidence.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/index.html#read-an-exact-tcp-connection"
+
 [parity_contract.open]
-tcl = "Expose the exact member-pinned connection tuple read."
 wasm = "Native tmsh read requires a trusted host carrier."
 
 [[parity_contract]]
@@ -5796,8 +5801,13 @@ source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/driver/Drivers.
 fixture = "bindings/kotlin/test/driver/TcpEvidenceTest.kt"
 manual = "bindings/kotlin/docs/getting-started.html#read-an-exact-tcp-connection"
 
+[parity_contract.bindings.tcl]
+symbol = "TmshDriver tcp_connection"
+source = "bindings/tcl/driver/tmsh.tcl"
+fixture = "bindings/tcl/tests/driver/test-tcp-evidence.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/index.html#read-an-exact-tcp-connection"
+
 [parity_contract.open]
-tcl = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
 wasm = "Native tmsh read requires a trusted host carrier."
 
 [[parity_contract]]
@@ -5873,8 +5883,13 @@ source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/driver/Drivers.
 fixture = "bindings/kotlin/test/driver/TcpEvidenceTest.kt"
 manual = "bindings/kotlin/docs/getting-started.html#read-an-exact-tcp-connection"
 
+[parity_contract.bindings.tcl]
+symbol = "TmshDriver tcp_connection"
+source = "bindings/tcl/driver/tmsh.tcl"
+fixture = "bindings/tcl/tests/driver/test-tcp-evidence.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/index.html#read-an-exact-tcp-connection"
+
 [parity_contract.open]
-tcl = "Expose the exact virtual and address binding with local-only or floating ownership."
 wasm = "Native tmsh read requires a trusted host carrier."
 
 [[parity_contract]]

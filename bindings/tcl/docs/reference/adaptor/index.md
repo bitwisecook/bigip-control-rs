@@ -10,6 +10,31 @@
 - [Archive driver for an SCF, a UCS or a QKView](archive.md)
 - [Kinds of objects and their fields](../../../../../reference/tcl/objects/index.html)
 
+## Read an exact TCP connection
+
+Call `$tmsh tcp_connection $identity $client $listener` with the reviewed
+`member`, `version` and `build` dictionary and literal `::bigip::Endpoint`
+objects with explicit route domains and ports. Use `-providers` for
+credentials and `-timeout` in milliseconds.
+
+```tcl
+set client [::bigip::Endpoint new 192.0.2.1%0:51000]
+set listener [::bigip::Endpoint new 192.0.2.2%0:443]
+set scope {kind listener virtual_server /Common/web virtual_address /Common/192.0.2.2}
+set sample [$tmsh tcp_connection $identity $client $listener \
+    -scope $scope -providers $providers -timeout 5000]
+dict get $sample result match
+```
+
+The default exact scope checks physical identity and software. Use the
+`owner` scope with the approved `group`, `local` and complete `members` list.
+The `listener` scope can also take that owner dictionary for a floating
+listener. Without it, the listener must be local-only. A failed scope check
+raises a typed Tcl error. A complete sample preserves absent, unique and
+ambiguous results, with independent optional server-side legs and exact
+Unix nanoseconds. Verify the serving TLS selector separately when sharing
+a listener endpoint.
+
 ## Probe a serving TLS listener
 
 Use a literal socket address and the DNS name the served certificate must cover.

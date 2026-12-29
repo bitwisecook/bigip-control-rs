@@ -718,6 +718,31 @@ driver. [method check] makes sure that the agent can supply a secret. [method wi
 A failure has the error code BIGIP SECRET and then the reason. To examine the secrets of a
 plan, pass the path of a map and the path of a manifest to this script.
 [comment {example secret/secrets.tcl}]
+[section {Read an exact TCP connection}]
+The [method tcp_connection] method of [uri TmshDriver.html TmshDriver] takes the
+enrolled identity dictionary and two [uri Endpoint.html Endpoint] objects:
+the client source and listener destination. The identity gives [const member],
+[const version] and [const build]. Each endpoint needs a literal address,
+a nonzero port and an explicit route domain.
+[example {
+set client [::bigip::Endpoint new 192.0.2.1%0:51000]
+set listener [::bigip::Endpoint new 192.0.2.2%0:443]
+set scope {kind listener virtual_server /Common/web virtual_address /Common/192.0.2.2}
+set sample [$tmsh tcp_connection $identity $client $listener \
+    -scope $scope -providers $providers -timeout 5000]
+dict get $sample result match
+}]
+Scope [const {kind exact}] is the default. Use [const {kind owner}] with
+an [const owner] dictionary of [const group], [const local] and [const members].
+Use [const {kind listener}] with the two qualified object paths. A listener
+without an owner is local-only. A floating listener needs the owner dictionary.
+[para]
+The sample holds [const device], [const query], [const observed_at_unix_ns]
+and [const result]. The result has [const match] and [const count], and a
+[const connection] dictionary for a unique row. The server-side
+[const translated_source] and [const origin] keys appear when observed.
+A stale scope raises the binding's error code and withholds the sample.
+The read uses the retained authenticated carrier and opens no journal.
 [section {Use any tmsh component}]
 The method [method read] [arg query] of a [uri TmshDriver.html TmshDriver] reads any
 component. The options are [option -providers] and [option -timeout] in milliseconds. The query is a dictionary
