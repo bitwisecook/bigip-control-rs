@@ -223,7 +223,7 @@ export let nativeView: (view: View) => ViewHandle | null;
  * Holds the immutable observations from a load. Reading the view does not contact its source.
  *
  * @remarks
- * {@link View.get} returns `undefined` when the view has no entry for the key.
+ * {@link View.observation} returns `undefined` when the view has no entry for the key.
  * For an entry that exists, check {@link ObservedObject.presence} to distinguish a present,
  * absent or unknown object. Inspect the state of a field before you use its value.
  * Use {@link View.differences} when more than one source gave a different value.
@@ -243,7 +243,7 @@ export let nativeView: (view: View) => ViewHandle | null;
  * synchronously in Node.js and the browser.
  *
  * ```typescript
- * const observation = view.get(key);
+ * const observation = view.observation(key);
  * console.log(observation?.presence);
  * ```
  *
