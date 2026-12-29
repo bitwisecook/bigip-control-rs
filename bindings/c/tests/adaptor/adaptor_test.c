@@ -4,7 +4,7 @@
 // The front door in C: an adaptor, a device, a load, and a transaction with its run and outcome,
 // over the fixture device.
 
-#define _POSIX_C_SOURCE 199309L
+#define _POSIX_C_SOURCE 200809L
 
 #include "../../bigip.h"
 
@@ -202,6 +202,93 @@ static void an_onboarding_error_gives_no_report_and_shows_no_document(void) {
     bigip_adaptor_free(adaptor);
     bigip_fixture_device_free(lab);
 }
+
+#define DO_ROOT "/mgmt/shared/declarative-onboarding"
+#define DO_TASK "d7b29a78-374f-4d15-ae25-90e23bfc312c"
+
+static bool read_onboarding_result(void *context, const bigip_rest_message *request, bigip_rest_answer *answer) {
+    unsigned *calls = context;
+    ++*calls;
+    const char *body;
+    assert(strcmp(request->method, "GET") == 0 && request->body.length == 0);
+    if (strcmp(request->target, DO_ROOT "/info") == 0) {
+        body = "{\"version\":\"1.49.0\",\"schemaCurrent\":\"1.47.0\",\"schemaMinimum\":\"1.0.0\"}";
+    } else {
+        assert(strcmp(request->target, DO_ROOT "/task/" DO_TASK) == 0);
+        if (*calls == 5) {
+            body = "{\"id\":\"" DO_TASK "\"}";
+        } else if (*calls == 6) {
+            body = "{\"id\":\"5117f67a-3eec-41ca-b501-54c66112ceb2\"}";
+        } else {
+            body = "{\"id\":\"" DO_TASK "\",\"result\":{\"status\":\"ERROR\",\"code\":422,"
+                   "\"message\":\"01070623:3: worked example rolled back\"}}";
+        }
+    }
+    return bigip_rest_answer_set_status(answer, 200) && bigip_rest_answer_add_body(answer, body, strlen(body));
+}
+
+static void onboarding_results_lend_fields_and_keep_json_available(void) {
+    unsigned reads = 0;
+    const bigip_exchange *exchange = bigip_exchange_new(read_onboarding_result, &reads, NULL, NULL);
+    bigip_adaptor *adaptor = open_driver(exchange, NULL);
+    bigip_exchange_free(exchange);
+    bigip_device *device = device_of(adaptor);
+    bigip_error *error = NULL;
+    bigip_onboarding_extension *extension = NULL;
+
+    bigip_call *cancelled = bigip_call_new(0);
+    bigip_call_cancel(cancelled);
+    assert(bigip_onboarding_extension_read(device, cancelled, &extension, &error) == BIGIP_FAILED);
+    assert(extension == NULL && reads == 0);
+    expect_code(error, "bigip.wait.cancelled");
+    bigip_call_free(cancelled);
+
+    assert(bigip_onboarding_extension_read(device, NULL, &extension, &error) == BIGIP_SUCCEEDED);
+    assert(extension != NULL && error == NULL && reads == 1);
+    char *json = NULL;
+    assert(bigip_device_onboarding_extension(device, NULL, &json, &error) == BIGIP_SUCCEEDED);
+    assert(strstr(json, "\"schema_current\":\"1.47.0\"") && reads == 2);
+    bigip_text_free(json);
+
+    bigip_onboarding_task *failed = NULL;
+    assert(bigip_onboarding_task_read(device, "../info", NULL, &failed, &error) == BIGIP_FAILED);
+    assert(failed == NULL && reads == 2);
+    expect_code(error, "bigip.key.invalid");
+    assert(bigip_onboarding_task_read(device, DO_TASK, NULL, &failed, &error) == BIGIP_SUCCEEDED);
+    assert(failed != NULL && error == NULL && reads == 3);
+    assert(bigip_device_onboarding_task(device, DO_TASK, NULL, &json, &error) == BIGIP_SUCCEEDED);
+    assert(strstr(json, "\"message_id\":\"01070623\"") && reads == 4);
+    bigip_text_free(json);
+    bigip_onboarding_task *unknown = NULL;
+    assert(bigip_onboarding_task_read(device, DO_TASK, NULL, &unknown, &error) == BIGIP_SUCCEEDED);
+    assert(unknown != NULL && error == NULL && reads == 5);
+    bigip_onboarding_task *different = NULL;
+    assert(bigip_onboarding_task_read(device, DO_TASK, NULL, &different, &error) == BIGIP_FAILED);
+    assert(different == NULL && reads == 6);
+    expect_code(error, "bigip.rest.reply");
+
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+
+    assert(strcmp(bigip_onboarding_extension_version(extension), "1.49.0") == 0);
+    assert(strcmp(bigip_onboarding_extension_schema_current(extension), "1.47.0") == 0);
+    assert(strcmp(bigip_onboarding_extension_schema_minimum(extension), "1.0.0") == 0);
+    assert(strcmp(bigip_onboarding_task_id(failed), DO_TASK) == 0);
+    assert(bigip_onboarding_task_get_state(failed) == BIGIP_ONBOARDING_TASK_FAILED);
+    uint16_t code = 0;
+    assert(bigip_onboarding_task_result_code(failed, &code) && code == 422);
+    assert(bigip_onboarding_task_rolled_back(failed));
+    assert(strcmp(bigip_onboarding_task_message_id(failed), "01070623") == 0);
+    assert(bigip_onboarding_task_get_state(unknown) == BIGIP_ONBOARDING_TASK_UNKNOWN);
+    assert(!bigip_onboarding_task_result_code(unknown, &code) && code == 422);
+    assert(!bigip_onboarding_task_rolled_back(unknown));
+    assert(bigip_onboarding_task_message_id(unknown) == NULL);
+    bigip_onboarding_task_free(unknown);
+    bigip_onboarding_task_free(failed);
+    bigip_onboarding_extension_free(extension);
+}
+#undef DO_TASK
+#undef DO_ROOT
 
 /* The close itself is in the tests of the core and of Node.js. */
 static void expect_not_closable(const bigip_run *run) {
@@ -891,11 +978,53 @@ static void an_owner_that_traffic_uses_changes_by_copy_or_in_place(void) {
     bigip_fixture_device_free(lab);
 }
 
-static void an_ordered_list_reads_and_writes_through_its_first_driver(void) {
+static void add_cached_ordered_driver(bigip_drivers *drivers, bigip_fixture_device *lab) {
+    bigip_connection *connection = fixture_connection(lab);
+    bigip_driver *tmsh = NULL, *rest = NULL, *list = NULL, *cached = NULL;
+    assert(bigip_driver_tmsh(connection, &tmsh, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_driver_rest(connection, &rest, NULL) == BIGIP_SUCCEEDED);
+    bigip_connection_free(connection);
+
+    const bigip_driver *children[] = {tmsh, rest};
+    bigip_error *error = NULL;
+    assert(bigip_driver_list(children, 2, UINT32_MAX, &list, &error) == BIGIP_FAILED);
+    assert(list == NULL);
+    expect_code(error, "bigip.c.argument");
+    const bigip_driver *missing[] = {tmsh, NULL};
+    assert(bigip_driver_list(missing, 2, BIGIP_LIST_ORDERED, &list, &error) == BIGIP_FAILED);
+    assert(list == NULL);
+    expect_code(error, "bigip.c.argument");
+    assert(bigip_driver_list(children, 2, BIGIP_LIST_ORDERED, &list, NULL) == BIGIP_SUCCEEDED);
+    bigip_driver_free(tmsh);
+    bigip_driver_free(rest);
+
+    assert(bigip_driver_cached(list, NULL, &cached, &error) == BIGIP_FAILED);
+    assert(cached == NULL);
+    expect_code(error, "bigip.c.argument");
+    const bigip_cache_options cache = {.max_age_ms = 300000, .max_bytes = 1048576};
+    assert(bigip_driver_cached(list, &cache, &cached, NULL) == BIGIP_SUCCEEDED);
+    bigip_driver_free(list);
+
+    char *reply = NULL;
+    assert(bigip_driver_invoke(cached, NULL, "{}", NULL, &reply, &error) == BIGIP_FAILED);
+    assert(reply == NULL);
+    expect_code(error, "bigip.c.argument");
+    assert(bigip_drivers_add(drivers, "east-a", cached, NULL) == BIGIP_SUCCEEDED);
+    bigip_driver_free(cached);
+    assert(bigip_drivers_invoke(drivers, NULL, "{}", NULL, &reply, &error) == BIGIP_FAILED);
+    assert(reply == NULL);
+    expect_code(error, "bigip.c.argument");
+}
+
+static void an_ordered_list_reads_and_writes_through_its_first_driver(bool explicit_composition) {
     bigip_fixture_device *lab = fixture();
     bigip_drivers *drivers = bigip_drivers_new();
-    add_driver(drivers, "east-a", fixture_connection(lab), bigip_driver_tmsh);
-    add_driver(drivers, "east-a", fixture_connection(lab), bigip_driver_rest);
+    if (explicit_composition) {
+        add_cached_ordered_driver(drivers, lab);
+    } else {
+        add_driver(drivers, "east-a", fixture_connection(lab), bigip_driver_tmsh);
+        add_driver(drivers, "east-a", fixture_connection(lab), bigip_driver_rest);
+    }
     bigip_error *error = NULL;
     bigip_driver *none = NULL;
     assert(bigip_driver_rest(NULL, &none, &error) == BIGIP_FAILED && none == NULL);
@@ -911,9 +1040,14 @@ static void an_ordered_list_reads_and_writes_through_its_first_driver(void) {
     const bigip_key *keys[] = {pool};
     bigip_load_options options = {.keys = keys, .key_count = 1};
     bigip_view *view = NULL;
-    assert(bigip_device_load(device, &options, &view, NULL) == BIGIP_SUCCEEDED);
+    assert((explicit_composition ? bigip_device_load_kept(device, &options, 300000, &view, NULL)
+                                 : bigip_device_load(device, &options, &view, NULL)) == BIGIP_SUCCEEDED);
     const bigip_observation *observation = bigip_view_get(view, pool);
     assert(strcmp(bigip_observation_source(observation), "tmsh") == 0);
+    const bigip_observation *web1 = bigip_observation_part_at(observation, 0);
+    const bigip_field *observed_ratio = bigip_observation_field(web1, "ratio");
+    assert(observed_ratio != NULL && observed_ratio->value.type == BIGIP_DATA_INTEGER);
+    assert(observed_ratio->value.integer == 2);
     const bigip_field *field = bigip_observation_field_at(observation, 0);
     assert(field != NULL);
     assert(strcmp(bigip_observation_field_source(observation, field->name), "tmsh") == 0);
@@ -939,6 +1073,14 @@ static void an_ordered_list_reads_and_writes_through_its_first_driver(void) {
     bigip_outcome *outcome = NULL;
     assert(bigip_transaction_commit(tx, NULL, &outcome, NULL) == BIGIP_SUCCEEDED);
     assert(bigip_outcome_committed(outcome) && ratio(lab, WEB1) == 5);
+    // A cached view after the commit must contain the new value.
+    assert((explicit_composition ? bigip_device_load_kept(device, &options, 300000, &view, NULL)
+                                 : bigip_device_load(device, &options, &view, NULL)) == BIGIP_SUCCEEDED);
+    web1 = bigip_observation_part_at(bigip_view_get(view, pool), 0);
+    observed_ratio = bigip_observation_field(web1, "ratio");
+    assert(observed_ratio != NULL && observed_ratio->value.type == BIGIP_DATA_INTEGER);
+    assert(observed_ratio->value.integer == 5);
+    bigip_view_free(view);
     bigip_outcome_accept_ordered(outcome);
     bigip_outcome_accept_ordered(NULL);
 
@@ -1948,6 +2090,7 @@ int main(void) {
     a_database_variable_has_its_own_type();
     a_workload_status_names_the_unknown_and_the_absent();
     an_onboarding_error_gives_no_report_and_shows_no_document();
+    onboarding_results_lend_fields_and_keep_json_available();
     a_transaction_commits_and_reverts();
     a_named_entry_is_added_or_deleted();
     edits_converge_pending_and_a_stored_preview();
@@ -1959,7 +2102,8 @@ int main(void) {
     a_cancel_from_another_thread_ends_the_wait_and_not_the_run();
     a_prepared_transaction_switches_on_commit_or_stops();
     an_owner_that_traffic_uses_changes_by_copy_or_in_place();
-    an_ordered_list_reads_and_writes_through_its_first_driver();
+    an_ordered_list_reads_and_writes_through_its_first_driver(false);
+    an_ordered_list_reads_and_writes_through_its_first_driver(true);
     an_adoption_is_a_claim_that_blocks_another_owner();
     native_workload_roles_place_estate_participants();
     an_estate_stage_prepares_and_recovers_a_lost_switch();

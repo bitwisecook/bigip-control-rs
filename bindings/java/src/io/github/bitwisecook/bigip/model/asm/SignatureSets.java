@@ -13,7 +13,9 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * Signature set.
@@ -203,6 +205,61 @@ public final class SignatureSets extends TypedObject implements Named<SignatureS
      */
     public Optional<String> signatures() {
         return readText("signatures");
+    }
+
+    /**
+     * category. Default: <code>User-defined</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> category() {
+        return readText("category");
+    }
+
+    /**
+     * id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> id() {
+        return readText("id");
+    }
+
+    /**
+     * last-update-micros. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong lastUpdateMicros() {
+        return readInteger("last-update-micros");
+    }
+
+    /**
+     * signature-count. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong signatureCount() {
+        return readInteger("signature-count");
+    }
+
+    /**
+     * type-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> typeEnums() {
+        return readList("type-enums", text -> text);
     }
 
     /** The words of <code>type</code>. */

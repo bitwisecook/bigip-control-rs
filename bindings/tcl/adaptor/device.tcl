@@ -12,7 +12,7 @@ oo::class create ::bigip::adaptor::Device {
     # The ref of an object of a class or a kind: the list {kind name}. No I/O.
     method ref {class {name {}}} {return [my Native key [::bigip::model::kind $class] $name]}
 
-    # Loads objects, and returns a ::bigip::adaptor::View of them. The device owns the view.
+    # Loads fresh observations into a ::bigip::adaptor::View. The device owns the view.
     #
     #   -kinds    Every object of each of these classes or kinds, such as ltm::Virtual.
     #   -keys     Single objects, by ref.
@@ -20,35 +20,27 @@ oo::class create ::bigip::adaptor::Device {
     #             objects at the end of each link on the path.
     #   -partial  1 keeps the load if the device refuses a kind. See the method refused of the view.
     #   -whole    1 says that the account sees every partition, so a missing object is absent.
-    #   -max_age  The age in seconds that a kept answer of a ::bigip::CachedDriver can have. With 0 the
-    #             device answers. Without it, the limit is the one of the cache.
     #   -timeout  The limit of the wait in milliseconds.
     method load {args} {
-        set options [::bigip::_options $args \
-            {-kinds {} -keys {} -follow {} -partial 0 -whole 0 -max_age Inf -timeout 0}]
+        my Load load {} $args
+    }
+
+    # Loads observations and permits a cache answer within the caller's age limit in milliseconds.
+    # The driver's limit also applies. Use load for fresh evidence. Transactions read fresh.
+    method load_kept {max_age_ms args} {
+        my Load load_kept [list $max_age_ms] $args
+    }
+
+    method Load {operation extra args_list} {
+        set options [::bigip::_options $args_list \
+            {-kinds {} -keys {} -follow {} -partial 0 -whole 0 -timeout 0}]
         foreach option {-partial -whole} {
             if {![string is boolean -strict [dict get $options $option]]} {::bigip::_invalid "$option takes a Boolean"}
         }
-        return [my own ::bigip::adaptor::View [my Native load \
+        return [my own ::bigip::adaptor::View [my Native $operation \
             [lmap name [dict get $options -kinds] {::bigip::model::kind $name}] \
             [my Refs [dict get $options -keys]] [string map {_ -} [dict get $options -follow]] \
-            [dict get $options -whole] [dict get $options -partial] \
-            [::bigip::_age [dict get $options -max_age]] [dict get $options -timeout]]]
-    }
-
-    # The refs of every object of a class or a kind, without their settings. A cache can answer.
-    method names {class args} {
-        return [my Native names [::bigip::model::kind $class] [my Timeout $args]]
-    }
-
-    # The status of each cache in the driver, with an inner cache before the outer one: a list of
-    # dictionaries with entries, bytes, hits, misses and writes, the writes that run or are in doubt.
-    method caches {} {return [my Native caches]}
-
-    # Empties each cache of the device, for example after a change in the Configuration utility.
-    method clear_caches {} {
-        my Native clear_caches
-        return
+            [dict get $options -whole] [dict get $options -partial] [dict get $options -timeout] {*}$extra]]
     }
 
     method Refs {objects} {

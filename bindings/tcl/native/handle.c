@@ -10,7 +10,7 @@
 
 static const char *const TYPE_NAMES[] = {"adaptor", "device", "transaction", "run", "prepared",
                                          "outcome", "fixture", "connection", "driver", "view",
-                                         "fast-application"};
+                                         "bash-driver", "fast-application"};
 
 static void
 release(Handle *handle)
@@ -28,6 +28,7 @@ release(Handle *handle)
     case FIXTURE: bigip_fixture_device_free(handle->pointer); break;
     case CONNECTION: bigip_connection_free(handle->pointer); break;
     case DRIVER: bigip_driver_free(handle->pointer); break;
+    case BASH_DRIVER: bigip_bash_driver_free(handle->pointer); break;
     case VIEW: bigip_view_free(handle->pointer); break;
     case FAST_APPLICATION: bigip_fast_application_free(handle->pointer); break;
     }

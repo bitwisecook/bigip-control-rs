@@ -1,0 +1,15 @@
+digraph python_declared_rehearsal {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    rehearse [label="rehearse runs a plan in memory"];
+    fault [label="Fault selects a simulated failure"];
+    applied [label="Applied provides readback evidence"];
+    error [label="ApplyError records the failure"];
+    blocker [label="Blocker identifies a failed prerequisite"];
+    reason [label="BlockerReason explains the condition"];
+    outcome [label="Outcome reports the result of the failure"];
+    fault -> rehearse;
+    rehearse -> applied;
+    rehearse -> error -> outcome;
+    error -> blocker -> reason;
+}

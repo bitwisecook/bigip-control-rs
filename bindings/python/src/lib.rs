@@ -6,7 +6,6 @@ use pyo3::prelude::*;
 mod adaptor;
 mod aio;
 mod as3;
-mod cache;
 mod call;
 mod connection;
 mod device;
@@ -35,7 +34,7 @@ mod view;
 
 /// The version of the interface between the package and this module, which
 /// goes up with the C ABI in `bindings/c/bigip/call.h`.
-const ABI_VERSION: u32 = 1;
+const ABI_VERSION: u32 = 2;
 
 #[pymodule(name = "_native")]
 fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -50,6 +49,7 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(document::document_natives, module)?)?;
     module.add_function(wrap_pyfunction!(document::view_named, module)?)?;
     module.add_function(wrap_pyfunction!(driver::invoke_driver, module)?)?;
+    module.add_function(wrap_pyfunction!(driver::inventory_rest, module)?)?;
     module.add_class::<objects::ObjectView>()?;
     module.add_class::<objects::ObjectDraft>()?;
     module.add_class::<endpoint::Endpoint>()?;
@@ -60,13 +60,12 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<fixture::PyFixture>()?;
     module.add_class::<connection::PyConnection>()?;
     module.add_class::<connection::PyRestDriver>()?;
+    module.add_class::<connection::PyListDriver>()?;
+    module.add_class::<connection::PyCachedDriver>()?;
     module.add_class::<connection::PyTmshDriver>()?;
     module.add_class::<connection::PyTmctlDriver>()?;
     module.add_class::<connection::PyArchiveDriver>()?;
     module.add_class::<connection::PyTmuiDriver>()?;
-    module.add_class::<cache::PyCachedDriver>()?;
-    module.add_class::<cache::PyDriverList>()?;
-    module.add_class::<cache::PyCacheStatus>()?;
     module.add_class::<connection::PyProviders>()?;
     module.add_class::<value::PyPending>()?;
     module.add_class::<source::PyPlace>()?;

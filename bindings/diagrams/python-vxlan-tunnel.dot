@@ -1,0 +1,17 @@
+digraph python_vxlan_tunnel {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    load [label="Device.load
+Read the named saved tunnel"];
+    tunnel [label="TunnelsTunnel
+Read endpoints and tunnel key"];
+    profile_link [label="TunnelsTunnelLinks.profile
+Follow the configured profile"];
+    vxlan [label="TunnelsVxlan
+Read encapsulation, port and flooding"];
+    parent_link [label="TunnelsVxlanLinks.defaults_from
+Follow the configured parent"];
+    parent [label="TunnelsVxlan
+Compare the parent's saved port"];
+    load -> tunnel -> profile_link -> vxlan -> parent_link -> parent;
+}

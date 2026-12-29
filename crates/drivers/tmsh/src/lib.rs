@@ -397,7 +397,11 @@ impl<C: TmshCarrier> TmshDriver<C> {
         self.breaker.check().map_err(|p| p.source(SOURCE))?;
         loop {
             call.check()?;
-            let reply = self.carrier.run(call, request);
+            let reply = if class == RetryClass::Read {
+                self.carrier.run_read(call, request)
+            } else {
+                self.carrier.run(call, request)
+            };
             match reply.and_then(TmshReply::finished) {
                 Ok(reply)
                     if reply.exit.is_some_and(|code| code != 0)

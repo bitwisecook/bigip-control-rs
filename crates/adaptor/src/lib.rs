@@ -26,6 +26,8 @@ pub use bigip_call::{Call, Class as ProblemClass, Delivery as ProblemDelivery, P
 /// observation. It never changes, and access to it does no I/O.
 pub use bigip_object::View;
 
+pub mod inventory;
+
 /// The native steps of this layer, with their retry classes from the
 /// error part of the catalogue.
 pub mod steps {
@@ -833,6 +835,8 @@ fn observe(
             {
                 continue;
             }
+            // A reply without a number does not say that the object has none.
+            Form::Integer if !given && codec::is_unstated(&input.kind, name) => continue,
             // The source does not give the field, such as a field that the
             // device sets, in a saved configuration.
             _ if !given && input.not_given.contains(name) => {

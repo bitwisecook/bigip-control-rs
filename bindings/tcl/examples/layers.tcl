@@ -1,9 +1,9 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-# Send requests of the bridge protocol to the library, and show each reply.
+# Send requests of the binding protocol to the library, and show each reply.
 #
-# The bridge takes a JSON request and gives a JSON reply. The program does not connect to a device.
+# The native client takes a JSON request and gives a JSON reply. The program does not connect to a device.
 #
 #   tclsh layers.tcl request.json
 
@@ -14,8 +14,8 @@ if {[info exists ::env(BIGIP_TCL_PACKAGE_DIR)]} {
 }
 package require bigip::binding 2.0
 
-# Open the bridge. One bridge can run many requests.
-set bridge [::bigip::Bridge new]
+# Open the native client. One client can run many requests.
+set client [::bigip::Client new]
 try {
     # Read each file, and send its text as one request.
     foreach path $argv {
@@ -27,9 +27,9 @@ try {
             close $input
         }
         # The reply has a result or an error. The program shows both.
-        puts [$bridge invoke $request]
+        puts [$client invoke $request]
     }
 } finally {
-    # Free the bridge.
-    $bridge destroy
+    # Free the native client.
+    $client destroy
 }

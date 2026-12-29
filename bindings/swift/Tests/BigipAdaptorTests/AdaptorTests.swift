@@ -199,6 +199,53 @@ final class Counter: Sendable {
         #expect(lab.ratio(pool: pool, member: web3.name) == 5 && lab.ratio(pool: pool, member: web2) == 1)
     }
 
+    @Test func aNativeWorkloadDraftDoesNotAdmitARun() async throws {
+        let lab = try fixture()
+        let adaptor = try await openFixture(lab)
+        let device = try adaptor.device("east-a")
+        let transaction = try device.workload(
+            """
+            version: 1
+            application: shop
+            owner: payments
+            components:
+              web: {kind: ltm/pool, role: east, name: /P/web}
+            """, placement: ["east": "east-a"], requestID: "workload-draft")
+        #expect(transaction.requestID == "workload-draft")
+        #expect(transaction.run == nil)
+        #expect(lab.ratio(pool: pool, member: web1) == 2)
+    }
+
+    @Test func iAppAndIAppsLXCreationReturnUnadmittedDrafts() async throws {
+        let lab = try fixture()
+        let adaptor = try await openFixture(lab)
+        let device = try adaptor.device("east-a")
+        let input = SecretToken("inputs", version: "v1")
+        let classic = try device.iappCreation(
+            "/P/shop", template: "/P/web", generation: 5, parameters: input,
+            owner: "payments", requestID: "classic-draft")
+        let lx = try device.iappsLXCreation(
+            "shop", templateID: "91f50c46-cbc2-45cc-a086-e9ef9383eb3e", generation: 6,
+            inputs: input, owner: "payments", requestID: "lx-draft")
+        #expect(classic.requestID == "classic-draft" && classic.run == nil)
+        #expect(lx.requestID == "lx-draft" && lx.run == nil)
+    }
+
+    @Test func onboardingRefusesAnInvalidTaskAndRedactsAnInvalidDocument() async throws {
+        let lab = try fixture()
+        let adaptor = try await openFixture(lab)
+        let device = try adaptor.device("east-a")
+        #expect(await code { _ = try await device.onboardingTask("../info") } == "bigip.key.invalid")
+        do {
+            _ = try await device.onboardingPreview(#"{"password": fixture-marker}"#)
+            Issue.record("The malformed DO document was accepted")
+        } catch let error as BigipError {
+            #expect(error.code == "bigip.c.argument")
+            #expect(!error.detail.message.contains("fixture-marker"))
+        }
+        #expect(lab.ratio(pool: pool, member: web1) == 2)
+    }
+
     @Test func aTransactionCommitsAndReverts() async throws {
         let lab = try fixture()
         let adaptor = try await openFixture(lab)
@@ -588,6 +635,36 @@ final class Counter: Sendable {
         outcome.acceptOrdered()
     }
 
+    @Test func aComposedCacheOnlyAnswersExplicitKeptLoads() async throws {
+        let lab = try fixture()
+        let exchange = ForwardingExchange(device: lab)
+        let adaptor: Adaptor
+        do {
+            let rest = try RestDriver(.exchange(exchange))
+            let list = try ListDriver([rest])
+            let cache = try CachedDriver(list, maxAgeMilliseconds: 300_000)
+            adaptor = try await Adaptor.open(drivers: ["east-a": cache])
+        }
+
+        let device = try adaptor.device("east-a")
+        let key = try device.key(kind: "ltm/pool", path: pool)
+        let first = try await device.loadKept(keys: [key], maxAgeMilliseconds: 300_000)
+        #expect(first[key]?.part(web1)?.field("ratio")?.value == .integer(2))
+        let requests = exchange.calls.value.load(ordering: .relaxed)
+        #expect(requests > 0)
+
+        let kept = try await device.loadKept(keys: [key], maxAgeMilliseconds: 300_000)
+        #expect(kept[key]?.part(web1)?.field("ratio")?.value == .integer(2))
+        #expect(exchange.calls.value.load(ordering: .relaxed) == requests)
+
+        _ = try await device.load(keys: [key])
+        let fresh = exchange.calls.value.load(ordering: .relaxed)
+        #expect(fresh > requests)
+        _ = try await device.loadKept(keys: [key], maxAgeMilliseconds: 0)
+        #expect(exchange.calls.value.load(ordering: .relaxed) > fresh)
+        #expect(exchange.writes.value.load(ordering: .relaxed) == 0)
+    }
+
     @Test func anArchiveResolvesItsPassphraseOnlyForAnEncryptedRead() async throws {
         let configured = ProcessInfo.processInfo.environment["BIGIP_ARCHIVE_FIXTURES"]
         let fixtures = configured.map { URL(fileURLWithPath: $0) }
@@ -683,5 +760,18 @@ final class Counter: Sendable {
         let refused = try await Adaptor.open(["east-a": try RestDriver(https)], providers: providers)
         #expect(await code { _ = try await refused.device("east-a").load(keys: [key]) } == "bigip.credentials.failed")
         #expect(asked.value.load(ordering: .relaxed) > 0)
+    }
+}
+
+@Test func tmshOverBashRequiresNativeSSH() throws {
+    let ssh = try Connection.ssh("bigip.invalid", account: "admin", knownHosts: "known_hosts")
+    _ = try TmshDriver(Connection.tmshOverBash(ssh))
+
+    let https = try Connection.https("bigip.invalid", account: "admin")
+    do {
+        _ = try Connection.tmshOverBash(https)
+        Issue.record("An HTTPS connection cannot carry tmsh over Bash")
+    } catch {
+        #expect(error.code == "bigip.connection.carrier")
     }
 }

@@ -1,0 +1,25 @@
+digraph python_onboarding_sync_failover {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    document [label="onboarding.parse
+Read the whole declaration"];
+    group [label="DeviceGroup
+Declared type, owner and members"];
+    projected [label="DeviceGroup.object
+Named native group projection"];
+    sync [label="ConfigSync
+Declared synchronisation address"];
+    unicast [label="FailoverUnicast
+Declared unicast settings"];
+    endpoint [label="FailoverUnicastAddressPorts
+Address and port"];
+    multicast [label="FailoverMulticast
+Declared address, interface and port"];
+    identity [label="InvalidError
+Local projection needs device identity"];
+    document -> group -> projected;
+    document -> sync -> identity;
+    document -> unicast -> endpoint;
+    unicast -> identity;
+    document -> multicast -> identity;
+}

@@ -13745,11 +13745,15 @@ func (o LTMPolicyRule) Description() (string, error) { return text(o.node, "desc
 // Ordinal returns ordinal. ordinal.
 func (o LTMPolicyRule) Ordinal() (int64, error) { return integer(o.node, "ordinal") }
 
-// Actions returns actions. actions.
-func (o LTMPolicyRule) Actions() (string, error) { return text(o.node, "actions") }
+// Actions returns the parts actions. actions.
+func (o LTMPolicyRule) Actions() (Parts[LTMPolicyRuleAction], error) {
+	return partsOf[LTMPolicyRuleAction](o.node, "actions")
+}
 
-// Conditions returns conditions. conditions.
-func (o LTMPolicyRule) Conditions() (string, error) { return text(o.node, "conditions") }
+// Conditions returns the parts conditions. conditions.
+func (o LTMPolicyRule) Conditions() (Parts[LTMPolicyRuleCondition], error) {
+	return partsOf[LTMPolicyRuleCondition](o.node, "conditions")
+}
 
 // LTMPolicyRuleAction is an object of the kind ltm/policy/rules/actions.
 //
@@ -13990,8 +13994,11 @@ func (o LTMPolicyRuleAction) Persist() (bool, error) { return flag(o.node, "pers
 // Pin returns pin. pin.
 func (o LTMPolicyRuleAction) Pin() (bool, error) { return flag(o.node, "pin") }
 
-// Policy returns policy. policy.
-func (o LTMPolicyRuleAction) Policy() (string, error) { return text(o.node, "policy") }
+// PolicyLink returns the link of [LTMPolicyRuleAction.Policy] with its state.
+func (o LTMPolicyRuleAction) PolicyLink() Link[ASMPolicy] { return linkOf[ASMPolicy](o.node, "policy") }
+
+// Policy follows the link policy. policy.
+func (o LTMPolicyRuleAction) Policy() (ASMPolicy, error) { return o.PolicyLink().Get() }
 
 // PoolLink returns the link of [LTMPolicyRuleAction.Pool] with its state.
 func (o LTMPolicyRuleAction) PoolLink() Link[LTMPool] { return linkOf[LTMPool](o.node, "pool") }
@@ -14501,7 +14508,9 @@ func (o LTMPolicyRuleCondition) Username() (bool, error) { return flag(o.node, "
 func (o LTMPolicyRuleCondition) Value() (bool, error) { return flag(o.node, "value") }
 
 // Values returns values. values.
-func (o LTMPolicyRuleCondition) Values() (string, error) { return text(o.node, "values") }
+func (o LTMPolicyRuleCondition) Values() ([]string, error) {
+	return list(o.node, "values", asWord[string])
+}
 
 // Version returns version. version. Default: all.
 func (o LTMPolicyRuleCondition) Version() (bool, error) { return flag(o.node, "version") }
@@ -15179,6 +15188,9 @@ func (o LTMPoolMember) TrafficAccelerationStatus() (string, error) {
 
 // Profiles follows the links profiles. profiles.
 func (o LTMPoolMember) Profiles() Links[Object] { return linksOf[Object](o.node, "profiles", "") }
+
+// DelayTimeout returns delay-timeout. delay-timeout.
+func (o LTMPoolMember) DelayTimeout() (int64, error) { return integer(o.node, "delay-timeout") }
 
 // Fqdn returns fqdn. fqdn. Default: none. Only a replacement of the object changes it.
 func (o LTMPoolMember) Fqdn() (string, error) { return text(o.node, "fqdn") }
@@ -17091,6 +17103,9 @@ func (o LTMProfileClientSSL) C3dOCSPLink() Link[Object] { return linkOf[Object](
 
 // C3dOCSP follows the link c3d-ocsp. c3d-ocsp.
 func (o LTMProfileClientSSL) C3dOCSP() (Object, error) { return o.C3dOCSPLink().Get() }
+
+// CRL returns crl. crl.
+func (o LTMProfileClientSSL) CRL() (string, error) { return text(o.node, "crl") }
 
 // CertKeyChain returns the parts cert-key-chain. cert-key-chain.
 func (o LTMProfileClientSSL) CertKeyChain() (Parts[LTMProfileClientSSLCertKeyChain], error) {
@@ -25803,10 +25818,26 @@ func (o LTMProfileServerSSL) C3dCacheForgedCert() (bool, error) {
 	return flag(o.node, "c3d-cache-forged-cert")
 }
 
+// C3dCertLifespan returns c3d-cert-lifespan. c3d-cert-lifespan.
+func (o LTMProfileServerSSL) C3dCertLifespan() (int64, error) {
+	return integer(o.node, "c3d-cert-lifespan")
+}
+
 // C3dOverrideCertStartDate returns c3d-override-cert-start-date. c3d-override-cert-start-date.
 func (o LTMProfileServerSSL) C3dOverrideCertStartDate() (bool, error) {
 	return flag(o.node, "c3d-override-cert-start-date")
 }
+
+// CRLLink returns the link of [LTMProfileServerSSL.CRL] with its state.
+func (o LTMProfileServerSSL) CRLLink() Link[SysCryptoCertValidatorCRL] {
+	return linkOf[SysCryptoCertValidatorCRL](o.node, "crl")
+}
+
+// CRL follows the link crl. crl.
+func (o LTMProfileServerSSL) CRL() (SysCryptoCertValidatorCRL, error) { return o.CRLLink().Get() }
+
+// Data0rtt returns data-0rtt. data-0rtt.
+func (o LTMProfileServerSSL) Data0rtt() (bool, error) { return flag(o.node, "data-0rtt") }
 
 // LogPublisherLink returns the link of [LTMProfileServerSSL.LogPublisher] with its state.
 func (o LTMProfileServerSSL) LogPublisherLink() Link[SysLogConfigPublisher] {
@@ -32026,13 +32057,34 @@ func (o LTMVirtual) TrafficClasses() Links[LTMTrafficClass] {
 	return linksOf[LTMTrafficClass](o.node, "traffic-classes", "")
 }
 
+// AppCloudSecurityServices returns app-cloud-security-services. app-cloud-security-services.
+func (o LTMVirtual) AppCloudSecurityServices() ([]string, error) {
+	return list(o.node, "app-cloud-security-services", asWord[string])
+}
+
+// AutoDiscovery returns auto-discovery. auto-discovery.
+func (o LTMVirtual) AutoDiscovery() (bool, error) { return flag(o.node, "auto-discovery") }
+
 // CreationTime returns creation-time. creation-time. Unit: seconds since 1970. The device sets it.
 func (o LTMVirtual) CreationTime() (time.Time, error) { return moment(o.node, "creation-time") }
+
+// EphemeralAuthAccessConfigLink returns the link of [LTMVirtual.EphemeralAuthAccessConfig] with its state.
+func (o LTMVirtual) EphemeralAuthAccessConfigLink() Link[APMEphemeralAuthAccessConfig] {
+	return linkOf[APMEphemeralAuthAccessConfig](o.node, "ephemeral-auth-access-config")
+}
+
+// EphemeralAuthAccessConfig follows the link ephemeral-auth-access-config. ephemeral-auth-access-config.
+func (o LTMVirtual) EphemeralAuthAccessConfig() (APMEphemeralAuthAccessConfig, error) {
+	return o.EphemeralAuthAccessConfigLink().Get()
+}
 
 // LastModifiedTime returns last-modified-time. last-modified-time. Unit: seconds since 1970. The device sets it.
 func (o LTMVirtual) LastModifiedTime() (time.Time, error) {
 	return moment(o.node, "last-modified-time")
 }
+
+// ParentName returns parent-name. parent-name.
+func (o LTMVirtual) ParentName() (string, error) { return text(o.node, "parent-name") }
 
 // LTMVirtualEdit changes one ltm/virtual in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its

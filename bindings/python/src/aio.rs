@@ -14,7 +14,6 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::thread;
-use std::time::Duration;
 
 use bigip_control::Call;
 use bigip_control::Error as CoreError;
@@ -22,7 +21,6 @@ use bigip_control::blocking;
 use bigip_control::logout;
 use pyo3::prelude::*;
 
-use crate::cache::PyCacheStatus;
 use crate::connection::{PyProviders, drivers_of};
 use crate::device::{PyClaim, read_of};
 use crate::error::{core, raise};
@@ -124,8 +122,9 @@ pub(crate) struct AsyncAdaptor(blocking::Adaptor);
 
 #[pymethods]
 impl AsyncAdaptor {
-    /// Opens an adaptor for the drivers of each authority: one driver, or a
-    /// list in order. No I/O on a device.
+    /// Opens an adaptor with one driver per authority. Use `ListDriver` with
+    /// `rule="ordered"` to combine drivers. A legacy list or tuple of drivers
+    /// uses the same ordered rule. No I/O on a device.
     #[staticmethod]
     #[pyo3(signature = (drivers, providers = None))]
     #[expect(
@@ -257,7 +256,7 @@ impl AsyncDevice {
     }
 
     /// Loads objects into an immutable view, as `Device.load` does.
-    #[pyo3(signature = (kind = None, name = None, *, keys = None, follow = Vec::new(), whole = false, partial = false, max_age = None))]
+    #[pyo3(signature = (kind = None, name = None, *, keys = None, follow = Vec::new(), whole = false, partial = false))]
     #[expect(clippy::too_many_arguments, reason = "the keyword arguments of Python")]
     fn load<'py>(
         &self,
@@ -268,39 +267,33 @@ impl AsyncDevice {
         follow: Vec<String>,
         whole: bool,
         partial: bool,
-        max_age: Option<Duration>,
     ) -> PyResult<Bound<'py, PyAny>> {
+        self.load_kept(py, kind, name, 0.0, keys, follow, whole, partial)
+    }
+
+    /// Awaits a view allowing kept answers less than `max_age` seconds old.
+    /// The cache's own age limit still applies. Zero always reads the source.
+    #[pyo3(signature = (kind = None, name = None, *, max_age, keys = None, follow = Vec::new(), whole = false, partial = false))]
+    #[expect(clippy::too_many_arguments, reason = "the keyword arguments of Python")]
+    fn load_kept<'py>(
+        &self,
+        py: Python<'py>,
+        kind: Option<Kinds>,
+        name: Option<&str>,
+        max_age: f64,
+        keys: Option<Vec<PyKey>>,
+        follow: Vec<String>,
+        whole: bool,
+        partial: bool,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let max_age = crate::connection::cache_age(max_age)?;
         let read = read_of(py, &self.0, kind, name, keys, follow, whole, partial)?;
         let device = self.0.clone();
         spawn(
             py,
-            move |call| device.load_kept(call, read, max_age.unwrap_or(Duration::MAX)),
+            move |call| device.load_kept(call, read, max_age),
             |py, view| object(py, PyView(view)),
         )
-    }
-
-    /// The key of each object of a kind, as `Device.names` does.
-    fn names<'py>(&self, py: Python<'py>, kind: KindName) -> PyResult<Bound<'py, PyAny>> {
-        let device = self.0.clone();
-        spawn(
-            py,
-            move |call| device.names(call, &kind.0),
-            |py, keys| {
-                let keys = keys.into_iter().map(PyKey).collect::<Vec<_>>();
-                Ok(keys.into_pyobject(py)?.unbind())
-            },
-        )
-    }
-
-    /// As `Device.caches`. It does no I/O, so it is not a coroutine.
-    fn caches(&self, py: Python<'_>) -> PyResult<Vec<PyCacheStatus>> {
-        let caches = core(py, self.0.caches())?;
-        Ok(caches.into_iter().map(PyCacheStatus::from).collect())
-    }
-
-    /// As `Device.clear_caches`. It does no I/O, so it is not a coroutine.
-    fn clear_caches(&self, py: Python<'_>) -> PyResult<()> {
-        core(py, self.0.clear_caches())
     }
 
     /// Reads one statistics kind against the supplied view.

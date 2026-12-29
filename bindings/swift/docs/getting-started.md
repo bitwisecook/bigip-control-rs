@@ -1,0 +1,186 @@
+# Getting started with Swift
+
+Use the adaptor to read a saved HTTPS listener, then commit and restore a
+pool-member change on an in-memory device. Both exercises use fixtures.
+
+[Manual](../README.md) · [Errors and recovery](errors-and-recovery.md) ·
+[Glossary](../../../docs/glossary.rst)
+
+## Follow the listener's TLS configuration
+
+<a id="listener-observation-diagram"></a>
+
+<!-- diagram: linked observation-flow -->
+
+![An adaptor load returns a view with saved observations.](../../../docs/guides/observation-flow.svg)
+
+The [SCF source](../../../fixtures/tls-path/bigip.conf) sets the client-side
+profile of `/Shop/checkout` to `/Shop/shop-tls`. Its certificate chain refers
+to `/Shop/shop.crt` and `/Shop/shop.key`.
+
+<a id="listener-scf"></a>
+
+```tcl
+ltm virtual /Shop/checkout {
+    destination /Shop/192.0.2.10:443
+    ip-protocol tcp
+    mask 255.255.255.255
+    profiles {
+        /Common/tcp { }
+        /Shop/shop-tls {
+            context clientside
+        }
+    }
+    source 0.0.0.0/0
+}
+```
+
+From the root of the source checkout, run:
+
+```sh
+cd bindings/swift/Examples/Consumer
+swift run CertificatePath ../../../../fixtures/tls-path/backup.ucs /Shop/checkout
+```
+
+The [complete program](../Examples/Consumer/Sources/CertificatePath/main.swift) follows the profile's references and
+checks the pair. The result describes the saved archive at the time of capture.
+
+<a id="certificate-pair-check"></a>
+
+<!-- example-links: swift-getting-started-certificate -->
+
+```swift
+let matches = try certificate.matches(key)
+```
+
+## Commit and restore a pool member
+
+<a id="checked-pool-diagram"></a>
+
+<!-- diagram: linked execution-flow -->
+
+![The SDK admits a checked run before a driver can send a change.](../../../docs/guides/execution-flow.svg)
+
+[Run the complete pool example](core-workflow.md#run-the-fixture). The member's
+ratio goes from 2 to 5 and back to 2. The other member stays at 1.
+
+Use `await` to load and commit. Draft the edit and inspect the preview synchronously. A task can cancel its wait after the SDK admits the run. [Recover the admitted run](errors-and-recovery.md) if the wait ends early.
+
+Live HTTPS setup also requires checked certificate and key installation and
+removal. That lifecycle is outside the current Swift adaptor API.
+
+<a id="estate-plan-and-preview"></a>
+
+## Plan and preview an estate
+
+Use the [checkout placement](../../../docs/design/checkout-workload.md#estate-placement)
+to map the workload to its LTM and DNS authorities. Create a
+[release plan](../../../swift-api/documentation/bigipapplication/releaseplan/index.html)
+synchronously from the release document. Await an
+[estate preview](../../../swift-api/documentation/bigipestate/estate/index.html)
+to compare the manifest with the drivers you give it.
+
+Run the shared fixtures from the repository root after installing the native SDK library.
+
+```bash
+fixtures="$PWD/fixtures/estate"
+swift run --package-path bindings/swift/Examples/Consumer EstatePlanning \
+  "$fixtures/checkout-two-site-release.json" "$fixtures/checkout-rehearsal.json" "$fixtures/checkout.scf"
+```
+
+[Complete Swift source](../Examples/Consumer/Sources/EstatePlanning/main.swift).
+
+The offline release plan has a canary stage and a promotion. The preview
+uses the saved LTM configuration for the east authority. Three LTM objects
+already match, and three DNS steps are blocked because the example gives no
+DNS driver. Each failed read gives the object, class, delivery and reason.
+
+The preview does not admit a run. Cancelling Swift's wait can leave reads
+to finish. For grouped writes, peer convergence and DNS publication, follow
+the [deployment rehearsal](../../../docs/guides/estate-deployment.md) in a
+binding with an estate executor.
+
+<a id="checked-estate-stage"></a>
+
+## Rehearse a checked estate stage
+
+Use `BigipEstate.CheckedEstate` when a change has an unsubmitted draft for
+each device. Open the adaptor with `Providers.journal(directory)` to retain
+stage state after process exit. This example uses a temporary journal and
+two in-memory LTM fixtures. It has no DNS switch or ConfigSync group.
+
+```swift
+let estate = try CheckedEstate(adaptor: adaptor)
+let stage = try estate.stage(release: "checkout", name: "canary", authorities: ["east-a", "east-b"])
+try stage.use(eastDraft)
+try stage.use(westDraft)
+let stageID = stage.id
+let prepared = try await stage.prepare()
+let ready = try await estate.status(stageID)
+precondition(ready.state == "prepared" && !ready.decided)
+```
+
+Prepare can contact devices. Await `prepared.stop()` to abort before the
+decision, or await `prepared.commit()` to record the decision and switch
+the participants. Keep `stageID` if Swift cancels the wait or a reply goes
+missing. With the previous coordinator stopped, reopen the same journal
+and drivers. Read `estate.status(stageID)`, then await `estate.recover()`
+to continue unfinished stages. Recovery can contact devices. The
+[execution timeline](../../../docs/design/execution-timelines.md#admit-and-commit)
+shows why a cancelled wait alone cannot settle the stage.
+
+Run the complete fixture tests from a source checkout with its native library.
+
+```bash
+swift test --package-path bindings/swift --filter CheckedEstateTests
+```
+
+The stop case keeps both pool member ratios at 2. A successful switch raises
+both ratios to 6. The lost-reply case reopens the journal and brings the second
+ratio to 6 without committing the first switch again. Use the `BigipEstate`
+[reference](../../../swift-api/documentation/bigipestate/checkedestate/index.html)
+for the stage lifecycle and handle lifetime.
+
+<a id="read-serving-cohorts"></a>
+
+## Read serving cohorts and group evidence
+
+Give `CheckedEstate` a `ServingPath` when a DNS wide IP selects between two
+cohorts. Set the DNS management authority, both pool names and each cohort's
+LTM listeners. The declaration keeps their names and does not contact the
+devices. Use the same authorities as the [estate definition](../../../docs/design/estate-definition.md#map-dns-publication-to-the-ha-listener).
+The [deployment sequence](../../../docs/guides/estate-deployment.md#guide-estate-deployment-flow-diagram)
+shows where this read fits.
+
+```swift
+let estate = try CheckedEstate(adaptor: adaptor, servingPaths: [shop])
+let stage = try estate.stage(release: "checkout", name: "review", authorities: writers)
+let cohorts = try await stage.cohorts()
+for observation in cohorts {
+    print(observation.path, observation.live.pool, observation.idle.pool)
+}
+```
+
+A cohort read gives the current DNS observation. The order of the declaration
+does not select the live pool. Preparing and committing a stage have separate
+checks and effects. The read does not push, save or switch anything.
+
+When a stage manages a ConfigSync group, declare its one writer, prior revision
+and management authority for each peer. Use independent evidence for the prior
+revision and accept a possible receiving save only after approval. Await
+`previewSyncGroups()` to inspect the peer evidence. Its native JSON is keyed by
+writer. This declaration and preview do not submit the stage or send a push.
+
+```swift
+try stage.declareSyncGroup(writer: writer, baseline: reviewedBaseline,
+                           trafficGroup: trafficGroup, acceptReceivingSave: receivingSaveApproved)
+print(try await stage.previewSyncGroups())
+```
+
+```bash
+swift test --package-path bindings/swift --filter ServingPathTests
+```
+
+The fixture reads a synthetic wide IP with blue live and green idle, with zero
+writes. A second fixture checks the ConfigSync declaration and save-acceptance
+guard without sending requests. It does not simulate peer convergence.

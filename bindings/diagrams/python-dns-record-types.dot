@@ -1,0 +1,23 @@
+digraph python_dns_record_types {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="Device.load\nLoad from the local SCF"];
+    a [label="WideipA\nA policy for checkout.example.test"];
+    aaaa [label="WideipAaaa\nAAAA policy for checkout.example.test"];
+    aaaa_entry [label="WideipAaaaPool\nNamed AAAA pool entry"];
+    aaaa_pool [label="PoolAaaa\nAAAA pool settings"];
+    aaaa_member [label="PoolAaaaMember\nNamed service target"];
+    cname [label="WideipCname\nCNAME policy for alias.example.test"];
+    cname_entry [label="WideipCnamePool\nNamed CNAME pool entry"];
+    cname_pool [label="PoolCname\nCNAME pool settings"];
+    cname_member [label="PoolCnameMember\nConfigured DNS target name"];
+    view -> a;
+    view -> aaaa;
+    view -> cname;
+    aaaa -> aaaa_entry [label="pools"];
+    aaaa_entry -> aaaa_pool [label="load by pool name"];
+    aaaa_pool -> aaaa_member [label="members"];
+    cname -> cname_entry [label="pools"];
+    cname_entry -> cname_pool [label="load by pool name"];
+    cname_pool -> cname_member [label="members"];
+}

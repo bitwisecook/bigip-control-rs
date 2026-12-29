@@ -231,6 +231,14 @@ impl<'v> Fields<'v> {
         Ok(Links::new(self.0, field, None))
     }
 
+    pub fn links_of_kind<T: Target<'v>>(
+        self,
+        field: &'static str,
+        kind: &'static str,
+    ) -> Result<Links<'v, T>, Error> {
+        Ok(self.links(field)?.with_kind(kind))
+    }
+
     /// The objects that the parts of a field are named after.
     pub fn through<T: Target<'v>>(self, field: &'static str, link: &'static str) -> Links<'v, T> {
         Links::new(self.0, field, Some(link))

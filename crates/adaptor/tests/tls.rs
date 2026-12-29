@@ -4,7 +4,11 @@
 //! The TLS findings read views. REST, tmsh and an archive give the same
 //! certificate fields, and the same SSL profiles.
 
-use std::{collections::BTreeMap, sync::Arc, time::UNIX_EPOCH};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+    time::UNIX_EPOCH,
+};
 
 use bigip_adaptor::{
     Bound, Read, Source, View,
@@ -15,7 +19,7 @@ use bigip_adaptor::{
     tls::{Certificate, Certificates, Side, SslProfile},
 };
 use bigip_call::{Call, Problem};
-use bigip_object::{Kind, ObjectRef};
+use bigip_object::{Kind, ObjectRef, Value};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use bigip_transport::{TmshCarrier, TmshReply, TmshRequest};
 use bigip_transport_file::Bytes;
@@ -310,6 +314,150 @@ fn every_source_describes_the_same_profiles() {
             "server /Shop/to-origin /Common/f5-default Some([])",
         ]
     );
+}
+
+#[test]
+fn a_client_ssl_cipher_string_is_text_and_a_cipher_group_is_a_link() {
+    let read = Read::kind("ltm/profile/client-ssl")
+        .follow("cipher-group.allow")
+        .follow("cipher-group.require")
+        .follow("cipher-group.exclude");
+    let profile = |name: &str| ObjectRef::new("ltm/profile/client-ssl", name);
+    let legacy = profile("/Shop/legacy");
+    let pqc = profile("/Shop/pqc");
+    let group = ObjectRef::new("ltm/cipher/group", "/Common/pqc");
+    for (source, loaded) in [
+        ("REST", view(rest(|_| ()), &read)),
+        ("tmsh", view(TmshCodec::new(Shell(LISTED_PROFILES)), &read)),
+        ("archive", view(archive(&FILES), &read)),
+    ] {
+        // The cipher string stays text, including the operators and the word none.
+        for (reference, expected) in [(&legacy, "ECDHE:!RC4"), (&pqc, "none")] {
+            let found = loaded.observation(reference).unwrap();
+            assert_eq!(
+                found.field("ciphers").value(),
+                Some(&Value::from(expected)),
+                "{source}"
+            );
+        }
+        // The cipher-group field is a link to a separate object.
+        assert_eq!(
+            loaded
+                .get(&pqc)
+                .unwrap()
+                .link("cipher-group")
+                .unwrap()
+                .reference(),
+            &group,
+            "{source}"
+        );
+        // The profile reader uses the string directly, or finds the group in a parent.
+        let profiles = tls::ssl_profiles(&loaded).unwrap();
+        let ciphers = |path: &str| {
+            profiles
+                .iter()
+                .find(|p| p.side == Side::Client && p.path.to_string() == path)
+                .unwrap()
+                .ciphers
+                .as_ref()
+                .unwrap()
+        };
+        assert!(
+            matches!(ciphers("/Shop/legacy"), tls::Ciphers::Suites(suites) if suites == "ECDHE:!RC4"),
+            "{source}"
+        );
+        for path in ["/Shop/pqc", "/Shop/pqc-without-tls13"] {
+            assert!(
+                matches!(ciphers(path), tls::Ciphers::Group(group) if group.to_string() == "/Common/pqc"),
+                "{source} {path}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_client_ssl_server_name_is_text_in_each_source() {
+    let read = Read::kind("ltm/profile/client-ssl");
+    for (source, loaded) in [
+        ("REST", view(rest(|_| ()), &read)),
+        ("tmsh", view(TmshCodec::new(Shell(LISTED_PROFILES)), &read)),
+        ("archive", view(archive(&FILES), &read)),
+    ] {
+        // SNI uses a domain name or wildcard pattern, not an object name.
+        for (path, expected) in [
+            ("/Shop/legacy", "legacy.example.test"),
+            ("/Shop/pqc", "*.example.test"),
+            ("/Shop/pqc-without-tls13", "none"),
+        ] {
+            let reference = ObjectRef::new("ltm/profile/client-ssl", path);
+            let found = loaded.observation(&reference).unwrap();
+            assert_eq!(
+                found.field("server-name").value(),
+                Some(&Value::from(expected)),
+                "{source} {path}"
+            );
+            // A view exposes the field as text and does not make it a link.
+            assert_eq!(
+                loaded.get(&reference).unwrap().value("server-name"),
+                Some(&Value::from(expected)),
+                "{source} {path}"
+            );
+        }
+    }
+}
+
+#[test]
+fn client_ssl_options_retain_the_reported_flags_and_saved_omissions() {
+    let read = Read::kind("ltm/profile/client-ssl");
+    let profile = |path| ObjectRef::new("ltm/profile/client-ssl", path);
+    let legacy = profile("/Shop/legacy");
+    for (source, loaded) in [
+        ("REST", view(rest(|_| ()), &read)),
+        ("tmsh", view(TmshCodec::new(Shell(LISTED_PROFILES)), &read)),
+        ("archive", view(archive(&FILES), &read)),
+    ] {
+        for (reference, expected) in [
+            (
+                profile("/Shop/pqc"),
+                &[
+                    "dont-insert-empty-fragments",
+                    "no-tlsv1.1",
+                    "no-tlsv1",
+                    "no-ssl",
+                ][..],
+            ),
+            (
+                profile("/Shop/pqc-without-tls13"),
+                &["dont-insert-empty-fragments", "no-tlsv1.3"][..],
+            ),
+        ] {
+            let observation = loaded.observation(&reference).unwrap();
+            let options = observation.field("options");
+            // The current model keeps the flag set in one text value. Compare
+            // the members because the carriers need not write the same order.
+            let Some(Value::Text(text)) = options.value() else {
+                panic!("{source} {reference}: expected the reported option text");
+            };
+            let flags = text.trim().trim_start_matches('{').trim_end_matches('}');
+            assert_eq!(
+                flags.split_whitespace().collect::<BTreeSet<_>>(),
+                expected.iter().copied().collect(),
+                "{source} {reference}"
+            );
+        }
+        // The saved legacy stanza leaves options to its parent, whereas the
+        // connected sources report a value in their full-property replies.
+        assert_eq!(
+            loaded
+                .observation(&legacy)
+                .unwrap()
+                .field("options")
+                .value()
+                .is_some(),
+            source != "archive",
+            "{source}"
+        );
+    }
 }
 
 /// One source for more than one load.

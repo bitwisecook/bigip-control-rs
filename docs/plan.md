@@ -6,6 +6,9 @@ State on 2026-12-21. The [design](design/layers.md) is the specification, and [t
 
 ## Rearchitecture checklist
 
+The [agent SDK acceptance checklist](design/agent-sdk-acceptance.md) tracks
+which Control Offsite cases must pass through the published SDK and installed bindings.
+
 Use this checklist for status. A checked item has repeatable evidence for the scope named on that line. A parent stays open while a child is open. Update the checkbox and its evidence in the same change. The [design steps](design/layers.md#the-steps) and [milestones](design/layers.md#milestones) define acceptance. The [implementation notes](#relayering) below retain the details and lab evidence.
 
 ### Foundations and the shared model
@@ -21,6 +24,8 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 
 ### Device onboarding and baseline
 
+- [ ] **Device onboarding guides.** Complete [the shared native and DO setup guide](design/device-onboarding.md) with runnable binding examples. Cover first contact and trust, licence and readiness, software, module provisioning, network and management settings, and HA where supported. Show how to verify the ready device before adding it to an estate. For DO, show extension and schema checks, declaration scope and omissions, task tracking and recovery.
+- [ ] **Ansible and Terraform guides.** After the shared onboarding examples are reviewed, add guides in their respective repositories for native onboarding and DO, then native workloads, classic iApps, iApps LX, BIG-IP Declarative API and AS3. Use each tool's normal entry point. Show preview or check mode, apply, verification and recovery where supported. Identify operations the current host can only preview. Verify examples against the pinned SDK and each tool's local workflow.
 - [ ] **Native onboarding**
   - [x] Verify first contact and password replacement with pinned HTTPS and lost-reply recovery. Expose both through the hosts.
   - [x] Read readiness and running licence evidence. Verify Admin and Operator readiness on both lab guests.
@@ -156,6 +161,22 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 
 ### SDKs, hosts and the remaining compatibility paths
 
+The [binding parity plan](design/binding-parity.md) defines the Rust public API contract, work sequence and release evidence for each language.
+
+#### Control Offsite SDK adoption
+
+The [current engineering handoff](https://github.com/bitwisecook/bigip-estate-reference/blob/90b08d164d2c810dfe427baea0a94ec582351037/docs/engineering-handoff.md) pairs each workflow with its last proved result and remaining evidence. Close SDK gaps against pinned consumer releases, keeping fixture, installed binding and live appliance evidence distinct.
+
+The reference recorded live RRD recovery across local broker and PostgreSQL tracker loss and database promotion. A separate kind test covered tracker Service continuity through tracker pod replacement. Live pool create, modify and delete events reached two regional manager shards with periodic scans disabled, and lab2 monitor state changes had independent device readback. The reference browser passed cross-engine fixtures and an Envoy loopback check with live RRD. Live browser watch recovery through the broker Service and scale qualification remain open.
+
+- [ ] **Inventory and search.** Prove partition, kind and field projections with source-scoped pagination, explicit coverage, named rereads and a pinned revision. Exercise F5Q on that same revision with overlapping names, route domains, unowned resources and incomplete data. Include interrupted scans and continuation refusal after authority or revision changes.
+- [ ] **Support and telemetry.** Qualify translated flows, persistence, priority groups, multi-tier health and RRD watches. Exercise log rotation, gap reporting, cancellation and scoped rereads across carriers. Replay pool configuration and monitor transitions via SDK-backed agent reads with scheduled scans disabled, including a rotation gap and a scoped refresh. Keep structured audit evidence usable with the OpenTelemetry collector down, then verify correlated per-hop latency when export resumes.
+- [ ] **Watch and authority boundaries.** The broker owns the watch lifecycle, upstream coalescing and cadence. Verify cancellation reaches SDK reads and the broker drops a result after a lease epoch changes during that read. Close a watch on navigation, resume through the broker Service, and measure device reads under concurrent load. Keep the existing single-shot exact workload-binding lookup distinct from watch coverage.
+- [ ] **Checked changes and recovery.** Run native and engine-specific acceptance independently. Verify stale readiness, scoped recovery and maintenance across HA, TLS serving paths and encrypted UCS recovery. The [AS3 membership adaptor](https://github.com/bitwisecook/bigip-orchestration/blob/60ee329081815fa918a26694de169c04a0ae1082/docs/as3-membership-adaptor.md) verified the declaration, opaque AS3 revision key and realised member on lab2. The AS3 3.56.0 update, cleanup and current-key dry run hit the internal authentication failure. After the site qualifies a supported AS3 package, prove the exact tenant update using the observed key. Exercise stale-key refusal between the final reread and submission, uncertain submission settlement without a repeat write, and realised pool verification before drain. Use separate acceptance for per-application and Declarative API preconditions.
+- [ ] **TLS renewal evidence.** The reference recovered the original Pebble order after a lost DNS acknowledgement on both lab1 and lab2. The issued serial matched configured identity and fresh handshakes selected by SNI and the reviewed iRule, with independent hostname and chain verification. Carry those proofs through the SDK-backed workflow and exercise drift in the selector or serving target set.
+- [ ] **Cross-stack failure drills.** With the responsible service owners, test mismatched queue and ledger restore, busy-device reassignment and poison offers, revocation during open watches, trust rollover, clock skew and prior-generation evidence, version skew, and contention between bulk reads and urgent changes. Record SDK behavior and the responsible service's evidence for each boundary.
+- [ ] **Release.** Publish a compatibility matrix tied to build, topology, carrier and SDK release. Qualify browser portability and installed native packages independently, then exercise pinned consumers in the reference deployment. The reference CI has checked out all eleven pinned private components and rendered Helm. Full image and chart validation, the isolated K3s deployment and browser ingress checks remain open.
+
 - [x] **9. Bindings**
   - [x] Use the layered connection, driver, view, transaction and secret-provider APIs across native SDKs. Generate models and host schemas from the catalogue.
   - [x] Retire the legacy Rust device/model facades, public direct secret writers, and Python `transport.SCF` and `transport.QKView`. Use the canonical HTTP exchange, raw tmsh driver and archive reader.
@@ -203,7 +224,7 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
 - [x] **Milestone 7.** Prove both boundaries at estate scale, including independent peers, sync, delegated traffic and coordinator recovery.
 - [x] Publish the matching shared-object revision on shared-model main and pin the integration tag.
 - [x] Bootstrap the published sibling pins and pass a locked, offline workspace check across all features and targets from a clean checkout.
-- [ ] Run the complete acceptance suite from published revisions. The [evidence matrix](design/acceptance-evidence.md) has the results for `bigip-control-v3`. That tag does not have the correction of WB-111, so the suite must run again on the next tag.
+- [ ] Run the complete acceptance suite from published revisions. The [evidence matrix](design/acceptance-evidence.md) has the results for `bigip-control-v4`. Two cases need a pair and are open on that tag: the failover that serves changed WAF and Access policies, and the refusal of a WAF copy with `asm-sync` enabled.
 - [x] **10. f5q-rs.** Move queries onto adaptor views and shared archives in a separate migration. The [query source inventory and fixtures](https://github.com/bitwisecook/f5q-rs/blob/main/docs/design/f5/f5-query-sources.md) are on f5q-rs main. REST has no source for a whole configuration. The migration is on f5q-rs main, with the pin at `bigip-control-v3` (`af450302`), and its hosted Rust run passes. The test `an_archive_and_a_device_give_the_same_projection` compares the value and the state of each field for an archive, REST and tmsh, and `an_edit_keeps_the_rest_of_the_text` covers the local edits. In the lab, one application gives the same answers from an SCF, a UCS and a QKView (LAB-41), and queries over REST and tmsh pass (LAB-100, LAB-101).
 - [ ] **14. F5Q and bigip-report on live devices and estates.** James asked for this on 2026-12-24. Both read a device, an estate or an archive through the adaptor and the estate only, never through a driver. They only read for now. A gap in the SDK goes to the chunk that owns the layer. It uses the model of chunk 15, so its reads of an object start when the core part of that chunk is on main. Its connections to a device and an estate can start before. Both chunks come before chunk 10, which reviews their code too.
 - [ ] **15. A typed and linked model in every binding.** James asked for this on 2026-12-24. The design comes to the steward before the build.
@@ -215,14 +236,16 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
   - [ ] The documents of DO, AS3 and FAST have the same form of types, from the schemas that F5 publishes. One reader checks a declaration before a preview. An error names the property, and never the value of a secret.
   - [ ] Every binding gives the installed version, the preview and the result of a task for DO. Rust, C and Node.js have them. The lab has not run them from C and Node.js yet.
   - [ ] A program follows links with the features of its language. From a virtual server it reaches the certificate and the key, reads the serial number, and sees that the two match. The content is parsed.
+  - [x] Resolve VLAN-group member links to their typed targets. The catalogue accepts both VLANs and tunnels on `members`. Keep the existing tunnel-only accessors and use `member_targets` in Python to read both kinds after following `members`. The [Python archive example](../bindings/python/examples/adaptor/inspect_route_links.py) verifies both VLAN names and tags. Archive and canned REST tests verify a mixed group, and native C, C++, Rust and Python tests verify the existing and mixed accessors.
   - [ ] A deep review shows that each binding is as a programmer of its language expects.
   - [ ] Write the page of rules for examples, and bring each example to it. James's rule of 2026-12-24 is for every example in every repository: clear comments in British English, in the manner of ASD-STE100, take the reader through what the example does. Chunk 9 does TypeScript. An example outside the bindings gets its comments when it changes, and chunk 10 checks the rest.
 - [ ] **16. Drivers that nest, with an optional cache.** James asked for this on 2026-12-24, for a program such as F5Q or an agent that can use data that is not current. James widened it the same day: the list of drivers comes out of the adaptor. The changed design comes to the steward before the core changes, and the core of chunk 15 lands first.
   - [x] A list of drivers is itself a driver, with a rule that says how to use the list. A list and a cache nest in any order, such as a cache in front of a list, a cache on one of its drivers, or a list in a list.
   - [x] One transaction uses one driver at the end of the tree, and the journal names that driver. Recovery works after a restart, also with a journal of an earlier version.
-  - [x] Each way to write empties the cache, also the ways that are not a transaction: onboarding, ConfigSync, workloads, files and a reboot.
+  - [ ] Each way to write empties the cache, including onboarding, ConfigSync, workloads, files and a reboot. A partition save currently leaves a warm cache in place. Qualify its invalidation separately.
   - [x] A small wrapper takes a driver and gives the interface of a driver. It reads the names of objects in bulk, keeps the properties of objects, and removes kept data through the driver.
-  - [x] The program chooses the cache and the age of its data in its code. Without that choice nothing is kept, and a view says when its data was read.
+  - [x] The program chooses the cache and the age of its data in its code. Without that choice nothing is kept. The Rust view says when its data was read.
+  - [ ] Preserve the optional observation time across the typed-view protocol and native bindings, including older messages which omit it.
   - [x] The reads that protect a write never come from the cache: the check before the write, the readback, the recovery, the leases and the fences. A test shows it for each one.
 - [ ] **17. Full support for the BigDB variables, `sys db`.** James asked for this on 2026-12-24. The design comes to the steward before the build.
   - [ ] Each command of tmsh for `sys db` has a call, and the REST driver gives the same.
@@ -238,6 +261,39 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
   - [ ] FAST gives an AS3 declaration from a template and its parameters, and uses the same path.
   - [ ] Every binding has the native form, with a commented example.
   - [ ] The lab repeats the preview, a commit, a refused declaration, a lost reply, the inverse and `adopt` on lab1 or lab2, with the public packages of F5. Someone copies them in by hand, because the devices stay off the internet.
+- [ ] **19. Python, architecture and design documentation.** Roll out the reviewed `ObservedObject` pilot across the Python guides, native manuals and API reference, and the rearchitecture's architecture and design documents. Use the same reviewed layout to finish the documentation for every binding.
+  - [ ] Account for every authored Python manual, architecture and design page and every public Python entity, including generated model and document types. Record coverage against the Python exports and rendered page inventory. Use descriptive headings, put signatures and fields early, and link each entity to its architecture, design and usage guides. Expand a shared glossary and link terms where they are used.
+  - [ ] Provide scenarios and syntax-highlighted examples that use the Python APIs. Share diagram sources, use stable fragments for headings, examples and diagrams, and link code names and diagram nodes to definitions. Add glossary hovers where the native renderer supports them. See [documentation diagrams](design/layers.md#documentation-diagrams).
+  - [ ] Review the documentation in British English with the ASD-STE100 guidance. Use short sentences and consistent terms. Give one action in each step. Preserve the exact names, commands and output.
+  - [ ] Document async and sync behaviour on the relevant methods. State what they read or change, the states they accept and produce, and what timeout, cancellation and recovery mean for a run.
+  - [x] Publish the first general Python documentation revision for owner review independently of the live Getting Started captures. The [published reference](https://bitwisecook.github.io/bigip-control-rs/python-api/) and [architecture and design](https://bitwisecook.github.io/bigip-control-rs/docs/design/layers.html) were verified on Pages revision `da9da78c`. Keep full entity coverage and live captures open.
+  - [x] Verify the 13 downloadable manuals at Pages revision `8dac7a28`. Check archive integrity, the native entry pages, local scripts and styles, and shared design and glossary pages. The [published build](https://github.com/bitwisecook/bigip-control-rs/actions/runs/52055268350) includes the complete Swift DocC reference. The broader browser and page coverage checks remain open.
+  - [x] Verify the online native entries and Getting Started links on Pages revision `648a45d6`. Check all 13 online and download links, all 11 guide pages, and the complete Swift download. A Chrome sample of 16 authored and native pages passed in both colour schemes with Dark Reader enabled. See the [published build](https://github.com/bitwisecook/bigip-control-rs/actions/runs/52066219674).
+  - [ ] Verify light and dark browser preferences on the published and downloadable manuals. Check the stand-alone diagrams and diagrams inside pages. Include the shared guides, design pages and each native reference. Check the live revision and record the results.
+  - [ ] Rebuild the native Python reference and downloadable Python manual from the same revision. Include architecture, design and glossary navigation in the package. Verify runnable examples and local links, fragments and diagram targets in the unpacked manual. Check the full generated catalogue output, including entries whose operations the SDK cannot perform. Record evidence and outstanding gaps by page family. Keep the final cross-repository review in Chunk 10.
+  - [ ] Complete the authored native reference for each binding. The first
+    13-manual batch has shared designs, diagrams and glossary navigation.
+    Count native entity coverage separately from portable builds. Continue
+    from the high-use entry points to generated object and document families.
+    Share example source when it verifies the same workflow. Record an
+    explicit capability gap when a binding has no equivalent operation.
+- [ ] **Getting Started in every binding.** Verify the two Python guides in Chunk 19 first. Build the other guides in parallel. Use the same scenarios and shared diagram sources across bindings.
+  - [ ] **Configure an HTTPS listener with the adaptor.** Create the pool, TLS certificate and key, client SSL profile and virtual server. Read back the result. Change the configuration and verify the change. Remove the example objects and TLS assets in dependency order. Use the adaptor for the complete lifecycle.
+  - [x] Verify the [read-only walkthrough preflight](design/acceptance-evidence.md#standalone-https-walkthrough-preflight). Confirm the same member over both pinned management routes and the exact named absence of the planned objects.
+  - [x] Qualify one [checked SDK certificate install](design/acceptance-evidence.md#checked-sdk-certificate-install) with a pinned carrier and a durable committed receipt on the exact tested build.
+  - [x] Verify [protected public input staging](design/acceptance-evidence.md#protected-public-input-staging) with a bounded 25-byte input, matching readback, owned stage retirement and separate forward closure.
+  - [ ] Verify a positive typed key metadata read for the exact named target.
+  - [ ] Qualify checked certificate removal and private-key installation and removal before the connected HTTPS walkthrough. The [checked certificate removal fixture](design/acceptance-evidence.md#checked-sdk-certificate-removal-fixture) verifies the saved attempt and reply boundaries.
+  - [ ] **Deploy an application to an estate.** Show the GTM participant and the HA LTM pair. Identify the LTM writer and peer. Preview the application deployment. Show LTM readiness, peer convergence and the condition for GTM publication. Verify the application result and show how to retire it.
+  - [ ] Show the resulting objects as syntax-highlighted SCF. Include actual BIG-IP web UI screenshots and a client browser screenshot of the demo page served through the documented endpoint. Verify the objects and screenshots against the same deployment.
+  - [ ] Put both guides in each native manual's Getting Started section. Link short snippets to the complete runnable scripts, expected results and public API definitions. Name the fixture and the connected prerequisites. Verify fixture outcomes and offline links. Record device qualification separately.
+  - [x] Add an offline entry for all 13 manuals to the [language index](../bindings/README.md). Share the Node.js guide between JavaScript and TypeScript, and share the Swift and Kotlin guide. The fixture exercises cover the operations each binding exposes. The Tcl typed archive and TLS association examples passed with a fresh pinned package on Tcl 8.6, 9.0 and 9.1. Keep the connected lifecycle, grouped estate and screenshot checks open.
+- [ ] **Error handling and execution diagrams.** Use the shared execution design and give every language a native errors guide.
+  - [ ] Show how to inspect structured errors and preview blockers. Use runnable examples for a refused change, a lost reply and an incomplete operation. Explain which attempts may have reached the device. Show what can be retried, what must be recovered using the saved run and what can be logged.
+  - [ ] Provide linked state diagrams and time-sequence diagrams for application configuration, planning, orchestration, estate, adaptor, driver, transport and device. Show the data, journal boundary, guards, requests and readback. Cover the normal path, refusals, uncertainty and recovery. Verify transitions and timing against the implementation and fixtures.
+- [ ] **Application and estate definition walkthroughs.** Explain how to define an application and an estate. Follow the application from its input fields and placement rules to specific BIG-IP objects and their devices.
+  - [ ] Cover native workloads, classic iApps, iApps LX, the built-in Declarative API and AS3. Show each input form, the supported deployment scope, which objects the workload owns, and what readback can verify. Identify resources whose identity or ownership the engine does not expose.
+  - [ ] Give the worked example a linked topology, an object-to-device table and an animated deployment timeline. Show preview, readiness, change, publication and recovery as applicable. Include a static step-by-step view and verify both views in the offline documentation.
 - [ ] **TypeScript binding, after the rearchitecture.** Start after the milestones, release gates and f5q-rs migration pass. Use the [existing typed Node.js entry points](../bindings/js/typescript.md) as the baseline.
   - [x] Write and review a TypeScript API design before implementation: [typescript.md](design/typescript.md). Use end-to-end onboarding and workload examples to justify names, module boundaries, type inference and narrowing, option objects, and runtime validation. Review promises, cancellation with `AbortSignal`, resource lifetime, structured errors, and precise representations for values such as counters.
   - [x] Step 1 of the order of work: find the run of an earlier process, closed types for states and errors, and refusal of unknown options.
@@ -251,6 +307,7 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
   - [ ] Find duplicate implementations of the same contract across the rearchitecture. Consolidate them in the layer that owns the behavior when callers can share it safely. Document justified differences and verify affected callers, bindings, and older stored data.
   - [ ] Review changed comments for accuracy. Explain invariants, reasons, and constraints the code cannot express, and remove comments that only restate the code.
   - [ ] Reconcile the design documents, manuals, and reference with the running implementation and verified evidence. Update stale terms, APIs, defaults, examples, limitations, and qualification claims. Edit for clarity and update generator inputs for generated material.
+  - [ ] Review diagram coverage across the design, guides, manuals, and reference. The vast majority of pages should show what the subject is and where it fits in the system. Reuse shared diagram sources across bindings, substituting their public API names. Check generated reference templates as well as handwritten pages, and record any groups that need a separate diagram or can use a linked overview. See [documentation diagrams](design/layers.md#documentation-diagrams).
   - [ ] Rebuild the manuals and reference from clean pinned checkouts, verify links and examples, and rerun affected acceptance checks on the final revisions. Record remaining gaps and the evidence for each reviewed area.
 
 ## Relayering
@@ -438,7 +495,7 @@ The protocol's Declarative API inventory and item reads run through the REST dri
 - Connected protocol observations and estate previews use the adaptor readers for native REST, SSH, shell over REST and archives. The adaptor projects the existing wire fields from canonical views. REST checks the named reply and the member and build, and requires positive absence evidence for the requested resource. C and Python REST observations use the same path over the session's original connection. Fixtures cover wrong-object replies, ambiguous 404s, peer movement, and the existing virtual, pool and monitor projections. The connected tmsh fixture exercises the requested fields and the revision digest through the native protocol.
 - Qualify checked named-field secret writes over SSH.
 - The public Rust `ReadSession` API, the `ReadDriver` trait and the managed tmsh read shim are retired. C and Python read handles use the layered archive, REST and tmsh drivers. Callback failures retain the original exception where the binding exposes it. Reads over shell on REST check the pinned member and software build before and after the operation. Rust archive, REST and tmsh examples use the layered carriers. The archive golden checks preserve omitted fields across SCF, UCS and QKView. SSH and HTTPS fixtures cover the projected topology, query warnings and a peer change. The migrated C reader passed all 8,241 catalogue requests over loopback HTTPS. The raw tmsh command preparation now lives in `driver::tmsh::change`. Protocol writers use the shared HTTP and SSH carriers. Live checked named-field secret writes over SSH still require qualification.
-- Device, protocol and binding code use the shared object, secret and delivery types. The old model aliases for object, secret, LTM, kind and object reference are retired. Draft and view code share the adaptor’s typed pool-member endpoint resolver. The wire adapters still emit the title-case delivery strings used by the legacy SDKs. Rust model, orchestrator and protocol tests and the Python binding suite verify these paths.
+- Device, protocol and binding code use the shared object, secret and delivery types. The old model aliases for object, secret, LTM, kind and object reference are retired. Draft and view code share the adaptor’s typed pool-member endpoint resolver. The wire bindings still emit the title-case delivery strings used by the legacy SDKs. Rust model, orchestrator and protocol tests and the Python binding suite verify these paths.
 
 ### Replacements in the core
 
@@ -473,7 +530,7 @@ The local `codex/verified-rearchitecture-integration` branch contains the indepe
 
 On control main at `5aab2345`, a clean checkout resolved both published dependency tags and passed the locked, offline all-feature and all-target workspace check. The protocol manual coverage guard and GCC 16 C++ transport syntax check passed. The next manuals run exposed a JSDoc 4.0.4 parsing error in the adaptor driver parameter. The corrected type comments generated the JavaScript API reference locally. Full manuals, management bindings and release validation remain open.
 
-The manual coverage guard checks the top-level Rust modules and bridge operations. Rustdoc inventory tracks individual Rust types and methods.
+The manual coverage guard checks the top-level Rust modules and native protocol operations. Rustdoc inventory tracks individual Rust types and methods.
 
 ```bash
 cargo clippy --offline -q --workspace --all-features --all-targets -- -D warnings
@@ -484,7 +541,7 @@ timeout 2400 cargo test --offline -q --workspace --all-features --no-fail-fast
 ```
 
 ```bash
-cargo build --offline -q -p bigip-control-bridge -p bigip-control-c && BIGIP_TCLSH=/opt/homebrew/bin/tclsh bash bindings/tests/test-bindings.sh c cpp go swift java kotlin js ts ruby tcl
+cargo build --offline -q -p bigip-control-c && BIGIP_TCLSH=/opt/homebrew/bin/tclsh bash bindings/tests/test-bindings.sh c cpp go swift java kotlin js ts ruby tcl
 ```
 
 ```bash

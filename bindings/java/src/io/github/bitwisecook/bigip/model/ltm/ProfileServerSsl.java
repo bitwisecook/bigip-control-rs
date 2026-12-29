@@ -763,6 +763,17 @@ public final class ProfileServerSsl extends TypedObject implements Named<Profile
     }
 
     /**
+     * c3d-cert-lifespan.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong c3dCertLifespan() {
+        return readInteger("c3d-cert-lifespan");
+    }
+
+    /**
      * c3d-override-cert-start-date.
      *
      * @return the value, or empty when it is not set
@@ -771,6 +782,39 @@ public final class ProfileServerSsl extends TypedObject implements Named<Profile
      */
     public Optional<Boolean> c3dOverrideCertStartDate() {
         return readFlag("c3d-override-cert-start-date");
+    }
+
+    /**
+     * crl.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.CryptoCertValidatorCrl> crl() {
+        return crlLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #crl}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.CryptoCertValidatorCrl>> crlLink() {
+        return readLink("crl", io.github.bitwisecook.bigip.model.sys.CryptoCertValidatorCrl.class);
+    }
+
+    /**
+     * data-0rtt.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> data0rtt() {
+        return readFlag("data-0rtt");
     }
 
     /**

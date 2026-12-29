@@ -168,6 +168,7 @@ pub struct Links<'v, T> {
     field: &'v str,
     /// The link of each part, if the links are parts with settings.
     through: Option<&'v str>,
+    kind: Option<&'static str>,
     target: PhantomData<T>,
 }
 
@@ -183,17 +184,36 @@ impl<'v, T: Target<'v>> Links<'v, T> {
             object,
             field,
             through,
+            kind: None,
             target: PhantomData,
         }
     }
 
+    pub(super) fn with_kind(mut self, kind: &'static str) -> Self {
+        self.kind = Some(kind);
+        self
+    }
+
     pub(super) fn states(&self) -> Vec<Result<Object<'v>, LinkError>> {
-        let Some(link) = self.through else {
-            return self.object.link_states(self.field).collect();
+        self.states_filtered(self.kind)
+    }
+
+    fn states_filtered(&self, filter: Option<&str>) -> Vec<Result<Object<'v>, LinkError>> {
+        let mut states: Vec<_> = if let Some(link) = self.through {
+            let kind = Kind::new(&format!("{}/{}", self.object.kind().path(), self.field));
+            let parts = self.object.parts().filter(|part| *part.kind() == kind);
+            parts.map(|part| part.link(link)).collect()
+        } else {
+            self.object.link_states(self.field).collect()
         };
-        let kind = Kind::new(&format!("{}/{}", self.object.kind().path(), self.field));
-        let parts = self.object.parts().filter(|part| *part.kind() == kind);
-        parts.map(|part| part.link(link)).collect()
+        if let Some(kind) = filter {
+            let view = self.object.view();
+            states.retain(|state| match state {
+                Ok(object) => is(object.kind(), kind),
+                Err(error) => can_be(view, error, kind),
+            });
+        }
+        states
     }
 
     /// Each target.
@@ -212,13 +232,10 @@ impl<'v, T: Target<'v>> Links<'v, T> {
     }
 
     pub(super) fn states_of(&self, kind: &str) -> Vec<Result<Object<'v>, LinkError>> {
-        let view = self.object.view();
-        let mut states = self.states();
-        states.retain(|state| match state {
-            Ok(object) => is(object.kind(), kind),
-            Err(error) => can_be(view, error, kind),
-        });
-        states
+        if self.kind.is_some_and(|selected| selected != kind) {
+            return Vec::new();
+        }
+        self.states_filtered(Some(kind))
     }
 
     /// The full path of each target, also of one that the load did not read.

@@ -15,6 +15,7 @@ import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.time.Instant;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -303,6 +304,28 @@ public final class FileSslKey extends TypedObject implements Named<FileSslKey> {
      */
     public Optional<Link<io.github.bitwisecook.bigip.model.auth.User>> updatedByLink() {
         return readLink("updated-by", io.github.bitwisecook.bigip.model.auth.User.class);
+    }
+
+    /**
+     * acme-provider.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, FileSslKeyAcmeProvider> acmeProvider() {
+        return readParts("acme-provider", FileSslKeyAcmeProvider.class);
+    }
+
+    /**
+     * cert-order-manager.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, FileSslKeyCertOrderManager> certOrderManager() {
+        return readParts("cert-order-manager", FileSslKeyCertOrderManager.class);
     }
 
     /** The words of <code>key-type</code>. */

@@ -1,6 +1,15 @@
 # Move traffic with your own strategy
 
 [Python applications](index.md) · [Release planning](../../../../../docs/design/planning.md) · [Extend an estate](../estate/extension.md)
+[`TrafficControl`](../../../../../python-api/api/bigip_control.release.TrafficControl.html#bigip_control.release.TrafficControl) · [`traffic_stages`](../../../../../python-api/api/bigip_control.release.traffic_stages.html#bigip_control.release.traffic_stages) · [Application design](../../../../../docs/design/application-schema.md)
+
+## Adapt staged shares to device edits
+
+The strategy selects the sequence of shares. The control reads and drafts the settings on each [authority](../../../../../docs/glossary.rst#term-Authority). The checked executor owns applying the stage and verifying its effect.
+
+<a id="traffic-diagram"></a>
+
+![An east canary advances to green at both sites or returns to the preceding allocation after a refusal.](../../../../../docs/guides/blue-green.svg)
 
 `bigip_control.release` has the two parts of a release that a program can replace:
 
@@ -10,6 +19,8 @@
 | `TrafficControl` | The objects of one device | The edits that make one share, and the share that the device has |
 
 A share is the part of the traffic that green has, in basis points. 10000 is all.
+
+## Drive a canary with pool member ratios
 
 The example moves the traffic of two peers with the ratios of two pool members. It uses
 simulated devices.

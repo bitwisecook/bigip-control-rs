@@ -1,0 +1,12 @@
+digraph python_client_ssl_link_states {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    profile [label="ProfileClientSsl\nObserved profile"];
+    profile_links [label="ProfileClientSslLinks\nDirect links"];
+    parent [label="defaults_from\nConfigured parent"];
+    entry [label="ProfileClientSslCertKeyChain\nOne certificate choice"];
+    entry_links [label="Entry links\nCertificate and key targets"];
+    chain [label="chain\nOptional link"];
+    profile -> profile_links -> parent;
+    profile -> entry -> entry_links -> chain;
+}

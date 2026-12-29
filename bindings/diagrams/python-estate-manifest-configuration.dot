@@ -1,0 +1,16 @@
+digraph python_estate_manifest_configuration {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.32];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    desired [label="DesiredObject\nMatches the identity and configuration"];
+    configuration [label="Configuration\nChooses a typed value"];
+    pool [label="PoolConfiguration\nMembers and monitors"];
+    member [label="PoolMemberSpec\nEndpoint and optional name"];
+    listener [label="ListenerConfiguration\nDestination and linked objects"];
+    monitor [label="MonitorConfiguration\nInterval and timeout"];
+    rule [label="RuleConfiguration\niRule source text"];
+    dns [label="DNSConfiguration\nPool or wide IP record type"];
+    desired -> configuration -> {pool listener dns};
+    pool -> member;
+    pool -> monitor [style=dashed];
+    listener -> rule [style=dashed];
+}

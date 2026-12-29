@@ -1,0 +1,17 @@
+digraph python_object_fields {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.32];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    record [label="Record\nHolds the stored value shape"];
+    field [label="Value\nReads a Python field"];
+    object_type [label="ObjectT\nKeeps the graph object type"];
+    value_type [label="T\nKeeps the field result type"];
+    string [label="text\nConverts to Python text"];
+    number [label="number\nAccepts an integer"];
+    flag [label="flag\nAccepts a Boolean"];
+    address [label="address\nReads an IP without a port"];
+    destination [label="destination\nReads an IP and port"];
+    refused [label="NotRecognisedError\nReports a refused value"];
+    record -> field;
+    object_type -> field -> value_type;
+    field -> {string number flag address destination refused};
+}

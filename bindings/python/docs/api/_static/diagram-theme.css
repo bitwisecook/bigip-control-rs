@@ -1,0 +1,54 @@
+/* SPDX-License-Identifier: MIT */
+
+svg[data-manual-diagram] {
+  color-scheme: light dark;
+  background-color: #f6f9fc;
+}
+
+@media (prefers-color-scheme: dark) {
+  svg[data-manual-diagram] {
+    background-color: #172534;
+  }
+
+  svg[data-manual-diagram] :is(text, tspan) {
+    fill: #edf4fc;
+  }
+
+  svg[data-manual-diagram] [stroke]:not([stroke="none"]):not([stroke="transparent"]) {
+    stroke: #95aec8;
+  }
+
+  svg[data-manual-diagram] :is(.edge, marker) polygon:not([fill="none"]),
+  svg[data-manual-diagram] marker path:not([fill="none"]) {
+    fill: #95aec8;
+  }
+
+  svg[data-manual-diagram] .node [fill]:not([fill="none"]):not([fill="transparent"]):not(text):not(tspan),
+  svg[data-manual-diagram] [fill="#f3f6fb"] {
+    fill: #263d55;
+  }
+
+  svg[data-manual-diagram] .graph > [fill="white"],
+  svg[data-manual-diagram] [fill="#f5f8fc"] {
+    fill: #172534;
+  }
+
+  svg[data-manual-diagram] .node [fill="#c5e1fc"],
+  svg[data-manual-diagram] .node [fill="#ddeaff"] {
+    fill: #315571;
+  }
+
+  svg[data-manual-diagram] .node [fill="#fff3db"],
+  svg[data-manual-diagram] .node [fill="#fff0db"],
+  svg[data-manual-diagram] .node [fill="#f5f2e8"] {
+    fill: #533d28;
+  }
+
+  svg[data-manual-diagram] .node [fill="#dcf4e3"] {
+    fill: #244d41;
+  }
+
+  svg[data-manual-diagram] a:focus-visible {
+    outline: 2px solid #f7c96a;
+  }
+}

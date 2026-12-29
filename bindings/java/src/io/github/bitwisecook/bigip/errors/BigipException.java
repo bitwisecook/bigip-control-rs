@@ -36,7 +36,8 @@ import io.github.bitwisecook.bigip.Json;
  *
  * <p>{@link #retryable()} is the one retry question. A wait that stops is not this type: an
  * interrupt or a cancelled future gives the JDK {@link CancellationException}, and
- * {@code orTimeout} gives the JDK {@link java.util.concurrent.TimeoutException}. The run continues.
+ * {@code orTimeout} gives the JDK {@link java.util.concurrent.TimeoutException}. Before admission,
+ * a stopped request sends no mutation. After admission, use the admitted run to inspect its outcome.
  *
  * <p>No value of this type or of its fields is null. An absent field is empty. {@link #getCause()}
  * gives the error of the layer below, also a {@code BigipException}.

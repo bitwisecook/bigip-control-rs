@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Checked execution and recovery timeline</title>
+  <link rel="stylesheet" href="../../../style.css">
+  <link rel="stylesheet" href="deployment-timeline.css">
+  <script defer src="checkout-timeline.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Checked execution and recovery timeline</h1>
+    <p>Follow the evidence from application input to an admitted run. Compare an acknowledged change with a reply that leaves the run in doubt.</p>
+    <p><a href="../execution-timelines.html#checked-execution-sequence">Open the static diagram and guide</a></p>
+    <nav aria-label="Checked execution and recovery timeline phases">
+      <ol>
+        <li><a href="#plan">Plan</a></li>
+        <li><a href="#read">Read</a></li>
+        <li><a href="#admit">Admit</a></li>
+        <li><a href="#send">Send</a></li>
+        <li><a href="#settle">Settle</a></li>
+      </ol>
+    </nav>
+    <div id="timeline-controls" hidden>
+      <button type="button" id="previous">Previous</button>
+      <button type="button" id="next">Next</button>
+      <button type="button" id="play">Play</button>
+      <button type="button" id="pause">Pause</button>
+      <button type="button" id="show-all" aria-pressed="false">Show all phases</button>
+      <p id="phase-status" role="status"></p>
+    </div>
+    <section id="plan" class="phase">
+      <h2>1. Build the proposed change</h2>
+      <p>Application configuration supplies the desired values. The planner compares them with observations. The orchestrator uses the estate to select authorities and order participant work.</p>
+      <p><a href="../execution-timelines.html#preview-and-qualification">Preview and qualification</a></p>
+    </section>
+    <section id="read" class="phase">
+      <h2>2. Establish current evidence</h2>
+      <p>The adaptor selects the native read. The driver encodes it. The transport carries it to the device and returns the reply. The preview records proposed effects and blockers. Qualification can refuse stale evidence.</p>
+      <p><a href="../execution-timelines.html#preview-and-qualification">Read and qualify the proposal</a></p>
+    </section>
+    <section id="admit" class="phase">
+      <h2>3. Record the run and its attempt</h2>
+      <p>The executor records admission and the request identity. It records the attempt before the scoped send. Keep the run ID if the caller stops waiting.</p>
+      <p><a href="../execution-timelines.html#admit-and-commit">Admission and commit</a></p>
+    </section>
+    <section id="send" class="phase">
+      <h2>4. Send the scoped operation</h2>
+      <p>The adaptor selects the native operation and the driver prepares the request. The transport send is the first point at which this attempt can change the device. Estate preparation can perform prerequisite writes. The estate records its switch decision before switching participants.</p>
+      <p><a href="../layers.html#two-phases-with-a-durable-decision">Estate decision and switch</a></p>
+    </section>
+    <section id="settle" class="phase">
+      <h2>5. Resolve the result with evidence</h2>
+      <p>Use the reply and qualified readback to settle the result. If delivery is possible and the outcome is unknown, reopen the same run and inspect the recorded receipt, target or task. Hold the attempt while its effect is unknown.</p>
+      <p><a href="../execution-timelines.html#recover-an-uncertain-result">Recover an uncertain result</a></p>
+    </section>
+  </main>
+</body>
+</html>

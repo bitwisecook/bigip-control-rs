@@ -1,0 +1,18 @@
+digraph python_synchronous_transaction {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    transaction [label="One device transaction"];
+    preview [label="Preview local evidence"];
+    load [label="Read missing baseline"];
+    qualify [label="Check current evidence"];
+    prepare [label="Prepare before the switch"];
+    submit [label="Admit a run"];
+    outcome [label="Read the outcome of that run"];
+    transaction -> preview [label="Add local edits"];
+    preview -> load [label="Read requirements"];
+    load -> qualify;
+    qualify -> prepare [label="Choose when to switch"];
+    qualify -> submit [label="Start checked execution"];
+    submit -> outcome [label="Wait for the result"];
+}

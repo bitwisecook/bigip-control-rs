@@ -5,18 +5,21 @@ ltm profile client-ssl Common/clientssl {
     options { dont-insert-empty-fragments no-tlsv1.1 no-tlsv1 no-ssl }
 }
 ltm profile client-ssl Shop/pqc {
+    server-name "*.example.test"
     cipher-group Common/pqc
     ciphers none
     defaults-from Common/clientssl
     options { dont-insert-empty-fragments no-tlsv1.1 no-tlsv1 no-ssl }
 }
 ltm profile client-ssl Shop/pqc-without-tls13 {
+    server-name none
     cipher-group Common/pqc
     ciphers none
     defaults-from Shop/pqc
     options { dont-insert-empty-fragments no-tlsv1.3 }
 }
 ltm profile client-ssl Shop/legacy {
+    server-name legacy.example.test
     cipher-group none
     ciphers ECDHE:!RC4
     defaults-from Common/clientssl

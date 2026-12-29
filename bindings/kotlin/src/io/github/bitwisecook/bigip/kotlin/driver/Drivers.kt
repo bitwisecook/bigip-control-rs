@@ -3,6 +3,9 @@
 
 package io.github.bitwisecook.bigip.kotlin.driver
 
+import io.github.bitwisecook.bigip.adaptor.RestInventory
+import io.github.bitwisecook.bigip.driver.InventoryRequest as JavaInventoryRequest
+import io.github.bitwisecook.bigip.kotlin.adaptor.Providers
 import io.github.bitwisecook.bigip.driver.ArchiveDriver as JavaArchiveDriver
 import io.github.bitwisecook.bigip.driver.ArchiveFormat
 import io.github.bitwisecook.bigip.driver.Driver as JavaDriver
@@ -12,41 +15,92 @@ import io.github.bitwisecook.bigip.driver.TmshDriver as JavaTmshDriver
 import io.github.bitwisecook.bigip.driver.TmuiDriver as JavaTmuiDriver
 import io.github.bitwisecook.bigip.kotlin.transport.Connection
 import io.github.bitwisecook.bigip.secret.SecretToken
+import kotlin.time.Duration
+import kotlin.time.toJavaDuration
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.future.await
 
 /**
- * A driver of the adaptor. A [ConnectedDriver] uses a [Connection]. A [CachedDriver] and a [DriverList]
- * use other drivers. Give one driver, or a list of drivers in order, for
- * each authority to [io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor.open]. A driver is the list
- * of itself, so a map can hold a driver or a list.
+ * A driver of the adaptor. Create a leaf over a [Connection] or use [ordered]
+ * to combine drivers as one managed driver. Register it with
+ * [io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor.openDrivers].
+ * [io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor.open] accepts existing maps
+ * with a driver or a list for each authority.
+ *
+ * <a id="kotlin-driver-composition"></a>
+ *
+ * <a href="../../../../docs/design/api/adaptor.html#driver-composition-diagram"><img src="../../../../docs/design/diagrams/driver-composition.svg" alt="One authority has a driver tree with an optional cache."/></a>
+ *
+ * Keep the outer handle in a `use` block until you register it. The adaptor retains its
+ * own reference. [io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor.device] selects the
+ * authority synchronously. A read such as [io.github.bitwisecook.bigip.kotlin.adaptor.Device.load]
+ * suspends and uses fresh evidence.
+ *
+ * <a href="../../../../bindings/kotlin/docs/core-workflow.html#run-the-fixture">Run the Kotlin pool fixture with a REST driver</a>.
  */
 sealed class Driver : Iterable<Driver> {
+    /** The connection of a leaf. A composed driver has no direct connection. */
+    abstract val connection: Connection
+
     internal abstract val java: JavaDriver
 
     override fun iterator(): Iterator<Driver> = listOf(this).iterator()
-}
-
-/** A driver over a [Connection]. */
-sealed class ConnectedDriver : Driver() {
-    /** The connection of the driver. */
-    abstract val connection: Connection
 
     /**
-     * The name of the driver, or null for the name of the type, such as `rest`. A device cannot have two
-     * drivers with one name. The name is the source of each fact, and the journal keeps it for a recovery.
+     * Retains this driver in an observation cache. Use
+     * [io.github.bitwisecook.bigip.kotlin.adaptor.Device.loadKept] to allow cached evidence.
+     * Default loads and checked changes use fresh evidence.
+     *
+     * @param maxAge oldest allowed answer, rounded down to milliseconds
+     * @param maxBytes approximate byte limit. Zero keeps no answers.
      */
-    abstract val name: String?
+    fun cached(maxAge: Duration, maxBytes: Long): ComposedDriver {
+        require(maxAge.isFinite() && !maxAge.isNegative()) { "Maximum age must be finite and non-negative" }
+        return ComposedDriver(java.cached(maxAge.toJavaDuration(), maxBytes))
+    }
+
+    companion object {
+        /**
+         * Creates one managed driver without contacting the source. It retains its children.
+         * Primary reads fall back after a refusal to send. Checked writes use the first route
+         * that carries the whole change.
+         */
+        fun ordered(drivers: List<Driver>): ComposedDriver = ComposedDriver(JavaDriver.ordered(drivers.map { it.java }))
+    }
+}
+
+/**
+ * Owns one managed driver without a direct transport. An adaptor or cache that retains
+ * this driver can keep using its own reference after [close].
+ */
+class ComposedDriver internal constructor(override val java: JavaDriver.Composed) : Driver(), AutoCloseable {
+    override val connection: Connection
+        get() = throw UnsupportedOperationException("The composed driver has no direct connection")
+
+    override fun close() = java.close()
+}
+
+/** One exact partition and catalogue kind with field projection and explicit row limits. */
+data class InventoryRequest(
+    val authority: String,
+    val kind: String,
+    val partition: String,
+    val fields: List<String> = emptyList(),
+    val pageSize: Int = 100,
+    val maxRows: Int = 1000,
+) {
+    internal fun java() = JavaInventoryRequest(authority, kind, partition, fields, pageSize, maxRows)
 }
 
 /** The iControl REST driver, for reads and writes, with the [tmui] driver of the same device as an option. */
-class RestDriver(
-    override val connection: Connection,
-    val tmui: TmuiDriver? = null,
-    override val name: String? = null,
-) : ConnectedDriver() {
+class RestDriver(override val connection: Connection, val tmui: TmuiDriver? = null) : Driver() {
     override val java: JavaRestDriver = JavaRestDriver(connection.java).let { rest ->
-        val withTmui = tmui?.let { rest.withTmui(it.java) } ?: rest
-        name?.let(withTmui::withName) ?: withTmui
+        tmui?.let { rest.withTmui(it.java) } ?: rest
     }
+
+    /** Reads selected running fields for discovery. Cancellation ends the native wait. */
+    suspend fun inventory(request: InventoryRequest, providers: Providers = Providers.inMemory()): RestInventory =
+        coroutineScope { java.inventory(request.java(), providers.java(this)).await() }
 }
 
 /**
@@ -58,21 +112,17 @@ class TmshDriver(
     val tmui: TmuiDriver? = null,
     val asm: Connection? = null,
     val shell: Connection? = null,
-    override val name: String? = null,
-) : ConnectedDriver() {
+) : Driver() {
     override val java: JavaTmshDriver = JavaTmshDriver(connection.java).let { tmsh ->
         val withTmui = tmui?.let { tmsh.withTmui(it.java) } ?: tmsh
         val withAsm = asm?.let { withTmui.withAsm(it.java) } ?: withTmui
-        val withShell = shell?.let { withAsm.withShell(it.java) } ?: withAsm
-        name?.let(withShell::withName) ?: withShell
+        shell?.let { withAsm.withShell(it.java) } ?: withAsm
     }
 }
 
 /** The tmctl statistics driver over a shell connection. Pair it with a REST or tmsh driver. */
-class TmctlDriver(override val connection: Connection, override val name: String? = null) : ConnectedDriver() {
-    override val java: JavaTmctlDriver = JavaTmctlDriver(connection.java).let { tmctl ->
-        name?.let(tmctl::withName) ?: tmctl
-    }
+class TmctlDriver(override val connection: Connection) : Driver() {
+    override val java: JavaTmctlDriver = JavaTmctlDriver(connection.java)
 }
 
 /**
@@ -84,12 +134,10 @@ class ArchiveDriver(
     override val connection: Connection,
     val format: ArchiveFormat? = null,
     val passphrase: SecretToken? = null,
-    override val name: String? = null,
-) : ConnectedDriver() {
+) : Driver() {
     override val java: JavaArchiveDriver = JavaArchiveDriver(connection.java).let { archive ->
         val withFormat = format?.let(archive::withFormat) ?: archive
-        val withPassphrase = passphrase?.let(withFormat::withPassphrase) ?: withFormat
-        name?.let(withPassphrase::withName) ?: withPassphrase
+        passphrase?.let(withFormat::withPassphrase) ?: withFormat
     }
 }
 

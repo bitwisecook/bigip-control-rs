@@ -1,0 +1,25 @@
+digraph python_onboarding_management {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    document [label="onboarding.parse
+Read the whole declaration"];
+    address [label="ManagementIp
+Requested address and prefix"];
+    route [label="ManagementRoute
+Requested management route"];
+    module [label="Provision
+Requested module levels"];
+    addr_view [label="sys.ManagementIp
+Projected address key"];
+    route_view [label="sys.ManagementRoute
+Projected management route"];
+    archive [label="ArchiveDriver
+Read a saved configuration"];
+    module_view [label="sys.Provision
+Typed level for one module"];
+    document -> address -> addr_view;
+    document -> route -> route_view;
+    document -> module;
+    module -> module_view [label="requested"];
+    archive -> module_view [label="saved"];
+}

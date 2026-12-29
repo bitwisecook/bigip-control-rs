@@ -1,0 +1,13 @@
+digraph python_as3_persistence {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    service [label="ServiceHttp\nRead declared persistence references"];
+    persist [label="Persist.persistence_method\nIdentify the persistence variant"];
+    cookie [label="PersistCookie\nDeclared cookie method and name"];
+    insert [label="PersistCookieInsert\nTTL and cookie flags"];
+    source [label="PersistSourceAddress\nDeclared source mask and duration"];
+    service -> persist [label="read named choices"];
+    persist -> cookie [label="primary"];
+    cookie -> insert [label="insert method"];
+    persist -> source [label="fallback"];
+}

@@ -4,11 +4,12 @@
 // The types of the adaptor in both entries. `tsc` checks this file, and `node` runs it.
 
 import {
-  Adaptor, BigipError, CachedDriver, Connection, DriverList, FixtureDevice, InDoubtError, InvalidError, Pending, RefusedError,
-  RestDriver, SecretToken, TmctlDriver, TmshDriver, isRetryable, type AttemptRecord, type CacheStatus, type Claim, type DeviceRef, type OperationRef, type Field, type InPlaceOwner, type IrreversibleStep, type ObservedObject, type Outcome, type Prepared, type Preview, type PreviewWarning,
+  Adaptor, BigipError, Connection, FixtureDevice, InDoubtError, InvalidError, Pending, RefusedError,
+  RestDriver, SecretToken, TmctlDriver, TmshDriver, isRetryable, type AttemptRecord, type Claim, type DeviceRef, type OperationRef, type Field, type InPlaceOwner, type IrreversibleStep, type ObservedObject, type Outcome, type Prepared, type Preview, type PreviewWarning,
   type Statistics,
   type OrderedGroup, type Run, type RunStatus, type SourceDifference, type SourceValue, type Value, type View,
 } from "bigip-control";
+import { CachedDriver, ListDriver } from "bigip-control/driver";
 import * as sync from "bigip-control/sync";
 
 function check(condition: boolean, message: string): void {
@@ -50,21 +51,6 @@ function declaredTypes(device: import("bigip-control").Device, syncDevice: sync.
   const immediate: sync.Draft = syncDevice.workloads.declared(document, options);
   return [draft, immediate];
 }
-async function cacheTypes(device: import("bigip-control").Device, syncDevice: sync.Device, view: View) {
-  const cached = new CachedDriver(new RestDriver(Connection.https("a", "b")), { maxAge: 60_000 });
-  const rest: RestDriver = cached.driver;
-  const both = new DriverList([cached, new TmshDriver(Connection.ssh("a", "b", "c"))]);
-  const drivers: import("bigip-control").Drivers = { "east-a": [new CachedDriver(both, { maxAge: 1 }), rest] };
-  const syncRest = new sync.RestDriver(sync.Connection.https("a", "b"));
-  const syncDrivers: sync.Drivers = { "east-a": new sync.DriverList([new sync.CachedDriver(syncRest, { maxAge: 1 })]) };
-  const names: readonly import("bigip-control").Key<"ltm/pool">[] = await device.names("ltm/pool");
-  const immediate: readonly sync.Key<"ltm/pool">[] = syncDevice.names("ltm/pool", { timeout: 500 });
-  const [status]: readonly CacheStatus[] = [...device.caches(), ...syncDevice.caches()];
-  const time: Date | null = view.readAt;
-  // @ts-expect-error A cache needs its limit.
-  const without = () => new CachedDriver(rest, {});
-  return [drivers, syncDrivers, names, immediate, status?.hits, time, without];
-}
 function statisticsDrivers(https: Connection, syncHttps: sync.Connection) {
   const drivers: import("bigip-control").Drivers = {
     "east-a": [new TmctlDriver(Connection.shellOverRest(https)), new RestDriver(https)],
@@ -73,6 +59,31 @@ function statisticsDrivers(https: Connection, syncHttps: sync.Connection) {
     "east-a": [new sync.TmctlDriver(sync.Connection.shellOverRest(syncHttps)), new sync.RestDriver(syncHttps)],
   };
   return [drivers, syncDrivers];
+}
+
+function composedDrivers(
+  asyncConnection: Connection, syncConnection: sync.Connection,
+  device: import("bigip-control").Device, syncDevice: sync.Device,
+) {
+  const rest = new RestDriver(asyncConnection);
+  const tmsh = new TmshDriver(asyncConnection);
+  const composed: import("bigip-control").Drivers = {
+    east: new CachedDriver(new ListDriver([rest, tmsh], "ordered"), { maxAgeMilliseconds: 1_000 }),
+  };
+  const syncRest = new sync.RestDriver(syncConnection);
+  const syncTmsh = new sync.TmshDriver(syncConnection);
+  const blocking: sync.Drivers = {
+    east: new sync.CachedDriver(new sync.ListDriver([syncRest, syncTmsh], "ordered"), { maxAgeMilliseconds: 1_000 }),
+  };
+  // @ts-expect-error An explicit composition only supports the ordered rule.
+  void (() => new ListDriver([rest], "parallel"));
+  // @ts-expect-error A kept load needs a per-call age limit.
+  void (() => device.loadKept({ kind: "ltm/pool" }));
+  // @ts-expect-error A driver tree has no raw REST route.
+  void (() => new ListDriver([rest], "ordered").route("/mgmt/tm/ltm/pool"));
+  const pending: Promise<View> = device.loadKept({ kind: "ltm/pool", maxAgeMilliseconds: 500 });
+  const result: View = syncDevice.loadKept({ kind: "ltm/pool", maxAgeMilliseconds: 500, timeout: 500 });
+  return { composed, blocking, pending, result };
 }
 
 {

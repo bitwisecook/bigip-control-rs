@@ -1,0 +1,13 @@
+digraph python_onboarding_bgp {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    block [label="onboarding.RoutingBgp\nRead a local BGP declaration"];
+    family [label="RoutingBgpAddressFamilies\nSelect the declared address family"];
+    redistribution [label="RoutingBgpAddressFamiliesRedistributionList\nRead the routing source and route map"];
+    restart [label="RoutingBgpGracefulRestart\nRead the configured restart timers"];
+    native [label="model.net.RoutingBgp\nRead the projected router settings"];
+    domain [label="RoutingBgpLinks.route_domain\nInspect the named domain link"];
+    block -> family -> redistribution;
+    block -> restart;
+    block -> native -> domain;
+}

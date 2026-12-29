@@ -6,20 +6,50 @@ This page is part of the [design](workspace.md). The [language manuals](../../bi
 
 Every BIG-IP object has one common form: a kind, usually a name, and links to other objects. The parsers, the drivers, the planner and every binding use the same model. A link points to the object and not to its name. Thus a new name reaches every user of the object.
 
-```python
-pool = view.ltm.virtuals["/Common/checkout"].default_pool
+## Read evidence and draft changes
 
-pool.kind          # "ltm/pool"
-pool.name          # "/Common/web"
-for use in pool.used_by:
-    print(use.object, use.field)    # ltm virtual /Common/checkout default_pool
+An [observation](../glossary.rst#term-Observation) holds the result of a
+particular read or the evidence supplied by a fixture. A [view](../glossary.rst#term-View)
+makes the observations available as typed objects and links. Preserve a link's
+resolution reason when its destination is unavailable. A missing target in a
+view does not establish that it is absent on the appliance.
+
+<a id="observation-flow-diagram"></a>
+
+<!-- diagram: linked observation-flow -->
+
+![An explicit load returns a view. A draft and the starting evidence feed a preview. Checked execution requires separate admission.](../guides/observation-flow.svg)
+
+[Diagram source](../guides/observation-flow.dot) · [References and identities](#identifiers) ·
+[Draft changes](#changes-to-objects) · [Apply a checked change](layers.md#virtual-transactions)
+
+<a id="follow-a-pool-example"></a>
+
+Inspect a listener and its default pool without opening a network connection.
+Run from the repository root with the Python binding installed.
+
+<!-- example-links: follow-a-pool -->
+
+```python
+from bigip_control import Adaptor, Connection
+from bigip_control.model import ltm
+
+adaptor = Adaptor.open({"site": Connection.file("fixtures/checkout.scf")})
+view = adaptor.device("site").load(ltm.Virtual, "/Common/checkout", follow=["default_pool"])
+listener = view.get(ltm.Virtual, "/Common/checkout")
+assert listener is not None and listener.default_pool is not None
+print(listener.default_pool.name)
 ```
+
+[Python `View`](https://bitwisecook.github.io/bigip-control-rs/python-api/api/bigip_control.View.html#bigip_control.View) ·
+[Python `ObjectRef`](https://bitwisecook.github.io/bigip-control-rs/python-api/api/bigip_control.model.objects.ObjectRef.html#bigip_control.model.objects.ObjectRef) ·
+[Python model and transaction guide](../../bindings/python/docs/adaptor.md#read-an-object-and-follow-its-links)
 
 Three words have one meaning on every page:
 
 | Word | Meaning |
 |---|---|
-| Device | A live BIG-IP, or an archive, that you can [read](api/adapter.md) |
+| Device | A live BIG-IP, or an archive, that you can [read](api/adaptor.md) |
 | View | The objects that one load returned. A view never changes. |
 | [Draft](#changes-to-objects) | The changes to one view. A draft is the only way to make a change. |
 

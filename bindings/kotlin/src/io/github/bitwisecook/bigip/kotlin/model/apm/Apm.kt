@@ -3586,6 +3586,10 @@ val PolicyAccessPolicy.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.a
 val PolicyAccessPolicy.type: ValueOrText<PolicyAccessPolicy.Type>?
     get() = type().orElse(null)
 
+/** oneshot-macro. Default: `false`. */
+val PolicyAccessPolicy.oneshotMacro: Boolean?
+    get() = oneshotMacro().orElse(null)
+
 /**
  * Edits a `apm/policy/access-policy` in this transaction, in a block or with the edit that it
  * returns. No I/O.
@@ -7241,6 +7245,46 @@ val ProfileAccess.domainGroups: Map<String, ProfileAccessDomainGroup>
 /** log-settings. */
 val ProfileAccess.logSettings: Links<LogSetting>
     get() = logSettings()
+
+/** cpc-check-interval. */
+val ProfileAccess.cpcCheckInterval: Long?
+    get() = cpcCheckInterval().orNull()
+
+/** cpc-inspection-enabled. */
+val ProfileAccess.cpcInspectionEnabled: Boolean?
+    get() = cpcInspectionEnabled().orElse(null)
+
+/** cpc-log-level. */
+val ProfileAccess.cpcLogLevel: ValueOrText<ProfileAccess.CpcLogLevel>?
+    get() = cpcLogLevel().orElse(null)
+
+/** customization-key. */
+val ProfileAccess.customizationKey: String?
+    get() = customizationKey().orElse(null)
+
+/** enforce-policy. */
+val ProfileAccess.enforcePolicy: Boolean?
+    get() = enforcePolicy().orElse(null)
+
+/** kerberos-auth-name. */
+val ProfileAccess.kerberosAuthName: String?
+    get() = kerberosAuthName().orElse(null)
+
+/** named-scope. */
+val ProfileAccess.namedScope: String?
+    get() = namedScope().orElse(null)
+
+/** samesite-cookie. */
+val ProfileAccess.samesiteCookie: Boolean?
+    get() = samesiteCookie().orElse(null)
+
+/** samesite-cookie-attr-value. */
+val ProfileAccess.samesiteCookieAttrValue: ValueOrText<ProfileAccess.SamesiteCookieAttrValue>?
+    get() = samesiteCookieAttrValue().orElse(null)
+
+/** webtop-redirect-on-root-uri. */
+val ProfileAccess.webtopRedirectOnRootUri: Boolean?
+    get() = webtopRedirectOnRootUri().orElse(null)
 
 /**
  * Edits a `apm/profile/access` in this transaction, in a block or with the edit that it returns. No

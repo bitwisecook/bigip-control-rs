@@ -22,19 +22,82 @@ type Estate struct{ h *handle }
 
 // Estate opens an estate without a DNS traffic-switch definition. It does no I/O.
 func (adaptor *Adaptor) Estate() (*Estate, error) {
+	return adaptor.EstateWithServingPaths(nil)
+}
+
+// EstateListener identifies the listener of one cohort on an authority.
+type EstateListener struct {
+	Authority     string
+	VirtualServer string
+}
+
+// EstateCohort is a DNS pool and the listeners that serve it.
+type EstateCohort struct {
+	Pool      string
+	Listeners []EstateListener
+}
+
+// EstateServingPath is a Wide IP with two cohorts on one DNS authority.
+type EstateServingPath struct {
+	Name    string
+	DNS     string
+	WideIP  string
+	Cohorts [2]EstateCohort
+}
+
+// EstateWithServingPaths opens an estate with reviewed DNS traffic paths.
+// The paths are copied and opening the estate does no device I/O.
+func (adaptor *Adaptor) EstateWithServingPaths(paths []EstateServingPath) (*Estate, error) {
 	ptr, ok := adaptor.h.use()
 	if !ok {
 		return nil, closedError("adaptor")
 	}
 	defer adaptor.h.done()
+	var args memory
+	defer args.release()
+	native := args.servingPaths(paths)
+	if args.err != nil {
+		return nil, args.err
+	}
 	var estate *C.bigip_estate
 	var problem *C.bigip_error
-	if C.bigip_estate_open((*C.bigip_adaptor)(ptr), nil, 0, &estate, &problem) != C.BIGIP_SUCCEEDED {
+	if C.bigip_estate_open((*C.bigip_adaptor)(ptr), native, C.size_t(len(paths)), &estate, &problem) != C.BIGIP_SUCCEEDED {
 		return nil, failure(problem)
 	}
 	opened := &Estate{newHandle(unsafe.Pointer(estate), func(p unsafe.Pointer) { C.bigip_estate_free((*C.bigip_estate)(p)) })}
 	runtime.SetFinalizer(opened, (*Estate).Close)
 	return opened, nil
+}
+
+func (args *memory) servingPaths(paths []EstateServingPath) *C.bigip_estate_serving_path {
+	if len(paths) == 0 {
+		return nil
+	}
+	native := (*C.bigip_estate_serving_path)(args.alloc(uintptr(len(paths)) * C.sizeof_bigip_estate_serving_path))
+	items := unsafe.Slice(native, len(paths))
+	for i, path := range paths {
+		item := &items[i]
+		item.name = args.text(path.Name, "serving path")
+		item.dns = args.text(path.DNS, "DNS authority")
+		item.wide_ip = args.text(path.WideIP, "Wide IP")
+		for index, source := range path.Cohorts {
+			cohort := &item.cohorts[index]
+			cohort.pool = args.text(source.Pool, "DNS pool")
+			count := len(source.Listeners)
+			if count == 0 {
+				continue
+			}
+			listeners := (*C.bigip_estate_listener)(args.alloc(uintptr(count) * C.sizeof_bigip_estate_listener))
+			cohort.listeners = listeners
+			cohort.listener_count = C.size_t(count)
+			nativeListeners := unsafe.Slice(listeners, count)
+			for j, listener := range source.Listeners {
+				nativeListeners[j].authority = args.text(listener.Authority, "listener authority")
+				nativeListeners[j].virtual_server = args.text(listener.VirtualServer, "virtual server")
+			}
+		}
+	}
+	return native
 }
 
 // Close frees the estate handle.
@@ -81,6 +144,28 @@ func (estate *Estate) Load(ctx context.Context, options LoadOptions) ([]DeviceVi
 		}
 	}
 	return results, nil
+}
+
+// StageStatus reads a journalled stage by ID. An unknown ID gives a not-found error.
+func (estate *Estate) StageStatus(ctx context.Context, id string) (*WorkloadStageStatus, error) {
+	args := &memory{}
+	stage := args.text(id, "stage ID")
+	var result *WorkloadStageStatus
+	err := estate.runJSON(ctx, args, &result,
+		func(ptr *C.bigip_estate, call *C.bigip_call, out **C.char, problem **C.bigip_error) C.bigip_result {
+			return C.bigip_estate_status(ptr, stage, call, out, problem)
+		})
+	return result, err
+}
+
+// Recover continues unfinished stages using the existing estate journal.
+func (estate *Estate) Recover(ctx context.Context) ([]WorkloadStageStatus, error) {
+	var result []WorkloadStageStatus
+	err := estate.runJSON(ctx, &memory{}, &result,
+		func(ptr *C.bigip_estate, call *C.bigip_call, out **C.char, problem **C.bigip_error) C.bigip_result {
+			return C.bigip_estate_recover(ptr, call, out, problem)
+		})
+	return result, err
 }
 
 // CloseStage ends a stage that no recovery can finish, such as one

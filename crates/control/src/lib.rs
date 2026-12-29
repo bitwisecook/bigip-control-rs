@@ -32,6 +32,8 @@
 //! `journal` is available on Unix.
 
 mod adaptor;
+#[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+mod bash;
 pub mod blocking;
 mod connection;
 pub mod model;
@@ -45,6 +47,7 @@ pub mod access {
     #[doc(inline)]
     pub use bigip_adaptor::access::{Access, AccountRef, LoginShell, Partition};
 }
+pub use bigip_adaptor::inventory;
 pub use bigip_adaptor::{ObservationSource, Preview, Read, UnitPreview, View};
 
 /// Device baseline observations and desired provisioning levels.
@@ -174,6 +177,12 @@ pub mod driver {
         pub use bigip_driver_rest::*;
     }
 
+    /// Typed operations for an explicitly selected Bash SSH login.
+    #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+    pub mod bash {
+        pub use crate::bash::{BashCapabilities, BashDriver};
+    }
+
     /// tmsh: `list`, transactions and merges, over a tmsh carrier.
     pub mod tmsh {
         #[doc(inline)]
@@ -252,7 +261,7 @@ pub use bigip_adaptor::projection;
 /// ```
 pub mod managed {
     pub use bigip_adaptor::codec::archive::{ArchiveCodec, ManagedArchive};
-    pub use bigip_adaptor::codec::rest::ManagedReads;
+    pub use bigip_adaptor::codec::rest::{InventoryRequest, ManagedReads, ProjectedInventory};
     pub use bigip_adaptor::codec::tmsh::managed_read;
 }
 /// Statistics facets, typed samples and catalogue identities.

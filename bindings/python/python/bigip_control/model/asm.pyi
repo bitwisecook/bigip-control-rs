@@ -10,6 +10,7 @@ from typing import Literal
 from bigip_control import Key
 from bigip_control.model import addresses
 from bigip_control.model import auth as _auth
+from bigip_control.model import ltm as _ltm
 from bigip_control.model import sys as _sys
 from bigip_control.model._kinds import (
     Certificate,
@@ -157,12 +158,22 @@ class DeviceSync(Object):
     Kind ``asm/device-sync``. Access: refer.
     """
 
+class EventsBotDefenseEventsLinks(ObjectLinks):
+    """The state of each link of a ``asm/events/bot-defense-events``."""
+
+    @property
+    def virtual_server_name(self) -> Link[_ltm.Virtual]:
+        """virtual-server-name."""
+
 class EventsBotDefenseEvents(Object):
     """asm/events/bot-defense-events.
 
     Kind ``asm/events/bot-defense-events``. Access: read.
     """
 
+    @property
+    def links(self) -> EventsBotDefenseEventsLinks:
+        """Each link of the object with its state."""
     @property
     def actual_mitigation_action(self) -> str | None:
         """actual-mitigation-action."""
@@ -359,7 +370,14 @@ class EventsBotDefenseEvents(Object):
     def support_id(self) -> str | None:
         """support-id."""
     @property
-    def virtual_server_name(self) -> str | None:
+    def virtual_server_name(self) -> _ltm.Virtual | None:
+        """virtual-server-name."""
+
+class EventsBotIncidentsLinks(ObjectLinks):
+    """The state of each link of a ``asm/events/bot-incidents``."""
+
+    @property
+    def virtual_server_name(self) -> Link[_ltm.Virtual]:
         """virtual-server-name."""
 
 class EventsBotIncidents(Object):
@@ -368,6 +386,9 @@ class EventsBotIncidents(Object):
     Kind ``asm/events/bot-incidents``. Access: read.
     """
 
+    @property
+    def links(self) -> EventsBotIncidentsLinks:
+        """Each link of the object with its state."""
     @property
     def anomaly(self) -> tuple[str, ...] | None:
         """anomaly."""
@@ -426,7 +447,14 @@ class EventsBotIncidents(Object):
     def top_i_ps(self) -> tuple[str, ...] | None:
         """top-i-ps."""
     @property
-    def virtual_server_name(self) -> str | None:
+    def virtual_server_name(self) -> _ltm.Virtual | None:
+        """virtual-server-name."""
+
+class EventsBruteForceAttacksLinks(ObjectLinks):
+    """The state of each link of a ``asm/events/brute-force-attacks``."""
+
+    @property
+    def virtual_server_name(self) -> Link[_ltm.Virtual]:
         """virtual-server-name."""
 
 class EventsBruteForceAttacks(Object):
@@ -435,6 +463,9 @@ class EventsBruteForceAttacks(Object):
     Kind ``asm/events/brute-force-attacks``. Access: read.
     """
 
+    @property
+    def links(self) -> EventsBruteForceAttacksLinks:
+        """Each link of the object with its state."""
     @property
     def anomaly_attack_type(self) -> str | None:
         """anomaly-attack-type. Default: ``brute-force-attack``."""
@@ -520,7 +551,14 @@ class EventsBruteForceAttacks(Object):
     def total_successful_mitigations(self) -> int | None:
         """total-successful-mitigations. Default: ``0``."""
     @property
-    def virtual_server_name(self) -> str | None:
+    def virtual_server_name(self) -> _ltm.Virtual | None:
+        """virtual-server-name."""
+
+class EventsIncidentsLinks(ObjectLinks):
+    """The state of each link of a ``asm/events/incidents``."""
+
+    @property
+    def virtual_server_name(self) -> Link[_ltm.Virtual]:
         """virtual-server-name."""
 
 class EventsIncidents(Object):
@@ -529,6 +567,9 @@ class EventsIncidents(Object):
     Kind ``asm/events/incidents``. Access: read.
     """
 
+    @property
+    def links(self) -> EventsIncidentsLinks:
+        """Each link of the object with its state."""
     @property
     def average_violation_rating(self) -> int | None:
         """average-violation-rating. Default: ``0``."""
@@ -584,7 +625,14 @@ class EventsIncidents(Object):
     def requests_blocked_percent(self) -> int | None:
         """requests-blocked-percent. Default: ``0``."""
     @property
-    def virtual_server_name(self) -> str | None:
+    def virtual_server_name(self) -> _ltm.Virtual | None:
+        """virtual-server-name."""
+
+class EventsRequestsLinks(ObjectLinks):
+    """The state of each link of a ``asm/events/requests``."""
+
+    @property
+    def virtual_server_name(self) -> Link[_ltm.Virtual]:
         """virtual-server-name."""
 
 class EventsRequests(Object):
@@ -593,6 +641,9 @@ class EventsRequests(Object):
     Kind ``asm/events/requests``. Access: read.
     """
 
+    @property
+    def links(self) -> EventsRequestsLinks:
+        """Each link of the object with its state."""
     @property
     def accept_status(self) -> str | None:
         """accept-status. Default: ``none``."""
@@ -789,7 +840,7 @@ class EventsRequests(Object):
     def violations(self) -> tuple[str, ...] | None:
         """violations."""
     @property
-    def virtual_server_name(self) -> str | None:
+    def virtual_server_name(self) -> _ltm.Virtual | None:
         """virtual-server-name."""
     @property
     def web_socket_message_type(self) -> str | None:
@@ -1579,12 +1630,28 @@ class PolicyDataGuardEnforcementMode(Word):
     IGNORE_URLS_IN_LIST = "ignore-urls-in-list"
     ENFORCE_URLS_IN_LIST = "enforce-urls-in-list"
 
+class PolicyLinks(ObjectLinks):
+    """The state of each link of a ``asm/policy``."""
+
+    @property
+    def creator_name(self) -> Link[_auth.User]:
+        """creator-name. The device sets it."""
+    @property
+    def modifier_name(self) -> Link[_auth.User]:
+        """modifier-name. The device sets it."""
+    @property
+    def version_policy_name(self) -> Link[Object]:
+        """version-policy-name."""
+
 class Policy(Object):
     """WAF policy.
 
     Kind ``asm/policy``. Access: manage.
     """
 
+    @property
+    def links(self) -> PolicyLinks:
+        """Each link of the object with its state."""
     @property
     def description(self) -> str | None:
         """Description."""
@@ -1884,6 +1951,45 @@ class Policy(Object):
     @property
     def sections(self) -> Mapping[str, PolicySection]:
         """Inheritance of the sections."""
+    @property
+    def created_datetime(self) -> datetime | None:
+        """created-datetime. Unit: seconds since 1970. The device sets it."""
+    @property
+    def creator_name(self) -> _auth.User | None:
+        """creator-name. The device sets it."""
+    @property
+    def has_parent(self) -> bool | None:
+        """has-parent."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def managed_by_bewaf(self) -> bool | None:
+        """managed-by-bewaf."""
+    @property
+    def manual_virtual_servers(self) -> tuple[str, ...] | None:
+        """manual-virtual-servers."""
+    @property
+    def modifier_name(self) -> _auth.User | None:
+        """modifier-name. The device sets it."""
+    @property
+    def policy_builder(self) -> bool | None:
+        """policy-builder."""
+    @property
+    def version_datetime(self) -> datetime | None:
+        """version-datetime. Unit: seconds since 1970. The device sets it."""
+    @property
+    def version_device_name(self) -> str | None:
+        """version-device-name."""
+    @property
+    def version_last_change(self) -> str | None:
+        """version-last-change."""
+    @property
+    def version_policy_name(self) -> Object | None:
+        """version-policy-name."""
+    @property
+    def virtual_servers(self) -> tuple[str, ...] | None:
+        """virtual-servers."""
     def _edit(self) -> PolicyEdit: ...
 
 class PolicyEdit(Edit):
@@ -5907,6 +6013,21 @@ class SignatureSets(Object):
     @property
     def signatures(self) -> str | None:
         """Signatures. The name of one signature on each line. Only a manual set has it. The order has no meaning."""
+    @property
+    def category(self) -> str | None:
+        """category. Default: ``User-defined``."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def signature_count(self) -> int | None:
+        """signature-count. Default: ``0``."""
+    @property
+    def type_enums(self) -> tuple[str, ...] | None:
+        """type-enums."""
     def _edit(self) -> SignatureSetsEdit: ...
 
 class SignatureSetsEdit(Edit):
@@ -6160,6 +6281,60 @@ class Signatures(Object):
     @property
     def tag(self) -> str | None:
         """Tag. BIG-IP 21.1.0.4 answers 200 to a change of the tag, and keeps the old one. The device sets it."""
+    @property
+    def accuracy_enums(self) -> tuple[str, ...] | None:
+        """accuracy-enums."""
+    @property
+    def has_cve(self) -> bool | None:
+        """has-cve. Default: ``false``."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def matches_within_cookie(self) -> bool | None:
+        """matches-within-cookie. Default: ``false``."""
+    @property
+    def matches_within_gwt(self) -> bool | None:
+        """matches-within-gwt. Default: ``false``."""
+    @property
+    def matches_within_header(self) -> bool | None:
+        """matches-within-header. Default: ``false``."""
+    @property
+    def matches_within_json(self) -> bool | None:
+        """matches-within-json. Default: ``false``."""
+    @property
+    def matches_within_parameter(self) -> bool | None:
+        """matches-within-parameter. Default: ``false``."""
+    @property
+    def matches_within_plain_text(self) -> bool | None:
+        """matches-within-plain-text. Default: ``false``."""
+    @property
+    def matches_within_request(self) -> bool | None:
+        """matches-within-request. Default: ``false``."""
+    @property
+    def matches_within_response(self) -> bool | None:
+        """matches-within-response. Default: ``false``."""
+    @property
+    def matches_within_uri(self) -> bool | None:
+        """matches-within-uri. Default: ``false``."""
+    @property
+    def matches_within_xml(self) -> bool | None:
+        """matches-within-xml. Default: ``false``."""
+    @property
+    def revision(self) -> str | None:
+        """revision."""
+    @property
+    def risk_enums(self) -> tuple[str, ...] | None:
+        """risk-enums."""
+    @property
+    def signature_id(self) -> int | None:
+        """signature-id. Default: ``0``."""
+    @property
+    def signature_type_enums(self) -> tuple[str, ...] | None:
+        """signature-type-enums."""
+    @property
+    def tag_policy(self) -> str | None:
+        """tag-policy."""
     def _edit(self) -> SignaturesEdit: ...
 
 class SignaturesEdit(Edit):
@@ -7909,12 +8084,22 @@ class VirtualServerProfilesProfileType(Word):
     TCP = "tcp"
     WEBSECURITY = "websecurity"
 
+class VirtualServerProfilesLinks(ObjectLinks):
+    """The state of each link of a ``asm/virtual-server-profiles``."""
+
+    @property
+    def virtual_server_name(self) -> Link[_ltm.Virtual]:
+        """virtual-server-name."""
+
 class VirtualServerProfiles(Object):
     """asm/virtual-server-profiles.
 
     Kind ``asm/virtual-server-profiles``. Access: read.
     """
 
+    @property
+    def links(self) -> VirtualServerProfilesLinks:
+        """Each link of the object with its state."""
     @property
     def id(self) -> str | None:
         """id."""
@@ -7928,7 +8113,7 @@ class VirtualServerProfiles(Object):
     def profile_type_enums(self) -> tuple[str, ...] | None:
         """profile-type-enums."""
     @property
-    def virtual_server_name(self) -> str | None:
+    def virtual_server_name(self) -> _ltm.Virtual | None:
         """virtual-server-name."""
 
 class WebappLanguage(Object):
@@ -7948,10 +8133,15 @@ __all__ = [
     "Certificates",
     "DeviceSync",
     "EventsBotDefenseEvents",
+    "EventsBotDefenseEventsLinks",
     "EventsBotIncidents",
+    "EventsBotIncidentsLinks",
     "EventsBruteForceAttacks",
+    "EventsBruteForceAttacksLinks",
     "EventsIncidents",
+    "EventsIncidentsLinks",
     "EventsRequests",
+    "EventsRequestsLinks",
     "FileContentDetectionFormats",
     "FileTransferDownloads",
     "FileTransferUploads",
@@ -8043,6 +8233,7 @@ __all__ = [
     "PolicyIpException",
     "PolicyIpExceptionBlockRequests",
     "PolicyIpExceptionEdit",
+    "PolicyLinks",
     "PolicyLoginPage",
     "PolicyLoginPageAuthenticationType",
     "PolicyLoginPageEdit",
@@ -8196,6 +8387,7 @@ __all__ = [
     "ViolationsSeverity",
     "ViolationsType",
     "VirtualServerProfiles",
+    "VirtualServerProfilesLinks",
     "VirtualServerProfilesProfileType",
     "WebappLanguage",
 ]

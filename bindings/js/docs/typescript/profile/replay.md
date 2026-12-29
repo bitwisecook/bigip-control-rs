@@ -1,70 +1,78 @@
 # Replay
 
-[TypeScript manual](../../../typescript.md#api-reference) · [Source](../../../protocol/index.mts)
+[TypeScript manual](../../../typescript.md#api-reference)
+· [Binding protocol](../protocol.md#profile_replay)
+· [Type declaration](../../../protocol/index.mts)
 
-Ordered frames, opcodes, counts for each stack, and faults in the capture.
-
-```ts
-export interface Replay {
-  frames: Occurrence[];
-  instructions: Array<{ opcode: string; parent: number; line: number }>;
-  command_stacks: Array<{ stack: string[]; count: Counter }>;
-  opcode_stacks: Array<{ stack: string[]; count: Counter }>;
-  incomplete_events: number;
-  malformed_lines: number[];
-  unattributed_records: number;
-  capture_notices: number[];
-}
-```
+A `Replay` is the wire report from one saved profiler capture.
+It gives ordered frames and counts for the selected event. Use
+[ReplayInput](replay-input.md) to choose the virtual, rule and event.
+The report describes the saved records. It does not measure instruction
+duration.
 
 ## frames
 
-```ts
-frames: Occurrence[];
-```
+Each frame gives its kind, subject, optional parent frame index, capture
+line bounds, raw times, flow ID and TMM. A null final line or time
+marks an incomplete frame.
 
 ## instructions
 
-```ts
-instructions: Array<{ opcode: string; parent: number; line: number }>;
-```
+Each entry gives an opcode and its parent frame index and line number.
 
 ## command_stacks
 
-```ts
-command_stacks: Array<{ stack: string[]; count: Counter }>;
-```
+Distinct command stacks with counts from the trace. The count is exact
+decimal text.
 
 ## opcode_stacks
 
-```ts
-opcode_stacks: Array<{ stack: string[]; count: Counter }>;
-```
+Distinct opcode stacks with counts from the trace. Use `BigInt` for
+arithmetic on the wire count.
 
 ## incomplete_events
 
-```ts
-incomplete_events: number;
-```
+The number of events whose records are incomplete.
 
 ## malformed_lines
 
-```ts
-malformed_lines: number[];
-```
+The capture line numbers that could not be decoded.
 
 ## unattributed_records
 
-```ts
-unattributed_records: number;
-```
+The number of records that the report could not attach to an occurrence.
 
 ## capture_notices
 
-```ts
-capture_notices: number[];
-```
+The notice positions in the capture. Retain them when reporting its
+limitations.
+
+<a id="wire-replay-report-diagram"></a>
+
+<!-- diagram: linked dynamic-typescript-profiling-flow -->
+
+![The replay report contains frames, counts and capture diagnostics.](../../../../../docs/guides/profiling-flow.svg)
 
 ## Usage
 
-For the frame fields, see the [profiling types](../operation-types.md#profiling) and the [wire reference](../../../../protocol/docs/profile-replay.md). For arithmetic, convert the decimal string counts to `bigint`.
+Use the report from the [complete replay input example](replay-input.md#replay-the-saved-branch-trace).
+Use exact arithmetic if you sum the reported counts:
+
+<a id="sum-wire-stack-counts"></a>
+
+<!-- example-links: dynamic-wire-replay -->
+
+```typescript
+import type { Replay } from "bigip-control/protocol";
+
+function sumOpcodeCounts(report: Replay): bigint {
+  return report.opcode_stacks.reduce((total, entry) => total + BigInt(entry.count), 0n);
+}
+```
+
+The fixture returns `118n` across 13 opcode stack entries. Its four
+diagnostic fields report no capture fault. Check those fields in each
+report before you use its counts.
+
+[Profiling types](../operation-types.md#profiling)
+· [Trace replay and its limits](../../../../protocol/docs/profile-replay.md)

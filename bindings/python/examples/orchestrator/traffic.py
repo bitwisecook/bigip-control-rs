@@ -7,8 +7,14 @@
 The program uses simulated devices, so it needs no BIG-IP system.
 """
 
-from bigip_control import Adaptor, Connection, Estate, Key, Observation, RestDriver, Stage, Transaction, pool
-from bigip_control.release import FULL, ReleaseView, StageIntent, traffic_stages
+from bigip_control import (
+    Adaptor, Connection, Estate, EstateTransaction, Key, Observation,
+    RestDriver, Stage, Transaction, pool,
+)
+from bigip_control.release import (
+    FULL, ReleaseRecord, ReleaseView, Scope, Share, StageIntent, Strategy,
+    TrafficControl, TrafficScopes, TrafficStage, traffic_stages,
+)
 from bigip_control.transport.fixture import FixtureDevice
 
 POOL = "/P/release"
@@ -69,30 +75,48 @@ def device() -> FixtureDevice:
     return device
 
 
-def main() -> None:
-    # Make two simulated devices, and open them as an estate.
-    peers = {name: device() for name in PEERS}
-    adaptor = Adaptor.open({name: RestDriver(Connection.exchange(peer)) for name, peer in peers.items()})
-    # Describe the release. The program excludes DNS, because both revisions have one address there.
-    view: ReleaseView = {
+def release_view() -> ReleaseView:
+    edge: Scope = {"granularity": 100}
+    dns: Scope = {"excluded": "the two revisions have one address"}
+    return {
         "application": "checkout",
         "blue_revision": "v1",
         "green_revision": "v2",
-        "scopes": {
-            "dns": {"excluded": "the two revisions have one address"},
-            "edge": {"granularity": 100},
-        },
+        "scopes": {"dns": dns, "edge": edge},
     }
-    # Change the two devices at the same time.
-    estate = Estate(adaptor).parallel(2)
-    # Do one stage after the other: the canary, the step back, and then all the traffic.
-    for stage in traffic_stages(view, canary_and_back):
-        tx = estate.transaction("checkout-v2", Stage(stage["name"], PEERS))
-        tx.use_traffic_stage(stage, {"edge": PEERS}, Ratios())
-        tx.commit()
-        # Show the ratio and the session of each member on each device.
-        for name, peer in peers.items():
-            print(stage["name"], name, *(f"{m[0]} {m[1]} {m[2]}" for m in peer.members(POOL)))
+
+
+def plan_release(view: ReleaseView) -> list[TrafficStage]:
+    strategy: Strategy = canary_and_back
+    stages = traffic_stages(view, strategy)
+    first: Share = stages[0]["shares"]["edge"]
+    assert first == {"before": 0, "after": 1_000}
+    assert stages[-1]["promotion"]
+    return stages
+
+
+def apply_stage(estate: Estate, stage: TrafficStage, scopes: TrafficScopes) -> None:
+    transaction: EstateTransaction = estate.transaction("checkout-v2", Stage(stage["name"], PEERS))
+    control: TrafficControl = Ratios()
+    transaction.use_traffic_stage(stage, scopes, control)
+    transaction.commit()
+    record: ReleaseRecord | None = estate.status(transaction.id).release_stage
+    assert record == {
+        "number": stage["number"], "control": control.version, "shares": stage["shares"],
+    }
+
+
+def main() -> None:
+    peers = {name: device() for name in PEERS}
+    drivers = {name: RestDriver(Connection.exchange(peer)) for name, peer in peers.items()}
+    stages = plan_release(release_view())
+    assert all(not peer.log for peer in peers.values())
+    with Adaptor.open(drivers) as adaptor:
+        estate = Estate(adaptor).parallel(2)
+        for stage in stages:
+            apply_stage(estate, stage, {"edge": PEERS})
+            for name, peer in peers.items():
+                print(stage["name"], name, *(f"{m[0]} {m[1]} {m[2]}" for m in peer.members(POOL)))
 
 
 if __name__ == "__main__":

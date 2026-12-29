@@ -16,6 +16,14 @@
   <button type="submit">Run locally</button>
 </form>
 <pre id="result" aria-live="polite"></pre>
+<script type="importmap">
+  {
+    "imports": {
+      "bigip-control-wasm": "/node_modules/bigip-control-wasm/index.js",
+      "bigip-control-wasm/browser": "/node_modules/bigip-control-wasm/browser.mjs"
+    }
+  }
+</script>
 <script type="module">
   import { planCanary, runEstate } from "./estate.mjs";
 

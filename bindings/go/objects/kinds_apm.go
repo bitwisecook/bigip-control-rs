@@ -5921,6 +5921,9 @@ func (o APMPolicyAccessPolicy) Type() (APMPolicyAccessPolicyType, error) {
 	return word[APMPolicyAccessPolicyType](o.node, "type")
 }
 
+// OneshotMacro returns oneshot-macro. oneshot-macro. Default: false.
+func (o APMPolicyAccessPolicy) OneshotMacro() (bool, error) { return flag(o.node, "oneshot-macro") }
+
 // APMPolicyAccessPolicyEdit changes one apm/policy/access-policy in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
 // Preview and its Commit return it.
@@ -12920,6 +12923,46 @@ func (word APMProfileAccessUserIdentityMethod) Known() bool {
 	return false
 }
 
+// APMProfileAccessCpcLogLevel is a word of the method CpcLogLevel of [APMProfileAccess]. A device of a later version
+// can give another word.
+type APMProfileAccessCpcLogLevel string
+
+// The words that the catalogue has.
+const (
+	APMProfileAccessCpcLogLevelCritical    APMProfileAccessCpcLogLevel = "critical"
+	APMProfileAccessCpcLogLevelErrorObject APMProfileAccessCpcLogLevel = "error"
+	APMProfileAccessCpcLogLevelTrace       APMProfileAccessCpcLogLevel = "trace"
+	APMProfileAccessCpcLogLevelWarning     APMProfileAccessCpcLogLevel = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileAccessCpcLogLevel) Known() bool {
+	switch word {
+	case APMProfileAccessCpcLogLevelCritical, APMProfileAccessCpcLogLevelErrorObject, APMProfileAccessCpcLogLevelTrace, APMProfileAccessCpcLogLevelWarning:
+		return true
+	}
+	return false
+}
+
+// APMProfileAccessSamesiteCookieAttrValue is a word of the method SamesiteCookieAttrValue of [APMProfileAccess]. A device of a later version
+// can give another word.
+type APMProfileAccessSamesiteCookieAttrValue string
+
+// The words that the catalogue has.
+const (
+	APMProfileAccessSamesiteCookieAttrValueLax  APMProfileAccessSamesiteCookieAttrValue = "lax"
+	APMProfileAccessSamesiteCookieAttrValueNone APMProfileAccessSamesiteCookieAttrValue = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileAccessSamesiteCookieAttrValue) Known() bool {
+	switch word {
+	case APMProfileAccessSamesiteCookieAttrValueLax, APMProfileAccessSamesiteCookieAttrValueNone:
+		return true
+	}
+	return false
+}
+
 // APMProfileAccess is an object of the kind apm/profile/access.
 //
 // apm/profile/access.
@@ -13180,6 +13223,50 @@ func (o APMProfileAccess) DomainGroups() (Parts[APMProfileAccessDomainGroup], er
 // LogSettings follows the links log-settings. log-settings.
 func (o APMProfileAccess) LogSettings() Links[APMLogSetting] {
 	return linksOf[APMLogSetting](o.node, "log-settings", "")
+}
+
+// CpcCheckInterval returns cpc-check-interval. cpc-check-interval.
+func (o APMProfileAccess) CpcCheckInterval() (int64, error) {
+	return integer(o.node, "cpc-check-interval")
+}
+
+// CpcInspectionEnabled returns cpc-inspection-enabled. cpc-inspection-enabled.
+func (o APMProfileAccess) CpcInspectionEnabled() (bool, error) {
+	return flag(o.node, "cpc-inspection-enabled")
+}
+
+// CpcLogLevel returns cpc-log-level. cpc-log-level.
+func (o APMProfileAccess) CpcLogLevel() (APMProfileAccessCpcLogLevel, error) {
+	return word[APMProfileAccessCpcLogLevel](o.node, "cpc-log-level")
+}
+
+// CustomizationKey returns customization-key. customization-key.
+func (o APMProfileAccess) CustomizationKey() (string, error) {
+	return text(o.node, "customization-key")
+}
+
+// EnforcePolicy returns enforce-policy. enforce-policy.
+func (o APMProfileAccess) EnforcePolicy() (bool, error) { return flag(o.node, "enforce-policy") }
+
+// KerberosAuthName returns kerberos-auth-name. kerberos-auth-name.
+func (o APMProfileAccess) KerberosAuthName() (string, error) {
+	return text(o.node, "kerberos-auth-name")
+}
+
+// NamedScope returns named-scope. named-scope.
+func (o APMProfileAccess) NamedScope() (string, error) { return text(o.node, "named-scope") }
+
+// SamesiteCookie returns samesite-cookie. samesite-cookie.
+func (o APMProfileAccess) SamesiteCookie() (bool, error) { return flag(o.node, "samesite-cookie") }
+
+// SamesiteCookieAttrValue returns samesite-cookie-attr-value. samesite-cookie-attr-value.
+func (o APMProfileAccess) SamesiteCookieAttrValue() (APMProfileAccessSamesiteCookieAttrValue, error) {
+	return word[APMProfileAccessSamesiteCookieAttrValue](o.node, "samesite-cookie-attr-value")
+}
+
+// WebtopRedirectOnRootURI returns webtop-redirect-on-root-uri. webtop-redirect-on-root-uri.
+func (o APMProfileAccess) WebtopRedirectOnRootURI() (bool, error) {
+	return flag(o.node, "webtop-redirect-on-root-uri")
 }
 
 // APMProfileAccessEdit changes one apm/profile/access in a transaction. A Set method sets a field, and a

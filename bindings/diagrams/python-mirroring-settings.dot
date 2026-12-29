@@ -1,0 +1,17 @@
+digraph python_mirroring_settings {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    document [label="onboarding.parse
+Read the proposed local settings"];
+    mirror [label="MirrorIp
+Read primary and secondary addresses"];
+    identity [label="MirrorIp.object
+Projection requires device identity"];
+    archive [label="Device.load
+Read separate native settings"];
+    native [label="StateMirroring
+Read local and peer pairs and state flag"];
+    { rank=same; document; archive; }
+    document -> mirror -> identity;
+    archive -> native;
+}

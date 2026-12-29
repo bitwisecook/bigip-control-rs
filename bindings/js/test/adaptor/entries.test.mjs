@@ -43,3 +43,34 @@ for (const [entry, call] of Object.entries(CALLS)) {
     await run(process.execPath, ["--input-type=commonjs", "--eval", `const api = require("${name}"); ${body}`], { cwd });
   });
 }
+
+
+test("the native protocol and adaptor work with child processes disabled", { skip }, async () => {
+  const program = `
+    import childProcess from "node:child_process";
+    import { syncBuiltinESMExports } from "node:module";
+    import assert from "node:assert/strict";
+    for (const method of ["exec", "execFile", "execSync", "execFileSync", "fork", "spawn", "spawnSync"]) {
+      childProcess[method] = () => { throw new Error("SDK attempted a child process"); };
+    }
+    syncBuiltinESMExports();
+    const { invoke } = await import("bigip-control/protocol");
+    const { Connection, RestDriver, Adaptor, FixtureDevice } = await import("bigip-control");
+    const { Adaptor: SyncAdaptor } = await import("bigip-control/sync");
+    const { ListDriver } = await import("bigip-control/driver");
+    assert.ok(invoke("monitor_policy", "/Common/tcp"));
+    const wire = FixtureDevice.withPool("/P/pool", [["/P/web:80", 2]]);
+    const driver = new ListDriver([new RestDriver(Connection.fixture(wire))], "ordered");
+    for (const Entry of [Adaptor, SyncAdaptor]) {
+      const adaptor = await Entry.open({ east: driver });
+      const device = adaptor.device("east");
+      const key = device.key("ltm/pool", "/P/pool");
+      const view = await device.load({ keys: [key] });
+      assert.equal(view.size, 1);
+      assert.equal(view.get(key).presence, "present");
+      await adaptor.close();
+    }
+    assert.equal(wire.commits, 0);
+  `;
+  await run(process.execPath, ["--input-type=module", "--eval", program], { cwd });
+});

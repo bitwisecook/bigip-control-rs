@@ -7556,6 +7556,18 @@ impl<'v> FileSslKey<'v> {
     pub fn updated_by_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("updated-by")
     }
+
+    /// acme-provider.
+    #[must_use]
+    pub fn acme_provider(&self) -> BTreeMap<&'v str, FileSslKeyAcmeProvider<'v>> {
+        self.0.parts()
+    }
+
+    /// cert-order-manager.
+    #[must_use]
+    pub fn cert_order_manager(&self) -> BTreeMap<&'v str, FileSslKeyCertOrderManager<'v>> {
+        self.0.parts()
+    }
 }
 
 words! {

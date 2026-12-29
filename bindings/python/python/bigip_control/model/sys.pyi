@@ -3598,6 +3598,12 @@ class FileSslKey(Object):
     @property
     def updated_by(self) -> _auth.User | None:
         """updated-by. The device sets it."""
+    @property
+    def acme_provider(self) -> Mapping[str, FileSslKeyAcmeProvider]:
+        """acme-provider."""
+    @property
+    def cert_order_manager(self) -> Mapping[str, FileSslKeyCertOrderManager]:
+        """cert-order-manager."""
 
 class FileSslKeyAcmeProvider(Object):
     """sys/file/ssl-key/acme-provider.

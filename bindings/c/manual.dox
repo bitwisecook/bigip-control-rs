@@ -1,14 +1,15 @@
 /**
  * @mainpage BIG-IP C binding
  *
- * Build the POSIX transport from the parent binding folder:
+ * Use the SDK headers and link the native C library. On Linux, build
+ * the complete offline JSON example from the source checkout:
  * @code{.sh}
- * cc -std=c11 -c c/bigip.c -o bigip.o
- * doxygen c/Doxyfile
+ * cc -std=c11 -I"$BIGIP_SDK/include" bindings/c/examples/layers.c \
+ *   "$BIGIP_SDK/lib/libbigip-control.a" -lpthread -ldl -lm -o layers-c
  * @endcode
  *
- * Link bigip.o into your C application. Put bigip-control-bridge on PATH, or give its
- * path to bigip_invoke(). Free the reply with bigip_free().
+ * @ref bigip_invoke "bigip_invoke()" runs the protocol in your process.
+ * Pass NULL for its legacy executable argument. Free the reply with bigip_free().
  *
  * @code{.c}
  * char *response;
@@ -23,14 +24,28 @@
  * Use a JSON library to read the result or the error. For C++17, see the
  * @ref cpp_binding.
  *
- * The typed API does not use the bridge program. See @ref c_endpoint_example,
+ * For checked changes, see <a href="../bindings/c/docs/errors-and-recovery.html">
+ * errors and recovery</a>, @ref c_checked_run_example and @ref c_estate_example.
+ *
+ * For the typed API, see @ref c_endpoint_example,
  * @ref c_archive_example and @ref c_tmsh_example. For iControl REST, see
  * @ref c_rest_example and @ref c_rest_target_example.
  *
  * bigip.h includes all the headers of the typed API. Each layer has its own header in the
- * folder bigip: model.h, secret.h, transport.h, driver.h, control.h, cache.h, profile.h,
+ * folder bigip: model.h, secret.h, transport.h, driver.h, control.h, profile.h,
  * application.h and estate.h. call.h has the types that all the layers use. The examples
  * are in folders with the same names as the layers.
+ *
+ * @section c_compose_drivers Compose drivers for one authority
+ *
+ * Give the adaptor one driver for each authority. The ordered driver selects the route.
+ * bigip_driver_list() retains its children. bigip_driver_cached() retains the driver it wraps.
+ * Use bigip_device_load() for a fresh observation. Use bigip_device_load_kept() to allow reuse.
+ * The age must be below both limits. Transaction baselines, readback and recovery use fresh evidence.
+ *
+ * <img src="../docs/design/diagrams/driver-composition.svg" alt="The adaptor receives one driver for an authority, with an optional cache over the ordered children.">
+ *
+ * <a href="../bindings/c/docs/index.html#c-compose-rest-and-tmsh">C example and complete fixture</a>.
  */
 
 /**
@@ -355,23 +370,6 @@
  */
 
 /**
- * @page c_cached_drivers_example Use a cache and a list of drivers
- *
- * The program shows the pools of a device from a cache, and then from the device. It changes
- * nothing. Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and BIGIP_KNOWN_HOSTS. From the Unix
- * SDK folder, compile the program and run it:
- * @code{.sh}
- * cc -std=c11 -Iinclude c/examples/adaptor/cached_drivers.c lib/libbigip-control.a -lpthread -ldl -lm -o c_cached_drivers
- * ./c_cached_drivers
- * @endcode
- *
- * bigip_driver_list() joins the drivers of one device, and bigip_driver_cached() keeps the
- * answers. A write never uses a kept answer.
- *
- * @include cached_drivers.c
- */
-
-/**
  * @page c_virtual_configuration_example Read a virtual server's configuration
  *
  * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. From the Unix SDK folder, compile
@@ -457,4 +455,60 @@
  * <img src="../bindings/c/examples/estate/estate-readers.svg" alt="C previews the east configuration from SCF, then blocks DNS publication because no DNS driver was supplied.">
  * @endhtmlonly
  * @include estate_readers.c
+ */
+
+/**
+ * @page c_checked_run_example Check a transaction and read its run in C
+ *
+ * @ref bigip_transaction_load reads the baseline for the draft.
+ * @ref bigip_transaction_preview shows the proposed footprint without device I/O.
+ * @ref bigip_transaction_qualify checks the current footprint before a write.
+ *
+ * @anchor c_checked_run_flow
+ * <img src="../docs/guides/execution-flow.svg" alt="The host admits the plan, records its run and verifies the attempt before returning an outcome.">
+ *
+ * <a href="../bindings/c/docs/errors-and-recovery.html#checked-run-context">Open the linked execution diagram</a> or
+ * <a href="../docs/design/execution-timelines.html#admit-and-commit">read the admission and evidence contract</a>.
+ *
+ * @section c_checked_run_wait Control the wait
+ *
+ * @ref bigip_transaction_submit qualifies and admits the change, then returns an owned
+ * run. @ref bigip_transaction_commit also waits for the outcome. Both calls are
+ * synchronous for the caller. A @ref bigip_call_new "call limit" bounds the wait.
+ * If the wait ends before admission, there may be no run. After admission,
+ * a cancelled wait leaves the run active. Copy the ID from
+ * @ref bigip_error_run or obtain the handle with @ref bigip_transaction_run "bigip_transaction_run()".
+ * Use a fresh call to continue. @ref bigip_run_stop requests a stop at a safe point.
+ *
+ * @section c_checked_run_lookup Read the admitted run
+ *
+ * Open the run by ID with @ref bigip_adaptor_run or by its original request ID with
+ * @ref bigip_adaptor_run_for_request "bigip_adaptor_run_for_request()". A new process needs the same durable journal
+ * and authority setup. @ref bigip_run_status_of reads the journal;
+ * @ref bigip_run_outcome continues or obtains the same outcome.
+ *
+ * @code{.c}
+ * bigip_run *resumed = NULL;
+ * bigip_error *problem = NULL;
+ * if (bigip_adaptor_run_for_request(adaptor, "checkout-member-ratio", NULL,
+ *                                   &resumed, &problem) != BIGIP_SUCCEEDED) {
+ *     bigip_error_free(problem);
+ *     return EXIT_FAILURE;
+ * }
+ * puts(bigip_run_id(resumed));
+ * bigip_run_free(resumed);
+ * @endcode
+ *
+ * The returned run handle can outlive the transaction. Copy borrowed strings before
+ * freeing their owner. Free a status with @ref bigip_run_status_free and an outcome
+ * with @ref bigip_outcome_free "bigip_outcome_free()". Free the call after every associated wait returns.
+ *
+ * @section c_checked_run_full Complete fixture
+ *
+ * Compile and run the complete program as shown in the
+ * <a href="../bindings/c/docs/check-a-change.html#run-the-checked-change">C manual</a>.
+ * It previews ratio 5, reads the committed run and verifies the inverse restores ratio 2.
+ * It uses an in-memory device and journal.
+ *
+ * @include checked_change.c
  */

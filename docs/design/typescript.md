@@ -6,6 +6,22 @@ This page is part of the [design](workspace.md). The steward approved it for chu
 
 The package stays `bigip-control`, with one native module and one set of classes for JavaScript and TypeScript. The change is in what the compiler knows. Today the types describe the shape of each value. In this design they also say which step comes next: test `ready` before a commit, give a request ID before a change of a device, and look at `kind` before a retry.
 
+## Locate the binding boundary
+
+The TypeScript checker constrains which method can follow a local draft
+operation. The execution layer admits work and records the result. A typed
+value at compile time does not establish a native capability on a device.
+
+<a id="typescript-layer-diagram"></a>
+
+<!-- diagram: linked control-layers -->
+
+![The binding supplies the caller interface. The adaptor projects observations. Checked execution records admitted work.](../guides/control-layers.svg)
+
+[Detailed layer boundaries](layers.md#layers) ·
+[Shared rules for time limits and cancellation](async-calls.md#rules-for-every-language) ·
+[TypeScript binding reference](../../bindings/js/typescript.md)
+
 ## What the API of today does
 
 These results are from control `ead95b3b`, with a debug build of the native module on Linux x64, Node.js 22.24 and the fixture device. The compilers are TypeScript 5.9.3, 6.0.3 and 7.1.2, in strict mode.

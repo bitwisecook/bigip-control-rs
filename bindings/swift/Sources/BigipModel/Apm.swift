@@ -7710,6 +7710,11 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _word("type") }
         }
 
+        /// oneshot-macro. Default: `false`.
+        public var oneshotMacro: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("oneshot-macro") }
+        }
+
         /// The words of `type`.
         public enum TypeObject: BigipModel.Word {
             /// `access-policy`
@@ -15819,6 +15824,56 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _links("log-settings") }
         }
 
+        /// cpc-check-interval.
+        public var cpcCheckInterval: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("cpc-check-interval") }
+        }
+
+        /// cpc-inspection-enabled.
+        public var cpcInspectionEnabled: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("cpc-inspection-enabled") }
+        }
+
+        /// cpc-log-level.
+        public var cpcLogLevel: CpcLogLevel? {
+            get throws(BigipErrors.BigipError) { try _word("cpc-log-level") }
+        }
+
+        /// customization-key.
+        public var customizationKey: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("customization-key") }
+        }
+
+        /// enforce-policy.
+        public var enforcePolicy: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("enforce-policy") }
+        }
+
+        /// kerberos-auth-name.
+        public var kerberosAuthName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("kerberos-auth-name") }
+        }
+
+        /// named-scope.
+        public var namedScope: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("named-scope") }
+        }
+
+        /// samesite-cookie.
+        public var samesiteCookie: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("samesite-cookie") }
+        }
+
+        /// samesite-cookie-attr-value.
+        public var samesiteCookieAttrValue: SamesiteCookieAttrValue? {
+            get throws(BigipErrors.BigipError) { try _word("samesite-cookie-attr-value") }
+        }
+
+        /// webtop-redirect-on-root-uri.
+        public var webtopRedirectOnRootUri: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("webtop-redirect-on-root-uri") }
+        }
+
         /// The words of `domain-mode`.
         public enum DomainMode: BigipModel.Word {
             /// `single-domain`
@@ -16024,6 +16079,74 @@ extension Apm {
                 case .ipAddress: "ip-address"
                 case .credentials: "credentials"
                 case .oauthToken: "oauth-token"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `cpc-log-level`.
+        public enum CpcLogLevel: BigipModel.Word {
+            /// `critical`
+            case critical
+            /// `error`
+            case error
+            /// `trace`
+            case trace
+            /// `warning`
+            case warning
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "critical": self = .critical
+                case "error": self = .error
+                case "trace": self = .trace
+                case "warning": self = .warning
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .critical: "critical"
+                case .error: "error"
+                case .trace: "trace"
+                case .warning: "warning"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `samesite-cookie-attr-value`.
+        public enum SamesiteCookieAttrValue: BigipModel.Word {
+            /// `lax`
+            case lax
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "lax": self = .lax
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .lax: "lax"
+                case .none_: "none"
                 case .unrecognised(let text): text
                 }
             }

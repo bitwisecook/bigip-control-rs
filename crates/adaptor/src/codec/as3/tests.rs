@@ -26,6 +26,8 @@ enum Fault {
     Restart,
     /// AS3 forgets the task, and the device did not change.
     RestartBefore,
+    /// A competing change lands just as AS3 receives the request.
+    TenantChanged,
     /// The task ends with this result.
     Result(u16, &'static str, &'static str),
 }
@@ -120,6 +122,25 @@ impl State {
 
     /// Runs a request, and gives the result of its task.
     fn run(&mut self, body: &Json) {
+        if self.fault == Fault::TenantChanged {
+            let competing = self.stored.as_mut().unwrap();
+            competing["A1"]["web"]["members"][0]["servicePort"] = 82.into();
+            self.device = Some(competing.clone());
+            self.key += 1;
+            let declaration = &body["declaration"];
+            assert_ne!(
+                declaration[TENANT]["optimisticLockKey"],
+                format!("key-{}", self.key),
+            );
+            self.deployments.push(body.clone());
+            self.tasks.push(json!({"id": TASK, "results": [{
+                "code": 422,
+                "message": "The hash you submitted does not match the hash on the current Tenant.",
+                "tenant": TENANT,
+                "declarationId": declaration["id"],
+            }]}));
+            return;
+        }
         if body["declaration"][TENANT]["A1"].get("ca").is_some() {
             let made = ["_Shop_A1_ca", "_Shop_A1_probe", "waf.xml"];
             self.files.extend(made.map(str::to_owned));
@@ -418,6 +439,30 @@ fn a_change_has_the_lock_key_and_a_changed_tenant_is_not_sent() {
     device.edit(|state| {
         let tenant = &state.deployments[1]["declaration"][TENANT];
         assert_eq!(tenant["optimisticLockKey"], "key-1");
+    });
+}
+
+#[test]
+fn the_tenant_key_preserves_a_competing_change_at_submit() {
+    let device = deployed(false);
+    let unit = unit(&device, action(81, false));
+    device.edit(|state| state.fault = Fault::TenantChanged);
+
+    let (outcome, _) = submit(&device, &unit);
+    let Outcome::Refused { problem, .. } = outcome else {
+        panic!("{outcome:?}");
+    };
+    assert_eq!(problem.code, "bigip.preview.changed");
+    device.edit(|state| {
+        let [_, sent] = state.deployments.as_slice() else {
+            panic!("expected one initial and one stale submission");
+        };
+        assert_eq!(sent["declaration"][TENANT]["optimisticLockKey"], "key-1");
+        assert_eq!(state.key, 2);
+        for tenant in [&state.stored, &state.device] {
+            let tenant = tenant.as_ref().unwrap();
+            assert_eq!(tenant["A1"]["web"]["members"][0]["servicePort"], 82);
+        }
     });
 }
 
@@ -766,6 +811,43 @@ fn action_with_files() -> Action {
         json!({"class": "Monitor", "monitorType": "external", "script": "invented text"});
     application["waf"] = json!({"class": "WAF_Policy", "url": "https://192.0.2.1/waf.xml"});
     Action::Deploy(declaration)
+}
+
+#[test]
+fn a_run_that_ends_after_the_wait_removes_its_files() {
+    let device = Device::default();
+    let unit = unit(&device, action_with_files());
+    device.edit(|state| state.fault = Fault::RestartBefore);
+    let (_, receipts) = submit(&device, &unit);
+    // The restart also lost the list of tasks.
+    device.edit(|state| state.tasks.clear());
+    long_ago(&receipts);
+    let outcome = recover(&device, &unit, &receipts);
+    assert!(matches!(outcome, Outcome::Refused { .. }), "{outcome:?}");
+    let last = receipts.0.lock().unwrap().last().unwrap().clone();
+    let own_files = |device: &Device| {
+        let mut count = 0;
+        device.edit(|state| {
+            count = state
+                .files
+                .iter()
+                .filter(|name| name.contains("Shop"))
+                .count();
+        });
+        count
+    };
+    assert_eq!(own_files(&device), 2);
+
+    // Another request of AS3 can use a file with the same name.
+    let tidy = || codec(&device).tidy(&Call::new(), &unit, "attempt-1", &last, &outcome);
+    let other = json!({"id": "other", "results": [{"code": 0, "message": "in progress"}]});
+    device.edit(|state| state.tasks = vec![other]);
+    assert!(tidy().is_some());
+    assert_eq!(own_files(&device), 2);
+
+    device.edit(|state| state.tasks.clear());
+    assert!(tidy().is_some());
+    assert_eq!(own_files(&device), 0);
 }
 
 /// The files after a deployment that the device refused, as `name: state`.

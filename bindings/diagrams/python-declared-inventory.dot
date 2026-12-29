@@ -1,0 +1,17 @@
+digraph python_declared_inventory {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    driver [label="REST driver verifies the device identity"];
+    list [label="applications lists reported paths"];
+    inventory [label="Applications records paths and identity"];
+    read [label="application checks a named application"];
+    observation [label="ApplicationRead records content or confirmed absence"];
+    plan [label="Plan supplies declarations"];
+    check [label="check reads the application's current state"];
+    diagnostic [label="Check records readiness and comparison"];
+    blocker [label="Blocker identifies a failed prerequisite"];
+    driver -> list -> inventory;
+    driver -> read -> observation;
+    driver -> check -> diagnostic -> blocker;
+    plan -> check;
+}

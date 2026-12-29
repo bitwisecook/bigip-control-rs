@@ -1,0 +1,12 @@
+digraph python_profiler_replay {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    capture [label="Capture\nNames the event and saved records"];
+    replay [label="replay\nReconstructs the recorded scopes"];
+    result [label="Replay\nHolds reconstruction and diagnostics"];
+    frame [label="Frame\nOne recorded execution scope"];
+    opcode [label="OpcodeOccurrence\nOne recorded instruction"];
+    count [label="StackCount\nGroups matching stacks"];
+    capture -> replay -> result -> {frame opcode count};
+    opcode -> frame [style=dashed];
+}

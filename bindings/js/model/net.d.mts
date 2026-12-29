@@ -3864,6 +3864,8 @@ export class VlanGroup extends $kinds.KindObject<
   get tmPartitionName(): string | null;
   /** members. */
   get members(): $kinds.Links<TunnelsTunnel>;
+  /** member-targets. Each VLAN or tunnel named by the group. */
+  get memberTargets(): $kinds.Links<TunnelsTunnel | Vlan>;
   /** proxy-excludes. */
   get proxyExcludes(): readonly string[] | null;
   /** vwire-propagate-linkstatus. Default: `disabled`. */

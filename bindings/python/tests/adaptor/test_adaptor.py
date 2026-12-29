@@ -34,9 +34,12 @@ from bigip_control import (
     pool,
 )
 from bigip_control.errors import CancelledError, DeniedError, UnsupportedError
-from bigip_control import transport
+import bigip_control
+from bigip_control import adaptor as managed, transport
 from bigip_control.transport import Request
+from bigip_control.driver import CachedDriver, ListDriver
 from bigip_control.driver.rest import Response
+from bigip_control.model.ltm import Pool
 from bigip_control.secret import SecretToken
 from bigip_control.transport.fixture import FixtureDevice
 
@@ -109,7 +112,6 @@ class Inventory:
                     part.set("rate-limit", FieldState.explicit("disabled"))
                     part.set("address", FieldState.opaque(node.rsplit("/", 1)[-1]))
                     part.set("description", FieldState.unset())
-                    part.set("delay-timeout", FieldState.unset())
                     part.set("fqdn", FieldState.explicit("none"))
                     part.set("fqdn-autopopulate", FieldState.explicit("disabled"))
                     part.set("monitor", FieldState.explicit("default"))
@@ -141,6 +143,34 @@ def edit(device: Device, request_id: str | None = None, ratio: int = 5, member: 
 
 
 class AdaptorTest(unittest.TestCase):
+    def test_adaptor_namespace_preserves_types_and_call_forms(self) -> None:
+        for name in managed.__all__:
+            with self.subTest(name=name):
+                self.assertIs(getattr(managed, name), getattr(bigip_control, name))
+
+        wire = fixture()
+        drivers = {"east": RestDriver(Connection.exchange(wire))}
+        with managed.Adaptor.open(drivers) as control:
+            device = control.device("east")
+            self.assertIs(type(device), managed.Device)
+            self.assertIs(type(device.load(keys=[pool(POOL)])), managed.View)
+            draft = device.transaction("blocking")
+            self.assertIs(type(draft), managed.Transaction)
+            self.assertIsNone(draft.run)
+
+        async def read_async() -> None:
+            async with managed.AsyncAdaptor.open(drivers) as control:
+                device = control.device("east")
+                self.assertIs(type(device), managed.AsyncDevice)
+                self.assertIs(type(await device.load(keys=[pool(POOL)])), managed.View)
+                draft = device.transaction("async")
+                self.assertIs(type(draft), managed.AsyncTransaction)
+                self.assertIsNone(draft.run)
+
+        asyncio.run(read_async())
+        self.assertEqual(wire.commits, 0)
+        self.assertEqual({method for method, _ in wire.log}, {"GET"})
+
     def test_statistics_keep_exact_counts_and_diagnostics_in_both_facades(self) -> None:
         kind, name = "ltm/virtual", "/P/service"
 
@@ -808,6 +838,138 @@ components:
         self.assertEqual([m for m, _ in device.log if m in ("POST", "PUT", "PATCH", "DELETE")], [])
         self.assertEqual(driver.sent, 2)
         outcome.accept_ordered()
+
+    def test_explicit_and_legacy_compositions_use_the_same_first_driver(self) -> None:
+        for form in ("list", "tuple", "explicit"):
+            with self.subTest(form=form):
+                wire = fixture()
+                children = [TmshDriver(Connection.fixture(wire)), RestDriver(Connection.fixture(wire))]
+                driver: bigip_control.Driver | Sequence[bigip_control.Driver]
+                if form == "explicit":
+                    driver = ListDriver(children, rule="ordered")
+                elif form == "tuple":
+                    driver = tuple(children)
+                else:
+                    driver = children
+                with Adaptor.open({"east": driver}) as adaptor:
+                    view = adaptor.device("east").load(keys=[pool(POOL)])
+                    observation = view.observation(pool(POOL))
+                    assert observation is not None
+                    self.assertEqual(observation.source, "tmsh")
+                self.assertEqual(wire.commits, 0)
+
+    def test_cache_is_opt_in_and_checked_qualification_reads_the_source(self) -> None:
+        wire = fixture()
+        drivers = ListDriver([RestDriver(Connection.exchange(wire))], rule="ordered")
+        cached = CachedDriver(drivers, max_age=60, max_bytes=1 << 20)
+        with Adaptor.open({"east": cached}) as adaptor:
+            device = adaptor.device("east")
+            key = device.key(Pool, POOL)
+            first = device.load_kept(keys=[key], max_age=60).get(key)
+            assert first is not None
+            self.assertEqual(first.members[WEB1].ratio, 2)
+
+            wire.operator_edit(POOL, WEB1, ratio=3)
+            kept = device.load_kept(keys=[key], max_age=60).get(key)
+            assert kept is not None
+            self.assertEqual(kept.members[WEB1].ratio, 2)
+
+            with edit(device, "cache-stale", ratio=5) as transaction:
+                transaction.load()
+                self.assertTrue(transaction.preview().is_ready())
+                wire.operator_edit(POOL, WEB1, ratio=4)
+                with self.assertRaises(StaleError):
+                    transaction.qualify()
+                self.assertIsNone(transaction.run)
+
+            fresh = device.load(keys=[key]).get(key)
+            assert fresh is not None
+            self.assertEqual(fresh.members[WEB1].ratio, 4)
+            wire.operator_edit(POOL, WEB1, ratio=5)
+            explicit_fresh = device.load_kept(keys=[key], max_age=0).get(key)
+            assert explicit_fresh is not None
+            self.assertEqual(explicit_fresh.members[WEB1].ratio, 5)
+            for age in (-1.0, float("inf"), float("nan")):
+                with self.subTest(age=age), self.assertRaises(ValueError):
+                    device.load_kept(keys=[key], max_age=age)
+        self.assertEqual(wire.commits, 0)
+        self.assertEqual({method for method, _ in wire.log}, {"GET"})
+
+    def test_async_exchange_and_provider_flags_survive_nested_drivers(self) -> None:
+        wire = fixture()
+        loops = set()
+
+        class Exchange(transport.Exchange):
+            async def send(self, request: Request) -> Response:  # type: ignore[override]
+                loops.add(asyncio.get_running_loop())
+                return wire.send(request)
+
+        async def credentials(_authority: str, _account: str) -> str:
+            raise AssertionError("This unauthenticated fixture must not consult credentials")
+
+        child = RestDriver(Connection.exchange(Exchange()))
+        inner = ListDriver([CachedDriver(child, max_age=60)], rule="ordered")
+        outer = CachedDriver(ListDriver([inner], rule="ordered"), max_age=60)
+        with self.assertRaises(UnsupportedError) as exchange_refusal:
+            Adaptor.open({"east": outer})
+        self.assertEqual(exchange_refusal.exception.code, "bigip.call.async-in-sync")
+        sync_child = CachedDriver(RestDriver(Connection.exchange(wire)), max_age=60)
+        providers = Providers(credentials=credentials)
+        with self.assertRaises(UnsupportedError) as credentials_refusal:
+            Adaptor.open({"east": sync_child}, providers)
+        self.assertEqual(credentials_refusal.exception.code, "bigip.call.async-in-sync")
+        self.assertEqual(wire.log, [])
+
+        async def read() -> None:
+            async with AsyncAdaptor.open({"east": outer}, providers) as adaptor:
+                device = adaptor.device("east")
+                key = device.key(Pool, POOL)
+                first = (await device.load_kept(keys=[key], max_age=60)).get(key)
+                assert first is not None
+                self.assertEqual(first.members[WEB1].ratio, 2)
+                wire.operator_edit(POOL, WEB1, ratio=3)
+                kept = (await device.load_kept(keys=[key], max_age=60)).get(key)
+                assert kept is not None
+                self.assertEqual(kept.members[WEB1].ratio, 2)
+                fresh = (await device.load(keys=[key])).get(key)
+                assert fresh is not None
+                self.assertEqual(fresh.members[WEB1].ratio, 3)
+                self.assertEqual(loops, {asyncio.get_running_loop()})
+
+        asyncio.run(read())
+        self.assertEqual(wire.commits, 0)
+
+    def test_cache_cannot_hide_a_commit_during_lost_reply_recovery(self) -> None:
+        wire = fixture()
+        rest = RestDriver(Connection.exchange(wire))
+        driver = CachedDriver(ListDriver([rest], rule="ordered"), max_age=60)
+        with Adaptor.open({"east": driver}) as adaptor:
+            device = adaptor.device("east")
+            key = device.key(Pool, POOL)
+            first = device.load_kept(keys=[key], max_age=60).get(key)
+            assert first is not None
+            self.assertEqual(first.members[WEB1].ratio, 2)
+
+            wire.fault("PATCH", "/mgmt/tm/transaction/", True)
+            with self.assertRaises(InDoubtError) as doubt:
+                edit(device, "cache-recovery", ratio=5).commit()
+            current = device.load_kept(keys=[key], max_age=60).get(key)
+            assert current is not None
+            self.assertEqual(current.members[WEB1].ratio, 5)
+            self.assertTrue(adaptor.run(doubt.exception.run.id).outcome().committed)
+            self.assertEqual(wire.commits, 1)
+
+    def test_composition_validates_rule_children_and_cache_age(self) -> None:
+        leaf = RestDriver(Connection.exchange(fixture()))
+        with self.assertRaises(ValueError):
+            ListDriver([leaf], rule="unknown")
+        with self.assertRaises(TypeError):
+            ListDriver([TmuiDriver(leaf.connection)], rule="ordered")
+        with self.assertRaises(ValueError):
+            CachedDriver(leaf, max_age=float("nan"))
+        with self.assertRaises(BigipError) as refused:
+            Adaptor.open({"east": ListDriver([], rule="ordered")})
+        self.assertEqual(refused.exception.code, "bigip.adaptor.drivers")
 
     def test_a_list_of_drivers_takes_only_rest_and_tmsh(self) -> None:
         drivers = [RestDriver(Connection.fixture(fixture())), ArchiveDriver(Connection.bytes("a.scf", b""))]

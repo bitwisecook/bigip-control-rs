@@ -54,12 +54,8 @@ func askDriver(ctx context.Context, resolver secret.SecretResolver, token secret
 }
 
 func TestSecretAgent(t *testing.T) {
-	bridge := os.Getenv("BIGIP_TEST_BRIDGE")
-	if bridge == "" {
-		t.Skip("set BIGIP_TEST_BRIDGE to the built bridge to look up secrets")
-	}
 	ctx := context.Background()
-	client := bigip.Client{Executable: bridge}
+	client := bigip.Client{}
 	secrets, err := secret.ParseSecretMap(ctx, client, secretMapText)
 	if err != nil {
 		t.Fatal(err)

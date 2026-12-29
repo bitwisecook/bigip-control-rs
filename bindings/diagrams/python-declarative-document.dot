@@ -1,0 +1,16 @@
+digraph python_declarative_document {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    parse [label="declarative_api.parse"];
+    application [label="Application"];
+    resource [label="Resource"];
+    virtual [label="Projected Virtual"];
+    pool [label="Projected Pool"];
+    view [label="Projected View"];
+    parse -> application;
+    application -> resource [label="Read resources"];
+    resource -> virtual [label="Supported virtual kind"];
+    resource -> pool [label="Supported pool kind"];
+    application -> view [label="Inspect local objects"];
+}

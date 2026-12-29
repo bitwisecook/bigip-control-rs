@@ -5,8 +5,8 @@
 # outcome, over the fixture device. It mirrors the C test in bindings/c/tests/adaptor/adaptor_test.c.
 #
 # This file has the helpers and the tests of the adaptor and its handles. test-device.tcl,
-# test-transaction.tcl, test-connection.tcl, test-driver.tcl, test-cache.tcl and test-as3.tcl have
-# the tests of each type. This file runs all of them.
+# test-transaction.tcl, test-connection.tcl, test-driver.tcl and test-as3.tcl have the tests of each
+# type. This file runs all of them.
 
 if {[info exists ::env(BIGIP_TCL_PACKAGE_DIR)] && $::env(BIGIP_TCL_PACKAGE_DIR) ni $auto_path} {
     lappend auto_path $::env(BIGIP_TCL_PACKAGE_DIR)
@@ -93,7 +93,7 @@ proc ::adaptor_test::a_deleted_interpreter_frees_its_handles {} {
     }
 }
 
-foreach part {device transaction connection driver cache as3} {
+foreach part {device transaction connection driver as3} {
     source [file join [file dirname [info script]] test-$part.tcl]
 }
 unset part
@@ -107,7 +107,10 @@ set ::adaptor_test::root [file normalize [file join [file dirname [info script]]
 ::adaptor_test::a_prepared_transaction_switches_on_commit_or_stops
 ::adaptor_test::an_owner_that_traffic_uses_changes_by_copy_or_in_place
 ::adaptor_test::a_list_of_drivers_reads_and_writes_through_its_first_driver
+::adaptor_test::a_composed_cache_answers_only_kept_loads
 ::adaptor_test::a_driver_takes_its_options
+::adaptor_test::a_routed_driver_keeps_its_bare_primary_and_bound_carriers
+::adaptor_test::bash_routes_keep_the_native_ssh_binding $::adaptor_test::root
 ::adaptor_test::statistics_use_a_view_and_the_configured_tmctl_driver
 ::adaptor_test::a_connection_takes_the_credentials_of_the_providers
 ::adaptor_test::an_archive_resolves_its_passphrase_only_for_an_encrypted_read [file dirname [file dirname [file dirname [file dirname [file dirname [file normalize [info script]]]]]]]
@@ -122,11 +125,4 @@ set ::adaptor_test::root [file normalize [file join [file dirname [info script]]
 ::adaptor_test::a_claim_blocks_another_owner_until_it_is_relinquished
 ::adaptor_test::an_adoption_needs_the_object_as_reviewed
 ::adaptor_test::an_archive_is_a_driver $::adaptor_test::root
-::adaptor_test::a_kept_answer_serves_a_load
-::adaptor_test::names_come_from_the_cache
-::adaptor_test::a_write_never_uses_a_kept_answer
-::adaptor_test::a_recovery_behind_a_cache_reads_from_the_device
-::adaptor_test::caches_and_lists_nest
-::adaptor_test::a_name_belongs_to_a_real_driver
-::adaptor_test::a_cache_and_a_list_check_their_arguments
 puts "Tcl [info patchlevel]: adaptor layer verified"

@@ -606,10 +606,14 @@ fn getters(
                 };
                 through = quote(id);
             }
+            let filter = field
+                .filter
+                .as_deref()
+                .map_or_else(String::new, |kind| format!(", {}", quote(kind)));
             let mut out = vec![Getter {
                 name: name.clone(),
                 result: format!("{}<{to}>", imports.model("Links")),
-                body: format!("readLinks({id}, {through}, {to}.class)"),
+                body: format!("readLinks({id}, {through}, {to}.class{filter})"),
                 doc,
                 returns: "the object at the end of each link, in order",
             }];

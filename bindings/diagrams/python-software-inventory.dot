@@ -1,0 +1,15 @@
+digraph python_software_inventory {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    selector [label="Device.key
+Select image or volume by name"];
+    read [label="Device.load
+Read saved inventory metadata"];
+    image [label="SoftwareImage
+Read product, build and verification text"];
+    volume [label="SoftwareVolume
+Read active flag and installation status"];
+    selector -> read;
+    read -> image;
+    read -> volume;
+}

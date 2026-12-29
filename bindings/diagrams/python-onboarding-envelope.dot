@@ -1,0 +1,13 @@
+digraph python_onboarding_envelope {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    parse [label="onboarding.parse\nRead a local document"];
+    wrapper [label="Do\nInspect the target fields and device declaration"];
+    device [label="Device\nRead requested configuration and flags"];
+    controls [label="DeviceControls\nRead dry run and trace settings"];
+    view [label="Do.view\nInspect projected native settings"];
+    result [label="DeviceResult\nRead response metadata in a separate fixture"];
+    parse -> wrapper -> device -> controls;
+    wrapper -> view;
+    parse -> result;
+}

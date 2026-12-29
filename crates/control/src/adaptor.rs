@@ -27,7 +27,9 @@ use bigip_call::{Call, Error};
 pub struct Adaptor(pub(super) blocking::Adaptor);
 
 impl Adaptor {
-    /// Opens an adaptor for the drivers of each authority.
+    /// Opens an adaptor with one [`Driver`] per authority. Use a
+    /// [`blocking::ListDriver`] and convert it to `Driver` when an authority
+    /// needs several drivers.
     ///
     /// # Errors
     /// As [`blocking::Adaptor::open`].

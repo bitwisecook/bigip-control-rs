@@ -28,11 +28,7 @@ func TestProfilingCountsKeepAll64Bits(t *testing.T) {
 	}
 }
 
-func TestTypedOperationsWithBridge(t *testing.T) {
-	bridge := os.Getenv("BIGIP_TEST_BRIDGE")
-	if bridge == "" {
-		t.Skip("set BIGIP_TEST_BRIDGE to the built bridge to replay fixtures")
-	}
+func TestTypedOperationsWithNative(t *testing.T) {
 	read := func(path string) []byte {
 		t.Helper()
 		data, err := os.ReadFile(filepath.Join("..", "..", "..", path))
@@ -41,7 +37,7 @@ func TestTypedOperationsWithBridge(t *testing.T) {
 		}
 		return data
 	}
-	client := bigip.Client{Executable: bridge}
+	client := bigip.Client{}
 	ctx := context.Background()
 
 	replay, err := profile.ReplayProfile(ctx, client, profile.ReplayInput{VirtualPath: "/Common/vs", Rule: "/Common/r", Event: "HTTP_REQUEST"})

@@ -44,7 +44,7 @@ such as an SNMP community, the path has `*` in its place.
 
 ```sh
 printf '%s' '{"version":1,"operation":"document_read","input":{"engine":"do","document":{"class":"Device","schemaVersion":"1.47.0","Common":{"class":"Tenant","internal":{"class":"VLAN","interfaces":[{"name":"1.1"}]},"self":{"class":"SelfIp","address":"192.0.2.1/24","vlan":"internal"}}}}}' |
-  bigip-control-bridge binding
+  cargo run --quiet --locked -p bigip-control-protocol --example requests -- /dev/stdin
 ```
 
 The `result` of the reply:

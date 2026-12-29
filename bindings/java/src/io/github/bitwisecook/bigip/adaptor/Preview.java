@@ -8,8 +8,40 @@ import java.util.Objects;
 import io.github.bitwisecook.bigip.errors.BigipException;
 
 /**
- * A preview: the changes, the units, the blockers, the steps that have no inverse, the owners that
- * change in place and the warnings. It does no I/O.
+ * Describes the proposed changes, their requirements and their effects before admission.
+ *
+ * <p>{@link Draft#preview()} uses the current draft and its loaded baseline. It returns
+ * immediately without contacting BIG-IP or admitting a run. Check {@link #ready()} first.
+ * An unread baseline can give {@code false} with an empty {@link #blockers()} list.
+ * Inspect the requirements in {@link #json()}, use {@link Transaction#load()} or
+ * {@link AsyncTransaction#load()}, then preview again.
+ *
+ * <p>Correct any reported blockers before proceeding. A ready preview lets you proceed to
+ * qualification. {@link Transaction#qualify()} can read current device evidence.
+ * {@link AsyncTransaction#qualify()} returns a future for the same check. Qualification
+ * does not apply the proposed changes.
+ *
+ * <p id="preview-decision-diagram">
+ * <a href="../../../../../../bindings/java/docs/errors.html#java-preview-error-states">
+ * <img src="../../../../../../docs/design/diagrams/error-execution-state.svg" alt="Load missing evidence or correct blockers before admitting a run">
+ * </a></p>
+ *
+ * <p><a href="../../../../../../python-api/glossary.html#term-Preview">Preview</a> ·
+ * <a href="../../../../../../python-api/glossary.html#term-Baseline">Baseline</a> ·
+ * <a href="../../../../../../docs/design/execution-timelines.html#preview-and-qualification">Preview and qualification</a></p>
+ *
+ * <h2 id="preview-decision-example">Check why a draft is not ready</h2>
+ * <p>Inspect a drafted change before loading its baseline. The
+ * <a href="../../../../../../bindings/java/docs/errors.html#java-preview-decision-example">complete Java example</a>
+ * loads the baseline and checks a separate blocked draft. It sends no writes.</p>
+ *
+ * {@snippet :
+ * var preview = tx.preview(); // @link substring="preview()" target="Draft#preview()"
+ * if (!preview.ready()) { // @link substring="ready()" target="#ready()"
+ *     System.out.println(preview.json()); // @link substring="json()" target="#json()"
+ *     System.out.println(preview.blockerCodes()); // @link substring="blockerCodes()" target="#blockerCodes()"
+ * }
+ * }
  *
  * @param digest digest that a stored preview and an approval name
  * @param ready true when nothing blocks the change

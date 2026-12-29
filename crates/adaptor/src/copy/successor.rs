@@ -9,7 +9,7 @@ use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::{Class, Problem};
-use bigip_object::{FieldState, ObjectRef, Observation, Origin, Presence, Value};
+use bigip_object::{FieldState, Form, Kind, ObjectRef, Observation, Origin, Presence, Value};
 use bigip_planner::policy_text::{self, ACTIONS, RULE};
 use bigip_planner::{Change, Classification, Desired, Difference, Edit, Operation, Plan, root};
 
@@ -575,6 +575,22 @@ pub fn settle(plan: &mut Plan, baselines: &Baselines, edits: &[Edit]) -> SwitchB
     back
 }
 
+fn is_one_block(kind: &Kind, field: &str) -> bool {
+    let known = crate::schema().get(kind).and_then(|known| known.get(field));
+    known.is_some_and(|field| matches!(field.form, Form::Block(_)))
+}
+
+/// Whether a field of a kind has parts of this kind. The field can have another
+/// name than the kind, such as `urls` and `asm/policies/url`. Parts that no field
+/// holds are under the last word of their kind.
+fn holds_kind(kind: &Kind, field: &str, part: &Observation) -> bool {
+    let known = crate::schema().get(kind).and_then(|known| known.get(field));
+    match known.map(|field| &field.form) {
+        Some(Form::Parts(kind)) => part.key.kind == *kind,
+        _ => part.key.kind.path().rsplit('/').next() == Some(field),
+    }
+}
+
 /// The state that an unchanged field keeps, as an operation. None for a whole
 /// object, and for a part that the original does not have.
 fn unchanged(baselines: &Baselines, one: &Difference) -> Option<Operation> {
@@ -582,12 +598,23 @@ fn unchanged(baselines: &Baselines, one: &Difference) -> Option<Operation> {
     let mut at = baselines
         .get(root(&one.key))
         .and_then(|top| find(top, &one.key))?;
-    for step in steps.chunks(2) {
-        let [table, name] = step else { return None };
-        at = at.parts.values().find(|part| {
-            part.key.name.as_deref() == Some(&**name)
-                && part.key.kind.path().rsplit('/').next() == Some(&**table)
-        })?;
+    let mut steps = steps.iter();
+    while let Some(table) = steps.next() {
+        at = match at.blocks.get(table) {
+            Some(blocks) if is_one_block(&at.key.kind, table) => blocks.first()?,
+            Some(blocks) => {
+                let name = steps.next()?;
+                blocks
+                    .iter()
+                    .find(|one| one.key.name.as_ref() == Some(name))?
+            }
+            None => {
+                let name = steps.next()?;
+                at.parts.values().find(|part| {
+                    part.key.name.as_ref() == Some(name) && holds_kind(&at.key.kind, table, part)
+                })?
+            }
+        };
     }
     let change = match one.before.value() {
         Some(value) => Change::Set(value.clone()),
@@ -657,5 +684,89 @@ fn same(now: &Value, wanted: &Value, copy: &ObjectRef) -> bool {
             now.len() == wanted.len() && now.iter().zip(wanted).all(|(a, b)| same(a, b, copy))
         }
         _ => now == wanted,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use bigip_object::Provenance;
+    use bigip_planner::FieldPath;
+
+    use super::*;
+
+    fn seen(key: &ObjectRef, fields: &[(&str, &Value)]) -> Observation {
+        let provenance = Provenance {
+            source: "rest".into(),
+            revision: None,
+            complete: true,
+        };
+        let mut seen = Observation::present("a", key.clone(), provenance);
+        for (name, value) in fields {
+            let state = FieldState::explicit((*value).clone());
+            seen.fields.insert((*name).into(), state);
+        }
+        seen
+    }
+
+    /// The entry of the original has the value that the change asks for, and the
+    /// entry of the copy, which traffic uses, has another one.
+    #[test]
+    fn a_change_that_only_the_original_has_is_refused_for_each_list_of_a_policy() {
+        let policy = Kind::new("asm/policy");
+        let original = ObjectRef::new(policy.clone(), "/P/waf");
+        let digest = "a".repeat(64);
+        let copy = ObjectRef::new(policy.clone(), &crate::copy::copy_name("/P/waf", &digest));
+        let rules = ObjectRef::new("ltm/policy", "/P/rules");
+        let rule = rules.clone().part("ltm/policy/rules", "one");
+        let action = rule.clone().part("ltm/policy/rules/actions", "0");
+
+        let known = crate::schema().get(&policy).unwrap();
+        let lists = known.fields.iter().filter_map(|field| match &field.form {
+            Form::Parts(kind) => Some((&field.name, kind)),
+            _ => None,
+        });
+        let mut checked = 0;
+        for (list, kind) in lists {
+            let part = crate::schema().get(kind).unwrap();
+            let Some(field) = part.fields.iter().find(|f| f.form == Form::Text) else {
+                continue;
+            };
+            let (wanted, other) = (Value::from("wanted"), Value::from("other"));
+            let with_entry = |owner: &ObjectRef, value: &Value| {
+                let entry = owner.clone().part(kind.clone(), "one");
+                let mut policy = seen(owner, &[]);
+                let entry = seen(&entry, &[(&*field.name, value)]);
+                policy.parts.insert("one".into(), entry);
+                (owner.clone(), policy)
+            };
+            let used = Value::from(copy.name.as_deref().unwrap());
+            let mut server_rules = seen(&rules, &[]);
+            let mut with_action = seen(&rule, &[]);
+            let action = seen(&action, &[("policy", &used)]);
+            with_action.parts.insert("0".into(), action);
+            server_rules.parts.insert("one".into(), with_action);
+
+            for (in_copy, codes) in [(&other, &["bigip.copy.superseded"][..]), (&wanted, &[])] {
+                let baselines: Baselines = [
+                    with_entry(&original, &wanted),
+                    with_entry(&copy, in_copy),
+                    (rules.clone(), server_rules.clone()),
+                ]
+                .into();
+                let edits = [Edit::Set {
+                    key: original.clone(),
+                    path: FieldPath::new([&**list, "one", &*field.name]),
+                    value: wanted.clone(),
+                }];
+                let mut plan = bigip_planner::plan_with(&baselines, &edits, Some(crate::schema()));
+                assert_eq!(plan.blockers, [], "{list}");
+                assert_eq!(plan.operations, [], "{list}");
+                settle(&mut plan, &baselines, &edits);
+                let found: Vec<_> = plan.blockers.iter().map(|b| b.code.clone()).collect();
+                assert_eq!(found, codes, "{list}");
+            }
+            checked += 1;
+        }
+        assert!(checked >= 25, "{checked}");
     }
 }

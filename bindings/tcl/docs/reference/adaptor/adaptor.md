@@ -2,9 +2,25 @@
 
 [Adaptor and drivers](index.md) · [Tcl manual](../../index.md) · [TclOO reference](../../../bigip.man)
 
-Open an adaptor, get the device of an authority, load objects into a view, and change them
-through a transaction. The transaction gives a durable run and its outcome. The
-[layers](../../../../../docs/design/layers.md#sync-and-async-calls) page gives the design.
+Open an adaptor with a driver for each authority. Use the device handle
+to load a view or draft a checked change. A view keeps its
+[observations](../../../../../docs/glossary.rst#term-Observation) from that load.
+It can describe saved archive data or the values a connected driver returned.
+Read a fresh view when you need newer evidence.
+
+<a id="tcl-observation-flow"></a>
+
+<!-- diagram: linked observation-flow -->
+
+![An explicit load returns evidence that the view retains. A transaction uses baseline evidence to compute a separate preview.](../../../../../docs/guides/observation-flow.svg)
+
+[Load and inspect an archive](archive.md) ·
+[Call and wait design](../../../../../docs/design/layers.md#sync-and-async-calls) ·
+[Recover an admitted run](../../errors.md#recover-after-a-lost-commit-reply)
+
+This connected excerpt assumes access to the named authority and a provider
+for its credentials. For an executable offline change, use the
+[recovery fixture](../../errors.md#recover-after-a-lost-commit-reply).
 
 ```tcl
 package require bigip::binding 2.0
@@ -38,14 +54,16 @@ try {
 
 | Object | Methods |
 |---|---|
-| `::bigip::Connection https\|ssh\|shell_over_rest\|asm_shell\|file\|bytes\|fixture\|exchange ...` | `with_account account` |
-| `::bigip::RestDriver new connection ?-tmui t? ?-name n?` | `route`, `sample_timing`, `sample_connections`, `declared_applications`, `declared_application`, `check_declared` |
-| `::bigip::TmshDriver new connection ?-tmui t? ?-asm c? ?-shell c? ?-name n?` | `read`, `writer` |
-| `::bigip::TmctlDriver new shell ?-name n?`, `::bigip::ArchiveDriver new connection ?-format f? ?-passphrase token? ?-name n?`, `::bigip::TmuiDriver new connection` | none |
-| `::bigip::CachedDriver new driver -max_age seconds ?-max_bytes n?`, `::bigip::DriverList new driver ?driver ...?` | none. See [Use a cache and a list of drivers](#use-a-cache-and-a-list-of-drivers). |
+| `::bigip::Connection https\|ssh\|tmsh_over_bash\|shell_over_rest\|asm_shell\|file\|bytes\|fixture\|exchange ...` | `with_account account` |
+| `::bigip::RestDriver new connection ?-tmui t?` | `route`, `sample_timing`, `sample_connections`, `declared_applications`, `declared_application`, `check_declared` |
+| [`::bigip::BashDriver new ssh`](ssh.md#select-tmsh-over-bash) | `capabilities ?-providers p? ?-timeout ms?` |
+| `::bigip::TmshDriver new connection ?-tmui t? ?-asm c? ?-shell c?` | `read`, `writer` |
+| `::bigip::TmctlDriver new shell`, `::bigip::ArchiveDriver new connection ?-format f? ?-passphrase token?`, `::bigip::TmuiDriver new connection` | none |
+| `::bigip::RoutedDriver new primary ?-tmui t? ?-asm-shell c? ?-zonerunner-shell c?` | none |
+| `::bigip::ListDriver new drivers ?-rule ordered?`, `::bigip::CachedDriver new driver maxAgeMs ?-max-bytes bytes?` | none |
 | `::bigip::Adaptor open drivers ?-providers p?` | `device authority`, `run id`, `recover` |
-| Device | `authority`, `ref class ?name?`, `load`, `names class ?-timeout ms?`, `caches`, `clear_caches`, `statistics view class ?-timeout ms?`, `transaction ?-request-id id? ?-owner owner?`, `restore stored`, `adopt keys`, `claims keys`, `relinquish keys` |
-| View | `get class ?name?`, `find class ?name?`, `all class`, `objects`, `object ref`, `refused`, `differences`, `authority`, `read_at`, `to_dict` |
+| Device | `authority`, `ref class ?name?`, `load`, `load_kept maxAgeMs`, `statistics view class ?-timeout ms?`, `transaction ?-request-id id? ?-owner owner?`, `restore stored`, `adopt keys`, `claims keys`, `relinquish keys` |
+| View | `get class ?name?`, `find class ?name?`, `all class`, `objects`, `object ref`, `refused`, `differences`, `authority`, `to_dict` |
 | Object | a method for each field, `ref`, `kind`, `name`, `parent`, `view`, `names field`, `links field ?class?`, `used_by ?class?`, `field_state field`, `to_dict` |
 | Edit | `configure -field value ...`, `clear field ...`, `part field name`, `add field name ?-field value ...?`, `remove field name`, `fields`, `ref` |
 | Transaction | `edit object`, `create class name ?-field value ...?`, `set`, `clear`, `pending`, `add`, `delete`, `activation`, `converge`, `secret`, `stored`, `load`, `preview`, `check`, `accept_irreversible`, `forbid_irreversible`, `accept_ordered`, `qualify`, `submit`, `commit`, `prepare`, `set_hold_limit seconds`, `run`, `request_id` |
@@ -62,9 +80,10 @@ try {
   tmsh of the fixture) and `exchange exchange`. The exchange has the contract of
   [`Exchange`](../../index.md#write-an-exchange-in-tcl). A connection holds no password,
   and a driver keeps its own copy of it.
-- **Drivers.** A dictionary from an authority to an `ArchiveDriver`, a live configuration driver,
-  or a list of live drivers in order, such as `[list $tmsh $rest]`. A configuration read uses
-  the next driver only when the one before it did not send. A write goes through the first
+- **Drivers.** A dictionary from an authority to one driver. Use a
+  [composition](#compose-drivers-and-permit-cached-reads) for a list or cache.
+  Existing ordered lists remain valid. A configuration read uses the next
+  driver only when the previous one did not send. A write goes through the first
   driver that carries the whole change. When no driver does, it runs as ordered groups.
   A live list may contain `RestDriver`, `TmshDriver` and `TmctlDriver`. An archive is read-only.
   Its `-format` is `scf`, `ucs` or `qkview`, and without it the driver infers the format. Its
@@ -85,14 +104,10 @@ try {
   the ref of a part, for `$tx add` and `$tx delete`: the list `{kind name ref}` with the ref of its
   object. Each command that takes a ref also takes an object.
 - **Load.** `$device load ?-kinds classes? ?-keys refs? ?-follow paths? ?-partial bool?
-  ?-whole bool? ?-max_age seconds? ?-timeout ms?` gives a view. `-kinds` reads all the objects of the classes, and
+  ?-whole bool? ?-timeout ms?` gives a view of fresh observations. `-kinds` reads all the objects of the classes, and
   `-keys` reads the objects that you name. `-follow` also reads the objects at the end of the
   links, such as `{default_pool.monitor rules}`. With `-partial 1`, a kind that the device refuses
   does not stop the load: `$view refused` gives its error, and the use of that kind is an error.
-- **Names.** `$device names ltm::Pool` gives the ref of each object of a class, without its
-  settings.
-- **Caches.** `$device caches` gives a dictionary for each cache in the driver, with `entries`,
-  `bytes`, `hits`, `misses` and `writes`.
 - **View.** An object that owns the objects of one load. It does not read the device again.
   [Typed objects](../../index.md#read-and-change-typed-objects) shows how to use them. `to_dict`
   gives the whole view as a dictionary with `authority`, `objects` and `differences`. `objects`
@@ -148,43 +163,53 @@ try {
   up the locks and gives the status. A second `commit` or `stop` gives
   `bigip.prepare.done`.
 
-## Use a cache and a list of drivers
+## Compose a primary driver with operation routes
 
-A cache and a list are drivers too, so they nest in any order:
+Use [`RoutedDriver`](../../../../../tcl-api/RoutedDriver.html#new) when one
+configuration driver needs specialised routes.
+Make a bare `RestDriver` or `TmshDriver`, then attach the applicable routes.
 
-| Tree | Use |
-| --- | --- |
-| `::bigip::DriverList new $rest $tmsh` | A read uses the first driver that answers. The next driver gives the fields that the first does not give, and answers if a request to the first was not sent. A write goes through the first driver that can carry it. |
-| `::bigip::CachedDriver new $driver -max_age 300` | `$device load` and `$device names` can give an answer that the cache kept. |
-| `::bigip::DriverList new [::bigip::CachedDriver new $rest -max_age 300] $tmsh` | Only the answers of iControl REST are kept. |
-| `::bigip::CachedDriver new [::bigip::DriverList new $rest $tmsh] -max_age 300` | The joined answers are kept. |
+| Route | Carrier | Operation |
+|---|---|---|
+| `-tmui` | `TmuiDriver` over the primary HTTPS connection or the HTTPS origin of tmsh over REST | Configuration utility forms |
+| `-asm-shell` | `Connection asm_shell` made from the primary tmsh connection | WAF policy operations over the shell |
+| `-zonerunner-shell` | The primary tmsh connection with a shell | ZoneRunner commands |
 
-This program puts a cache in front of a list:
+Run [the complete example](../../../examples/adaptor/routed_driver.tcl) with
+`tclsh bindings/tcl/examples/adaptor/routed_driver.tcl`. Use the native
+`bigip::binding` package. The example prints `Registered east-a`. It does not need
+credentials or a device.
 
-<!-- example: source bindings/tcl/examples/adaptor/cached_drivers.tcl -->
+<!-- example: source bindings/tcl/examples/adaptor/routed_driver.tcl -->
 
-- **A cache is your choice.** Without one, nothing is kept. You give the maximum age, and
-  the memory if 64 MiB is not right. The data is in memory only, and secret values are not
-  in it.
-- **A write never uses a cache.** A transaction, its readback, an adoption and a recovery
-  read from the device. Each write, file transfer and ConfigSync push of this adaptor
-  empties the caches of all its devices. While a write runs or is in doubt, the caches of
-  its device give nothing.
-- **A cache does not see a change by another program,** such as the Configuration utility
-  or a ConfigSync that starts on a peer. Give `load` a
-  shorter `-max_age` in seconds, or 0 for an answer of the device. `$device clear_caches` empties
-  the caches.
-- **A view can have answers of different ages.** `$view read_at` gives the time of the oldest one.
-- **An archive does not go into a cache.** The driver opens the file one time, so open a
-  new adaptor for a file that changed.
-- **All drivers of a list must reach one device.** The list compares the version, the build
-  and the base MAC before it uses a second driver, and before each write. If they are
-  different, the code is `bigip.device.identity-changed`. If the account of a driver cannot
-  see the base MAC, that driver cannot write in a list. The code is
-  `bigip.device.identity-unknown`.
-- **Each driver has a name,** such as `rest` or `tmsh`, and the journal keeps the name for
-  each change. Give a second driver of the same type a name with `-name`. A recovery uses
-  the driver with that name. A cache and a list have no name.
+The primary and each route retain the same connection binding. For example, two
+separately created HTTPS connections are different bindings even if their host
+and account strings match. For SSH tmsh, use the primary SSH connection for
+ZoneRunner or to make the ASM carrier. A separate HTTPS connection cannot
+supply TMUI to that primary. The adaptor qualifies each operation before a
+change. The routes do not open a general shell command interface.
+
+The routed driver owns its inputs and works inside a list or cache. The older
+leaf constructor options still work for existing callers.
+
+## Compose drivers and permit cached reads
+
+```tcl
+set ordered [::bigip::ListDriver new [list $tmsh $rest] -rule ordered]
+set cache [::bigip::CachedDriver new $ordered 300000 -max-bytes 67108864]
+set adaptor [::bigip::Adaptor open [dict create east-a $cache]]
+set device [$adaptor device east-a]
+set view [$device load_kept 60000 -keys [list [$device ref ltm/pool /Common/checkout]]]
+```
+
+The list and cache retain their children. The adaptor retains the top-level
+driver. Destroy the TclOO objects when their owners have copied the native
+handles. This read permits observations up to 60 seconds old from a cache
+configured for at most 5 minutes. Use `load` when you need fresh evidence.
+Transaction baselines, qualification, readback and recovery all read fresh.
+
+[Linked driver composition diagram](../../../../../docs/design/api/adaptor.md#driver-composition-diagram) ·
+[Cache rules](../../../../../docs/design/api/adaptor.md#caches).
 
 ## Device statistics
 

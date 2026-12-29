@@ -392,8 +392,13 @@ fn writable(kind: &Kind) -> impl Iterator<Item = &'static Field> {
         .filter(|f| f.replace_only)
         .collect();
     let all = known(kind).iter();
-    all.filter(|f| !f.device && !matches!(f.form, Form::Parts(_)) && f.form.block().is_none())
-        .filter(move |f| !fixed.iter().any(|other| *other.name == *f.name))
+    all.filter(|f| {
+        !f.device
+            && !f.unproven_write
+            && !matches!(f.form, Form::Parts(_))
+            && f.form.block().is_none()
+    })
+    .filter(move |f| !fixed.iter().any(|other| *other.name == *f.name))
 }
 
 type Facts = BTreeMap<String, String>;
@@ -1050,7 +1055,7 @@ fn a_policy_in_any_partition_is_there_with_each_order_of_the_drivers() -> Result
             let found = view.observation(&key).unwrap();
             assert_eq!(found.presence, Presence::Present);
             for (field, state) in alone.fields.iter().filter(|(_, state)| state.is_read()) {
-                let now = &found.fields[field];
+                let now = found.field(field);
                 assert!(
                     if count == 1 {
                         !now.is_read() || now.same_value(state)

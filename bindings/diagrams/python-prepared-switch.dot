@@ -1,0 +1,14 @@
+digraph python_prepared_switch {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    transaction [label="Prepare a draft"];
+    handle [label="Prepared handle before switch"];
+    status [label="RunStatus from the journal"];
+    commit [label="Commit the switch"];
+    stop [label="Stop before the switch"];
+    transaction -> handle [label="Qualify and stage"];
+    handle -> status [label="Inspect prepared state"];
+    handle -> commit [label="Switch"];
+    handle -> stop [label="Release the preparation"];
+}

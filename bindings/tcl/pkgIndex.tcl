@@ -11,7 +11,7 @@ if {[package vsatisfies $bigip_tcl 8.6-9]} {
     return
 }
 # The version of the ABI in bindings/c/bigip/call.h. An older library has another version, or none.
-set bigip_abi_version 1
+set bigip_abi_version 2
 package ifneeded bigip::native 1.0 [list apply {{library needed} {
     load $library Bigipnative
     set found [expr {[info commands ::bigip::_abi_version] eq {} ? "none" : [::bigip::_abi_version]}]

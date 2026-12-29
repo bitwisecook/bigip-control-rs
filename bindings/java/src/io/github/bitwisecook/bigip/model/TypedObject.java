@@ -293,6 +293,12 @@ public abstract class TypedObject implements BigipObject {
         return new Links<>(this, id, through, type);
     }
 
+    /** Reads only links that can point to the selected kind. */
+    protected final <T extends BigipObject> Links<T> readLinks(
+            String id, String through, Class<T> type, String kind) {
+        return new Links<>(this, id, through, type, kind);
+    }
+
     /**
      * Reads a monitor rule.
      *

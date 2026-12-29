@@ -208,14 +208,15 @@ fn a_value_in_another_text_is_not_clear() {
     assert!(tries.now.is_some() && tries.after.is_none());
 }
 
-/// The text of `tmsh list` by the kind.
+/// The text of `tmsh list` by the start of the command. As in the lab, `sys snmp`
+/// shows its entries only in `/Common`.
 struct Shell(Vec<(&'static str, &'static str)>);
 
 impl TmshCarrier for Shell {
     fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         let command = request.command.as_deref().unwrap();
         assert!(!command.contains(SECRET), "{command}");
-        let found = self.0.iter().find(|(kind, _)| command.contains(kind));
+        let found = self.0.iter().find(|(start, _)| command.starts_with(start));
         Ok(TmshReply {
             stdout: found.map_or_default(|(_, text)| (*text).into()),
             stderr: String::new(),
@@ -223,6 +224,74 @@ impl TmshCarrier for Shell {
         })
     }
 }
+
+const TEXTS: &[(&str, &str)] = &[
+    (
+        "cd / ; list net vlan ",
+        "net vlan /Common/internal {
+    interfaces {
+        1.1 {
+            untagged
+        }
+        1.3 {
+            tagged
+        }
+        1.4 {
+            tagged
+        }
+    }
+    tag 10
+}
+",
+    ),
+    (
+        "cd / ; list auth user ",
+        "auth user one {
+    partition-access {
+        all-partitions {
+            role operator
+        }
+    }
+    shell tmsh
+}
+",
+    ),
+    (
+        "cd /Common ; list sys snmp all-properties",
+        "sys snmp {
+    communities {
+        fixture-secret {
+            access ro
+            community-name fixture-secret
+            ipv6 disabled
+            source 192.0.2.7
+        }
+    }
+    traps {
+        out {
+            host 192.0.2.2
+            port 162
+        }
+    }
+    users {
+        reader {
+            access ro
+            username reader
+        }
+    }
+}
+",
+    ),
+    (
+        "cd / ; list sys snmp ",
+        "sys snmp {
+    communities none
+    traps none
+    users none
+}
+",
+    ),
+];
 
 /// One device over REST, and the same over tmsh.
 fn routes() -> [Device; 2] {
@@ -263,7 +332,17 @@ fn routes() -> [Device; 2] {
         ),
         (
             "/mgmt/tm/sys/snmp",
-            json!({"kind": "tm:sys:snmp:snmpstate", "communitiesReference": {
+            json!({"kind": "tm:sys:snmp:snmpstate", "trapsReference": {
+                "isSubcollection": true, "items": [
+                    entry("sys:snmp:traps:traps", json!({"name": "out",
+                        "partition": "Common", "fullPath": "/Common/out",
+                        "host": "192.0.2.2", "port": 162})),
+                ]}, "usersReference": {
+                "isSubcollection": true, "items": [
+                    entry("sys:snmp:users:users", json!({"name": "reader",
+                        "partition": "Common", "fullPath": "/Common/reader",
+                        "access": "ro", "username": "reader"})),
+                ]}, "communitiesReference": {
             "isSubcollection": true, "items": [
                 entry("sys:snmp:communities:communities", json!({"name": SECRET,
                     "partition": "Common", "fullPath": format!("/Common/{SECRET}"),
@@ -272,52 +351,7 @@ fn routes() -> [Device; 2] {
             ]}}),
         ),
     ]);
-    let shell = Shell(vec![
-        (
-            "net vlan",
-            "net vlan /Common/internal {
-    interfaces {
-        1.1 {
-            untagged
-        }
-        1.3 {
-            tagged
-        }
-        1.4 {
-            tagged
-        }
-    }
-    tag 10
-}
-",
-        ),
-        (
-            "auth user",
-            "auth user one {
-    partition-access {
-        all-partitions {
-            role operator
-        }
-    }
-    shell tmsh
-}
-",
-        ),
-        (
-            "sys snmp",
-            "sys snmp {
-    communities {
-        /Common/fixture-secret {
-            access ro
-            community-name fixture-secret
-            ipv6 disabled
-            source 192.0.2.7
-        }
-    }
-}
-",
-        ),
-    ]);
+    let shell = Shell(TEXTS.to_vec());
     let tmsh = TmshDriver::new(Connection::tmsh(Arc::new(shell)));
     let adaptor = Adaptor::open([("edge", Driver::from(tmsh))], Providers::in_memory()).unwrap();
     [rest, adaptor.device("edge").unwrap()]
@@ -406,5 +440,27 @@ fn a_community_shows_its_source_and_not_its_name() {
         assert_eq!(at(&changes, "/Common/hidden-2/name").effect, Effect::Secret);
         let shown = format!("{changes:?}");
         assert!(!shown.contains(SECRET), "{shown}");
+    }
+}
+
+#[test]
+fn an_snmp_user_and_a_trap_of_the_device_are_not_new() {
+    for device in routes() {
+        let changes = changes(
+            &device,
+            &json!({
+                "reader": {"class": "SnmpUser", "access": "rw"},
+                "out": {"class": "SnmpTrapDestination", "version": "2c", "community": SECRET,
+                    "destination": "192.0.2.2", "port": 1162},
+                "other": {"class": "SnmpUser", "access": "ro"},
+            }),
+        );
+        let effect = |path| at(&changes, path).effect;
+        assert_eq!(effect("/Common/reader/access"), Effect::Change);
+        assert_eq!(effect("/Common/out/port"), Effect::Change);
+        assert_eq!(effect("/Common/out/destination"), Effect::Same);
+        assert_eq!(effect("/Common/out/community"), Effect::Secret);
+        assert_eq!(effect("/Common/other/access"), Effect::Create);
+        assert!(!format!("{changes:?}").contains(SECRET));
     }
 }

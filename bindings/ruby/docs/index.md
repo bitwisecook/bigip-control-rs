@@ -27,6 +27,22 @@ hashes and arrays with string keys. If the library refuses the operation, the ca
 To render the README and the API reference, run `rdoc -i examples README.rdoc lib` in
 the folder of the Ruby binding.
 
+## Getting Started
+
+[Run the offline Ruby exercises](getting-started.md) to read saved TLS evidence,
+commit and restore a fixture pool change, and rehearse checkout publication.
+
+- [Open an adaptor and change a pool](#open-an-adaptor-and-change-a-pool).
+  [Review errors and recover the same run](checked-execution.md).
+  The complete HTTPS listener lifecycle needs a separate replay of TLS asset
+  staging, readback and dependency-ordered retirement.
+- [Rehearse the checkout estate](#rehearse-a-failed-dns-publication).
+  Follow the [shared placement and publication timeline](../../../docs/design/checkout-workload.md).
+  The rehearsal proves a simulated result. A connected HA and GTM deployment
+  needs live writer, peer and publication evidence.
+
+- [Inspect a saved listener and its object evidence](archive-observation.md).
+
 ## Open an adaptor and change a pool
 
 `BigIP::Adaptor` is the front door. Give `Adaptor.open` a `Hash` from each authority to a driver, or
@@ -151,14 +167,43 @@ the two match. Run `ruby certificate_path.rb backup.ucs /Shop/checkout`.
 
 ## Rehearse a failed DNS publication
 
-![The Ruby estate fixture applies LTM and DNS changes. After a refused publication, it compensates in reverse order.](../examples/estate.svg)
+Use the saved [checkout fixture](../../../fixtures/estate/checkout-rehearsal.json)
+and the [checkout timeline](../../../docs/design/checkout-workload.md#checkout-timeline).
+The fixture stores device states in memory. Ruby runs each step
+synchronously. You can inspect the preview before checking readiness.
 
-Install the gem. Then run this command from the repository
-root.
+<a id="verify-the-ruby-rollback"></a>
+
+<!-- example-links: dynamic-ruby-estate -->
+
+```ruby
+require "bigip"
+
+estate = BigIP::EstateFixture.new("fixtures/estate/checkout-rehearsal.json", reject_publication: true)
+report = estate.check
+abort "fixture has a blocker" unless report.ready?
+result = estate.rehearse
+abort "fixture did not finish" unless result.mode == :rolled_back && result.pending.empty?
+```
+
+[BigIP::EstateFixture#check](../../../ruby-api/BigIP/EstateFixture.html#method-i-check)
+· [BigIP::EstateFixture#rehearse](../../../ruby-api/BigIP/EstateFixture.html#method-i-rehearse)
+· [Estate contract](../../../docs/design/layers.md#estate-transactions)
+
+Install the gem. Run the [complete script](../examples/estate/estate.rb)
+from the source tree or unpacked manual:
 
 ```sh
 ruby bindings/ruby/examples/estate/estate.rb fixtures/estate/checkout-rehearsal.json rollback
 ```
+
+Expect `rolled_back`, with one refused Wide IP write and five
+restorations in reverse order. The script checks that the pending
+list is empty. Pass `preview` to inspect the plan without fixture writes.
+
+<a id="ruby-checkout-fixture-diagram"></a>
+
+![The Ruby estate fixture applies LTM and DNS changes. After a refused publication, it compensates in reverse order.](../examples/estate.svg)
 
 <!-- example: source bindings/ruby/examples/estate/estate.rb -->
 

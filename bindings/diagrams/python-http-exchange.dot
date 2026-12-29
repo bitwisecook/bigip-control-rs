@@ -1,0 +1,16 @@
+digraph python_http_exchange {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    template [label="REST route"];
+    target [label="Qualified request target"];
+    request [label="HTTP request"];
+    exchange [label="Exchange sends one request"];
+    response [label="HTTP status, headers and body"];
+    alias [label="Response in the REST driver"];
+    template -> target [label="Bind parameters"];
+    target -> request;
+    request -> exchange;
+    exchange -> response;
+    response -> alias [label="Same response class"];
+}

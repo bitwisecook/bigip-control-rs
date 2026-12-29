@@ -4,12 +4,14 @@
 //! A load of whole kinds through the codecs, with the links that it follows.
 
 use std::collections::BTreeMap;
+use std::num::NonZeroUsize;
 use std::sync::{Arc, Mutex};
 
 use bigip_adaptor::appliance::preview;
 use bigip_adaptor::codec::archive::ArchiveCodec;
 use bigip_adaptor::codec::rest::RestCodec;
 use bigip_adaptor::codec::tmsh::TmshCodec;
+use bigip_adaptor::inventory::{Inventory, Query};
 use bigip_adaptor::{Bound, Read, ReadPlan, Source, View, kinds};
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{Endpoint, Kind, Object, ObjectRef, Reason, Value, Via, name};
@@ -246,6 +248,32 @@ fn an_archive_and_rest_give_the_same_objects_and_links() {
         (observed(&text), observed(&rest)),
         ("archive".into(), "rest".into())
     );
+
+    let call = Call::new();
+    for (view, source) in [(&text, "archive"), (&rest, "rest"), (&tmsh, "tmsh")] {
+        let scan = Inventory::new(
+            &call,
+            view,
+            Query {
+                kind: Kind::new(POOL),
+                partition: Some("Shop".into()),
+                fields: Some(["monitor".into()].into()),
+            },
+        )
+        .unwrap();
+        let page = scan.page(&call, NonZeroUsize::MIN, None).unwrap();
+        let [first] = page.rows.as_slice() else {
+            panic!("expected one pool")
+        };
+        assert_eq!(first.key(), &ObjectRef::new(POOL, "/Shop/blue"));
+        let mut fields = first.fields();
+        let (field, state, provenance) = fields.next().unwrap();
+        assert!(fields.next().is_none());
+        assert_eq!(field, "monitor");
+        assert_eq!(state, &view.observation(first.key()).unwrap().field(field));
+        assert_eq!(&*provenance.source, source);
+        assert!(page.next.is_some());
+    }
 }
 
 #[test]
@@ -322,6 +350,41 @@ fn a_device_that_changes_is_read_again() {
 }
 
 #[test]
+fn incomplete_rest_pagination_cannot_prove_absence() {
+    struct Incomplete;
+
+    impl HttpExchange for Incomplete {
+        fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+            let first = request.path.ends_with("%24skip=0");
+            let mut page = json!({
+                "kind": "tm:ltm:virtual:virtualcollectionstate",
+                "items": [],
+            });
+            if first {
+                page["nextLink"] = json!("https://localhost/mgmt/tm/ltm/virtual?$skip=1");
+                page["items"] =
+                    json!([{"name": "a", "partition": "Common", "fullPath": "/Common/a"}]);
+            } else {
+                assert!(request.path.ends_with("%24skip=1"), "{}", request.path);
+            }
+            Ok(HttpReply {
+                status: 200,
+                headers: vec![],
+                body: page.to_string().into_bytes(),
+            })
+        }
+    }
+
+    let problem = read(
+        RestCodec::new(Incomplete),
+        &Read::kind(VIRTUAL).whole().partial(),
+    )
+    .unwrap_err();
+    assert_eq!(problem.code, "bigip.rest.pages");
+    assert_eq!(problem.class, Class::Integrity);
+}
+
+#[test]
 fn only_known_links_can_be_followed() {
     let read = kinds(&request(&FOLLOW, true)).unwrap();
     let names: Vec<_> = read.iter().map(Kind::as_str).collect();
@@ -342,6 +405,61 @@ fn only_known_links_can_be_followed() {
     // A destination is a link to its virtual address.
     let read = kinds(&request(&["destination"], true)).unwrap();
     assert!(read.contains(&Kind::new("ltm virtual-address")));
+}
+
+#[test]
+fn a_vlan_group_follows_vlan_and_tunnel_members_in_archive_and_rest() {
+    let text = include_str!("../../../fixtures/objects/vlan-group-members.scf");
+    let device = Device {
+        collections: BTreeMap::from([
+            (
+                "net/vlan-group".to_owned(),
+                vec![
+                    json!({"fullPath": "/Common/paired", "members": ["/Common/application", "/Common/edge"]}),
+                    json!({"fullPath": "/Common/tunnel-group", "members": [{"fullPath": "/Common/offline-vxlan"}]}),
+                    json!({"fullPath": "/Common/mixed", "members": ["/Common/application", "/Common/offline-vxlan"]}),
+                ],
+            ),
+            (
+                "net/vlan".to_owned(),
+                vec![
+                    json!({"fullPath": "/Common/application", "tag": 230}),
+                    json!({"fullPath": "/Common/edge", "tag": 231}),
+                ],
+            ),
+            (
+                "net/tunnels/tunnel".to_owned(),
+                vec![json!({"fullPath": "/Common/offline-vxlan", "key": 801})],
+            ),
+        ]),
+        changes: Mutex::new(0),
+    };
+    let read_members = Read::kind("net/vlan-group").follow("members").whole();
+    assert_eq!(
+        kinds(&read_members).unwrap(),
+        ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"]
+            .into_iter()
+            .map(Kind::new)
+            .collect()
+    );
+    for view in [
+        read(archive(text), &read_members).unwrap(),
+        read(rest(device), &read_members).unwrap(),
+    ] {
+        let paired = find(&view, "net/vlan-group", "/Common/paired");
+        let application = find(&view, "net/vlan", "/Common/application");
+        let edge = find(&view, "net/vlan", "/Common/edge");
+        assert_eq!(paired.targets("members").unwrap(), [application, edge]);
+        assert_eq!(application.value("tag"), Some(&Value::Integer(230)));
+        assert_eq!(edge.value("tag"), Some(&Value::Integer(231)));
+
+        let tunnel_group = find(&view, "net/vlan-group", "/Common/tunnel-group");
+        let tunnel = find(&view, "net/tunnels/tunnel", "/Common/offline-vxlan");
+        assert_eq!(tunnel_group.targets("members").unwrap(), [tunnel]);
+        assert_eq!(tunnel.value("key"), Some(&Value::Integer(801)));
+        let mixed = find(&view, "net/vlan-group", "/Common/mixed");
+        assert_eq!(mixed.targets("members").unwrap(), [application, tunnel]);
+    }
 }
 
 #[test]

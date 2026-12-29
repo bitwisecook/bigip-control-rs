@@ -1,0 +1,15 @@
+digraph python_pool_links {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="Device.load\nLoad a scoped view from the SCF"];
+    pool [label="Pool\nSaved backend configuration"];
+    failsafe [label="PoolLinks.gateway_failsafe_device\nNamed failsafe device"];
+    member [label="PoolMemberLinks.node\nNamed member node"];
+    backend [label="Node\nLoaded backend address"];
+    service [label="NodeLinks.app_service\nApplication service assignment"];
+    view -> pool;
+    pool -> failsafe [label="links"];
+    pool -> member [label="select member"];
+    member -> backend [label="follow members.node"];
+    backend -> service [label="links"];
+}

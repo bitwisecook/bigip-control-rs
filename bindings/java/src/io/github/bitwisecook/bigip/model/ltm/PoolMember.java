@@ -258,6 +258,17 @@ public final class PoolMember extends TypedObject implements Named<PoolMember> {
     }
 
     /**
+     * delay-timeout.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong delayTimeout() {
+        return readInteger("delay-timeout");
+    }
+
+    /**
      * fqdn. Default: <code>none</code>. Only a replacement of the object changes it.
      *
      * @return the value, or empty when it is not set

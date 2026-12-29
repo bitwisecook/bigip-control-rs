@@ -135,6 +135,29 @@ run_request(Tcl_Interp *interp, State *state, Operation op, void *subject, Tcl_O
     return status;
 }
 
+/* bash_capabilities bash providers timeout */
+static int
+cmd_bash_capabilities(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *bash = get_handle(interp, state, objv[0], BASH_DRIVER);
+    uint32_t limit;
+    if (bash == NULL || busy(interp, state) || limit_in(interp, objv[2], &limit) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    bigip_providers *providers = NULL;
+    int status = providers_in(interp, state, objv[1], &providers);
+    if (status == TCL_OK) {
+        Wait wait = {.op = OP_BASH_CAPABILITIES, .subject = bash->pointer, .argument = providers};
+        status = wait_for(interp, state, &wait, limit);
+        if (status == TCL_OK) {
+            Tcl_SetObjResult(interp, new_text(state, wait.out));
+            bigip_text_free(wait.out);
+        }
+    }
+    bigip_providers_free(providers);
+    return status;
+}
+
 /* invoke driver providers request timeout */
 static int
 cmd_invoke(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
@@ -257,6 +280,9 @@ static const Entry ENTRIES[] = {
     {"free", cmd_free, 1, "handle"},
     {"connection_https", cmd_connection_https, 4, "authority account verifies ca"},
     {"connection_ssh", cmd_connection_ssh, 3, "authority account knownHosts"},
+    {"connection_tmsh_over_bash", cmd_connection_tmsh_over_bash, 1, "ssh"},
+    {"bash_driver", cmd_bash_driver, 1, "ssh"},
+    {"bash_capabilities", cmd_bash_capabilities, 3, "bash providers timeout"},
     {"connection_shell_over_rest", cmd_connection_shell_over_rest, 1, "https"},
     {"connection_asm_shell", cmd_connection_asm_shell, 1, "shell"},
     {"connection_file", cmd_connection_file, 1, "path"},
@@ -266,21 +292,18 @@ static const Entry ENTRIES[] = {
     {"connection_with_account", cmd_connection_with_account, 2, "connection account"},
     {"driver", cmd_driver, 2, "kind connection"},
     {"driver_archive", cmd_driver_archive, 5, "connection format secret source version"},
+    {"driver_list", cmd_driver_list, 2, "drivers rule"},
+    {"driver_routed", cmd_driver_routed, 4, "primary tmui asm_shell zonerunner_shell"},
+    {"driver_cached", cmd_driver_cached, 3, "driver max_age_ms max_bytes"},
     {"driver_tmui", cmd_driver_tmui, 2, "driver tmui"},
     {"driver_asm", cmd_driver_asm, 2, "driver connection"},
     {"driver_shell", cmd_driver_shell, 2, "driver connection"},
-    {"driver_name", cmd_driver_name, 2, "driver name"},
-    {"driver_cached", cmd_driver_cached, 3, "driver age bytes"},
-    {"driver_list", cmd_driver_list, 1, "drivers"},
     {"device", cmd_device, 2, "adaptor authority"},
     {"authority", cmd_authority, 1, "device"},
     {"key", cmd_key, 3, "device kind path"},
-    {"load", cmd_load, 8, "device kinds keys follow whole partial age timeout"},
-    {"names", cmd_names, 3, "device kind timeout"},
-    {"caches", cmd_caches, 1, "device"},
-    {"clear_caches", cmd_clear_caches, 1, "device"},
+    {"load", cmd_load, 7, "device kinds keys follow whole partial timeout"},
+    {"load_kept", cmd_load_kept, 8, "device kinds keys follow whole partial timeout max_age_ms"},
     {"view_authority", cmd_view_authority, 1, "view"},
-    {"view_read_at", cmd_view_read_at, 1, "view"},
     {"view_refused", cmd_view_refused, 1, "view"},
     {"view_dict", cmd_view_dict, 1, "view"},
     {"view_find", cmd_view_find, 3, "view kind name"},

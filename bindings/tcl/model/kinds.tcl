@@ -237,11 +237,15 @@ oo::class create ::bigip::model::Object {
     method to_dict {} {return [::bigip::_adaptor object_dict $handle $ref]}
 
     method Links {name {class {}}} {
-        lassign [::bigip::model::_field [info object class [self]] $name] id shape - - - - through
+        lassign [::bigip::model::_field [info object class [self]] $name] id shape - - - - through filter
         if {$shape ni {link link-or-word links attachments monitors}} {
             ::bigip::_invalid "$name is not a field with links"
         }
         set kind [expr {$class eq {} ? {} : [::bigip::model::kind $class]}]
+        if {$filter ne {}} {
+            if {$kind ne {} && $kind ne $filter} {return {}}
+            set kind $filter
+        }
         return [::bigip::_adaptor object_links $handle $ref $id $through $kind]
     }
 

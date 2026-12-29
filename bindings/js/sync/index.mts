@@ -28,6 +28,8 @@ import "../adaptor/native.mjs";
 export { Adaptor } from "./adaptor.mjs";
 export type { SyncAdaptorOptions } from "./adaptor.mjs";
 export { Device } from "./device.mjs";
+export { CachedDriver, ListDriver } from "../driver/composition.mjs";
+export type { CacheOptions, DriverTree } from "../driver/composition.mjs";
 export type { Baseline, Workloads } from "./device.mjs";
 export { Connection, RestDriver, Route, TmshDriver, TmshWriter } from "./drivers.mjs";
 export type {
@@ -47,9 +49,9 @@ export {
   isRetryable,
 } from "../adaptor/index.mjs";
 export type {
-  Activation, AdoptOptions, AnyBigipError, AttemptRecord, BigipErrorFields, BlockedPreview, CacheStatus, Change, ConvergeOptions,
+  Activation, AdoptOptions, AnyBigipError, AttemptRecord, BigipErrorFields, BlockedPreview, Change, ConvergeOptions,
   Credential, Delivery, DeviceRef, Edits, ErrorClass, ErrorKind, Field, FieldInput, FieldPath, FieldRecord,
-  FixtureAnswer, InPlaceOwner, IrreversibleStep, KeyRecord, LastAttempt, LoadOptions, LoadScope, NativeDetail, ObservedObjectRecord,
+  FixtureAnswer, InPlaceOwner, IrreversibleStep, KeptLoadOptions, KeyRecord, LastAttempt, LoadOptions, LoadScope, NativeDetail, ObservedObjectRecord,
   OperationRef, OrderedGroup, Preview, PreviewWarning, ReadyPreview, RelinquishOptions, RequestIdentity, RetryAdvice,
   RunClosure, RunDecision, RunRef, RunReview, RunState, RunStatus, Scalar, SourceDifference, SourceValue,
   StatisticObject, StatisticSample,
@@ -62,10 +64,9 @@ export type {
   ProvisionLevel, Readiness, ReadinessFlags, SoftwareImage, SoftwareInventory, SoftwareRelease,
 } from "../baseline/index.mjs";
 export { SecretToken } from "../secret/index.mjs";
-export { ArchiveDriver, CachedDriver, DriverList, TmctlDriver, TmuiDriver } from "../transport/index.mjs";
+export { ArchiveDriver, TmctlDriver, TmuiDriver } from "../transport/index.mjs";
 export type {
-  AnyDriver, ArchiveFormat, ArchiveOptions, CacheOptions, ConnectedDriver, ConnectionKind, HttpsOptions, NameOption,
-  RestOptions, TmshOptions,
+  ArchiveFormat, ArchiveOptions, ConnectedDriver, ConnectionKind, HttpsOptions, RestOptions, TmshOptions,
 } from "../transport/index.mjs";
 export { defineWorkload } from "../workload/index.mjs";
 export type {
@@ -73,3 +74,5 @@ export type {
   DocumentValue, FastRequest, IappChange, Management, ObjectStatus, Placement,
   WorkloadDocument, WorkloadDrafts,
 } from "../workload/index.mjs";
+
+export type { InventoryRequest, RestInventory } from "../driver/inventory.mjs";

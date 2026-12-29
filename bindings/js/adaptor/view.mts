@@ -104,6 +104,11 @@ export let placeOf: (observed: ObservedObject) => Place | null;
 
 let observedOf: (raw: RawObject, differences: Differences, place: Place | null) => ObservedObject;
 
+/** Copies an observation without retaining a device or view handle. @internal */
+export function copiedObservation(raw: RawObject): ObservedObject {
+  return observedOf(raw, new Map(), null);
+}
+
 /** The facts about one object from one source. It never changes, and access does no I/O. */
 export class ObservedObject {
   readonly #place: Place | null;
@@ -196,8 +201,36 @@ export let viewOf: (raw: RawView) => View;
 export let nativeView: (view: View) => ViewHandle | null;
 
 /**
- * A loaded view. It never changes, and access does no I/O. Iteration gives each object in key order. A view from a
- * load also keeps the native view, for the `expected` of `device.adopt`.
+ * Holds the immutable observations from a load. Reading the view does not contact its source.
+ *
+ * @remarks
+ * {@link View.get} returns `undefined` when the view has no entry for the key.
+ * For an entry that exists, check {@link ObservedObject.presence} to distinguish a present,
+ * absent or unknown object. Inspect the state of a field before you use its value.
+ * Use {@link View.differences} when more than one source gave a different value.
+ * Iterate in key order. Load again from the device or archive driver to get newer evidence.
+ *
+ * <a id="view-evidence-diagram"></a>
+ *
+ * [![An explicit load returns evidence for one view.](../../../docs/guides/observation-flow.svg)](https://bitwisecook.github.io/bigip-control-rs/docs/design/object-model.html#observation-flow-diagram)
+ *
+ * [Observation](https://bitwisecook.github.io/bigip-control-rs/python-api/glossary.html#term-Observation) ·
+ * [Read evidence and draft changes](https://bitwisecook.github.io/bigip-control-rs/docs/design/object-model.html#read-evidence-and-draft-changes)
+ *
+ * <a id="example"></a>
+ *
+ * ### Read a saved observation
+ * Use a loaded `view` and the key of the saved listener. This lookup runs
+ * synchronously in Node.js and the browser.
+ *
+ * ```typescript
+ * const observation = view.get(key);
+ * console.log(observation?.presence);
+ * ```
+ *
+ * Expect `present` for `/Tenant/App/checkout` in the shared SCF.
+ * [Complete Node.js example](https://bitwisecook.github.io/bigip-control-rs/bindings/js/examples/adaptor/archive-evidence.mts) ·
+ * [Complete browser scenario](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/docs/archive-observation.html#run-the-complete-browser-example)
  */
 export class View implements Iterable<ObservedObject> {
   readonly #objects: ReadonlyMap<string, ObservedObject>;
@@ -206,7 +239,6 @@ export class View implements Iterable<ObservedObject> {
   readonly #differences: readonly SourceDifference[];
   readonly #handle: ViewHandle | null;
   readonly authority: string;
-  readonly #readAt: number | null;
 
   static {
     viewOf = raw => new View(raw);
@@ -216,7 +248,6 @@ export class View implements Iterable<ObservedObject> {
   private constructor(raw: RawView) {
     this.#handle = raw.handle ?? null;
     this.authority = raw.authority;
-    this.#readAt = raw.readAt ?? null;
     this.#differences = sourceDifferences(raw.differences ?? []);
     const byKey = new Map<string, [string, readonly SourceValue[]][]>();
     for (const { key, field, others } of this.#differences) {
@@ -234,11 +265,6 @@ export class View implements Iterable<ObservedObject> {
     Object.freeze(this);
   }
 
-  /**
-   * The time of the oldest answer in the view, or null if the source does not tell it. With a cache, this can be before
-   * the load.
-   */
-  get readAt(): Date | null { return this.#readAt === null ? null : new Date(this.#readAt); }
   /** Number of objects. */
   get size(): number { return this.#objects.size; }
   /** The object or the part of a key, or undefined if the view does not have it. */

@@ -7,11 +7,10 @@ export { Adaptor } from "./adaptor.mjs";
 export type { AdaptorOptions } from "./adaptor.mjs";
 export { FastApplication } from "./as3.mjs";
 export type { TemporaryFile, TenantChange, TenantReview } from "./as3.mjs";
-export type { CacheStatus } from "./cache.mjs";
 export { Claim } from "./claim.mjs";
 export type { AdoptOptions, RelinquishOptions } from "./claim.mjs";
 export { Device } from "./device.mjs";
-export type { LoadOptions, LoadScope } from "./device.mjs";
+export type { KeptLoadOptions, LoadOptions, LoadScope } from "./device.mjs";
 export type { AdaptorDriver, Credential, CredentialsFunction, Drivers, DriverSettings } from "./drivers.mjs";
 export {
   BigipError, CancelledError, ConflictError, DeadlineError, DeniedError, ExhaustedError, InDoubtError,

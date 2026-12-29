@@ -1,0 +1,12 @@
+digraph python_device_workload_status {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    read [label="Device.workload_status()\nReads the workload objects"];
+    status [label="ObjectStatus\nEvidence for one object"];
+    state [label="state\nClassifies the evidence"];
+    unknown [label="no_status\nExplains an unknown state"];
+    words [label="enabled\nKeeps the reported word"];
+    read -> status -> state;
+    state -> unknown;
+    status -> words;
+}

@@ -198,7 +198,12 @@ export type EventsBotDefenseEventsSpec<S extends $.Scope = $.Scope> = {
   /** support-id. */
   readonly "support-id"?: $.Value<S, string>;
   /** virtual-server-name. */
-  readonly "virtual-server-name"?: $.Value<S, string>;
+  readonly "virtual-server-name"?: $.Link<S, "ltm/virtual">;
+};
+
+/** The components that a component of the kind `asm/events/bot-defense-events` uses. */
+export type EventsBotDefenseEventsUses<S extends $.Scope = $.Scope> = {
+  readonly "virtual-server-name"?: $.NameOf<S, "ltm/virtual">;
 };
 
 /** The fields of a component of the kind `asm/events/bot-incidents`. */
@@ -238,7 +243,12 @@ export type EventsBotIncidentsSpec<S extends $.Scope = $.Scope> = {
   /** top-i-ps. */
   readonly "top-i-ps"?: $.Value<S, readonly string[]>;
   /** virtual-server-name. */
-  readonly "virtual-server-name"?: $.Value<S, string>;
+  readonly "virtual-server-name"?: $.Link<S, "ltm/virtual">;
+};
+
+/** The components that a component of the kind `asm/events/bot-incidents` uses. */
+export type EventsBotIncidentsUses<S extends $.Scope = $.Scope> = {
+  readonly "virtual-server-name"?: $.NameOf<S, "ltm/virtual">;
 };
 
 /** The fields of a component of the kind `asm/events/brute-force-attacks`. */
@@ -299,7 +309,12 @@ export type EventsBruteForceAttacksSpec<S extends $.Scope = $.Scope> = {
   /** total-successful-mitigations. Default: `0`. */
   readonly "total-successful-mitigations"?: $.Value<S, number>;
   /** virtual-server-name. */
-  readonly "virtual-server-name"?: $.Value<S, string>;
+  readonly "virtual-server-name"?: $.Link<S, "ltm/virtual">;
+};
+
+/** The components that a component of the kind `asm/events/brute-force-attacks` uses. */
+export type EventsBruteForceAttacksUses<S extends $.Scope = $.Scope> = {
+  readonly "virtual-server-name"?: $.NameOf<S, "ltm/virtual">;
 };
 
 /** The fields of a component of the kind `asm/events/incidents`. */
@@ -337,7 +352,12 @@ export type EventsIncidentsSpec<S extends $.Scope = $.Scope> = {
   /** requests-blocked-percent. Default: `0`. */
   readonly "requests-blocked-percent"?: $.Value<S, number>;
   /** virtual-server-name. */
-  readonly "virtual-server-name"?: $.Value<S, string>;
+  readonly "virtual-server-name"?: $.Link<S, "ltm/virtual">;
+};
+
+/** The components that a component of the kind `asm/events/incidents` uses. */
+export type EventsIncidentsUses<S extends $.Scope = $.Scope> = {
+  readonly "virtual-server-name"?: $.NameOf<S, "ltm/virtual">;
 };
 
 /** The fields of a component of the kind `asm/events/requests`. */
@@ -469,11 +489,16 @@ export type EventsRequestsSpec<S extends $.Scope = $.Scope> = {
   /** violations. */
   readonly "violations"?: $.Value<S, readonly string[]>;
   /** virtual-server-name. */
-  readonly "virtual-server-name"?: $.Value<S, string>;
+  readonly "virtual-server-name"?: $.Link<S, "ltm/virtual">;
   /** web-socket-message-type. Default: `continuation`. */
   readonly "web-socket-message-type"?: $.Value<S, $.Word<"continuation">>;
   /** web-socket-message-type-enums. */
   readonly "web-socket-message-type-enums"?: $.Value<S, readonly string[]>;
+};
+
+/** The components that a component of the kind `asm/events/requests` uses. */
+export type EventsRequestsUses<S extends $.Scope = $.Scope> = {
+  readonly "virtual-server-name"?: $.NameOf<S, "ltm/virtual">;
 };
 
 /** The fields of a component of the kind `asm/file-content-detection-formats`. */
@@ -746,6 +771,29 @@ export type PolicySpec<S extends $.Scope = $.Scope> = {
   readonly "deception-server-technology"?: $.Value<S, string>;
   /** Status codes of the deception response pages. One code on each line. The order has no meaning. */
   readonly "deception-status-codes"?: $.Value<S, string>;
+  /** has-parent. */
+  readonly "has-parent"?: $.Value<S, boolean>;
+  /** id. */
+  readonly "id"?: $.Value<S, string>;
+  /** managed-by-bewaf. */
+  readonly "managed-by-bewaf"?: $.Value<S, boolean>;
+  /** manual-virtual-servers. */
+  readonly "manual-virtual-servers"?: $.Value<S, readonly string[]>;
+  /** policy-builder. */
+  readonly "policy-builder"?: $.Value<S, "enabled" | "disabled">;
+  /** version-device-name. */
+  readonly "version-device-name"?: $.Value<S, string>;
+  /** version-last-change. */
+  readonly "version-last-change"?: $.Value<S, string>;
+  /** version-policy-name. */
+  readonly "version-policy-name"?: $.Link<S, "asm/policies">;
+  /** virtual-servers. */
+  readonly "virtual-servers"?: $.Value<S, readonly string[]>;
+};
+
+/** The components that a component of the kind `asm/policy` uses. */
+export type PolicyUses<S extends $.Scope = $.Scope> = {
+  readonly "version-policy-name"?: $.NameOf<S, "asm/policies">;
 };
 
 /** The fields of a component of the kind `asm/policy-building/disallowed-filetypes`. */
@@ -925,6 +973,16 @@ export type SignatureSetsSpec<S extends $.Scope = $.Scope> = {
   readonly "filter-user-defined"?: $.Value<S, string>;
   /** Signatures. The name of one signature on each line. Only a manual set has it. The order has no meaning. */
   readonly "signatures"?: $.Value<S, string>;
+  /** category. Default: `User-defined`. */
+  readonly "category"?: $.Value<S, string>;
+  /** id. */
+  readonly "id"?: $.Value<S, string>;
+  /** last-update-micros. Default: `0`. */
+  readonly "last-update-micros"?: $.Value<S, number>;
+  /** signature-count. Default: `0`. */
+  readonly "signature-count"?: $.Value<S, number>;
+  /** type-enums. */
+  readonly "type-enums"?: $.Value<S, readonly string[]>;
 };
 
 /** The fields of a component of the kind `asm/signature-statuses`. */
@@ -1007,6 +1065,42 @@ export type SignaturesSpec<S extends $.Scope = $.Scope> = {
   readonly "description"?: $.Value<S, string>;
   /** Rule. */
   readonly "rule"?: $.Value<S, string>;
+  /** accuracy-enums. */
+  readonly "accuracy-enums"?: $.Value<S, readonly string[]>;
+  /** has-cve. Default: `false`. */
+  readonly "has-cve"?: $.Value<S, boolean>;
+  /** id. */
+  readonly "id"?: $.Value<S, string>;
+  /** matches-within-cookie. Default: `false`. */
+  readonly "matches-within-cookie"?: $.Value<S, boolean>;
+  /** matches-within-gwt. Default: `false`. */
+  readonly "matches-within-gwt"?: $.Value<S, boolean>;
+  /** matches-within-header. Default: `false`. */
+  readonly "matches-within-header"?: $.Value<S, boolean>;
+  /** matches-within-json. Default: `false`. */
+  readonly "matches-within-json"?: $.Value<S, boolean>;
+  /** matches-within-parameter. Default: `false`. */
+  readonly "matches-within-parameter"?: $.Value<S, boolean>;
+  /** matches-within-plain-text. Default: `false`. */
+  readonly "matches-within-plain-text"?: $.Value<S, boolean>;
+  /** matches-within-request. Default: `false`. */
+  readonly "matches-within-request"?: $.Value<S, boolean>;
+  /** matches-within-response. Default: `false`. */
+  readonly "matches-within-response"?: $.Value<S, boolean>;
+  /** matches-within-uri. Default: `false`. */
+  readonly "matches-within-uri"?: $.Value<S, boolean>;
+  /** matches-within-xml. Default: `false`. */
+  readonly "matches-within-xml"?: $.Value<S, boolean>;
+  /** revision. */
+  readonly "revision"?: $.Value<S, string>;
+  /** risk-enums. */
+  readonly "risk-enums"?: $.Value<S, readonly string[]>;
+  /** signature-id. Default: `0`. */
+  readonly "signature-id"?: $.Value<S, number>;
+  /** signature-type-enums. */
+  readonly "signature-type-enums"?: $.Value<S, readonly string[]>;
+  /** tag-policy. */
+  readonly "tag-policy"?: $.Value<S, string>;
 };
 
 /** The fields of a component of the kind `asm/sub-violations/evasions`. */
@@ -1803,7 +1897,12 @@ export type VirtualServerProfilesSpec<S extends $.Scope = $.Scope> = {
   /** profile-type-enums. */
   readonly "profile-type-enums"?: $.Value<S, readonly string[]>;
   /** virtual-server-name. */
-  readonly "virtual-server-name"?: $.Value<S, string>;
+  readonly "virtual-server-name"?: $.Link<S, "ltm/virtual">;
+};
+
+/** The components that a component of the kind `asm/virtual-server-profiles` uses. */
+export type VirtualServerProfilesUses<S extends $.Scope = $.Scope> = {
+  readonly "virtual-server-name"?: $.NameOf<S, "ltm/virtual">;
 };
 
 /** What a component of each kind of the module can state. */
@@ -1812,11 +1911,26 @@ export interface Components<S extends $.Scope> {
   "asm/advanced-settings": { spec: AdvancedSettingsSpec<S> };
   "asm/attack-types": { spec: AttackTypesSpec<S> };
   "asm/certificates": { spec: CertificatesSpec<S> };
-  "asm/events/bot-defense-events": { spec: EventsBotDefenseEventsSpec<S> };
-  "asm/events/bot-incidents": { spec: EventsBotIncidentsSpec<S> };
-  "asm/events/brute-force-attacks": { spec: EventsBruteForceAttacksSpec<S> };
-  "asm/events/incidents": { spec: EventsIncidentsSpec<S> };
-  "asm/events/requests": { spec: EventsRequestsSpec<S> };
+  "asm/events/bot-defense-events": {
+    spec: EventsBotDefenseEventsSpec<S>;
+    uses: EventsBotDefenseEventsUses<S>;
+  };
+  "asm/events/bot-incidents": {
+    spec: EventsBotIncidentsSpec<S>;
+    uses: EventsBotIncidentsUses<S>;
+  };
+  "asm/events/brute-force-attacks": {
+    spec: EventsBruteForceAttacksSpec<S>;
+    uses: EventsBruteForceAttacksUses<S>;
+  };
+  "asm/events/incidents": {
+    spec: EventsIncidentsSpec<S>;
+    uses: EventsIncidentsUses<S>;
+  };
+  "asm/events/requests": {
+    spec: EventsRequestsSpec<S>;
+    uses: EventsRequestsUses<S>;
+  };
   "asm/file-content-detection-formats": {
     spec: FileContentDetectionFormatsSpec<S>;
   };
@@ -1831,7 +1945,7 @@ export interface Components<S extends $.Scope> {
   };
   "asm/owasp/policy-score": { spec: OwaspPolicyScoreSpec<S> };
   "asm/owasp/policy-setting": { spec: OwaspPolicySettingSpec<S> };
-  "asm/policy": { spec: PolicySpec<S> };
+  "asm/policy": { spec: PolicySpec<S>; uses: PolicyUses<S> };
   "asm/policy-building/disallowed-filetypes": {
     spec: PolicyBuildingDisallowedFiletypesSpec<S>;
   };
@@ -1922,5 +2036,8 @@ export interface Components<S extends $.Scope> {
   "asm/threat-campaign-statuses": { spec: ThreatCampaignStatusesSpec<S> };
   "asm/threat-campaigns": { spec: ThreatCampaignsSpec<S> };
   "asm/violations": { spec: ViolationsSpec<S> };
-  "asm/virtual-server-profiles": { spec: VirtualServerProfilesSpec<S> };
+  "asm/virtual-server-profiles": {
+    spec: VirtualServerProfilesSpec<S>;
+    uses: VirtualServerProfilesUses<S>;
+  };
 }

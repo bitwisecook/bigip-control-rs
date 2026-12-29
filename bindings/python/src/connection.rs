@@ -5,18 +5,20 @@
 
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::Duration;
 
-use bigip_control::blocking::{Driver, Providers as CoreProviders};
+use bigip_control::blocking::{
+    CacheOptions, Driver, ListDriver, ListRule, Providers as CoreProviders,
+};
 use bigip_control::credential::{CredentialProvider, Password};
 use bigip_control::driver::{archive, rest, tmctl, tmsh};
 use bigip_control::transport::{Connection, https};
 use bigip_control::{Call, Class, Problem};
-use pyo3::exceptions::PyTypeError;
+use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyList, PyTuple};
 
 use crate::adaptor::value_error;
-use crate::cache::{PyCachedDriver, PyDriverList};
 use crate::call::{call_program, is_async};
 use crate::error::core;
 use crate::estate::extension;
@@ -160,14 +162,7 @@ impl PyConnection {
 
 /// A driver for the adaptor, and whether a function of it is async.
 #[derive(Clone)]
-pub(crate) struct Entry(pub(crate) Driver, pub(crate) bool);
-
-fn named(driver: Driver, name: Option<&str>) -> Driver {
-    match name {
-        Some(name) => driver.named(name),
-        None => driver,
-    }
-}
+pub(crate) struct Entry(Driver, bool);
 
 fn with_tmui(driver: Driver, tmui: Option<PyTmuiDriver>) -> (Driver, bool) {
     match tmui {
@@ -197,10 +192,10 @@ impl PyRestDriver {
     /// Reads and writes through iControl REST. `tmui` writes the items that
     /// only the Configuration utility writes.
     #[new]
-    #[pyo3(signature = (connection, *, tmui = None, name = None))]
-    fn new(connection: PyConnection, tmui: Option<PyTmuiDriver>, name: Option<&str>) -> Self {
+    #[pyo3(signature = (connection, *, tmui = None))]
+    fn new(connection: PyConnection, tmui: Option<PyTmuiDriver>) -> Self {
         let driver = Driver::from(rest::RestDriver::new(connection.0.clone()));
-        let (driver, slow) = with_tmui(named(driver, name), tmui);
+        let (driver, slow) = with_tmui(driver, tmui);
         Self(Entry(driver, connection.1 || slow), connection)
     }
 
@@ -233,16 +228,15 @@ impl PyTmshDriver {
     /// routes, such as `Connection.asm_shell(shell)`. `shell` is a shell of
     /// the same device, for `ZoneRunner`. `tmui` is as for `RestDriver`.
     #[new]
-    #[pyo3(signature = (connection, *, tmui = None, asm = None, shell = None, name = None))]
+    #[pyo3(signature = (connection, *, tmui = None, asm = None, shell = None))]
     fn new(
         connection: PyConnection,
         tmui: Option<PyTmuiDriver>,
         asm: Option<PyConnection>,
         shell: Option<PyConnection>,
-        name: Option<&str>,
     ) -> Self {
         let driver = Driver::from(tmsh::TmshDriver::new(connection.0.clone()));
-        let (mut driver, mut slow) = with_tmui(named(driver, name), tmui);
+        let (mut driver, mut slow) = with_tmui(driver, tmui);
         if let Some(asm) = asm {
             slow |= asm.1;
             driver = driver.with_asm(asm.0);
@@ -274,10 +268,9 @@ pub(crate) struct PyTmctlDriver(Entry, PyConnection);
 #[pymethods]
 impl PyTmctlDriver {
     #[new]
-    #[pyo3(signature = (connection, *, name = None))]
-    fn new(connection: PyConnection, name: Option<&str>) -> Self {
+    fn new(connection: PyConnection) -> Self {
         let driver = Driver::from(tmctl::TmctlDriver::new(connection.0.clone()));
-        Self(Entry(named(driver, name), connection.1), connection)
+        Self(Entry(driver, connection.1), connection)
     }
 
     #[getter]
@@ -311,12 +304,11 @@ impl PyArchiveDriver {
     /// Reads a UCS, SCF or `QKView`. A passphrase token is resolved by the adaptor's
     /// providers only when the archive is encrypted.
     #[new]
-    #[pyo3(signature = (connection, *, format = None, passphrase = None, name = None))]
+    #[pyo3(signature = (connection, *, format = None, passphrase = None))]
     fn new(
         connection: PyConnection,
         format: Option<&str>,
         passphrase: Option<&Bound<'_, PyAny>>,
-        name: Option<&str>,
     ) -> PyResult<Self> {
         let format = format
             .map(archive::parse_format)
@@ -328,7 +320,7 @@ impl PyArchiveDriver {
             format,
             passphrase,
         );
-        Ok(Self(Entry(named(driver, name), connection.1), connection))
+        Ok(Self(Entry(driver, connection.1), connection))
     }
 
     /// The connection of the driver.
@@ -365,7 +357,58 @@ impl PyTmuiDriver {
     }
 }
 
-pub(crate) fn entry(value: &Bound<'_, PyAny>) -> PyResult<Entry> {
+/// An ordered composition of drivers for one adaptor authority.
+#[pyclass(frozen, module = "bigip_control.driver", name = "ListDriver")]
+pub(crate) struct PyListDriver(Entry);
+
+#[pymethods]
+impl PyListDriver {
+    /// Owns the children in the given order. A child can itself be a list or
+    /// a cached driver. `Adaptor.open` checks the completed tree.
+    #[new]
+    #[pyo3(signature = (drivers, *, rule))]
+    fn new(drivers: &Bound<'_, PyAny>, rule: &str) -> PyResult<Self> {
+        let rule = match rule {
+            "ordered" => ListRule::Ordered,
+            _ => return Err(PyValueError::new_err("rule must be 'ordered'")),
+        };
+        compose(drivers, rule).map(Self)
+    }
+}
+
+/// A configuration read cache for one driver or composition.
+#[pyclass(frozen, module = "bigip_control.driver", name = "CachedDriver")]
+pub(crate) struct PyCachedDriver(Entry);
+
+#[pymethods]
+impl PyCachedDriver {
+    /// Limits cache age in seconds and optionally limits approximate memory
+    /// in bytes. Use `Device.load_kept` to accept an answer from the cache.
+    #[new]
+    #[pyo3(signature = (driver, *, max_age, max_bytes = None))]
+    fn new(driver: &Bound<'_, PyAny>, max_age: f64, max_bytes: Option<usize>) -> PyResult<Self> {
+        let Entry(driver, is_async) = entry(driver)?;
+        let options = CacheOptions::new(cache_age(max_age)?);
+        let options = match max_bytes {
+            Some(bytes) => options.max_bytes(bytes),
+            None => options,
+        };
+        Ok(Self(Entry(driver.cached(options), is_async)))
+    }
+}
+
+pub(crate) fn cache_age(seconds: f64) -> PyResult<Duration> {
+    Duration::try_from_secs_f64(seconds)
+        .map_err(|_| PyValueError::new_err("max_age must be a finite number of seconds, 0 or more"))
+}
+
+fn entry(value: &Bound<'_, PyAny>) -> PyResult<Entry> {
+    if let Ok(d) = value.cast::<PyListDriver>() {
+        return Ok(d.get().0.clone());
+    }
+    if let Ok(d) = value.cast::<PyCachedDriver>() {
+        return Ok(d.get().0.clone());
+    }
     if let Ok(d) = value.cast::<PyRestDriver>() {
         return Ok(d.get().0.clone());
     }
@@ -378,12 +421,6 @@ pub(crate) fn entry(value: &Bound<'_, PyAny>) -> PyResult<Entry> {
     if let Ok(d) = value.cast::<PyArchiveDriver>() {
         return Ok(d.get().0.clone());
     }
-    if let Ok(d) = value.cast::<PyCachedDriver>() {
-        return Ok(d.get().0.clone());
-    }
-    if let Ok(d) = value.cast::<PyDriverList>() {
-        return Ok(d.get().0.clone());
-    }
     if let Ok(connection) = value.cast::<PyConnection>() {
         return Ok(Entry(connection.get().0.clone().into(), connection.get().1));
     }
@@ -393,27 +430,31 @@ pub(crate) fn entry(value: &Bound<'_, PyAny>) -> PyResult<Entry> {
         ));
     }
     Err(PyTypeError::new_err(format!(
-        "an authority takes a Connection, a RestDriver, a TmshDriver, a TmctlDriver, an ArchiveDriver, a CachedDriver, a DriverList or a list of them, not {}",
+        "expected a Connection, RestDriver, TmshDriver, TmctlDriver, ArchiveDriver, ListDriver or CachedDriver, not {}",
         value.get_type().name()?
     )))
 }
 
-/// The drivers of one authority: one driver, or a list in order. Also says
-/// whether a function of them is async.
+fn compose(drivers: &Bound<'_, PyAny>, rule: ListRule) -> PyResult<Entry> {
+    let entries = drivers
+        .try_iter()?
+        .map(|item| entry(&item?))
+        .collect::<PyResult<Vec<_>>>()?;
+    let is_async = entries.iter().any(|entry| entry.1);
+    let list = ListDriver::new(entries.into_iter().map(|entry| entry.0), rule);
+    Ok(Entry(list.into(), is_async))
+}
+
+/// The driver of one authority, including the legacy list or tuple form.
+/// The flag says if any child needs asynchronous Python callbacks.
 pub(crate) fn drivers_of(value: &Bound<'_, PyAny>) -> PyResult<(Driver, bool)> {
-    let entries = if value.is_instance_of::<PyList>() || value.is_instance_of::<PyTuple>() {
-        value
-            .try_iter()?
-            .map(|item| entry(&item?))
-            .collect::<PyResult<Vec<_>>>()?
-    } else {
-        vec![entry(value)?]
-    };
-    let slow = entries.iter().any(|e| e.1);
-    Ok((
-        Driver::from(entries.into_iter().map(|e| e.0).collect::<Vec<_>>()),
-        slow,
-    ))
+    let Entry(driver, is_async) =
+        if value.is_instance_of::<PyList>() || value.is_instance_of::<PyTuple>() {
+            compose(value, ListRule::Ordered)?
+        } else {
+            entry(value)?
+        };
+    Ok((driver, is_async))
 }
 
 /// A credentials function of the program: `(authority, account)` gives the

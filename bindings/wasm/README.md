@@ -31,9 +31,40 @@ The module uses the [shared operation table](../README.md#requests-and-responses
 To build the API documentation, run
 `cargo doc --manifest-path bindings/wasm/Cargo.toml --target wasm32-unknown-unknown --no-deps`.
 
+## Getting Started
+
+[Run the offline browser exercises](docs/getting-started.md) with the installed
+package. Read a saved listener and rehearse successful and refused publication.
+
+- [Inspect an HTTPS topology from an archive](#read-a-topology-snapshot).
+  The archive can show a saved listener, pool and linked objects. Use
+  a native host for TLS asset staging and connected writes.
+- [Rehearse a checkout estate](#preview-and-rehearse-an-estate-or-plan-a-canary).
+  Step through the [shared placement and publication timeline](../../docs/design/checkout-workload.md).
+  The browser runs on input data and memory devices. Use a connected adaptor
+  to verify HA peer convergence and publish to GTM.
+- [Inspect an error and recover a fixture run](docs/checked-execution.md).
+
+- [Read a saved listener and its pool in the browser](docs/archive-observation.md).
+
 ## Driver availability
 
-`driverCapabilities` shows which drivers the package has.
+Give each browser authority one `NativeDriver` with `NativeDrivers.addDriver`.
+`NativeDriver.archive` reads an archive and `NativeDriver.fixture` uses an
+in-memory device. `NativeDriver.ordered` combines drivers for the same fixture.
+Use `driver.named(name)` to give each leaf a distinct, stable name when two
+drivers of the same kind share an authority.
+It does not add a connection to a live device.
+
+Call `useBrowserClock` before using a cached fixture driver.
+`NativeDevice.loadView` reads the source. Use `loadViewKept` to accept a retained
+answer within a caller-supplied age limit. Both calls run synchronously in the
+browser module. The [driver tree](../../docs/design/api/adaptor.md#driver-composition-diagram)
+shows where the cache and selection rule are used.
+
+`driverCapabilities` shows which drivers the package has. Live projected REST inventory uses the
+native REST driver. The browser package can load saved observations without
+a live connection.
 
 The archive driver reads the bytes of a saved configuration. These functions
 are possible only from a native host:
@@ -186,11 +217,39 @@ Install the WebAssembly package from the bundle with
 local address that it prints.
 
 Select the [checkout estate fixture](../../fixtures/estate/checkout-rehearsal.json)
-to preview, deploy or rehearse a publication failure. The browser returns
-typed object paths and receipts. If the fixture refuses the DNS publication, the
-transaction restores the earlier LTM changes in reverse order.
+and **Rehearse a publication failure**. The browser reads the fixture
+file and initialises Wasm asynchronously. Once initialised, the fixture
+methods are synchronous. Follow the
+[checkout timeline](../../docs/design/checkout-workload.md#checkout-timeline)
+to see the LTM and DNS keys in the shared deployment.
 
-![The browser fixture rolls back the LTM changes when DNS publication is refused.](examples/estate.svg)
+After initialising the module and reading `fixture`, this excerpt checks
+the rollback in memory:
+
+<a id="check-the-browser-outcome"></a>
+
+<!-- example-links: dynamic-browser-estate -->
+
+```javascript
+const estate = new EstateFixture(fixture.manifest, {
+  observed: fixture.observed,
+  reject: fixture.manifest.publication,
+});
+if (!estate.check().ready) throw new Error("fixture has a blocker");
+const outcome = estate.rehearse();
+console.log(outcome.mode, outcome.pending.length);
+```
+
+Expect `rolled_back 0`. The report has a refused Wide IP write and five
+successful restorations in reverse order. The fixture makes no device
+connection. Run the [browser page](examples/estate/estate.html) with its
+[complete module](examples/estate/estate.mjs) to inspect the receipts.
+
+[Rehearse the fixture in the browser](../../wasm-api/classes/EstateFixture.html#rehearse).
+
+<a id="browser-checkout-fixture-diagram"></a>
+
+![The browser fixture restores five LTM and DNS objects after the Wide IP write is refused.](examples/estate.svg)
 
 Select the [two-site release document](../../fixtures/estate/checkout-two-site-release.json)
 and then **Plan a canary release**. The first stage sends 500 basis points of

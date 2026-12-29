@@ -1,0 +1,20 @@
+digraph python_tunnel_profile_variants {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    geneve [label="TunnelsGeneve
+Read port and flooding"];
+    geneve_link [label="TunnelsGeneveLinks
+Follow the configured parent"];
+    gre [label="TunnelsGre
+Read encapsulation and checksums"];
+    gre_link [label="TunnelsGreLinks
+Follow the configured parent"];
+    ipip [label="TunnelsIpip
+Read protocol and DS-Lite"];
+    ipip_link [label="TunnelsIpipLinks
+Follow the configured parent"];
+    { rank=same; geneve; gre; ipip; }
+    geneve -> geneve_link;
+    gre -> gre_link;
+    ipip -> ipip_link;
+}

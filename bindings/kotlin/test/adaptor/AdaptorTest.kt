@@ -6,6 +6,7 @@
 // wait after it, and a prepared transaction. Run it with -ea and -Xcheck:jni.
 
 import io.github.bitwisecook.bigip.adaptor.Desired
+import io.github.bitwisecook.bigip.adaptor.LoadOptions
 import io.github.bitwisecook.bigip.adaptor.Presence
 import io.github.bitwisecook.bigip.adaptor.Value
 import io.github.bitwisecook.bigip.driver.ArchiveFormat
@@ -20,6 +21,7 @@ import io.github.bitwisecook.bigip.kotlin.adaptor.Run
 import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
 import io.github.bitwisecook.bigip.kotlin.driver.ArchiveDriver
 import io.github.bitwisecook.bigip.kotlin.driver.Driver
+import io.github.bitwisecook.bigip.kotlin.driver.InventoryRequest
 import io.github.bitwisecook.bigip.kotlin.driver.RestDriver
 import io.github.bitwisecook.bigip.kotlin.driver.TmctlDriver
 import io.github.bitwisecook.bigip.kotlin.driver.TmshDriver
@@ -42,6 +44,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlin.time.Duration.Companion.minutes
 
 const val POOL = "/P/checkout"
 const val WEB1 = "/P/web1:8443"
@@ -523,11 +526,75 @@ suspend fun anArchiveResolvesItsPassphraseOnlyForAnEncryptedRead() {
     }
 }
 
+suspend fun aComposedDriverKeepsEarlierReadsOnlyWhenAsked() {
+    fixture().use { lab ->
+        val exchange = Forward(lab)
+        val age = 1.minutes
+        val leaves = listOf(RestDriver(Connection.exchange(exchange)), TmshDriver(Connection.fixture(lab)))
+        Driver.ordered(leaves).use { ordered ->
+            ordered.cached(age, 1_000_000).use { cache ->
+                Adaptor.openDrivers(mapOf("east-a" to cache)).use { adaptor ->
+                    // Closing the standalone handles does not close the registered driver.
+                    ordered.close()
+                    cache.close()
+                    val device = adaptor.device("east-a")
+                    val options = LoadOptions.keys(device.key("ltm/pool", POOL))
+                    val before = exchange.calls.get()
+                    check(device.loadKept(options, age).size() == 1)
+                    val first = exchange.calls.get()
+                    check(first > before)
+                    check(device.loadKept(options, age).size() == 1 && exchange.calls.get() == first)
+                    check(device.load(options).size() == 1 && exchange.calls.get() > first)
+                    check(lab.writes() == 0L)
+                }
+            }
+        }
+    }
+}
+
+suspend fun aRestDriverProjectsRunningInventory() {
+    val target = "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition" +
+        "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0"
+    val driver = RestDriver(Connection.exchange(Exchange { request ->
+        check(request.method() == "GET")
+        val body = when (request.target()) {
+            "/mgmt/tm/sys/version" -> """
+                {"entries":{"version":{"nestedStats":{"entries":{
+                    "Version":{"description":"21.1.0.1"},"Build":{"description":"0.0.26"}}}}}}
+            """.trimIndent()
+            "/mgmt/tm/cm/device" -> """{"items":[{"selfDevice":true,"machineId":"lab"}]}"""
+            target -> """
+                {"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":1,"items":[
+                    {"name":"probe","partition":"Common","fullPath":"/Common/probe","generation":12,"interval":5}]}
+            """.trimIndent()
+            else -> error("Unexpected route ${request.target()}")
+        }
+        RestResponse.of(200, mapOf("Content-Type" to listOf("application/json")), body.toByteArray())
+    }))
+    val inventory = driver.inventory(InventoryRequest("site", "ltm/monitor/http", "Common", listOf("interval"), 2, 2))
+    check(inventory.authority() == "site" && inventory.member() == "machineId:lab")
+    check(inventory.version() == "21.1.0.1" && inventory.build() == "0.0.26" && inventory.readAt().toEpochMilli() > 0)
+    val row = inventory.observations().single()
+    check(row.key().name() == "/Common/probe" && row.revision().orElseThrow() == 12L)
+    check(row.fields().size == 1 &&
+        row.value("interval").orElseThrow() == Value.Number(5))
+}
+
+private fun tmshOverBashRequiresNativeSsh() {
+    val ssh = Connection.ssh("bigip.invalid", "admin", Path.of("known_hosts"))
+    TmshDriver(Connection.tmshOverBash(ssh))
+    val refused = expect<BigipException> { Connection.tmshOverBash(Connection.https("bigip.invalid", "admin")) }
+    check(refused.code() == "bigip.connection.carrier") { refused.code() }
+}
+
 fun main() = runBlocking {
+    aRestDriverProjectsRunningInventory()
+    tmshOverBashRequiresNativeSsh()
     aLoadAndATransactionBlock()
     aNamedEntryIsAddedOrDeleted()
     anAdoptionClaimsAndBlocksAnotherOwner()
     aListOfDriversReadsAndWritesThroughItsFirstDriver()
+    aComposedDriverKeepsEarlierReadsOnlyWhenAsked()
     statisticsUseTheViewAndTheConfiguredTmctlDriver()
     aPreparedTransactionSwitchesOnCommitOrStops()
     anOwnerThatTrafficUsesChangesByCopyOrInPlace()

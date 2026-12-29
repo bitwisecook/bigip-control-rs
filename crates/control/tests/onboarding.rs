@@ -1,6 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+#[path = "onboarding/competing_writer.rs"]
+mod competing_writer;
 mod unproven;
 
 use std::sync::{Arc, Mutex, atomic::Ordering::SeqCst};
@@ -555,6 +557,7 @@ struct DeploymentExchange {
     reads: Exchange,
     document: Json,
     posts: std::sync::atomic::AtomicUsize,
+    task_reads: std::sync::atomic::AtomicUsize,
     lose_post_reply: bool,
     /// Cancels the call when the task still runs.
     interrupt: std::sync::atomic::AtomicBool,
@@ -564,6 +567,9 @@ struct DeploymentExchange {
 impl HttpExchange for DeploymentExchange {
     fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         if request.method == "GET" {
+            if request.path == TASK {
+                self.task_reads.fetch_add(1, SeqCst);
+            }
             let body = match request.path.as_str() {
                 "/mgmt/tm/cm/device" => json!({
                     "items":[{"selfDevice":true,"machineId": *self.member.lock().unwrap()}]
@@ -694,6 +700,7 @@ fn deployment_exchange(
         reads: Exchange(Arc::new(Mutex::new(replies.into_iter().rev().collect()))),
         document,
         posts: std::sync::atomic::AtomicUsize::new(0),
+        task_reads: std::sync::atomic::AtomicUsize::new(0),
         lose_post_reply,
         interrupt: true.into(),
         member: Mutex::new("local"),

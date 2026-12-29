@@ -1,0 +1,14 @@
+digraph plan_flow {
+  graph [rankdir=LR, bgcolor="transparent", pad=0.15, ranksep=0.45];
+  node [shape=box, style="rounded,filled", fontname="sans-serif", fontsize=11, color="#37546b", fillcolor="#edf5fb", fontcolor="#16334a", margin="0.13,0.10"];
+  edge [fontname="sans-serif", fontsize=9, color="#37546b", fontcolor="#16334a"];
+
+  intent [label="Desired resources\nand inventory"];
+  planning [label="Estate planner"];
+  qualification [label="Qualification"];
+  execution [label="Checked execution"];
+
+  intent -> planning [label="describe"];
+  planning -> qualification [label="preview"];
+  qualification -> execution [label="admit explicitly"];
+}

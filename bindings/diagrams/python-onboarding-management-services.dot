@@ -1,0 +1,13 @@
+digraph python_onboarding_management_services {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    parse [label="onboarding.parse\nRead a local declaration"];
+    ssh [label="onboarding.Sshd\nRead declared SSH settings"];
+    https [label="onboarding.Httpd\nRead declared HTTPS settings"];
+    ssh_native [label="model.sys.Sshd\nProject explicit SSH fields"];
+    https_native [label="model.sys.Httpd\nProject explicit HTTPS fields"];
+    parse -> ssh;
+    parse -> https;
+    ssh -> ssh_native;
+    https -> https_native;
+}

@@ -1,0 +1,127 @@
+{
+  "gtm/monitor/http": {
+    "name": "/Common/example-http",
+    "fields": {"recv-status-code": "200", "probe-timeout": 3},
+    "unread": ["send"]
+  },
+  "gtm/monitor/https": {
+    "name": "/Common/example-https",
+    "fields": {"sni-server-name": "health.example.test", "recv-status-code": "204"}
+  },
+  "gtm/monitor/tcp": {
+    "name": "/Common/example-tcp",
+    "fields": {"interval": 5, "timeout": 16}
+  },
+  "gtm/monitor/tcp-half-open": {
+    "name": "/Common/example-half-open",
+    "fields": {"probe-attempts": 2, "probe-interval": 4}
+  },
+  "gtm/monitor/udp": {
+    "name": "/Common/example-udp",
+    "fields": {"send": "status", "recv": "ready", "probe-timeout": 6}
+  },
+  "gtm/monitor/ftp": {
+    "name": "/Common/example-ftp",
+    "fields": {"filename": "/checks/ready.txt", "mode": "passive"}
+  },
+  "gtm/monitor/imap": {
+    "name": "/Common/example-imap",
+    "fields": {"folder": "INBOX", "probe-timeout": 6}
+  },
+  "gtm/monitor/ldap": {
+    "name": "/Common/example-ldap",
+    "fields": {"base": "dc=example,dc=test", "filter": "(objectClass=person)", "chase-referrals": "no"}
+  },
+  "gtm/monitor/nntp": {
+    "name": "/Common/example-nntp",
+    "fields": {"newsgroup": "example.status", "interval": 15}
+  },
+  "gtm/monitor/pop3": {
+    "name": "/Common/example-pop3",
+    "fields": {"destination": "192.0.2.34:110", "probe-timeout": 4}
+  },
+  "gtm/monitor/sip": {
+    "name": "/Common/example-sip",
+    "fields": {"request": "OPTIONS", "headers": "Max-Forwards: 1"}
+  },
+  "gtm/monitor/smtp": {
+    "name": "/Common/example-smtp",
+    "fields": {"domain": "health.example.test", "probe-timeout": 5}
+  },
+  "gtm/monitor/soap": {
+    "name": "/Common/example-soap",
+    "fields": {"method": "CheckStatus", "namespace": "urn:example:health", "expect-fault": "no"}
+  },
+  "gtm/monitor/mssql": {
+    "name": "/Common/example-mssql",
+    "fields": {"database": "health_sql", "send": "SELECT 1", "recv": "1"}
+  },
+  "gtm/monitor/mysql": {
+    "name": "/Common/example-mysql",
+    "fields": {"database": "health_mysql", "send": "SELECT 2", "recv-row": "1"}
+  },
+  "gtm/monitor/oracle": {
+    "name": "/Common/example-oracle",
+    "fields": {"database": "health_oracle", "recv-column": "1", "probe-timeout": 7}
+  },
+  "gtm/monitor/postgresql": {
+    "name": "/Common/example-postgresql",
+    "fields": {"database": "health_pg", "recv-row": "2", "recv-column": "1"}
+  },
+  "gtm/monitor/gateway-icmp": {
+    "name": "/Common/example-gateway-icmp",
+    "fields": {"destination": "192.0.2.41:0", "probe-attempts": 3, "probe-interval": 4}
+  },
+  "gtm/monitor/gtp": {
+    "name": "/Common/example-gtp",
+    "fields": {"protocol-version": 1, "probe-interval": 5, "probe-timeout": 8}
+  },
+  "gtm/monitor/snmp": {
+    "name": "/Common/example-snmp",
+    "fields": {"port": 161, "probe-attempts": 2, "probe-timeout": 7}
+  },
+  "gtm/monitor/snmp-link": {
+    "name": "/Common/example-snmp-link",
+    "fields": {"destination": "192.0.2.44:161", "probe-attempts": 4, "probe-interval": 6}
+  },
+  "gtm/monitor/bigip": {
+    "name": "/Common/example-bigip",
+    "fields": {"aggregate-dynamic-ratios": "sum-members", "destination": "192.0.2.55:0", "interval": 8}
+  },
+  "gtm/monitor/bigip-link": {
+    "name": "/Common/example-bigip-link",
+    "fields": {"destination": "192.0.2.56:0", "interval": 9, "timeout": 27}
+  },
+  "gtm/monitor/external": {
+    "name": "/Common/example-external",
+    "fields": {"args": "verify-only", "user-defined": "status=ready", "probe-timeout": 10}
+  },
+  "gtm/monitor/scripted": {
+    "name": "/Common/example-scripted",
+    "fields": {"filename": "/checks/ready", "probe-timeout": 11}
+  },
+  "gtm/monitor/radius": {
+    "name": "/Common/example-radius",
+    "fields": {"destination": "192.0.2.60:1812", "probe-timeout": 12}
+  },
+  "gtm/monitor/radius-accounting": {
+    "name": "/Common/example-radius-accounting",
+    "fields": {"check-until-up": "enabled", "time-until-up": 7, "manual-resume": "disabled"}
+  },
+  "gtm/monitor/wap": {
+    "name": "/Common/example-wap",
+    "fields": {"server-id": "health-server", "session-id": "health-session", "accounting-node": "accounting.example.test"}
+  },
+  "gtm/monitor/wmi": {
+    "name": "/Common/example-wmi",
+    "fields": {"url": "https://metrics.example.test/check", "post": "site=example", "probe-timeout": 13}
+  },
+  "gtm/monitor/firepass": {
+    "name": "/Common/example-firepass",
+    "fields": {"concurrency-limit": 12, "max-load-average": "2.5", "probe-timeout": 8}
+  },
+  "gtm/monitor/real-server": {
+    "name": "/Common/example-real-server",
+    "fields": {"agent": "agent.example.test", "metrics": "health", "destination": "192.0.2.75:80"}
+  }
+}

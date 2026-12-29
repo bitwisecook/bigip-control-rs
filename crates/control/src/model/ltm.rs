@@ -23311,6 +23311,14 @@ impl<'v> PoolMember<'v> {
         self.0.links("profiles")
     }
 
+    /// delay-timeout.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn delay_timeout(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("delay-timeout")
+    }
+
     /// fqdn. Default: `none`. Only a replacement of the object changes it.
     ///
     /// # Errors
@@ -25650,6 +25658,14 @@ impl<'v> ProfileClientSsl<'v> {
     /// The source does not give it, or the load did not read this object.
     pub fn c3d_ocsp_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("c3d-ocsp")
+    }
+
+    /// crl.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn crl(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("crl")
     }
 
     /// cert-key-chain.
@@ -37770,12 +37786,46 @@ impl<'v> ProfileServerSsl<'v> {
         self.0.flag("c3d-cache-forged-cert")
     }
 
+    /// c3d-cert-lifespan.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn c3d_cert_lifespan(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("c3d-cert-lifespan")
+    }
+
     /// c3d-override-cert-start-date.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
     pub fn c3d_override_cert_start_date(&self) -> Result<Option<bool>, Error> {
         self.0.flag("c3d-override-cert-start-date")
+    }
+
+    /// crl.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn crl(&self) -> Result<Option<super::sys::CryptoCertValidatorCrl<'v>>, Error> {
+        self.0.link("crl")
+    }
+
+    /// The full path of the target of [`crl`](Self::crl), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn crl_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("crl")
+    }
+
+    /// data-0rtt.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn data_0rtt(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("data-0rtt")
     }
 
     /// log-publisher.
@@ -46838,6 +46888,22 @@ impl<'v> Virtual<'v> {
         self.0.links("traffic-classes")
     }
 
+    /// app-cloud-security-services.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn app_cloud_security_services(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("app-cloud-security-services")
+    }
+
+    /// auto-discovery.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn auto_discovery(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-discovery")
+    }
+
     /// creation-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
@@ -46846,12 +46912,40 @@ impl<'v> Virtual<'v> {
         self.0.time("creation-time")
     }
 
+    /// ephemeral-auth-access-config.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-apm")]
+    pub fn ephemeral_auth_access_config(
+        &self,
+    ) -> Result<Option<super::apm::EphemeralAuthAccessConfig<'v>>, Error> {
+        self.0.link("ephemeral-auth-access-config")
+    }
+
+    /// The full path of the target of [`ephemeral_auth_access_config`](Self::ephemeral_auth_access_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn ephemeral_auth_access_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ephemeral-auth-access-config")
+    }
+
     /// last-modified-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
     pub fn last_modified_time(&self) -> Result<Option<SystemTime>, Error> {
         self.0.time("last-modified-time")
+    }
+
+    /// parent-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn parent_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("parent-name")
     }
 }
 

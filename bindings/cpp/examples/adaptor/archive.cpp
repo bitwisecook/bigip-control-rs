@@ -24,11 +24,13 @@ bool print_monitor(const bigip::model::Object &object, const char *type) {
     return true;
 }
 
-void print(const bigip::Device &device, const std::string &folder) {
+void print(const bigip::Device &archive_device, const std::string &folder) {
     // Load all the virtual servers, and follow the links to their pools, monitors and iRules.
-    // The steps after this one use the view, and do not read the file again.
-    const auto view = device.load<ltm::Virtual>({"default-pool.monitor", "rules"});
+    // The listener lookups use this view.
+    // [cpp-archive-load]
+    const auto view = archive_device.load<ltm::Virtual>({"default-pool.monitor", "rules"});
     const auto server = view.at<ltm::Virtual>(folder + "/checkout");
+    // [cpp-archive-load]
 
     // Follow the link to the default pool. The library parses the destination.
     const auto pool = *server.default_pool();
@@ -52,11 +54,11 @@ void print(const bigip::Device &device, const std::string &folder) {
 
     // Show a wide IP and each DNS pool, with the load balancing mode and the names of the entries.
     const std::string name = folder + "/checkout.example.test";
-    const auto wide_ip = device.load(gtm::WideipA::named(name)).at<gtm::WideipA>(name);
+    const auto wide_ip = archive_device.load(gtm::WideipA::named(name)).at<gtm::WideipA>(name);
     std::cout << gtm::WideipA::kind << ' ' << wide_ip.pool_lb_mode().value().text();
     for (const auto &entry : wide_ip.pools()) std::cout << ' ' << entry.name();
     std::cout << '\n';
-    for (const auto &dns : device.load<gtm::PoolA>().all<gtm::PoolA>()) {
+    for (const auto &dns : archive_device.load<gtm::PoolA>().all<gtm::PoolA>()) {
         std::cout << gtm::PoolA::kind << ' ' << dns.load_balancing_mode().value().text();
         for (const auto &member : dns.members()) std::cout << ' ' << member.name();
         std::cout << '\n';

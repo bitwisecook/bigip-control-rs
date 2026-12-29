@@ -51,7 +51,9 @@ suspend fun deploy(device: Device, declaration: String, tenant: String, apply: B
         for (review in change.tenantReviews()) {
             println("AS3 ${review.version()}")
             for (item in review.changes()) {
-                println("${item.effectText()} ${item.key().kind()} ${item.key().name()}")
+                // AS3 encrypts each secret again, so no comparison shows if a secret is another one.
+                val effect = if (item.onlySecrets()) "can't compare the secret of" else item.effectText()
+                println("$effect ${item.key().kind()} ${item.key().name()}")
             }
         }
 

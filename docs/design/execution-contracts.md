@@ -13,6 +13,26 @@ A host selects [direct invocation, push, pull or a mixture](api/runtime.md#work-
 
 To connect a queue, a customer implements one publish operation and connects a consumer to the worker entry point. An acknowledgement from a broker proves delivery only.
 
+## Follow an admitted operation across processes
+
+The orchestrator records the decision. A delivery channel moves the work reference. The worker claims it, sends a scoped [attempt](../glossary.rst#term-Attempt) and records verification evidence. A caller that loses its wait can resume through the journal.
+
+<a id="execution-contracts-flow-diagram"></a>
+
+<!-- diagram: linked execution-flow -->
+
+![The host submits a request ID. The journal stores the admitted run. The worker sends a scoped attempt and verifies its effect.](../guides/execution-flow.svg)
+
+[Recover an admitted Python run](async-calls.md#recovering-an-admitted-run) · [Select a host runner](api/runtime.md) · [Diagram source](../guides/execution-flow.dot)
+
+<a id="execution-contracts-worked-example"></a>
+
+In a checkout with the Python binding installed, run the fixture below. It opens the same admitted run through the blocking and asynchronous facades. Both report `committed`.
+
+```bash
+python bindings/python/examples/adaptor/durable_run.py
+```
+
 ## Separate orchestrator and agent processes
 
 The customer runs an orchestrator service and any number of agents. The service can operate fully from intent, policy, inventory and returned evidence. Only agents must have network paths and credentials for the devices that they manage.

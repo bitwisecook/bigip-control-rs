@@ -1,0 +1,11 @@
+digraph python_native_acceleration_profiles {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    load [label="Device.load\nRead the saved configuration"];
+    fasthttp [label="ProfileFasthttp\nRead connection pool limits"];
+    acceleration [label="ProfileTrafficAcceleration\nRead the three TCP timers"];
+    fast_parent [label="ProfileFasthttpLinks.defaults_from\nInspect the named FastHTTP parent"];
+    acceleration_parent [label="ProfileTrafficAccelerationLinks.defaults_from\nInspect the named acceleration parent"];
+    load -> fasthttp -> fast_parent;
+    load -> acceleration -> acceleration_parent;
+}

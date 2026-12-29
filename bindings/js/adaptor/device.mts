@@ -5,13 +5,11 @@
 
 import { baselineOf } from "../baseline/baseline.mjs";
 import type { Baseline } from "../baseline/baseline.mjs";
+import { nonNegativeInteger } from "../driver/composition.mjs";
 import { made, onlyLibrary, optionsOf } from "../internal.mjs";
 import type { KindName } from "../model/_catalogue.mjs";
-import { ageOf } from "../transport/composed.mjs";
 import { workloadsOf } from "../workload/workload.mjs";
 import type { Workloads } from "../workload/workload.mjs";
-import { cachesOf, clearCaches } from "./cache.mjs";
-import type { CacheStatus } from "./cache.mjs";
 import { native, path, unwrap, wait } from "./call.mjs";
 import type { Start } from "./call.mjs";
 import { claimsOf, heldOf } from "./claim.mjs";
@@ -34,11 +32,6 @@ export interface LoadScope {
   follow?: FieldPath | undefined;
   /** The account sees every partition, so a missing object is absent. */
   whole?: boolean | undefined;
-  /**
-   * Longest age of an answer that a cache kept, in milliseconds. With 0 the device answers, and the caches keep the new
-   * answer. Without it, the limit of each cache applies.
-   */
-  maxAge?: number | undefined;
 }
 
 /** What a load reads: every object of `kind`, or the `keys`. It must have one of them. */
@@ -46,6 +39,12 @@ export type LoadOptions = LoadScope & (
   | { kind: KindName; keys?: undefined }
   | { keys: Iterable<Key>; kind?: undefined }
 );
+
+/** Selects objects for a read and permits an answer up to the stated age. */
+export type KeptLoadOptions = LoadOptions & {
+  /** Maximum age in milliseconds. Use zero for a fresh read. */
+  readonly maxAgeMilliseconds: number;
+};
 
 /** The handle of a View from a load. `what` names the argument for the error. */
 function handleOf(view: unknown, what: string): ViewHandle {
@@ -56,15 +55,12 @@ function handleOf(view: unknown, what: string): ViewHandle {
 
 /** The calls of a device, which each entry waits for in its form. */
 export const calls = {
-  load(device: DeviceHandle, options: LoadOptions): Start<RawView> {
-    const { kind, keys, follow, whole, maxAge } = options ?? {};
-    const names = keysOf(keys ?? []);
-    const age = maxAge == null ? null : ageOf(maxAge);
-    return (sync, call) =>
-      native().deviceLoad(sync, call, device, kind ?? null, names, path(follow ?? []), whole === true, age);
-  },
-  names(device: DeviceHandle, kind: KindName): Start<readonly RawKey[]> {
-    return (sync, call) => native().deviceNames(sync, call, device, String(kind));
+  load(device: DeviceHandle, options: LoadOptions, maxAgeMilliseconds?: number): Start<RawView> {
+    const { kind, keys, follow, whole } = options ?? {};
+    const selection = [device, kind ?? null, keysOf(keys ?? []), path(follow ?? []), whole === true] as const;
+    return maxAgeMilliseconds === undefined
+      ? (sync, call) => native().deviceLoad(sync, call, ...selection)
+      : (sync, call) => native().deviceLoadKept(sync, call, ...selection, maxAgeMilliseconds);
   },
   statistics(device: DeviceHandle, view: View, kind: KindName): Start<string> {
     const handle = handleOf(view, "statistics takes");
@@ -90,14 +86,11 @@ export const calls = {
 
 /** The names of the options of each call. */
 export const names = {
-  load: ["kind", "keys", "follow", "whole", "maxAge"],
+  load: ["kind", "keys", "follow", "whole"],
+  loadKept: ["kind", "keys", "follow", "whole", "maxAgeMilliseconds"],
   adopt: ["owner", "actor", "approval", "managed", "expected"],
   relinquish: ["owner", "actor", "approval"],
 };
-
-/** The keys of the objects of one kind. */
-export const namesOf = <K extends KindName>(raw: readonly RawKey[]): readonly Key<K>[] =>
-  Object.freeze(raw.map(key => keyFrom(key as RawKey & { readonly kind: K })));
 
 export const keyOn = <K extends KindName>(device: DeviceHandle, kind: K, path: string): Key<K> =>
   keyFrom(unwrap(native().deviceKey(device, [String(kind), String(path)])) as RawKey & { readonly kind: K });
@@ -120,7 +113,44 @@ export const restored = (device: DeviceHandle, stored: StoredPreview | string): 
 
 export let deviceOf: (handle: DeviceHandle, authority: string) => Device;
 
-/** A device of an adaptor. */
+/**
+ * Selects the configured authority that supplies observations or receives a checked change.
+ *
+ * @remarks
+ * Get a device with {@link Adaptor.device}. Create a key with {@link Device.key} without a read.
+ * Await {@link Device.load} to read selected keys or one kind. Add `follow` to include linked
+ * objects such as a listener's default pool. The promise fulfils with an immutable {@link View}
+ * or rejects if the read fails. An abort rejects with `signal.reason`.
+ *
+ * A view supplies evidence from that load. Its lookups do not contact the source.
+ * {@link View.get} returns `undefined` if the view has no entry for the key. If it has an entry,
+ * check {@link ObservedObject.presence} for `present`, `absent` or `unknown`. A saved file can
+ * omit fields. {@link ObservedObject.field} reports such a field as `unread`.
+ *
+ * Use a loaded view as the `expected` baseline for {@link Device.adopt}.
+ * {@link Device.transaction} creates a local draft without sending a request.
+ *
+ * <a id="device-observation-diagram"></a>
+ *
+ * [![A device load returns evidence that the view retains.](../../../docs/guides/observation-flow.svg)](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/getting-started.html#node-observation-flow)
+ *
+ * [Observation](https://bitwisecook.github.io/bigip-control-rs/python-api/glossary.html#term-Observation) ·
+ * [View](https://bitwisecook.github.io/bigip-control-rs/python-api/glossary.html#term-View) ·
+ * [Read evidence and draft changes](https://bitwisecook.github.io/bigip-control-rs/docs/design/object-model.html#read-evidence-and-draft-changes) ·
+ * [Load semantics](https://bitwisecook.github.io/bigip-control-rs/docs/design/layers.html#load) ·
+ * [Read a saved listener and TLS association](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/getting-started.html#read-a-saved-listener-and-tls-association)
+ *
+ * <a id="example"></a>
+ *
+ * ### Load one listener and follow its default pool
+ * Run `node bindings/js/examples/adaptor/archive-evidence.mts`.
+ * After {@link Device.load} fulfils, {@link View.get} reads the saved observation and
+ * the typed lookup follows the pool within the same view. Expect `snapshot present /Tenant/App/backend`.
+ *
+ * [Download the complete example](https://bitwisecook.github.io/bigip-control-rs/bindings/js/examples/adaptor/archive-evidence.mts).
+ *
+ * {@includeCode ../examples/adaptor/archive-evidence.mts#load-saved-listener}
+ */
 export class Device {
   readonly #handle: DeviceHandle;
   readonly authority: string;
@@ -143,21 +173,24 @@ export class Device {
   /** The applications on the device: documents, declarations, iApps and iApps LX. No I/O. */
   get workloads(): Workloads { return workloadsOf(this.#handle); }
 
-  /** Loads objects into an immutable view: every object of `kind`, or the `keys`, and each link of `follow`. */
+  /**
+   * Reads into an immutable view from the configured source without changing its configuration.
+   * @param options Select `kind` or `keys`. Use `follow` to include linked objects.
+   * @returns A promise for the view. Inspect its evidence after the promise fulfils.
+   * @throws The promise rejects on a read failure. With an aborted signal it rejects with `signal.reason`.
+   */
   async load(options: LoadOptions & WaitOptions): Promise<View> {
     return wait(options, calls.load(this.#handle, options), viewOf, names.load);
   }
 
-  /** Reads the key of each object of a kind, without its settings. A cache can give the answer. */
-  async names<K extends KindName>(kind: K, options?: WaitOptions): Promise<readonly Key<K>[]> {
-    return wait(options, calls.names(this.#handle, kind), namesOf<K>);
+  /**
+   * Awaits a view allowing kept answers within both age limits. Use {@link Device.load}
+   * for a fresh read. This method does not change the evidence required for a write.
+   */
+  async loadKept(options: KeptLoadOptions & WaitOptions): Promise<View> {
+    const maxAge = nonNegativeInteger(options?.maxAgeMilliseconds, "maxAgeMilliseconds");
+    return wait(options, calls.load(this.#handle, options, maxAge), viewOf, names.loadKept);
   }
-
-  /** The status of each cache in the drivers of the device, an inner cache before the outer one. No I/O. */
-  caches(): readonly CacheStatus[] { return cachesOf(this.#handle); }
-
-  /** Empties each cache of the device, for example after a change in the Configuration utility. No I/O. */
-  clearCaches(): void { clearCaches(this.#handle); }
 
   /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */
   async statistics(view: View, kind: KindName, options?: WaitOptions): Promise<Statistics> {

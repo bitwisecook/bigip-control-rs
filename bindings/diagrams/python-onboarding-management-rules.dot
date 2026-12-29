@@ -1,0 +1,24 @@
+digraph python_onboarding_management_rules {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    document [label="onboarding.parse
+Read the named management firewall block"];
+    management [label="ManagementIpFirewall
+Read the declared collection"];
+    rule [label="ManagementIpFirewallRules
+Read action, protocol and logging"];
+    ends [label="FirewallRuleEnd
+Read the match references"];
+    addresses [label="FirewallAddressList
+Inspect configured source prefixes"];
+    ports [label="FirewallPortList
+Inspect configured destination ports"];
+    native [label="FirewallManagementIpRules
+Read the native singleton projection"];
+    native_rule [label="FirewallManagementIpRulesRules
+Read named projected rule fields"];
+    document -> management -> rule -> ends;
+    ends -> addresses;
+    ends -> ports;
+    management -> native -> native_rule;
+}

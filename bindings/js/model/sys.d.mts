@@ -2856,6 +2856,10 @@ export class FileSslKey extends $kinds.KindObject<
   get updatedBy(): $auth.User | null;
   /** The full path that `updatedBy` gives, also if the load did not read the object. */
   get updatedByName(): string | null;
+  /** acme-provider. */
+  get acmeProvider(): $kinds.Parts<FileSslKeyAcmeProvider>;
+  /** cert-order-manager. */
+  get certOrderManager(): $kinds.Parts<FileSslKeyCertOrderManager>;
 }
 
 /**
@@ -2868,6 +2872,8 @@ export class FileSslKeyAcmeProvider extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/file/ssl-key/acme-provider";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): FileSslKey;
 }
 
 /**
@@ -2880,6 +2886,8 @@ export class FileSslKeyCertOrderManager extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/file/ssl-key/cert-order-manager";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): FileSslKey;
   /** check-status. */
   get checkStatus(): boolean | null;
   /** order-id. */

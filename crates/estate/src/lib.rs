@@ -50,8 +50,8 @@ pub use error::Error;
 pub use field::{Amounts, Field, Labels};
 pub use item::{
     Advertise, Carries, Configures, Custom, Device, DnsZone, Folder, Group, Interface, Item, Limit,
-    Link, LinkBy, Listener, Lookup, Management, Nat, Network, Over, Role, RoleBy, Route, Rule,
-    Site, Snat, Space, SyncMode, Tls, Use, Zone,
+    Link, LinkBy, Listener, Lookup, Management, Nat, Network, Over, Provider, ProviderKind, Role,
+    RoleBy, Route, Rule, Site, Snat, Space, SyncMode, Tls, Use, Zone,
 };
 pub use placement::{
     Authority, AuthorityKind, Correction, Demand, DnsAnswer, Part, Placement, Unit,

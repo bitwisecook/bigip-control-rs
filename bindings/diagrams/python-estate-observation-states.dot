@@ -1,0 +1,13 @@
+digraph python_estate_observation_states {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    evidence [label="Observation\nHolds captured evidence"];
+    state [label="ObservationState\nNames the type of evidence"];
+    unknown [label="Unknown\nMissing evidence"];
+    absent [label="Absent\nNo revision"];
+    versioned [label="Versioned absent\nAbsence with a revision"];
+    present [label="Present\nEvidence of an existing object"];
+    plan [label="Preview\nUses the evidence to plan"];
+    evidence -> state -> {unknown absent versioned present};
+    {unknown absent versioned present} -> plan;
+}
