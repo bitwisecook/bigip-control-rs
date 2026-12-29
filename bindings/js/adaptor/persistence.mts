@@ -31,7 +31,7 @@ type WireQuery = { readonly address: { readonly ip: string; readonly route_domai
   | { readonly by: "pool_member"; readonly pool: string; readonly port: number }
 );
 
-export function persistenceRead(device: DeviceHandle, query: PersistenceQuery): Start<string> {
+export function persistenceInput(query: PersistenceQuery): string {
   const { by, ip } = optionsOf(query, ["by", "ip", "routeDomain", "pool", "port"], ["by", "ip"]);
   if ((by !== "client" && by !== "node" && by !== "poolMember") || typeof ip !== "string" || !ip) {
     throw argumentError("a persistence query needs a client, node or pool-member selector and an IP address");
@@ -52,7 +52,11 @@ export function persistenceRead(device: DeviceHandle, query: PersistenceQuery): 
   } else {
     wire = { by: query.by, address };
   }
-  const payload = JSON.stringify(wire);
+  return JSON.stringify(wire);
+}
+
+export function persistenceRead(device: DeviceHandle, query: PersistenceQuery): Start<string> {
+  const payload = persistenceInput(query);
   return (sync, call) => native().devicePersistenceCount(sync, call, device, payload);
 }
 

@@ -25,8 +25,10 @@ use bigip_transport::{HttpExchange, HttpRequest};
 use serde::Serialize;
 
 mod async_connection;
+mod async_persistence;
 mod connection_filter;
 pub use async_connection::lookup_connections_over;
+pub use async_persistence::persistence_count_over;
 pub use connection_filter::{
     ConnectionEnd, ConnectionLookup, ConnectionLookupSample, EndpointMatch,
 };

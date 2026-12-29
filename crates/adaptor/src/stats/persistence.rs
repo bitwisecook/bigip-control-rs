@@ -9,8 +9,8 @@ use bigip_call::{Class, Delivery, DeviceIdentity, Problem};
 use bigip_conf_tree::{objects::quote, value::IPAddress};
 use serde::{Deserialize, Serialize};
 
-const PERSISTENCE_TITLE: &str = "Sys::Persistent Connections";
-const RECORD_TOTAL: &str = "Total records returned: ";
+pub(super) const PERSISTENCE_TITLE: &str = "Sys::Persistent Connections";
+pub(super) const RECORD_TOTAL: &str = "Total records returned: ";
 pub(crate) const MAX_REPLY_BYTES: usize = 65_536;
 
 /// An exact address with its optional BIG-IP route domain.

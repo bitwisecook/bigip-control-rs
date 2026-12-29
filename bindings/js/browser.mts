@@ -14,7 +14,8 @@ import { viewOf } from "./adaptor/view.mjs";
 import type { Field, Value, View } from "./adaptor/view.mjs";
 
 export { BrowserRestDriver } from "./browser-rest.mjs";
-export type { BrowserConnectionReader, BrowserLookupOptions } from "./browser-rest.mjs";
+export type { BrowserConnectionReader, BrowserLookupOptions, BrowserPersistenceReader } from "./browser-rest.mjs";
+export type { PersistenceCount, PersistenceQuery } from "./adaptor/persistence.mjs";
 export type { ConnectionLookup, ConnectionLookupSample, DeviceIdentity } from "./profile/profile.mjs";
 export { planRelease } from "./application/application.mjs";
 export { Declaration, DeclaredPlan } from "./driver/declared.mjs";
@@ -38,7 +39,9 @@ export const driverCapabilities = Object.freeze({
   rest: "native-host-required",
   /** Scoped connection reads over Fetch on a configured HTTPS origin. */
   connectionLookup: "read-only",
-  /** Remote tmsh commands are possible only from a native host. */
+  /** Scoped persistence counts projected on the configured HTTPS appliance. */
+  persistenceCount: "read-only",
+  /** General remote tmsh commands require a native host. */
   tmsh: "native-host-required",
 } as const);
 

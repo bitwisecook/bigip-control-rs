@@ -666,6 +666,8 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         run("node", BINDING / "wasm/test/driver/rest-target.mjs", entry, browser,
             ROOT / "catalogue/v21-routes.json", env=env)
         run("node", BINDING / "wasm/test/driver/connection-lookup.mjs", entry, browser, env=env)
+        if os.name == "posix":
+            run("node", BINDING / "wasm/test/driver/persistence-count.mjs", entry, browser, env=env)
         run("node", BINDING / "wasm/test/driver/declared.mjs", entry, browser, env=env)
         secrets_example = installed / "package/secrets-example.mjs"
         shutil.copy(BINDING / "wasm/examples/secret/secrets.mjs", secrets_example)

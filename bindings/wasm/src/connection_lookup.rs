@@ -3,8 +3,11 @@
 
 use bigip_control::{
     Call, Class, Delivery, DeviceIdentity, Problem,
-    stats::rest::{ConnectionLookup, lookup_connections_over},
-    transport::{HttpReply, page_path},
+    stats::{
+        persistence::PersistenceQuery,
+        rest::{ConnectionLookup, lookup_connections_over, persistence_count_over},
+    },
+    transport::{HttpReply, HttpRequest, page_path},
 };
 use http::uri::Authority;
 use js_sys::{Function, Promise};
@@ -35,7 +38,7 @@ fn thrown(problem: Problem) -> JsValue {
     JsValue::from_str(&bigip_control::record::record(&problem.into()).to_string())
 }
 
-async fn read(send: &Function, path: &str) -> Result<HttpReply, Problem> {
+async fn exchange(send: &Function, request: HttpRequest) -> Result<HttpReply, Problem> {
     let dispatch = || {
         Problem::new(
             Class::Unavailable,
@@ -44,9 +47,15 @@ async fn read(send: &Function, path: &str) -> Result<HttpReply, Problem> {
         )
         .delivered(Delivery::MaybeDelivered)
     };
-    let reply = send
-        .call1(&JsValue::UNDEFINED, &JsValue::from_str(path))
-        .map_err(|_| dispatch())?;
+    let path = JsValue::from_str(&request.path);
+    let reply = if request.body.is_empty() {
+        send.call1(&JsValue::UNDEFINED, &path)
+    } else {
+        let body =
+            std::str::from_utf8(&request.body).map_err(|_| invalid("expected a JSON request"))?;
+        send.call2(&JsValue::UNDEFINED, &path, &JsValue::from_str(body))
+    }
+    .map_err(|_| dispatch())?;
     let reply = JsFuture::from(Promise::resolve(&reply))
         .await
         .map_err(|_| dispatch())?;
@@ -91,18 +100,8 @@ pub async fn lookup_connections(
         .ok()
         .filter(|authority| !authority.as_str().contains('@'))
         .ok_or_else(|| thrown(invalid("expected a management authority")))?;
-    let Identity {
-        member,
-        version,
-        build,
-    } = serde_json::from_str(&device).map_err(|error| thrown(invalid(error.to_string())))?;
-    let device = DeviceIdentity {
-        member,
-        version,
-        build,
-    };
-    let query: ConnectionLookup =
-        serde_json::from_str(&query).map_err(|error| thrown(invalid(error.to_string())))?;
+    let device = identity(&device)?;
+    let query: ConnectionLookup = decode(&query)?;
     crate::use_browser_clock();
     let result = lookup_connections_over(
         &Call::new(),
@@ -110,10 +109,49 @@ pub async fn lookup_connections(
         query,
         |request| {
             let sender = &send;
-            async move { read(sender, &request.path).await }
+            exchange(sender, request)
         },
         |link| page_path(link, Some(&authority)),
     )
+    .await
+    .map_err(thrown)?;
+    serde_json::to_string(&result).map_err(|error| JsError::new(&error.to_string()).into())
+}
+
+fn decode<T: serde::de::DeserializeOwned>(input: &str) -> Result<T, JsValue> {
+    serde_json::from_str(input).map_err(|error| thrown(invalid(error.to_string())))
+}
+
+fn identity(device: &str) -> Result<DeviceIdentity, JsValue> {
+    let Identity {
+        member,
+        version,
+        build,
+    } = decode(device)?;
+    Ok(DeviceIdentity {
+        member,
+        version,
+        build,
+    })
+}
+
+/// Reads an appliance-projected persistence count over a protected browser exchange.
+/// The callback receives a relative path and, only for the fixed utility request,
+/// a JSON body. Unlike a general shell binding this operation accepts only a typed scope.
+/// # Errors
+/// Invalid inputs, transport errors or an unverified count, scope or identity.
+#[wasm_bindgen(js_name = persistenceCount)]
+pub async fn persistence_count(
+    device: String,
+    query: String,
+    send: Function,
+) -> Result<String, JsValue> {
+    let device = identity(&device)?;
+    let query: PersistenceQuery = decode(&query)?;
+    crate::use_browser_clock();
+    let result = persistence_count_over(&Call::new(), &device, query, |request| {
+        exchange(&send, request)
+    })
     .await
     .map_err(thrown)?;
     serde_json::to_string(&result).map_err(|error| JsError::new(&error.to_string()).into())

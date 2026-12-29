@@ -9,7 +9,7 @@ mod front;
 use bigip_control::Report;
 use wasm_bindgen::prelude::*;
 
-pub use connection_lookup::lookup_connections;
+pub use connection_lookup::{lookup_connections, persistence_count};
 pub use front::{
     NativeAdaptor, NativeDevice, NativeDriver, NativeDrivers, NativeFixture, NativeKey,
     NativeOutcome, NativeRun, NativeTransaction, NativeView, SavedTmstat, use_browser_clock,

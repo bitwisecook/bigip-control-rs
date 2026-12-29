@@ -122,6 +122,47 @@ caps each response body at 2 MiB. An oversized or unproved table produces an
 error. See the [shared connection evidence guide](../protocol/docs/connection-sample.md#find-a-flow-across-both-legs)
 for the selector roles and limits of an observation.
 
+## Count scoped persistence records
+
+```js
+import init, { lookupConnections, persistenceCount } from "bigip-control-wasm";
+import { BrowserRestDriver } from "bigip-control-wasm/browser";
+
+await init();
+const rest = new BrowserRestDriver("https://management.example", {
+  member: "machineId:reviewed-member",
+  version: "21.1.0.4",
+  build: "0.0.5",
+}, lookupConnections, persistenceCount);
+const sample = await rest.persistenceCount({
+  by: "poolMember",
+  pool: "/Tenant/App/checkout",
+  ip: "192.0.2.25",
+  routeDomain: 0,
+  port: 8443,
+}, { token: tokenFromYourApplication, signal: AbortSignal.timeout(12000) });
+console.log(sample.device.member, sample.readStartedAt, sample.records);
+```
+
+Choose `client`, `node`, or an exact `poolMember` selector. The count is a
+JavaScript `bigint`, and the observation identifies the verified member and
+running build. A successful zero means the native response proved a complete
+empty scope. A refusal, incomplete reply, or identity change rejects the read.
+
+This operation requires permission for the iControl REST bash utility, in
+addition to the version and member reads. It sends one fixed, read-only
+projection to the configured HTTPS appliance. The device checks the bounded
+native response and returns only a count. The browser does not receive
+persistence rows or keys. No local process, retry, or SDK service participates.
+The appliance command has its own deadline. Aborting Fetch stops the local wait.
+
+For a cross-origin deployment, the configured HTTPS endpoint must permit
+`GET` and `POST` and the selected authentication and JSON content headers
+from your page's origin. Use a reviewed account, origin and certificate trust
+configuration. Installed fixture verification covers the browser path.
+Qualify utility availability and response format on your appliance build
+before using the count in operational decisions.
+
 ## Preview a REST request target
 
 Call `Route.requestTarget` with a v21 template, path keys and optional
