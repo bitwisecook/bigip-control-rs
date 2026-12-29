@@ -27,6 +27,7 @@ mod run;
 mod secret;
 mod source;
 mod statistics;
+mod tcp;
 mod tls;
 mod tls_handshake;
 mod tls_rollout;
@@ -100,6 +101,7 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
         tls_handshake::probe_tls_handshake,
         module
     )?)?;
+    module.add_function(wrap_pyfunction!(tcp::read_tcp_connection, module)?)?;
     tls_rollout::register(module)?;
     Ok(())
 }

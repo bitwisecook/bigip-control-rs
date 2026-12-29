@@ -5677,8 +5677,13 @@ source = "bindings/go/adaptor/native/tcp_cgo.go"
 fixture = "bindings/go/adaptor/native/tcp_test.go"
 manual = "bindings/go/docs/reference/adaptor/index.md#read-an-exact-tcp-connection"
 
+[parity_contract.bindings.python]
+symbol = "bigip_control.adaptor.tcp.exact_tcp_connection"
+source = "bindings/python/python/bigip_control/adaptor/tcp.py"
+fixture = "bindings/python/tests/adaptor/test_tcp_evidence.py"
+manual = "bindings/python/docs/reference/adaptor/index.md#read-an-exact-tcp-connection"
+
 [parity_contract.open]
-python = "Expose the exact member-pinned connection tuple read."
 javascript = "Expose the exact member-pinned connection tuple read."
 typescript = "Expose the exact member-pinned connection tuple read."
 ruby = "Expose the exact member-pinned connection tuple read."
@@ -5719,8 +5724,13 @@ source = "bindings/go/adaptor/native/tcp_cgo.go"
 fixture = "bindings/go/adaptor/native/tcp_test.go"
 manual = "bindings/go/docs/reference/adaptor/index.md#read-an-exact-tcp-connection"
 
+[parity_contract.bindings.python]
+symbol = "bigip_control.adaptor.tcp.owned_tcp_connection"
+source = "bindings/python/python/bigip_control/adaptor/tcp.py"
+fixture = "bindings/python/tests/adaptor/test_tcp_evidence.py"
+manual = "bindings/python/docs/reference/adaptor/index.md#read-an-exact-tcp-connection"
+
 [parity_contract.open]
-python = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
 javascript = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
 typescript = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
 ruby = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
@@ -5761,8 +5771,13 @@ source = "bindings/go/adaptor/native/tcp_cgo.go"
 fixture = "bindings/go/adaptor/native/tcp_test.go"
 manual = "bindings/go/docs/reference/adaptor/index.md#read-an-exact-tcp-connection"
 
+[parity_contract.bindings.python]
+symbol = "bigip_control.adaptor.tcp.listener_tcp_connection"
+source = "bindings/python/python/bigip_control/adaptor/tcp.py"
+fixture = "bindings/python/tests/adaptor/test_tcp_evidence.py"
+manual = "bindings/python/docs/reference/adaptor/index.md#read-an-exact-tcp-connection"
+
 [parity_contract.open]
-python = "Expose the exact virtual and address binding with local-only or floating ownership."
 javascript = "Expose the exact virtual and address binding with local-only or floating ownership."
 typescript = "Expose the exact virtual and address binding with local-only or floating ownership."
 ruby = "Expose the exact virtual and address binding with local-only or floating ownership."

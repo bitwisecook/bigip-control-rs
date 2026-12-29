@@ -50,7 +50,7 @@ def sample(*rows):
     return QUERY, "\n".join(["Sys::Connections", *rows, f"Total records returned: {len(rows)}"])
 
 
-def check(program):
+def check(command):
     local_binding = [VIRTUAL, address(LOCAL), PARTITION]
     floating_binding = [VIRTUAL, address(GROUP), PARTITION, OWNER]
     expected = [
@@ -74,7 +74,7 @@ def check(program):
         issuer = authority(folder, "TCP sample fixture CA")
         with serve(folder, issuer, partial(Device, answer, requests)) as port:
             result = subprocess.run(
-                [Path(program).resolve(), f"localhost:{port}", issuer[0]],
+                [Path(command[0]).resolve(), *command[1:], f"localhost:{port}", issuer[0]],
                 env={**os.environ, "PATH": ""},
                 capture_output=True, text=True, timeout=30, check=False,
             )
@@ -82,8 +82,8 @@ def check(program):
     sent = [command for command, _ in expected]
     assert requests == sent, (requests, sent, result.stderr)
     assert not pending
-    print(f"{Path(program).name}: {len(sent)} protected native reads verified")
+    print(f"{Path(command[-1]).name}: {len(sent)} protected native reads verified")
 
 
 if __name__ == "__main__":
-    check(sys.argv[1])
+    check(sys.argv[1:])

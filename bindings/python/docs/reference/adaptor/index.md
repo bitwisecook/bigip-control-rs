@@ -224,6 +224,44 @@ A configured file may have no usable expiry even when the kind was read in full.
 Timestamps are signed Unix nanoseconds. The projection uses file-level
 metadata, including any expiry reported for a bundle.
 
+## Read an exact TCP connection
+
+Use the native tmsh driver from a protected management connection. Supply
+the enrolled physical member, TMOS version and build as a
+`bigip_control.profile.DeviceIdentity`, and give both literal endpoints
+with an explicit route domain and port.
+
+```python
+from bigip_control import Endpoint
+from bigip_control.adaptor.tcp import TCPListenerScope, TCPTuple, listener_tcp_connection
+
+query = TCPTuple(Endpoint.parse("192.0.2.1%0:51000"), Endpoint.parse("192.0.2.2%0:443"))
+sample = listener_tcp_connection(
+    driver,
+    enrolled,
+    query,
+    TCPListenerScope("/Common/checkout", "/Common/192.0.2.2"),
+    providers=providers,
+    timeout=3.0,
+)
+```
+
+`exact_tcp_connection` verifies the device identity around the read.
+`owned_tcp_connection` also verifies the reviewed floating group.
+`listener_tcp_connection` verifies the exact virtual and virtual-address
+binding before and after the read. Include a `TCPOwnerScope` to check a
+named listener in a floating group. An omitted owner selects the system
+local-only traffic group.
+
+The sample's match distinguishes absence, one row and ambiguity. A unique
+row preserves its reported endpoints, including separately optional server
+endpoints and route domains. The sample owns its values and records the
+observation time as exact Unix nanoseconds. Refused reads raise a typed
+SDK error. The optional timeout is the synchronous wait limit in seconds.
+
+[Native Python fixture client](../../../tests/adaptor/test_tcp_evidence.py) ·
+[Listener binding contract](../../../../../docs/design/agent-sdk-acceptance.md#verify-the-exact-listener-binding)
+
 ## Verify a fleet TLS rollout
 
 Use `bigip_control.tls_rollout.verify_rollout` with the reviewed issuance,

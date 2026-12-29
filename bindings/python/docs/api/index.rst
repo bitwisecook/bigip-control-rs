@@ -734,6 +734,30 @@ observation owns the serving certificate and trust-root-set fingerprint.
    bigip_control.transport.tls.HandshakeObservation
    bigip_control.transport.tls.SniMode
 
+Exact TCP connection evidence
+-----------------------------
+
+Use :func:`bigip_control.adaptor.tcp.listener_tcp_connection` to attribute an
+exact tuple to the reviewed local-only or floating listener binding. The
+result distinguishes absence, one row and ambiguity. Choose
+:func:`bigip_control.adaptor.tcp.owned_tcp_connection` to verify a floating
+group independently, or :func:`bigip_control.adaptor.tcp.exact_tcp_connection`
+to check only the tuple and physical identity.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.adaptor.tcp.exact_tcp_connection
+   bigip_control.adaptor.tcp.owned_tcp_connection
+   bigip_control.adaptor.tcp.listener_tcp_connection
+   bigip_control.adaptor.tcp.TCPTuple
+   bigip_control.adaptor.tcp.TCPOwnerScope
+   bigip_control.adaptor.tcp.TCPListenerScope
+   bigip_control.adaptor.tcp.TCPConnection
+   bigip_control.adaptor.tcp.TCPMatch
+   bigip_control.adaptor.tcp.TCPSample
+
 Connection table
 ~~~~~~~~~~~~~~~~
 

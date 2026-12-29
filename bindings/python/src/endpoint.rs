@@ -17,6 +17,29 @@ use crate::adaptor::value_error;
 pub(crate) struct Endpoint(Destination);
 
 impl Endpoint {
+    pub(crate) fn tcp_endpoint(&self) -> Result<bigip_object::Endpoint, bigip_control::Error> {
+        if let (Address::Ip(ip), Some(port), None) = (&self.0.address, self.port(), &self.0.folder)
+        {
+            return Ok(bigip_object::Endpoint {
+                address: bigip_object::Address {
+                    ip: ip.addr,
+                    route_domain: self.route_domain(),
+                },
+                port,
+            });
+        }
+        Err(bigip_control::Problem::new(
+            bigip_control::Class::Invalid,
+            "bigip.transport.request",
+            "the TCP endpoint requires a literal unqualified IP address and a port",
+        )
+        .into())
+    }
+
+    pub(crate) fn from_tcp_endpoint(endpoint: bigip_object::Endpoint) -> PyResult<Self> {
+        Self::parse(&endpoint.to_string())
+    }
+
     /// What two equal endpoints have in common. The spelling does not count.
     fn parts(&self) -> (Option<&Folder>, String, Option<u32>, Option<u16>) {
         let host = match &self.0.address {

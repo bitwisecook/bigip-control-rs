@@ -7,11 +7,25 @@
 from collections.abc import Sequence
 from typing import Any, Literal, NotRequired, TypedDict
 
-from bigip_control import FieldState, Key, Observation, View
+from bigip_control import Endpoint, FieldState, Key, Observation, Providers, TmshDriver, View
 from bigip_control.errors import BigipError
 from bigip_control.tls_rollout import ConfiguredInventory, HandshakeProof, Rollout
 
 def __getattr__(name: str) -> Any: ...
+
+def read_tcp_connection(
+    driver: TmshDriver,
+    expected: tuple[str, str, str],
+    query: tuple[Endpoint, Endpoint],
+    *,
+    owner: tuple[str, str, Sequence[str]] | None = None,
+    listener: tuple[str, str] | None = None,
+    providers: Providers | None = None,
+    timeout: float | None = None,
+) -> tuple[
+    tuple[str, str, str], tuple[Endpoint, Endpoint], int, Literal["absent", "unique", "ambiguous"], int,
+    tuple[tuple[Endpoint, Endpoint], Endpoint | None, Endpoint | None] | None,
+]: ...
 
 def inventory_rest(
     driver: Any, authority: str, kind: str, partition: str, fields: list[str], page_size: int,
