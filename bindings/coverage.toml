@@ -5859,3 +5859,30 @@ fixture = "bindings/ruby/test/transport/driver_test.rb"
 symbol = "RestDriver inventory"
 source = "bindings/tcl/driver/rest.tcl"
 fixture = "bindings/tcl/tests/driver/test-raw.tcl"
+
+[[parity_contract]]
+id = "adaptor.scoped-inventory-refresh"
+layer = "Adaptor"
+rust = "rust:inventory::ProjectedInventorySet::refresh"
+scope = "Replace selected projected collections from a pinned member and publish one new discovery revision after all reads succeed."
+owner = "SDK observation integration"
+
+[parity_contract.open]
+c = "Expose the scoped inventory refresh handle through the native ABI."
+cpp = "Expose retained collection refresh through the C++ adaptor."
+go = "Expose retained collection refresh through the Go adaptor."
+python = "Expose retained collection refresh through PyO3."
+ruby = "Expose retained collection refresh through the Ruby extension."
+tcl = "Expose retained collection refresh through the Tcl extension."
+swift = "Expose retained collection refresh through the Swift adaptor."
+java = "Expose retained collection refresh through JNI."
+kotlin = "Expose retained collection refresh through the Kotlin adaptor."
+javascript = "Expose retained collection refresh through native Node.js."
+typescript = "Expose typed retained collection refresh through native Node.js."
+wasm = "Qualify refresh through a browser-compatible projected inventory carrier."
+
+[parity_contract.bindings.rust]
+symbol = "ProjectedInventorySet::refresh"
+source = "crates/adaptor/src/inventory/refresh.rs"
+fixture = "crates/adaptor/tests/managed_rest.rs"
+manual = "docs/design/api/adaptor.html#refresh-selected-inventory-collections"
