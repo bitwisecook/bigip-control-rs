@@ -617,6 +617,34 @@ The driver owns the returned [uri RrdSample.html RrdSample]. It verifies
 [method columns], the optional [method observed_step_seconds], and timestamped
 [method rows]. Each [method values] list uses an empty element for an unknown
 reading. A zero is a measured value.
+[section {Export original RRD files}]
+Call [method rrd_archive] on a [uri Device.html Device] with a physical
+origin dictionary, a fixed dataset, a positive byte limit and a qualified
+provider command prefix. The result contains [const bytes], a Tcl bytearray,
+and [const receipt], a dictionary with verified evidence.
+[example {
+set archive [$device rrd_archive $origin cpu 2097152 $snapshot_provider]
+set image [dict get $archive bytes]
+set receipt [dict get $archive receipt]
+}]
+The origin has [const authority], [const member], [const version],
+[const build] and [const boot_id]. The provider prefix handles [method origin]
+and [method open] [arg expected] [arg dataset] [arg max_bytes]. It uses the
+same authenticated physical appliance for both. The open operation returns a
+snapshot command prefix.
+[para]
+The snapshot prefix handles [method read] [arg limit], [method receipt] and
+[method close]. Return a bytearray of up to [arg limit] bytes, or an empty
+bytearray at EOF. Then return a receipt with [const origin], [const dataset],
+[const consistency], [const length] and [const sha256]. The consistency
+method is [const immutable-snapshot] or [const coordinated-read].
+[para]
+The native verifier checks the physical origin before and after the copy,
+the quota, snapshot receipt, header and SHA-256. An acquired snapshot is
+closed on a rejected or completed copy. The optional [option -timeout] is
+in milliseconds. Provider callbacks run on the calling interpreter and need
+finite deadlines of their own. The SDK stops admitting chunks when a
+callback returns after the deadline.
 [section {Plan a declared application}]
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in
 one declaration. Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Then pass the

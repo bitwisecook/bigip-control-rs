@@ -5953,8 +5953,6 @@ scope = "Read original bounded RRD bytes through a qualified host provider, matc
 owner = "SDK observation integration"
 
 [parity_contract.open]
-ruby = "Expose qualified provider admission and owned bytes in the native library."
-tcl = "Expose qualified provider admission and bytearray results in the native package."
 wasm = "Qualify import of an archive and its evidence through an explicit trusted host."
 
 [parity_contract.bindings.rust]
@@ -6016,3 +6014,15 @@ symbol = "Device.rrdArchive"
 source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
 fixture = "bindings/kotlin/test/adaptor/RrdArchiveTest.kt"
 manual = "bindings/kotlin/docs/core-workflow.md#export-original-rrd-files"
+
+[parity_contract.bindings.ruby]
+symbol = "Device#rrd_archive"
+source = "bindings/ruby/lib/bigip/adaptor/device.rb"
+fixture = "bindings/ruby/test/adaptor/rrd_archive_test.rb"
+manual = "bindings/ruby/README.rdoc#label-Export+original+RRD+files"
+
+[parity_contract.bindings.tcl]
+symbol = "Device.rrd_archive"
+source = "bindings/tcl/adaptor/device.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-rrd-archive.tcl"
+manual = "bindings/tcl/bigip.man#export-original-rrd-files"

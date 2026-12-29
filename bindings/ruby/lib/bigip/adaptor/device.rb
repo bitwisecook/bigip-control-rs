@@ -4,6 +4,7 @@
 require "json"
 require_relative "native"
 require_relative "../profile/timing"
+require_relative "rrd_archive"
 
 module BigIP
   # What the account of a connection can see. Device#access gives it.
@@ -57,6 +58,15 @@ module BigIP
   #   :include: adaptor/archive_evidence.rb
   class Device
     attr_reader :authority
+
+    # Copies one original RRD image using a caller-qualified snapshot provider.
+    # The provider implements +origin+ and +open(expected, dataset, max_bytes)+.
+    # Its snapshot implements +read(limit)+ (binary String or nil at EOF), +receipt+ and +close+.
+    # A finite provider deadline lets a cancelled copy close its snapshot when the callback returns.
+    def rrd_archive(origin, dataset:, max_bytes:, provider:, timeout: nil)
+      bytes, receipt = native_rrd_archive(origin, dataset, max_bytes, provider, AdaptorNative.milliseconds(timeout))
+      RrdArchive.new(bytes, receipt)
+    end
 
     # The Key of an object, from its kind or its class and its full name. No I/O. Raises
     # InvalidError for a kind that the catalogue does not have.

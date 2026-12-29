@@ -11,8 +11,8 @@
 static const char *const TYPE_NAMES[] = {"adaptor", "device", "transaction", "run", "prepared",
                                          "outcome", "fixture", "connection", "driver", "view", "bash-driver"};
 
-static void
-release(Handle *handle)
+void
+release_handle(Handle *handle)
 {
     if (handle == NULL || --handle->refs > 0) {
         return;
@@ -30,7 +30,7 @@ release(Handle *handle)
     case BASH_DRIVER: bigip_bash_driver_free(handle->pointer); break;
     case VIEW: bigip_view_free(handle->pointer); break;
     }
-    release(handle->parent);
+    release_handle(handle->parent);
     Tcl_Free((char *) handle);
 }
 
@@ -77,7 +77,7 @@ delete_state(ClientData data, Tcl_Interp *interp)
     Tcl_HashSearch search;
     for (Tcl_HashEntry *entry = Tcl_FirstHashEntry(&state->handles, &search); entry != NULL;
          entry = Tcl_NextHashEntry(&search)) {
-        release((Handle *) Tcl_GetHashValue(entry));
+        release_handle((Handle *) Tcl_GetHashValue(entry));
     }
     Tcl_DeleteHashTable(&state->handles);
     Tcl_FreeEncoding(state->utf8);
@@ -92,7 +92,7 @@ cmd_free(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     if (entry != NULL) {
         Handle *handle = Tcl_GetHashValue(entry);
         Tcl_DeleteHashEntry(entry);
-        release(handle);
+        release_handle(handle);
     }
     return TCL_OK;
 }

@@ -211,7 +211,30 @@ module BigIP
 
   type load_target = singleton(Model::KindObject) | String | Model::target
 
+  type rrd_origin = { authority: String, member: String, version: String, build: String, boot_id: String }
+  type rrd_dataset = :cpu | :memory | :throughput | :connections
+  type rrd_receipt = { origin: rrd_origin, dataset: rrd_dataset,
+                       consistency: (:immutable_snapshot | :coordinated_read), length: Integer, sha256: String }
+
+  interface _RrdSnapshot
+    def read: (Integer limit) -> String?
+    def receipt: () -> rrd_receipt
+    def close: () -> untyped
+  end
+
+  interface _RrdProvider
+    def origin: () -> rrd_origin
+    def open: (rrd_origin expected, rrd_dataset dataset, Integer max_bytes) -> _RrdSnapshot
+  end
+
+  class RrdArchive
+    attr_reader bytes: String
+    attr_reader receipt: rrd_receipt
+  end
+
   class Device
+    def rrd_archive: (rrd_origin origin, dataset: rrd_dataset, max_bytes: Integer,
+                      provider: _RrdProvider, ?timeout: Numeric?) -> RrdArchive
     attr_reader authority: String
 
     def key: (String | singleton(Model::KindObject) kind, ?String name) -> Adaptor::Key

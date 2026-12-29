@@ -47,6 +47,12 @@ oo::class create ::bigip::adaptor::Device {
         return [lmap object $objects {::bigip::model::_ref $object}]
     }
 
+    # Copies one verified original RRD image. The provider and its snapshot are command prefixes.
+    method rrd_archive {origin dataset max_bytes provider args} {
+        set options [::bigip::_options $args {-timeout 0}]
+        return [my Native rrd_archive $origin $dataset $max_bytes $provider [dict get $options -timeout]]
+    }
+
     # Joins device statistics to a view from load. Returns a dictionary with samples and diagnostics.
     method statistics {view class args} {
         set options [::bigip::_options $args {-timeout 0}]
