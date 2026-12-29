@@ -8,6 +8,18 @@ import CBigip
 import Foundation
 
 extension Device {
+    /// Drafts deployment for one AS3 tenant. AS3 owns that tenant's entire partition.
+    /// Drafting makes no device request. Await `Transaction.compare()` before preview.
+    public func as3Workload(
+        _ document: String, tenant: String, owner: String, requestID: String? = nil
+    ) throws(BigipError) -> Transaction {
+        try checkDraftText(document, tenant, owner, requestID ?? "")
+        let draft = try make {
+            bigip_device_as3_workload(handle.pointer, document, tenant, owner, requestID, $0, $1)
+        }
+        return Transaction(handle: Handle(draft, free: bigip_transaction_free), device: self)
+    }
+
     /// Compiles a native YAML or JSON workload for this device. The placement
     /// maps workload roles to authority names. Drafting makes no device request.
     public func workload(
