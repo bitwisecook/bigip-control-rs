@@ -80,6 +80,30 @@ oo::define ::bigip::RestDriver method inventory_snapshot {projections args} {
     return [::bigip::InventorySnapshot new $handle]
 }
 
+# Capture a fixed plan and retain its native REST connection.
+oo::define ::bigip::RestDriver method inventory_set {projections args} {
+    set options [::bigip::_options $args {-providers {} -timeout 0}]
+    set providers [dict remove [::bigip::_providers [dict get $options -providers]] journal]
+    return [::bigip::InventorySet new [my Native inventory_set $providers $projections [dict get $options -timeout]]]
+}
+
+oo::class create ::bigip::InventorySet {
+    superclass ::bigip::adaptor::Handle
+
+    # A scope is a list of the catalogue kind and the exact partition.
+    method refresh {scopes args} {
+        set options [::bigip::_options $args {-timeout 0}]
+        my Native inventory_refresh_set $scopes [dict get $options -timeout]
+    }
+
+    method snapshot {args} {
+        set options [::bigip::_options $args {-timeout 0}]
+        return [::bigip::InventorySnapshot new [my Native inventory_snapshot_set [dict get $options -timeout]]]
+    }
+
+    method projection {scope} {my Native inventory_projection_set $scope}
+}
+
 oo::class create ::bigip::InventorySnapshot {
     superclass ::bigip::adaptor::Handle
 

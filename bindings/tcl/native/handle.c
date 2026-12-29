@@ -10,7 +10,7 @@
 
 static const char *const TYPE_NAMES[] = {"adaptor", "device", "transaction", "run", "prepared",
                                          "outcome", "fixture", "connection", "driver", "view", "bash-driver",
-                                         "inventory-snapshot", "inventory-scan", "inventory-cursor"};
+                                         "inventory-snapshot", "inventory-scan", "inventory-cursor", "inventory-set"};
 
 static void
 release(Handle *handle)
@@ -30,6 +30,7 @@ release(Handle *handle)
     case DRIVER: bigip_driver_free(handle->pointer); break;
     case BASH_DRIVER: bigip_bash_driver_free(handle->pointer); break;
     case VIEW: bigip_view_free(handle->pointer); break;
+    case INVENTORY_SET: bigip_inventory_set_free(handle->pointer); break;
     case INVENTORY_SNAPSHOT: bigip_inventory_snapshot_free(handle->pointer); break;
     case INVENTORY_SCAN: bigip_inventory_scan_free(handle->pointer); break;
     case INVENTORY_CURSOR: bigip_inventory_cursor_free(handle->pointer); break;

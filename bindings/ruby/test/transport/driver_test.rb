@@ -16,7 +16,7 @@ PROJECTED = "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterva
 
 # A device in memory that has one monitor.
 class Device
-  attr_accessor :before_answer, :status, :headers, :shown
+  attr_accessor :before_answer, :status, :headers, :shown, :generation
   attr_reader :changes, :requests
 
   def initialize
@@ -24,6 +24,7 @@ class Device
     @shown = "$M$ab$sealed"
     @changes = []
     @requests = []
+    @generation = 9_007_199_254_740_993
   end
 
   def call(request)
@@ -36,7 +37,7 @@ class Device
     when "/mgmt/tm/cm/device" then answer(200, JSON.generate(items: [{ selfDevice: true, machineId: "lab" }]))
     when PROJECTED
       answer(200, JSON.generate(kind: "tm:ltm:monitor:http:httpcollectionstate", totalItems: 2, items: [
-        { name: "probe", partition: "Common", fullPath: "/Common/probe", generation: 9_007_199_254_740_993, interval: 5 },
+        { name: "probe", partition: "Common", fullPath: "/Common/probe", generation: generation, interval: 5 },
         { name: "probe-b", partition: "Common", fullPath: "/Common/probe-b", generation: 3, interval: 7 }
       ]))
     when "/mgmt/tm/ltm/pool?%24select=fullPath%2Cgeneration%2Cname%2Cpartition" \
@@ -124,6 +125,47 @@ same(other.page(2).rows.first.field("interval").value, 5)
 same(device.requests.length, before)
 fails(BigIP::IntegrityError) { driver.inventory_snapshot([projection, projection]) }
 
+
+# The set keeps its driver and Ruby callback dispatch group after capture.
+refresh_device = Device.new
+set = open(refresh_device).inventory_set([projection])
+scope = BigIP::InventoryScope.new(kind: "ltm/monitor/http", partition: "Common")
+GC.start
+before = set.snapshot
+previous = before.scan(scope.kind, partition: scope.partition)
+original = set.projection(scope)
+same([original.member, original.read_at], [before.member, before.read_at])
+same(original.observations.first.revision, 9_007_199_254_740_993)
+requests = refresh_device.requests.length
+set.refresh([])
+same(refresh_device.requests.length, requests)
+
+refusal = IOError.new("collection unavailable")
+refresh_device.before_answer = ->(request) { raise refusal if request.target == PROJECTED }
+same(fails(BigIP::UnavailableError) { set.refresh([scope]) }.cause, refusal)
+same(previous.shares_revision?(set.snapshot.scan(scope.kind)), true)
+refresh_device.generation += 1
+held = Queue.new
+refresh_device.before_answer = ->(request) do
+  if request.target == PROJECTED
+    held << true
+    sleep(0.3)
+  end
+end
+fails(BigIP::WaitTimeoutError) { set.refresh([scope], timeout: 0.1) }
+same(held.size, 1)
+same(previous.shares_revision?(set.snapshot.scan(scope.kind)), true)
+refresh_device.before_answer = nil
+reads = refresh_device.requests.count { |request| request.target == PROJECTED }
+set.refresh([scope, scope])
+same(refresh_device.requests.count { |request| request.target == PROJECTED }, reads + 1)
+updated = set.snapshot.scan(scope.kind)
+same(previous.shares_revision?(updated), false)
+set = before = nil
+GC.start
+same(previous.page(2).rows.first.revision, 9_007_199_254_740_993)
+same(updated.page(2).rows.first.revision, 9_007_199_254_740_994)
+same(original.observations.first.revision, 9_007_199_254_740_993)
 
 # The exception of the driver is the cause, and its text is not in the message.
 offline = IOError.new(SECRET)

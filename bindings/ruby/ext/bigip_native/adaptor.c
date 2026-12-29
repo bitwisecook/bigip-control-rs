@@ -603,9 +603,8 @@ native_invoke(VALUE module, VALUE driver_spec, VALUE providers_spec, VALUE reque
 }
 
 static VALUE
-native_inventory_snapshot(VALUE module, VALUE driver_spec, VALUE providers_spec, VALUE projections, VALUE limit)
+inventory_capture(VALUE driver_spec, VALUE providers_spec, VALUE projections, VALUE limit, int op)
 {
-    (void)module;
     arena *memory;
     VALUE holder = arena_new(&memory);
     Check_Type(projections, T_ARRAY);
@@ -644,12 +643,28 @@ native_inventory_snapshot(VALUE module, VALUE driver_spec, VALUE providers_spec,
         refuse(error, message);
     }
     inventory_input input = {requests, (size_t)length};
-    wait_call call = {.op = OP_INVENTORY_SNAPSHOT, .a = driver, .b = providers, .subject = &input,
+    wait_call call = {.op = op, .a = driver, .b = providers, .subject = &input,
                       .limit = milliseconds, .group = waits, .cause = Qnil};
-    VALUE result = inventory_snapshot_value(wait_for(&call, Qnil));
+    void *captured = wait_for(&call, Qnil);
+    VALUE result = op == OP_INVENTORY_SET ? inventory_set_value(captured, waits_holder, waits)
+                                          : inventory_snapshot_value(captured);
     RB_GC_GUARD(holder);
     RB_GC_GUARD(waits_holder);
     return result;
+}
+
+static VALUE
+native_inventory_snapshot(VALUE module, VALUE driver, VALUE providers, VALUE projections, VALUE limit)
+{
+    (void)module;
+    return inventory_capture(driver, providers, projections, limit, OP_INVENTORY_SNAPSHOT);
+}
+
+static VALUE
+native_inventory_set(VALUE module, VALUE driver, VALUE providers, VALUE projections, VALUE limit)
+{
+    (void)module;
+    return inventory_capture(driver, providers, projections, limit, OP_INVENTORY_SET);
 }
 
 /* A connected estate preview uses borrowed Ruby driver specifications and owns
@@ -784,6 +799,7 @@ bigip_adaptor_init(void)
     rb_define_module_function(mAdaptorNative, "native_invoke", native_invoke, 4);
     rb_define_module_function(mAdaptorNative, "native_invoke_drivers", native_invoke_drivers, 4);
     rb_define_module_function(mAdaptorNative, "native_inventory_snapshot", native_inventory_snapshot, 4);
+    rb_define_module_function(mAdaptorNative, "native_inventory_set", native_inventory_set, 4);
     rb_define_private_method(rb_singleton_class(cAdaptor), "native_open", adaptor_open, 2);
     rb_define_private_method(cAdaptor, "native_device", adaptor_device, 1);
     rb_define_private_method(cAdaptor, "native_run", adaptor_run, 1);

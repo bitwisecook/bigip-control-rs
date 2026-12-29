@@ -588,6 +588,24 @@ The driver owns the returned [cmd ::bigip::RestInventory]. Use
 [method observations] for the rows, [method revision] for each object's exact
 generation and [method fields] for the fields and their states. Use this
 evidence for discovery and load fresh adaptor evidence for checked changes.
+[section {Refresh selected inventory collections}]
+Call [method inventory_set] with a fixed list of bounded projections on one
+verified REST member. Call [method refresh] with the affected collection scopes
+after an audit event. Each scope is a list of the catalogue kind and the exact
+partition. A failed or timed-out refresh leaves the earlier revision available.
+[example {
+set request [::bigip::inventory_request site ltm/pool Common -fields {description}]
+set set_handle [$driver inventory_set [list $request]]
+set scope {ltm/pool Common}
+$set_handle refresh [list $scope] -timeout 3000
+set snapshot [$set_handle snapshot]
+set capture [$set_handle projection $scope]
+$set_handle destroy
+}]
+[method projection] returns a dictionary with the retained observations and
+capture time. [method snapshot] returns a native handle for an immutable
+view. Its scans and links stay local, and it can outlive the inventory set.
+[method destroy] releases each handle independently.
 [section {Page a captured inventory}]
 Build bounded request lists with [cmd ::bigip::inventory_request] and pass them
 to [method inventory_snapshot] on the REST driver. Each capture must agree on

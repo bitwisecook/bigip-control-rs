@@ -12,6 +12,7 @@ namespace eval raw_test {
         /mgmt/tm/cm/device {{"items":[{"selfDevice":true,"machineId":"lab"}]}}]
     variable projected /mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition&%24filter=partition%20eq%20Common&%24top=2&%24skip=0
     variable before {}
+    variable generation 9007199254740993
     variable paths {}
 }
 
@@ -43,12 +44,13 @@ proc raw_test::send {name request} {
     eval $before
     set headers [list Set-Cookie a=1 Set-Cookie b=\u00e9]
     variable projected
+    variable generation
     if {[dict get $request target] eq $projected} {
         same [dict get $request method] GET
-        return {status 200 body {{"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":2,"items":[
-            {"name":"probe","fullPath":"/Common/probe","partition":"Common","generation":9007199254740993,"interval":5},
+        return [list status 200 body [format {{"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":2,"items":[
+            {"name":"probe","fullPath":"/Common/probe","partition":"Common","generation":%s,"interval":5},
             {"name":"probe-b","partition":"Common","fullPath":"/Common/probe-b","generation":3,"interval":7}
-        ]}}}
+        ]}} $generation]]
     }
     if {[dict get $request target] eq "/mgmt/tm/ltm/pool?%24select=fullPath%2Cgeneration%2Cname%2Cpartition&%24filter=partition%20eq%20Common&%24top=2&%24skip=0"} {
         return {status 200 body {{"kind":"tm:ltm:pool:poolcollectionstate","totalItems":1,"items":[
@@ -228,8 +230,61 @@ proc raw_test::a_driver_pins_and_pages_inventory {} {
     }
 }
 
+proc raw_test::a_driver_refreshes_inventory_scopes {} {
+    variable paths
+    variable before
+    variable generation
+    set exchange [::bigip::Exchange new {::raw_test::send {two words}} -verify_tls 1]
+    set connection [::bigip::Connection exchange $exchange]
+    set driver [::bigip::RestDriver new $connection]
+    set projection [::bigip::inventory_request site ltm/monitor/http Common -fields {interval} -page_size 2 -max_rows 2]
+    set pool [::bigip::inventory_request site ltm/pool Common -page_size 2 -max_rows 2]
+    set set_handle [$driver inventory_set [list $pool $projection]]
+    set monitor_scope {ltm/monitor/http Common}
+    try {
+        $driver destroy
+        $connection destroy
+        set initial [$set_handle snapshot]
+        set old_scan [$initial scan ltm/monitor/http]
+        set retained [$set_handle projection $monitor_scope]
+        same [dict get $retained member] machineId:lab
+        same [dict get $retained read_at_ms] [dict get [$initial identity] read_at_ms]
+        same [dict get [lindex [dict get $retained observations] 0] revision] 9007199254740993
+        set prior_calls [llength $paths]
+        $set_handle refresh {}
+        same [llength $paths] $prior_calls
+        incr generation
+        set before {if {$path eq "/mgmt/tm/ltm/pool"} {error "pool collection unavailable"}}
+        if {![catch {$set_handle refresh [list $monitor_scope {ltm/pool Common}]}]} {
+            error "A failed batch published a revision"
+        }
+        set before {}
+        set failed [$set_handle snapshot]
+        set failed_scan [$failed scan ltm/monitor/http]
+        same [$old_scan shares_revision $failed_scan] 1
+        set calls [llength [lsearch -all -exact $paths /mgmt/tm/ltm/monitor/http]]
+        $set_handle refresh [list $monitor_scope $monitor_scope]
+        same [llength [lsearch -all -exact $paths /mgmt/tm/ltm/monitor/http]] [expr {$calls + 1}]
+        set refreshed [$set_handle snapshot]
+        set new_scan [$refreshed scan ltm/monitor/http]
+        same [$old_scan shares_revision $new_scan] 0
+        $set_handle destroy
+        same [dict get [lindex [dict get [$old_scan page 2] rows] 0] revision] 9007199254740993
+        same [dict get [lindex [dict get [$new_scan page 2] rows] 0] revision] 9007199254740994
+    } finally {
+        set before {}
+        set generation 9007199254740993
+        foreach variable {new_scan refreshed failed_scan failed old_scan initial set_handle driver connection exchange} {
+            if {[info exists $variable] && [llength [info commands [set $variable]]]} {
+                [set $variable] destroy
+            }
+        }
+    }
+}
+
 raw_test::a_driver_projects_running_fields
 raw_test::a_driver_pins_and_pages_inventory
+raw_test::a_driver_refreshes_inventory_scopes
 raw_test::an_exchange_carries_a_route
 raw_test::a_reply_is_read_or_in_doubt
 raw_test::a_wait_ends

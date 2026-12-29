@@ -15,8 +15,8 @@ size_in(Tcl_Interp *interp, Tcl_Obj *obj, size_t *value)
     return TCL_OK;
 }
 
-int
-cmd_inventory_snapshot(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+static int
+capture_inventory(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[], bool retained)
 {
     Handle *driver = get_handle(interp, state, objv[0], DRIVER);
     uint32_t timeout;
@@ -24,7 +24,7 @@ cmd_inventory_snapshot(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     Tcl_Size length;
     Tcl_Obj **rows;
     if (Tcl_ListObjGetElements(interp, objv[2], &length, &rows) != TCL_OK) return TCL_ERROR;
-    if (length == 0) return refuse(interp, "invalid", "bigip.tcl.argument", "an inventory snapshot needs a capture");
+    if (length == 0) return refuse(interp, "invalid", "bigip.tcl.argument", "an inventory capture needs a projection");
 
     Arena arena = {0};
     bigip_rest_inventory_request *requests = arena_alloc(&arena, (size_t)length * sizeof(*requests));
@@ -52,14 +52,108 @@ cmd_inventory_snapshot(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     if (status == TCL_OK) status = providers_in(interp, state, objv[1], &providers);
     if (status == TCL_OK) {
         const InventoryInput input = {providers, requests, (size_t)length};
-        Wait wait = {.op = OP_INVENTORY_SNAPSHOT, .subject = driver->pointer, .argument = &input};
+        Wait wait = {.op = retained ? OP_INVENTORY_SET : OP_INVENTORY_SNAPSHOT, .subject = driver->pointer, .argument = &input};
         status = wait_for(interp, state, &wait, timeout);
         if (status == TCL_OK)
-            Tcl_SetObjResult(interp, add_handle(state, INVENTORY_SNAPSHOT, wait.out, NULL));
+            Tcl_SetObjResult(interp, add_handle(state, retained ? INVENTORY_SET : INVENTORY_SNAPSHOT, wait.out, NULL));
     }
     bigip_providers_free(providers);
     arena_free(&arena);
     return status;
+}
+
+int
+cmd_inventory_snapshot(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    return capture_inventory(interp, state, objv, false);
+}
+
+int
+cmd_inventory_set(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    return capture_inventory(interp, state, objv, true);
+}
+
+static int
+scope_in(Tcl_Interp *interp, State *state, Arena *arena, Tcl_Obj *obj, bigip_inventory_scope *scope)
+{
+    Tcl_Size count;
+    Tcl_Obj **parts;
+    if (Tcl_ListObjGetElements(interp, obj, &count, &parts) != TCL_OK) return TCL_ERROR;
+    if (count != 2) return refuse(interp, "invalid", "bigip.tcl.argument", "invalid inventory scope");
+    *scope = (bigip_inventory_scope){
+        arena_text(arena, state, parts[0]), arena_text(arena, state, parts[1]),
+    };
+    return TCL_OK;
+}
+
+int
+cmd_inventory_refresh_set(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *set = get_handle(interp, state, objv[0], INVENTORY_SET);
+    uint32_t timeout;
+    if (set == NULL || busy(interp, state) || limit_in(interp, objv[2], &timeout) != TCL_OK) return TCL_ERROR;
+    Tcl_Size count;
+    Tcl_Obj **items;
+    if (Tcl_ListObjGetElements(interp, objv[1], &count, &items) != TCL_OK) return TCL_ERROR;
+    Arena arena = {0};
+    bigip_inventory_scope *scopes = count == 0 ? NULL : arena_alloc(&arena, (size_t)count * sizeof *scopes);
+    int status = TCL_OK;
+    for (Tcl_Size i = 0; i < count && status == TCL_OK; ++i) {
+        status = scope_in(interp, state, &arena, items[i], &scopes[i]);
+    }
+    if (status == TCL_OK) {
+        const InventoryRefreshInput input = {scopes, (size_t)count};
+        Wait wait = {.op = OP_INVENTORY_SET_REFRESH, .subject = set->pointer, .argument = &input};
+        status = wait_for(interp, state, &wait, timeout);
+        if (status == TCL_OK) Tcl_ResetResult(interp);
+    }
+    arena_free(&arena);
+    return status;
+}
+
+int
+cmd_inventory_snapshot_set(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *set = get_handle(interp, state, objv[0], INVENTORY_SET);
+    uint32_t timeout;
+    if (set == NULL || busy(interp, state) || limit_in(interp, objv[1], &timeout) != TCL_OK) return TCL_ERROR;
+    Wait wait = {.op = OP_INVENTORY_SET_SNAPSHOT, .subject = set->pointer};
+    int status = wait_for(interp, state, &wait, timeout);
+    if (status == TCL_OK) Tcl_SetObjResult(interp, add_handle(state, INVENTORY_SNAPSHOT, wait.out, NULL));
+    return status;
+}
+
+int
+cmd_inventory_projection_set(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *set = get_handle(interp, state, objv[0], INVENTORY_SET);
+    if (set == NULL) return TCL_ERROR;
+    Arena arena = {0};
+    bigip_inventory_scope scope;
+    int status = scope_in(interp, state, &arena, objv[1], &scope);
+    bigip_rest_inventory *capture = NULL;
+    bigip_error *error = NULL;
+    if (status == TCL_OK &&
+        bigip_inventory_set_projection(set->pointer, &scope, &capture, &error) != BIGIP_SUCCEEDED) {
+        status = fail(interp, state, error);
+    }
+    arena_free(&arena);
+    if (status != TCL_OK) return status;
+    Tcl_Obj *result = Tcl_NewDictObj();
+    put(result, "authority", new_text(state, bigip_rest_inventory_authority(capture)));
+    put(result, "member", new_text(state, bigip_rest_inventory_member(capture)));
+    put(result, "version", new_text(state, bigip_rest_inventory_version(capture)));
+    put(result, "build", new_text(state, bigip_rest_inventory_build(capture)));
+    put(result, "read_at_ms", new_revision(bigip_rest_inventory_read_at_ms(capture)));
+    Tcl_Obj *rows = Tcl_NewListObj(0, NULL);
+    for (size_t i = 0; i < bigip_rest_inventory_count(capture); ++i) {
+        Tcl_ListObjAppendElement(NULL, rows, observation_out(state, bigip_rest_inventory_at(capture, i), NULL));
+    }
+    put(result, "observations", rows);
+    bigip_rest_inventory_free(capture);
+    Tcl_SetObjResult(interp, result);
+    return TCL_OK;
 }
 
 int

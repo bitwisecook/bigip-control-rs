@@ -313,6 +313,21 @@ wait_thread_body(Wait *wait)
             input->count, call, (bigip_inventory_snapshot **)out, error);
         break;
     }
+    case OP_INVENTORY_SET: {
+        const InventoryInput *input = wait->argument;
+        wait->result = bigip_driver_inventory_set(wait->subject, input->providers, input->requests,
+            input->count, call, (bigip_inventory_set **)out, error);
+        break;
+    }
+    case OP_INVENTORY_SET_REFRESH: {
+        const InventoryRefreshInput *input = wait->argument;
+        wait->result = bigip_inventory_set_refresh(wait->subject, input->scopes, input->count, call, error);
+        break;
+    }
+    case OP_INVENTORY_SET_SNAPSHOT:
+        wait->result = bigip_inventory_set_snapshot(wait->subject, call,
+            (bigip_inventory_snapshot **)out, error);
+        break;
     case OP_INVENTORY_SCAN:
         wait->result = bigip_inventory_snapshot_scan(wait->subject, wait->argument, call,
             (bigip_inventory_scan **)out, error);
@@ -407,7 +422,8 @@ free_output(Operation op, void *out)
     switch (op) {
     case OP_OPEN: bigip_adaptor_free(out); break;
     case OP_LOAD: bigip_view_free(out); break;
-    case OP_INVENTORY_SNAPSHOT: bigip_inventory_snapshot_free(out); break;
+    case OP_INVENTORY_SET: bigip_inventory_set_free(out); break;
+    case OP_INVENTORY_SET_SNAPSHOT: case OP_INVENTORY_SNAPSHOT: bigip_inventory_snapshot_free(out); break;
     case OP_INVENTORY_SCAN: bigip_inventory_scan_free(out); break;
     case OP_INVENTORY_PAGE: bigip_inventory_page_free(out); break;
     case OP_STATISTICS: case OP_INVOKE: case OP_INVOKE_DRIVERS: case OP_BASH_CAPABILITIES: bigip_text_free(out); break;
@@ -418,7 +434,7 @@ free_output(Operation op, void *out)
     case OP_PREPARED_STOP: case OP_RUN_STATUS: case OP_RUN_STOP: bigip_run_status_free(out); break;
     case OP_RECOVER: bigip_run_statuses_free(out); break;
     case OP_ADOPT: case OP_RELINQUISH: bigip_claims_free(out); break;
-    case OP_TX_LOAD: break;
+    case OP_TX_LOAD: case OP_INVENTORY_SET_REFRESH: break;
     }
 }
 

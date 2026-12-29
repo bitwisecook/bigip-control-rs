@@ -5976,8 +5976,6 @@ scope = "Replace selected projected collections from a pinned member and publish
 owner = "SDK observation integration"
 
 [parity_contract.open]
-ruby = "Expose retained collection refresh through the Ruby extension."
-tcl = "Expose retained collection refresh through the Tcl extension."
 javascript = "Expose retained collection refresh through native Node.js."
 typescript = "Expose typed retained collection refresh through native Node.js."
 wasm = "Qualify refresh through a browser-compatible projected inventory carrier."
@@ -6029,3 +6027,15 @@ symbol = "InventorySet.refresh"
 source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Inventory.kt"
 fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
 manual = "bindings/kotlin/docs/core-workflow.md#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.ruby]
+symbol = "InventorySet#refresh"
+source = "bindings/ruby/lib/bigip/adaptor/inventory.rb"
+fixture = "bindings/ruby/test/transport/driver_test.rb"
+manual = "bindings/ruby/docs/drivers.md#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.tcl]
+symbol = "::bigip::InventorySet"
+source = "bindings/tcl/driver/rest.tcl"
+fixture = "bindings/tcl/tests/driver/test-raw.tcl"
+manual = "bindings/tcl/bigip.man"

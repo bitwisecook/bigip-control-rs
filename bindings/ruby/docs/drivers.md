@@ -120,3 +120,24 @@ fields. An empty array keeps identity and provenance. Paging sends no device
 requests. A cursor resumes only its original scan, and a failed page leaves
 the cursor usable. A nil next cursor marks exhaustion. Check `scan.coverage?`
 separately for source coverage.
+
+## Refresh selected inventory collections
+
+Use `driver.inventory_set` to capture a fixed plan on one verified REST
+member. Pass the affected collection scopes to `refresh`. A successful
+refresh publishes one revision. A failed or timed-out refresh leaves the
+previous revision available.
+
+```ruby
+request = BigIP::InventoryRequest.new(
+  authority: "site", kind: "ltm/pool", partition: "Common", fields: ["description"]
+)
+set = driver.inventory_set([request])
+scope = BigIP::InventoryScope.new(kind: "ltm/pool", partition: "Common")
+set.refresh([scope], timeout: 3)
+pinned = set.snapshot
+capture = set.projection(scope)
+```
+
+A snapshot supports local scans and links. A projection gives the retained
+observations and capture time of one collection. Both can outlive the set.

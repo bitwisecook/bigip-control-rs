@@ -275,6 +275,10 @@ typedef struct {
 static const Entry ENTRIES[] = {
     {"open", cmd_open, 2, "drivers providers"},
     {"invoke", cmd_invoke, 4, "driver providers request timeout"},
+    {"inventory_set", cmd_inventory_set, 4, "driver providers projections timeout"},
+    {"inventory_refresh_set", cmd_inventory_refresh_set, 3, "set scopes timeout"},
+    {"inventory_snapshot_set", cmd_inventory_snapshot_set, 2, "set timeout"},
+    {"inventory_projection_set", cmd_inventory_projection_set, 2, "set scope"},
     {"inventory_snapshot", cmd_inventory_snapshot, 4, "driver providers projections timeout"},
     {"inventory_identity", cmd_inventory_identity, 1, "snapshot"},
     {"inventory_observation", cmd_inventory_observation, 2, "snapshot key"},

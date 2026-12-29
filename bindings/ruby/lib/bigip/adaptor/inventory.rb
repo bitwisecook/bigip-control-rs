@@ -78,9 +78,52 @@ module BigIP
     end
   end
 
+  # One exact collection in an inventory set's original plan.
+  InventoryScope = Struct.new(:kind, :partition, keyword_init: true)
+
+  # A fixed plan with a connection to one verified REST member.
+  class InventorySet
+    # Refresh the selected collections. A failed or timed-out wait retains the prior revision.
+    def refresh(scopes, timeout: nil)
+      selected = scopes.map do |scope|
+        raise TypeError, "expected BigIP::InventoryScope" unless scope.is_a?(InventoryScope)
+
+        scope.to_a
+      end
+      native_refresh(selected, AdaptorNative.milliseconds(timeout))
+    end
+
+    # An immutable view for local queries, without contacting the device.
+    def snapshot(timeout: nil)
+      native_snapshot(AdaptorNative.milliseconds(timeout))
+    end
+
+    # One retained collection and its original capture time, without contacting the device.
+    def projection(scope)
+      raise TypeError, "expected BigIP::InventoryScope" unless scope.is_a?(InventoryScope)
+
+      authority, member, version, build, millis, observations = native_projection(scope.kind, scope.partition)
+      RestInventory.new({
+        "authority" => authority, "member" => member, "version" => version,
+        "build" => build, "read_at_ms" => millis
+      }, native_observations: observations)
+    end
+  end
+
   class RestDriver
     # Captures related projections in one cancellable native wait.
     def inventory_snapshot(projections, providers: nil, timeout: nil)
+      capture_inventory(:native_inventory_snapshot, projections, providers, timeout)
+    end
+
+    # Capture a fixed plan, retaining the native REST connection for scoped refresh.
+    def inventory_set(projections, providers: nil, timeout: nil)
+      capture_inventory(:native_inventory_set, projections, providers, timeout)
+    end
+
+    private
+
+    def capture_inventory(method, projections, providers, timeout)
       unless providers.nil? || providers.is_a?(Providers)
         raise TypeError, "expected BigIP::Providers, not #{providers.class}"
       end
@@ -95,7 +138,7 @@ module BigIP
       AdaptorNative.load_native
       provider_spec = providers&.to_native
       provider_spec[0] = nil if provider_spec
-      AdaptorNative.native_inventory_snapshot(to_native, provider_spec, requests, AdaptorNative.milliseconds(timeout))
+      AdaptorNative.public_send(method, to_native, provider_spec, requests, AdaptorNative.milliseconds(timeout))
     end
   end
 end
