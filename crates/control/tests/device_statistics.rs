@@ -6,6 +6,7 @@ use std::sync::{Arc, Mutex};
 
 use bigip_control::blocking::{Adaptor, Driver, Providers};
 use bigip_control::driver::{rest::RestDriver, tmctl::TmctlDriver, tmsh::TmshDriver};
+use bigip_control::stats::rrd::{Dataset, Query};
 use bigip_control::stats::{Connections, StatId};
 use bigip_control::transport::Connection;
 use bigip_control::{Call, ObjectRef, Problem, Read};
@@ -393,6 +394,24 @@ struct Lab;
 impl HttpExchange for Lab {
     fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         const LOG: &str = "/mgmt/tm/sys/log/ltm/stats?options=range,2026-12-24T15:00:05Z";
+        if request.path == "/mgmt/tm/util/bash" {
+            assert_eq!(request.method, "POST");
+            let body: Json = serde_json::from_slice(&request.body).unwrap();
+            assert!(
+                body["utilCmdArgs"]
+                    .as_str()
+                    .unwrap()
+                    .contains("rrdtool fetch /var/rrd/memory AVERAGE")
+            );
+            return Ok(HttpReply {
+                status: 200,
+                headers: vec![],
+                body: serde_json::to_vec(&json!({
+                    "kind": "tm:util:bash:runstate",
+                    "commandResult": "Rtmmmemory Rtmmused\n1700000040: 65536 32768\n\n__bigip_shell_status=0\n",
+                })).unwrap(),
+            });
+        }
         assert_eq!(request.method, "GET");
         let body = match request.path.as_str() {
             "/mgmt/tm/sys/version" => json!({"entries": {"v": {"nestedStats": {"entries": {
@@ -421,6 +440,14 @@ fn an_open_device_gives_samples_and_the_log_with_its_rest_login() {
     let device = adaptor.device("east").unwrap();
     let samples = device.samples(&call).unwrap();
     assert_eq!(samples.ltm_log(&call, since).unwrap(), "record\n");
+
+    let window = Query::new(Dataset::Memory, 1_700_000_000, 1_700_000_060, 60).unwrap();
+    let history = device.rrd_history(&call, window).unwrap();
+    assert_eq!(history.device.member, "machineId:lab");
+    assert_eq!(
+        history.history.rows[0].values,
+        [Some(65_536.), Some(32_768.)]
+    );
 
     let source = Arc::new(bigip_adaptor::codec::rest::RestCodec::new(Lab));
     let entry = bigip_control::blocking::Entry::Driver(source);

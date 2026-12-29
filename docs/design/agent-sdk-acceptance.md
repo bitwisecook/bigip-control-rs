@@ -51,6 +51,27 @@ trust policy, the checks performed, and any unverified peer evidence. Exercise
 the wrong-pin and missing-issuer paths through the same published probe API.
 [Management TLS evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/fc7c9913980392b7ce38a7418f5f558d7d558b04/docs/lab-validation.md#management-tls-trust-on-lab13)
 
+The subsequent physical K3s broker jobs confirmed chain and exact leaf on
+lab1 and lab2. Lab3 reported `unknown_issuer` and retained unverified peer
+metadata. Separate controls returned `name_mismatch` and
+`certificate_pin_mismatch`. Carry those distinctions through the published
+SDK probe and installed bindings, including what was checked, and verify
+lab3 again when its issuer is available.
+[Physical management probe evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/bdfb27b1a2a2cbc85fecf85bff771532ff3d9e4f/docs/probe-certificate-reasons-evidence.json)
+
+The published Support Tool job was exercised after exact appliance IP search
+on both the isolated K3s deployment and the live management ingress. The
+staged probe matched the management leaf pins on lab1 and lab2 and reported
+the missing issuer on lab3. Chrome verified the result with its request ID,
+vantage and observation time on desktop and at 430 px. The authenticated
+browser channel refused unpublished jobs and direct requests to service-only
+routes. In the SDK replay, return the outcome with its exact request scope,
+trust checks, observation time and vantage. Exercise both refusals without
+dispatching either job and preserve independent inventory and traffic reads
+from the same session.
+[Packaged named probe evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/91249c88ce12f55fd12dd431e309848f818d8ba5/docs/browser-probe-lab-evidence.json)
+· [Management ingress evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/91249c88ce12f55fd12dd431e309848f818d8ba5/docs/management-live-probes-evidence.json)
+
 On lab3, each backend returned HTTP 200 on direct reads from both VLANs. The
 pool virtual accepted TCP and reset before delivering HTTP headers. Connection
 table evidence identified the translated source and selected backend. Scoped
@@ -60,6 +81,16 @@ connected SDK replay, attribute every tuple to its collection source and time,
 retain the requested vantage and capture scope, and represent a backend
 selection independently from observed packet traversal.
 [HTTP reset and translation evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/fc7c9913980392b7ce38a7418f5f558d7d558b04/docs/lab-validation.md#lab3-http-reset-from-both-vlans)
+
+The staged lab3 railroad added two inferred local virtual links. Each
+requires a unique exact device, partition, route domain, address and port
+match. The repeat server-VLAN probe again reached both backends directly,
+while the front VIP reset before headers. The connection table identified
+the selected member and SNAT tuple. Preserve inferred configuration links
+as such, leave ambiguous candidates unlinked, and keep direct results,
+observed translations and packet capture independently attributable. The
+internal reset cause remains unproved.
+[Lab3 local endpoint and repeat evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/91249c88ce12f55fd12dd431e309848f818d8ba5/docs/lab3-local-endpoint-evidence.json)
 
 ## Encrypted UCS recovery across worker restarts
 
@@ -82,11 +113,68 @@ Chrome checks of both UIs. Its encrypted backup passed on a new persistent
 claim, resumed cleanup in a replacement Job and suppressed duplicate replay.
 [RC5 deployment and backup receipt](https://github.com/bitwisecook/bigip-estate-reference/blob/390b89b96e7c1b6a1aee60baf11ae25df4ff1c0d/docs/rc5-k3s-evidence.json)
 
+The exact RC6 archive matched the tag's source lock and all eleven image
+configuration IDs in isolated K3s. Helm, two authenticated browser protocol
+checks, both Chrome UIs, and the same three-invocation encrypted backup check
+passed. At qualification, registry publication was queued and the live lab was
+using newer staged agent, broker and Support Tool builds. Validate registry
+installation and the current immutable pins separately from the archive test.
+[RC6 deployment and backup receipt](https://github.com/bitwisecook/bigip-estate-reference/blob/7030ed63bd032aa4db812d75445ad178e56ca59d/docs/rc6-k3s-evidence.json)
+
+The immutable RC7 archive installed in an isolated physical K3s namespace.
+All eleven imported and seven running image identities matched the archive.
+Helm smoke, authenticated browser checks and encrypted backup recovery on a
+fresh claim passed. A replacement Job resumed the accepted archive and the
+same-window replay published no duplicate. GHCR publication later completed.
+The lab's pull attempt timed out at DNS and a separate laptop pull received
+HTTP 403. The offline importer matched all eleven image config IDs and
+refused both a corrupt checksum and an incorrect config digest. Registry
+installation with approved pull access and the SDK consumer's protected-sink
+and recovery run remain separate acceptance checks.
+[RC7 archive and K3s evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/bdfb27b1a2a2cbc85fecf85bff771532ff3d9e4f/docs/rc7-k3s-evidence.json)
+
 The independent lab2 capture establishes appliance-side encrypted backup
 evidence. SDK acceptance requires the reference consumer to repeat its checks
 through the public SDK carrier, streaming sink and recovery API. [Packaged
 recovery gate](https://github.com/bitwisecook/bigip-estate-reference/blob/13cb23d7d249cfb23bf7ffa0a943b2b7d7b6b3ce/docs/k3s-lab.md#backup-scheduling-on-k3s)
 · [Lab2 and K3s evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/4b14f83848884ad6698f34af865a43ffffaaa09c/docs/lab-validation.md#lab2-encrypted-backup-and-k3s-journal-recovery)
+
+Ten archive-verified RC7 container image bases were promoted in the live
+management and execution namespaces. The agent, broker, probe and Support
+Tool retained staged binaries or assets. Management regression passed on
+lab1–3. An approved lab1 native run reached independent iControl REST
+verification and advanced the Iggy consumer from offset 7 to 8. A separate
+ownership conflict preserved the existing pool and settled offset 9.
+Chrome showed both outcomes. Scratch cleanup and removal of the marker
+from Support Tool were verified. Repeat the connected SDK checks on one
+immutable deployment that includes the current staged components.
+[RC7 live image and execution evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/63c4d5ce7fee980ca4d76dc5378cbdff8afee5c0/docs/rc7-live-lab-evidence.json)
+
+The RC8 archive passed packaged Helm and Chrome checks in an isolated
+K3s namespace. A separate live promotion matched ten RC8 image bases and
+retained the staged overlays. Management checks passed on lab1–3. One
+approved lab1 write reached verified state and advanced the Iggy consumer
+from offset 9 to 10. The isolated packaged static origin ran as the
+expected non-root identity, returned the browser Wasm asset on GET and
+HEAD, and returned 404 for hidden and missing paths. The hosted static
+origin job was queued at promotion. Keep the static-serving check, the
+browser SDK runtime replay and live device-carrier acceptance distinct.
+[RC8 packaged fixture](https://github.com/bitwisecook/bigip-estate-reference/blob/d0c9cffade08ae6500fc0547cb0a1ec68be45f0d/docs/rc8-k3s-evidence.json)
+· [RC8 live regression and static-origin receipt](https://github.com/bitwisecook/bigip-estate-reference/blob/d0c9cffade08ae6500fc0547cb0a1ec68be45f0d/docs/rc8-live-lab-evidence.json)
+
+## Published Rust traffic reads
+
+The reference consumer at SDK main `c5441fcc24562ef65e1d46fbd0d0144195c9f8d665abba4e05fe13bda4436987`
+passed nine statistics fixtures and read a held HTTP/1.1 connection on lab1
+and lab2, both at TMOS 21.1.0.4 build 0.0.3. Public `RestSamples` used a
+read-only `HttpExchange` over pinned SSH to appliance-local iControl REST.
+Each read confirmed physical identity, matched the client, listener and
+origin, and observed counters on both legs. Idle controls returned zero
+rows. A bounded LTM log range read also completed with zero lines. Lab3 was
+outside this SDK-specific fixture. Keep cursor-based audit and LTM reads,
+wider IP selectors, persistence, the installed binding replays and RRD
+qualification open.
+[Published Rust SDK traffic evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/bdfb27b1a2a2cbc85fecf85bff771532ff3d9e4f/docs/sdk-live-traffic-evidence.json)
 
 ## Audit refresh and federated queries
 
@@ -102,8 +190,8 @@ The staged read-only F5Q evaluator returned scoped configuration, graph
 relationships and source-grouped scalars through the authenticated broker in
 Chrome on lab1–3. In the 480-origin fixture, the broker preserved scope and
 rejected contradictory device identities. Configuration search and per-agent
-F5Q admit up to 2,048 candidate origins. Live traffic and the unpaged
-inventory route still cap fan-out at 64. Broker scheduling belongs to the consumer. SDK
+F5Q admit up to 2,048 candidate origins. The legacy unpaged inventory route
+still caps fan-out at 64. Broker scheduling belongs to the consumer. SDK
 acceptance requires immutable source identity and revision, bounded reads,
 cancellation, and explicit coverage for missing, refused or conflicting
 sources. Repeat the connected query using the published SDK and F5Q packages.
@@ -133,14 +221,147 @@ omitted or timed-out sources explicitly. Map fan-out and snapshot retention
 belong to the broker.
 [Paged map and coverage evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/706b7104d8b48f7021e94401c44dc55df0828d1b/docs/lab-validation.md)
 
+The staged live-traffic broker uses its own read budget and revalidates the
+tracker before returning observations. Its 480-origin fixture kept both
+connection and persistence matches from the last shard. Chrome verified a
+physical lab1 flow with both legs, the translated source and its source-address
+persistence row. Independent TMOS readback verified scratch cleanup. For the
+published SDK consumer replay, confirm the exact scoped member, keep tuple
+roles and route domains, and distinguish an empty or refused lookup from a
+truncated table. Preserve any route that returns a persistence count as such.
+[Live traffic evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/a01588193afdefcd2920ca41e6257dce39fb0177/docs/lab-validation.md)
+
+The shaped WAN fixture returned replies from all 2,048 origins. The map and
+traffic observations were complete. Search and F5Q reached their result limits
+and reported truncation despite full participation. In the SDK consumer replay,
+record source participation and result completeness independently. Exercise an
+origin beyond the ceiling, a scoped recovery, cancellation and retention of
+late-shard attribution. The synthetic timing and concurrency measurements
+belong to the tested broker and fixture. Sustained real WAN load remains open.
+[Ceiling qualification](https://github.com/bitwisecook/bigip-estate-reference/blob/7030ed63bd032aa4db812d75445ad178e56ca59d/docs/device-scale/estate-ceiling-evidence.json)
+
+A physical lab VM paced 480 synthetic origins across two POPs, through one
+POP withdrawal and rejoin. It returned 629 authenticated mixed WebSocket
+responses. At 2,048 synthetic origins, weighted admission let an admitted
+search finish, refused competing bulk work and independently returned the
+narrow site scope. Preserve bounded scope and explicit refusal when running
+installed SDK consumers. Physical WAN capacity and the 100-million-object
+index remain open.
+[Sustained load and weighted admission evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/bdfb27b1a2a2cbc85fecf85bff771532ff3d9e4f/docs/device-scale/index.html#sustained-wan)
+
+Scoped observation reuses unchanged device rows and retains their links.
+The native SQLite cache replaces changed device partitions atomically. The
+framed SSH observer commits a revision only after the terminal device count
+matches, retaining the last complete revision after an interrupted stream.
+The reference exercised a 35,652,159-byte isolated K3s stream, a 120,000-object
+mock and staged live lab1–3 reads. In the SDK replay exercise bounded frames,
+truncation and cancellation, source identity and a missing terminal frame.
+Verify that unchanged source timestamps and cross-device links survive, and
+that restart does not expose a partial revision. Keep storage and deployment
+choices in the consumer.
+[Scoped refresh](https://github.com/bitwisecook/bigip-estate-reference/blob/bdfb27b1a2a2cbc85fecf85bff771532ff3d9e4f/docs/device-scale/index.html#scoped-snapshot)
+· [Partitioned cache](https://github.com/bitwisecook/bigip-estate-reference/blob/bdfb27b1a2a2cbc85fecf85bff771532ff3d9e4f/docs/device-scale/index.html#partitioned-cache)
+· [Framed observation](https://github.com/bitwisecook/bigip-estate-reference/blob/bdfb27b1a2a2cbc85fecf85bff771532ff3d9e4f/docs/device-scale/index.html#observation-stream)
+
+Opt-in F5Q v2 projection uses one input revision and attaches graph evidence
+from that revision, including when a query combines scoped objects and
+whole-scope aggregates. The 120,000-object fixture exceeded the v1 input
+limit. V2 returned the last device's virtual and pool edge and counted
+60,000 virtuals overall and 80 in the selected device. The restored cache
+returned the same result with incomplete coverage. The staged Linux build
+passed browser checks on lab1–3. In the published SDK and F5Q consumer,
+verify projection equivalence, revision-matched graph edges and aggregates,
+and coverage after restart independently from a valid result.
+[F5Q projection evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/bdfb27b1a2a2cbc85fecf85bff771532ff3d9e4f/docs/device-scale/index.html#f5q-projected)
+
 The live namespace promoted seven RC5 image bases and retained staged overlays
 for audit, scale and F5Q. A scoped native lab1 deployment created a verified
 pool, and a second run refused an operator-owned pool whose generation stayed
 intact. Both Iggy jobs settled. A later check confirmed scratch cleanup. For
 SDK acceptance, repeat the successful deployment and ownership refusal through
 a published checked SDK consumer and preserve independent readback and queue
-settlement. Qualify a subsequent immutable release with the staged overlays.
+settlement. Qualify the current staged overlays in an immutable release.
 [Live RC5 deployment and refusal evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/fc7c9913980392b7ce38a7418f5f558d7d558b04/docs/lab-validation.md#live-rc5-promotion)
+
+## Declared pool membership recovery
+
+On lab2, AS3 3.56.0 returned HTTP 422 after an authenticated HTTPS request
+and again after the documented management service restart. The declaration
+and realised member digests were unchanged. A read of the exact tenant's
+historical task classified the internal AS3 authentication denial. In-place membership update and provider-native deletion remain open for
+this path.
+[Lab2 task and restart evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/7fab0057ec6c937ca8d817addd1cfba269b29801/docs/lab2-as3-provider-receipt-evidence.json)
+
+An isolated K3s fixture, running the candidate worker with the RC6
+orchestration runtime, recorded the accepted task on the consumed permit,
+classified a late 422, and held drain until independent member readback
+matched. The fixture made one submission and archived its provider receipt
+after that readback. The reference release build now runs the same receipt
+test against the image and worker at the package's pinned revisions.
+[Release fixture gate](https://github.com/bitwisecook/bigip-estate-reference/blob/7fab0057ec6c937ca8d817addd1cfba269b29801/deploy/release.sh)
+
+The staged Deployment UI exposes the classified provider receipt and
+outstanding independent observation through authenticated, read-only
+membership review. An isolated K3s run exercised accepted-task persistence,
+a late HTTP 422 and recovery after independent readback. The direct API and
+browser access to worker routes were refused. Chrome separately replayed
+lab2's historical, identity-checked receipt in an isolated ledger. A fresh
+current-tenant dry-run on lab2 repeated the denial and preserved the
+original declaration and realised membership. In a later replacement
+drill, TMOS refused a listener outside the AS3 pool partition and the
+old ingress stayed active. Scoped AS3 deletion again returned 422.
+The corrected listener then passed a dry run inside its declaration.
+[Listener and provider-native deletion evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/d0c9cffade08ae6500fc0547cb0a1ec68be45f0d/docs/lab2-as3-wave-evidence.json)
+[Browser and lab2 receipt evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/63c4d5ce7fee980ca4d76dc5378cbdff8afee5c0/docs/membership-browser-evidence.json)
+
+For the published SDK replay, bind each task observation to the exact
+physical member, tenant, task and durable attempt. Preserve the accepted
+receipt through restart, return a stable classification with vendor text
+redacted, and keep submission counts unchanged during recovery. Verify that
+even a completed task leaves drain gated on independent observation of the
+expected realised member set. A stale permit, a task from another tenant or
+member, or missing or contradictory readback must leave drain held.
+
+## Live maintenance drain and fleet TLS verification
+
+The three-appliance drain used lab1 as upstream, lab2 as the retiring
+member and an existing lab3 fallback. Lab1 still counted one established
+connection after disabling the retiring member. The worker held entry while
+that response remained open. A new request returned HTTP 200 through lab3,
+with an independently matched response and advancing fallback counter.
+The original response completed through lab2. The worker verified entry
+only after a fresh zero count, then released the window. Scratch cleanup
+was verified. The public SDK replay should preserve the exact upstream and
+member identity and distinguish unavailable counts from observed zero.
+[Held-drain device and worker evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/d0c9cffade08ae6500fc0547cb0a1ec68be45f0d/docs/lab123-held-drain-evidence.json)
+
+Separate physical replacement waves used lab1 upstream, lab3 as the
+source and lab2 as the replacement. Both native and AS3 waves held the
+existing path while lab2 was offline. Each verified replacement readiness
+before disabling the old ingress, then verified HTTP 200, the replacement
+member counter and drain before maintenance entry. The AS3 listener
+belonged to the approved declaration. Its scratch tenant was retired by
+checkpoint restore with matching saved configuration and pre-existing
+AS3 declaration digests, and positive absence of the scratch declaration,
+pool and virtual. Provider-native deletion still needs qualification.
+Replay both engines through the public SDK and exercise failure-domain
+independence, interrupted failover, ConfigSync and independent owner
+readback on the affected traffic groups.
+[Native replacement and drain](https://github.com/bitwisecook/bigip-estate-reference/blob/d0c9cffade08ae6500fc0547cb0a1ec68be45f0d/docs/lab123-replacement-evidence.json)
+· [AS3 replacement and checkpoint cleanup](https://github.com/bitwisecook/bigip-estate-reference/blob/d0c9cffade08ae6500fc0547cb0a1ec68be45f0d/docs/lab123-as3-replacement-evidence.json)
+
+A single recovered Pebble DNS-01 order supplied the new leaf for four SNI
+and reviewed iRule selectors across lab1 and lab2. Both devices reported
+the new configured leaf while one lab2 iRule served the fallback. The
+rollout stayed incomplete until fresh independent handshakes proved all
+four selectors on the same inventory revision, with hostname and chain
+verification. Keep configured identity, observed served identity, selector
+coverage and the observation's freshness distinct in the public SDK replay.
+Missing or mismatched selector evidence must hold completion and preserve
+the original order for recovery. Separate read-only inventory returned
+configured expiry on all three devices and did not perform handshakes.
+[Renewal and wrong-leaf hold evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/e9bfa2004e0d4060e9758a9efe29b5ec405487ea/docs/fleet-renewal-evidence.json)
+· [Configured expiry evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/e9bfa2004e0d4060e9758a9efe29b5ec405487ea/docs/lab123-expiry-evidence.json)
 
 ## Ownership and evidence
 
