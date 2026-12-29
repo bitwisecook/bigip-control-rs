@@ -5607,7 +5607,7 @@ manual = "bindings/swift/docs/getting-started.html#probe-a-serving-tls-listener"
 symbol = "TlsHandshake.probe"
 source = "bindings/java/src/io/github/bitwisecook/bigip/transport/TlsHandshake.java"
 fixture = "bindings/java/test/transport/TlsHandshakeTest.java"
-manual = "bindings/java/docs/getting-started.md#probe-a-serving-tls-listener"
+manual = "bindings/java/docs/getting-started.html#probe-a-serving-tls-listener"
 
 [[parity_contract]]
 id = "transport.tmsh-over-bash"
