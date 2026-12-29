@@ -38,7 +38,7 @@ pub struct Timestamp {
 }
 
 impl Timestamp {
-    fn from_time(time: SystemTime) -> Option<Self> {
+    pub(super) fn from_time(time: SystemTime) -> Option<Self> {
         let nanos = match time.duration_since(UNIX_EPOCH) {
             Ok(duration) => i128::try_from(duration.as_nanos()).ok()?,
             Err(error) => -i128::try_from(error.duration().as_nanos()).ok()?,

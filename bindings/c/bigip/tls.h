@@ -25,6 +25,42 @@ typedef struct {
     uint32_t nanoseconds; /**< From 0 through 999,999,999. */
 } bigip_certificate_timestamp;
 
+/** Whether to include the verified DNS name in the TLS SNI extension. */
+enum bigip_tls_sni_mode {
+    BIGIP_TLS_SNI_SEND = 1,
+    BIGIP_TLS_SNI_OMIT = 2,
+};
+
+/** Owned observation from one successful serving TLS handshake. */
+typedef struct bigip_tls_handshake bigip_tls_handshake;
+
+/** Pointers and byte buffers are borrowed from the observation. */
+typedef struct {
+    const char *endpoint; /**< Literal socket address the probe reached. */
+    const char *verified_name; /**< DNS name verified in either SNI mode. */
+    uint32_t sni; /**< A bigip_tls_sni_mode value. */
+    bigip_certificate_timestamp started_at; /**< Connection start time. */
+    bigip_bytes trust_roots_sha256; /**< 32-byte fingerprint of the trusted CA root set. */
+    bigip_bytes leaf_der; /**< DER encoding of the serving leaf. */
+} bigip_tls_handshake_summary;
+
+/**
+ * Verify a fresh TLS connection to a literal IPv4 or bracketed IPv6 address and port.
+ * The probe requires the DNS name, explicit PEM trust roots, a positive timeout in
+ * milliseconds and an output slot. It sends no application data. On success free
+ * the independent result with bigip_tls_handshake_free(). On failure there is no
+ * observation. A shared endpoint alone cannot identify the physical member.
+ */
+bigip_result bigip_tls_probe_handshake(const char *endpoint, const char *verification_name,
+    uint32_t sni, bigip_bytes ca_pem, uint64_t timeout_ms, bigip_tls_handshake **out,
+    bigip_error **error);
+
+/** Copy the summary, returning false for a NULL observation or output. */
+bool bigip_tls_handshake_get_summary(const bigip_tls_handshake *observation,
+    bigip_tls_handshake_summary *out);
+/** Free the observation. NULL is safe. */
+void bigip_tls_handshake_free(bigip_tls_handshake *observation);
+
 /** The available expiry value or the reason it is unavailable. */
 enum bigip_certificate_expiry_state {
     BIGIP_CERTIFICATE_EXPIRES = 1, /**< Row carries an expiry. */

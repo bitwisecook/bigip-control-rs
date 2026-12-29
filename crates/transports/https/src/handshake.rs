@@ -8,6 +8,7 @@ use std::net::{SocketAddr, TcpStream};
 use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime};
 
+use bigip_call::{Class, Problem};
 use rustls::client::Resumption;
 use rustls::pki_types::{CertificateDer, DnsName};
 use rustls::{ClientConfig, ClientConnection, HandshakeKind, RootCertStore};
@@ -60,6 +61,42 @@ pub enum Error {
     /// The connection did not provide a fresh peer certificate.
     #[error("missing fresh peer certificate")]
     NoFreshCertificate,
+}
+
+impl Error {
+    /// Classify the failed observation for a binding or an SDK consumer.
+    #[must_use]
+    pub fn problem(&self) -> Problem {
+        let (class, code) = match self {
+            Self::VerificationName | Self::Timeout => (Class::Invalid, "bigip.tls.probe-input"),
+            Self::Setup(_) => (Class::Internal, "bigip.tls.probe-setup"),
+            Self::NoFreshCertificate => (Class::Integrity, "bigip.tls.probe-no-fresh-leaf"),
+            Self::Handshake(error)
+                if matches!(
+                    error.kind(),
+                    io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock
+                ) =>
+            {
+                (Class::Deadline, "bigip.tls.probe-timeout")
+            }
+            Self::Handshake(error)
+                if matches!(
+                    error
+                        .get_ref()
+                        .and_then(|cause| cause.downcast_ref::<rustls::Error>()),
+                    Some(rustls::Error::InvalidCertificate(_))
+                ) =>
+            {
+                (Class::Integrity, "bigip.transport.certificate")
+            }
+            Self::Handshake(_) => (Class::Unavailable, "bigip.tls.probe-handshake"),
+        };
+        let problem = Problem::new(class, code, self.to_string());
+        match self {
+            Self::Handshake(error) => problem.os_error(error.kind()),
+            _ => problem,
+        }
+    }
 }
 
 /// Open one TCP connection and verify the serving certificate against the explicit

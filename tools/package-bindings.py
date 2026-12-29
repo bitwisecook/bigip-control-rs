@@ -287,6 +287,8 @@ def c_package(package, scratch, env):
         check_error_table(folder, binary, env=env)
         build(f"tests/driver/error_matrix.{extension}")
         check_fault_table(folder, binary, env=env)
+        build(f"tests/transport/tls_handshake_test.{extension}")
+        run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", binary, env=env)
         build(f"examples/driver/inspect_rest.{extension}")
         run(sys.executable, ROOT / "bindings/tests/test_private_ca.py", *(["--typed"] if folder == "cpp" else []),
             "--", binary, env=env)

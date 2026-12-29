@@ -640,3 +640,21 @@ the caller’s workflow state.
 
 [Runnable C++ test](../tests/adaptor/tls_rollout_test.cpp) ·
 [Fleet evidence contract](../../../docs/design/agent-sdk-acceptance.md#reconcile-the-fleet-tls-rollout)
+
+## Probe a serving TLS listener
+
+```cpp
+auto evidence = bigip::tls::probe_handshake(endpoint, verification_name,
+    bigip::tls::Sni::omit, ca_pem, std::chrono::seconds{3});
+```
+
+Include `bigip/tls.hpp`. The endpoint is a literal socket address with port.
+Use `Sni::send` to send the same DNS name as SNI. Both modes verify the name
+using the supplied PEM trust roots. Errors from the probe use the native
+`bigip::error` taxonomy.
+
+The returned value owns the leaf DER and trust-root-set fingerprint. Establish
+the physical serving member separately before submitting a fleet rollout proof.
+
+[Native C++ test](../tests/transport/tls_handshake_test.cpp) ·
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)

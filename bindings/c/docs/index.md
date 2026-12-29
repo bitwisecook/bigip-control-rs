@@ -807,3 +807,18 @@ for the call. The report owns its data until `bigip_tls_rollout_free()`.
 
 [Runnable C test](../tests/adaptor/tls_rollout_test.c) ·
 [Fleet evidence contract](../../../docs/design/agent-sdk-acceptance.md#reconcile-the-fleet-tls-rollout)
+
+## Probe a serving TLS listener
+
+Call `bigip_tls_probe_handshake()` from `bigip/tls.h` with a literal socket
+address, the DNS verification name, explicit PEM trust roots and a positive
+timeout in milliseconds. Use `BIGIP_TLS_SNI_SEND` for the named path and
+`BIGIP_TLS_SNI_OMIT` for a default path. Both verify the supplied DNS name.
+
+Use `bigip_tls_handshake_get_summary()` to read the verified name, serving leaf
+DER, connection start time and trust-root-set fingerprint. Copy any borrowed
+data you will keep before calling `bigip_tls_handshake_free()`. Establish the
+physical serving member separately before submitting a fleet rollout proof.
+
+[Native C test](../tests/transport/tls_handshake_test.c) ·
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)

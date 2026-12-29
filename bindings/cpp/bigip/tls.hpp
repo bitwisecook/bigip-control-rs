@@ -8,6 +8,9 @@
 #include "tls_rollout.hpp"
 #include "../../c/bigip/tls.h"
 
+#include <algorithm>
+#include <array>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -31,6 +34,58 @@ struct Timestamp {
     std::int64_t seconds; /**< Whole seconds since the Unix epoch, rounded down. */
     std::uint32_t nanoseconds; /**< From 0 through 999,999,999. */
 };
+
+/** Whether to include the verified DNS name in the TLS SNI extension. */
+enum class Sni : std::uint32_t {
+    send = BIGIP_TLS_SNI_SEND,
+    omit = BIGIP_TLS_SNI_OMIT,
+};
+
+/** Owned evidence from one fresh, verified TLS handshake. */
+struct HandshakeObservation {
+    std::string endpoint;
+    std::string verified_name;
+    Sni sni;
+    Timestamp started_at;
+    std::array<std::uint8_t, 32> trust_roots_sha256;
+    std::vector<std::uint8_t> leaf_der;
+};
+
+/** Verify the serving certificate against the explicit PEM roots and DNS name.
+ * The endpoint is a literal socket address with port. Both modes verify the
+ * DNS name. The successful result owns its certificate bytes and root-set
+ * fingerprint. Independently establish the physical serving member.
+ * @throws bigip::error If the connection or verification fails.
+ */
+inline HandshakeObservation probe_handshake(const std::string &endpoint,
+    const std::string &verification_name, Sni sni, const std::string &ca_pem,
+    std::chrono::milliseconds timeout) {
+    if (endpoint.find('\0') != std::string::npos ||
+        verification_name.find('\0') != std::string::npos) {
+        throw std::invalid_argument("TLS endpoint and DNS name cannot contain NUL");
+    }
+    detail::check_abi();
+    const auto limit = timeout.count() > 0 ? static_cast<std::uint64_t>(timeout.count()) : 0;
+    const bigip_bytes roots{reinterpret_cast<const std::uint8_t *>(ca_pem.data()), ca_pem.size()};
+    bigip_tls_handshake *raw = nullptr;
+    detail::control_call([&](bigip_error **error) {
+        return bigip_tls_probe_handshake(endpoint.c_str(), verification_name.c_str(),
+            static_cast<std::uint32_t>(sni), roots, limit, &raw, error);
+    });
+    const std::unique_ptr<bigip_tls_handshake, decltype(&bigip_tls_handshake_free)>
+        observation(raw, bigip_tls_handshake_free);
+    bigip_tls_handshake_summary summary{};
+    if (!bigip_tls_handshake_get_summary(observation.get(), &summary) ||
+        summary.trust_roots_sha256.length != 32 || !summary.leaf_der.length) {
+        throw std::logic_error("Invalid BIG-IP TLS handshake observation");
+    }
+    HandshakeObservation result{summary.endpoint, summary.verified_name,
+        static_cast<Sni>(summary.sni), {summary.started_at.seconds, summary.started_at.nanoseconds},
+        {}, {summary.leaf_der.data, summary.leaf_der.data + summary.leaf_der.length}};
+    std::copy_n(summary.trust_roots_sha256.data, result.trust_roots_sha256.size(),
+        result.trust_roots_sha256.begin());
+    return result;
+}
 
 /** The reason the expiry value is unavailable. */
 enum class ExpiryState : std::uint32_t {
