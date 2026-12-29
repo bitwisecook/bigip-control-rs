@@ -51,7 +51,7 @@ jobs:
         working-directory: .
         run: |
           git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" sdk
-          git -C sdk fetch --no-tags origin "$GITHUB_REF"
+          git -C sdk fetch --no-tags origin "$GITHUB_SHA"
           git -C sdk checkout --detach "$GITHUB_SHA"
       - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
         with:
@@ -139,7 +139,7 @@ jobs:
             git checkout --detach "$SOURCE_REVISION"
           else
             git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
-            git fetch --no-tags origin "$GITHUB_REF"
+            git fetch --no-tags origin "$GITHUB_SHA"
             git checkout --detach "$GITHUB_SHA"
           fi
       - name: Identify the Swift reference inputs
@@ -211,7 +211,7 @@ jobs:
             git checkout --detach "$SOURCE_REVISION"
           else
             git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
-            git fetch --no-tags origin "$GITHUB_REF"
+            git fetch --no-tags origin "$GITHUB_SHA"
             git checkout --detach "$GITHUB_SHA"
           fi
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
@@ -249,7 +249,7 @@ jobs:
             git checkout --detach "$SOURCE_REVISION"
           else
             git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
-            git fetch --no-tags origin "$GITHUB_REF"
+            git fetch --no-tags origin "$GITHUB_SHA"
             git checkout --detach "$GITHUB_SHA"
           fi
       - name: Fetch the pinned documentation dependencies
