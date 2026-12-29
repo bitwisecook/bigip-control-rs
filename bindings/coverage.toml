@@ -5597,7 +5597,7 @@ manual = "bindings/js/typescript.html#probe-a-serving-tls-listener"
 symbol = "BigIP::TLS.probe_handshake"
 source = "bindings/ruby/lib/bigip/transport/tls.rb"
 fixture = "bindings/ruby/test/transport/tls_handshake_test.rb"
-manual = "bindings/ruby/docs/adaptor.md#probe-a-serving-tls-listener"
+manual = "bindings/ruby/docs/adaptor.html#probe-a-serving-tls-listener"
 
 [[parity_contract]]
 id = "transport.tmsh-over-bash"
