@@ -52,6 +52,10 @@ func (driver RestDriver) Inventory(ctx context.Context, providers Providers, req
 		return RestInventory{}, err
 	}
 	defer C.bigip_rest_inventory_free(capture)
+	return copyRestInventory(capture), nil
+}
+
+func copyRestInventory(capture *C.bigip_rest_inventory) RestInventory {
 	result := RestInventory{
 		Authority:    goText(C.bigip_rest_inventory_authority(capture)),
 		Member:       goText(C.bigip_rest_inventory_member(capture)),
@@ -63,7 +67,7 @@ func (driver RestDriver) Inventory(ctx context.Context, providers Providers, req
 	for index := range C.bigip_rest_inventory_count(capture) {
 		result.Observations = append(result.Observations, observation(C.bigip_rest_inventory_at(capture, index), false))
 	}
-	return result, nil
+	return result
 }
 
 func (driver RestDriver) inventoryDriver(providers Providers) (*C.bigip_driver, *C.bigip_providers, error) {
@@ -80,11 +84,8 @@ func (driver RestDriver) inventoryDriver(providers Providers) (*C.bigip_driver, 
 	return made, held, nil
 }
 
-func inventoryCapture(ctx context.Context, driver *C.bigip_driver, providers *C.bigip_providers,
-	request InventoryRequest) (*C.bigip_rest_inventory, error) {
-	args := &memory{}
-	input := (*C.bigip_rest_inventory_request)(args.alloc(C.sizeof_bigip_rest_inventory_request))
-	*input = C.bigip_rest_inventory_request{
+func (request InventoryRequest) native(args *memory) C.bigip_rest_inventory_request {
+	return C.bigip_rest_inventory_request{
 		authority:   args.text(request.Authority, "inventory authority"),
 		kind:        args.text(request.Kind, "inventory kind"),
 		partition:   args.text(request.Partition, "inventory partition"),
@@ -93,6 +94,13 @@ func inventoryCapture(ctx context.Context, driver *C.bigip_driver, providers *C.
 		page_size:   C.size_t(request.PageSize),
 		max_rows:    C.size_t(request.MaxRows),
 	}
+}
+
+func inventoryCapture(ctx context.Context, driver *C.bigip_driver, providers *C.bigip_providers,
+	request InventoryRequest) (*C.bigip_rest_inventory, error) {
+	args := &memory{}
+	input := (*C.bigip_rest_inventory_request)(args.alloc(C.sizeof_bigip_rest_inventory_request))
+	*input = request.native(args)
 	raw, err := wait(ctx, nil, args, func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
 		return C.bigip_driver_inventory_rest(driver, providers, input, call, (**C.bigip_rest_inventory)(unsafe.Pointer(out)), problem)
 	})
@@ -149,17 +157,19 @@ func (driver RestDriver) InventorySnapshot(ctx context.Context, providers Provid
 	if err != nil {
 		return nil, err
 	}
+	return ownInventorySnapshot(raw), nil
+}
+
+func ownInventorySnapshot(raw unsafe.Pointer) *InventorySnapshot {
+	ptr := (*C.bigip_inventory_snapshot)(raw)
 	h := newHandle(raw, func(ptr unsafe.Pointer) { C.bigip_inventory_snapshot_free((*C.bigip_inventory_snapshot)(ptr)) })
-	view := C.bigip_inventory_snapshot_view((*C.bigip_inventory_snapshot)(raw))
-	first := captures[0]
-	readAt := C.bigip_rest_inventory_read_at_ms(first)
-	for _, capture := range captures[1:] {
-		readAt = min(readAt, C.bigip_rest_inventory_read_at_ms(capture))
-	}
+	view := C.bigip_inventory_snapshot_view(ptr)
 	snapshot := &InventorySnapshot{
-		h: h, member: goText(C.bigip_rest_inventory_member(first)),
-		version: goText(C.bigip_rest_inventory_version(first)), build: goText(C.bigip_rest_inventory_build(first)),
-		readAt: time.UnixMilli(int64(readAt)).UTC(),
+		h:       h,
+		member:  goText(C.bigip_inventory_snapshot_member(ptr)),
+		version: goText(C.bigip_inventory_snapshot_version(ptr)),
+		build:   goText(C.bigip_inventory_snapshot_build(ptr)),
+		readAt:  time.UnixMilli(int64(C.bigip_inventory_snapshot_read_at_ms(ptr))).UTC(),
 	}
 	snapshot.rows.authority = goText(C.bigip_view_authority(view))
 	snapshot.rows.observations = make([]*Observation, 0, C.bigip_view_count(view))
@@ -167,7 +177,7 @@ func (driver RestDriver) InventorySnapshot(ctx context.Context, providers Provid
 		snapshot.rows.observations = append(snapshot.rows.observations, observation(C.bigip_view_at(view, index), false))
 	}
 	runtime.SetFinalizer(snapshot, (*InventorySnapshot).Close)
-	return snapshot, nil
+	return snapshot
 }
 
 // Close releases the native snapshot. Copied observations stay readable.

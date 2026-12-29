@@ -51,20 +51,21 @@ pub struct InventoryHandle {
     capture: ProjectedInventory,
 }
 
+fn millis(time: SystemTime) -> u64 {
+    time.duration_since(SystemTime::UNIX_EPOCH)
+        .map_or(0, |time| {
+            u64::try_from(time.as_millis()).unwrap_or(u64::MAX)
+        })
+}
+
 impl From<ProjectedInventory> for InventoryHandle {
     fn from(result: ProjectedInventory) -> Self {
-        let read_at_ms = result
-            .read_at
-            .duration_since(SystemTime::UNIX_EPOCH)
-            .map_or(0, |time| {
-                u64::try_from(time.as_millis()).unwrap_or(u64::MAX)
-            });
         Self {
             authority: text(&result.authority),
             member: text(&result.identity.member),
             version: text(&result.identity.version),
             build: text(&result.identity.build),
-            read_at_ms,
+            read_at_ms: millis(result.read_at),
             rows: result
                 .observations
                 .iter()
@@ -175,12 +176,21 @@ pub extern "C" fn bigip_rest_inventory_at(
 /// One immutable view assembled from independent projected captures.
 pub struct InventorySnapshotHandle {
     projected: Arc<ProjectedSnapshot>,
+    member: CString,
+    version: CString,
+    build: CString,
+    read_at_ms: u64,
     view: OnceLock<ViewHandle>,
 }
 
 impl InventorySnapshotHandle {
     fn new(projected: Arc<ProjectedSnapshot>) -> Self {
+        let identity = projected.identity();
         Self {
+            member: text(&identity.member),
+            version: text(&identity.version),
+            build: text(&identity.build),
+            read_at_ms: projected.snapshot().view().read_at().map_or(0, millis),
             projected,
             view: OnceLock::new(),
         }
@@ -401,6 +411,34 @@ pub extern "C" fn bigip_inventory_snapshot_view(
     snapshot: Option<&InventorySnapshotHandle>,
 ) -> Option<&ViewHandle> {
     snapshot.map(InventorySnapshotHandle::view)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_inventory_snapshot_member(
+    snapshot: Option<&InventorySnapshotHandle>,
+) -> *const c_char {
+    borrowed(snapshot.map(|snapshot| &snapshot.member))
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_inventory_snapshot_version(
+    snapshot: Option<&InventorySnapshotHandle>,
+) -> *const c_char {
+    borrowed(snapshot.map(|snapshot| &snapshot.version))
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_inventory_snapshot_build(
+    snapshot: Option<&InventorySnapshotHandle>,
+) -> *const c_char {
+    borrowed(snapshot.map(|snapshot| &snapshot.build))
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_inventory_snapshot_read_at_ms(
+    snapshot: Option<&InventorySnapshotHandle>,
+) -> u64 {
+    snapshot.map_or(0, |snapshot| snapshot.read_at_ms)
 }
 
 /// The outcome of a link lookup in a pinned view.

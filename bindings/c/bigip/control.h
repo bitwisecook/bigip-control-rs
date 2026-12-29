@@ -487,6 +487,12 @@ bigip_result bigip_inventory_snapshot_new(const bigip_rest_inventory *const *cap
 void bigip_inventory_snapshot_free(const bigip_inventory_snapshot *snapshot);
 /** A borrowed immutable view. Do not free it separately. The snapshot gives no coverage. */
 const bigip_view *bigip_inventory_snapshot_view(const bigip_inventory_snapshot *snapshot);
+/** The verified member, version and build. Strings are borrowed from the snapshot. */
+const char *bigip_inventory_snapshot_member(const bigip_inventory_snapshot *snapshot);
+const char *bigip_inventory_snapshot_version(const bigip_inventory_snapshot *snapshot);
+const char *bigip_inventory_snapshot_build(const bigip_inventory_snapshot *snapshot);
+/** Oldest capture time in Unix milliseconds. Zero for a NULL snapshot. */
+uint64_t bigip_inventory_snapshot_read_at_ms(const bigip_inventory_snapshot *snapshot);
 
 typedef enum {
     BIGIP_INVENTORY_LINK_RESOLVED,

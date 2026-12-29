@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -326,6 +327,134 @@ func TestProjectedInventory(t *testing.T) {
 	if row.Key().Name != "/Common/probe" || !known || revision != 12 || len(row.Fields()) != 1 ||
 		!present || interval.State != native.Known || !integer || number != 5 {
 		t.Fatalf("unexpected row: %v %d %v %+v", row.Key(), revision, known, interval)
+	}
+}
+
+func TestScopedInventoryRefresh(t *testing.T) {
+	const target = "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition" +
+		"&%24filter=partition%20eq%20Common&%24top=2&%24skip=0"
+	var generation, reads atomic.Int64
+	var blockNext atomic.Bool
+	generation.Store(12)
+	started := make(chan struct{})
+	release := make(chan struct{})
+	var releaseOnce sync.Once
+	unblock := func() { releaseOnce.Do(func() { close(release) }) }
+	defer unblock()
+	lab := &answering{before: func(request *transport.Request) (*transport.Response, error) {
+		if request.Target != target {
+			return nil, nil
+		}
+		if request.Method != http.MethodGet || len(request.Body) != 0 {
+			t.Errorf("unexpected request %s", request)
+		}
+		reads.Add(1)
+		if blockNext.Swap(false) {
+			close(started)
+			<-release
+		}
+		body := fmt.Sprintf(`{"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":1,"items":[
+			{"name":"probe","partition":"Common","fullPath":"/Common/probe","generation":%d,"interval":5}]}`, generation.Load())
+		return &transport.Response{Status: 200, Header: http.Header{"Content-Type": {"application/json"}}, Body: []byte(body)}, nil
+	}}
+
+	ctx := context.Background()
+	conn := over(t, lab)
+	driver := native.RestDriver{Connection: conn}
+	set, err := driver.InventorySet(ctx, native.Providers{}, native.InventoryRequest{
+		Authority: "site", Kind: "ltm/monitor/http", Partition: "Common",
+		Fields: []string{"interval"}, PageSize: 2, MaxRows: 2,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer set.Close()
+	if err := conn.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	scope := native.InventoryScope{Kind: "ltm/monitor/http", Partition: "Common"}
+	query := native.InventoryQuery{Kind: scope.Kind, Partition: scope.Partition}
+	capture := func() (*native.InventorySnapshot, *native.InventoryScan) {
+		t.Helper()
+		snapshot, err := set.Snapshot(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { snapshot.Close() })
+		scan, err := snapshot.Scan(ctx, query)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { scan.Close() })
+		return snapshot, scan
+	}
+	before, beforeScan := capture()
+	projection, err := set.Projection(scope)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if before.Authority() != "site" || before.Member() != "machineId:lab" ||
+		before.Version() != "21.1.0.1" || before.Build() != "0.0.26" ||
+		!before.ReadAt().Equal(projection.ReadAt) || before.ReadAt().UnixMilli() <= 0 {
+		t.Fatalf("snapshot did not preserve the retained capture metadata: %+v", projection)
+	}
+	if err := set.Refresh(ctx); err != nil || reads.Load() != 1 {
+		t.Fatalf("empty refresh sent a read: %d, %v", reads.Load(), err)
+	}
+
+	generation.Store(13)
+	blockNext.Store(true)
+	waitCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	completed := make(chan error, 1)
+	go func() { completed <- set.Refresh(waitCtx, scope) }()
+	select {
+	case <-started:
+	case <-waitCtx.Done():
+		t.Fatal("refresh did not reach the in-process exchange")
+	}
+	cancel()
+	select {
+	case err := <-completed:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("cancelled refresh: %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("refresh wait did not return after cancellation")
+	}
+	_, cancelledScan := capture()
+	if same, err := beforeScan.SharesRevision(cancelledScan); err != nil || !same {
+		t.Fatalf("cancelled refresh replaced the revision: %t, %v", same, err)
+	}
+	unblock()
+
+	if err := set.Refresh(ctx, scope, scope); err != nil || reads.Load() != 3 {
+		t.Fatalf("repeated scope was not read exactly once: %d, %v", reads.Load(), err)
+	}
+	_, afterScan := capture()
+	if same, err := beforeScan.SharesRevision(afterScan); err != nil || same {
+		t.Fatalf("successful refresh did not advance the revision: %t, %v", same, err)
+	}
+	if err := set.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := set.Projection(scope); err == nil {
+		t.Fatal("closed set still permits lookup")
+	} else {
+		expectCode(t, err, "bigip.go.closed")
+	}
+	for _, example := range []struct {
+		scan *native.InventoryScan
+		want uint64
+	}{{beforeScan, 12}, {afterScan, 13}} {
+		page, err := example.scan.Page(ctx, 2, nil)
+		if err != nil || len(page.Rows) != 1 || page.Next != nil {
+			t.Fatalf("retained scan did not return its observation: %+v, %v", page, err)
+		}
+		if actual, ok := page.Rows[0].Revision(); !ok || actual != example.want {
+			t.Fatalf("retained observation generation: %d, want %d", actual, example.want)
+		}
 	}
 }
 

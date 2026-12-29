@@ -5952,7 +5952,6 @@ scope = "Replace selected projected collections from a pinned member and publish
 owner = "SDK observation integration"
 
 [parity_contract.open]
-go = "Expose retained collection refresh through the Go adaptor."
 python = "Expose retained collection refresh through PyO3."
 ruby = "Expose retained collection refresh through the Ruby extension."
 tcl = "Expose retained collection refresh through the Tcl extension."
@@ -5980,3 +5979,9 @@ symbol = "InventorySet::refresh"
 source = "bindings/cpp/bigip/driver.hpp"
 fixture = "bindings/cpp/tests/transport/driver_test.cpp"
 manual = "bindings/cpp/docs/read-a-snapshot.md#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.go]
+symbol = "InventorySet.Refresh"
+source = "bindings/go/adaptor/native/inventory_set.go"
+fixture = "bindings/go/adaptor/native/raw_test.go"
+manual = "bindings/go/docs/reference/adaptor/native.md#refresh-selected-inventory-collections"
