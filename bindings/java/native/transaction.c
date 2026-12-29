@@ -330,6 +330,14 @@ JNIEXPORT void NATIVE(transactionLoad)(JNIEnv *env, jclass type, jlong tx, jlong
     }
 }
 
+JNIEXPORT void NATIVE(transactionCompare)(JNIEnv *env, jclass type, jlong tx, jlong call) {
+    (void)type;
+    bigip_error *error = NULL;
+    if (bigip_transaction_compare(POINTER(bigip_transaction, tx), CALL(call), &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+    }
+}
+
 JNIEXPORT jobjectArray NATIVE(transactionPreview)(JNIEnv *env, jclass type, jlong tx) {
     (void)type;
     bigip_preview *preview = NULL;
