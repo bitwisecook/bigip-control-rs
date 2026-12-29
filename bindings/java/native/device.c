@@ -87,11 +87,11 @@ static jobject difference_tree(const jni_context *c, const bigip_difference *dif
     return keep(c, tree);
 }
 
-/* Object[]{authority, Object[] observations, Object[] differences, Long view}. The load puts the
- * pointer of the native view in the last entry. */
+/* Object[]{authority, Object[] observations, Object[] differences, Long view, Long time or null}.
+ * The load puts the pointer of the native view in the entry before the last. */
 static jobject view_tree(const jni_context *c, const bigip_view *view) {
     if (!frame(c)) return NULL;
-    jobjectArray tree = objects(c, 4);
+    jobjectArray tree = objects(c, 5);
     put(c, tree, 0, text(c, bigip_view_authority(view)));
     const size_t count = bigip_view_count(view);
     jobjectArray items = objects(c, count);
@@ -103,6 +103,8 @@ static jobject view_tree(const jni_context *c, const bigip_view *view) {
         put(c, differences, i, difference_tree(c, bigip_view_difference_at(view, i)));
     }
     put(c, tree, 2, differences);
+    int64_t unix_ms = 0;
+    if (bigip_view_read_at(view, &unix_ms)) put(c, tree, 4, box(c, unix_ms));
     return keep(c, tree);
 }
 

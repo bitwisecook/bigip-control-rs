@@ -28,10 +28,13 @@ public final class ArchiveDriver extends Driver {
      * @param connection a file or bytes
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the connection does not carry it
      */
-    public ArchiveDriver(Connection connection) { this(connection, Optional.empty(), Optional.empty()); }
+    public ArchiveDriver(Connection connection) {
+        this(connection, Optional.empty(), Optional.empty(), Optional.empty());
+    }
 
-    private ArchiveDriver(Connection connection, Optional<ArchiveFormat> format, Optional<SecretToken> passphrase) {
-        super(connection, pointer -> Native.archive(pointer,
+    private ArchiveDriver(Connection connection, Optional<ArchiveFormat> format, Optional<SecretToken> passphrase,
+                          Optional<String> name) {
+        super(connection, name, pointer -> Native.archive(pointer,
             format.map(ArchiveFormat::nativeName).map(text -> NativeText.encode(text, "format")).orElse(null),
             passphrase.map(token -> NativeText.encode(token.secret(), "secret")).orElse(null),
             passphrase.flatMap(SecretToken::source).map(text -> NativeText.encode(text, "source")).orElse(null),
@@ -48,7 +51,7 @@ public final class ArchiveDriver extends Driver {
      * @return the new driver
      */
     public ArchiveDriver withFormat(ArchiveFormat format) {
-        return new ArchiveDriver(connection(), Optional.of(Objects.requireNonNull(format, "format")), passphrase);
+        return new ArchiveDriver(connection(), Optional.of(Objects.requireNonNull(format, "format")), passphrase, name());
     }
 
     /**
@@ -59,7 +62,19 @@ public final class ArchiveDriver extends Driver {
      * @return the new driver
      */
     public ArchiveDriver withPassphrase(SecretToken passphrase) {
-        return new ArchiveDriver(connection(), format, Optional.of(Objects.requireNonNull(passphrase, "passphrase")));
+        return new ArchiveDriver(connection(), format, Optional.of(Objects.requireNonNull(passphrase, "passphrase")),
+            name());
+    }
+
+    /**
+     * Returns a copy with another name. An authority cannot have two drivers with one name. The name
+     * is the source of each fact, and the journal keeps it for a recovery.
+     *
+     * @param name name
+     * @return the new driver
+     */
+    public ArchiveDriver withName(String name) {
+        return new ArchiveDriver(connection(), format, passphrase, Optional.of(Objects.requireNonNull(name, "name")));
     }
 
     /** {@return the expected format, if there is one} */
