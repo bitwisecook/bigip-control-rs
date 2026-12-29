@@ -5617,7 +5617,7 @@ manual = "bindings/kotlin/docs/getting-started.html#probe-a-serving-tls-listener
 symbol = "::bigip::tls probe_handshake"
 source = "bindings/tcl/transport/tls.tcl"
 fixture = "bindings/tcl/tests/transport/test-tls-handshake.tcl"
-manual = "bindings/tcl/docs/reference/adaptor/index.md#probe-a-serving-tls-listener"
+manual = "bindings/tcl/docs/reference/adaptor/index.html#probe-a-serving-tls-listener"
 
 [[parity_contract]]
 id = "transport.tmsh-over-bash"
