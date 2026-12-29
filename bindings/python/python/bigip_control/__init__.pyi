@@ -2,12 +2,13 @@
 # SPDX-License-Identifier: MIT
 
 from collections.abc import Awaitable, Callable, Iterable, Iterator, Mapping, Sequence
+from datetime import datetime
 from enum import Enum
 from ipaddress import IPv4Address, IPv6Address
 from os import PathLike
 from typing import Any, Generic, Literal, Protocol, Self, TypeVar, overload
 
-from bigip_control.driver import CachedDriver, ListDriver
+from bigip_control.driver import CachedDriver, CacheStatus, ListDriver
 from bigip_control.transport import Exchange as ProgramExchange
 from bigip_control.errors import (
     BigipError as BigipError,
@@ -219,9 +220,15 @@ class TmuiDriver:
     def connection(self) -> Connection: ...
 
 class RestDriver:
-    """The iControl REST driver over a connection."""
+    """The iControl REST driver over a connection.
 
-    def __init__(self, connection: Connection, *, tmui: TmuiDriver | None = None) -> None: ...
+    Views give ``name`` as the source, and errors and the journal have it. Two drivers of a device
+    need two names. The default is the type, such as ``rest``. The other drivers have it too.
+    """
+
+    def __init__(
+        self, connection: Connection, *, tmui: TmuiDriver | None = None, name: str | None = None
+    ) -> None: ...
     @property
     def connection(self) -> Connection: ...
 
@@ -235,6 +242,7 @@ class TmshDriver:
         tmui: TmuiDriver | None = None,
         asm: Connection | None = None,
         shell: Connection | None = None,
+        name: str | None = None,
     ) -> None: ...
     @property
     def connection(self) -> Connection: ...
@@ -248,12 +256,13 @@ class ArchiveDriver:
         *,
         format: Literal["scf", "ucs", "qkview"] | None = None,
         passphrase: SecretToken | None = None,
+        name: str | None = None,
     ) -> None: ...
     @property
     def connection(self) -> Connection: ...
 
 class TmctlDriver:
-    def __init__(self, connection: Connection) -> None: ...
+    def __init__(self, connection: Connection, *, name: str | None = None) -> None: ...
     @property
     def connection(self) -> Connection: ...
 
@@ -305,6 +314,9 @@ class View:
 
     @property
     def authority(self) -> str: ...
+    @property
+    def read_at(self) -> datetime | None:
+        """The time of the oldest answer in the view, in UTC. ``None`` if the source does not tell it."""
     def all(self, kind: type[_O]) -> dict[str, _O]:
         """Each object of a kind, by its full path.
 
@@ -656,6 +668,20 @@ class Device:
         partial: bool = False,
         timeout: float | None = None,
     ) -> View: ...
+    @overload
+    def names(self, kind: type[_O], *, timeout: float | None = None) -> list[Key[_O]]:
+        """The key of each object of a kind, without its settings. The device answers."""
+    @overload
+    def names(self, kind: str, *, timeout: float | None = None) -> list[Key[Any]]: ...
+    @overload
+    def names_kept(self, kind: type[_O], *, max_age: float, timeout: float | None = None) -> list[Key[_O]]:
+        """As ``names``, with an answer of the cache that is less than ``max_age`` seconds old."""
+    @overload
+    def names_kept(self, kind: str, *, max_age: float, timeout: float | None = None) -> list[Key[Any]]: ...
+    def caches(self) -> list[CacheStatus]:
+        """What each cache of the device holds, with an inner cache before the outer one."""
+    def clear_caches(self) -> None:
+        """Empties each cache of the device, for example after a change in the Configuration utility."""
     def statistics(self, view: View, kind: str, *, timeout: float | None = None) -> Statistics: ...
     def transaction(
         self,
@@ -860,7 +886,20 @@ class Estate:
         partial: bool = False,
         timeout: float | None = None,
     ) -> dict[str, View | BigipError]:
-        """The view of each device. A device that fails has its error in place of its view."""
+        """The view of each device. Each device answers, and one that fails has its error in place of
+        its view."""
+    def load_kept(
+        self,
+        kind: Kinds | None = None,
+        *,
+        max_age: float,
+        keys: Sequence[Key[Object] | Object] | None = None,
+        follow: Sequence[str] = (),
+        whole: bool = False,
+        partial: bool = False,
+        timeout: float | None = None,
+    ) -> dict[str, View | BigipError]:
+        """As ``load``, with answers of the caches that are less than ``max_age`` seconds old."""
     def audit_config_sync(
         self, group: str, peers: dict[str, str], expected: dict[str, Any],
         *, timeout: float | None = None,
@@ -1076,6 +1115,20 @@ class AsyncDevice:
         whole: bool = False,
         partial: bool = False,
     ) -> View: ...
+    @overload
+    async def names(self, kind: type[_O]) -> list[Key[_O]]:
+        """The key of each object of a kind, without its settings. The device answers."""
+    @overload
+    async def names(self, kind: str) -> list[Key[Any]]: ...
+    @overload
+    async def names_kept(self, kind: type[_O], *, max_age: float) -> list[Key[_O]]:
+        """As ``names``, with an answer of the cache that is less than ``max_age`` seconds old."""
+    @overload
+    async def names_kept(self, kind: str, *, max_age: float) -> list[Key[Any]]: ...
+    def caches(self) -> list[CacheStatus]:
+        """What each cache of the device holds, with an inner cache before the outer one."""
+    def clear_caches(self) -> None:
+        """Empties each cache of the device, for example after a change in the Configuration utility."""
     async def statistics(self, view: View, kind: str) -> Statistics: ...
     def transaction(
         self,
