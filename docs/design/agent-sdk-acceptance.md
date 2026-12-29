@@ -417,13 +417,23 @@ approved application request on that same TLS session. The SDK rejects a
 successful callback that finishes after the deadline and closes the socket
 on return. The callback's result remains separate from the TLS evidence.
 
-The [C inspection API](../../bindings/c/docs/index.md#inspect-a-verified-tls-connection)
-and [C++ inspection API](../../bindings/cpp/docs/index.md#inspect-a-verified-tls-connection)
-expose the same scoped socket through the native library. Installed loopback
-fixtures sent one HTTP HEAD over the verified session and matched its actual
-TCP tuple through a separate protected management connection before closure.
-Physical member and selector qualification still need the reviewed live
-Device Operations workflow.
+The native bindings expose the same scoped inspection in process. Installed
+loopback fixtures sent one HTTP HEAD over the verified session, matched the
+actual tuple through a separate protected management connection, and checked
+closure. Physical member and selector qualification still need the reviewed
+live Device Operations workflow.
+
+| Runtime | Scoped inspection guide |
+| --- | --- |
+| C and C++ | [C](../../bindings/c/docs/index.md#inspect-a-verified-tls-connection) · [C++](../../bindings/cpp/docs/index.md#inspect-a-verified-tls-connection) |
+| Go | [Go native adaptor](../../bindings/go/docs/reference/adaptor/index.md#inspect-a-verified-tls-connection) |
+| Python | [Python transport](../../bindings/python/docs/reference/adaptor/index.md#inspect-a-verified-tls-connection) |
+| Node.js | [JavaScript](../../bindings/js/README.md#inspect-a-verified-tls-connection) · [TypeScript](../../bindings/js/typescript.md#inspect-a-verified-tls-connection) |
+| Ruby | [Ruby adaptor](../../bindings/ruby/docs/adaptor.md#inspect-a-verified-tls-connection) |
+| Swift | [Swift transport](../../swift-api/documentation/bigiptransport/inspecttls/index.html) |
+| JVM | [Java](../../bindings/java/docs/getting-started.md#inspect-a-verified-tls-connection) · [Kotlin](../../bindings/kotlin/docs/getting-started.md#inspect-a-verified-tls-connection) |
+| Tcl | [Tcl transport](../../bindings/tcl/docs/reference/adaptor/index.md#inspect-a-verified-tls-connection) |
+| Browser | [Evaluate externally collected TLS evidence](../../bindings/wasm/README.md#verify-a-fleet-tls-rollout) |
 
 Device Operations checks traffic-group ownership before and after matching
 the exact tuple because a standby can carry a mirrored row. Preserve both
