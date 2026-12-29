@@ -5,10 +5,11 @@ use std::{collections::VecDeque, num::NonZeroUsize, sync::Mutex};
 
 use bigip_adaptor::{
     codec::rest::{InventoryRequest, ManagedReads},
+    inventory::{ProjectedSnapshot, Query},
     projection::Projected,
 };
 use bigip_call::{Call, Class, Delivery, Problem};
-use bigip_object::{FieldState, Kind, ObjectId, UnreadReason};
+use bigip_object::{FieldState, Kind, ObjectId, ObjectRef, Reason, UnreadReason};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use serde_json::{Value, json};
 
@@ -44,7 +45,9 @@ impl HttpExchange for Fixture {
                 )
             }
             ROUTE => self.replies.lock().unwrap().pop_front().unwrap(),
-            path if path.starts_with("/mgmt/tm/ltm/pool?") => {
+            path if path.starts_with("/mgmt/tm/ltm/pool?")
+                || path.starts_with("/mgmt/tm/ltm/virtual?") =>
+            {
                 self.inventory_requests.lock().unwrap().push(path.into());
                 self.replies.lock().unwrap().pop_front().unwrap()
             }
@@ -263,6 +266,121 @@ fn inventory_projects_on_the_wire_and_preserves_a_missing_field() {
             format!("{prefix}&%24top=2&%24skip=0"),
             format!("{prefix}&%24top=2&%24skip=1")
         ]
+    );
+}
+
+#[test]
+fn projected_rest_scans_and_relationships_share_a_discovery_revision() {
+    const VIRTUAL: &str = "/Tenant/Apps/front";
+    const DETACHED: &str = "/Tenant/Apps/other";
+    let pools = collection(
+        json!([{
+            "name": "backend", "partition": "Tenant", "fullPath": POOL, "description": "checkout",
+            "generation": 15
+        }]),
+        1,
+    );
+    let listeners = json!({
+        "kind": "tm:ltm:virtual:virtualcollectionstate", "totalItems": 2, "items": [
+            {"name": "front", "partition": "Tenant", "fullPath": VIRTUAL, "pool": POOL, "generation": 8},
+            {"name": "other", "partition": "Tenant", "fullPath": DETACHED,
+             "pool": "/Tenant/Apps/missing", "generation": 2}
+        ]
+    });
+    let fixture = Fixture {
+        replies: Mutex::new(VecDeque::from([(200, pools), (200, listeners)])),
+        ..Fixture::default()
+    };
+    let call = Call::new();
+    let reader = ManagedReads::connect(&call, &fixture).unwrap();
+    let pools = reader.inventory(&call, &inventory()).unwrap();
+    let listeners = reader
+        .inventory(
+            &call,
+            &InventoryRequest {
+                kind: Kind::new("ltm/virtual"),
+                fields: ["default-pool".into()].into(),
+                ..inventory()
+            },
+        )
+        .unwrap();
+    let oldest = pools.read_at.min(listeners.read_at);
+    let captured = ProjectedSnapshot::new(&call, [pools, listeners]).unwrap();
+    let pinned = captured.snapshot();
+    let query = |kind| Query {
+        kind: Kind::new(kind),
+        partition: Some("Tenant".into()),
+        fields: None,
+    };
+    let pool_scan = pinned.scan(&call, query("ltm/pool")).unwrap();
+    let listener_scan = captured
+        .snapshot()
+        .scan(&call, query("ltm/virtual"))
+        .unwrap();
+    let pool_page = pool_scan.page(&call, NonZeroUsize::MIN, None).unwrap();
+    let listener_page = listener_scan.page(&call, NonZeroUsize::MIN, None).unwrap();
+    assert_eq!(pool_page.revision, listener_page.revision);
+    assert_eq!(pool_scan.read_at(), Some(oldest));
+    assert!(!pool_scan.is_complete() && !listener_scan.is_complete());
+    assert_eq!(captured.identity().member, "machineId:east");
+    let front = ObjectRef::new(Kind::new("ltm/virtual"), VIRTUAL);
+    let detached = ObjectRef::new(Kind::new("ltm/virtual"), DETACHED);
+    assert_eq!(
+        pinned.link(&front, "default-pool").unwrap().reference(),
+        pool_page.rows[0].key()
+    );
+    assert_eq!(
+        pinned.link(&detached, "default-pool").unwrap_err().reason,
+        Reason::NotLoaded
+    );
+    assert_eq!(
+        pinned.link(&front, "rules").unwrap_err().reason,
+        Reason::NotLoaded
+    );
+    assert_eq!(pool_page.rows[0].provenance().revision, Some(15));
+    assert_eq!(fixture.inventory_requests.lock().unwrap().len(), 2);
+}
+
+#[test]
+fn inventory_snapshot_rejects_mixed_authorities_and_duplicate_keys() {
+    let reply = collection(
+        json!([{"name": "backend", "partition": "Tenant", "fullPath": POOL, "generation": 15}]),
+        1,
+    );
+    let fixture = Fixture::default();
+    let call = Call::new();
+    let reader = ManagedReads::connect(&call, &fixture).unwrap();
+    let capture = || {
+        fixture
+            .replies
+            .lock()
+            .unwrap()
+            .push_back((200, reply.clone()));
+        reader.inventory(&call, &inventory()).unwrap()
+    };
+    let mut wrong_authority = capture();
+    wrong_authority.authority = "another-site".into();
+    let mut wrong_build = capture();
+    wrong_build.identity.build = "another-build".into();
+    let mut wrong_row = capture();
+    wrong_row.observations[0].authority = "another-site".into();
+    for (second, error) in [
+        (wrong_authority, "bigip.inventory.authority"),
+        (wrong_build, "bigip.device.identity-changed"),
+        (wrong_row, "bigip.inventory.authority"),
+        (capture(), "bigip.inventory.duplicate"),
+    ] {
+        let failure = ProjectedSnapshot::new(&call, [capture(), second]).unwrap_err();
+        assert_eq!(failure.class, Class::Integrity);
+        assert_eq!(failure.code, error);
+    }
+    let cancelled = Call::new();
+    cancelled.cancel();
+    assert_eq!(
+        ProjectedSnapshot::new(&cancelled, [capture()])
+            .unwrap_err()
+            .class,
+        Class::Cancelled
     );
 }
 

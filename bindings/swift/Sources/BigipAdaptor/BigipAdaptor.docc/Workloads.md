@@ -27,6 +27,22 @@ or `Device.iappsLXCreation(_:templateID:generation:inputs:owner:requestID:)`
 to draft those workload types. Each takes a reviewed template and a
 versioned secret token for the inputs. The draft admits no run.
 
+## Review an AS3 tenant
+
+Pass the ADC declaration, exact tenant name and explicit workload owner to
+`Device.as3Workload(_:tenant:owner:requestID:)`. Drafting is local. AS3 owns
+the whole tenant partition and can delete objects that the declaration omits.
+
+```swift
+let draft = try device.as3Workload(declaration, tenant: "Shop", owner: "payments")
+try await draft.compare()
+let proposal = try draft.preview()
+```
+
+Comparison requires write permission. AS3 can create temporary objects and
+record the comparison on the device. Inspect the preview and qualify the
+draft before submitting it through a configured journal.
+
 The [application schema](https://bitwisecook.github.io/bigip-control-rs/docs/design/application-schema.html)
 describes the application document and its resource shapes.
 The [checkout workload](https://bitwisecook.github.io/bigip-control-rs/docs/design/checkout-workload.html)
