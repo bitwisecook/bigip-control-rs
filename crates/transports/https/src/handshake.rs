@@ -6,9 +6,12 @@
 use std::io::{self, Read, Write};
 use std::net::{SocketAddr, TcpStream};
 use std::sync::Arc;
-use std::time::{Duration, Instant, SystemTime};
+use std::time::{Duration, SystemTime};
 
-use bigip_call::{Class, Problem};
+use bigip_call::{
+    Class, Problem,
+    clock::{Instant, wall_time},
+};
 use rustls::client::Resumption;
 use rustls::pki_types::{CertificateDer, DnsName};
 use rustls::{ClientConfig, ClientConnection, HandshakeKind, RootCertStore};
@@ -142,7 +145,7 @@ pub fn verify(
         .checked_add(timeout)
         .filter(|_| !timeout.is_zero())
         .ok_or(Error::Timeout)?;
-    let started_at = SystemTime::now();
+    let started_at = wall_time();
     let stream = TcpStream::connect_timeout(&endpoint, remaining(deadline)?)?;
     let mut socket = DeadlineSocket { stream, deadline };
     while client.is_handshaking() || client.wants_write() {
