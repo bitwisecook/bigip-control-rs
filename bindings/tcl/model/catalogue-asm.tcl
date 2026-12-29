@@ -110,7 +110,7 @@
         slot {slot integer 1 {} {} 0 {}}
         source_port {source-port integer 1 {} {} 0 {}}
         support_id {support-id text 1 {} {} 0 {}}
-        virtual_server_name {virtual-server-name text 1 {} {} 0 {}}
+        virtual_server_name {virtual-server-name link 1 ltm/virtual {} 0 {}}
     }}
     EventsBotIncidents {read {
         anomaly {anomaly texts 1 {} {} 0 {}}
@@ -132,7 +132,7 @@
         request_count {request-count integer 1 {} {} 0 {}}
         source {source text 1 {} {} 0 {}}
         top_i_ps {top-i-ps texts 1 {} {} 0 {}}
-        virtual_server_name {virtual-server-name text 1 {} {} 0 {}}
+        virtual_server_name {virtual-server-name link 1 ltm/virtual {} 0 {}}
     }}
     EventsBruteForceAttacks {read {
         anomaly_attack_type {anomaly-attack-type text 1 {} brute-force-attack 0 {}}
@@ -163,7 +163,7 @@
         total_passed_captcha_challenges {total-passed-captcha-challenges integer 1 {} {} 0 {}}
         total_passed_client_side_integrity_challenges {total-passed-client-side-integrity-challenges integer 1 {} {} 0 {}}
         total_successful_mitigations {total-successful-mitigations integer 1 {} {} 0 {}}
-        virtual_server_name {virtual-server-name text 1 {} {} 0 {}}
+        virtual_server_name {virtual-server-name link 1 ltm/virtual {} 0 {}}
     }}
     EventsIncidents {read {
         average_violation_rating {average-violation-rating integer 1 {} {} 0 {}}
@@ -184,7 +184,7 @@
         request_count {request-count integer 1 {} {} 0 {}}
         request_references {request-references texts 1 {} {} 0 {}}
         requests_blocked_percent {requests-blocked-percent integer 1 {} {} 0 {}}
-        virtual_server_name {virtual-server-name text 1 {} {} 0 {}}
+        virtual_server_name {virtual-server-name link 1 ltm/virtual {} 0 {}}
     }}
     EventsRequests {read {
         accept_status {accept-status text 1 {} {} 0 {}}
@@ -252,7 +252,7 @@
         url {url text 1 {} {} 0 {}}
         username {username text 1 {} {} 0 {}}
         violations {violations texts 1 {} {} 0 {}}
-        virtual_server_name {virtual-server-name text 1 {} {} 0 {}}
+        virtual_server_name {virtual-server-name link 1 ltm/virtual {} 0 {}}
         web_socket_message_type {web-socket-message-type text 1 {} continuation 0 {}}
         web_socket_message_type_enums {web-socket-message-type-enums texts 1 {} {} 0 {}}
     }}
@@ -585,6 +585,19 @@
         deception_response_pages {deception-response-pages parts 1 asm/policy/deception-response-page {} 0 {}}
         microservices {microservices parts 1 asm/policy/microservice {} 0 {}}
         sections {sections parts 1 asm/policy/section {} 0 {}}
+        created_datetime {created-datetime time 0 {} {} 0 {}}
+        creator_name {creator-name link 0 auth/user {} 0 {}}
+        has_parent {has-parent flag 0 {} {} 0 {}}
+        id {id text 0 {} {} 0 {}}
+        managed_by_bewaf {managed-by-bewaf flag 0 {} {} 0 {}}
+        manual_virtual_servers {manual-virtual-servers texts 0 {} {} 0 {}}
+        modifier_name {modifier-name link 0 auth/user {} 0 {}}
+        policy_builder {policy-builder switch 0 {} {enabled disabled} 1 {}}
+        version_datetime {version-datetime time 0 {} {} 0 {}}
+        version_device_name {version-device-name text 0 {} {} 0 {}}
+        version_last_change {version-last-change text 0 {} {} 0 {}}
+        version_policy_name {version-policy-name link 0 {} {} 0 {}}
+        virtual_servers {virtual-servers texts 0 {} {} 0 {}}
     }}
     PolicyBuildingDisallowedFiletypes {read {
         id {id text 1 {} {} 0 {}}
@@ -994,6 +1007,11 @@
         filter_accuracy_value {filter-accuracy-value text 1 {} {} 0 {}}
         filter_user_defined {filter-user-defined text 1 {} {} 0 {}}
         signatures {signatures text 1 {} {} 0 {}}
+        category {category text 0 {} {} 0 {}}
+        id {id text 0 {} {} 0 {}}
+        last_update_micros {last-update-micros integer 0 {} {} 0 {}}
+        signature_count {signature-count integer 0 {} {} 0 {}}
+        type_enums {type-enums texts 0 {} {} 0 {}}
     }}
     SignatureStatuses {read {
         bot_sigs_added {bot-sigs-added integer 1 {} {} 0 {}}
@@ -1040,6 +1058,24 @@
         rule {rule text 1 {} {} 0 {}}
         keywords {keywords text 0 {} {} 0 {}}
         tag {tag text 0 {} {} 0 {}}
+        accuracy_enums {accuracy-enums texts 0 {} {} 0 {}}
+        has_cve {has-cve flag 0 {} {} 0 {}}
+        id {id text 0 {} {} 0 {}}
+        matches_within_cookie {matches-within-cookie flag 0 {} {} 0 {}}
+        matches_within_gwt {matches-within-gwt flag 0 {} {} 0 {}}
+        matches_within_header {matches-within-header flag 0 {} {} 0 {}}
+        matches_within_json {matches-within-json flag 0 {} {} 0 {}}
+        matches_within_parameter {matches-within-parameter flag 0 {} {} 0 {}}
+        matches_within_plain_text {matches-within-plain-text flag 0 {} {} 0 {}}
+        matches_within_request {matches-within-request flag 0 {} {} 0 {}}
+        matches_within_response {matches-within-response flag 0 {} {} 0 {}}
+        matches_within_uri {matches-within-uri flag 0 {} {} 0 {}}
+        matches_within_xml {matches-within-xml flag 0 {} {} 0 {}}
+        revision {revision text 0 {} {} 0 {}}
+        risk_enums {risk-enums texts 0 {} {} 0 {}}
+        signature_id {signature-id integer 0 {} {} 0 {}}
+        signature_type_enums {signature-type-enums texts 0 {} {} 0 {}}
+        tag_policy {tag-policy text 0 {} {} 0 {}}
     }}
     SubViolationsEvasions {read {
         allow_microservice_override {allow-microservice-override flag 1 {} {} 0 {}}
@@ -1515,7 +1551,7 @@
         profile_name {profile-name text 1 {} {} 0 {}}
         profile_type {profile-type words 1 {} {access botdefenseasm http ipip tcp websecurity} 0 {}}
         profile_type_enums {profile-type-enums texts 1 {} {} 0 {}}
-        virtual_server_name {virtual-server-name text 1 {} {} 0 {}}
+        virtual_server_name {virtual-server-name link 1 ltm/virtual {} 0 {}}
     }}
     WebappLanguage {refer {
     }}

@@ -346,6 +346,23 @@
  */
 
 /**
+ * @page cpp_cached_drivers_example Use a cache and a list of drivers
+ *
+ * The program shows the pools of a device from a cache, and then from the device. It changes
+ * nothing. Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and BIGIP_KNOWN_HOSTS. From the Unix
+ * SDK folder, compile the program and run it:
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude cpp/examples/adaptor/cached_drivers.cpp lib/libbigip-control.a -lpthread -ldl -lm -o cpp_cached_drivers
+ * ./cpp_cached_drivers
+ * @endcode
+ *
+ * bigip::Driver::list() joins the drivers of one device, and bigip::Driver::cached() keeps the
+ * answers. A write never uses a kept answer.
+ *
+ * @include cached_drivers.cpp
+ */
+
+/**
  * @page cpp_virtual_configuration_example Read a virtual server's configuration
  *
  * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. From the Unix SDK folder, compile

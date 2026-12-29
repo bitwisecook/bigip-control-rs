@@ -1048,6 +1048,8 @@ export const {
     ["size", "size", "integer"],
     ["sourcePath", "source-path", "text"],
     ["updatedBy", "updated-by", "link", { to: ["auth/user"], fixed: true }],
+    ["acmeProvider", "acme-provider", "parts", { to: ["sys/file/ssl-key/acme-provider"], fixed: true }],
+    ["certOrderManager", "cert-order-manager", "parts", { to: ["sys/file/ssl-key/cert-order-manager"], fixed: true }],
   ]],
   ["FileSslKeyAcmeProvider", "sys/file/ssl-key/acme-provider", "refer", []],
   ["FileSslKeyCertOrderManager", "sys/file/ssl-key/cert-order-manager", "read", [
@@ -1236,7 +1238,7 @@ export const {
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
     ["arguments", "arguments", "text"],
     ["description", "description", "text"],
-    ["firstOccurrence", "first-occurrence", "time"],
+    ["firstOccurrence", "first-occurrence", "time", { words: ["epoch"] }],
     ["interval", "interval", "integer"],
     ["lastOccurrence", "last-occurrence", "time"],
     ["script", "script", "link", { to: ["sys/icall/script"] }],

@@ -23,8 +23,10 @@ use crate::policy_text;
 pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
     match (one, other) {
         // REST gives a time as text in UTC, and the view has its seconds.
-        (Value::Integer(at), Value::Text(text)) | (Value::Text(text), Value::Integer(at)) => {
-            Form::Time.read(text) == Value::Integer(*at)
+        (Value::Integer(at), Value::Text(text)) | (Value::Text(text), Value::Integer(at))
+            if Form::Time.read(text) == Value::Integer(*at) =>
+        {
+            true
         }
         (Value::Text(one), Value::Text(other))
             if matches!(kind.path().as_str(), "ltm/rule" | "cli/script")
@@ -221,7 +223,9 @@ fn short(name: &str) -> String {
 fn is_set(kind: &Kind, field: &str) -> bool {
     matches!(
         (kind.path().as_str(), field),
-        ("ltm/virtual", "vlans") | ("ltm/snatpool", "members")
+        ("ltm/virtual", "vlans")
+            | ("ltm/snatpool", "members")
+            | ("ltm/profile/client-ssl", "cert-extension-includes")
     )
 }
 
@@ -259,6 +263,19 @@ fn all_of(text: &str) -> Option<BTreeSet<&str>> {
 mod tests {
     use super::*;
 
+    /// BIG-IP gives these extensions in one order, whatever order was written.
+    #[test]
+    fn the_order_of_the_extensions_of_a_certificate_has_no_meaning() {
+        let list = |words: &[&str]| Value::List(words.iter().map(|w| (*w).into()).collect());
+        let kind = Kind::new("ltm/profile/client-ssl");
+        let written = list(&["key-usage", "basic-constraints"]);
+        let state = FieldState::explicit(list(&["basic-constraints", "key-usage"]));
+        assert!(shows(&kind, "cert-extension-includes", &state, &written));
+        let fewer = list(&["key-usage"]);
+        assert!(!shows(&kind, "cert-extension-includes", &state, &fewer));
+        assert!(!shows(&kind, "hello-extension-includes", &state, &written));
+    }
+
     #[test]
     fn a_time_as_text_is_the_same_as_its_seconds() {
         let handler = Kind::new("sys/icall/handler/periodic");
@@ -268,8 +285,13 @@ mod tests {
             assert_eq!(same(&handler, "first-occurrence", &text, &at), equal);
             assert_eq!(same(&handler, "first-occurrence", &at, &text), equal);
         }
-        let ratio = same(&handler, "interval", &"60".into(), &Value::Integer(60));
-        assert!(!ratio);
+        // A number as text is still the number.
+        assert!(same(
+            &handler,
+            "interval",
+            &"60".into(),
+            &Value::Integer(60)
+        ));
     }
 
     #[test]

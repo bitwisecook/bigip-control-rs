@@ -3352,8 +3352,13 @@ bigip_asm_events_bot_defense_events_get_support_id(bigip_asm_events_bot_defense_
 }
 /** virtual-server-name. */
 static inline bigip_got bigip_asm_events_bot_defense_events_get_virtual_server_name(
+    bigip_asm_events_bot_defense_events object, bigip_ltm_virtual *target, bigip_error **error) {
+    return bigip_model_link(object.object, "virtual-server-name", &target->object, error);
+}
+/** The full path that `virtual-server-name` gives. */
+static inline bigip_got bigip_asm_events_bot_defense_events_get_virtual_server_name_name(
     bigip_asm_events_bot_defense_events object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "virtual-server-name", value, error);
+    return bigip_model_link_name(object.object, "virtual-server-name", value, error);
 }
 
 // asm/events/bot-incidents
@@ -3495,10 +3500,14 @@ bigip_asm_events_bot_incidents_get_top_i_ps(bigip_asm_events_bot_incidents objec
     return bigip_model_texts(object.object, "top-i-ps", value, error);
 }
 /** virtual-server-name. */
-static inline bigip_got
-bigip_asm_events_bot_incidents_get_virtual_server_name(bigip_asm_events_bot_incidents object,
-                                                       const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "virtual-server-name", value, error);
+static inline bigip_got bigip_asm_events_bot_incidents_get_virtual_server_name(
+    bigip_asm_events_bot_incidents object, bigip_ltm_virtual *target, bigip_error **error) {
+    return bigip_model_link(object.object, "virtual-server-name", &target->object, error);
+}
+/** The full path that `virtual-server-name` gives. */
+static inline bigip_got bigip_asm_events_bot_incidents_get_virtual_server_name_name(
+    bigip_asm_events_bot_incidents object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "virtual-server-name", value, error);
 }
 
 // asm/events/brute-force-attacks
@@ -3681,8 +3690,13 @@ static inline bigip_got bigip_asm_events_brute_force_attacks_get_total_successfu
 }
 /** virtual-server-name. */
 static inline bigip_got bigip_asm_events_brute_force_attacks_get_virtual_server_name(
+    bigip_asm_events_brute_force_attacks object, bigip_ltm_virtual *target, bigip_error **error) {
+    return bigip_model_link(object.object, "virtual-server-name", &target->object, error);
+}
+/** The full path that `virtual-server-name` gives. */
+static inline bigip_got bigip_asm_events_brute_force_attacks_get_virtual_server_name_name(
     bigip_asm_events_brute_force_attacks object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "virtual-server-name", value, error);
+    return bigip_model_link_name(object.object, "virtual-server-name", value, error);
 }
 
 // asm/events/incidents
@@ -3819,8 +3833,14 @@ bigip_asm_events_incidents_get_requests_blocked_percent(bigip_asm_events_inciden
 /** virtual-server-name. */
 static inline bigip_got
 bigip_asm_events_incidents_get_virtual_server_name(bigip_asm_events_incidents object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "virtual-server-name", value, error);
+                                                   bigip_ltm_virtual *target, bigip_error **error) {
+    return bigip_model_link(object.object, "virtual-server-name", &target->object, error);
+}
+/** The full path that `virtual-server-name` gives. */
+static inline bigip_got
+bigip_asm_events_incidents_get_virtual_server_name_name(bigip_asm_events_incidents object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "virtual-server-name", value, error);
 }
 
 // asm/events/requests
@@ -4234,8 +4254,14 @@ static inline bigip_got bigip_asm_events_requests_get_violations(bigip_asm_event
 /** virtual-server-name. */
 static inline bigip_got
 bigip_asm_events_requests_get_virtual_server_name(bigip_asm_events_requests object,
-                                                  const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "virtual-server-name", value, error);
+                                                  bigip_ltm_virtual *target, bigip_error **error) {
+    return bigip_model_link(object.object, "virtual-server-name", &target->object, error);
+}
+/** The full path that `virtual-server-name` gives. */
+static inline bigip_got
+bigip_asm_events_requests_get_virtual_server_name_name(bigip_asm_events_requests object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "virtual-server-name", value, error);
 }
 /** web-socket-message-type. Default: `continuation`. */
 static inline bigip_got
@@ -6752,6 +6778,96 @@ static inline bigip_got bigip_asm_policy_next_sections(bigip_asm_policy object, 
                                                        bigip_error **error) {
     return bigip_model_next_part(object.object, "sections", "asm/policy/section", cursor,
                                  &part->object, error);
+}
+/** created-datetime. Unit: seconds since 1970. The device sets it. */
+static inline bigip_got bigip_asm_policy_get_created_datetime(bigip_asm_policy object,
+                                                              time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "created-datetime", value, error);
+}
+/** creator-name. The device sets it. */
+static inline bigip_got bigip_asm_policy_get_creator_name(bigip_asm_policy object,
+                                                          bigip_auth_user *target,
+                                                          bigip_error **error) {
+    return bigip_model_link(object.object, "creator-name", &target->object, error);
+}
+/** The full path that `creator-name` gives. */
+static inline bigip_got bigip_asm_policy_get_creator_name_name(bigip_asm_policy object,
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_link_name(object.object, "creator-name", value, error);
+}
+/** has-parent. */
+static inline bigip_got bigip_asm_policy_get_has_parent(bigip_asm_policy object, bool *value,
+                                                        bigip_error **error) {
+    return bigip_model_flag(object.object, "has-parent", value, error);
+}
+/** id. */
+static inline bigip_got bigip_asm_policy_get_id(bigip_asm_policy object, const char **value,
+                                                bigip_error **error) {
+    return bigip_model_text(object.object, "id", value, error);
+}
+/** managed-by-bewaf. */
+static inline bigip_got bigip_asm_policy_get_managed_by_bewaf(bigip_asm_policy object, bool *value,
+                                                              bigip_error **error) {
+    return bigip_model_flag(object.object, "managed-by-bewaf", value, error);
+}
+/** manual-virtual-servers. */
+static inline bigip_got bigip_asm_policy_get_manual_virtual_servers(bigip_asm_policy object,
+                                                                    bigip_texts *value,
+                                                                    bigip_error **error) {
+    return bigip_model_texts(object.object, "manual-virtual-servers", value, error);
+}
+/** modifier-name. The device sets it. */
+static inline bigip_got bigip_asm_policy_get_modifier_name(bigip_asm_policy object,
+                                                           bigip_auth_user *target,
+                                                           bigip_error **error) {
+    return bigip_model_link(object.object, "modifier-name", &target->object, error);
+}
+/** The full path that `modifier-name` gives. */
+static inline bigip_got bigip_asm_policy_get_modifier_name_name(bigip_asm_policy object,
+                                                                const char **value,
+                                                                bigip_error **error) {
+    return bigip_model_link_name(object.object, "modifier-name", value, error);
+}
+/** policy-builder. */
+static inline bigip_got bigip_asm_policy_get_policy_builder(bigip_asm_policy object, bool *value,
+                                                            bigip_error **error) {
+    return bigip_model_flag(object.object, "policy-builder", value, error);
+}
+/** version-datetime. Unit: seconds since 1970. The device sets it. */
+static inline bigip_got bigip_asm_policy_get_version_datetime(bigip_asm_policy object,
+                                                              time_t *value, bigip_error **error) {
+    return bigip_model_time(object.object, "version-datetime", value, error);
+}
+/** version-device-name. */
+static inline bigip_got bigip_asm_policy_get_version_device_name(bigip_asm_policy object,
+                                                                 const char **value,
+                                                                 bigip_error **error) {
+    return bigip_model_text(object.object, "version-device-name", value, error);
+}
+/** version-last-change. */
+static inline bigip_got bigip_asm_policy_get_version_last_change(bigip_asm_policy object,
+                                                                 const char **value,
+                                                                 bigip_error **error) {
+    return bigip_model_text(object.object, "version-last-change", value, error);
+}
+/** version-policy-name. */
+static inline bigip_got bigip_asm_policy_get_version_policy_name(bigip_asm_policy object,
+                                                                 bigip_object *target,
+                                                                 bigip_error **error) {
+    return bigip_model_link(object.object, "version-policy-name", target, error);
+}
+/** The full path that `version-policy-name` gives. */
+static inline bigip_got bigip_asm_policy_get_version_policy_name_name(bigip_asm_policy object,
+                                                                      const char **value,
+                                                                      bigip_error **error) {
+    return bigip_model_link_name(object.object, "version-policy-name", value, error);
+}
+/** virtual-servers. */
+static inline bigip_got bigip_asm_policy_get_virtual_servers(bigip_asm_policy object,
+                                                             bigip_texts *value,
+                                                             bigip_error **error) {
+    return bigip_model_texts(object.object, "virtual-servers", value, error);
 }
 
 /** True, and the edit, if the key has the kind `asm/policy`. The edit borrows the transaction and
@@ -14473,6 +14589,35 @@ static inline bigip_got bigip_asm_signature_sets_get_signatures(bigip_asm_signat
                                                                 bigip_error **error) {
     return bigip_model_text(object.object, "signatures", value, error);
 }
+/** category. Default: `User-defined`. */
+static inline bigip_got bigip_asm_signature_sets_get_category(bigip_asm_signature_sets object,
+                                                              const char **value,
+                                                              bigip_error **error) {
+    return bigip_model_text(object.object, "category", value, error);
+}
+/** id. */
+static inline bigip_got bigip_asm_signature_sets_get_id(bigip_asm_signature_sets object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "id", value, error);
+}
+/** last-update-micros. Default: `0`. */
+static inline bigip_got
+bigip_asm_signature_sets_get_last_update_micros(bigip_asm_signature_sets object, int64_t *value,
+                                                bigip_error **error) {
+    return bigip_model_integer(object.object, "last-update-micros", value, error);
+}
+/** signature-count. Default: `0`. */
+static inline bigip_got
+bigip_asm_signature_sets_get_signature_count(bigip_asm_signature_sets object, int64_t *value,
+                                             bigip_error **error) {
+    return bigip_model_integer(object.object, "signature-count", value, error);
+}
+/** type-enums. */
+static inline bigip_got bigip_asm_signature_sets_get_type_enums(bigip_asm_signature_sets object,
+                                                                bigip_texts *value,
+                                                                bigip_error **error) {
+    return bigip_model_texts(object.object, "type-enums", value, error);
+}
 
 /** True, and the edit, if the key has the kind `asm/signature-sets`. The edit borrows the
  * transaction and the key. */
@@ -15010,6 +15155,110 @@ static inline bigip_got bigip_asm_signatures_get_keywords(bigip_asm_signatures o
 static inline bigip_got bigip_asm_signatures_get_tag(bigip_asm_signatures object,
                                                      const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "tag", value, error);
+}
+/** accuracy-enums. */
+static inline bigip_got bigip_asm_signatures_get_accuracy_enums(bigip_asm_signatures object,
+                                                                bigip_texts *value,
+                                                                bigip_error **error) {
+    return bigip_model_texts(object.object, "accuracy-enums", value, error);
+}
+/** has-cve. Default: `false`. */
+static inline bigip_got bigip_asm_signatures_get_has_cve(bigip_asm_signatures object, bool *value,
+                                                         bigip_error **error) {
+    return bigip_model_flag(object.object, "has-cve", value, error);
+}
+/** id. */
+static inline bigip_got bigip_asm_signatures_get_id(bigip_asm_signatures object, const char **value,
+                                                    bigip_error **error) {
+    return bigip_model_text(object.object, "id", value, error);
+}
+/** matches-within-cookie. Default: `false`. */
+static inline bigip_got bigip_asm_signatures_get_matches_within_cookie(bigip_asm_signatures object,
+                                                                       bool *value,
+                                                                       bigip_error **error) {
+    return bigip_model_flag(object.object, "matches-within-cookie", value, error);
+}
+/** matches-within-gwt. Default: `false`. */
+static inline bigip_got bigip_asm_signatures_get_matches_within_gwt(bigip_asm_signatures object,
+                                                                    bool *value,
+                                                                    bigip_error **error) {
+    return bigip_model_flag(object.object, "matches-within-gwt", value, error);
+}
+/** matches-within-header. Default: `false`. */
+static inline bigip_got bigip_asm_signatures_get_matches_within_header(bigip_asm_signatures object,
+                                                                       bool *value,
+                                                                       bigip_error **error) {
+    return bigip_model_flag(object.object, "matches-within-header", value, error);
+}
+/** matches-within-json. Default: `false`. */
+static inline bigip_got bigip_asm_signatures_get_matches_within_json(bigip_asm_signatures object,
+                                                                     bool *value,
+                                                                     bigip_error **error) {
+    return bigip_model_flag(object.object, "matches-within-json", value, error);
+}
+/** matches-within-parameter. Default: `false`. */
+static inline bigip_got
+bigip_asm_signatures_get_matches_within_parameter(bigip_asm_signatures object, bool *value,
+                                                  bigip_error **error) {
+    return bigip_model_flag(object.object, "matches-within-parameter", value, error);
+}
+/** matches-within-plain-text. Default: `false`. */
+static inline bigip_got
+bigip_asm_signatures_get_matches_within_plain_text(bigip_asm_signatures object, bool *value,
+                                                   bigip_error **error) {
+    return bigip_model_flag(object.object, "matches-within-plain-text", value, error);
+}
+/** matches-within-request. Default: `false`. */
+static inline bigip_got bigip_asm_signatures_get_matches_within_request(bigip_asm_signatures object,
+                                                                        bool *value,
+                                                                        bigip_error **error) {
+    return bigip_model_flag(object.object, "matches-within-request", value, error);
+}
+/** matches-within-response. Default: `false`. */
+static inline bigip_got
+bigip_asm_signatures_get_matches_within_response(bigip_asm_signatures object, bool *value,
+                                                 bigip_error **error) {
+    return bigip_model_flag(object.object, "matches-within-response", value, error);
+}
+/** matches-within-uri. Default: `false`. */
+static inline bigip_got bigip_asm_signatures_get_matches_within_uri(bigip_asm_signatures object,
+                                                                    bool *value,
+                                                                    bigip_error **error) {
+    return bigip_model_flag(object.object, "matches-within-uri", value, error);
+}
+/** matches-within-xml. Default: `false`. */
+static inline bigip_got bigip_asm_signatures_get_matches_within_xml(bigip_asm_signatures object,
+                                                                    bool *value,
+                                                                    bigip_error **error) {
+    return bigip_model_flag(object.object, "matches-within-xml", value, error);
+}
+/** revision. */
+static inline bigip_got bigip_asm_signatures_get_revision(bigip_asm_signatures object,
+                                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "revision", value, error);
+}
+/** risk-enums. */
+static inline bigip_got bigip_asm_signatures_get_risk_enums(bigip_asm_signatures object,
+                                                            bigip_texts *value,
+                                                            bigip_error **error) {
+    return bigip_model_texts(object.object, "risk-enums", value, error);
+}
+/** signature-id. Default: `0`. */
+static inline bigip_got bigip_asm_signatures_get_signature_id(bigip_asm_signatures object,
+                                                              int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "signature-id", value, error);
+}
+/** signature-type-enums. */
+static inline bigip_got bigip_asm_signatures_get_signature_type_enums(bigip_asm_signatures object,
+                                                                      bigip_texts *value,
+                                                                      bigip_error **error) {
+    return bigip_model_texts(object.object, "signature-type-enums", value, error);
+}
+/** tag-policy. */
+static inline bigip_got bigip_asm_signatures_get_tag_policy(bigip_asm_signatures object,
+                                                            const char **value,
+                                                            bigip_error **error) {
+    return bigip_model_text(object.object, "tag-policy", value, error);
 }
 
 /** True, and the edit, if the key has the kind `asm/signatures`. The edit borrows the transaction
@@ -18913,10 +19162,14 @@ bigip_asm_virtual_server_profiles_get_profile_type_enums(bigip_asm_virtual_serve
     return bigip_model_texts(object.object, "profile-type-enums", value, error);
 }
 /** virtual-server-name. */
-static inline bigip_got
-bigip_asm_virtual_server_profiles_get_virtual_server_name(bigip_asm_virtual_server_profiles object,
-                                                          const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "virtual-server-name", value, error);
+static inline bigip_got bigip_asm_virtual_server_profiles_get_virtual_server_name(
+    bigip_asm_virtual_server_profiles object, bigip_ltm_virtual *target, bigip_error **error) {
+    return bigip_model_link(object.object, "virtual-server-name", &target->object, error);
+}
+/** The full path that `virtual-server-name` gives. */
+static inline bigip_got bigip_asm_virtual_server_profiles_get_virtual_server_name_name(
+    bigip_asm_virtual_server_profiles object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "virtual-server-name", value, error);
 }
 
 // asm/webapp-language

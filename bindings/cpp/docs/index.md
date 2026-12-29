@@ -256,6 +256,44 @@ The tests [kinds_test.cpp](../tests/model/kinds_test.cpp) and
 of the catalogue, `bigip-control-generate cpp bindings/cpp/bigip/model` writes
 the headers again.
 
+## Use a cache and a list of drivers
+
+A cache and a list are drivers too, so they nest in any order:
+
+| Tree | Use |
+| --- | --- |
+| `Driver::list({rest, tmsh})` | A read uses the first driver that answers. The next driver gives the fields that the first does not give, and answers if a request to the first was not sent. A write goes through the first driver that can carry it. |
+| `driver.cached(5min)` | `Device::load` and `Device::names` can give an answer that the cache kept. |
+| `Driver::list({rest.cached(5min), tmsh})` | Only the answers of iControl REST are kept. |
+| `Driver::list({rest, tmsh}).cached(5min)` | The joined answers are kept. |
+
+This program puts a cache in front of a list:
+
+<!-- example: source bindings/cpp/examples/adaptor/cached_drivers.cpp -->
+
+- **A cache is your choice.** Without one, nothing is kept. You give the maximum age, and
+  the memory if 64 MiB is not right. The data is in memory only, and secret values are not
+  in it.
+- **A write never uses a cache.** A transaction, its readback, an adoption and a recovery
+  read from the device. Each write, file transfer and ConfigSync push of this adaptor
+  empties the caches of all its devices. While a write runs or is in doubt, the caches of
+  its device give nothing.
+- **A cache does not see a change by another program,** such as the Configuration utility
+  or a ConfigSync that starts on a peer. Give `load`
+  a shorter `LoadOptions::max_age`, or 0 for an answer of the device. `Device::clear_caches`
+  empties the caches.
+- **A view can have answers of different ages.** `View::read_at` gives the time of the oldest one.
+- **An archive does not go into a cache.** The driver opens the file one time, so open a
+  new adaptor for a file that changed.
+- **All drivers of a list must reach one device.** The list compares the version, the build
+  and the base MAC before it uses a second driver, and before each write. If they are
+  different, the code is `bigip.device.identity-changed`. If the account of a driver cannot
+  see the base MAC, that driver cannot write in a list. The code is
+  `bigip.device.identity-unknown`.
+- **Each driver has a name,** such as `rest` or `tmsh`, and the journal keeps the name for
+  each change. Give a second driver of the same type a name with `Driver::with_name`. A recovery uses
+  the driver with that name. A cache and a list have no name.
+
 ## API reference
 
 The typed API parses BIG-IP addresses. See the [complete C++

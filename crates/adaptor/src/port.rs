@@ -1245,6 +1245,10 @@ pub enum Receipt {
         device: Option<DeviceIdentity>,
         /// The request may have been sent.
         sent: bool,
+        /// The time of the request, in seconds since the Unix epoch.
+        at: Option<u64>,
+        /// The partitions before the request. An earlier version has none.
+        partitions: Option<std::collections::BTreeSet<String>>,
         /// What was there before, if the deployment has temporary files.
         before: Option<bigip_planner::as3::files::FilesBefore>,
         /// The temporary files, after the request had a result.
@@ -1556,6 +1560,8 @@ fn as3_receipt_json(receipt: &Receipt) -> Json {
         task,
         device,
         sent,
+        at,
+        partitions,
         before,
         files,
     } = receipt
@@ -1563,7 +1569,8 @@ fn as3_receipt_json(receipt: &Receipt) -> Json {
         return Json::Null;
     };
     json!({"as3": {
-        "task": task, "device": device, "sent": sent, "before": before, "files": files,
+        "task": task, "device": device, "sent": sent, "at": at, "partitions": partitions,
+        "before": before, "files": files,
     }})
 }
 
@@ -1572,6 +1579,8 @@ fn read_as3_receipt(body: &Json) -> Option<Receipt> {
         task: body["task"].as_str().map(str::to_owned),
         device: read_appliance_identity(&body["device"]),
         sent: body["sent"].as_bool()?,
+        at: body["at"].as_u64(),
+        partitions: serde_json::from_value(body["partitions"].clone()).ok()?,
         before: serde_json::from_value(body["before"].clone()).ok()?,
         files: serde_json::from_value(body["files"].clone()).ok()?,
     })
@@ -2611,13 +2620,18 @@ pub fn in_switch(unit: &Unit) -> bool {
 /// The digest of the facts of a whole scope, as every source reads them:
 /// the presence, each field that a schema describes, and each part. It
 /// leaves out the revision and the origin of a value, which differ between
-/// sources.
+/// sources, and a field whose write is not proven, which some sources leave out.
 #[must_use]
 pub fn scope_digest(object: Option<&Observation>) -> String {
     fn feed(hash: &mut Sha256, object: &Observation) {
         hash.update(object.key.to_string());
         hash.update(format!("|{:?}|", object.presence));
-        for (name, state) in &object.fields {
+        let known = crate::schema().get(&object.key.kind);
+        let is_unproven = |name: &str| {
+            let field = known.and_then(|known| known.get(name));
+            field.is_some_and(|field| field.unproven_write)
+        };
+        for (name, state) in object.fields.iter().filter(|(name, _)| !is_unproven(name)) {
             let text = match state {
                 FieldState::Known { value, .. } => format!("={value}"),
                 FieldState::ExplicitNull => "null".into(),
@@ -2668,12 +2682,36 @@ pub fn scope_fence_at(
 mod tests {
     use super::*;
 
+    /// REST gives the delay of a member, and the text of tmsh can leave it out.
+    #[test]
+    fn the_fence_has_no_field_that_only_some_sources_give() {
+        let provenance = bigip_object::Provenance {
+            source: "rest".into(),
+            revision: None,
+            complete: true,
+        };
+        let key = ObjectRef::new("ltm/pool", "/P/web").part("ltm/pool/members", "/P/web1:80");
+        let mut member = Observation::present("a", key.clone(), provenance);
+        let set = |member: &mut Observation, field: &str, value: i64| {
+            let value = FieldState::explicit(bigip_object::Value::Integer(value));
+            member.fields.insert(field.into(), value);
+        };
+        set(&mut member, "ratio", 1);
+        let by_text = scope_fence(&key, Some(&member), 1);
+        set(&mut member, "delay-timeout", 0);
+        assert_eq!(by_text, scope_fence(&key, Some(&member), 1));
+        set(&mut member, "ratio", 2);
+        assert_ne!(by_text, scope_fence(&key, Some(&member), 1));
+    }
+
     /// The name of a community is a secret that BIG-IP keeps in clear text. A
     /// password in clear text is still a fault.
     #[test]
     fn a_community_name_in_clear_text_is_as_expected() {
         for (list, field, expected) in [
             ("communities", "community-name", true),
+            ("traps", "community", true),
+            ("traps", "auth-password", false),
             ("users", "auth-password", false),
         ] {
             let owner = ObjectRef::new("sys/snmp", "");

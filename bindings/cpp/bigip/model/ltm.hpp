@@ -15,7 +15,11 @@
  */
 
 namespace bigip::model::apm {
+class EphemeralAuthAccessConfig;
 class PolicyAccessPolicy;
+} // namespace bigip::model::apm
+namespace bigip::model::asm_ {
+class Policy;
 }
 namespace bigip::model::auth {
 class Partition;
@@ -51,6 +55,7 @@ class LogProfile;
 } // namespace bigip::model::security
 namespace bigip::model::sys {
 class ApplicationService;
+class CryptoCertValidatorCrl;
 class CryptoCertValidatorOcsp;
 class FileDataGroup;
 class FileExternalMonitor;
@@ -9231,9 +9236,13 @@ class PolicyRule : public ::bigip::model::Typed<PolicyRule> {
     /** ordinal. */
     ::std::optional<::std::int64_t> ordinal() const { return integer_("ordinal"); }
     /** actions. */
-    ::std::optional<::std::string> actions() const { return text_("actions"); }
+    ::bigip::model::Parts<::bigip::model::ltm::PolicyRuleAction> actions() const {
+        return parts_<::bigip::model::ltm::PolicyRuleAction>("actions", "ltm/policy/rules/actions");
+    }
     /** conditions. */
-    ::std::optional<::std::string> conditions() const { return text_("conditions"); }
+    ::bigip::model::Parts<::bigip::model::ltm::PolicyRuleCondition> conditions() const {
+        return parts_<::bigip::model::ltm::PolicyRuleCondition>("conditions", "ltm/policy/rules/conditions");
+    }
 };
 
 /**
@@ -9389,7 +9398,9 @@ class PolicyRuleAction : public ::bigip::model::Typed<PolicyRuleAction> {
     /** pin. */
     ::std::optional<bool> pin() const { return flag_("pin"); }
     /** policy. */
-    ::std::optional<::std::string> policy() const { return text_("policy"); }
+    ::bigip::model::Link<::bigip::model::asm_::Policy> policy() const {
+        return link_<::bigip::model::asm_::Policy>("policy");
+    }
     /** pool. */
     ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
     /** port. */
@@ -9705,7 +9716,7 @@ class PolicyRuleCondition : public ::bigip::model::Typed<PolicyRuleCondition> {
     /** value. Default: `all`. */
     ::std::optional<bool> value() const { return flag_("value"); }
     /** values. */
-    ::std::optional<::std::string> values() const { return text_("values"); }
+    ::std::optional<::std::vector<::std::string>> values() const { return list_<::std::string>("values"); }
     /** version. Default: `all`. */
     ::std::optional<bool> version() const { return flag_("version"); }
     /** vlan. Default: `all`. */
@@ -10234,6 +10245,8 @@ class PoolMember : public ::bigip::model::Typed<PoolMember> {
     ::bigip::model::Links<::bigip::model::Object> profiles() const {
         return links_<::bigip::model::Object>("profiles");
     }
+    /** delay-timeout. */
+    ::std::optional<::std::int64_t> delay_timeout() const { return integer_("delay-timeout"); }
     /** fqdn. Default: `none`. Only a replacement of the object changes it. */
     ::std::optional<::std::string> fqdn() const { return text_("fqdn"); }
     /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
@@ -11485,6 +11498,8 @@ class ProfileClientSsl : public ::bigip::model::Typed<ProfileClientSsl> {
     }
     /** c3d-ocsp. */
     ::bigip::model::Link<::bigip::model::Object> c3d_ocsp() const { return link_<::bigip::model::Object>("c3d-ocsp"); }
+    /** crl. */
+    ::std::optional<::std::string> crl() const { return text_("crl"); }
     /** cert-key-chain. */
     ::bigip::model::Parts<::bigip::model::ltm::ProfileClientSslCertKeyChain> cert_key_chain() const {
         return parts_<::bigip::model::ltm::ProfileClientSslCertKeyChain>("cert-key-chain",
@@ -17627,8 +17642,16 @@ class ProfileServerSsl : public ::bigip::model::Typed<ProfileServerSsl> {
     }
     /** c3d-cache-forged-cert. */
     ::std::optional<bool> c3d_cache_forged_cert() const { return flag_("c3d-cache-forged-cert"); }
+    /** c3d-cert-lifespan. */
+    ::std::optional<::std::int64_t> c3d_cert_lifespan() const { return integer_("c3d-cert-lifespan"); }
     /** c3d-override-cert-start-date. */
     ::std::optional<bool> c3d_override_cert_start_date() const { return flag_("c3d-override-cert-start-date"); }
+    /** crl. */
+    ::bigip::model::Link<::bigip::model::sys::CryptoCertValidatorCrl> crl() const {
+        return link_<::bigip::model::sys::CryptoCertValidatorCrl>("crl");
+    }
+    /** data-0rtt. */
+    ::std::optional<bool> data_0rtt() const { return flag_("data-0rtt"); }
     /** log-publisher. */
     ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> log_publisher() const {
         return link_<::bigip::model::sys::LogConfigPublisher>("log-publisher");
@@ -22194,10 +22217,22 @@ class Virtual : public ::bigip::model::Typed<Virtual> {
     ::bigip::model::Links<::bigip::model::ltm::TrafficClass> traffic_classes() const {
         return links_<::bigip::model::ltm::TrafficClass>("traffic-classes");
     }
+    /** app-cloud-security-services. */
+    ::std::optional<::std::vector<::std::string>> app_cloud_security_services() const {
+        return list_<::std::string>("app-cloud-security-services");
+    }
+    /** auto-discovery. */
+    ::std::optional<bool> auto_discovery() const { return flag_("auto-discovery"); }
     /** creation-time. Unit: seconds since 1970. The device sets it. */
     ::std::optional<::bigip::model::Time> creation_time() const { return time_("creation-time"); }
+    /** ephemeral-auth-access-config. */
+    ::bigip::model::Link<::bigip::model::apm::EphemeralAuthAccessConfig> ephemeral_auth_access_config() const {
+        return link_<::bigip::model::apm::EphemeralAuthAccessConfig>("ephemeral-auth-access-config");
+    }
     /** last-modified-time. Unit: seconds since 1970. The device sets it. */
     ::std::optional<::bigip::model::Time> last_modified_time() const { return time_("last-modified-time"); }
+    /** parent-name. */
+    ::std::optional<::std::string> parent_name() const { return text_("parent-name"); }
 };
 
 /**

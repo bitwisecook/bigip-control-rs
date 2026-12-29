@@ -845,6 +845,8 @@ fn observe(
             {
                 continue;
             }
+            // A reply without a number does not say that the object has none.
+            Form::Integer if !given && codec::is_unstated(&input.kind, name) => continue,
             // The source does not give the field, such as a field that the
             // device sets, in a saved configuration.
             _ if !given && input.not_given.contains(name) => {
@@ -1021,9 +1023,12 @@ fn is_sealed(text: &str) -> bool {
 pub const ENCRYPTED: &str = "<encrypted>";
 
 /// Whether the device keeps this secret in clear text. BIG-IP does so with the
-/// name of a community of SNMP.
+/// name of a community of SNMP, and with the community of a trap.
 pub(crate) fn keeps_clear(kind: &Kind, field: &str) -> bool {
-    field == "community-name" && kind.path() == "sys/snmp/communities"
+    matches!(
+        (kind.path().as_str(), field),
+        ("sys/snmp/communities", "community-name") | ("sys/snmp/traps", "community")
+    )
 }
 
 /// True for what a secret field shows when the device encrypted it.

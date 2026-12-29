@@ -2836,6 +2836,8 @@ export class PolicyAccessPolicy extends $kinds.KindObject<
       | "subroutine-macro"
     >
     | null;
+  /** oneshot-macro. Default: `false`. */
+  get oneshotMacro(): boolean | null;
 }
 
 /** The fields of `apm/policy/access-policy` that an edit can set. */
@@ -5947,6 +5949,28 @@ export class ProfileAccess extends $kinds.KindObject<
   get domainGroups(): $kinds.Parts<ProfileAccessDomainGroup>;
   /** log-settings. */
   get logSettings(): $kinds.Links<LogSetting>;
+  /** cpc-check-interval. */
+  get cpcCheckInterval(): number | null;
+  /** cpc-inspection-enabled. */
+  get cpcInspectionEnabled(): boolean | null;
+  /** cpc-log-level. */
+  get cpcLogLevel():
+    | $kinds.Word<"critical" | "error" | "trace" | "warning">
+    | null;
+  /** customization-key. */
+  get customizationKey(): string | null;
+  /** enforce-policy. */
+  get enforcePolicy(): boolean | null;
+  /** kerberos-auth-name. */
+  get kerberosAuthName(): string | null;
+  /** named-scope. */
+  get namedScope(): string | null;
+  /** samesite-cookie. */
+  get samesiteCookie(): boolean | null;
+  /** samesite-cookie-attr-value. */
+  get samesiteCookieAttrValue(): $kinds.Word<"lax"> | null;
+  /** webtop-redirect-on-root-uri. */
+  get webtopRedirectOnRootUri(): boolean | null;
 }
 
 /** The fields of `apm/profile/access` that an edit can set. */

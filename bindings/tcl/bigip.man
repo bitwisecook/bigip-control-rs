@@ -45,10 +45,10 @@ write. A driver keeps its own copy, so you can destroy the connection after.
 [call [arg connection] [method with_account] [arg account]]
 Returns a new connection for another account. A driver reads the roles of the account at
 the first qualify, and refuses what they do not permit.
-[call [cmd ::bigip::RestDriver] new [arg connection] [opt {-tmui tmuiDriver}]]
-[call [cmd ::bigip::TmshDriver] new [arg connection] [opt {-tmui tmuiDriver}] [opt {-asm connection}] [opt {-shell connection}]]
-[call [cmd ::bigip::TmctlDriver] new [arg connection]]
-[call [cmd ::bigip::ArchiveDriver] new [arg connection] [opt {-format format}] [opt {-passphrase token}]]
+[call [cmd ::bigip::RestDriver] new [arg connection] [opt {-tmui tmuiDriver}] [opt {-name name}]]
+[call [cmd ::bigip::TmshDriver] new [arg connection] [opt {-tmui tmuiDriver}] [opt {-asm connection}] [opt {-shell connection}] [opt {-name name}]]
+[call [cmd ::bigip::TmctlDriver] new [arg connection] [opt {-name name}]]
+[call [cmd ::bigip::ArchiveDriver] new [arg connection] [opt {-format format}] [opt {-passphrase token}] [opt {-name name}]]
 [call [cmd ::bigip::TmuiDriver] new [arg connection]]
 A driver is the raw interface over a connection. The REST and tmsh drivers read and
 write; the archive driver reads a UCS, an SCF or a QKView. [option -format] is scf, ucs or
@@ -58,6 +58,15 @@ qkview, and without it the driver infers the format. [option -passphrase] is a
 utility writes. [option -asm] gives a tmsh driver the carrier of the /mgmt/tm/asm routes,
 and [option -shell] a shell of the same device, for ZoneRunner. A tmctl driver reads
 statistics over a shell connection. Pair it with a REST or tmsh configuration driver.
+[option -name] gives the driver another name, for the source of a field, errors and the
+journal. The default is its type, such as rest. Two drivers of a device cannot have the same
+name.
+[call [cmd ::bigip::CachedDriver] new [arg driver] [option -max_age] [arg seconds] [opt {-max_bytes bytes}]]
+[call [cmd ::bigip::DriverList] new [arg driver] [opt [arg driver...]]]
+A cache keeps the answers of a driver, in memory only, for a maximum of [option -max_age]
+seconds. The memory has a limit of 64 MiB, or of [option -max_bytes]. A list makes one driver
+from drivers that reach the same device, in order. Both are drivers, so they nest in any
+order. See [sectref {Use a cache and a list of drivers}].
 [call [cmd ::bigip::Adaptor] [method open] [arg drivers] [opt {-providers providers}]]
 Opens an adaptor. [arg drivers] is a dictionary from an authority to its driver, or to a
 list of drivers in order. A read uses the next driver only when the one before it did not
@@ -82,10 +91,18 @@ Continues each run of the journal that has no final outcome. Returns a list of s
 Returns the ref of an object: the list of its catalogue kind and its full name. The class is a
 name such as [const ltm::Pool], or a kind such as [const ltm/pool]. No I/O. Each command that takes
 a ref or a key also takes an object of a view.
-[call [arg device] [method load] [opt {-kinds classes}] [opt {-keys refs}] [opt {-follow paths}] [opt {-partial bool}] [opt {-whole bool}] [opt {-timeout ms}]]
+[call [arg device] [method load] [opt {-kinds classes}] [opt {-keys refs}] [opt {-follow paths}] [opt {-partial bool}] [opt {-whole bool}] [opt {-max_age seconds}] [opt {-timeout ms}]]
 Loads every object of the classes, or the objects of the refs, into a view. [option -follow] also
 loads the objects at the end of the links, such as [const default_pool.monitor]. With
 [option -partial], a kind that the device refuses does not stop the load.
+[option -max_age] is the age that a kept answer of a cache can have. With 0 the device answers.
+[call [arg device] [method names] [arg class] [opt {-timeout ms}]]
+Returns the ref of each object of the class, without its settings. A cache can answer.
+[call [arg device] [method caches]]
+Returns a list with a dictionary for each cache in the driver: [const entries], [const bytes],
+[const hits], [const misses] and [const writes], the writes that run or are in doubt.
+[call [arg device] [method clear_caches]]
+Empties each cache of the device, for example after a change in the Configuration utility.
 [call [arg view] [method get] [arg class] [opt [arg name]]]
 [call [arg view] [method find] [arg class] [opt [arg name]]]
 Return the object of a full path. The only object of a class, such as [const sys::Sshd], needs no
@@ -101,6 +118,9 @@ an error, and never an empty list.
 [call [arg view] [method refused]]
 Return the object of a ref, the authority of the device, and a dictionary from each kind that the
 device refused to its error.
+[call [arg view] [method read_at]]
+Returns the time of the oldest answer in the view, in seconds since 1970, or an empty string if
+the source does not tell it.
 [call [arg view] [method to_dict]]
 [call [arg view] [method differences]]
 Return the view as a dictionary with [const authority], [const objects] and [const differences].
@@ -559,6 +579,21 @@ pool path to the script. One load reads the pool with its members, which are the
 [para]
 To read the policy also, pass --with-monitor.
 [comment {example adaptor/pool_members.tcl}]
+[section {Use a cache and a list of drivers}]
+A cache and a list are drivers too, so they nest in any order. This script puts a cache in
+front of a list of a REST and a tmsh driver. Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD
+and BIGIP_KNOWN_HOSTS.
+[comment {example adaptor/cached_drivers.tcl}]
+[para]
+Only [method load] and [method names] of a device can give a kept answer. A transaction, its
+readback, an adoption and a recovery read from the device. Each write of the adaptor empties
+the caches of all its devices. A cache does not see a change by another program, and it does
+not keep a secret value or the answers of an archive.
+[para]
+A read of a list uses the first driver that answers. The next driver gives the fields that the
+first does not give. A write goes through the first driver that can carry it. All drivers of a
+list must reach one device. If they do not, the error is
+[const bigip.device.identity-changed].
 [section {Read TCP monitor timing}]
 Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Then pass the qualified
 monitor path to the script. The interval and the timeout are in seconds, and the revision

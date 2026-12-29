@@ -13,7 +13,9 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * Attack signature.
@@ -160,6 +162,204 @@ public final class Signatures extends TypedObject implements Named<Signatures> {
      */
     public Optional<String> tag() {
         return readText("tag");
+    }
+
+    /**
+     * accuracy-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> accuracyEnums() {
+        return readList("accuracy-enums", text -> text);
+    }
+
+    /**
+     * has-cve. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> hasCve() {
+        return readFlag("has-cve");
+    }
+
+    /**
+     * id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> id() {
+        return readText("id");
+    }
+
+    /**
+     * matches-within-cookie. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> matchesWithinCookie() {
+        return readFlag("matches-within-cookie");
+    }
+
+    /**
+     * matches-within-gwt. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> matchesWithinGwt() {
+        return readFlag("matches-within-gwt");
+    }
+
+    /**
+     * matches-within-header. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> matchesWithinHeader() {
+        return readFlag("matches-within-header");
+    }
+
+    /**
+     * matches-within-json. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> matchesWithinJson() {
+        return readFlag("matches-within-json");
+    }
+
+    /**
+     * matches-within-parameter. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> matchesWithinParameter() {
+        return readFlag("matches-within-parameter");
+    }
+
+    /**
+     * matches-within-plain-text. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> matchesWithinPlainText() {
+        return readFlag("matches-within-plain-text");
+    }
+
+    /**
+     * matches-within-request. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> matchesWithinRequest() {
+        return readFlag("matches-within-request");
+    }
+
+    /**
+     * matches-within-response. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> matchesWithinResponse() {
+        return readFlag("matches-within-response");
+    }
+
+    /**
+     * matches-within-uri. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> matchesWithinUri() {
+        return readFlag("matches-within-uri");
+    }
+
+    /**
+     * matches-within-xml. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> matchesWithinXml() {
+        return readFlag("matches-within-xml");
+    }
+
+    /**
+     * revision.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> revision() {
+        return readText("revision");
+    }
+
+    /**
+     * risk-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> riskEnums() {
+        return readList("risk-enums", text -> text);
+    }
+
+    /**
+     * signature-id. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong signatureId() {
+        return readInteger("signature-id");
+    }
+
+    /**
+     * signature-type-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> signatureTypeEnums() {
+        return readList("signature-type-enums", text -> text);
+    }
+
+    /**
+     * tag-policy.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> tagPolicy() {
+        return readText("tag-policy");
     }
 
     /** The words of <code>signature-type</code>. */

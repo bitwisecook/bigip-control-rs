@@ -276,9 +276,14 @@ wait_thread_body(Wait *wait)
     case OP_OPEN:
         wait->result = bigip_adaptor_open(wait->subject, wait->argument, call, (bigip_adaptor **) out, error);
         break;
-    case OP_LOAD:
-        ((bigip_load_options *) wait->argument)->call = call;
-        wait->result = bigip_device_load(wait->subject, wait->argument, (bigip_view **) out, error);
+    case OP_LOAD: {
+        Load *load = (Load *) wait->argument;
+        load->options.call = call;
+        wait->result = bigip_device_load_kept(wait->subject, &load->options, load->max_age, (bigip_view **) out, error);
+        break;
+    }
+    case OP_NAMES:
+        wait->result = bigip_device_names(wait->subject, wait->argument, call, (bigip_keys **) out, error);
         break;
     case OP_STATISTICS: {
         const Statistics *statistics = wait->argument;
@@ -380,6 +385,7 @@ free_output(Operation op, void *out)
     switch (op) {
     case OP_OPEN: bigip_adaptor_free(out); break;
     case OP_LOAD: bigip_view_free(out); break;
+    case OP_NAMES: bigip_keys_free(out); break;
     case OP_STATISTICS: case OP_INVOKE: case OP_INVOKE_DRIVERS: bigip_text_free(out); break;
     case OP_QUALIFY: bigip_preview_free(out); break;
     case OP_SUBMIT: case OP_ADAPTOR_RUN: bigip_run_free(out); break;

@@ -36,10 +36,13 @@ int main(int argc, char **argv) {
 
         // Show each object that AS3 makes, changes or deletes.
         // AS3 deletes an object that is in the partition and not in the declaration.
+        // AS3 encrypts each secret again, so no
+        // comparison shows if a secret is another one.
         for (const auto &review : change.tenant_reviews()) {
             std::cout << "AS3 " << review.version << '\n';
             for (const auto &item : review.changes) {
-                std::cout << item.effect << ' ' << item.kind << ' ' << item.path << '\n';
+                const std::string effect = item.only_secrets ? "can't compare the secret of" : item.effect.text();
+                std::cout << effect << ' ' << item.kind << ' ' << item.path << '\n';
             }
         }
 

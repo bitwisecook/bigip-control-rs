@@ -805,12 +805,23 @@ public final class PolicyRuleAction extends TypedObject implements Named<PolicyR
     /**
      * policy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> policy() {
-        return readText("policy");
+    public Optional<io.github.bitwisecook.bigip.model.asm.Policy> policy() {
+        return policyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #policy}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.asm.Policy>> policyLink() {
+        return readLink("policy", io.github.bitwisecook.bigip.model.asm.Policy.class);
     }
 
     /**

@@ -86,12 +86,29 @@ fn a_dry_run_asks_for_the_difference_and_keeps_the_other_controls() {
 
 #[test]
 fn each_request_follows_the_types_of_as3() {
-    for mut request in [shop().dry_run(), shop().deploy("run-1", None), removal()] {
-        let own = request["action"] != "remove";
+    for mut request in [
+        shop().dry_run(),
+        shop().deploy("run-1", None),
+        removal("shop", "run-1", None),
+    ] {
+        let own = request["declaration"]["shop"]["web"].is_object();
         let filled = |protected| fill(&mut request, protected, b"abc");
         assert_eq!(shop().protected().iter().all(filled), own);
         assert_eq!(Schema::as3().check(&request), []);
     }
+}
+
+/// AS3 removes every tenant for `action: remove`, also with a tenant in the path.
+#[test]
+fn a_removal_names_its_tenant_and_leaves_the_others() {
+    let request = removal("shop", "run-1", Some("key"));
+    assert_eq!(
+        request,
+        json!({"class": "AS3", "action": "deploy", "persist": false, "declaration": {
+            "class": "ADC", "schemaVersion": "3.0.0", "id": "run-1", "updateMode": "selective",
+            "shop": {"class": "Tenant", "optimisticLockKey": "key"},
+        }})
+    );
 }
 
 #[test]
@@ -456,6 +473,31 @@ fn the_versions_come_from_the_info_reply() {
     assert!(Info::from_reply(&json!({})).is_err());
 }
 
+/// The reply of 21.1.0.4 for a syntax error in an iRule.
+#[test]
+fn a_script_that_big_ip_does_not_take_is_a_refusal() {
+    let response = "POST http://localhost:8100/mgmt/tm/sys/config merge cli script response=400 body={\"code\":400,\"message\":\"incomplete command\",\"errorStack\":[],\"apiError\":26214401}";
+    let result = json!([{"code": 400, "message": "declaration failed", "response": response, "tenant": "shop"}]);
+    let refused = Some(Outcome::Failed(Failure::Refused));
+    assert_eq!(finished(&result, Value::Null).outcome("shop"), refused);
+}
+
+#[test]
+fn a_word_as_the_code_of_one_task_leaves_the_list_readable() {
+    let odd = json!([{"code": "ECONNRESET", "message": "read ECONNRESET", "tenant": "shop"}]);
+    let good = json!([{"code": 200, "message": "success", "tenant": "shop"}]);
+    let tasks = json!({"items": [{"id": "1", "results": odd}, {"id": "2", "results": good}]});
+    let tasks = Task::list_from_reply(&tasks).unwrap();
+    let outcomes: Vec<_> = tasks
+        .iter()
+        .map(|task| task.outcome("shop").unwrap())
+        .collect();
+    assert_eq!(
+        outcomes,
+        [Outcome::Failed(Failure::Unknown), Outcome::Success]
+    );
+}
+
 #[test]
 fn a_failure_of_a_call_that_as3_makes_proves_nothing() {
     for (code, message, response) in [
@@ -464,6 +506,16 @@ fn a_failure_of_a_call_that_as3_makes_proves_nothing() {
         (422, "declaration failed", "socket hang up"),
         (422, "declaration failed", "response=429 body="),
         (500, "socket hang up", ""),
+        (
+            400,
+            "declaration failed",
+            "run cli script response=400 body={\"code\":400,\"message\":\"x\"}",
+        ),
+        (
+            400,
+            "declaration failed",
+            "/mgmt/tm/sys/config merge cli script response=400 body={\"code\":400,\"message\":\"\"}",
+        ),
     ] {
         let result =
             json!([{"code": code, "message": message, "response": response, "tenant": "shop"}]);

@@ -300,6 +300,17 @@ impl Ssh {
     }
 }
 
+/// The bytes of a file from the appliance. They can have private keys, so
+/// `Debug` gives only their number.
+#[derive(Clone, PartialEq, Eq)]
+pub struct Copied(pub Vec<u8>);
+
+impl fmt::Debug for Copied {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(formatter, "Copied({} bytes)", self.0.len())
+    }
+}
+
 #[derive(Debug, thiserror::Error)]
 #[non_exhaustive]
 pub enum SshError {
@@ -385,9 +396,13 @@ pub enum SshError {
     /// The appliance accepted the command to save a file, and made no file.
     #[error("{path} was not saved: {output}")]
     NotSaved { path: String, output: String },
-    /// The archive that the device saved cannot be read.
+    /// The archive that the device saved cannot be read. The copy is complete,
+    /// so the caller can keep it.
     #[error("cannot read the configuration in the archive")]
-    Archive(#[source] Box<dyn std::error::Error + Send + Sync>),
+    Archive {
+        source: Box<dyn std::error::Error + Send + Sync>,
+        copy: Copied,
+    },
     #[error("the SSH exchange did not finish in {0:?}")]
     Timeout(Duration),
     /// The library could not delete a file that it saved. If the save did not

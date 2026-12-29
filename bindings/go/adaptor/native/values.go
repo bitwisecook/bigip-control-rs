@@ -343,7 +343,12 @@ type View struct {
 	refused      map[string]error
 	index        sync.Once
 	byKey        map[Key]*Observation
+	readAt       time.Time
 }
+
+// ReadAt returns the time of the oldest answer in the view. It is false if the
+// source does not tell it.
+func (view *View) ReadAt() (time.Time, bool) { return view.readAt, !view.readAt.IsZero() }
 
 // retainedView is the view of the library that a load keeps, for an adoption
 // that names the view and for the links between the objects.
@@ -600,6 +605,10 @@ type LoadOptions struct {
 	// Partial keeps the load if the device refuses a kind. [View.Refused] gives
 	// the error of each such kind.
 	Partial bool
+	// MaxAge is the age of the oldest answer of a [CachedDriver] to use, or nil
+	// for the limit of the cache. With new(time.Duration(0)) the device answers,
+	// and the caches keep the new answer.
+	MaxAge *time.Duration
 }
 
 // Adoption is what [Device.Adopt] records.

@@ -69,7 +69,12 @@ func run(ctx context.Context, file, tenant string, apply bool) error {
 	for _, review := range reviews {
 		fmt.Println("AS3", review.Version)
 		for _, item := range review.Changes {
-			fmt.Println(item.Effect, item.Kind, item.Path)
+			// AS3 encrypts each secret again, so no comparison shows if a secret is another one.
+			effect := string(item.Effect)
+			if item.OnlySecrets {
+				effect = "can't compare the secret of"
+			}
+			fmt.Println(effect, item.Kind, item.Path)
 		}
 	}
 

@@ -161,6 +161,13 @@ module BigIP
     end
     private_class_method :new
 
+    # The Time of the oldest answer in the view, or nil for an archive. Without a cache, it is the time
+    # of the load.
+    def read_at
+      milliseconds = native_handle.read_at
+      milliseconds && Time.at(milliseconds / 1000, milliseconds % 1000, :millisecond)
+    end
+
     # The native view. Requires a view from a load.
     def native_handle # :nodoc:
       @handle or raise ArgumentError, "the view is not from a load"

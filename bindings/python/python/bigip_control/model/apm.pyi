@@ -3868,6 +3868,9 @@ class PolicyAccessPolicy(Object):
     @property
     def type(self) -> PolicyAccessPolicyType | None:
         """type. Default: ``access-policy``."""
+    @property
+    def oneshot_macro(self) -> bool | None:
+        """oneshot-macro. Default: ``false``."""
     def _edit(self) -> PolicyAccessPolicyEdit: ...
 
 class PolicyAccessPolicyEdit(Edit):
@@ -8212,6 +8215,20 @@ class ProfileAccessUserIdentityMethod(Word):
     CREDENTIALS = "credentials"
     OAUTH_TOKEN = "oauth-token"
 
+class ProfileAccessCpcLogLevel(Word):
+    """The words of ``ProfileAccess.cpc_log_level``."""
+
+    CRITICAL = "critical"
+    ERROR = "error"
+    TRACE = "trace"
+    WARNING = "warning"
+
+class ProfileAccessSamesiteCookieAttrValue(Word):
+    """The words of ``ProfileAccess.samesite_cookie_attr_value``."""
+
+    LAX = "lax"
+    NONE = "none"
+
 class ProfileAccessLinks(ObjectLinks):
     """The state of each link of a ``apm/profile/access``."""
 
@@ -8390,6 +8407,36 @@ class ProfileAccess(Object):
     @property
     def log_settings(self) -> Links[LogSetting]:
         """log-settings."""
+    @property
+    def cpc_check_interval(self) -> int | None:
+        """cpc-check-interval."""
+    @property
+    def cpc_inspection_enabled(self) -> bool | None:
+        """cpc-inspection-enabled."""
+    @property
+    def cpc_log_level(self) -> ProfileAccessCpcLogLevel | None:
+        """cpc-log-level."""
+    @property
+    def customization_key(self) -> str | None:
+        """customization-key."""
+    @property
+    def enforce_policy(self) -> bool | None:
+        """enforce-policy."""
+    @property
+    def kerberos_auth_name(self) -> str | None:
+        """kerberos-auth-name."""
+    @property
+    def named_scope(self) -> str | None:
+        """named-scope."""
+    @property
+    def samesite_cookie(self) -> bool | None:
+        """samesite-cookie."""
+    @property
+    def samesite_cookie_attr_value(self) -> ProfileAccessSamesiteCookieAttrValue | None:
+        """samesite-cookie-attr-value."""
+    @property
+    def webtop_redirect_on_root_uri(self) -> bool | None:
+        """webtop-redirect-on-root-uri."""
     def _edit(self) -> ProfileAccessEdit: ...
 
 class ProfileAccessEdit(Edit):
@@ -13428,12 +13475,14 @@ __all__ = [
     "PolicyPsyncStatusLinks",
     "PolicyWindowsGroupPolicyFile",
     "ProfileAccess",
+    "ProfileAccessCpcLogLevel",
     "ProfileAccessDomainGroup",
     "ProfileAccessDomainGroupSamesiteCookieAttrValue",
     "ProfileAccessDomainMode",
     "ProfileAccessEdit",
     "ProfileAccessGenerationAction",
     "ProfileAccessLinks",
+    "ProfileAccessSamesiteCookieAttrValue",
     "ProfileAccessScope",
     "ProfileAccessType",
     "ProfileAccessUserIdentityMethod",

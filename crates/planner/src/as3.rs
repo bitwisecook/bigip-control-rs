@@ -120,8 +120,9 @@ pub struct Stored {
     /// The key of the stored declaration. `None` if AS3 does not know the
     /// tenant.
     pub lock_key: Option<String>,
-    /// The stored declaration. `None` if AS3 does not know the tenant, or if
-    /// the declaration has a secret.
+    /// The stored declaration with only the tenant, because a request for
+    /// another tenant changes the rest, also the version of the schema. `None`
+    /// if AS3 does not know the tenant, or if the declaration has a secret.
     pub declaration: Option<Json>,
     /// Each application of a stored declaration that has a secret.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -161,7 +162,6 @@ pub fn applications(
     all.map(|(name, block)| {
         let one = serde_json::json!({
             "class": "ADC",
-            "schemaVersion": declaration["schemaVersion"],
             tenant: {"class": "Tenant", name: block},
         });
         let stored = StoredApplication {
@@ -280,7 +280,9 @@ pub fn effects(operation: &Operation) -> Vec<String> {
     let review = request.and_then(|request| request.review);
     let changes = review.into_iter().flat_map(|review| review.changes);
     let effect = |one: ObjectChange| {
+        let is_open = one.is_only_secrets();
         let what = match one.effect {
+            _ if is_open => "can't compare the secret of",
             Effect::Create => "create",
             Effect::Change => "change",
             Effect::Delete => "delete",

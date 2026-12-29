@@ -330,3 +330,27 @@ fn only_an_application_of_fast_goes_and_not_the_last_one() {
     request.review.as_mut().unwrap().lock_key = None;
     assert_eq!(code(&by_hand, &request), state);
 }
+
+#[test]
+fn a_preview_says_that_a_secret_has_no_comparison() {
+    let found = vec![
+        pool(Effect::Change),
+        change(
+            Effect::Change,
+            "ltm monitor http",
+            "/Shop/A1/probe",
+            &["password"],
+        ),
+    ];
+    let plan = planned(
+        Some(&known(None)),
+        &deploy(review(Some("key-1"), found, vec![])),
+    );
+    assert_eq!(
+        effects(&plan.operations[0]),
+        [
+            "effect: change ltm pool /Shop/A1/web (members)",
+            "effect: can't compare the secret of ltm monitor http /Shop/A1/probe (password)",
+        ]
+    );
+}

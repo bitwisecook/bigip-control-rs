@@ -3,11 +3,11 @@
 
 //! The values that a device has now, beside those of a document.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_application::document::Given;
 use bigip_call::secret;
-use bigip_object::{FieldState, ObjectRef, Observation, Presence, View};
+use bigip_object::{FieldState, Kind, ObjectRef, Observation, Presence, View};
 use bigip_planner::variables;
 use serde_json::Value as Json;
 
@@ -154,6 +154,27 @@ fn effect(now: &FieldState, after: &FieldState) -> Effect {
     }
 }
 
+/// The settings that have the objects of a kind as entries. The name of an SNMP
+/// community is a secret, so only a read of all the entries can find it.
+fn owner(kind: &Kind) -> Option<ObjectRef> {
+    let is_entry = kind.path().starts_with("sys/snmp/");
+    is_entry.then(|| ObjectRef::new(Kind::new("sys/snmp"), ""))
+}
+
+/// Whether an object of the device does not have an entry. `block` is the field
+/// of a nested block.
+fn absent<'v>(
+    object: &Observation,
+    block: Option<&str>,
+) -> Result<Option<&'v Observation>, Unclear> {
+    match block {
+        Some(field) if object.blocks.contains_key(field) => Ok(None),
+        Some(field) if matches!(object.field(field), FieldState::Opaque(_)) => Err(Unclear::Form),
+        None if object.provenance.complete => Ok(None),
+        _ => Err(Unclear::NotRead),
+    }
+}
+
 impl DocumentView {
     /// Whether the document sets fields of the device itself, and no caller gave
     /// its name.
@@ -166,11 +187,36 @@ impl DocumentView {
     /// What to read from the device for [`Self::against`].
     #[must_use]
     pub fn read(&self) -> Read {
-        let shown = self.objects.iter().filter(|one| !one.hidden);
-        let mut names: Vec<_> = shown.filter_map(|one| one.key.clone().ok()).collect();
-        names.sort();
-        names.dedup();
-        Read::keys(names)
+        let keys = self.objects.iter().filter_map(|one| one.key.as_ref().ok());
+        // An entry can have a secret name, which must not be in a request.
+        let names = keys.map(|key| owner(&key.kind).unwrap_or_else(|| key.clone()));
+        Read::keys(names.collect::<BTreeSet<_>>())
+    }
+
+    /// The object of the device for one of the document.
+    fn on_device<'v>(
+        &self,
+        device: &'v View,
+        key: &ObjectRef,
+    ) -> Result<Option<&'v Observation>, Unclear> {
+        let own = self.secret_keys.get(key).unwrap_or(key);
+        let Some(owner) = owner(&own.kind) else {
+            return on_device(device, own);
+        };
+        let Some(owner) = on_device(device, &owner)? else {
+            return Ok(None);
+        };
+        // A source can leave out the folder.
+        let short = |key: &ObjectRef| {
+            let name = key.name.as_deref().unwrap_or_default();
+            let name = name.strip_prefix("/Common/").unwrap_or(name);
+            name.trim_start_matches('/').to_owned()
+        };
+        let mut entries = owner.parts.values();
+        match entries.find(|one| one.key.kind == own.kind && short(&one.key) == short(own)) {
+            None => absent(owner, None),
+            found => Ok(found),
+        }
     }
 
     /// The document with the result of [`Self::against`].
@@ -210,29 +256,36 @@ impl DocumentView {
         changes
     }
 
-    /// Whether other properties are for the entries of this list.
+    /// Whether other properties are for the entries or the block in this one.
     fn has_entries(&self, property: &DocumentProperty) -> bool {
         let mut others = self.properties.iter();
-        property.part.is_none()
-            && others.any(|one| {
-                one.object == property.object && one.field == property.field && one.part.is_some()
-            })
+        others.any(|one| property.is_above(one) && one.part.is_some() && one.part != property.part)
     }
 
     fn pair<'v>(&'v self, device: &'v View, key: &ObjectRef) -> Option<Pair<'v>> {
         let Some(parent) = &key.parent else {
             return Some(Pair {
                 document: self.view.observation(key)?,
-                device: on_device(device, key),
+                device: self.on_device(device, key),
             });
         };
         let above = self.pair(device, parent)?;
-        let own = |object: &'v Observation| object.parts.values().find(|part| part.key == *key);
+        // The parent on the device can have a secret name, so only the entry counts.
+        let own = |object: &'v Observation| {
+            let blocks = object.blocks.values().flatten();
+            let mut all = object.parts.values().chain(blocks);
+            all.find(|one| one.key.kind == key.kind && one.key.name == key.name)
+        };
+        let list = above
+            .document
+            .blocks
+            .iter()
+            .find(|(_, blocks)| blocks.iter().any(|one| one.key.kind == key.kind));
         Some(Pair {
             document: own(above.document)?,
             device: match above.device {
                 Ok(Some(object)) => match own(object) {
-                    None if !object.provenance.complete => Err(Unclear::NotRead),
+                    None => absent(object, list.map(|(name, _)| &**name)),
                     found => Ok(found),
                 },
                 other => other,
@@ -252,7 +305,7 @@ impl DocumentView {
             after: None,
             effect: Effect::Unclear(Unclear::NoName),
         };
-        if property.given == Given::Secret || object.hidden {
+        if property.given == Given::Secret {
             change.effect = Effect::Secret;
             return change;
         }
@@ -283,26 +336,44 @@ impl DocumentView {
     fn extras(&self, device: &View) -> Vec<FieldChange> {
         let mut lists = BTreeMap::new();
         for property in &self.properties {
-            if let Some(part) = &property.part {
-                let place = (property.object, part.kind.clone());
-                lists.entry(place).or_insert(&property.field);
+            let mut part = property.part.as_ref();
+            while let Some((key, parent)) = part.and_then(|key| Some((key, key.parent.as_deref()?)))
+            {
+                let place = (parent.clone(), key.kind.clone());
+                lists
+                    .entry(place)
+                    .or_insert((property.object, &property.field));
+                part = Some(parent);
             }
         }
         let mut extras = vec![];
-        for ((object, kind), field) in lists {
-            let key = self.objects[object].key.as_ref().ok();
-            let Some(pair) = key.and_then(|key| self.pair(device, key)) else {
+        for ((parent, kind), (object, field)) in lists {
+            let Some(pair) = self.pair(device, &parent) else {
                 continue;
             };
-            let entries = pair.device.ok().flatten().into_iter();
-            for entry in entries.flat_map(|one| one.parts.values()) {
-                let mut own = pair.document.parts.values();
-                if entry.key.kind == kind && !own.any(|one| one.key == entry.key) {
+            let entries = |one: &'_ Observation| {
+                let blocks = one.blocks.iter();
+                let blocks = blocks.flat_map(|(name, all)| {
+                    all.iter()
+                        .map(move |one| (Some(name.clone()), one.key.clone()))
+                });
+                let parts = one.parts.values().map(|one| (None, one.key.clone()));
+                let all = parts.chain(blocks).filter(|(_, key)| key.kind == kind);
+                all.collect::<Vec<_>>()
+            };
+            let own = entries(pair.document);
+            let now = pair.device.ok().flatten().map_or_default(entries);
+            for (list, key) in now {
+                if !own.iter().any(|(_, one)| one.name == key.name) {
                     extras.push(FieldChange {
                         paths: vec![],
                         object,
-                        key: Some(entry.key.clone()),
-                        field: field.clone(),
+                        key: Some(
+                            parent
+                                .clone()
+                                .part(key.kind, key.name.as_deref().unwrap_or_default()),
+                        ),
+                        field: list.map_or_else(|| field.clone(), String::from),
                         now: None,
                         after: None,
                         effect: Effect::Extra,

@@ -10,6 +10,7 @@ use serde::Serialize;
 use serde_json::{Map, Value};
 
 use super::check::{join, property};
+use super::values::Hidden;
 use super::{NameSource, ObjectFacts, Schema, Shape, Type};
 
 /// The native objects of a document.
@@ -47,6 +48,9 @@ pub struct DeployedObject {
     pub name: DeployedName,
     /// The name is a secret, and `name` has another text in its place.
     pub hidden: bool,
+    /// The name that is a secret. Use it only to find the object in a view of
+    /// the device, never in a request, a path or a message.
+    pub secret_name: Option<Hidden<String>>,
     /// The fields that the document gives, by their native names. A secret and
     /// a packed value are not here.
     pub fields: Map<String, Value>,
@@ -222,6 +226,7 @@ impl<'a> Walk<'a> {
         let first = self.found.objects.len();
         self.class = class_of(map);
         let hidden = blocks.iter().any(|block| block.secret_name);
+        let secret_name = hidden.then(|| Hidden(key.to_owned()));
         let (key, path) = if hidden {
             self.hidden += 1;
             let key = format!("hidden-{}", self.hidden);
@@ -260,6 +265,7 @@ impl<'a> Walk<'a> {
                     kind: fact.kind.clone(),
                     name,
                     hidden,
+                    secret_name: secret_name.clone(),
                     fields,
                 });
             }

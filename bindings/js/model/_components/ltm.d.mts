@@ -5521,6 +5521,8 @@ export type PoolMemberEntry = {
   readonly "session"?:
     | $.Word<"user-enabled" | "user-disabled" | "monitor-enabled">
     | null;
+  /** delay-timeout. */
+  readonly "delay-timeout"?: number | null;
   /** fqdn. Default: `none`. Only a replacement of the object changes it. */
   readonly "fqdn"?: string | null;
   /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
@@ -6007,6 +6009,8 @@ export type ProfileClientSslSpec<S extends $.Scope = $.Scope> = {
     S,
     "ltm/profile/ocsp-stapling-params" | "sys/crypto/cert-validator/ocsp"
   >;
+  /** crl. */
+  readonly "crl"?: $.Value<S, string>;
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** alert-timeout. */
@@ -8086,8 +8090,14 @@ export type ProfileServerSslSpec<S extends $.Scope = $.Scope> = {
   readonly "c3d-ca-key"?: $.Link<S, "sys/file/ssl-key">;
   /** c3d-cache-forged-cert. */
   readonly "c3d-cache-forged-cert"?: $.Value<S, "enabled" | "disabled">;
+  /** c3d-cert-lifespan. */
+  readonly "c3d-cert-lifespan"?: $.Value<S, number>;
   /** c3d-override-cert-start-date. */
   readonly "c3d-override-cert-start-date"?: $.Value<S, "enabled" | "disabled">;
+  /** crl. */
+  readonly "crl"?: $.Link<S, "sys/crypto/cert-validator/crl">;
+  /** data-0rtt. */
+  readonly "data-0rtt"?: $.Value<S, "disabled" | "enabled">;
   /** log-publisher. */
   readonly "log-publisher"?: $.Link<S, "sys/log-config/publisher">;
   /** log-ssl-c3d-events. */
@@ -8145,6 +8155,7 @@ export type ProfileServerSslUses<S extends $.Scope = $.Scope> = {
   readonly "ca-file"?: $.NameOf<S, "sys/file/ssl-cert">;
   readonly "c3d-ca-cert"?: $.NameOf<S, "sys/file/ssl-cert">;
   readonly "c3d-ca-key"?: $.NameOf<S, "sys/file/ssl-key">;
+  readonly "crl"?: $.NameOf<S, "sys/crypto/cert-validator/crl">;
   readonly "log-publisher"?: $.NameOf<S, "sys/log-config/publisher">;
 };
 
@@ -9483,6 +9494,17 @@ export type VirtualSpec<S extends $.Scope = $.Scope> = {
   readonly "l2-forward"?: $.Value<S, boolean>;
   /** Reject. Rejects traffic addressed to this virtual. Default: `false`. Only a replacement of the object changes it. */
   readonly "reject"?: $.Value<S, boolean>;
+  /** app-cloud-security-services. */
+  readonly "app-cloud-security-services"?: $.Value<S, readonly string[]>;
+  /** auto-discovery. */
+  readonly "auto-discovery"?: $.Value<S, "enabled" | "disabled">;
+  /** ephemeral-auth-access-config. */
+  readonly "ephemeral-auth-access-config"?: $.Link<
+    S,
+    "apm/ephemeral-auth/access-config"
+  >;
+  /** parent-name. */
+  readonly "parent-name"?: $.Value<S, string>;
   /** snat. Legacy SNAT automap setting. Use the source address translation group on supported builds. */
   readonly "snat"?: $.Link<S, "ltm/snatpool", "none" | "automap">;
   /** snatpool. Legacy SNAT pool name. See the source address translation group. */
@@ -9521,6 +9543,10 @@ export type VirtualUses<S extends $.Scope = $.Scope> = {
   readonly "transparent-nexthop"?: $.NameOf<
     S,
     "net/vlan" | "net/vlan-group" | "net/tunnels/tunnel"
+  >;
+  readonly "ephemeral-auth-access-config"?: $.NameOf<
+    S,
+    "apm/ephemeral-auth/access-config"
   >;
   readonly "snat"?: $.NameOf<S, "ltm/snatpool">;
   readonly "snatpool"?: $.NameOf<S, "ltm/snatpool">;

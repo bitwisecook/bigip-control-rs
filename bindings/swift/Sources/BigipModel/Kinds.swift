@@ -141,19 +141,28 @@ extension BigipAdaptor.Device {
     /// - Parameter whole: The account sees every partition, so a missing object is absent.
     /// - Parameter partial: A kind that the device refuses does not fail the load, and
     ///   `View.refused` has it.
+    /// - Parameter maxAge: The greatest age of an answer from a cache. Nil is the limit of the cache, and
+    ///   zero makes the device answer.
     public func load(
         _ type: any TypedObject.Type, _ more: any TypedObject.Type..., follow: [String] = [], whole: Bool = false,
-        partial: Bool = false
+        partial: Bool = false, maxAge: Duration? = nil
     ) async throws -> BigipAdaptor.View {
         try await load(
-            kinds: ([type] + more).map { $0.kind }, follow: follow, whole: whole, partial: partial)
+            kinds: ([type] + more).map { $0.kind }, follow: follow, whole: whole, partial: partial, maxAge: maxAge)
     }
 
     /// Loads objects by name, such as `load(Ltm.Pool.named("/Common/web"))`, or loads objects again.
     public func load(
-        _ target: any Target, _ more: any Target..., follow: [String] = [], whole: Bool = false
+        _ target: any Target, _ more: any Target..., follow: [String] = [], whole: Bool = false,
+        maxAge: Duration? = nil
     ) async throws -> BigipAdaptor.View {
-        try await load(keys: ([target] + more).map(\.ref), follow: follow, whole: whole)
+        try await load(keys: ([target] + more).map(\.ref), follow: follow, whole: whole, maxAge: maxAge)
+    }
+
+    /// Reads the name of each object of a kind, such as `names(Ltm.Pool.self)`, without its settings. A cache
+    /// can answer.
+    public func names<Object: TypedObject>(_ type: Object.Type) async throws -> [Ref<Object>] {
+        try await names(kind: type.kind).map { Ref($0.name) }
     }
 }
 

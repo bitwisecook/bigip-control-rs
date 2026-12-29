@@ -49,6 +49,14 @@ resolver and a credentials function run in Ruby threads of the binding, so they 
 safe in threads. Each error includes BigIP::Error, and
 retryable? is the one retry question. The RBS signatures are in sig/bigip/adaptor.rbs.
 
+== Use a cache and a list of drivers
+
+BigIP::CachedDriver keeps the answers of a driver for a time that you give, and BigIP::DriverList
+makes one driver from drivers that reach the same device. They are drivers too, so they nest in any
+order. A write, its readback and a recovery never use a kept answer.
+
+  :include: adaptor/cached_drivers.rb
+
 == Go from a virtual server to its certificate
 
 A method with the name of a link gives the object at its end. Thus a program goes from a virtual

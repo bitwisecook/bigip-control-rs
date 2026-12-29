@@ -39,7 +39,9 @@ int main(int argc, char **argv) {
         printf("AS3 %s\n", review->version);
         for (size_t j = 0; j < review->change_count; ++j) {
             const bigip_tenant_change *item = &review->changes[j];
-            printf("%s %s %s\n", item->effect, item->kind, item->path);
+            // AS3 encrypts each secret again, so no comparison shows if a secret is another one.
+            const char *effect = item->only_secrets ? "can't compare the secret of" : item->effect;
+            printf("%s %s %s\n", effect, item->kind, item->path);
         }
     }
     bigip_tenant_reviews_free(reviews);

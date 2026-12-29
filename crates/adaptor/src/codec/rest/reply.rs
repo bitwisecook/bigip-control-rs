@@ -239,10 +239,11 @@ fn read_field(
                 }
             }
         }
-        // A list or an object that does not fit the form keeps its JSON form
-        // and stays opaque, so it never reads as a field without a value.
+        // A list or an object that does not fit the form keeps its JSON form,
+        // also when the links to the same objects are beside it.
+        // It stays opaque, so it never reads as a field without a value.
         form if value.is_some_and(|value| !fits(form, value))
-            && !fields.contains_key(&format!("{}Reference", field.rest)) =>
+            && !(matches!(form, Form::Parts(_)) && has_collection(field, fields)) =>
         {
             let text = match value {
                 Some(value @ (Value::Array(_) | Value::Object(_))) => value.to_string(),
@@ -289,6 +290,12 @@ fn read_field(
         }
     }
     Ok(())
+}
+
+/// Whether the reply has the link to the collection of the parts of this field.
+fn has_collection(field: &Field, fields: &Map<String, Value>) -> bool {
+    let link = fields.get(&format!("{}Reference", field.rest));
+    link.is_some_and(Value::is_object)
 }
 
 /// Whether the reader of a form takes this value. It takes parts only from

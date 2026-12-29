@@ -459,7 +459,7 @@ fn no_option_of_the_catalogue_is_without_a_test() {
         let missing: Vec<_> = schema
             .fields
             .iter()
-            .filter(|field| !field.device && field.form.block().is_none())
+            .filter(|field| !field.device && !field.unproven_write && field.form.block().is_none())
             .map(|field| &*field.name)
             .filter(|name| {
                 !rows.iter().any(|row| row.0 == *name)

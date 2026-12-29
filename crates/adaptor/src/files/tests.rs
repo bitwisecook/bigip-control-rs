@@ -97,9 +97,10 @@ impl HttpExchange for Disk {
         }
         let Some(file) = area(Files::download_route).and_then(|p| files.get(&p)) else {
             return Ok(HttpReply {
-                status: 404,
+                // As the lab saw it for a missing file of a bulk area.
+                status: 400,
                 headers: vec![],
-                body: br#"{"code":404,"message":"absent"}"#.to_vec(),
+                body: br#"{"code":400,"message":"absent"}"#.to_vec(),
             });
         };
         let last = end.min(file.len() - 1);
@@ -241,8 +242,8 @@ impl Disk {
                     self.stat_size.lock().unwrap().unwrap_or(file.len())
                 )),
                 None => Ok(ShellReply {
-                    stdout: vec![],
-                    stderr: format!("stat: cannot stat '{path}': {}", self.why()).into(),
+                    stdout: format!("stat: cannot stat '{path}': {}\n", self.why()).into(),
+                    stderr: vec![],
                     exit: Some(1),
                 }),
             }
@@ -256,7 +257,8 @@ impl Disk {
                 .unwrap()
                 .parse()
                 .unwrap();
-            let file = &files[&path];
+            // `dd` gives nothing for a missing file, and its error is thrown away.
+            let file = &files.get(&path).cloned().unwrap_or_default();
             // The start of a UCS shows if it is encrypted.
             let part = if command.contains("bs=512 ") {
                 512
@@ -1300,7 +1302,35 @@ fn the_shell_shows_a_missing_file_and_a_refused_one() {
         let other = transfer.download(&call, &file, 100).unwrap_err();
         for problem in [one, other] {
             assert_eq!((&*problem.code, problem.class), (code, class));
+            assert!(problem.message.contains(disk.why()), "{problem}");
         }
+    }
+}
+
+#[test]
+fn a_missing_file_wins_over_the_refusal_of_a_download() {
+    let disk = Arc::new(Disk::default());
+    disk.db.lock().unwrap().insert(FIPS, "true");
+    let access = admin_bash();
+    let over_rest = || Transfer::new(&access).with_rest(disk.clone(), &access);
+    let get = |transfer: &Transfer, area: &str| {
+        let name = FileName::new("none.ucs").unwrap();
+        let file = transfer.file(&Area::new(area), &name).unwrap();
+        let got = transfer.download(&Call::default(), &file, 100);
+        got.unwrap_err().code
+    };
+    let with_shell = over_rest().with_shell(disk.clone(), &access);
+    for (area, refusal) in [
+        ("ucs", "bigip.artefact.unencrypted"),
+        ("bulk", "bigip.rest.400"),
+    ] {
+        assert_eq!(get(&with_shell, area), "bigip.file.absent");
+        // Without a proof, the problem stays.
+        assert_eq!(get(&over_rest(), area), "bigip.rest.400");
+        disk.denies.store(true, std::sync::atomic::Ordering::SeqCst);
+        assert_eq!(get(&with_shell, area), refusal);
+        disk.denies
+            .store(false, std::sync::atomic::Ordering::SeqCst);
     }
 }
 
@@ -1369,6 +1399,8 @@ fn the_size_and_the_limit_of_a_link_are_those_of_its_file() {
     assert!(disk.files.lock().unwrap().contains_key(target));
 
     disk.files.lock().unwrap().remove(target);
-    assert!(transfer.download(&call, &file, 100).is_err());
-    assert!(transfer.describe(&call, &file).is_err());
+    let lost = transfer.download(&call, &file, 100).unwrap_err();
+    assert_eq!(lost.code, "bigip.file.absent");
+    let lost = transfer.describe(&call, &file).unwrap_err();
+    assert_eq!(lost.code, "bigip.file.absent");
 }

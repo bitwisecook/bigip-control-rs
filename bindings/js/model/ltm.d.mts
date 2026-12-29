@@ -10,6 +10,7 @@
 
 import * as $kinds from "./_kinds.mjs";
 import type * as $apm from "./apm.mjs";
+import type * as $asm from "./asm.mjs";
 import type * as $auth from "./auth.mjs";
 import type * as $cm from "./cm.mjs";
 import type * as $ilx from "./ilx.mjs";
@@ -6735,9 +6736,9 @@ export class PolicyRule extends $kinds.KindObject<
   /** ordinal. */
   get ordinal(): number | null;
   /** actions. */
-  get actions(): string | null;
+  get actions(): $kinds.Parts<PolicyRuleAction>;
   /** conditions. */
-  get conditions(): string | null;
+  get conditions(): $kinds.Parts<PolicyRuleCondition>;
 }
 
 /**
@@ -6750,6 +6751,8 @@ export class PolicyRuleAction extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/policy/rules/actions";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): PolicyRule;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -6889,7 +6892,9 @@ export class PolicyRuleAction extends $kinds.KindObject<
   /** pin. */
   get pin(): boolean | null;
   /** policy. */
-  get policy(): string | null;
+  get policy(): $asm.Policy | null;
+  /** The full path that `policy` gives, also if the load did not read the object. */
+  get policyName(): string | null;
   /** pool. */
   get pool(): Pool | null;
   /** The full path that `pool` gives, also if the load did not read the object. */
@@ -7000,6 +7005,8 @@ export class PolicyRuleCondition extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/policy/rules/conditions";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): PolicyRule;
   /** address. Default: `all`. */
   get address(): boolean | null;
   /** all. Default: `all`. */
@@ -7209,7 +7216,7 @@ export class PolicyRuleCondition extends $kinds.KindObject<
   /** value. Default: `all`. */
   get value(): boolean | null;
   /** values. */
-  get values(): string | null;
+  get values(): readonly string[] | null;
   /** version. Default: `all`. */
   get version(): boolean | null;
   /** vlan. Default: `all`. */
@@ -7473,6 +7480,8 @@ export class PoolMember extends $kinds.KindObject<
   get trafficAccelerationStatus(): string | null;
   /** profiles. */
   get profiles(): $kinds.Links<PoolMemberProfilesTarget>;
+  /** delay-timeout. */
+  get delayTimeout(): number | null;
   /** fqdn. Default: `none`. Only a replacement of the object changes it. */
   get fqdn(): string | null;
   /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
@@ -8114,6 +8123,8 @@ export class ProfileClientSsl extends $kinds.KindObject<
     | null;
   /** The full path that `c3dOcsp` gives, also if the load did not read the object. */
   get c3dOcspName(): string | null;
+  /** crl. */
+  get crl(): string | null;
   /** cert-key-chain. */
   get certKeyChain(): $kinds.Parts<ProfileClientSslCertKeyChain>;
 }
@@ -11322,8 +11333,16 @@ export class ProfileServerSsl extends $kinds.KindObject<
   get c3dCaKeyName(): string | null;
   /** c3d-cache-forged-cert. */
   get c3dCacheForgedCert(): boolean | null;
+  /** c3d-cert-lifespan. */
+  get c3dCertLifespan(): number | null;
   /** c3d-override-cert-start-date. */
   get c3dOverrideCertStartDate(): boolean | null;
+  /** crl. */
+  get crl(): $sys.CryptoCertValidatorCrl | null;
+  /** The full path that `crl` gives, also if the load did not read the object. */
+  get crlName(): string | null;
+  /** data-0rtt. */
+  get data0rtt(): boolean | null;
   /** log-publisher. */
   get logPublisher(): $sys.LogConfigPublisher | null;
   /** The full path that `logPublisher` gives, also if the load did not read the object. */
@@ -13630,10 +13649,20 @@ export class Virtual extends $kinds.KindObject<
   get securityLogProfiles(): $kinds.Links<$security.LogProfile>;
   /** traffic-classes. */
   get trafficClasses(): $kinds.Links<TrafficClass>;
+  /** app-cloud-security-services. */
+  get appCloudSecurityServices(): readonly string[] | null;
+  /** auto-discovery. */
+  get autoDiscovery(): boolean | null;
   /** creation-time. Unit: seconds since 1970. The device sets it. */
   get creationTime(): Date | null;
+  /** ephemeral-auth-access-config. */
+  get ephemeralAuthAccessConfig(): $apm.EphemeralAuthAccessConfig | null;
+  /** The full path that `ephemeralAuthAccessConfig` gives, also if the load did not read the object. */
+  get ephemeralAuthAccessConfigName(): string | null;
   /** last-modified-time. Unit: seconds since 1970. The device sets it. */
   get lastModifiedTime(): Date | null;
+  /** parent-name. */
+  get parentName(): string | null;
   /** The links that have settings: each entry, by the name of its object. */
   get links(): { readonly profiles: $kinds.Parts<VirtualProfile> };
 }

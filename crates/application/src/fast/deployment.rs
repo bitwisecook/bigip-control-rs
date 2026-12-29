@@ -9,7 +9,7 @@
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
 use bigip_call::secret::{self, SecretToken};
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
 
 use super::{Document as _, FastApplicationDefinition};
 use crate::as3::Declaration;
@@ -19,6 +19,7 @@ use crate::document::typed::escaped;
 
 /// Where FAST keeps the template and the parameters of an application.
 const METADATA: &str = "fast";
+const COMMON_ROUTE_DOMAINS: &str = "useCommonRouteDomainTenant";
 const NOT_ENCRYPTED: &str = "eyJhbGciOiJkaXIiLCJlbmMiOiJub25lIn0";
 
 /// A template or an application that this library does not deploy.
@@ -262,6 +263,9 @@ impl RenderRequest {
             }
         }
         let (tenant, application) = names(&declaration)?;
+        if let Some(tenant) = declaration[&tenant].as_object_mut() {
+            tenant.remove(COMMON_ROUTE_DOMAINS);
+        }
         let block = &mut declaration[&tenant][&application];
         if !block["constants"].is_object() {
             block["constants"] = json!({"class": "Constants"});
@@ -372,7 +376,7 @@ fn find_checked(value: &Value, path: &str, found: &mut Vec<Checked>) {
             marker: STANDARD.encode(format!("bigip-control values {:06}", found.len())),
         }),
         Value::Object(block) => block.iter().for_each(|(name, value)| {
-            find_checked(value, &format!("{path}/{}", escaped(name)), found)
+            find_checked(value, &format!("{path}/{}", escaped(name)), found);
         }),
         Value::Array(items) => items
             .iter()
@@ -448,9 +452,14 @@ fn names(declaration: &Value) -> Result<(String, String), RenderError> {
     let tenant = of_class(declaration, "Tenant").ok_or(RenderError::Reply("tenant"))?;
     let block = &declaration[&tenant];
     let application = of_class(block, "Application").ok_or(RenderError::Reply("application"))?;
-    let mut others = block.as_object().into_iter().flat_map(Map::keys);
-    match others.find(|name| **name != application && *name != "class") {
-        Some(other) => Err(RenderError::Tenant(other.clone())),
+    // FAST itself leaves this setting out, and `true` is the default of AS3.
+    let is_default = |name: &str, value: &Value| name == COMMON_ROUTE_DOMAINS && *value == true;
+    let mut others = block.as_object().into_iter().flatten();
+    let other = others.find(|(name, value)| {
+        **name != application && *name != "class" && !is_default(name, value)
+    });
+    match other {
+        Some((other, _)) => Err(RenderError::Tenant(other.clone())),
         None => Ok((tenant, application)),
     }
 }

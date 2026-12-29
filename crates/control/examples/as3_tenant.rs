@@ -48,7 +48,10 @@ fn run() -> Result<(), Box<dyn Error>> {
     for review in change.tenant_reviews().values() {
         println!("AS3 {}", review.version);
         for object in &review.changes {
+            // No comparison shows if a secret is another one,
+            // because AS3 encrypts it again for each request.
             let effect = match object.effect {
+                _ if object.is_only_secrets() => "can't compare the secret of",
                 Effect::Create => "make",
                 Effect::Change => "change",
                 Effect::Delete => "delete",

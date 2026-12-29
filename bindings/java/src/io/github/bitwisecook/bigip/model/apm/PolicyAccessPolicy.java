@@ -187,6 +187,17 @@ public final class PolicyAccessPolicy extends TypedObject implements Named<Polic
         return readOpenWord("type", Type.values());
     }
 
+    /**
+     * oneshot-macro. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> oneshotMacro() {
+        return readFlag("oneshot-macro");
+    }
+
     /** The words of <code>type</code>. */
     public enum Type implements Word {
         /** <code>access-policy</code>. */

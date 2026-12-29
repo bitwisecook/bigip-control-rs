@@ -102,6 +102,7 @@ import io.github.bitwisecook.bigip.model.sys.FileSslCertEdit
 import io.github.bitwisecook.bigip.model.sys.FileSslCrl
 import io.github.bitwisecook.bigip.model.sys.FileSslCsr
 import io.github.bitwisecook.bigip.model.sys.FileSslKey
+import io.github.bitwisecook.bigip.model.sys.FileSslKeyAcmeProvider
 import io.github.bitwisecook.bigip.model.sys.FileSslKeyCertOrderManager
 import io.github.bitwisecook.bigip.model.sys.FileSystemSslCert
 import io.github.bitwisecook.bigip.model.sys.FileSystemSslKey
@@ -3275,6 +3276,14 @@ val FileSslKey.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
 /** The link of [updatedBy], with the name of its target. It does not follow the link. */
 val FileSslKey.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
     get() = updatedByLink().orElse(null)
+
+/** acme-provider. */
+val FileSslKey.acmeProvider: Map<String, FileSslKeyAcmeProvider>
+    get() = acmeProvider()
+
+/** cert-order-manager. */
+val FileSslKey.certOrderManager: Map<String, FileSslKeyCertOrderManager>
+    get() = certOrderManager()
 
 /** check-status. */
 val FileSslKeyCertOrderManager.checkStatus: Boolean?
