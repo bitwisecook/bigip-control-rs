@@ -5658,7 +5658,7 @@ manual = "bindings/cpp/docs/index.html#read-configured-certificate-expiry"
 symbol = "bigip_control.tls.certificate_expiry_inventory"
 source = "bindings/python/python/bigip_control/tls.py"
 fixture = "bindings/python/tests/adaptor/test_certificate_expiry.py"
-manual = "bindings/python/docs/reference/adaptor/index.md#read-configured-certificate-expiry"
+manual = "bindings/python/docs/reference/adaptor/index.html#read-configured-certificate-expiry"
 
 [[parity_contract]]
 id = "execution.preview"
