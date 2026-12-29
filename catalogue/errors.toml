@@ -1677,6 +1677,36 @@ facts = { class = "invalid", advice = "never", template = "name one partition or
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.rrd.budget"
+facts = { class = "exhausted", advice = "after-delay", template = "RRD history exceeded the response budget" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.deadline"
+facts = { class = "deadline", advice = "never", template = "the appliance RRD read expired" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.fetch"
+facts = { class = "refused", advice = "never", template = "the appliance refused the RRD read" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.query"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.reply"
+facts = { class = "integrity", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.secret.*"
 facts = { class = "any", advice = "never", template = "" }
 
