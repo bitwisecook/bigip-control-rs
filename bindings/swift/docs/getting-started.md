@@ -204,3 +204,30 @@ swift test --package-path bindings/swift --filter ServingPathTests
 The fixture reads a synthetic wide IP with blue live and green idle, with zero
 writes. A second fixture checks the ConfigSync declaration and save-acceptance
 guard without sending requests. It does not simulate peer convergence.
+
+## Probe a serving TLS listener
+
+```swift
+import BigipTransport
+import Foundation
+
+let evidence = try await TLSHandshake.probe(
+    endpoint,
+    verificationName: "checkout.example",
+    sni: .omit,
+    caPEM: caPEM,
+    timeout: .seconds(3)
+)
+```
+
+Pass a literal socket address with port and explicit PEM roots as `Data`.
+Use `.send` for named SNI and `.omit` for the default-profile path. Both verify
+the DNS name. The observation owns the leaf DER, trust-root-set fingerprint,
+and exact Unix connection start time.
+
+The probe uses a native thread and sends no application data. A task cancelled
+before dispatch makes no connection. Once started, the probe runs until it
+completes or its deadline expires. Attribute the physical serving member
+independently when the endpoint is shared.
+
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)

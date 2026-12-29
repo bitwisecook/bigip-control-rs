@@ -88,12 +88,24 @@ let waitStackSize = 8 << 20
 /// nothing is sent. After the admission, the run continues, and `Transaction.run` has it.
 package func offThePool<T: Sendable>(_ work: @escaping @Sendable (OpaquePointer) throws -> T) async throws -> T {
     let call = try NativeCall()
+    return try await onWaitThread({ try work(call.pointer) }, onCancel: { call.cancel() })
+}
+
+/// Runs a native call that has its own deadline and no cancellation handle.
+/// Cancellation prevents a queued call from starting. A running call finishes on its deadline.
+package func offThePool<T: Sendable>(_ work: @escaping @Sendable () throws -> T) async throws -> T {
+    try await onWaitThread(work, onCancel: {})
+}
+
+private func onWaitThread<T: Sendable>(
+    _ work: @escaping @Sendable () throws -> T, onCancel: @escaping @Sendable () -> Void
+) async throws -> T {
     let waiter = Waiter<T>()
     return try await withTaskCancellationHandler {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<T, any Error>) in
             guard waiter.start(continuation) else { return }
             let thread = Thread {
-                waiter.finish(Result { try work(call.pointer) }.mapError(swiftError))
+                waiter.finish(Result { try work() }.mapError(swiftError))
             }
             thread.name = "bigip-swift-wait"
             thread.stackSize = waitStackSize
@@ -101,7 +113,7 @@ package func offThePool<T: Sendable>(_ work: @escaping @Sendable (OpaquePointer)
         }
     } onCancel: {
         waiter.cancel()
-        call.cancel()
+        onCancel()
     }
 }
 

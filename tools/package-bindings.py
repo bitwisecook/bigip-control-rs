@@ -575,6 +575,14 @@ def swift_package(package, scratch, env):
         "commit: ratio 5, run committed",
         "revert: ratio 2, neighbour ratio 1",
     }.issubset(output.splitlines()), output
+
+    def swift_executable(folder, name):
+        location = run("swift", "build", "--show-bin-path", cwd=folder, env=swift_env, capture=True)
+        return Path(location.strip()) / name
+
+    run("swift", "build", "--product", "TLSProbe", cwd=consumer, env=swift_env)
+    run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py",
+        swift_executable(consumer, "TLSProbe"), env=swift_env)
     fixtures = ROOT / "fixtures/estate"
     estate = run("swift", "run", "-q", "EstatePlanning",
                  fixtures / "checkout-two-site-release.json",
@@ -584,7 +592,7 @@ def swift_package(package, scratch, env):
     assert "no driver for this authority" in estate, estate
     client = root / "swift/Tests/ErrorMatrix"
     run("swift", "build", cwd=client, env=swift_env)
-    check_fault_table("swift", client / ".build/debug/ErrorMatrix", env=swift_env)
+    check_fault_table("swift", swift_executable(client, "ErrorMatrix"), env=swift_env)
     # SwiftPM does not see a change of a system header, so each run is a new build.
     check_old_library(old / root.name, "c/bigip/call.h", "sh", "-c",
                       'rm -rf "$0/.build" && swift run -q --package-path "$0" Consumer', "swift/Examples/Consumer", env=swift_env)
