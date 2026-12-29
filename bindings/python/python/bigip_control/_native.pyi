@@ -99,6 +99,14 @@ def member_name(pool: Key[Any], name: str) -> str: ...
 
 _TLSServingPath = tuple[str, str, str, str | None, str | None]
 
+def probe_tls_handshake(
+    endpoint: str,
+    verification_name: str,
+    sni: str,
+    ca_pem: bytes,
+    timeout_ms: int,
+) -> tuple[str, str, str, int, bytes, bytes]: ...
+
 def verify_tls_rollout(
     request: Rollout, inventory: ConfiguredInventory, proofs: Sequence[HandshakeProof], now: int,
 ) -> tuple[str, str, str, int, bool, list[str], list[tuple[_TLSServingPath, str]]]: ...

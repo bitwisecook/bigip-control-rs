@@ -718,6 +718,22 @@ locally and returns the fleet holds and per-selection outcomes.
    bigip_control.tls_rollout.ScopeHold
    bigip_control.tls_rollout.SelectionStatus
 
+Serving TLS probe
+-----------------
+
+Use :func:`bigip_control.transport.tls.probe_handshake` to verify one fresh
+connection to a literal serving address. Supply the DNS verification name,
+explicit PEM roots and a timeout. Both SNI modes verify the name. The
+observation owns the serving certificate and trust-root-set fingerprint.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.transport.tls.probe_handshake
+   bigip_control.transport.tls.HandshakeObservation
+   bigip_control.transport.tls.SniMode
+
 Connection table
 ~~~~~~~~~~~~~~~~
 

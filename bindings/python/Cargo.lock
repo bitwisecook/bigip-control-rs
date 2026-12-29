@@ -562,6 +562,7 @@ dependencies = [
  "bigip-call",
  "bigip-transport",
  "rustls",
+ "sha2",
  "thiserror",
  "ureq",
 ]

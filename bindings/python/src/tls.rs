@@ -17,7 +17,7 @@ type Unavailable = (&'static str, Option<&'static str>, Option<String>);
 type Row = (PyKey, Option<i128>, Option<Unavailable>);
 pub(crate) type Inventory = (String, Option<i128>, bool, Option<Refusal>, Vec<Row>);
 
-fn unix_ns(time: SystemTime) -> i128 {
+pub(crate) fn unix_ns(time: SystemTime) -> i128 {
     let nanos = |duration: Duration| {
         i128::from(duration.as_secs()) * 1_000_000_000 + i128::from(duration.subsec_nanos())
     };

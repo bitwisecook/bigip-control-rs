@@ -247,3 +247,31 @@ returned in `scope_holds` and `selections`. Malformed native input raises
 data is owned by immutable Python values.
 
 [Fleet evidence contract](../../../../../docs/design/agent-sdk-acceptance.md#reconcile-the-fleet-tls-rollout)
+
+## Probe a serving TLS listener
+
+```python
+from datetime import timedelta
+from bigip_control.transport.tls import SniMode, probe_handshake
+
+evidence = probe_handshake(
+    endpoint,
+    verification_name="checkout.example",
+    sni=SniMode.OMIT,
+    ca_pem=ca_pem,
+    timeout=timedelta(seconds=3),
+)
+```
+
+The endpoint is a literal socket address with port. Choose `SniMode.SEND`
+for a named listener path or `SniMode.OMIT` for the default-profile path.
+Both verify the DNS name against the explicit PEM trust roots. The immutable
+observation owns the leaf DER, trust-root-set fingerprint and connection
+start time in Unix nanoseconds. Attribute the physical serving member
+independently when the endpoint is shared.
+
+The probe uses the in-process native extension and sends no application data.
+A refused certificate raises `IntegrityError` and a stalled TLS handshake
+raises `DeadlineError`.
+
+[Serving evidence contract](../../../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
