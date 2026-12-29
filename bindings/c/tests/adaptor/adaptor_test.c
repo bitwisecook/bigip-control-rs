@@ -326,6 +326,17 @@ static void a_transaction_commits_and_reverts(void) {
     assert(bigip_device_declared_retirement(device, "/P/shop", "payments", "retire-shop", &workload, NULL) == BIGIP_SUCCEEDED);
     assert(strcmp(bigip_transaction_request_id(workload), "retire-shop") == 0);
     bigip_transaction_free(workload);
+    workload = NULL;
+    const char *as3 = "{\"class\":\"ADC\",\"schemaVersion\":\"3.50.0\",\"Shop\":{\"class\":\"Tenant\","
+        "\"Web\":{\"class\":\"Application\",\"template\":\"generic\"}}}";
+    bigip_error *draft_error = NULL;
+    assert(bigip_device_as3_workload(device, as3, "Other", "payments", NULL, &workload, &draft_error) == BIGIP_FAILED);
+    expect_code(draft_error, "bigip.preview.path");
+    assert(workload == NULL);
+    assert(bigip_device_as3_workload(device, as3, "Shop", "payments", "shop-as3", &workload, NULL) == BIGIP_SUCCEEDED);
+    assert(strcmp(bigip_transaction_request_id(workload), "shop-as3") == 0);
+    assert(bigip_transaction_compare(workload, NULL, NULL) == BIGIP_FAILED);
+    bigip_transaction_free(workload);
     assert(bigip_device_transaction(device, "change-1", &tx, NULL) == BIGIP_SUCCEEDED);
     assert(strcmp(bigip_transaction_request_id(tx), "change-1") == 0);
     set_ratio(tx, pool, WEB1, 5);

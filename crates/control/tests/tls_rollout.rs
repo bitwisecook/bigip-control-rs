@@ -200,7 +200,7 @@ fn offsite_serial_evidence_holds_then_verifies_the_same_scope() {
         for stage in [&evidence.held, &evidence.verified] {
             let (inventory, proofs, now) = stage_input(&rollout, stage);
             let result = verify_rollout(&rollout, &inventory, &proofs, now);
-            assert!(result.scope_holds.is_empty());
+            assert_eq!(result.scope_holds, []);
             assert_eq!(result.generation, rollout.generation);
             assert_eq!(result.reviewed_scope_revision, scope(stage));
             assert_eq!(result.observed_scope_revision, scope(stage));
