@@ -6,7 +6,10 @@ use bigip_control::{
     Call,
     profile::TimingSample,
     stats::{
-        rest::{ConnectionQuery, ConnectionSample, RestSamples, Rule},
+        rest::{
+            ConnectionLookup, ConnectionLookupSample, ConnectionQuery, ConnectionSample,
+            RestSamples, Rule,
+        },
         rrd,
     },
 };
@@ -53,6 +56,39 @@ pub(crate) fn connections(input: Value, transport: impl HttpExchange) -> Result<
             .connections(&call, ConnectionQuery { listener_port })
             .map_err(rest_read_failure)?,
     )?)
+}
+
+pub(crate) fn connection_lookup(
+    input: Value,
+    transport: impl HttpExchange,
+) -> Result<Value, Failure> {
+    let query: ConnectionLookup = serde_json::from_value(input)?;
+    query.validate()?;
+    let call = Call::new();
+    let samples = RestSamples::connect(&call, transport).map_err(rest_read_failure)?;
+    Ok(serde_json::to_value(
+        samples
+            .lookup_connections(&call, query)
+            .map_err(rest_read_failure)?,
+    )?)
+}
+
+/// Looks up a bounded two-leg connection table on an existing native session.
+/// # Errors
+/// Invalid input or a transport, role, shape or identity error.
+pub fn lookup_connections(
+    session: &Session,
+    query: ConnectionLookup,
+) -> Result<ConnectionLookupSample, ReadError> {
+    query.validate()?;
+    read_pinned(
+        session,
+        "connection lookup",
+        "filtered connection table",
+        |wire, identity, call| {
+            RestSamples::pinned(wire, identity.clone()).lookup_connections(call, query)
+        },
+    )
 }
 
 /// Samples iRule timing on the original connection of a native binding.
@@ -126,6 +162,16 @@ mod tests {
                 "connection_sample",
                 json!({"listener_port": 65_536}),
                 "65536",
+            ),
+            (
+                "connection_lookup",
+                json!({"endpoints": {}, "max_rows": 10}),
+                "needs a filter",
+            ),
+            (
+                "connection_lookup",
+                json!({"endpoints": {"origin": {"type": "port", "port": 0}}, "max_rows": 1}),
+                "port must be positive",
             ),
         ] {
             let error = invoke_value_over(operation, input, NoDevice).unwrap_err();
