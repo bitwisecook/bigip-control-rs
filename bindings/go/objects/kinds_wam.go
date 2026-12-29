@@ -80,6 +80,41 @@ func (o WamAdPolicy) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o WamAdPolicy) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
+// Ads returns the parts ads. ads.
+func (o WamAdPolicy) Ads() (Parts[WamAdPolicyAd], error) {
+	return partsOf[WamAdPolicyAd](o.node, "ads")
+}
+
+// WamAdPolicyAd is an object of the kind wam/ad-policy/ads.
+//
+// wam/ad-policy/ads.
+//
+// Kind wam/ad-policy/ads. Access: read.
+type WamAdPolicyAd struct{ node }
+
+// KindWamAdPolicyAd is the kind of [WamAdPolicyAd], for a load.
+const KindWamAdPolicyAd = "wam/ad-policy/ads"
+
+// Kind returns wam/ad-policy/ads.
+func (WamAdPolicyAd) Kind() string { return KindWamAdPolicyAd }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o WamAdPolicyAd) Ref() Ref[WamAdPolicyAd] { return Ref[WamAdPolicyAd]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [WamAdPolicyAd.AppService] with its state.
+func (o WamAdPolicyAd) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamAdPolicyAd) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Preroll returns preroll. preroll. Default: no.
+func (o WamAdPolicyAd) Preroll() (bool, error) { return flag(o.node, "preroll") }
+
+// URL returns url. url.
+func (o WamAdPolicyAd) URL() (string, error) { return text(o.node, "url") }
+
 // WamApplicationInfoHeader is a word of the method InfoHeader of [WamApplication]. A device of a later version
 // can give another word.
 type WamApplicationInfoHeader string
@@ -315,6 +350,57 @@ func (o WamApplication) SendMetadata() (WamApplicationSendMetadata, error) {
 	return word[WamApplicationSendMetadata](o.node, "send-metadata")
 }
 
+// Hosts returns the parts hosts. hosts.
+func (o WamApplication) Hosts() (Parts[WamApplicationHost], error) {
+	return partsOf[WamApplicationHost](o.node, "hosts")
+}
+
+// WamApplicationHost is an object of the kind wam/application/hosts.
+//
+// wam/application/hosts.
+//
+// Kind wam/application/hosts. Access: read.
+type WamApplicationHost struct{ node }
+
+// KindWamApplicationHost is the kind of [WamApplicationHost], for a load.
+const KindWamApplicationHost = "wam/application/hosts"
+
+// Kind returns wam/application/hosts.
+func (WamApplicationHost) Kind() string { return KindWamApplicationHost }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o WamApplicationHost) Ref() Ref[WamApplicationHost] {
+	return Ref[WamApplicationHost]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [WamApplicationHost.AppService] with its state.
+func (o WamApplicationHost) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamApplicationHost) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Code returns code. code.
+func (o WamApplicationHost) Code() (string, error) { return text(o.node, "code") }
+
+// SubdomainNumberOfHTTP returns subdomain-number-of-http. subdomain-number-of-http.
+func (o WamApplicationHost) SubdomainNumberOfHTTP() (string, error) {
+	return text(o.node, "subdomain-number-of-http")
+}
+
+// SubdomainNumberOfHTTPS returns subdomain-number-of-https. subdomain-number-of-https.
+func (o WamApplicationHost) SubdomainNumberOfHTTPS() (string, error) {
+	return text(o.node, "subdomain-number-of-https")
+}
+
+// SubdomainPrefix returns subdomain-prefix. subdomain-prefix. Default: wa.
+func (o WamApplicationHost) SubdomainPrefix() (string, error) {
+	return text(o.node, "subdomain-prefix")
+}
+
 // WamDomainList is an object of the kind wam/domain/list.
 //
 // wam/domain/list.
@@ -416,6 +502,72 @@ func (o WamObjectType) Predefined() (string, error) { return text(o.node, "prede
 // SymmetricCompression returns symmetric-compression. symmetric-compression.
 func (o WamObjectType) SymmetricCompression() (bool, error) {
 	return flag(o.node, "symmetric-compression")
+}
+
+// Extensions returns the parts extensions. extensions.
+func (o WamObjectType) Extensions() (Parts[WamObjectTypeExtension], error) {
+	return partsOf[WamObjectTypeExtension](o.node, "extensions")
+}
+
+// MIMETypes returns the parts mime-types. mime-types.
+func (o WamObjectType) MIMETypes() (Parts[WamObjectTypeMIMEType], error) {
+	return partsOf[WamObjectTypeMIMEType](o.node, "mime-types")
+}
+
+// WamObjectTypeExtension is an object of the kind wam/object-type/extensions.
+//
+// wam/object-type/extensions.
+//
+// Kind wam/object-type/extensions. Access: read.
+type WamObjectTypeExtension struct{ node }
+
+// KindWamObjectTypeExtension is the kind of [WamObjectTypeExtension], for a load.
+const KindWamObjectTypeExtension = "wam/object-type/extensions"
+
+// Kind returns wam/object-type/extensions.
+func (WamObjectTypeExtension) Kind() string { return KindWamObjectTypeExtension }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o WamObjectTypeExtension) Ref() Ref[WamObjectTypeExtension] {
+	return Ref[WamObjectTypeExtension]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [WamObjectTypeExtension.AppService] with its state.
+func (o WamObjectTypeExtension) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamObjectTypeExtension) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// WamObjectTypeMIMEType is an object of the kind wam/object-type/mime-types.
+//
+// wam/object-type/mime-types.
+//
+// Kind wam/object-type/mime-types. Access: read.
+type WamObjectTypeMIMEType struct{ node }
+
+// KindWamObjectTypeMIMEType is the kind of [WamObjectTypeMIMEType], for a load.
+const KindWamObjectTypeMIMEType = "wam/object-type/mime-types"
+
+// Kind returns wam/object-type/mime-types.
+func (WamObjectTypeMIMEType) Kind() string { return KindWamObjectTypeMIMEType }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o WamObjectTypeMIMEType) Ref() Ref[WamObjectTypeMIMEType] {
+	return Ref[WamObjectTypeMIMEType]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [WamObjectTypeMIMEType.AppService] with its state.
+func (o WamObjectTypeMIMEType) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamObjectTypeMIMEType) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // WamPolicy is an object of the kind wam/policy.
@@ -1663,6 +1815,11 @@ func (o WamPolicyNodes) ViewstateTag() (string, error) { return text(o.node, "vi
 // WebpQuality returns webp-quality. webp-quality.
 func (o WamPolicyNodes) WebpQuality() (int64, error) { return integer(o.node, "webp-quality") }
 
+// Values returns the parts values. values.
+func (o WamPolicyNodes) Values() (Parts[WamPolicyNodesValue], error) {
+	return partsOf[WamPolicyNodesValue](o.node, "values")
+}
+
 // WamPolicyNodesInvalidations is an object of the kind wam/policy/nodes/invalidations.
 //
 // wam/policy/nodes/invalidations.
@@ -1833,6 +1990,56 @@ func (o WamPolicyNodesInvalidationsCacheContent) ValueCaseSensitive() (bool, err
 	return flag(o.node, "value-case-sensitive")
 }
 
+// Values returns the parts values. values.
+func (o WamPolicyNodesInvalidationsCacheContent) Values() (Parts[WamPolicyNodesInvalidationsCacheContentValue], error) {
+	return partsOf[WamPolicyNodesInvalidationsCacheContentValue](o.node, "values")
+}
+
+// WamPolicyNodesInvalidationsCacheContentValue is an object of the kind wam/policy/nodes/invalidations/cache-content/values.
+//
+// wam/policy/nodes/invalidations/cache-content/values.
+//
+// Kind wam/policy/nodes/invalidations/cache-content/values. Access: read.
+type WamPolicyNodesInvalidationsCacheContentValue struct{ node }
+
+// KindWamPolicyNodesInvalidationsCacheContentValue is the kind of [WamPolicyNodesInvalidationsCacheContentValue], for a load.
+const KindWamPolicyNodesInvalidationsCacheContentValue = "wam/policy/nodes/invalidations/cache-content/values"
+
+// Kind returns wam/policy/nodes/invalidations/cache-content/values.
+func (WamPolicyNodesInvalidationsCacheContentValue) Kind() string {
+	return KindWamPolicyNodesInvalidationsCacheContentValue
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o WamPolicyNodesInvalidationsCacheContentValue) Ref() Ref[WamPolicyNodesInvalidationsCacheContentValue] {
+	return Ref[WamPolicyNodesInvalidationsCacheContentValue]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [WamPolicyNodesInvalidationsCacheContentValue.AppService] with its state.
+func (o WamPolicyNodesInvalidationsCacheContentValue) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamPolicyNodesInvalidationsCacheContentValue) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CanBeEmpty returns can-be-empty. can-be-empty. Default: no.
+func (o WamPolicyNodesInvalidationsCacheContentValue) CanBeEmpty() (bool, error) {
+	return flag(o.node, "can-be-empty")
+}
+
+// CanBeMissing returns can-be-missing. can-be-missing. Default: no.
+func (o WamPolicyNodesInvalidationsCacheContentValue) CanBeMissing() (bool, error) {
+	return flag(o.node, "can-be-missing")
+}
+
+// InvertMatch returns invert-match. invert-match. Default: no.
+func (o WamPolicyNodesInvalidationsCacheContentValue) InvertMatch() (bool, error) {
+	return flag(o.node, "invert-match")
+}
+
 // WamPolicyNodesInvalidationsRequest is an object of the kind wam/policy/nodes/invalidations/request.
 //
 // wam/policy/nodes/invalidations/request.
@@ -1891,6 +2098,56 @@ func (o WamPolicyNodesInvalidationsRequest) Description() (string, error) {
 // ValueCaseSensitive returns value-case-sensitive. value-case-sensitive. Default: no.
 func (o WamPolicyNodesInvalidationsRequest) ValueCaseSensitive() (string, error) {
 	return text(o.node, "value-case-sensitive")
+}
+
+// Values returns values. values.
+func (o WamPolicyNodesInvalidationsRequest) Values() (WamPolicyNodesInvalidationsRequestValues, error) {
+	return blockOf[WamPolicyNodesInvalidationsRequestValues](o.node, "values")
+}
+
+// WamPolicyNodesInvalidationsRequestValues is an object of the kind wam/policy/nodes/invalidations/request/values.
+//
+// wam/policy/nodes/invalidations/request/values.
+//
+// Kind wam/policy/nodes/invalidations/request/values. Access: read.
+type WamPolicyNodesInvalidationsRequestValues struct{ node }
+
+// KindWamPolicyNodesInvalidationsRequestValues is the kind of [WamPolicyNodesInvalidationsRequestValues], for a load.
+const KindWamPolicyNodesInvalidationsRequestValues = "wam/policy/nodes/invalidations/request/values"
+
+// Kind returns wam/policy/nodes/invalidations/request/values.
+func (WamPolicyNodesInvalidationsRequestValues) Kind() string {
+	return KindWamPolicyNodesInvalidationsRequestValues
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o WamPolicyNodesInvalidationsRequestValues) Ref() Ref[WamPolicyNodesInvalidationsRequestValues] {
+	return Ref[WamPolicyNodesInvalidationsRequestValues]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [WamPolicyNodesInvalidationsRequestValues.AppService] with its state.
+func (o WamPolicyNodesInvalidationsRequestValues) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamPolicyNodesInvalidationsRequestValues) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CanBeEmpty returns can-be-empty. can-be-empty. Default: no.
+func (o WamPolicyNodesInvalidationsRequestValues) CanBeEmpty() (string, error) {
+	return text(o.node, "can-be-empty")
+}
+
+// CanBeMissing returns can-be-missing. can-be-missing. Default: no.
+func (o WamPolicyNodesInvalidationsRequestValues) CanBeMissing() (string, error) {
+	return text(o.node, "can-be-missing")
+}
+
+// InvertMatch returns invert-match. invert-match. Default: no.
+func (o WamPolicyNodesInvalidationsRequestValues) InvertMatch() (string, error) {
+	return text(o.node, "invert-match")
 }
 
 // WamPolicyNodesMatchingArgDirection is a word of the method ArgDirection of [WamPolicyNodesMatching]. A device of a later version
@@ -1962,6 +2219,50 @@ func (o WamPolicyNodesMatching) ValueCaseSensitive() (bool, error) {
 	return flag(o.node, "value-case-sensitive")
 }
 
+// Values returns the parts values. values.
+func (o WamPolicyNodesMatching) Values() (Parts[WamPolicyNodesMatchingValue], error) {
+	return partsOf[WamPolicyNodesMatchingValue](o.node, "values")
+}
+
+// WamPolicyNodesMatchingValue is an object of the kind wam/policy/nodes/matching/values.
+//
+// wam/policy/nodes/matching/values.
+//
+// Kind wam/policy/nodes/matching/values. Access: read.
+type WamPolicyNodesMatchingValue struct{ node }
+
+// KindWamPolicyNodesMatchingValue is the kind of [WamPolicyNodesMatchingValue], for a load.
+const KindWamPolicyNodesMatchingValue = "wam/policy/nodes/matching/values"
+
+// Kind returns wam/policy/nodes/matching/values.
+func (WamPolicyNodesMatchingValue) Kind() string { return KindWamPolicyNodesMatchingValue }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o WamPolicyNodesMatchingValue) Ref() Ref[WamPolicyNodesMatchingValue] {
+	return Ref[WamPolicyNodesMatchingValue]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [WamPolicyNodesMatchingValue.AppService] with its state.
+func (o WamPolicyNodesMatchingValue) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamPolicyNodesMatchingValue) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CanBeEmpty returns can-be-empty. can-be-empty. Default: no.
+func (o WamPolicyNodesMatchingValue) CanBeEmpty() (bool, error) { return flag(o.node, "can-be-empty") }
+
+// CanBeMissing returns can-be-missing. can-be-missing. Default: no.
+func (o WamPolicyNodesMatchingValue) CanBeMissing() (bool, error) {
+	return flag(o.node, "can-be-missing")
+}
+
+// InvertMatch returns invert-match. invert-match. Default: no.
+func (o WamPolicyNodesMatchingValue) InvertMatch() (bool, error) { return flag(o.node, "invert-match") }
+
 // WamPolicyNodesProxy is an object of the kind wam/policy/nodes/proxy.
 //
 // wam/policy/nodes/proxy.
@@ -2008,6 +2309,11 @@ func (o WamPolicyNodesProxy) Description() (string, error) { return text(o.node,
 // ValueCaseSensitive returns value-case-sensitive. value-case-sensitive. Default: no.
 func (o WamPolicyNodesProxy) ValueCaseSensitive() (string, error) {
 	return text(o.node, "value-case-sensitive")
+}
+
+// Values returns values. values.
+func (o WamPolicyNodesProxy) Values() (WamPolicyNodesProxyValues, error) {
+	return blockOf[WamPolicyNodesProxyValues](o.node, "values")
 }
 
 // WamPolicyNodesProxyOverride is an object of the kind wam/policy/nodes/proxy-override.
@@ -2063,6 +2369,93 @@ func (o WamPolicyNodesProxyOverride) Description() (string, error) {
 func (o WamPolicyNodesProxyOverride) ValueCaseSensitive() (string, error) {
 	return text(o.node, "value-case-sensitive")
 }
+
+// Values returns values. values.
+func (o WamPolicyNodesProxyOverride) Values() (WamPolicyNodesProxyOverrideValues, error) {
+	return blockOf[WamPolicyNodesProxyOverrideValues](o.node, "values")
+}
+
+// WamPolicyNodesProxyOverrideValues is an object of the kind wam/policy/nodes/proxy-override/values.
+//
+// wam/policy/nodes/proxy-override/values.
+//
+// Kind wam/policy/nodes/proxy-override/values. Access: read.
+type WamPolicyNodesProxyOverrideValues struct{ node }
+
+// KindWamPolicyNodesProxyOverrideValues is the kind of [WamPolicyNodesProxyOverrideValues], for a load.
+const KindWamPolicyNodesProxyOverrideValues = "wam/policy/nodes/proxy-override/values"
+
+// Kind returns wam/policy/nodes/proxy-override/values.
+func (WamPolicyNodesProxyOverrideValues) Kind() string { return KindWamPolicyNodesProxyOverrideValues }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o WamPolicyNodesProxyOverrideValues) Ref() Ref[WamPolicyNodesProxyOverrideValues] {
+	return Ref[WamPolicyNodesProxyOverrideValues]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [WamPolicyNodesProxyOverrideValues.AppService] with its state.
+func (o WamPolicyNodesProxyOverrideValues) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamPolicyNodesProxyOverrideValues) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CanBeEmpty returns can-be-empty. can-be-empty. Default: no.
+func (o WamPolicyNodesProxyOverrideValues) CanBeEmpty() (string, error) {
+	return text(o.node, "can-be-empty")
+}
+
+// CanBeMissing returns can-be-missing. can-be-missing. Default: no.
+func (o WamPolicyNodesProxyOverrideValues) CanBeMissing() (string, error) {
+	return text(o.node, "can-be-missing")
+}
+
+// InvertMatch returns invert-match. invert-match. Default: no.
+func (o WamPolicyNodesProxyOverrideValues) InvertMatch() (string, error) {
+	return text(o.node, "invert-match")
+}
+
+// WamPolicyNodesProxyValues is an object of the kind wam/policy/nodes/proxy/values.
+//
+// wam/policy/nodes/proxy/values.
+//
+// Kind wam/policy/nodes/proxy/values. Access: read.
+type WamPolicyNodesProxyValues struct{ node }
+
+// KindWamPolicyNodesProxyValues is the kind of [WamPolicyNodesProxyValues], for a load.
+const KindWamPolicyNodesProxyValues = "wam/policy/nodes/proxy/values"
+
+// Kind returns wam/policy/nodes/proxy/values.
+func (WamPolicyNodesProxyValues) Kind() string { return KindWamPolicyNodesProxyValues }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o WamPolicyNodesProxyValues) Ref() Ref[WamPolicyNodesProxyValues] {
+	return Ref[WamPolicyNodesProxyValues]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [WamPolicyNodesProxyValues.AppService] with its state.
+func (o WamPolicyNodesProxyValues) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamPolicyNodesProxyValues) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CanBeEmpty returns can-be-empty. can-be-empty. Default: no.
+func (o WamPolicyNodesProxyValues) CanBeEmpty() (string, error) { return text(o.node, "can-be-empty") }
+
+// CanBeMissing returns can-be-missing. can-be-missing. Default: no.
+func (o WamPolicyNodesProxyValues) CanBeMissing() (string, error) {
+	return text(o.node, "can-be-missing")
+}
+
+// InvertMatch returns invert-match. invert-match. Default: no.
+func (o WamPolicyNodesProxyValues) InvertMatch() (string, error) { return text(o.node, "invert-match") }
 
 // WamPolicyNodesSubstitutionsDstDirection is a word of the method DstDirection of [WamPolicyNodesSubstitutions]. A device of a later version
 // can give another word.
@@ -2248,6 +2641,43 @@ func (o WamPolicyNodesSubstitutions) SrcURL() (WamPolicyNodesSubstitutionsSrcURL
 	return word[WamPolicyNodesSubstitutionsSrcURL](o.node, "src-url")
 }
 
+// WamPolicyNodesValue is an object of the kind wam/policy/nodes/values.
+//
+// wam/policy/nodes/values.
+//
+// Kind wam/policy/nodes/values. Access: read.
+type WamPolicyNodesValue struct{ node }
+
+// KindWamPolicyNodesValue is the kind of [WamPolicyNodesValue], for a load.
+const KindWamPolicyNodesValue = "wam/policy/nodes/values"
+
+// Kind returns wam/policy/nodes/values.
+func (WamPolicyNodesValue) Kind() string { return KindWamPolicyNodesValue }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o WamPolicyNodesValue) Ref() Ref[WamPolicyNodesValue] {
+	return Ref[WamPolicyNodesValue]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [WamPolicyNodesValue.AppService] with its state.
+func (o WamPolicyNodesValue) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamPolicyNodesValue) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CanBeEmpty returns can-be-empty. can-be-empty.
+func (o WamPolicyNodesValue) CanBeEmpty() (bool, error) { return flag(o.node, "can-be-empty") }
+
+// CanBeMissing returns can-be-missing. can-be-missing.
+func (o WamPolicyNodesValue) CanBeMissing() (bool, error) { return flag(o.node, "can-be-missing") }
+
+// InvertMatch returns invert-match. invert-match.
+func (o WamPolicyNodesValue) InvertMatch() (bool, error) { return flag(o.node, "invert-match") }
+
 // WamPolicyNodesVariationArgDirection is a word of the method ArgDirection of [WamPolicyNodesVariation]. A device of a later version
 // can give another word.
 type WamPolicyNodesVariationArgDirection string
@@ -2323,6 +2753,79 @@ func (o WamPolicyNodesVariation) Description() (string, error) { return text(o.n
 // ValueCaseSensitive returns value-case-sensitive. value-case-sensitive. Default: no.
 func (o WamPolicyNodesVariation) ValueCaseSensitive() (bool, error) {
 	return flag(o.node, "value-case-sensitive")
+}
+
+// Values returns the parts values. values.
+func (o WamPolicyNodesVariation) Values() (Parts[WamPolicyNodesVariationValue], error) {
+	return partsOf[WamPolicyNodesVariationValue](o.node, "values")
+}
+
+// WamPolicyNodesVariationValueCacheAs is a word of the method CacheAs of [WamPolicyNodesVariationValue]. A device of a later version
+// can give another word.
+type WamPolicyNodesVariationValueCacheAs string
+
+// The words that the catalogue has.
+const (
+	WamPolicyNodesVariationValueCacheAsSame      WamPolicyNodesVariationValueCacheAs = "same"
+	WamPolicyNodesVariationValueCacheAsDifferent WamPolicyNodesVariationValueCacheAs = "different"
+)
+
+// Known is true for a word that the catalogue has.
+func (word WamPolicyNodesVariationValueCacheAs) Known() bool {
+	switch word {
+	case WamPolicyNodesVariationValueCacheAsSame, WamPolicyNodesVariationValueCacheAsDifferent:
+		return true
+	}
+	return false
+}
+
+// WamPolicyNodesVariationValue is an object of the kind wam/policy/nodes/variation/values.
+//
+// wam/policy/nodes/variation/values.
+//
+// Kind wam/policy/nodes/variation/values. Access: read.
+type WamPolicyNodesVariationValue struct{ node }
+
+// KindWamPolicyNodesVariationValue is the kind of [WamPolicyNodesVariationValue], for a load.
+const KindWamPolicyNodesVariationValue = "wam/policy/nodes/variation/values"
+
+// Kind returns wam/policy/nodes/variation/values.
+func (WamPolicyNodesVariationValue) Kind() string { return KindWamPolicyNodesVariationValue }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o WamPolicyNodesVariationValue) Ref() Ref[WamPolicyNodesVariationValue] {
+	return Ref[WamPolicyNodesVariationValue]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [WamPolicyNodesVariationValue.AppService] with its state.
+func (o WamPolicyNodesVariationValue) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o WamPolicyNodesVariationValue) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CacheAs returns cache-as. cache-as.
+func (o WamPolicyNodesVariationValue) CacheAs() (WamPolicyNodesVariationValueCacheAs, error) {
+	return word[WamPolicyNodesVariationValueCacheAs](o.node, "cache-as")
+}
+
+// CanBeEmpty returns can-be-empty. can-be-empty. Default: no.
+func (o WamPolicyNodesVariationValue) CanBeEmpty() (bool, error) { return flag(o.node, "can-be-empty") }
+
+// CanBeMissing returns can-be-missing. can-be-missing. Default: no.
+func (o WamPolicyNodesVariationValue) CanBeMissing() (bool, error) {
+	return flag(o.node, "can-be-missing")
+}
+
+// MatchAll returns match-all. match-all. Default: no.
+func (o WamPolicyNodesVariationValue) MatchAll() (bool, error) { return flag(o.node, "match-all") }
+
+// InvertMatch returns invert-match. invert-match.
+func (o WamPolicyNodesVariationValue) InvertMatch() (bool, error) {
+	return flag(o.node, "invert-match")
 }
 
 // WamResourceConcatSetType is a word of the method Type of [WamResourceConcatSet]. A device of a later version

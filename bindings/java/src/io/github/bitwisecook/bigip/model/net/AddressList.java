@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -82,5 +83,38 @@ public final class AddressList extends TypedObject implements Named<AddressList>
      */
     public Optional<List<String>> fqdns() {
         return readList("fqdns", text -> text);
+    }
+
+    /**
+     * address-lists.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, AddressListAddressList> addressLists() {
+        return readParts("address-lists", AddressListAddressList.class);
+    }
+
+    /**
+     * addresses.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, AddressListAddress> addresses() {
+        return readParts("addresses", AddressListAddress.class);
+    }
+
+    /**
+     * geo.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, AddressListGeo> geo() {
+        return readParts("geo", AddressListGeo.class);
     }
 }

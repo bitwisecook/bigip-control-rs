@@ -14,6 +14,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.time.Instant;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -150,6 +151,29 @@ public final class AsmViolationScheduledReport extends TypedObject
      */
     public Optional<Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>> smtpConfigLink() {
         return readLink("smtp-config", io.github.bitwisecook.bigip.model.sys.SmtpServer.class);
+    }
+
+    /**
+     * email-addresses.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, AsmViolationScheduledReportEmailAddress> emailAddresses() {
+        return readParts("email-addresses", AsmViolationScheduledReportEmailAddress.class);
+    }
+
+    /**
+     * multi-leveled-report.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AsmViolationScheduledReportMultiLeveledReport> multiLeveledReport() {
+        return readBlock(
+                "multi-leveled-report", AsmViolationScheduledReportMultiLeveledReport.class);
     }
 
     /** The words of <code>frequency</code>. */

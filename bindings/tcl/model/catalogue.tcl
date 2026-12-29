@@ -6,7 +6,7 @@
 # Each module of the catalogue, and its classes with their kinds. model/kinds.tcl reads it.
 
 namespace eval ::bigip::model {
-    variable catalogue sha256:1064f443b71766af34e30a585077aa3f48d65fef4fa3818b1a28af5486148c72
+    variable catalogue sha256:1b5b9a86a4e1b522d5d55d9a57977f33aae9aa32498969edd176a6e7a372ee99
     variable modules {
         access {
             AddressspaceDiscover access/addressspace/discover
@@ -26,106 +26,168 @@ namespace eval ::bigip::model {
             Analytics analytics
             AfmSweeperReport analytics/afm-sweeper/report
             AfmSweeperScheduledReport analytics/afm-sweeper/scheduled-report
+            AfmSweeperScheduledReportMultiLeveledReport analytics/afm-sweeper/scheduled-report/multi-leveled-report
             ApmApiProtectionScheduledReport analytics/apm-api-protection/scheduled-report
+            ApmApiProtectionScheduledReportMultiLeveledReport analytics/apm-api-protection/scheduled-report/multi-leveled-report
             ApplicationSecurityAnomaliesReport analytics/application-security-anomalies/report
             ApplicationSecurityAnomaliesScheduledReport analytics/application-security-anomalies/scheduled-report
+            ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport analytics/application-security-anomalies/scheduled-report/multi-leveled-report
             ApplicationSecurityIncidentsReport analytics/application-security-incidents/report
             ApplicationSecurityNetworkReport analytics/application-security-network/report
             ApplicationSecurityNetworkScheduledReport analytics/application-security-network/scheduled-report
+            ApplicationSecurityNetworkScheduledReportMultiLeveledReport analytics/application-security-network/scheduled-report/multi-leveled-report
             ApplicationSecurityReport analytics/application-security/report
             ApplicationSecurityScheduledReport analytics/application-security/scheduled-report
+            ApplicationSecurityScheduledReportMultiLeveledReport analytics/application-security/scheduled-report/multi-leveled-report
             AsmBypassReport analytics/asm-bypass/report
             AsmBypassScheduledReport analytics/asm-bypass/scheduled-report
+            AsmBypassScheduledReportMultiLeveledReport analytics/asm-bypass/scheduled-report/multi-leveled-report
             AsmCpuReport analytics/asm-cpu/report
             AsmCpuScheduledReport analytics/asm-cpu/scheduled-report
+            AsmCpuScheduledReportMultiLeveledReport analytics/asm-cpu/scheduled-report/multi-leveled-report
             AsmEnforcedEntitiesReport analytics/asm-enforced-entities/report
             AsmLearningSuggestionsReport analytics/asm-learning-suggestions/report
             AsmMemoryReport analytics/asm-memory/report
             AsmMemoryScheduledReport analytics/asm-memory/scheduled-report
+            AsmMemoryScheduledReportMultiLeveledReport analytics/asm-memory/scheduled-report/multi-leveled-report
             AsmPolicyChangesReport analytics/asm-policy-changes/report
             AsmViolationReport analytics/asm-violation/report
+            AsmViolationReportDrilldown analytics/asm-violation/report/drilldown
+            AsmViolationReportOrderBy analytics/asm-violation/report/order-by
             AsmViolationScheduledReport analytics/asm-violation/scheduled-report
+            AsmViolationScheduledReportEmailAddress analytics/asm-violation/scheduled-report/email-addresses
+            AsmViolationScheduledReportMultiLeveledReport analytics/asm-violation/scheduled-report/multi-leveled-report
             BotDefenseEventReport analytics/bot-defense-event/report
+            BotDefenseEventReportDrilldown analytics/bot-defense-event/report/drilldown
+            BotDefenseEventReportOrderBy analytics/bot-defense-event/report/order-by
             CpuPerVipReport analytics/cpu-per-vip/report
+            CpuPerVipReportDrilldown analytics/cpu-per-vip/report/drilldown
+            CpuPerVipReportOrderBy analytics/cpu-per-vip/report/order-by
             CpuReport analytics/cpu/report
             CpuScheduledReport analytics/cpu/scheduled-report
+            CpuScheduledReportMultiLeveledReport analytics/cpu/scheduled-report/multi-leveled-report
             DeviceTrafficReport analytics/device-traffic/report
+            DeviceTrafficReportDrilldown analytics/device-traffic/report/drilldown
+            DeviceTrafficReportOrderBy analytics/device-traffic/report/order-by
             DeviceTrafficScheduledReport analytics/device-traffic/scheduled-report
+            DeviceTrafficScheduledReportEmailAddresses analytics/device-traffic/scheduled-report/email-addresses
+            DeviceTrafficScheduledReportMultiLeveledReport analytics/device-traffic/scheduled-report/multi-leveled-report
             DiskInfoReport analytics/disk-info/report
             DiskInfoScheduledReport analytics/disk-info/scheduled-report
+            DiskInfoScheduledReportMultiLeveledReport analytics/disk-info/scheduled-report/multi-leveled-report
             DnsCacheResolverReport analytics/dns-cache-resolver/report
             DnsDosReport analytics/dns-dos/report
             DnsProfileReport analytics/dns-profile/report
             DnsProtocolReport analytics/dns-protocol/report
             DnsProtocolScheduledReport analytics/dns-protocol/scheduled-report
+            DnsProtocolScheduledReportEmailAddresses analytics/dns-protocol/scheduled-report/email-addresses
+            DnsProtocolScheduledReportMultiLeveledReport analytics/dns-protocol/scheduled-report/multi-leveled-report
             DnsRpzReport analytics/dns-rpz/report
+            DnsRpzReportDrilldown analytics/dns-rpz/report/drilldown
+            DnsRpzReportOrderBy analytics/dns-rpz/report/order-by
             DnsReport analytics/dns/report
             DnsScheduledReport analytics/dns/scheduled-report
+            DnsScheduledReportMultiLeveledReport analytics/dns/scheduled-report/multi-leveled-report
             DosL3Report analytics/dos-l3/report
             DosL3ScheduledReport analytics/dos-l3/scheduled-report
+            DosL3ScheduledReportMultiLeveledReport analytics/dos-l3/scheduled-report/multi-leveled-report
             DosL7Report analytics/dos-l7/report
             DosVisAttacksReport analytics/dos-vis-attacks/report
             DosVisCommonReport analytics/dos-vis-common/report
             DosVisVipsReport analytics/dos-vis-vips/report
             FwNatReport analytics/fw-nat/report
+            FwNatReportDrilldown analytics/fw-nat/report/drilldown
+            FwNatReportOrderBy analytics/fw-nat/report/order-by
             FwNatScheduledReport analytics/fw-nat/scheduled-report
+            FwNatScheduledReportEmailAddresses analytics/fw-nat/scheduled-report/email-addresses
+            FwNatScheduledReportMultiLeveledReport analytics/fw-nat/scheduled-report/multi-leveled-report
             GlobalSettings analytics/global-settings
             GtmWideipReport analytics/gtm-wideip/report
             GuiWidget analytics/gui-widget
             HttpReport analytics/http/report
             HttpScheduledReport analytics/http/scheduled-report
+            HttpScheduledReportMultiLeveledReport analytics/http/scheduled-report/multi-leveled-report
             IpIntelligenceReport analytics/ip-intelligence/report
             IpIntelligenceScheduledReport analytics/ip-intelligence/scheduled-report
+            IpIntelligenceScheduledReportMultiLeveledReport analytics/ip-intelligence/scheduled-report/multi-leveled-report
             IpLayerReport analytics/ip-layer/report
             IpLayerScheduledReport analytics/ip-layer/scheduled-report
+            IpLayerScheduledReportMultiLeveledReport analytics/ip-layer/scheduled-report/multi-leveled-report
             LsnPoolReport analytics/lsn-pool/report
             LsnPoolScheduledReport analytics/lsn-pool/scheduled-report
+            LsnPoolScheduledReportMultiLeveledReport analytics/lsn-pool/scheduled-report/multi-leveled-report
             MemoryPerProcessReport analytics/memory-per-process/report
+            MemoryPerProcessReportDrilldown analytics/memory-per-process/report/drilldown
+            MemoryPerProcessReportOrderBy analytics/memory-per-process/report/order-by
             MemoryReport analytics/memory/report
             MemoryScheduledReport analytics/memory/scheduled-report
+            MemoryScheduledReportMultiLeveledReport analytics/memory/scheduled-report/multi-leveled-report
             NetworkReport analytics/network/report
             NetworkScheduledReport analytics/network/scheduled-report
+            NetworkScheduledReportMultiLeveledReport analytics/network/scheduled-report/multi-leveled-report
             NetworkStaleRules analytics/network/stale-rules
             PemReport analytics/pem/report
             PemScheduledReport analytics/pem/scheduled-report
+            PemScheduledReportMultiLeveledReport analytics/pem/scheduled-report/multi-leveled-report
             PoolTrafficReport analytics/pool-traffic/report
             PoolTrafficScheduledReport analytics/pool-traffic/scheduled-report
+            PoolTrafficScheduledReportMultiLeveledReport analytics/pool-traffic/scheduled-report/multi-leveled-report
             PredefinedReport analytics/predefined-report
             ProcCpuReport analytics/proc-cpu/report
             ProcCpuScheduledReport analytics/proc-cpu/scheduled-report
+            ProcCpuScheduledReportMultiLeveledReport analytics/proc-cpu/scheduled-report/multi-leveled-report
             ProtocolInspectionReport analytics/protocol-inspection/report
+            ProtocolInspectionReportDrilldown analytics/protocol-inspection/report/drilldown
+            ProtocolInspectionReportOrderBy analytics/protocol-inspection/report/order-by
             ProtocolSecurityHttpReport analytics/protocol-security-http/report
             ProtocolSecurityHttpScheduledReport analytics/protocol-security-http/scheduled-report
+            ProtocolSecurityHttpScheduledReportMultiLeveledReport analytics/protocol-security-http/scheduled-report/multi-leveled-report
             ProtocolSecurityReport analytics/protocol-security/report
             ProtocolSecurityScheduledReport analytics/protocol-security/scheduled-report
+            ProtocolSecurityScheduledReportMultiLeveledReport analytics/protocol-security/scheduled-report/multi-leveled-report
             Report analytics/report
             SipDosReport analytics/sip-dos/report
             SipDosScheduledReport analytics/sip-dos/scheduled-report
+            SipDosScheduledReportMultiLeveledReport analytics/sip-dos/scheduled-report/multi-leveled-report
             SipReport analytics/sip/report
             SipScheduledReport analytics/sip/scheduled-report
+            SipScheduledReportMultiLeveledReport analytics/sip/scheduled-report/multi-leveled-report
             SslOrchestratorServiceVirtualReport analytics/ssl-orchestrator-service-virtual/report
+            SslOrchestratorServiceVirtualReportDrilldown analytics/ssl-orchestrator-service-virtual/report/drilldown
+            SslOrchestratorServiceVirtualReportOrderBy analytics/ssl-orchestrator-service-virtual/report/order-by
             SslOrchestratorServiceVirtualScheduledReport analytics/ssl-orchestrator-service-virtual/scheduled-report
+            SslOrchestratorServiceVirtualScheduledReportEmailAddresses analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses
+            SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report
             SslOrchestratorReport analytics/ssl-orchestrator/report
             SslOrchestratorScheduledReport analytics/ssl-orchestrator/scheduled-report
+            SslOrchestratorScheduledReportMultiLeveledReport analytics/ssl-orchestrator/scheduled-report/multi-leveled-report
             SwgBlockedReport analytics/swg-blocked/report
             SwgBlockedScheduledReport analytics/swg-blocked/scheduled-report
+            SwgBlockedScheduledReportMultiLeveledReport analytics/swg-blocked/scheduled-report/multi-leveled-report
             SwgReport analytics/swg/report
             SwgScheduledReport analytics/swg/scheduled-report
+            SwgScheduledReportMultiLeveledReport analytics/swg/scheduled-report/multi-leveled-report
             SystemMonitorReport analytics/system-monitor/report
             TcpAnalyticsReport analytics/tcp-analytics/report
             TcpAnalyticsScheduledReport analytics/tcp-analytics/scheduled-report
+            TcpAnalyticsScheduledReportMultiLeveledReport analytics/tcp-analytics/scheduled-report/multi-leveled-report
             TcpReport analytics/tcp/report
             TcpScheduledReport analytics/tcp/scheduled-report
+            TcpScheduledReportMultiLeveledReport analytics/tcp/scheduled-report/multi-leveled-report
             TmmDnsZoneReport analytics/tmm-dns-zone/report
             TrafficClassificationReport analytics/traffic-classification/report
             TrafficClassificationScheduledReport analytics/traffic-classification/scheduled-report
+            TrafficClassificationScheduledReportMultiLeveledReport analytics/traffic-classification/scheduled-report/multi-leveled-report
             UdpReport analytics/udp/report
             UdpScheduledReport analytics/udp/scheduled-report
+            UdpScheduledReportMultiLeveledReport analytics/udp/scheduled-report/multi-leveled-report
             UriType analytics/uri-type
             VcmpReport analytics/vcmp/report
             VcmpScheduledReport analytics/vcmp/scheduled-report
+            VcmpScheduledReportMultiLeveledReport analytics/vcmp/scheduled-report/multi-leveled-report
             VirtualReport analytics/virtual/report
             VirtualScheduledReport analytics/virtual/scheduled-report
+            VirtualScheduledReportMultiLeveledReport analytics/virtual/scheduled-report/multi-leveled-report
         }
         api_protection {
             ApiProtection api-protection
@@ -147,21 +209,27 @@ namespace eval ::bigip::model {
             Apm apm
             AaaActiveDirectory apm/aaa/active-directory
             AaaActiveDirectoryTrustedDomains apm/aaa/active-directory-trusted-domains
+            AaaActiveDirectoryDomainController apm/aaa/active-directory/domain-controllers
             AaaCrldp apm/aaa/crldp
             AaaEndpointManagementSystem apm/aaa/endpoint-management-system
+            AaaEndpointManagementSystemSyncState apm/aaa/endpoint-management-system/sync-state
             AaaF5MfaConfiguration apm/aaa/f5-mfa-configuration
             AaaF5ServiceConnector apm/aaa/f5-service-connector
             AaaHttp apm/aaa/http
             AaaHttpConnectorRequest apm/aaa/http-connector-request
             AaaHttpConnectorTransport apm/aaa/http-connector-transport
+            AaaHttpHeader apm/aaa/http/headers
             AaaKerberos apm/aaa/kerberos
             AaaKerberosKeytabFile apm/aaa/kerberos-keytab-file
             AaaLdap apm/aaa/ldap
+            AaaLdapSchemaAttr apm/aaa/ldap/schema-attr
             AaaLocaldb apm/aaa/localdb
             AaaOam apm/aaa/oam
             AaaOamAccessgate apm/aaa/oam/accessgates
             AaaOauthProvider apm/aaa/oauth-provider
             AaaOauthRequest apm/aaa/oauth-request
+            AaaOauthRequestHeader apm/aaa/oauth-request/headers
+            AaaOauthRequestParameter apm/aaa/oauth-request/parameters
             AaaOauthServer apm/aaa/oauth-server
             AaaOcsp apm/aaa/ocsp
             AaaOktaConnector apm/aaa/okta-connector
@@ -170,7 +238,10 @@ namespace eval ::bigip::model {
             AaaRsaAa apm/aaa/rsa-aa
             AaaSaml apm/aaa/saml
             AaaSamlIdpAutomation apm/aaa/saml-idp-automation
+            AaaSamlIdpAutomationConnectionProperty apm/aaa/saml-idp-automation/connection-properties
             AaaSamlIdpConnector apm/aaa/saml-idp-connector
+            AaaSamlAttributeConsumingService apm/aaa/saml/attribute-consuming-services
+            AaaSamlIdpConnectorEntry apm/aaa/saml/idp-connectors
             AaaSecurid apm/aaa/securid
             AaaSecuridConfigFile apm/aaa/securid/config-files
             AaaTacacsplus apm/aaa/tacacsplus
@@ -181,6 +252,11 @@ namespace eval ::bigip::model {
             ApplicationFamily apm/application-family
             ApplicationFilter apm/application-filter
             ClientPackaging apm/client-packaging
+            ClientPackagingMacEc apm/client-packaging/mac-ec
+            ClientPackagingWinDialup apm/client-packaging/win-dialup
+            ClientPackagingWinEc apm/client-packaging/win-ec
+            ClientPackagingWinFeature apm/client-packaging/win-feature
+            ClientPackagingWmEc apm/client-packaging/wm-ec
             ClientImage apm/client/image
             ConfigurationCaptcha apm/configuration/captcha
             EphemeralAuthAccessConfig apm/ephemeral-auth/access-config
@@ -191,17 +267,27 @@ namespace eval ::bigip::model {
             EphemeralAuthRadiusAuthProfile apm/ephemeral-auth/radius-auth/profile
             EphemeralAuthRadiusAuthProfileClient apm/ephemeral-auth/radius-auth/profile/clients
             EphemeralAuthSshSecurityConfig apm/ephemeral-auth/ssh-security-config
+            EphemeralAuthSshSecurityConfigCipher apm/ephemeral-auth/ssh-security-config/ciphers
+            EphemeralAuthSshSecurityConfigCompression apm/ephemeral-auth/ssh-security-config/compressions
+            EphemeralAuthSshSecurityConfigHmac apm/ephemeral-auth/ssh-security-config/hmacs
+            EphemeralAuthSshSecurityConfigKexMethod apm/ephemeral-auth/ssh-security-config/kex-methods
             EpsecEpsecPackage apm/epsec/epsec-package
             EpsecSoftwareStatus apm/epsec/software-status
             KerberosKerberosAuth apm/kerberos/kerberos-auth
             License apm/license
             LogSetting apm/log-setting
+            LogSettingAccess apm/log-setting/access
+            LogSettingAccessLogLevel apm/log-setting/access/log-level
+            LogSettingUrlFilter apm/log-setting/url-filters
+            LogSettingUrlFilterFilter apm/log-setting/url-filters/filter
             NtlmMachineAccount apm/ntlm/machine-account
             NtlmNtlmAuth apm/ntlm/ntlm-auth
             OauthDbInstance apm/oauth/db-instance
             OauthJwkConfig apm/oauth/jwk-config
             OauthJwtConfig apm/oauth/jwt-config
             OauthJwtConfigAllowedKey apm/oauth/jwt-config/allowed-keys
+            OauthJwtConfigBlacklistAccessToken apm/oauth/jwt-config/blacklist-access-tokens
+            OauthJwtConfigBlacklistAccessTokenValueList apm/oauth/jwt-config/blacklist-access-tokens/value-list
             OauthJwtConfigBlockedKey apm/oauth/jwt-config/blocked-keys
             OauthJwtProviderList apm/oauth/jwt-provider-list
             OauthJwtProviderListProvider apm/oauth/jwt-provider-list/providers
@@ -216,6 +302,8 @@ namespace eval ::bigip::model {
             OauthPurgedEntries apm/oauth/purged-entries
             OauthTokenDetails apm/oauth/token-details
             PolicyAccessPolicy apm/policy/access-policy
+            PolicyAccessPolicyPerReqPolicyProperty apm/policy/access-policy/per-req-policy-properties
+            PolicyAccessPolicySubroutineProperty apm/policy/access-policy/subroutine-properties
             PolicyAgentAaaActiveDirectory apm/policy/agent/aaa-active-directory
             PolicyAgentAaaClientCert apm/policy/agent/aaa-client-cert
             PolicyAgentAaaCrldp apm/policy/agent/aaa-crldp
@@ -224,12 +312,14 @@ namespace eval ::bigip::model {
             PolicyAgentAaaHttp apm/policy/agent/aaa-http
             PolicyAgentAaaIdentity apm/policy/agent/aaa-identity
             PolicyAgentAaaLdap apm/policy/agent/aaa-ldap
+            PolicyAgentAaaLdapLdapmodAttribute apm/policy/agent/aaa-ldap/ldapmod-attributes
             PolicyAgentAaaLocaldb apm/policy/agent/aaa-localdb
             PolicyAgentAaaMadm apm/policy/agent/aaa-madm
             PolicyAgentAaaManagedEndpointNotification apm/policy/agent/aaa-managed-endpoint-notification
             PolicyAgentAaaManagedEndpointQuery apm/policy/agent/aaa-managed-endpoint-query
             PolicyAgentAaaManagedEndpointStatus apm/policy/agent/aaa-managed-endpoint-status
             PolicyAgentAaaOauth apm/policy/agent/aaa-oauth
+            PolicyAgentAaaOauthScopeDataRequest apm/policy/agent/aaa-oauth/scope-data-request
             PolicyAgentAaaOcsp apm/policy/agent/aaa-ocsp
             PolicyAgentAaaRadius apm/policy/agent/aaa-radius
             PolicyAgentAaaRsaAa apm/policy/agent/aaa-rsa-aa
@@ -239,6 +329,7 @@ namespace eval ::bigip::model {
             PolicyAgentAcctTacacsplus apm/policy/agent/acct-tacacsplus
             PolicyAgentApiAuthentication apm/policy/agent/api-authentication
             PolicyAgentApiRateLimiting apm/policy/agent/api-rate-limiting
+            PolicyAgentApiRateLimitingRateLimitingConfig apm/policy/agent/api-rate-limiting/rate-limiting-configs
             PolicyAgentApiServerSelection apm/policy/agent/api-server-selection
             PolicyAgentApplicationFilterLookup apm/policy/agent/application-filter-lookup
             PolicyAgentApplicationLookup apm/policy/agent/application-lookup
@@ -246,6 +337,7 @@ namespace eval ::bigip::model {
             PolicyAgentClientInformation apm/policy/agent/client-information
             PolicyAgentDecisionBox apm/policy/agent/decision-box
             PolicyAgentDynamicAcl apm/policy/agent/dynamic-acl
+            PolicyAgentDynamicAclEntry apm/policy/agent/dynamic-acl/entries
             PolicyAgentEmail apm/policy/agent/email
             PolicyAgentEndingAbort apm/policy/agent/ending-abort
             PolicyAgentEndingAllow apm/policy/agent/ending-allow
@@ -271,17 +363,25 @@ namespace eval ::bigip::model {
             PolicyAgentExternalLogonPage apm/policy/agent/external-logon-page
             PolicyAgentHttpConnector apm/policy/agent/http-connector
             PolicyAgentHttpHeaderModify apm/policy/agent/http-header-modify
+            PolicyAgentHttpHeaderModifyCookieEntry apm/policy/agent/http-header-modify/cookie-entries
+            PolicyAgentHttpHeaderModifyHeaderEntry apm/policy/agent/http-header-modify/header-entries
             PolicyAgentIpGeolocationLookup apm/policy/agent/ip-geolocation-lookup
             PolicyAgentIpReputationLookup apm/policy/agent/ip-reputation-lookup
             PolicyAgentIruleEvent apm/policy/agent/irule-event
             PolicyAgentKerberos apm/policy/agent/kerberos
             PolicyAgentL7ProtocolLookup apm/policy/agent/l7-protocol-lookup
             PolicyAgentLocaldb apm/policy/agent/localdb
+            PolicyAgentLocaldbEntry apm/policy/agent/localdb/entries
             PolicyAgentLogging apm/policy/agent/logging
             PolicyAgentLogonPage apm/policy/agent/logon-page
             PolicyAgentMessageBox apm/policy/agent/message-box
             PolicyAgentOam apm/policy/agent/oam
             PolicyAgentOauthAuthz apm/policy/agent/oauth-authz
+            PolicyAgentOauthAuthzEntry apm/policy/agent/oauth-authz/entries
+            PolicyAgentOauthAuthzEntryIdTokenClaimEntry apm/policy/agent/oauth-authz/entries/id-token-claim-entries
+            PolicyAgentOauthAuthzEntryJwtAccessTokenClaimEntry apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries
+            PolicyAgentOauthAuthzEntryScopeEntry apm/policy/agent/oauth-authz/entries/scope-entries
+            PolicyAgentOauthAuthzEntryUserinfoClaimEntry apm/policy/agent/oauth-authz/entries/userinfo-claim-entries
             PolicyAgentOktaMfa apm/policy/agent/okta-mfa
             PolicyAgentOtpGenerate apm/policy/agent/otp-generate
             PolicyAgentOtpVerify apm/policy/agent/otp-verify
@@ -305,11 +405,13 @@ namespace eval ::bigip::model {
             PolicyAgentVariableAssign apm/policy/agent/variable-assign
             PolicyCustomizationGroup apm/policy/customization-group
             PolicyCustomizationGroupSet apm/policy/customization-group-set
+            PolicyCustomizationGroupImage apm/policy/customization-group/images
             PolicyCustomizationGroupTemplate apm/policy/customization-group/templates
             PolicyCustomizationLanguages apm/policy/customization-languages
             PolicyCustomizationSource apm/policy/customization-source
             PolicyImageFile apm/policy/image-file
             PolicyPolicyItem apm/policy/policy-item
+            PolicyPolicyItemRule apm/policy/policy-item/rules
             PolicyPsyncData apm/policy/psync-data
             PolicyPsyncDataFile apm/policy/psync-data-file
             PolicyPsyncDynamicResource apm/policy/psync-dynamic-resource
@@ -318,8 +420,18 @@ namespace eval ::bigip::model {
             PolicyWindowsGroupPolicyFile apm/policy/windows-group-policy-file
             ProfileAccess apm/profile/access
             ProfileAccessDomainGroup apm/profile/access/domain-groups
+            ProfileAccessSandbox apm/profile/access/sandboxes
             ProfileConnectivity apm/profile/connectivity
             ProfileConnectivityClientPolicy apm/profile/connectivity/client-policy
+            ProfileConnectivityClientPolicyAndroidEc apm/profile/connectivity/client-policy/android-ec
+            ProfileConnectivityClientPolicyAndroidEp apm/profile/connectivity/client-policy/android-ep
+            ProfileConnectivityClientPolicyChromeosEc apm/profile/connectivity/client-policy/chromeos-ec
+            ProfileConnectivityClientPolicyEc apm/profile/connectivity/client-policy/ec
+            ProfileConnectivityClientPolicyIosEc apm/profile/connectivity/client-policy/ios-ec
+            ProfileConnectivityClientPolicyIosEp apm/profile/connectivity/client-policy/ios-ep
+            ProfileConnectivityClientPolicyMacosEc apm/profile/connectivity/client-policy/macos-ec
+            ProfileConnectivityClientPolicyOauth apm/profile/connectivity/client-policy/oauth
+            ProfileConnectivityClientPolicyServers apm/profile/connectivity/client-policy/servers
             ProfileEca apm/profile/eca
             ProfileExchange apm/profile/exchange
             ProfileOauth apm/profile/oauth
@@ -348,7 +460,9 @@ namespace eval ::bigip::model {
             ResourceClientTrafficClassifier apm/resource/client-traffic-classifier
             ResourceClientTrafficClassifierEntry apm/resource/client-traffic-classifier/entries
             ResourceIpv6Leasepool apm/resource/ipv6-leasepool
+            ResourceIpv6LeasepoolMember apm/resource/ipv6-leasepool/members
             ResourceLeasepool apm/resource/leasepool
+            ResourceLeasepoolMember apm/resource/leasepool/members
             ResourceNetworkAccess apm/resource/network-access
             ResourceNetworkAccessAddressSpaceExclude apm/resource/network-access/address-space-exclude
             ResourceNetworkAccessAddressSpaceInclude apm/resource/network-access/address-space-include
@@ -359,6 +473,7 @@ namespace eval ::bigip::model {
             ResourceRemoteDesktopCitrixClientBundle apm/resource/remote-desktop/citrix-client-bundle
             ResourceRemoteDesktopCitrixClientPackageFile apm/resource/remote-desktop/citrix-client-package-file
             ResourceRemoteDesktopQuest apm/resource/remote-desktop/quest
+            ResourceRemoteDesktopQuestCustomizationGroup apm/resource/remote-desktop/quest/customization-group
             ResourceRemoteDesktopRdp apm/resource/remote-desktop/rdp
             ResourceRemoteDesktopVmwareView apm/resource/remote-desktop/vmware-view
             ResourceSandbox apm/resource/sandbox
@@ -367,20 +482,30 @@ namespace eval ::bigip::model {
             ResourceWebtop apm/resource/webtop
             ResourceWebtopLink apm/resource/webtop-link
             ResourceWebtopSection apm/resource/webtop-section
+            ResourceWebtopSectionResource apm/resource/webtop-section/resources
             RiskClass apm/risk-class
             SamlArtifactResolutionService apm/saml/artifact-resolution-service
             SamlAttributeConsumingService apm/saml/attribute-consuming-service
             SamlAttributeConsumingServiceAttribute apm/saml/attribute-consuming-service/attributes
             SamlAuthContextClassList apm/saml/auth-context-class-list
+            SamlAuthContextClassListClass apm/saml/auth-context-class-list/classes
             Session apm/session
             SsoBasic apm/sso/basic
+            SsoBasicHeader apm/sso/basic/headers
             SsoFormBased apm/sso/form-based
+            SsoFormBasedHeader apm/sso/form-based/headers
             SsoFormBasedv2 apm/sso/form-basedv2
             SsoFormBasedv2Form apm/sso/form-basedv2/forms
+            SsoFormBasedv2FormControl apm/sso/form-basedv2/forms/controls
+            SsoFormBasedv2Header apm/sso/form-basedv2/headers
             SsoKerberos apm/sso/kerberos
+            SsoKerberosHeader apm/sso/kerberos/headers
             SsoNtlmv1 apm/sso/ntlmv1
+            SsoNtlmv1Header apm/sso/ntlmv1/headers
             SsoNtlmv2 apm/sso/ntlmv2
+            SsoNtlmv2Header apm/sso/ntlmv2/headers
             SsoOauthBearer apm/sso/oauth-bearer
+            SsoOauthBearerHeader apm/sso/oauth-bearer/headers
             SsoOauthBearerJwtAccessTokenClaim apm/sso/oauth-bearer/jwt-access-token-claims
             SsoSaml apm/sso/saml
             SsoSamlResource apm/sso/saml-resource
@@ -402,7 +527,11 @@ namespace eval ::bigip::model {
             EventsBotIncidents asm/events/bot-incidents
             EventsBruteForceAttacks asm/events/brute-force-attacks
             EventsIncidents asm/events/incidents
+            EventsIncidentsEnforcementState asm/events/incidents/enforcement-state
             EventsRequests asm/events/requests
+            EventsRequestsEnforcementState asm/events/requests/enforcement-state
+            EventsRequestsRawRequest asm/events/requests/raw-request
+            EventsRequestsRawResponse asm/events/requests/raw-response
             FileContentDetectionFormats asm/file-content-detection-formats
             FileTransferDownloads asm/file-transfer/downloads
             FileTransferUploads asm/file-transfer/uploads
@@ -413,6 +542,9 @@ namespace eval ::bigip::model {
             MonitorsBruteForceLoginPages asm/monitors/brute-force-login-pages
             MonitorsPolicyBuilderCentralConfigurationAddresses asm/monitors/policy-builder/central-configuration-addresses
             OwaspPolicyScore asm/owasp/policy-score
+            OwaspPolicyScoreSecurityRisk asm/owasp/policy-score/security-risks
+            OwaspPolicyScoreSignatureScores asm/owasp/policy-score/signature-scores
+            OwaspPolicyScoreSignatureScoresSQLInjection asm/owasp/policy-score/signature-scores/s-q-l--injection
             OwaspPolicySetting asm/owasp/policy-setting
             PoliciesActionItem asm/policies/action-items
             PoliciesAuditLog asm/policies/audit-logs
@@ -425,13 +557,18 @@ namespace eval ::bigip::model {
             PoliciesDisabledActionItem asm/policies/disabled-action-items
             PoliciesExtraction asm/policies/extractions
             PoliciesGraphqlProfile asm/policies/graphql-profiles
+            PoliciesGraphqlProfileDefenseAttributes asm/policies/graphql-profiles/defense-attributes
+            PoliciesGraphqlProfileResponseEnforcement asm/policies/graphql-profiles/response-enforcement
             PoliciesGwtProfile asm/policies/gwt-profiles
+            PoliciesGwtProfileDefenseAttributes asm/policies/gwt-profiles/defense-attributes
             PoliciesHistoryRevision asm/policies/history-revisions
             PoliciesIdlFile asm/policies/idl-files
             PoliciesJsonProfile asm/policies/json-profiles
+            PoliciesJsonProfileDefenseAttributes asm/policies/json-profiles/defense-attributes
             PoliciesJsonValidationFile asm/policies/json-validation-files
             PoliciesOpenApiFile asm/policies/open-api-files
             PoliciesPlainTextProfile asm/policies/plain-text-profiles
+            PoliciesPlainTextProfileDefenseAttributes asm/policies/plain-text-profiles/defense-attributes
             PoliciesSensitiveParameter asm/policies/sensitive-parameters
             PoliciesSessionTrackingStatus asm/policies/session-tracking-statuses
             PoliciesSignatureRequirement asm/policies/signature-requirements
@@ -447,6 +584,13 @@ namespace eval ::bigip::model {
             PolicyDiffs asm/policy-diffs
             PolicyGroups asm/policy-groups
             PolicyTemplates asm/policy-templates
+            PolicyTemplatesTemplateDefaults asm/policy-templates/template-defaults
+            PolicyTemplatesTemplateDefaultsLearningSpeed asm/policy-templates/template-defaults/learning-speed
+            PolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten asm/policy-templates/template-defaults/learning-speed/traffic-tighten
+            PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen
+            PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking
+            PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen
+            PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking
             PolicyAccessProfile asm/policy/access-profile
             PolicyBruteForce asm/policy/brute-force
             PolicyCookie asm/policy/cookie
@@ -482,46 +626,83 @@ namespace eval ::bigip::model {
             SavedFilters asm/saved-filters
             Sections asm/sections
             ServerTechnologies asm/server-technologies
+            ServerTechnologiesServerTechnologyReference asm/server-technologies/server-technology-references
             SignatureSets asm/signature-sets
+            SignatureSetsFilter asm/signature-sets/filter
             SignatureStatuses asm/signature-statuses
             SignatureSystemGroups asm/signature-system-groups
+            SignatureSystemGroupsSignatureSystemReference asm/signature-system-groups/signature-system-references
             SignatureSystems asm/signature-systems
             Signatures asm/signatures
+            SignaturesReference asm/signatures/references
             SubViolationsEvasions asm/sub-violations/evasions
             SubViolationsHttpProtocols asm/sub-violations/http-protocols
             SubViolationsWebServicesSecurities asm/sub-violations/web-services-securities
             Tags asm/tags
             TasksApiProtectionProfileConfig asm/tasks/api-protection-profile-config
+            TasksApiProtectionProfileConfigResult asm/tasks/api-protection-profile-config/result
             TasksApplyPolicy asm/tasks/apply-policy
+            TasksApplyPolicyResult asm/tasks/apply-policy/result
             TasksApplyServerTechnologies asm/tasks/apply-server-technologies
+            TasksApplyServerTechnologiesResult asm/tasks/apply-server-technologies/result
             TasksAssociateIdlFilesToGraphqlProfile asm/tasks/associate-idl-files-to-graphql-profile
+            TasksAssociateIdlFilesToGraphqlProfileResult asm/tasks/associate-idl-files-to-graphql-profile/result
             TasksAssociateJsonValidationFilesToJsonProfile asm/tasks/associate-json-validation-files-to-json-profile
+            TasksAssociateJsonValidationFilesToJsonProfileResult asm/tasks/associate-json-validation-files-to-json-profile/result
             TasksAssociateXmlValidationFilesToXmlProfile asm/tasks/associate-xml-validation-files-to-xml-profile
+            TasksAssociateXmlValidationFilesToXmlProfileResult asm/tasks/associate-xml-validation-files-to-xml-profile/result
             TasksBulk asm/tasks/bulk
+            TasksBulkCommand asm/tasks/bulk/commands
+            TasksBulkCommandBody asm/tasks/bulk/commands/body
+            TasksBulkResult asm/tasks/bulk/result
             TasksCheckSignatures asm/tasks/check-signatures
+            TasksCheckSignaturesResult asm/tasks/check-signatures/result
             TasksCheckThreatCampaigns asm/tasks/check-threat-campaigns
+            TasksCheckThreatCampaignsResult asm/tasks/check-threat-campaigns/result
             TasksExportDataProtection asm/tasks/export-data-protection
+            TasksExportDataProtectionResult asm/tasks/export-data-protection/result
             TasksExportPolicy asm/tasks/export-policy
             TasksExportPolicyTemplate asm/tasks/export-policy-template
+            TasksExportPolicyTemplateResult asm/tasks/export-policy-template/result
+            TasksExportPolicyResult asm/tasks/export-policy/result
             TasksExportRequests asm/tasks/export-requests
+            TasksExportRequestsResult asm/tasks/export-requests/result
             TasksExportSignatures asm/tasks/export-signatures
+            TasksExportSignaturesResult asm/tasks/export-signatures/result
             TasksExportSuggestions asm/tasks/export-suggestions
+            TasksExportSuggestionsResult asm/tasks/export-suggestions/result
             TasksExportToFile asm/tasks/export-to-file
+            TasksExportToFileResult asm/tasks/export-to-file/result
             TasksGetVulnerabilityAssessmentSubscriptions asm/tasks/get-vulnerability-assessment-subscriptions
+            TasksGetVulnerabilityAssessmentSubscriptionsResult asm/tasks/get-vulnerability-assessment-subscriptions/result
             TasksImportCertificate asm/tasks/import-certificate
+            TasksImportCertificateResult asm/tasks/import-certificate/result
             TasksImportDataProtection asm/tasks/import-data-protection
+            TasksImportDataProtectionResult asm/tasks/import-data-protection/result
             TasksImportOpenApi asm/tasks/import-open-api
+            TasksImportOpenApiResult asm/tasks/import-open-api/result
             TasksImportPolicy asm/tasks/import-policy
             TasksImportPolicyTemplate asm/tasks/import-policy-template
+            TasksImportPolicyTemplateResult asm/tasks/import-policy-template/result
+            TasksImportPolicyResult asm/tasks/import-policy/result
             TasksImportVulnerabilities asm/tasks/import-vulnerabilities
+            TasksImportVulnerabilitiesResult asm/tasks/import-vulnerabilities/result
             TasksInitiateVulnerabilityAssessment asm/tasks/initiate-vulnerability-assessment
+            TasksInitiateVulnerabilityAssessmentResult asm/tasks/initiate-vulnerability-assessment/result
             TasksPolicyDiff asm/tasks/policy-diff
+            TasksPolicyDiffResult asm/tasks/policy-diff/result
             TasksPolicyMerge asm/tasks/policy-merge
+            TasksPolicyMergeResult asm/tasks/policy-merge/result
             TasksResolveVulnerabilities asm/tasks/resolve-vulnerabilities
+            TasksResolveVulnerabilitiesResult asm/tasks/resolve-vulnerabilities/result
             TasksTerminateVulnerabilityAssessment asm/tasks/terminate-vulnerability-assessment
+            TasksTerminateVulnerabilityAssessmentResult asm/tasks/terminate-vulnerability-assessment/result
             TasksUpdateEnforcer asm/tasks/update-enforcer
+            TasksUpdateEnforcerResult asm/tasks/update-enforcer/result
             TasksUpdateSignatures asm/tasks/update-signatures
+            TasksUpdateSignaturesResult asm/tasks/update-signatures/result
             TasksUpdateThreatCampaigns asm/tasks/update-threat-campaigns
+            TasksUpdateThreatCampaignsResult asm/tasks/update-threat-campaigns/result
             ThreatCampaignStatuses asm/threat-campaign-statuses
             ThreatCampaigns asm/threat-campaigns
             Violations asm/violations
@@ -545,6 +726,7 @@ namespace eval ::bigip::model {
             Source auth/source
             Tacacs auth/tacacs
             User auth/user
+            UserPartitionAccess auth/user/partition-access
         }
         cli {
             Cli cli
@@ -563,7 +745,11 @@ namespace eval ::bigip::model {
             LtmNodeAddresses cloud/ltm/node-addresses
             LtmPoolMembers cloud/ltm/pool-members
             LtmPools cloud/ltm/pools
+            LtmPoolsStatsContext cloud/ltm/pools/stats-context
+            LtmPoolsStatsContextStat cloud/ltm/pools/stats-context/stats
             LtmVirtualServers cloud/ltm/virtual-servers
+            LtmVirtualServersStatsContext cloud/ltm/virtual-servers/stats-context
+            LtmVirtualServersStatsContextStat cloud/ltm/virtual-servers/stats-context/stats
             ServicesIapp cloud/services/iapp
         }
         cm {
@@ -581,7 +767,9 @@ namespace eval ::bigip::model {
             SniffUpdates cm/sniff-updates
             SyncStatus cm/sync-status
             TrafficGroup cm/traffic-group
+            TrafficGroupMonitor cm/traffic-group/monitor
             TrustDomain cm/trust-domain
+            TrustDomainAddDevice cm/trust-domain/add-device
             WatchDevicegroupDevice cm/watch-devicegroup-device
             WatchSysDevice cm/watch-sys-device
             WatchTrafficgroupDevice cm/watch-trafficgroup-device
@@ -599,7 +787,10 @@ namespace eval ::bigip::model {
         gtm {
             Gtm gtm
             Datacenter gtm/datacenter
+            DatacenterMetadata gtm/datacenter/metadata
             DistributedApp gtm/distributed-app
+            DistributedAppDisabledContext gtm/distributed-app/disabled-contexts
+            DistributedAppWideip gtm/distributed-app/wideips
             GlobalSettingsGeneral gtm/global-settings/general
             GlobalSettingsLoadBalancing gtm/global-settings/load-balancing
             GlobalSettingsMetrics gtm/global-settings/metrics
@@ -607,12 +798,17 @@ namespace eval ::bigip::model {
             Iquery gtm/iquery
             Ldns gtm/ldns
             LinkObject gtm/link
+            LinkRouterAddress gtm/link/router-addresses
             Listener gtm/listener
             ListenerDohProxy gtm/listener-doh-proxy
             ListenerDohProxyProfile gtm/listener-doh-proxy/profiles
+            ListenerDohProxySourceAddressTranslation gtm/listener-doh-proxy/source-address-translation
             ListenerDohServer gtm/listener-doh-server
             ListenerDohServerProfile gtm/listener-doh-server/profiles
+            ListenerDohServerSourceAddressTranslation gtm/listener-doh-server/source-address-translation
+            ListenerPersist gtm/listener/persist
             ListenerProfile gtm/listener/profiles
+            ListenerSourceAddressTranslation gtm/listener/source-address-translation
             MonitorBigip gtm/monitor/bigip
             MonitorBigipLink gtm/monitor/bigip-link
             MonitorExternal gtm/monitor/external
@@ -649,44 +845,70 @@ namespace eval ::bigip::model {
             Persist gtm/persist
             PoolA gtm/pool/a
             PoolAMember gtm/pool/a/members
+            PoolAMetadata gtm/pool/a/metadata
             PoolAaaa gtm/pool/aaaa
             PoolAaaaMember gtm/pool/aaaa/members
+            PoolAaaaMetadata gtm/pool/aaaa/metadata
             PoolCname gtm/pool/cname
             PoolCnameMember gtm/pool/cname/members
+            PoolCnameMetadata gtm/pool/cname/metadata
             PoolHttps gtm/pool/https
             PoolHttpsMember gtm/pool/https/members
+            PoolHttpsMetadata gtm/pool/https/metadata
             PoolMx gtm/pool/mx
             PoolMxMember gtm/pool/mx/members
+            PoolMxMetadata gtm/pool/mx/metadata
             PoolNaptr gtm/pool/naptr
             PoolNaptrMember gtm/pool/naptr/members
+            PoolNaptrMetadata gtm/pool/naptr/metadata
             PoolSrv gtm/pool/srv
             PoolSrvMember gtm/pool/srv/members
+            PoolSrvMetadata gtm/pool/srv/metadata
             PoolSvcb gtm/pool/svcb
             PoolSvcbMember gtm/pool/svcb/members
+            PoolSvcbMetadata gtm/pool/svcb/metadata
             ProberPool gtm/prober-pool
             ProberPoolMember gtm/prober-pool/members
             Region gtm/region
+            RegionRegionMembers gtm/region/region-members
             Rule gtm/rule
+            RuleMetadata gtm/rule/metadata
             Server gtm/server
+            ServerAddresses gtm/server/addresses
             ServerDevice gtm/server/devices
+            ServerMetadata gtm/server/metadata
             ServerVirtualServer gtm/server/virtual-servers
+            ServerVirtualServerDependsOn gtm/server/virtual-servers/depends-on
             Topology gtm/topology
             Traffic gtm/traffic
             WideipA gtm/wideip/a
+            WideipAMetadata gtm/wideip/a/metadata
             WideipAPool gtm/wideip/a/pools
+            WideipAPoolsCname gtm/wideip/a/pools-cname
             WideipAaaa gtm/wideip/aaaa
+            WideipAaaaMetadata gtm/wideip/aaaa/metadata
             WideipAaaaPool gtm/wideip/aaaa/pools
+            WideipAaaaPoolsCname gtm/wideip/aaaa/pools-cname
             WideipCname gtm/wideip/cname
+            WideipCnameMetadata gtm/wideip/cname/metadata
             WideipCnamePool gtm/wideip/cname/pools
             WideipHttps gtm/wideip/https
+            WideipHttpsMetadata gtm/wideip/https/metadata
             WideipHttpsPool gtm/wideip/https/pools
             WideipMx gtm/wideip/mx
+            WideipMxMetadata gtm/wideip/mx/metadata
             WideipMxPool gtm/wideip/mx/pools
+            WideipMxPoolsCname gtm/wideip/mx/pools-cname
             WideipNaptr gtm/wideip/naptr
+            WideipNaptrMetadata gtm/wideip/naptr/metadata
             WideipNaptrPool gtm/wideip/naptr/pools
+            WideipNaptrPoolsCname gtm/wideip/naptr/pools-cname
             WideipSrv gtm/wideip/srv
+            WideipSrvMetadata gtm/wideip/srv/metadata
             WideipSrvPool gtm/wideip/srv/pools
+            WideipSrvPoolsCname gtm/wideip/srv/pools-cname
             WideipSvcb gtm/wideip/svcb
+            WideipSvcbMetadata gtm/wideip/svcb/metadata
             WideipSvcbPool gtm/wideip/svcb/pools
         }
         ilx {
@@ -694,8 +916,13 @@ namespace eval ::bigip::model {
             GlobalSettings ilx/global-settings
             NodeVersion ilx/node-version
             Plugin ilx/plugin
+            PluginDirectories ilx/plugin/directories
             PluginExtension ilx/plugin/extensions
+            PluginFiles ilx/plugin/files
             Workspace ilx/workspace
+            WorkspaceExtensions ilx/workspace/extensions
+            WorkspaceFiles ilx/workspace/files
+            WorkspaceRules ilx/workspace/rules
         }
         live_update {
             AsmAttackSignaturesInstallations live-update/asm-attack-signatures/installations
@@ -716,6 +943,11 @@ namespace eval ::bigip::model {
         ltm {
             Ltm ltm
             AlgLogProfile ltm/alg-log-profile
+            AlgLogProfileEndControlChannel ltm/alg-log-profile/end-control-channel
+            AlgLogProfileEndDataChannel ltm/alg-log-profile/end-data-channel
+            AlgLogProfileInboundTransaction ltm/alg-log-profile/inbound-transaction
+            AlgLogProfileStartControlChannel ltm/alg-log-profile/start-control-channel
+            AlgLogProfileStartDataChannel ltm/alg-log-profile/start-data-channel
             AuthCrldpServer ltm/auth/crldp-server
             AuthKerberosDelegation ltm/auth/kerberos-delegation
             AuthLdap ltm/auth/ldap
@@ -750,6 +982,7 @@ namespace eval ::bigip::model {
             ClientsslProxyCachedCerts ltm/clientssl-proxy/cached-certs
             ClientsslOcspStaplingResponses ltm/clientssl/ocsp-stapling-responses
             DataGroupExternal ltm/data-group/external
+            DataGroupExternalRecords ltm/data-group/external/records
             DataGroupInternal ltm/data-group/internal
             DataGroupInternalRecord ltm/data-group/internal/records
             DefaultNodeMonitor ltm/default-node-monitor
@@ -761,8 +994,13 @@ namespace eval ::bigip::model {
             DnsCacheRecordsNameserver ltm/dns/cache/records/nameserver
             DnsCacheRecordsRrset ltm/dns/cache/records/rrset
             DnsCacheResolver ltm/dns/cache/resolver
+            DnsCacheResolverForwardZone ltm/dns/cache/resolver/forward-zones
+            DnsCacheResolverResponsePolicyZone ltm/dns/cache/resolver/response-policy-zones
             DnsCacheTransparent ltm/dns/cache/transparent
+            DnsCacheTransparentResponsePolicyZone ltm/dns/cache/transparent/response-policy-zones
             DnsCacheValidatingResolver ltm/dns/cache/validating-resolver
+            DnsCacheValidatingResolverForwardZone ltm/dns/cache/validating-resolver/forward-zones
+            DnsCacheValidatingResolverResponsePolicyZone ltm/dns/cache/validating-resolver/response-policy-zones
             DnsDnsExpressDb ltm/dns/dns-express-db
             DnsDnssecKey ltm/dns/dnssec/key
             DnsDnssecZone ltm/dns/dnssec/zone
@@ -773,6 +1011,18 @@ namespace eval ::bigip::model {
             DnsTsigKey ltm/dns/tsig-key
             DnsZone ltm/dns/zone
             EvictionPolicy ltm/eviction-policy
+            EvictionPolicySlowFlow ltm/eviction-policy/slow-flow
+            EvictionPolicyStrategies ltm/eviction-policy/strategies
+            EvictionPolicyStrategiesBiasBytes ltm/eviction-policy/strategies/bias-bytes
+            EvictionPolicyStrategiesBiasFast ltm/eviction-policy/strategies/bias-fast
+            EvictionPolicyStrategiesBiasIdle ltm/eviction-policy/strategies/bias-idle
+            EvictionPolicyStrategiesBiasOldest ltm/eviction-policy/strategies/bias-oldest
+            EvictionPolicyStrategiesBiasSlow ltm/eviction-policy/strategies/bias-slow
+            EvictionPolicyStrategiesLowPriorityGeographies ltm/eviction-policy/strategies/low-priority-geographies
+            EvictionPolicyStrategiesLowPriorityPort ltm/eviction-policy/strategies/low-priority-port
+            EvictionPolicyStrategiesLowPriorityPortPort ltm/eviction-policy/strategies/low-priority-port/ports
+            EvictionPolicyStrategiesLowPriorityRouteDomain ltm/eviction-policy/strategies/low-priority-route-domain
+            EvictionPolicyStrategiesLowPriorityVirtualServer ltm/eviction-policy/strategies/low-priority-virtual-server
             GlobalSettingsConnection ltm/global-settings/connection
             GlobalSettingsGeneral ltm/global-settings/general
             GlobalSettingsRule ltm/global-settings/rule
@@ -780,17 +1030,34 @@ namespace eval ::bigip::model {
             HtmlRuleCommentRaiseEvent ltm/html-rule/comment-raise-event
             HtmlRuleCommentRemove ltm/html-rule/comment-remove
             HtmlRuleTagAppendHtml ltm/html-rule/tag-append-html
+            HtmlRuleTagAppendHtmlAction ltm/html-rule/tag-append-html/action
+            HtmlRuleTagAppendHtmlMatch ltm/html-rule/tag-append-html/match
             HtmlRuleTagPrependHtml ltm/html-rule/tag-prepend-html
+            HtmlRuleTagPrependHtmlAction ltm/html-rule/tag-prepend-html/action
+            HtmlRuleTagPrependHtmlMatch ltm/html-rule/tag-prepend-html/match
             HtmlRuleTagRaiseEvent ltm/html-rule/tag-raise-event
+            HtmlRuleTagRaiseEventMatch ltm/html-rule/tag-raise-event/match
             HtmlRuleTagRemove ltm/html-rule/tag-remove
             HtmlRuleTagRemoveAttribute ltm/html-rule/tag-remove-attribute
+            HtmlRuleTagRemoveAttributeAction ltm/html-rule/tag-remove-attribute/action
+            HtmlRuleTagRemoveAttributeMatch ltm/html-rule/tag-remove-attribute/match
+            HtmlRuleTagRemoveMatch ltm/html-rule/tag-remove/match
             Ifile ltm/ifile
             IruleCmd ltm/irule/cmd
             IruleEvent ltm/irule/event
             IruleManIndex ltm/irule/man/index
             IruleNs ltm/irule/ns
             LsnLogProfile ltm/lsn-log-profile
+            LsnLogProfileEndInboundSession ltm/lsn-log-profile/end-inbound-session
+            LsnLogProfileEndOutboundSession ltm/lsn-log-profile/end-outbound-session
+            LsnLogProfileErrors ltm/lsn-log-profile/errors
+            LsnLogProfileQuotaExceeded ltm/lsn-log-profile/quota-exceeded
+            LsnLogProfileStartInboundSession ltm/lsn-log-profile/start-inbound-session
+            LsnLogProfileStartOutboundSession ltm/lsn-log-profile/start-outbound-session
             LsnPool ltm/lsn-pool
+            LsnPoolPcp ltm/lsn-pool/pcp
+            LsnPoolPersistence ltm/lsn-pool/persistence
+            LsnPoolPortBlockAllocation ltm/lsn-pool/port-block-allocation
             MessageRoutingDiameterPeer ltm/message-routing/diameter/peer
             MessageRoutingDiameterPmbrStatsRouter ltm/message-routing/diameter/pmbr-stats/router
             MessageRoutingDiameterPmbrStatsSession ltm/message-routing/diameter/pmbr-stats/session
@@ -799,6 +1066,7 @@ namespace eval ::bigip::model {
             MessageRoutingDiameterRoute ltm/message-routing/diameter/route
             MessageRoutingDiameterTransportConfig ltm/message-routing/diameter/transport-config
             MessageRoutingDiameterTransportConfigProfile ltm/message-routing/diameter/transport-config/profiles
+            MessageRoutingDiameterTransportConfigSourceAddressTranslation ltm/message-routing/diameter/transport-config/source-address-translation
             MessageRoutingGenericPeer ltm/message-routing/generic/peer
             MessageRoutingGenericPmbrStatsProtocol ltm/message-routing/generic/pmbr-stats/protocol
             MessageRoutingGenericPmbrStatsRouter ltm/message-routing/generic/pmbr-stats/router
@@ -807,6 +1075,7 @@ namespace eval ::bigip::model {
             MessageRoutingGenericRouter ltm/message-routing/generic/router
             MessageRoutingGenericTransportConfig ltm/message-routing/generic/transport-config
             MessageRoutingGenericTransportConfigProfile ltm/message-routing/generic/transport-config/profiles
+            MessageRoutingGenericTransportConfigSourceAddressTranslation ltm/message-routing/generic/transport-config/source-address-translation
             MessageRoutingMqttPeer ltm/message-routing/mqtt/peer
             MessageRoutingMqttPmbrStatsRouter ltm/message-routing/mqtt/pmbr-stats/router
             MessageRoutingMqttPmbrStatsSession ltm/message-routing/mqtt/pmbr-stats/session
@@ -815,14 +1084,19 @@ namespace eval ::bigip::model {
             MessageRoutingMqttRoute ltm/message-routing/mqtt/route
             MessageRoutingMqttTransportConfig ltm/message-routing/mqtt/transport-config
             MessageRoutingMqttTransportConfigProfile ltm/message-routing/mqtt/transport-config/profiles
+            MessageRoutingMqttTransportConfigSourceAddressTranslation ltm/message-routing/mqtt/transport-config/source-address-translation
             MessageRoutingSipPeer ltm/message-routing/sip/peer
             MessageRoutingSipPmbrStatsRouter ltm/message-routing/sip/pmbr-stats/router
             MessageRoutingSipPmbrStatsSession ltm/message-routing/sip/pmbr-stats/session
             MessageRoutingSipProfileRouter ltm/message-routing/sip/profile/router
+            MessageRoutingSipProfileRouterMediaProxy ltm/message-routing/sip/profile/router/media-proxy
+            MessageRoutingSipProfileRouterSession ltm/message-routing/sip/profile/router/session
             MessageRoutingSipProfileSession ltm/message-routing/sip/profile/session
+            MessageRoutingSipProfileSessionPersistence ltm/message-routing/sip/profile/session/persistence
             MessageRoutingSipRoute ltm/message-routing/sip/route
             MessageRoutingSipTransportConfig ltm/message-routing/sip/transport-config
             MessageRoutingSipTransportConfigProfile ltm/message-routing/sip/transport-config/profiles
+            MessageRoutingSipTransportConfigSourceAddressTranslation ltm/message-routing/sip/transport-config/source-address-translation
             MonitorArp ltm/monitor/arp
             MonitorDiameter ltm/monitor/diameter
             MonitorDns ltm/monitor/dns
@@ -868,6 +1142,7 @@ namespace eval ::bigip::model {
             Nat ltm/nat
             NatStats ltm/nat-stats
             Node ltm/node
+            NodeMetadata ltm/node/metadata
             PersistenceCookie ltm/persistence/cookie
             PersistenceDestAddr ltm/persistence/dest-addr
             PersistenceGlobalSettings ltm/persistence/global-settings
@@ -883,15 +1158,25 @@ namespace eval ::bigip::model {
             Policy ltm/policy
             PolicyStrategy ltm/policy-strategy
             PolicyStrategyOperand ltm/policy-strategy/operands
+            PolicyReferences ltm/policy/references
+            PolicyReferencesCeProfiles ltm/policy/references/ce-profiles
+            PolicyReferencesVirtualServers ltm/policy/references/virtual-servers
             PolicyRule ltm/policy/rules
             PolicyRuleAction ltm/policy/rules/actions
             PolicyRuleCondition ltm/policy/rules/conditions
             Pool ltm/pool
             PoolMember ltm/pool/members
+            PoolMemberMetadata ltm/pool/members/metadata
+            PoolMetadata ltm/pool/metadata
             ProfileAimcp ltm/profile/aimcp
             ProfileAnalytics ltm/profile/analytics
             ProfileAnalyticsAlert ltm/profile/analytics/alerts
+            ProfileAnalyticsSubnetMask ltm/profile/analytics/subnet-masks
             ProfileAnalyticsTrafficCapture ltm/profile/analytics/traffic-capture
+            ProfileAnalyticsTrafficCaptureMethods ltm/profile/analytics/traffic-capture/methods
+            ProfileAnalyticsTrafficCaptureResponseCodes ltm/profile/analytics/traffic-capture/response-codes
+            ProfileAnalyticsTrafficCaptureUrlPathPrefixes ltm/profile/analytics/traffic-capture/url-path-prefixes
+            ProfileAnalyticsTrafficCaptureUserAgentSubstrings ltm/profile/analytics/traffic-capture/user-agent-substrings
             ProfileCertificateAuthority ltm/profile/certificate-authority
             ProfileClassification ltm/profile/classification
             ProfileClientLdap ltm/profile/client-ldap
@@ -899,7 +1184,20 @@ namespace eval ::bigip::model {
             ProfileClientSslCertKeyChain ltm/profile/client-ssl/cert-key-chain
             ProfileConnector ltm/profile/connector
             ProfileDhcpv4 ltm/profile/dhcpv4
+            ProfileDhcpv4Authentication ltm/profile/dhcpv4/authentication
+            ProfileDhcpv4AuthenticationUserName ltm/profile/dhcpv4/authentication/user-name
+            ProfileDhcpv4RelayAgentId ltm/profile/dhcpv4/relay-agent-id
+            ProfileDhcpv4RelayAgentIdSuboption ltm/profile/dhcpv4/relay-agent-id/suboption
+            ProfileDhcpv4RelayAgentIdSuboptions ltm/profile/dhcpv4/relay-agent-id/suboptions
+            ProfileDhcpv4SubscriberDiscovery ltm/profile/dhcpv4/subscriber-discovery
+            ProfileDhcpv4SubscriberDiscoverySubscriberId ltm/profile/dhcpv4/subscriber-discovery/subscriber-id
             ProfileDhcpv6 ltm/profile/dhcpv6
+            ProfileDhcpv6Authentication ltm/profile/dhcpv6/authentication
+            ProfileDhcpv6AuthenticationUserName ltm/profile/dhcpv6/authentication/user-name
+            ProfileDhcpv6RemoteIdOption ltm/profile/dhcpv6/remote-id-option
+            ProfileDhcpv6SubscriberDiscovery ltm/profile/dhcpv6/subscriber-discovery
+            ProfileDhcpv6SubscriberDiscoverySubscriberId ltm/profile/dhcpv6/subscriber-discovery/subscriber-id
+            ProfileDhcpv6SubscriberIdOption ltm/profile/dhcpv6/subscriber-id-option
             ProfileDiameter ltm/profile/diameter
             ProfileDns ltm/profile/dns
             ProfileDnsLogging ltm/profile/dns-logging
@@ -915,6 +1213,10 @@ namespace eval ::bigip::model {
             ProfileHttp ltm/profile/http
             ProfileHttpCompression ltm/profile/http-compression
             ProfileHttpProxyConnect ltm/profile/http-proxy-connect
+            ProfileHttpEnforcement ltm/profile/http/enforcement
+            ProfileHttpExplicitProxy ltm/profile/http/explicit-proxy
+            ProfileHttpHsts ltm/profile/http/hsts
+            ProfileHttpSflow ltm/profile/http/sflow
             ProfileHttp2 ltm/profile/http2
             ProfileHttp3 ltm/profile/http3
             ProfileHttprouter ltm/profile/httprouter
@@ -930,6 +1232,16 @@ namespace eval ::bigip::model {
             ProfileMqtt ltm/profile/mqtt
             ProfileMrRatelimit ltm/profile/mr-ratelimit
             ProfileMrRatelimitAction ltm/profile/mr-ratelimit-action
+            ProfileMrRatelimitActionEgress ltm/profile/mr-ratelimit/action-egress
+            ProfileMrRatelimitActionEgressLimit100 ltm/profile/mr-ratelimit/action-egress/limit-100
+            ProfileMrRatelimitActionEgressLimit50 ltm/profile/mr-ratelimit/action-egress/limit-50
+            ProfileMrRatelimitActionEgressLimit75 ltm/profile/mr-ratelimit/action-egress/limit-75
+            ProfileMrRatelimitActionEgressLimit90 ltm/profile/mr-ratelimit/action-egress/limit-90
+            ProfileMrRatelimitActionIngress ltm/profile/mr-ratelimit/action-ingress
+            ProfileMrRatelimitActionIngressLimit100 ltm/profile/mr-ratelimit/action-ingress/limit-100
+            ProfileMrRatelimitActionIngressLimit50 ltm/profile/mr-ratelimit/action-ingress/limit-50
+            ProfileMrRatelimitActionIngressLimit75 ltm/profile/mr-ratelimit/action-ingress/limit-75
+            ProfileMrRatelimitActionIngressLimit90 ltm/profile/mr-ratelimit/action-ingress/limit-90
             ProfileMssql ltm/profile/mssql
             ProfileNatStats ltm/profile/nat-stats
             ProfileNetflow ltm/profile/netflow
@@ -948,7 +1260,14 @@ namespace eval ::bigip::model {
             ProfileRequestLog ltm/profile/request-log
             ProfileResponseAdapt ltm/profile/response-adapt
             ProfileRewrite ltm/profile/rewrite
+            ProfileRewriteRequest ltm/profile/rewrite/request
+            ProfileRewriteResponse ltm/profile/rewrite/response
+            ProfileRewriteSetCookieRule ltm/profile/rewrite/set-cookie-rules
+            ProfileRewriteSetCookieRuleClient ltm/profile/rewrite/set-cookie-rules/client
+            ProfileRewriteSetCookieRuleServer ltm/profile/rewrite/set-cookie-rules/server
             ProfileRewriteUriRule ltm/profile/rewrite/uri-rules
+            ProfileRewriteUriRuleClient ltm/profile/rewrite/uri-rules/client
+            ProfileRewriteUriRuleServer ltm/profile/rewrite/uri-rules/server
             ProfileRtsp ltm/profile/rtsp
             ProfileSctp ltm/profile/sctp
             ProfileServerLdap ltm/profile/server-ldap
@@ -967,6 +1286,10 @@ namespace eval ::bigip::model {
             ProfileTcpAnalytics ltm/profile/tcp-analytics
             ProfileTdr ltm/profile/tdr
             ProfileTdrFilter ltm/profile/tdr/filters
+            ProfileTdrFilterConditionPattern1 ltm/profile/tdr/filters/condition-pattern-1
+            ProfileTdrFilterConditionPattern2 ltm/profile/tdr/filters/condition-pattern-2
+            ProfileTdrFilterConditionPattern3 ltm/profile/tdr/filters/condition-pattern-3
+            ProfileTdrFilterConditionPattern4 ltm/profile/tdr/filters/condition-pattern-4
             ProfileTftp ltm/profile/tftp
             ProfileTrafficAcceleration ltm/profile/traffic-acceleration
             ProfileUdp ltm/profile/udp
@@ -977,8 +1300,12 @@ namespace eval ::bigip::model {
             ProfileXml ltm/profile/xml
             Rule ltm/rule
             RuleProfiler ltm/rule-profiler
+            RuleApiRawValues ltm/rule/api-raw-values
+            RuleMetadata ltm/rule/metadata
             Snat ltm/snat
             SnatTranslation ltm/snat-translation
+            SnatMetadata ltm/snat/metadata
+            SnatOrigin ltm/snat/origins
             Snatpool ltm/snatpool
             TacdbCustomdb ltm/tacdb/customdb
             TacdbCustomdbFile ltm/tacdb/customdb-file
@@ -991,12 +1318,74 @@ namespace eval ::bigip::model {
             UrlcatQuery ltm/urlcat-query
             Virtual ltm/virtual
             VirtualAddress ltm/virtual-address
+            VirtualAddressMetadata ltm/virtual-address/metadata
+            VirtualClonePool ltm/virtual/clone-pools
             VirtualFwActive ltm/virtual/fw-active
+            VirtualFwActiveDestination ltm/virtual/fw-active/destination
+            VirtualFwActiveDestinationAddress ltm/virtual/fw-active/destination/addresses
+            VirtualFwActiveDestinationFqdns ltm/virtual/fw-active/destination/fqdns
+            VirtualFwActiveDestinationGeo ltm/virtual/fw-active/destination/geo
+            VirtualFwActiveDestinationPort ltm/virtual/fw-active/destination/ports
+            VirtualFwActiveIcmp ltm/virtual/fw-active/icmp
+            VirtualFwActiveSource ltm/virtual/fw-active/source
+            VirtualFwActiveSourceAddress ltm/virtual/fw-active/source/addresses
+            VirtualFwActiveSourceFqdns ltm/virtual/fw-active/source/fqdns
+            VirtualFwActiveSourceGeo ltm/virtual/fw-active/source/geo
+            VirtualFwActiveSourceIdentity ltm/virtual/fw-active/source/identity
+            VirtualFwActiveSourceIdentitySubscriberGroup ltm/virtual/fw-active/source/identity/subscriber-groups
+            VirtualFwActiveSourceIdentitySubscriber ltm/virtual/fw-active/source/identity/subscribers
+            VirtualFwActiveSourceIdentityUserGroup ltm/virtual/fw-active/source/identity/user-groups
+            VirtualFwActiveSourceIdentityUser ltm/virtual/fw-active/source/identity/users
+            VirtualFwActiveSourcePort ltm/virtual/fw-active/source/ports
             VirtualFwEnforcedPolicyRule ltm/virtual/fw-enforced-policy-rules
+            VirtualFwEnforcedPolicyRuleDestination ltm/virtual/fw-enforced-policy-rules/destination
+            VirtualFwEnforcedPolicyRuleDestinationAddress ltm/virtual/fw-enforced-policy-rules/destination/addresses
+            VirtualFwEnforcedPolicyRuleDestinationFqdns ltm/virtual/fw-enforced-policy-rules/destination/fqdns
+            VirtualFwEnforcedPolicyRuleDestinationGeo ltm/virtual/fw-enforced-policy-rules/destination/geo
+            VirtualFwEnforcedPolicyRuleDestinationPort ltm/virtual/fw-enforced-policy-rules/destination/ports
+            VirtualFwEnforcedPolicyRuleIcmp ltm/virtual/fw-enforced-policy-rules/icmp
+            VirtualFwEnforcedPolicyRuleSource ltm/virtual/fw-enforced-policy-rules/source
+            VirtualFwEnforcedPolicyRuleSourceAddress ltm/virtual/fw-enforced-policy-rules/source/addresses
+            VirtualFwEnforcedPolicyRuleSourceFqdns ltm/virtual/fw-enforced-policy-rules/source/fqdns
+            VirtualFwEnforcedPolicyRuleSourceGeo ltm/virtual/fw-enforced-policy-rules/source/geo
+            VirtualFwEnforcedPolicyRuleSourceIdentity ltm/virtual/fw-enforced-policy-rules/source/identity
+            VirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups
+            VirtualFwEnforcedPolicyRuleSourceIdentitySubscriber ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers
+            VirtualFwEnforcedPolicyRuleSourceIdentityUserGroup ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups
+            VirtualFwEnforcedPolicyRuleSourceIdentityUser ltm/virtual/fw-enforced-policy-rules/source/identity/users
+            VirtualFwEnforcedPolicyRuleSourcePort ltm/virtual/fw-enforced-policy-rules/source/ports
             VirtualFwStagedPolicyRule ltm/virtual/fw-staged-policy-rules
+            VirtualFwStagedPolicyRuleDestination ltm/virtual/fw-staged-policy-rules/destination
+            VirtualFwStagedPolicyRuleDestinationAddress ltm/virtual/fw-staged-policy-rules/destination/addresses
+            VirtualFwStagedPolicyRuleDestinationFqdns ltm/virtual/fw-staged-policy-rules/destination/fqdns
+            VirtualFwStagedPolicyRuleDestinationGeo ltm/virtual/fw-staged-policy-rules/destination/geo
+            VirtualFwStagedPolicyRuleDestinationPort ltm/virtual/fw-staged-policy-rules/destination/ports
+            VirtualFwStagedPolicyRuleIcmp ltm/virtual/fw-staged-policy-rules/icmp
+            VirtualFwStagedPolicyRuleSource ltm/virtual/fw-staged-policy-rules/source
+            VirtualFwStagedPolicyRuleSourceAddress ltm/virtual/fw-staged-policy-rules/source/addresses
+            VirtualFwStagedPolicyRuleSourceFqdns ltm/virtual/fw-staged-policy-rules/source/fqdns
+            VirtualFwStagedPolicyRuleSourceGeo ltm/virtual/fw-staged-policy-rules/source/geo
+            VirtualFwStagedPolicyRuleSourceIdentity ltm/virtual/fw-staged-policy-rules/source/identity
+            VirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups
+            VirtualFwStagedPolicyRuleSourceIdentitySubscriber ltm/virtual/fw-staged-policy-rules/source/identity/subscribers
+            VirtualFwStagedPolicyRuleSourceIdentityUserGroup ltm/virtual/fw-staged-policy-rules/source/identity/user-groups
+            VirtualFwStagedPolicyRuleSourceIdentityUser ltm/virtual/fw-staged-policy-rules/source/identity/users
+            VirtualFwStagedPolicyRuleSourcePort ltm/virtual/fw-staged-policy-rules/source/ports
+            VirtualMetadata ltm/virtual/metadata
+            VirtualPersist ltm/virtual/persist
             VirtualPolicy ltm/virtual/policies
             VirtualProfile ltm/virtual/profiles
+            VirtualSecurityNatPolicy ltm/virtual/security-nat-policy
             VirtualSecurityNatRule ltm/virtual/security-nat-rules
+            VirtualSecurityNatRuleDestination ltm/virtual/security-nat-rules/destination
+            VirtualSecurityNatRuleDestinationAddress ltm/virtual/security-nat-rules/destination/addresses
+            VirtualSecurityNatRuleDestinationPort ltm/virtual/security-nat-rules/destination/ports
+            VirtualSecurityNatRuleSource ltm/virtual/security-nat-rules/source
+            VirtualSecurityNatRuleSourceAddress ltm/virtual/security-nat-rules/source/addresses
+            VirtualSecurityNatRuleSourcePort ltm/virtual/security-nat-rules/source/ports
+            VirtualSecurityNatRuleTranslation ltm/virtual/security-nat-rules/translation
+            VirtualSourceAddressTranslation ltm/virtual/source-address-translation
+            VirtualVirtualPersist ltm/virtual/virtual-persist
         }
         mgmt {
             Mgmt mgmt
@@ -1007,37 +1396,49 @@ namespace eval ::bigip::model {
         net {
             Net net
             AddressList net/address-list
+            AddressListAddressList net/address-list/address-lists
+            AddressListAddress net/address-list/addresses
+            AddressListGeo net/address-list/geo
             Arp net/arp
             BwcPolicy net/bwc/policy
+            BwcPolicyCategory net/bwc/policy/categories
             BwcPriorityGroup net/bwc/priority-group
             BwcPriorityGroupPriorityClass net/bwc/priority-group/priority-classes
             BwcProbe net/bwc/probe
             BwcTrafficGroup net/bwc/traffic-group
+            BwcTrafficGroupPriorityClass net/bwc/traffic-group/priority-classes
             CloneStats net/clone-stats
             Cmetrics net/cmetrics
+            CmetricsApiRawValues net/cmetrics/api-raw-values
             CosGlobalSettings net/cos/global-settings
             CosMap8021p net/cos/map-8021p
             CosMapDscp net/cos/map-dscp
             CosTrafficPriority net/cos/traffic-priority
             DagGlobals net/dag-globals
             DnsResolver net/dns-resolver
+            DnsResolverForwardZone net/dns-resolver/forward-zones
+            DnsResolverForwardZoneNameserver net/dns-resolver/forward-zones/nameservers
             DnsValidatingResolver net/dns-validating-resolver
             F5optics net/f5optics
             FdbTunnel net/fdb/tunnel
             FdbTunnelRecord net/fdb/tunnel/records
             FdbVlan net/fdb/vlan
+            FdbVlanRecord net/fdb/vlan/records
             IkeEvtStat net/ike-evt-stat
             IkeMsgStat net/ike-msg-stat
             Interface net/interface
             InterfaceCos net/interface-cos
             InterfaceDdm net/interface-ddm
+            InterfaceSflow net/interface/sflow
             IpsecStat net/ipsec-stat
             IpsecAccessIpsec net/ipsec/access-ipsec
             IpsecIkeDaemon net/ipsec/ike-daemon
             IpsecIkePeer net/ipsec/ike-peer
             IpsecIkeSa net/ipsec/ike-sa
+            IpsecIkeSaApiRawValues net/ipsec/ike-sa/api-raw-values
             IpsecIpsecPolicy net/ipsec/ipsec-policy
             IpsecIpsecSa net/ipsec/ipsec-sa
+            IpsecIpsecSaApiRawValues net/ipsec/ipsec-sa/api-raw-values
             IpsecManualSecurityAssociation net/ipsec/manual-security-association
             IpsecTrafficSelector net/ipsec/traffic-selector
             Ipv6SubscriberPrefix net/ipv6-subscriber-prefix
@@ -1052,6 +1453,8 @@ namespace eval ::bigip::model {
             PacketFilterTrusted net/packet-filter-trusted
             PacketTesterSecurity net/packet-tester/security
             PortList net/port-list
+            PortListPortList net/port-list/port-lists
+            PortListPort net/port-list/ports
             PortMirror net/port-mirror
             RateShapingClass net/rate-shaping/class
             RateShapingColorPolicer net/rate-shaping/color-policer
@@ -1061,9 +1464,64 @@ namespace eval ::bigip::model {
             Route net/route
             RouteDomain net/route-domain
             RouteDomainFwActive net/route-domain/fw-active
+            RouteDomainFwActiveDestination net/route-domain/fw-active/destination
+            RouteDomainFwActiveDestinationAddress net/route-domain/fw-active/destination/addresses
+            RouteDomainFwActiveDestinationFqdns net/route-domain/fw-active/destination/fqdns
+            RouteDomainFwActiveDestinationGeo net/route-domain/fw-active/destination/geo
+            RouteDomainFwActiveDestinationPort net/route-domain/fw-active/destination/ports
+            RouteDomainFwActiveIcmp net/route-domain/fw-active/icmp
+            RouteDomainFwActiveSource net/route-domain/fw-active/source
+            RouteDomainFwActiveSourceAddress net/route-domain/fw-active/source/addresses
+            RouteDomainFwActiveSourceFqdns net/route-domain/fw-active/source/fqdns
+            RouteDomainFwActiveSourceGeo net/route-domain/fw-active/source/geo
+            RouteDomainFwActiveSourceIdentity net/route-domain/fw-active/source/identity
+            RouteDomainFwActiveSourceIdentitySubscriberGroup net/route-domain/fw-active/source/identity/subscriber-groups
+            RouteDomainFwActiveSourceIdentitySubscriber net/route-domain/fw-active/source/identity/subscribers
+            RouteDomainFwActiveSourceIdentityUserGroup net/route-domain/fw-active/source/identity/user-groups
+            RouteDomainFwActiveSourceIdentityUser net/route-domain/fw-active/source/identity/users
+            RouteDomainFwActiveSourcePort net/route-domain/fw-active/source/ports
             RouteDomainFwEnforcedPolicyRule net/route-domain/fw-enforced-policy-rules
+            RouteDomainFwEnforcedPolicyRuleDestination net/route-domain/fw-enforced-policy-rules/destination
+            RouteDomainFwEnforcedPolicyRuleDestinationAddress net/route-domain/fw-enforced-policy-rules/destination/addresses
+            RouteDomainFwEnforcedPolicyRuleDestinationFqdns net/route-domain/fw-enforced-policy-rules/destination/fqdns
+            RouteDomainFwEnforcedPolicyRuleDestinationGeo net/route-domain/fw-enforced-policy-rules/destination/geo
+            RouteDomainFwEnforcedPolicyRuleDestinationPort net/route-domain/fw-enforced-policy-rules/destination/ports
+            RouteDomainFwEnforcedPolicyRuleIcmp net/route-domain/fw-enforced-policy-rules/icmp
+            RouteDomainFwEnforcedPolicyRuleSource net/route-domain/fw-enforced-policy-rules/source
+            RouteDomainFwEnforcedPolicyRuleSourceAddress net/route-domain/fw-enforced-policy-rules/source/addresses
+            RouteDomainFwEnforcedPolicyRuleSourceFqdns net/route-domain/fw-enforced-policy-rules/source/fqdns
+            RouteDomainFwEnforcedPolicyRuleSourceGeo net/route-domain/fw-enforced-policy-rules/source/geo
+            RouteDomainFwEnforcedPolicyRuleSourceIdentity net/route-domain/fw-enforced-policy-rules/source/identity
+            RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups
+            RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber net/route-domain/fw-enforced-policy-rules/source/identity/subscribers
+            RouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup net/route-domain/fw-enforced-policy-rules/source/identity/user-groups
+            RouteDomainFwEnforcedPolicyRuleSourceIdentityUser net/route-domain/fw-enforced-policy-rules/source/identity/users
+            RouteDomainFwEnforcedPolicyRuleSourcePort net/route-domain/fw-enforced-policy-rules/source/ports
             RouteDomainFwStagedPolicyRule net/route-domain/fw-staged-policy-rules
+            RouteDomainFwStagedPolicyRuleDestination net/route-domain/fw-staged-policy-rules/destination
+            RouteDomainFwStagedPolicyRuleDestinationAddress net/route-domain/fw-staged-policy-rules/destination/addresses
+            RouteDomainFwStagedPolicyRuleDestinationFqdns net/route-domain/fw-staged-policy-rules/destination/fqdns
+            RouteDomainFwStagedPolicyRuleDestinationGeo net/route-domain/fw-staged-policy-rules/destination/geo
+            RouteDomainFwStagedPolicyRuleDestinationPort net/route-domain/fw-staged-policy-rules/destination/ports
+            RouteDomainFwStagedPolicyRuleIcmp net/route-domain/fw-staged-policy-rules/icmp
+            RouteDomainFwStagedPolicyRuleSource net/route-domain/fw-staged-policy-rules/source
+            RouteDomainFwStagedPolicyRuleSourceAddress net/route-domain/fw-staged-policy-rules/source/addresses
+            RouteDomainFwStagedPolicyRuleSourceFqdns net/route-domain/fw-staged-policy-rules/source/fqdns
+            RouteDomainFwStagedPolicyRuleSourceGeo net/route-domain/fw-staged-policy-rules/source/geo
+            RouteDomainFwStagedPolicyRuleSourceIdentity net/route-domain/fw-staged-policy-rules/source/identity
+            RouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups
+            RouteDomainFwStagedPolicyRuleSourceIdentitySubscriber net/route-domain/fw-staged-policy-rules/source/identity/subscribers
+            RouteDomainFwStagedPolicyRuleSourceIdentityUserGroup net/route-domain/fw-staged-policy-rules/source/identity/user-groups
+            RouteDomainFwStagedPolicyRuleSourceIdentityUser net/route-domain/fw-staged-policy-rules/source/identity/users
+            RouteDomainFwStagedPolicyRuleSourcePort net/route-domain/fw-staged-policy-rules/source/ports
             RouteDomainSecurityNatRule net/route-domain/security-nat-rules
+            RouteDomainSecurityNatRuleDestination net/route-domain/security-nat-rules/destination
+            RouteDomainSecurityNatRuleDestinationAddress net/route-domain/security-nat-rules/destination/addresses
+            RouteDomainSecurityNatRuleDestinationPort net/route-domain/security-nat-rules/destination/ports
+            RouteDomainSecurityNatRuleSource net/route-domain/security-nat-rules/source
+            RouteDomainSecurityNatRuleSourceAddress net/route-domain/security-nat-rules/source/addresses
+            RouteDomainSecurityNatRuleSourcePort net/route-domain/security-nat-rules/source/ports
+            RouteDomainSecurityNatRuleTranslation net/route-domain/security-nat-rules/translation
             RouterAdvertisement net/router-advertisement
             RouterAdvertisementPrefix net/router-advertisement/prefixes
             RoutingAccessList net/routing/access-list
@@ -1074,10 +1532,46 @@ namespace eval ::bigip::model {
             RoutingBfdMultihopPeer net/routing/bfd/multihop-peer
             RoutingBfdVlan net/routing/bfd/vlan
             RoutingBgp net/routing/bgp
+            RoutingBgpAddressFamily net/routing/bgp/address-family
+            RoutingBgpAddressFamilyAggregateAddress net/routing/bgp/address-family/aggregate-address
+            RoutingBgpAddressFamilyDistance net/routing/bgp/address-family/distance
+            RoutingBgpAddressFamilyRedistribute net/routing/bgp/address-family/redistribute
+            RoutingBgpBestpath net/routing/bgp/bestpath
+            RoutingBgpBestpathMed net/routing/bgp/bestpath/med
+            RoutingBgpConfederation net/routing/bgp/confederation
+            RoutingBgpDampening net/routing/bgp/dampening
             RoutingBgpDistance net/routing/bgp/distance
+            RoutingBgpGracefulRestart net/routing/bgp/graceful-restart
+            RoutingBgpGracefulShutdown net/routing/bgp/graceful-shutdown
             RoutingBgpNeighbor net/routing/bgp/neighbor
+            RoutingBgpNeighborAddressFamily net/routing/bgp/neighbor/address-family
+            RoutingBgpNeighborAddressFamilyAttributeUnchanged net/routing/bgp/neighbor/address-family/attribute-unchanged
+            RoutingBgpNeighborAddressFamilyCapability net/routing/bgp/neighbor/address-family/capability
+            RoutingBgpNeighborAddressFamilyCapabilityOrf net/routing/bgp/neighbor/address-family/capability/orf
+            RoutingBgpNeighborAddressFamilyDefaultOriginate net/routing/bgp/neighbor/address-family/default-originate
+            RoutingBgpNeighborAddressFamilyDistributeList net/routing/bgp/neighbor/address-family/distribute-list
+            RoutingBgpNeighborAddressFamilyFilterList net/routing/bgp/neighbor/address-family/filter-list
+            RoutingBgpNeighborAddressFamilyMaximumPrefix net/routing/bgp/neighbor/address-family/maximum-prefix
+            RoutingBgpNeighborAddressFamilyPrefixList net/routing/bgp/neighbor/address-family/prefix-list
+            RoutingBgpNeighborAddressFamilyRouteMap net/routing/bgp/neighbor/address-family/route-map
+            RoutingBgpNeighborCapability net/routing/bgp/neighbor/capability
+            RoutingBgpNeighborCapabilityNegotiate net/routing/bgp/neighbor/capability-negotiate
+            RoutingBgpNeighborGracefulShutdown net/routing/bgp/neighbor/graceful-shutdown
             RoutingBgpNetwork net/routing/bgp/network
             RoutingBgpPeerGroup net/routing/bgp/peer-group
+            RoutingBgpPeerGroupAddressFamily net/routing/bgp/peer-group/address-family
+            RoutingBgpPeerGroupAddressFamilyAttributeUnchanged net/routing/bgp/peer-group/address-family/attribute-unchanged
+            RoutingBgpPeerGroupAddressFamilyCapability net/routing/bgp/peer-group/address-family/capability
+            RoutingBgpPeerGroupAddressFamilyCapabilityOrf net/routing/bgp/peer-group/address-family/capability/orf
+            RoutingBgpPeerGroupAddressFamilyDefaultOriginate net/routing/bgp/peer-group/address-family/default-originate
+            RoutingBgpPeerGroupAddressFamilyDistributeList net/routing/bgp/peer-group/address-family/distribute-list
+            RoutingBgpPeerGroupAddressFamilyFilterList net/routing/bgp/peer-group/address-family/filter-list
+            RoutingBgpPeerGroupAddressFamilyMaximumPrefix net/routing/bgp/peer-group/address-family/maximum-prefix
+            RoutingBgpPeerGroupAddressFamilyPrefixList net/routing/bgp/peer-group/address-family/prefix-list
+            RoutingBgpPeerGroupAddressFamilyRouteMap net/routing/bgp/peer-group/address-family/route-map
+            RoutingBgpPeerGroupCapability net/routing/bgp/peer-group/capability
+            RoutingBgpPeerGroupCapabilityNegotiate net/routing/bgp/peer-group/capability-negotiate
+            RoutingBgpPeerGroupGracefulShutdown net/routing/bgp/peer-group/graceful-shutdown
             RoutingCommunityList net/routing/community-list
             RoutingCommunityListEntry net/routing/community-list/entries
             RoutingDebug net/routing/debug
@@ -1086,14 +1580,86 @@ namespace eval ::bigip::model {
             RoutingPrefixList net/routing/prefix-list
             RoutingPrefixListEntry net/routing/prefix-list/entries
             RoutingProfileBgp net/routing/profile/bgp
+            RoutingProfileBgpMaxPaths net/routing/profile/bgp/max-paths
+            RoutingProfileBgpNexthopTrigger net/routing/profile/bgp/nexthop-trigger
+            RoutingProfileBgpRfc1771 net/routing/profile/bgp/rfc1771
             RoutingRouteMap net/routing/route-map
             RoutingRouteMapEntry net/routing/route-map/entries
+            RoutingRouteMapEntryMatch net/routing/route-map/entries/match
+            RoutingRouteMapEntryMatchCommunity net/routing/route-map/entries/match/community
+            RoutingRouteMapEntryMatchExtcommunity net/routing/route-map/entries/match/extcommunity
+            RoutingRouteMapEntryMatchIpv4 net/routing/route-map/entries/match/ipv4
+            RoutingRouteMapEntryMatchIpv4Address net/routing/route-map/entries/match/ipv4/address
+            RoutingRouteMapEntryMatchIpv4NextHop net/routing/route-map/entries/match/ipv4/next-hop
+            RoutingRouteMapEntryMatchIpv4Peer net/routing/route-map/entries/match/ipv4/peer
+            RoutingRouteMapEntryMatchIpv6 net/routing/route-map/entries/match/ipv6
+            RoutingRouteMapEntryMatchIpv6Address net/routing/route-map/entries/match/ipv6/address
+            RoutingRouteMapEntryMatchIpv6NextHop net/routing/route-map/entries/match/ipv6/next-hop
+            RoutingRouteMapEntryMatchIpv6Peer net/routing/route-map/entries/match/ipv6/peer
+            RoutingRouteMapEntrySet net/routing/route-map/entries/set
+            RoutingRouteMapEntrySetAggregator net/routing/route-map/entries/set/aggregator
+            RoutingRouteMapEntrySetCommunity net/routing/route-map/entries/set/community
+            RoutingRouteMapEntrySetDampening net/routing/route-map/entries/set/dampening
+            RoutingRouteMapEntrySetExtcommunity net/routing/route-map/entries/set/extcommunity
+            RoutingRouteMapEntrySetIp net/routing/route-map/entries/set/ip
+            RoutingRouteMapEntrySetIpNextHop net/routing/route-map/entries/set/ip/next-hop
+            RoutingRouteMapEntrySetIpv6 net/routing/route-map/entries/set/ipv6
+            RoutingRouteMapEntrySetIpv6NextHop net/routing/route-map/entries/set/ipv6/next-hop
+            RoutingRouteMapEntrySetMetric net/routing/route-map/entries/set/metric
             RstCause net/rst-cause
             Self net/self
             SelfAllow net/self-allow
             SelfFwActive net/self/fw-active
+            SelfFwActiveDestination net/self/fw-active/destination
+            SelfFwActiveDestinationAddress net/self/fw-active/destination/addresses
+            SelfFwActiveDestinationFqdns net/self/fw-active/destination/fqdns
+            SelfFwActiveDestinationGeo net/self/fw-active/destination/geo
+            SelfFwActiveDestinationPort net/self/fw-active/destination/ports
+            SelfFwActiveIcmp net/self/fw-active/icmp
+            SelfFwActiveSource net/self/fw-active/source
+            SelfFwActiveSourceAddress net/self/fw-active/source/addresses
+            SelfFwActiveSourceFqdns net/self/fw-active/source/fqdns
+            SelfFwActiveSourceGeo net/self/fw-active/source/geo
+            SelfFwActiveSourceIdentity net/self/fw-active/source/identity
+            SelfFwActiveSourceIdentitySubscriberGroup net/self/fw-active/source/identity/subscriber-groups
+            SelfFwActiveSourceIdentitySubscriber net/self/fw-active/source/identity/subscribers
+            SelfFwActiveSourceIdentityUserGroup net/self/fw-active/source/identity/user-groups
+            SelfFwActiveSourceIdentityUser net/self/fw-active/source/identity/users
+            SelfFwActiveSourcePort net/self/fw-active/source/ports
             SelfFwEnforcedPolicyRule net/self/fw-enforced-policy-rules
+            SelfFwEnforcedPolicyRuleDestination net/self/fw-enforced-policy-rules/destination
+            SelfFwEnforcedPolicyRuleDestinationAddress net/self/fw-enforced-policy-rules/destination/addresses
+            SelfFwEnforcedPolicyRuleDestinationFqdns net/self/fw-enforced-policy-rules/destination/fqdns
+            SelfFwEnforcedPolicyRuleDestinationGeo net/self/fw-enforced-policy-rules/destination/geo
+            SelfFwEnforcedPolicyRuleDestinationPort net/self/fw-enforced-policy-rules/destination/ports
+            SelfFwEnforcedPolicyRuleIcmp net/self/fw-enforced-policy-rules/icmp
+            SelfFwEnforcedPolicyRuleSource net/self/fw-enforced-policy-rules/source
+            SelfFwEnforcedPolicyRuleSourceAddress net/self/fw-enforced-policy-rules/source/addresses
+            SelfFwEnforcedPolicyRuleSourceFqdns net/self/fw-enforced-policy-rules/source/fqdns
+            SelfFwEnforcedPolicyRuleSourceGeo net/self/fw-enforced-policy-rules/source/geo
+            SelfFwEnforcedPolicyRuleSourceIdentity net/self/fw-enforced-policy-rules/source/identity
+            SelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup net/self/fw-enforced-policy-rules/source/identity/subscriber-groups
+            SelfFwEnforcedPolicyRuleSourceIdentitySubscriber net/self/fw-enforced-policy-rules/source/identity/subscribers
+            SelfFwEnforcedPolicyRuleSourceIdentityUserGroup net/self/fw-enforced-policy-rules/source/identity/user-groups
+            SelfFwEnforcedPolicyRuleSourceIdentityUser net/self/fw-enforced-policy-rules/source/identity/users
+            SelfFwEnforcedPolicyRuleSourcePort net/self/fw-enforced-policy-rules/source/ports
             SelfFwStagedPolicyRule net/self/fw-staged-policy-rules
+            SelfFwStagedPolicyRuleDestination net/self/fw-staged-policy-rules/destination
+            SelfFwStagedPolicyRuleDestinationAddress net/self/fw-staged-policy-rules/destination/addresses
+            SelfFwStagedPolicyRuleDestinationFqdns net/self/fw-staged-policy-rules/destination/fqdns
+            SelfFwStagedPolicyRuleDestinationGeo net/self/fw-staged-policy-rules/destination/geo
+            SelfFwStagedPolicyRuleDestinationPort net/self/fw-staged-policy-rules/destination/ports
+            SelfFwStagedPolicyRuleIcmp net/self/fw-staged-policy-rules/icmp
+            SelfFwStagedPolicyRuleSource net/self/fw-staged-policy-rules/source
+            SelfFwStagedPolicyRuleSourceAddress net/self/fw-staged-policy-rules/source/addresses
+            SelfFwStagedPolicyRuleSourceFqdns net/self/fw-staged-policy-rules/source/fqdns
+            SelfFwStagedPolicyRuleSourceGeo net/self/fw-staged-policy-rules/source/geo
+            SelfFwStagedPolicyRuleSourceIdentity net/self/fw-staged-policy-rules/source/identity
+            SelfFwStagedPolicyRuleSourceIdentitySubscriberGroup net/self/fw-staged-policy-rules/source/identity/subscriber-groups
+            SelfFwStagedPolicyRuleSourceIdentitySubscriber net/self/fw-staged-policy-rules/source/identity/subscribers
+            SelfFwStagedPolicyRuleSourceIdentityUserGroup net/self/fw-staged-policy-rules/source/identity/user-groups
+            SelfFwStagedPolicyRuleSourceIdentityUser net/self/fw-staged-policy-rules/source/identity/users
+            SelfFwStagedPolicyRuleSourcePort net/self/fw-staged-policy-rules/source/ports
             ServicePolicy net/service-policy
             SfcStats net/sfc-stats
             SfcChain net/sfc/chain
@@ -1102,7 +1668,11 @@ namespace eval ::bigip::model {
             SfcSf net/sfc/sf
             Stp net/stp
             StpGlobals net/stp-globals
+            StpInterface net/stp/interfaces
+            StpTrunk net/stp/trunks
             TimerPolicy net/timer-policy
+            TimerPolicyRule net/timer-policy/rules
+            TimerPolicyRuleTimer net/timer-policy/rules/timers
             Trunk net/trunk
             TunnelsEndpoint net/tunnels/endpoint
             TunnelsEtherip net/tunnels/etherip
@@ -1124,13 +1694,18 @@ namespace eval ::bigip::model {
             VlanAllowed net/vlan-allowed
             VlanGroup net/vlan-group
             VlanInterface net/vlan/interfaces
+            VlanSflow net/vlan/sflow
             Wccp net/wccp
             WccpService net/wccp/services
         }
         pem {
             Pem pem
             ForwardingEndpoint pem/forwarding-endpoint
+            ForwardingEndpointPersistence pem/forwarding-endpoint/persistence
+            ForwardingEndpointPersistenceHashSettings pem/forwarding-endpoint/persistence/hash-settings
             GlobalSettingsAnalytics pem/global-settings/analytics
+            GlobalSettingsAnalyticsLogging pem/global-settings/analytics/logging
+            GlobalSettingsAnalyticsLoggingHsl pem/global-settings/analytics/logging/hsl
             GlobalSettingsGx pem/global-settings/gx
             GlobalSettingsHslFlow pem/global-settings/hsl-flow
             GlobalSettingsHslReport pem/global-settings/hsl-report
@@ -1139,24 +1714,69 @@ namespace eval ::bigip::model {
             GlobalSettingsQuotaMgmt pem/global-settings/quota-mgmt
             GlobalSettingsSessionMgmtAttributes pem/global-settings/session-mgmt-attributes
             GlobalSettingsSubscriberActivityLog pem/global-settings/subscriber-activity-log
+            GlobalSettingsSubscriberActivityLogDynamicSubscriberId pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids
+            GlobalSettingsSubscriberActivityLogSubscriberIpAddress pem/global-settings/subscriber-activity-log/subscriber-ip-addresses
             InterceptionEndpoint pem/interception-endpoint
             Irule pem/irule
+            IruleMetadata pem/irule/metadata
             Listener pem/listener
             Policy pem/policy
             PolicyRule pem/policy/rules
+            PolicyRuleClassificationFilter pem/policy/rules/classification-filters
+            PolicyRuleDtosTethering pem/policy/rules/dtos-tethering
+            PolicyRuleDtosTetheringReport pem/policy/rules/dtos-tethering/report
+            PolicyRuleDtosTetheringReportDest pem/policy/rules/dtos-tethering/report/dest
+            PolicyRuleDtosTetheringReportDestHsl pem/policy/rules/dtos-tethering/report/dest/hsl
             PolicyRuleFlowInfoFilter pem/policy/rules/flow-info-filters
+            PolicyRuleForwarding pem/policy/rules/forwarding
+            PolicyRuleHttpRedirect pem/policy/rules/http-redirect
+            PolicyRuleInsertContent pem/policy/rules/insert-content
+            PolicyRuleModifyHttpHdr pem/policy/rules/modify-http-hdr
+            PolicyRuleQoeReporting pem/policy/rules/qoe-reporting
+            PolicyRuleQoeReportingDest pem/policy/rules/qoe-reporting/dest
+            PolicyRuleQoeReportingDestHsl pem/policy/rules/qoe-reporting/dest/hsl
+            PolicyRuleQuota pem/policy/rules/quota
+            PolicyRuleRanCongestion pem/policy/rules/ran-congestion
+            PolicyRuleRanCongestionReport pem/policy/rules/ran-congestion/report
+            PolicyRuleRanCongestionReportDest pem/policy/rules/ran-congestion/report/dest
+            PolicyRuleRanCongestionReportDestHsl pem/policy/rules/ran-congestion/report/dest/hsl
+            PolicyRuleReporting pem/policy/rules/reporting
+            PolicyRuleReportingDest pem/policy/rules/reporting/dest
+            PolicyRuleReportingDestGx pem/policy/rules/reporting/dest/gx
+            PolicyRuleReportingDestHsl pem/policy/rules/reporting/dest/hsl
+            PolicyRuleReportingDestRadiusAccounting pem/policy/rules/reporting/dest/radius-accounting
+            PolicyRuleReportingDestSd pem/policy/rules/reporting/dest/sd
+            PolicyRuleReportingTransaction pem/policy/rules/reporting/transaction
+            PolicyRuleReportingTransactionHttp pem/policy/rules/reporting/transaction/http
+            PolicyRuleReportingVolume pem/policy/rules/reporting/volume
+            PolicyRuleSfcAction pem/policy/rules/sfc-action
+            PolicyRuleUrlCategorizationFilter pem/policy/rules/url-categorization-filters
             ProfileDiameterEndpoint pem/profile/diameter-endpoint
+            ProfileDiameterEndpointFatalGraceTime pem/profile/diameter-endpoint/fatal-grace-time
             ProfileRadiusAaa pem/profile/radius-aaa
             ProfileSpm pem/profile/spm
             ProfileSubscriberMgmt pem/profile/subscriber-mgmt
+            ProfileSubscriberMgmtDhcpLeaseQuery pem/profile/subscriber-mgmt/dhcp-lease-query
             ProtocolDiameterAvp pem/protocol/diameter-avp
             ProtocolProfileDiameter pem/protocol/profile/diameter
             ProtocolProfileGx pem/protocol/profile/gx
+            ProtocolProfileGxMessage pem/protocol/profile/gx/messages
+            ProtocolProfileGxMessageAvp pem/protocol/profile/gx/messages/avps
+            ProtocolProfileGxSubscriberId pem/protocol/profile/gx/subscriber-id
             ProtocolProfileRadius pem/protocol/profile/radius
+            ProtocolProfileRadiusMessage pem/protocol/profile/radius/messages
+            ProtocolProfileRadiusMessageAvp pem/protocol/profile/radius/messages/avps
+            ProtocolProfileRadiusSubscriberId pem/protocol/profile/radius/subscriber-id
             ProtocolRadiusAvp pem/protocol/radius-avp
             QuotaMgmtRatingGroup pem/quota-mgmt/rating-group
+            QuotaMgmtRatingGroupDefaultQuota pem/quota-mgmt/rating-group/default-quota
+            QuotaMgmtRatingGroupDefaultQuotaTime pem/quota-mgmt/rating-group/default-quota/time
+            QuotaMgmtRatingGroupDefaultQuotaVolume pem/quota-mgmt/rating-group/default-quota/volume
+            QuotaMgmtRatingGroupInitialQuotaRequest pem/quota-mgmt/rating-group/initial-quota-request
+            QuotaMgmtRatingGroupInitialQuotaRequestVolume pem/quota-mgmt/rating-group/initial-quota-request/volume
             ReportingFormatScript pem/reporting/format-script
             ServiceChainEndpoint pem/service-chain-endpoint
+            ServiceChainEndpointServiceEndpoint pem/service-chain-endpoint/service-endpoints
             Sessiondb pem/sessiondb
             SfcMetadataFormat pem/sfc/metadata-format
             StatsAction pem/stats/action
@@ -1190,12 +1810,81 @@ namespace eval ::bigip::model {
         security {
             Security security
             AnalyticsSettings security/analytics/settings
+            AnalyticsSettingsAclRules security/analytics/settings/acl-rules
+            AnalyticsSettingsDns security/analytics/settings/dns
+            AnalyticsSettingsDosL2L4 security/analytics/settings/dos-l2-l4
+            AnalyticsSettingsL3L4Errors security/analytics/settings/l3-l4-errors
+            AnalyticsSettingsStaleRules security/analytics/settings/stale-rules
             AntiFraudEngineUpdate security/anti-fraud/engine-update
             AntiFraudProfile security/anti-fraud/profile
-            AntiFraudProfileRule security/anti-fraud/profile/rules
+            AntiFraudProfileAppLayerEncryption security/anti-fraud/profile/app-layer-encryption
+            AntiFraudProfileAutoTransactions security/anti-fraud/profile/auto-transactions
+            AntiFraudProfileAutoTransactionsStrongIntegrity security/anti-fraud/profile/auto-transactions/strong-integrity
+            AntiFraudProfileBlockingPage security/anti-fraud/profile/blocking-page
+            AntiFraudProfileCookies security/anti-fraud/profile/cookies
+            AntiFraudProfileCookiesBaseDomain security/anti-fraud/profile/cookies/base-domain
+            AntiFraudProfileDebug security/anti-fraud/profile/debug
+            AntiFraudProfileDebugConsoleLog security/anti-fraud/profile/debug/console-log
+            AntiFraudProfileDebugSendAlert security/anti-fraud/profile/debug/send-alert
+            AntiFraudProfileFingerprint security/anti-fraud/profile/fingerprint
+            AntiFraudProfileForensic security/anti-fraud/profile/forensic
+            AntiFraudProfileInjectMainJavascript security/anti-fraud/profile/inject-main-javascript
+            AntiFraudProfileMalware security/anti-fraud/profile/malware
+            AntiFraudProfileMalwareDetectedMalware security/anti-fraud/profile/malware/detected-malware
+            AntiFraudProfileMalwareDetectedMalwareBait security/anti-fraud/profile/malware/detected-malware/baits
+            AntiFraudProfileMalwareDetectedMalwareBaitTriggerUrl security/anti-fraud/profile/malware/detected-malware/baits/trigger-url
+            AntiFraudProfileMalwareDetectedMalwareBrowserCache security/anti-fraud/profile/malware/detected-malware/browser-cache
+            AntiFraudProfileMalwareDetectedMalwareDomSignature security/anti-fraud/profile/malware/detected-malware/dom-signatures
+            AntiFraudProfileMalwareDetectedMalwareDomainAvailability security/anti-fraud/profile/malware/detected-malware/domain-availability
+            AntiFraudProfileMalwareRemovedScripts security/anti-fraud/profile/malware/removed-scripts
+            AntiFraudProfileMalwareWebRootkit security/anti-fraud/profile/malware/web-rootkit
+            AntiFraudProfileMobilesafe security/anti-fraud/profile/mobilesafe
+            AntiFraudProfileMobilesafeAppIntegrity security/anti-fraud/profile/mobilesafe/app-integrity
+            AntiFraudProfileMobilesafeAppIntegrityAndroid security/anti-fraud/profile/mobilesafe/app-integrity/android
+            AntiFraudProfileMobilesafeAppIntegrityIos security/anti-fraud/profile/mobilesafe/app-integrity/ios
+            AntiFraudProfileMobilesafeAppIntegrityIosHashe security/anti-fraud/profile/mobilesafe/app-integrity/ios/hashes
+            AntiFraudProfileMobilesafeMalware security/anti-fraud/profile/mobilesafe/malware
+            AntiFraudProfileMobilesafeMalwareAndroid security/anti-fraud/profile/mobilesafe/malware/android
+            AntiFraudProfileMobilesafeMalwareAndroidCustomMalware security/anti-fraud/profile/mobilesafe/malware/android/custom-malware
+            AntiFraudProfileMobilesafeMalwareAndroidCustomWhitelist security/anti-fraud/profile/mobilesafe/malware/android/custom-whitelist
+            AntiFraudProfileMobilesafeMalwareBehaviourAnalysis security/anti-fraud/profile/mobilesafe/malware/behaviour-analysis
+            AntiFraudProfileMobilesafeMalwareIos security/anti-fraud/profile/mobilesafe/malware/ios
+            AntiFraudProfileMobilesafeMalwareIosCustomMalware security/anti-fraud/profile/mobilesafe/malware/ios/custom-malware
+            AntiFraudProfileMobilesafeMalwareIosCustomWhitelist security/anti-fraud/profile/mobilesafe/malware/ios/custom-whitelist
+            AntiFraudProfileMobilesafeMitm security/anti-fraud/profile/mobilesafe/mitm
+            AntiFraudProfileMobilesafeMitmDomain security/anti-fraud/profile/mobilesafe/mitm/domains
+            AntiFraudProfileMobilesafeMitmDomainCertificate security/anti-fraud/profile/mobilesafe/mitm/domains/certificate
+            AntiFraudProfileMobilesafeMitmDomainDns security/anti-fraud/profile/mobilesafe/mitm/domains/dns
+            AntiFraudProfileMobilesafeOsSecurity security/anti-fraud/profile/mobilesafe/os-security
+            AntiFraudProfileMobilesafeOsSecurityAndroid security/anti-fraud/profile/mobilesafe/os-security/android
+            AntiFraudProfileMobilesafeOsSecurityAndroidVersions security/anti-fraud/profile/mobilesafe/os-security/android/versions
+            AntiFraudProfileMobilesafeOsSecurityAndroidVersionsPriority security/anti-fraud/profile/mobilesafe/os-security/android/versions/priority
+            AntiFraudProfileMobilesafeOsSecurityIos security/anti-fraud/profile/mobilesafe/os-security/ios
+            AntiFraudProfileMobilesafeOsSecurityIosVersions security/anti-fraud/profile/mobilesafe/os-security/ios/versions
+            AntiFraudProfileMobilesafeOsSecurityIosVersionsPriority security/anti-fraud/profile/mobilesafe/os-security/ios/versions/priority
+            AntiFraudProfileMobilesafeRootingJailbreak security/anti-fraud/profile/mobilesafe/rooting-jailbreak
+            AntiFraudProfilePhishing security/anti-fraud/profile/phishing
+            AntiFraudProfilePhishingInjectCssElement security/anti-fraud/profile/phishing/inject-css-element
+            AntiFraudProfilePhishingInjectCssLink security/anti-fraud/profile/phishing/inject-css-link
+            AntiFraudProfilePhishingInjectInlineJavascript security/anti-fraud/profile/phishing/inject-inline-javascript
+            AntiFraudProfileRules security/anti-fraud/profile/rules
+            AntiFraudProfileRulesEvent security/anti-fraud/profile/rules/event
             AntiFraudProfileUrl security/anti-fraud/profile/urls
+            AntiFraudProfileUrlAppLayerEncryption security/anti-fraud/profile/urls/app-layer-encryption
+            AntiFraudProfileUrlAutoTransactions security/anti-fraud/profile/urls/auto-transactions
+            AntiFraudProfileUrlCustomAlert security/anti-fraud/profile/urls/custom-alerts
+            AntiFraudProfileUrlInjectJavascriptRemoval security/anti-fraud/profile/urls/inject-javascript-removal
+            AntiFraudProfileUrlInjectMainJavascript security/anti-fraud/profile/urls/inject-main-javascript
+            AntiFraudProfileUrlLoginResponse security/anti-fraud/profile/urls/login-response
+            AntiFraudProfileUrlMalware security/anti-fraud/profile/urls/malware
+            AntiFraudProfileUrlParameter security/anti-fraud/profile/urls/parameters
+            AntiFraudProfileUrlPhishing security/anti-fraud/profile/urls/phishing
+            AntiFraudProfileUrlPhishingInjectCssElement security/anti-fraud/profile/urls/phishing/inject-css-element
+            AntiFraudProfileUrlPhishingInjectCssLink security/anti-fraud/profile/urls/phishing/inject-css-link
+            AntiFraudProfileUrlPhishingInjectInlineJavascript security/anti-fraud/profile/urls/phishing/inject-inline-javascript
             AntiFraudProfileUser security/anti-fraud/profile/users
             AntiFraudProfileUserMode security/anti-fraud/profile/users/modes
+            AntiFraudProfileUserModeMode security/anti-fraud/profile/users/modes/mode
             AntiFraudSignaturesUpdate security/anti-fraud/signatures-update
             BlacklistPublisherAllBlacklistPublisher security/blacklist-publisher/all-blacklist-publisher
             BlacklistPublisherBlacklistPublisherStats security/blacklist-publisher/blacklist-publisher-stats
@@ -1205,19 +1894,36 @@ namespace eval ::bigip::model {
             BlacklistPublisherProfile security/blacklist-publisher/profile
             BotDefenseAnomaly security/bot-defense/anomaly
             BotDefenseAnomalyCategory security/bot-defense/anomaly-category
+            BotDefenseAnomalyThresholds security/bot-defense/anomaly/thresholds
             BotDefenseAsmProfile security/bot-defense/asm-profile
+            BotDefenseAsmProfileWhiteIp security/bot-defense/asm-profile/white-ip
             BotDefenseClass security/bot-defense/class
             BotDefenseClassTemplate security/bot-defense/class/templates
+            BotDefenseClassTemplateMitigation security/bot-defense/class/templates/mitigation
+            BotDefenseClassTemplateVerification security/bot-defense/class/templates/verification
             BotDefenseMicroService security/bot-defense/micro-service
             BotDefenseMicroServiceClass security/bot-defense/micro-service/classes
+            BotDefenseMicroServiceClassMitigation security/bot-defense/micro-service/classes/mitigation
+            BotDefenseMicroServiceClassVerification security/bot-defense/micro-service/classes/verification
             BotDefenseProfile security/bot-defense/profile
             BotDefenseProfileAnomalyCategoryOverride security/bot-defense/profile/anomaly-category-overrides
             BotDefenseProfileAnomalyOverride security/bot-defense/profile/anomaly-overrides
+            BotDefenseProfileAnomalyOverrideThresholds security/bot-defense/profile/anomaly-overrides/thresholds
+            BotDefenseProfileBlockingPage security/bot-defense/profile/blocking-page
+            BotDefenseProfileCaptchaResponse security/bot-defense/profile/captcha-response
+            BotDefenseProfileCaptchaResponseFailure security/bot-defense/profile/captcha-response/failure
+            BotDefenseProfileCaptchaResponseFirst security/bot-defense/profile/captcha-response/first
             BotDefenseProfileClassOverride security/bot-defense/profile/class-overrides
+            BotDefenseProfileClassOverrideMitigation security/bot-defense/profile/class-overrides/mitigation
+            BotDefenseProfileClassOverrideVerification security/bot-defense/profile/class-overrides/verification
             BotDefenseProfileExternalDomain security/bot-defense/profile/external-domains
+            BotDefenseProfileHoneypotPage security/bot-defense/profile/honeypot-page
             BotDefenseProfileMicroService security/bot-defense/profile/micro-services
             BotDefenseProfileMicroServiceClassOverride security/bot-defense/profile/micro-services/class-overrides
+            BotDefenseProfileMicroServiceClassOverrideMitigation security/bot-defense/profile/micro-services/class-overrides/mitigation
+            BotDefenseProfileMicroServiceClassOverrideVerification security/bot-defense/profile/micro-services/class-overrides/verification
             BotDefenseProfileMicroServiceUrl security/bot-defense/profile/micro-services/urls
+            BotDefenseProfileMobileDetection security/bot-defense/profile/mobile-detection
             BotDefenseProfileSignatureCategoryOverride security/bot-defense/profile/signature-category-overrides
             BotDefenseProfileSignatureOverride security/bot-defense/profile/signature-overrides
             BotDefenseProfileSiteDomain security/bot-defense/profile/site-domains
@@ -1225,6 +1931,8 @@ namespace eval ::bigip::model {
             BotDefenseProfileWhitelist security/bot-defense/profile/whitelist
             BotDefenseSignature security/bot-defense/signature
             BotDefenseSignatureCategory security/bot-defense/signature-category
+            BotDefenseSignatureUrl security/bot-defense/signature/url
+            BotDefenseSignatureUserAgent security/bot-defense/signature/user-agent
             BotDefenseTemplate security/bot-defense/template
             CloudServicesApplication security/cloud-services/application
             CloudServicesApplicationStats security/cloud-services/application-stats
@@ -1232,6 +1940,8 @@ namespace eval ::bigip::model {
             CloudServicesAsmCloudServices security/cloud-services/asm-cloud-services
             CloudServicesCmd security/cloud-services/cmd
             CloudServicesConnector security/cloud-services/connector
+            CloudServicesConnectorServices security/cloud-services/connector/services
+            CloudServicesConnectorServicesCentralizedDeviceId security/cloud-services/connector/services/centralized-device-id
             CloudServicesEndpoint security/cloud-services/endpoint
             CloudServicesEndpointStats security/cloud-services/endpoint-stats
             CloudServicesEndpointApi security/cloud-services/endpoint/api
@@ -1242,7 +1952,11 @@ namespace eval ::bigip::model {
             DatasyncUpdateFile security/datasync/update-file
             DebugDropRedirectStats security/debug/drop-redirect-stats
             DebugMatcher security/debug/matcher
+            DebugMatcherMatcher security/debug/matcher/matcher
+            DebugMatcherMatcherDropRedirect security/debug/matcher/matcher/drop-redirect
             DebugRegister security/debug/register
+            DebugRegisterDestination security/debug/register/destination
+            DebugRegisterSource security/debug/register/source
             DeviceIdAttribute security/device-id/attribute
             DeviceDeviceContext security/device/device-context
             DeviceDeviceContextNatRules security/device/device-context/nat-rules
@@ -1258,7 +1972,14 @@ namespace eval ::bigip::model {
             DosBehavioralSignature security/dos/behavioral-signature
             DosBotSignature security/dos/bot-signature
             DosBotSignatureCategory security/dos/bot-signature-category
+            DosBotSignatureUrl security/dos/bot-signature/url
+            DosBotSignatureUserAgent security/dos/bot-signature/user-agent
             DosDeviceConfig security/dos/device-config
+            DosDeviceConfigCustomSignature security/dos/device-config/custom-signatures
+            DosDeviceConfigDosDeviceVector security/dos/device-config/dos-device-vector
+            DosDeviceConfigDynamicSignatures security/dos/device-config/dynamic-signatures
+            DosDeviceConfigDynamicSignaturesDns security/dos/device-config/dynamic-signatures/dns
+            DosDeviceConfigDynamicSignaturesNetwork security/dos/device-config/dynamic-signatures/network
             DosDnsNxdomainStat security/dos/dns-nxdomain-stat
             DosDosSignature security/dos/dos-signature
             DosDynamicSignatures security/dos/dynamic-signatures
@@ -1266,17 +1987,47 @@ namespace eval ::bigip::model {
             DosIpv6ExtHdr security/dos/ipv6-ext-hdr
             DosL4bdosFileObject security/dos/l4bdos-file-object
             DosNetworkWhitelist security/dos/network-whitelist
+            DosNetworkWhitelistEntry security/dos/network-whitelist/entries
+            DosNetworkWhitelistEntryDestination security/dos/network-whitelist/entries/destination
+            DosNetworkWhitelistEntrySource security/dos/network-whitelist/entries/source
+            DosNetworkWhitelistExtendedEntry security/dos/network-whitelist/extended-entries
+            DosNetworkWhitelistExtendedEntryDestination security/dos/network-whitelist/extended-entries/destination
+            DosNetworkWhitelistExtendedEntrySource security/dos/network-whitelist/extended-entries/source
             DosProfile security/dos/profile
             DosProfileApplication security/dos/profile/application
+            DosProfileApplicationBotDefense security/dos/profile/application/bot-defense
+            DosProfileApplicationBotSignatures security/dos/profile/application/bot-signatures
+            DosProfileApplicationBotSignaturesCategories security/dos/profile/application/bot-signatures/categories
+            DosProfileApplicationBotSignaturesDisabledSignature security/dos/profile/application/bot-signatures/disabled-signatures
+            DosProfileApplicationCaptchaResponse security/dos/profile/application/captcha-response
+            DosProfileApplicationCaptchaResponseFailure security/dos/profile/application/captcha-response/failure
+            DosProfileApplicationCaptchaResponseFirst security/dos/profile/application/captcha-response/first
+            DosProfileApplicationGeolocation security/dos/profile/application/geolocations
+            DosProfileApplicationHeavyUrls security/dos/profile/application/heavy-urls
+            DosProfileApplicationHeavyUrlsIncludeList security/dos/profile/application/heavy-urls/include-list
+            DosProfileApplicationIpWhitelist security/dos/profile/application/ip-whitelist
+            DosProfileApplicationStressBased security/dos/profile/application/stress-based
+            DosProfileApplicationStressBasedBehavioral security/dos/profile/application/stress-based/behavioral
+            DosProfileApplicationTcpDump security/dos/profile/application/tcp-dump
+            DosProfileApplicationTpsBased security/dos/profile/application/tps-based
             DosProfileCustomSignature security/dos/profile/custom-signatures
             DosProfileDosNetwork security/dos/profile/dos-network
+            DosProfileDosNetworkDynamicSignatures security/dos/profile/dos-network/dynamic-signatures
+            DosProfileDosNetworkNetworkAttackVector security/dos/profile/dos-network/network-attack-vector
             DosProfileProtocolDns security/dos/profile/protocol-dns
+            DosProfileProtocolDnsDnsQueryVector security/dos/profile/protocol-dns/dns-query-vector
             DosProfileProtocolSip security/dos/profile/protocol-sip
+            DosProfileProtocolSipSipAttackVector security/dos/profile/protocol-sip/sip-attack-vector
             DosSpvaStats security/dos/spva-stats
             DosStressStats security/dos/stress-stats
             DosUdpPortlist security/dos/udp-portlist
+            DosUdpPortlistEntry security/dos/udp-portlist/entries
             DosVirtual security/dos/virtual
             FirewallAddressList security/firewall/address-list
+            FirewallAddressListAddressList security/firewall/address-list/address-lists
+            FirewallAddressListAddress security/firewall/address-list/addresses
+            FirewallAddressListFqdns security/firewall/address-list/fqdns
+            FirewallAddressListGeo security/firewall/address-list/geo
             FirewallConfigChangeLog security/firewall/config-change-log
             FirewallConfigEntityId security/firewall/config-entity-id
             FirewallContainerStat security/firewall/container-stat
@@ -1292,35 +2043,92 @@ namespace eval ::bigip::model {
             FirewallIpiCategoryInfo security/firewall/ipi-category-info
             FirewallManagementIpRules security/firewall/management-ip-rules
             FirewallManagementIpRulesRules security/firewall/management-ip-rules/rules
+            FirewallManagementIpRulesRulesDestination security/firewall/management-ip-rules/rules/destination
+            FirewallManagementIpRulesRulesDestinationAddress security/firewall/management-ip-rules/rules/destination/addresses
+            FirewallManagementIpRulesRulesDestinationPort security/firewall/management-ip-rules/rules/destination/ports
+            FirewallManagementIpRulesRulesIcmp security/firewall/management-ip-rules/rules/icmp
+            FirewallManagementIpRulesRulesSource security/firewall/management-ip-rules/rules/source
+            FirewallManagementIpRulesRulesSourceAddress security/firewall/management-ip-rules/rules/source/addresses
+            FirewallManagementIpRulesRulesSourcePort security/firewall/management-ip-rules/rules/source/ports
             FirewallMatchingRule security/firewall/matching-rule
             FirewallOnDemandCompilation security/firewall/on-demand-compilation
             FirewallOnDemandRuleDeploy security/firewall/on-demand-rule-deploy
             FirewallPolicy security/firewall/policy
             FirewallPolicyRule security/firewall/policy/rules
+            FirewallPolicyRuleDestination security/firewall/policy/rules/destination
+            FirewallPolicyRuleDestinationAddress security/firewall/policy/rules/destination/addresses
+            FirewallPolicyRuleDestinationFqdns security/firewall/policy/rules/destination/fqdns
+            FirewallPolicyRuleDestinationGeo security/firewall/policy/rules/destination/geo
+            FirewallPolicyRuleDestinationPort security/firewall/policy/rules/destination/ports
+            FirewallPolicyRuleIcmp security/firewall/policy/rules/icmp
+            FirewallPolicyRuleSource security/firewall/policy/rules/source
+            FirewallPolicyRuleSourceAddress security/firewall/policy/rules/source/addresses
+            FirewallPolicyRuleSourceFqdns security/firewall/policy/rules/source/fqdns
+            FirewallPolicyRuleSourceGeo security/firewall/policy/rules/source/geo
+            FirewallPolicyRuleSourceIdentity security/firewall/policy/rules/source/identity
+            FirewallPolicyRuleSourceIdentitySubscriberGroup security/firewall/policy/rules/source/identity/subscriber-groups
+            FirewallPolicyRuleSourceIdentitySubscriber security/firewall/policy/rules/source/identity/subscribers
+            FirewallPolicyRuleSourceIdentityUserGroup security/firewall/policy/rules/source/identity/user-groups
+            FirewallPolicyRuleSourceIdentityUser security/firewall/policy/rules/source/identity/users
+            FirewallPolicyRuleSourcePort security/firewall/policy/rules/source/ports
             FirewallPortList security/firewall/port-list
+            FirewallPortListPortList security/firewall/port-list/port-lists
+            FirewallPortListPort security/firewall/port-list/ports
             FirewallPortMisusePolicy security/firewall/port-misuse-policy
+            FirewallPortMisusePolicyRule security/firewall/port-misuse-policy/rules
             FirewallRuleList security/firewall/rule-list
             FirewallRuleListRule security/firewall/rule-list/rules
+            FirewallRuleListRuleDestination security/firewall/rule-list/rules/destination
+            FirewallRuleListRuleDestinationAddress security/firewall/rule-list/rules/destination/addresses
+            FirewallRuleListRuleDestinationFqdns security/firewall/rule-list/rules/destination/fqdns
+            FirewallRuleListRuleDestinationGeo security/firewall/rule-list/rules/destination/geo
+            FirewallRuleListRuleDestinationPort security/firewall/rule-list/rules/destination/ports
+            FirewallRuleListRuleIcmp security/firewall/rule-list/rules/icmp
+            FirewallRuleListRuleSource security/firewall/rule-list/rules/source
+            FirewallRuleListRuleSourceAddress security/firewall/rule-list/rules/source/addresses
+            FirewallRuleListRuleSourceFqdns security/firewall/rule-list/rules/source/fqdns
+            FirewallRuleListRuleSourceGeo security/firewall/rule-list/rules/source/geo
+            FirewallRuleListRuleSourceIdentity security/firewall/rule-list/rules/source/identity
+            FirewallRuleListRuleSourceIdentitySubscriberGroup security/firewall/rule-list/rules/source/identity/subscriber-groups
+            FirewallRuleListRuleSourceIdentitySubscriber security/firewall/rule-list/rules/source/identity/subscribers
+            FirewallRuleListRuleSourceIdentityUserGroup security/firewall/rule-list/rules/source/identity/user-groups
+            FirewallRuleListRuleSourceIdentityUser security/firewall/rule-list/rules/source/identity/users
+            FirewallRuleListRuleSourcePort security/firewall/rule-list/rules/source/ports
             FirewallRuleStat security/firewall/rule-stat
             FirewallSchedule security/firewall/schedule
             FirewallUserDomain security/firewall/user-domain
+            FirewallUserDomainIdentityServer security/firewall/user-domain/identity-server
+            FirewallUserDomainIfmapServer security/firewall/user-domain/ifmap-server
             FirewallUserGroupEntity security/firewall/user-group-entity
             FirewallUserList security/firewall/user-list
+            FirewallUserListUserGroup security/firewall/user-list/user-groups
+            FirewallUserListUser security/firewall/user-list/users
             FirewallUuidDefaultAutogenerate security/firewall/uuid-default-autogenerate
             FlowspecRouteInjectorFlowspecAdvertisedRouteInfo security/flowspec-route-injector/flowspec-advertised-route-info
             FlowspecRouteInjectorProfile security/flowspec-route-injector/profile
             FlowspecRouteInjectorProfileNeighbor security/flowspec-route-injector/profile/neighbor
+            FlowspecRouteInjectorProfilePeerGroup security/flowspec-route-injector/profile/peer-group
             FlowspecRouteInjectorProfileRule security/flowspec-route-injector/profile/rules
             HttpFileType security/http/file-type
             HttpMandatoryHeader security/http/mandatory-header
             HttpProfile security/http/profile
+            HttpProfileEvasionTechniques security/http/profile/evasion-techniques
+            HttpProfileFileTypes security/http/profile/file-types
+            HttpProfileHttpRfc security/http/profile/http-rfc
+            HttpProfileMandatoryHeaders security/http/profile/mandatory-headers
+            HttpProfileMaximumLength security/http/profile/maximum-length
+            HttpProfileMethods security/http/profile/methods
+            HttpProfileResponse security/http/profile/response
             IpIntelligenceBlacklistCategory security/ip-intelligence/blacklist-category
             IpIntelligenceCategory security/ip-intelligence/category
             IpIntelligenceFeedList security/ip-intelligence/feed-list
+            IpIntelligenceFeedListFeed security/ip-intelligence/feed-list/feeds
+            IpIntelligenceFeedListFeedPoll security/ip-intelligence/feed-list/feeds/poll
             IpIntelligenceFqdnEntity security/ip-intelligence/fqdn-entity
             IpIntelligenceGlobalPolicy security/ip-intelligence/global-policy
             IpIntelligenceInfo security/ip-intelligence/info
             IpIntelligencePolicy security/ip-intelligence/policy
+            IpIntelligencePolicyBlacklistCategory security/ip-intelligence/policy/blacklist-categories
             LogAntifraudStorageField security/log/antifraud-storage-field
             LogNatEndInboundStorageField security/log/nat-end-inbound-storage-field
             LogNatEndOutboundStorageField security/log/nat-end-outbound-storage-field
@@ -1332,10 +2140,47 @@ namespace eval ::bigip::model {
             LogProfile security/log/profile
             LogProfileAntifraud security/log/profile/antifraud
             LogProfileAntifraudEvent security/log/profile/antifraud/events
+            LogProfileAntifraudEventType security/log/profile/antifraud/events/type
+            LogProfileAntifraudEventTypeFormat security/log/profile/antifraud/events/type/format
             LogProfileApplication security/log/profile/application
+            LogProfileApplicationFilter security/log/profile/application/filter
+            LogProfileApplicationFormat security/log/profile/application/format
+            LogProfileApplicationServer security/log/profile/application/servers
+            LogProfileAutoDiscovery security/log/profile/auto-discovery
+            LogProfileBotDefense security/log/profile/bot-defense
+            LogProfileBotDefenseFilter security/log/profile/bot-defense/filter
+            LogProfileClassification security/log/profile/classification
+            LogProfileDosApplication security/log/profile/dos-application
+            LogProfileFlowspec security/log/profile/flowspec
+            LogProfileIpIntelligence security/log/profile/ip-intelligence
+            LogProfileNat security/log/profile/nat
+            LogProfileNatEndOutboundSession security/log/profile/nat/end-outbound-session
+            LogProfileNatFormat security/log/profile/nat/format
+            LogProfileNatFormatEndInboundSession security/log/profile/nat/format/end-inbound-session
+            LogProfileNatFormatEndOutboundSession security/log/profile/nat/format/end-outbound-session
+            LogProfileNatFormatErrors security/log/profile/nat/format/errors
+            LogProfileNatFormatQuotaExceeded security/log/profile/nat/format/quota-exceeded
+            LogProfileNatFormatStartInboundSession security/log/profile/nat/format/start-inbound-session
+            LogProfileNatFormatStartOutboundSession security/log/profile/nat/format/start-outbound-session
+            LogProfileNatRateLimit security/log/profile/nat/rate-limit
+            LogProfileNatStartOutboundSession security/log/profile/nat/start-outbound-session
+            LogProfileNetflow security/log/profile/netflow
             LogProfileNetwork security/log/profile/network
+            LogProfileNetworkFilter security/log/profile/network/filter
+            LogProfileNetworkFormat security/log/profile/network/format
+            LogProfileNetworkRateLimit security/log/profile/network/rate-limit
+            LogProfilePacketFilter security/log/profile/packet-filter
+            LogProfilePortMisuse security/log/profile/port-misuse
             LogProfileProtocolDns security/log/profile/protocol-dns
+            LogProfileProtocolDnsFilter security/log/profile/protocol-dns/filter
+            LogProfileProtocolDnsFormat security/log/profile/protocol-dns/format
+            LogProfileProtocolInspection security/log/profile/protocol-inspection
             LogProfileProtocolSip security/log/profile/protocol-sip
+            LogProfileProtocolSipFilter security/log/profile/protocol-sip/filter
+            LogProfileProtocolSipFormat security/log/profile/protocol-sip/format
+            LogProfileProtocolTransfer security/log/profile/protocol-transfer
+            LogProfileSshProxy security/log/profile/ssh-proxy
+            LogProfileTrafficStatistics security/log/profile/traffic-statistics
             LogProtocolDnsStorageField security/log/protocol-dns-storage-field
             LogProtocolSipStorageField security/log/protocol-sip-storage-field
             LogRemoteFormat security/log/remote-format
@@ -1343,13 +2188,30 @@ namespace eval ::bigip::model {
             MaliciousSourcesDeviceIds security/malicious-sources/device-ids
             MaliciousSourcesIpAddresses security/malicious-sources/ip-addresses
             NatDestinationTranslation security/nat/destination-translation
+            NatDestinationTranslationAddress security/nat/destination-translation/addresses
+            NatDestinationTranslationPort security/nat/destination-translation/ports
             NatPbaDebug security/nat/pba-debug
             NatPolicy security/nat/policy
             NatPolicyRule security/nat/policy/rules
+            NatPolicyRuleDestination security/nat/policy/rules/destination
+            NatPolicyRuleDestinationAddress security/nat/policy/rules/destination/addresses
+            NatPolicyRuleDestinationPort security/nat/policy/rules/destination/ports
+            NatPolicyRuleNextHop security/nat/policy/rules/next-hop
+            NatPolicyRuleSource security/nat/policy/rules/source
+            NatPolicyRuleSourceAddress security/nat/policy/rules/source/addresses
+            NatPolicyRuleSourcePort security/nat/policy/rules/source/ports
+            NatPolicyRuleTranslation security/nat/policy/rules/translation
             NatSourceTranslation security/nat/source-translation
+            NatSourceTranslationAddress security/nat/source-translation/addresses
+            NatSourceTranslationBackupAddress security/nat/source-translation/backup-addresses
+            NatSourceTranslationMapping security/nat/source-translation/mapping
+            NatSourceTranslationPcp security/nat/source-translation/pcp
+            NatSourceTranslationPortBlockAllocation security/nat/source-translation/port-block-allocation
+            NatSourceTranslationPort security/nat/source-translation/ports
             PacketFilterDefaultRules security/packet-filter/default-rules
             PacketFilterPolicy security/packet-filter/policy
             PacketFilterPolicyRule security/packet-filter/policy/rules
+            PacketFilterPolicyRuleIpv6ExtensionHeader security/packet-filter/policy/rules/ipv6-extension-headers
             PacketFilterRuleStat security/packet-filter/rule-stat
             PresentationTmuiAttacks security/presentation/tmui/attacks
             PresentationTmuiAutoDiscoveredProtectedObject security/presentation/tmui/auto-discovered-protected-object
@@ -1357,10 +2219,15 @@ namespace eval ::bigip::model {
             PresentationTmuiNetflowList security/presentation/tmui/netflow-list
             PresentationTmuiProfileDetails security/presentation/tmui/profile-details
             PresentationTmuiProfileList security/presentation/tmui/profile-list
+            PresentationTmuiProfileListCustomSignature security/presentation/tmui/profile-list/custom-signature
+            PresentationTmuiProfileListProfile security/presentation/tmui/profile-list/profile
+            PresentationTmuiProfileListUser security/presentation/tmui/profile-list/user
             PresentationTmuiSignatureDetails security/presentation/tmui/signature-details
             PresentationTmuiSignatureList security/presentation/tmui/signature-list
             PresentationTmuiVirtualDetails security/presentation/tmui/virtual-details
             PresentationTmuiVirtualList security/presentation/tmui/virtual-list
+            PresentationTmuiVirtualListBotProfile security/presentation/tmui/virtual-list/bot-profile
+            PresentationTmuiVirtualListServer security/presentation/tmui/virtual-list/server
             ProtectedServersAutoDiscoveryProtectedServer security/protected-servers/auto-discovery/protected-server
             ProtectedServersNetflowProtectedServer security/protected-servers/netflow-protected-server
             ProtectedServersNetflowTmcStat security/protected-servers/netflow-tmc-stat
@@ -1370,6 +2237,7 @@ namespace eval ::bigip::model {
             ProtocolInspectionAutoUpdateStatus security/protocol-inspection/auto-update/status
             ProtocolInspectionCommonConfig security/protocol-inspection/common-config
             ProtocolInspectionCommonConfigComplianceMeta security/protocol-inspection/common-config-compliance-meta
+            ProtocolInspectionCommonConfigComplianceMetaCompliance security/protocol-inspection/common-config-compliance-meta/compliances
             ProtocolInspectionCommonConfigServiceMeta security/protocol-inspection/common-config-service-meta
             ProtocolInspectionCompliance security/protocol-inspection/compliance
             ProtocolInspectionComplianceEnums security/protocol-inspection/compliance-enums
@@ -1379,6 +2247,11 @@ namespace eval ::bigip::model {
             ProtocolInspectionLearningSuggestions security/protocol-inspection/learning-suggestions
             ProtocolInspectionProfile security/protocol-inspection/profile
             ProtocolInspectionProfileStatus security/protocol-inspection/profile-status
+            ProtocolInspectionProfileService security/protocol-inspection/profile/services
+            ProtocolInspectionProfileServiceCompliance security/protocol-inspection/profile/services/compliance
+            ProtocolInspectionProfileServicePort security/protocol-inspection/profile/services/ports
+            ProtocolInspectionProfileServiceSignature security/protocol-inspection/profile/services/signature
+            ProtocolInspectionProfileSystem security/protocol-inspection/profile/system
             ProtocolInspectionService security/protocol-inspection/service
             ProtocolInspectionServiceConfigEnums security/protocol-inspection/service-config-enums
             ProtocolInspectionServiceConfigMap security/protocol-inspection/service-config-map
@@ -1391,18 +2264,52 @@ namespace eval ::bigip::model {
             ScrubberDwblScrubberCategoryStats security/scrubber/dwbl-scrubber-category-stats
             ScrubberDwblScrubberStat security/scrubber/dwbl-scrubber-stat
             ScrubberProfile security/scrubber/profile
+            ScrubberProfileAction security/scrubber/profile/action
             ScrubberProfileScrubberCategory security/scrubber/profile/scrubber-categories
             ScrubberProfileScrubberNetflowProtectedServer security/scrubber/profile/scrubber-netflow-protected-server
             ScrubberProfileScrubberRtDomain security/scrubber/profile/scrubber-rt-domain
             ScrubberProfileScrubberRtDomainScrubberRdNetworkPrefix security/scrubber/profile/scrubber-rt-domain/scrubber-rd-network-prefix
             ScrubberProfileScrubberVirtualServer security/scrubber/profile/scrubber-virtual-server
+            ScrubberProfileSilverline security/scrubber/profile/silverline
             ScrubberUnredirect security/scrubber/unredirect
             SharedObjectsAddressList security/shared-objects/address-list
             SharedObjectsPortList security/shared-objects/port-list
+            SharedObjectsPortListPort security/shared-objects/port-list/ports
             SshCiphers security/ssh/ciphers
+            SshCiphersClient security/ssh/ciphers/client
+            SshCiphersServer security/ssh/ciphers/server
             SshProfile security/ssh/profile
+            SshProfileAction security/ssh/profile/actions
+            SshProfileActionAgentAction security/ssh/profile/actions/agent-action
+            SshProfileActionLocalForwardAction security/ssh/profile/actions/local-forward-action
+            SshProfileActionOtherAction security/ssh/profile/actions/other-action
+            SshProfileActionRemoteForwardAction security/ssh/profile/actions/remote-forward-action
+            SshProfileActionRexecAction security/ssh/profile/actions/rexec-action
+            SshProfileActionScpDownAction security/ssh/profile/actions/scp-down-action
+            SshProfileActionScpUpAction security/ssh/profile/actions/scp-up-action
+            SshProfileActionSftpDownAction security/ssh/profile/actions/sftp-down-action
+            SshProfileActionSftpUpAction security/ssh/profile/actions/sftp-up-action
+            SshProfileActionShellAction security/ssh/profile/actions/shell-action
+            SshProfileActionSubSystemAction security/ssh/profile/actions/sub-system-action
+            SshProfileActionX11ForwardAction security/ssh/profile/actions/x11-forward-action
             SshProfileAuthInfo security/ssh/profile/auth-info
+            SshProfileAuthInfoProxyClientAuth security/ssh/profile/auth-info/proxy-client-auth
+            SshProfileAuthInfoProxyServerAuth security/ssh/profile/auth-info/proxy-server-auth
+            SshProfileAuthInfoRealServerAuth security/ssh/profile/auth-info/real-server-auth
             SshProfileRule security/ssh/profile/rules
+            SshProfileRuleAction security/ssh/profile/rules/actions
+            SshProfileRuleActionAgentAction security/ssh/profile/rules/actions/agent-action
+            SshProfileRuleActionLocalForwardAction security/ssh/profile/rules/actions/local-forward-action
+            SshProfileRuleActionOtherAction security/ssh/profile/rules/actions/other-action
+            SshProfileRuleActionRemoteForwardAction security/ssh/profile/rules/actions/remote-forward-action
+            SshProfileRuleActionRexecAction security/ssh/profile/rules/actions/rexec-action
+            SshProfileRuleActionScpDownAction security/ssh/profile/rules/actions/scp-down-action
+            SshProfileRuleActionScpUpAction security/ssh/profile/rules/actions/scp-up-action
+            SshProfileRuleActionSftpDownAction security/ssh/profile/rules/actions/sftp-down-action
+            SshProfileRuleActionSftpUpAction security/ssh/profile/rules/actions/sftp-up-action
+            SshProfileRuleActionShellAction security/ssh/profile/rules/actions/shell-action
+            SshProfileRuleActionSubSystemAction security/ssh/profile/rules/actions/sub-system-action
+            SshProfileRuleActionX11ForwardAction security/ssh/profile/rules/actions/x11-forward-action
             SshSshpluginStats security/ssh/sshplugin-stats
             Zone security/zone
         }
@@ -1418,11 +2325,13 @@ namespace eval ::bigip::model {
             ApplicationService sys/application/service
             ApplicationTemplate sys/application/template
             ApplicationTemplateAction sys/application/template/actions
+            ApplicationTemplateActionDefinition sys/application/template/actions/definition
             AutoscaleGroup sys/autoscale-group
             Availability sys/availability
             ClassificationSignature sys/classification-signature
             Clock sys/clock
             Cluster sys/cluster
+            ClusterMember sys/cluster/members
             Config sys/config
             ConfigDiff sys/config-diff
             Connection sys/connection
@@ -1438,6 +2347,7 @@ namespace eval ::bigip::model {
             CryptoCertValidationResponseOcsp sys/crypto/cert-validation-response/ocsp
             CryptoCertValidatorCrl sys/crypto/cert-validator/crl
             CryptoCertValidatorOcsp sys/crypto/cert-validator/ocsp
+            CryptoCertApiRawValues sys/crypto/cert/api-raw-values
             CryptoCertCertValidator sys/crypto/cert/cert-validators
             CryptoCheckCert sys/crypto/check-cert
             CryptoClient sys/crypto/client
@@ -1447,9 +2357,11 @@ namespace eval ::bigip::model {
             CryptoFipsByHandle sys/crypto/fips/by-handle
             CryptoFipsExternalHsm sys/crypto/fips/external-hsm
             CryptoFipsKey sys/crypto/fips/key
+            CryptoFipsKeyApiRawValues sys/crypto/fips/key/api-raw-values
             CryptoFipsNethsmPartition sys/crypto/fips/nethsm-partition
             CryptoKey sys/crypto/key
             CryptoKeyAcmeProvider sys/crypto/key/acme-provider
+            CryptoKeyAcmeProviderApiRawValues sys/crypto/key/acme-provider/api-raw-values
             CryptoKeyCertOrderManager sys/crypto/key/cert-order-manager
             CryptoMasterKey sys/crypto/master-key
             CryptoPkcs12 sys/crypto/pkcs12
@@ -1470,6 +2382,7 @@ namespace eval ::bigip::model {
             DiagsIhealthResult sys/diags/ihealth-result
             DiskApplicationVolume sys/disk/application-volume
             DiskDirectory sys/disk/directory
+            DiskDirectoryApiRawValues sys/disk/directory/api-raw-values
             DiskLogicalDisk sys/disk/logical-disk
             Dns sys/dns
             DynadInstrumentation sys/dynad/instrumentation
@@ -1478,9 +2391,11 @@ namespace eval ::bigip::model {
             DynadSettings sys/dynad/settings
             DynadStatus sys/dynad/status
             EcmCloudProvider sys/ecm/cloud-provider
+            EcmCloudProviderPropertyTemplate sys/ecm/cloud-provider/property-template
             EcmConfig sys/ecm/config
             EcmRegister sys/ecm/register
             Failover sys/failover
+            FailoverApiRawValues sys/failover/api-raw-values
             FeatureModule sys/feature-module
             FileApacheSslCert sys/file/apache-ssl-cert
             FileApacheSslCertBundleCertificate sys/file/apache-ssl-cert/bundle-certificates
@@ -1510,7 +2425,11 @@ namespace eval ::bigip::model {
             FpgaTurboflexProfile sys/fpga/turboflex-profile
             Geoip sys/geoip
             GlobalSettings sys/global-settings
+            GlobalSettingsRemoteHost sys/global-settings/remote-host
             HaGroup sys/ha-group
+            HaGroupCluster sys/ha-group/clusters
+            HaGroupPool sys/ha-group/pools
+            HaGroupTrunk sys/ha-group/trunks
             HaStatus sys/ha-status
             Hardware sys/hardware
             HostInfo sys/host-info
@@ -1521,11 +2440,14 @@ namespace eval ::bigip::model {
             IcallHandlerPeriodic sys/icall/handler/periodic
             IcallHandlerPerpetual sys/icall/handler/perpetual
             IcallHandlerPerpetualSubscription sys/icall/handler/perpetual/subscriptions
+            IcallHandlerPerpetualSubscriptionFilter sys/icall/handler/perpetual/subscriptions/filters
             IcallHandlerTriggered sys/icall/handler/triggered
             IcallHandlerTriggeredSubscription sys/icall/handler/triggered/subscriptions
+            IcallHandlerTriggeredSubscriptionFilter sys/icall/handler/triggered/subscriptions/filters
             IcallIstatsTrigger sys/icall/istats-trigger
             IcallPublisher sys/icall/publisher
             IcallScript sys/icall/script
+            IcallScriptEvent sys/icall/script/events
             IcmpStat sys/icmp-stat
             IcontrolSoap sys/icontrol-soap
             IntegrityStatusCheck sys/integrity/status-check
@@ -1549,6 +2471,7 @@ namespace eval ::bigip::model {
             LogConfigDestinationSplunk sys/log-config/destination/splunk
             LogConfigFilter sys/log-config/filter
             LogConfigPublisher sys/log-config/publisher
+            LogConfigPublisherDestination sys/log-config/publisher/destinations
             LogRotate sys/log-rotate
             LtcfgClass sys/ltcfg-class
             LtcfgClassField sys/ltcfg-class/fields
@@ -1556,6 +2479,7 @@ namespace eval ::bigip::model {
             LtcfgInstanceField sys/ltcfg-instance/fields
             MacAddress sys/mac-address
             ManagementDhcp sys/management-dhcp
+            ManagementDhcpSupersedeOptions sys/management-dhcp/supersede-options
             ManagementIp sys/management-ip
             ManagementOvsdb sys/management-ovsdb
             ManagementProxyConfig sys/management-proxy-config
@@ -1579,6 +2503,7 @@ namespace eval ::bigip::model {
             PfmanConsumer sys/pfman/consumer
             PfmanDevice sys/pfman/device
             PptpCallInfo sys/pptp-call-info
+            PptpCallInfoApiRawValues sys/pptp-call-info/api-raw-values
             ProcInfo sys/proc-info
             Provision sys/provision
             PvaTraffic sys/pva-traffic
@@ -1589,6 +2514,8 @@ namespace eval ::bigip::model {
             RestrictedModule sys/restricted-module
             Scriptd sys/scriptd
             Service sys/service
+            ServiceApiRawValues sys/service/api-raw-values
+            ServiceSysServiceId sys/service/sys-service-id
             SflowDataSourceHttp sys/sflow/data-source/http
             SflowDataSourceInterface sys/sflow/data-source/interface
             SflowDataSourceSystem sys/sflow/data-source/system
@@ -1601,8 +2528,12 @@ namespace eval ::bigip::model {
             SmtpServer sys/smtp-server
             Snmp sys/snmp
             SnmpCommunities sys/snmp/communities
+            SnmpDiskMonitor sys/snmp/disk-monitors
+            SnmpProcessMonitor sys/snmp/process-monitors
             SnmpTraps sys/snmp/traps
             SnmpUsers sys/snmp/users
+            SnmpV1Trap sys/snmp/v1-traps
+            SnmpV2Trap sys/snmp/v2-traps
             SoftwareBlockDeviceHotfix sys/software/block-device-hotfix
             SoftwareBlockDeviceImage sys/software/block-device-image
             SoftwareDryRunHotfix sys/software/dry-run/hotfix
@@ -1614,10 +2545,12 @@ namespace eval ::bigip::model {
             SoftwareUpdate sys/software/update
             SoftwareUpdateStatus sys/software/update-status
             SoftwareVolume sys/software/volume
+            SoftwareVolumeMedia sys/software/volume/media
             Sshd sys/sshd
             StateMirroring sys/state-mirroring
             SyncSysFiles sys/sync-sys-files
             Syslog sys/syslog
+            SyslogRemoteServer sys/syslog/remote-servers
             TmmInfo sys/tmm-info
             TmmTraffic sys/tmm-traffic
             Traffic sys/traffic
@@ -1630,6 +2563,7 @@ namespace eval ::bigip::model {
             UrlDbDownloadResult sys/url-db/download-result
             UrlDbDownloadSchedule sys/url-db/download-schedule
             UrlDbUrlCategory sys/url-db/url-category
+            UrlDbUrlCategoryUrl sys/url-db/url-category/urls
             Version sys/version
         }
         task {
@@ -1693,6 +2627,7 @@ namespace eval ::bigip::model {
             Vcmp vcmp
             Global vcmp/global
             Guest vcmp/guest
+            GuestCapability vcmp/guest/capabilities
             HealthHaStatus vcmp/health/ha-status
             HealthModuleProvision vcmp/health/module-provision
             HealthPrompt vcmp/health/prompt
@@ -1704,19 +2639,30 @@ namespace eval ::bigip::model {
         wam {
             Wam wam
             AdPolicy wam/ad-policy
+            AdPolicyAd wam/ad-policy/ads
             Application wam/application
+            ApplicationHost wam/application/hosts
             DomainList wam/domain/list
             ObjectType wam/object-type
+            ObjectTypeExtension wam/object-type/extensions
+            ObjectTypeMimeType wam/object-type/mime-types
             Policy wam/policy
             PolicyNodes wam/policy/nodes
             PolicyNodesInvalidations wam/policy/nodes/invalidations
             PolicyNodesInvalidationsCacheContent wam/policy/nodes/invalidations/cache-content
+            PolicyNodesInvalidationsCacheContentValue wam/policy/nodes/invalidations/cache-content/values
             PolicyNodesInvalidationsRequest wam/policy/nodes/invalidations/request
+            PolicyNodesInvalidationsRequestValues wam/policy/nodes/invalidations/request/values
             PolicyNodesMatching wam/policy/nodes/matching
+            PolicyNodesMatchingValue wam/policy/nodes/matching/values
             PolicyNodesProxy wam/policy/nodes/proxy
             PolicyNodesProxyOverride wam/policy/nodes/proxy-override
+            PolicyNodesProxyOverrideValues wam/policy/nodes/proxy-override/values
+            PolicyNodesProxyValues wam/policy/nodes/proxy/values
             PolicyNodesSubstitutions wam/policy/nodes/substitutions
+            PolicyNodesValue wam/policy/nodes/values
             PolicyNodesVariation wam/policy/nodes/variation
+            PolicyNodesVariationValue wam/policy/nodes/variation/values
             ResourceConcatSet wam/resource/concat-set
             ResourceDomainList wam/resource/domain-list
             ResourceUrl wam/resource/url

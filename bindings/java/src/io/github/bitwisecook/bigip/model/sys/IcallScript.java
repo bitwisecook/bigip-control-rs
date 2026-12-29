@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -79,5 +80,16 @@ public final class IcallScript extends TypedObject implements Named<IcallScript>
      */
     public Optional<String> description() {
         return readText("description");
+    }
+
+    /**
+     * events.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, IcallScriptEvent> events() {
+        return readParts("events", IcallScriptEvent.class);
     }
 }

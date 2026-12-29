@@ -117,6 +117,149 @@ func (o PEMForwardingEndpoint) TranslateService() (bool, error) {
 	return flag(o.node, "translate-service")
 }
 
+// Persistence returns persistence. persistence.
+func (o PEMForwardingEndpoint) Persistence() (PEMForwardingEndpointPersistence, error) {
+	return blockOf[PEMForwardingEndpointPersistence](o.node, "persistence")
+}
+
+// PEMForwardingEndpointPersistenceFallback is a word of the method Fallback of [PEMForwardingEndpointPersistence]. A device of a later version
+// can give another word.
+type PEMForwardingEndpointPersistenceFallback string
+
+// The words that the catalogue has.
+const (
+	PEMForwardingEndpointPersistenceFallbackDestinationIP PEMForwardingEndpointPersistenceFallback = "destination-ip"
+	PEMForwardingEndpointPersistenceFallbackDisabled      PEMForwardingEndpointPersistenceFallback = "disabled"
+	PEMForwardingEndpointPersistenceFallbackSourceIP      PEMForwardingEndpointPersistenceFallback = "source-ip"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMForwardingEndpointPersistenceFallback) Known() bool {
+	switch word {
+	case PEMForwardingEndpointPersistenceFallbackDestinationIP, PEMForwardingEndpointPersistenceFallbackDisabled, PEMForwardingEndpointPersistenceFallbackSourceIP:
+		return true
+	}
+	return false
+}
+
+// PEMForwardingEndpointPersistenceType is a word of the method Type of [PEMForwardingEndpointPersistence]. A device of a later version
+// can give another word.
+type PEMForwardingEndpointPersistenceType string
+
+// The words that the catalogue has.
+const (
+	PEMForwardingEndpointPersistenceTypeDestinationIP PEMForwardingEndpointPersistenceType = "destination-ip"
+	PEMForwardingEndpointPersistenceTypeDisabled      PEMForwardingEndpointPersistenceType = "disabled"
+	PEMForwardingEndpointPersistenceTypeHash          PEMForwardingEndpointPersistenceType = "hash"
+	PEMForwardingEndpointPersistenceTypeSourceIP      PEMForwardingEndpointPersistenceType = "source-ip"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMForwardingEndpointPersistenceType) Known() bool {
+	switch word {
+	case PEMForwardingEndpointPersistenceTypeDestinationIP, PEMForwardingEndpointPersistenceTypeDisabled, PEMForwardingEndpointPersistenceTypeHash, PEMForwardingEndpointPersistenceTypeSourceIP:
+		return true
+	}
+	return false
+}
+
+// PEMForwardingEndpointPersistence is an object of the kind pem/forwarding-endpoint/persistence.
+//
+// pem/forwarding-endpoint/persistence.
+//
+// Kind pem/forwarding-endpoint/persistence. Access: read.
+type PEMForwardingEndpointPersistence struct{ node }
+
+// KindPEMForwardingEndpointPersistence is the kind of [PEMForwardingEndpointPersistence], for a load.
+const KindPEMForwardingEndpointPersistence = "pem/forwarding-endpoint/persistence"
+
+// Kind returns pem/forwarding-endpoint/persistence.
+func (PEMForwardingEndpointPersistence) Kind() string { return KindPEMForwardingEndpointPersistence }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMForwardingEndpointPersistence) Ref() Ref[PEMForwardingEndpointPersistence] {
+	return Ref[PEMForwardingEndpointPersistence]{o.NativeKey()}
+}
+
+// Fallback returns fallback. fallback. Default: disabled.
+func (o PEMForwardingEndpointPersistence) Fallback() (PEMForwardingEndpointPersistenceFallback, error) {
+	return word[PEMForwardingEndpointPersistenceFallback](o.node, "fallback")
+}
+
+// Type returns type. type. Default: disabled.
+func (o PEMForwardingEndpointPersistence) Type() (PEMForwardingEndpointPersistenceType, error) {
+	return word[PEMForwardingEndpointPersistenceType](o.node, "type")
+}
+
+// HashSettings returns hash-settings. hash-settings.
+func (o PEMForwardingEndpointPersistence) HashSettings() (PEMForwardingEndpointPersistenceHashSettings, error) {
+	return blockOf[PEMForwardingEndpointPersistenceHashSettings](o.node, "hash-settings")
+}
+
+// PEMForwardingEndpointPersistenceHashSettingsSource is a word of the method Source of [PEMForwardingEndpointPersistenceHashSettings]. A device of a later version
+// can give another word.
+type PEMForwardingEndpointPersistenceHashSettingsSource string
+
+// The words that the catalogue has.
+const (
+	PEMForwardingEndpointPersistenceHashSettingsSourceTclSnippet PEMForwardingEndpointPersistenceHashSettingsSource = "tcl-snippet"
+	PEMForwardingEndpointPersistenceHashSettingsSourceURI        PEMForwardingEndpointPersistenceHashSettingsSource = "uri"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMForwardingEndpointPersistenceHashSettingsSource) Known() bool {
+	switch word {
+	case PEMForwardingEndpointPersistenceHashSettingsSourceTclSnippet, PEMForwardingEndpointPersistenceHashSettingsSourceURI:
+		return true
+	}
+	return false
+}
+
+// PEMForwardingEndpointPersistenceHashSettings is an object of the kind pem/forwarding-endpoint/persistence/hash-settings.
+//
+// pem/forwarding-endpoint/persistence/hash-settings.
+//
+// Kind pem/forwarding-endpoint/persistence/hash-settings. Access: read.
+type PEMForwardingEndpointPersistenceHashSettings struct{ node }
+
+// KindPEMForwardingEndpointPersistenceHashSettings is the kind of [PEMForwardingEndpointPersistenceHashSettings], for a load.
+const KindPEMForwardingEndpointPersistenceHashSettings = "pem/forwarding-endpoint/persistence/hash-settings"
+
+// Kind returns pem/forwarding-endpoint/persistence/hash-settings.
+func (PEMForwardingEndpointPersistenceHashSettings) Kind() string {
+	return KindPEMForwardingEndpointPersistenceHashSettings
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMForwardingEndpointPersistenceHashSettings) Ref() Ref[PEMForwardingEndpointPersistenceHashSettings] {
+	return Ref[PEMForwardingEndpointPersistenceHashSettings]{o.NativeKey()}
+}
+
+// Algorithm returns algorithm. algorithm. Default: carp.
+func (o PEMForwardingEndpointPersistenceHashSettings) Algorithm() (string, error) {
+	return text(o.node, "algorithm")
+}
+
+// Length returns length. length. Default: 1024.
+func (o PEMForwardingEndpointPersistenceHashSettings) Length() (int64, error) {
+	return integer(o.node, "length")
+}
+
+// Offset returns offset. offset. Default: 0.
+func (o PEMForwardingEndpointPersistenceHashSettings) Offset() (int64, error) {
+	return integer(o.node, "offset")
+}
+
+// Source returns source. source. Default: uri.
+func (o PEMForwardingEndpointPersistenceHashSettings) Source() (PEMForwardingEndpointPersistenceHashSettingsSource, error) {
+	return word[PEMForwardingEndpointPersistenceHashSettingsSource](o.node, "source")
+}
+
+// TclValue returns tcl-value. tcl-value.
+func (o PEMForwardingEndpointPersistenceHashSettings) TclValue() (string, error) {
+	return text(o.node, "tcl-value")
+}
+
 // PEMGlobalSettingsAnalytics is an object of the kind pem/global-settings/analytics.
 //
 // pem/global-settings/analytics.
@@ -141,6 +284,59 @@ func (o PEMGlobalSettingsAnalytics) Mode() (bool, error) { return flag(o.node, "
 // SubscriberAware returns subscriber-aware. subscriber-aware. Default: disabled.
 func (o PEMGlobalSettingsAnalytics) SubscriberAware() (bool, error) {
 	return flag(o.node, "subscriber-aware")
+}
+
+// Logging returns logging. logging.
+func (o PEMGlobalSettingsAnalytics) Logging() (PEMGlobalSettingsAnalyticsLogging, error) {
+	return blockOf[PEMGlobalSettingsAnalyticsLogging](o.node, "logging")
+}
+
+// PEMGlobalSettingsAnalyticsLogging is an object of the kind pem/global-settings/analytics/logging.
+//
+// pem/global-settings/analytics/logging.
+//
+// Kind pem/global-settings/analytics/logging. Access: read.
+type PEMGlobalSettingsAnalyticsLogging struct{ node }
+
+// KindPEMGlobalSettingsAnalyticsLogging is the kind of [PEMGlobalSettingsAnalyticsLogging], for a load.
+const KindPEMGlobalSettingsAnalyticsLogging = "pem/global-settings/analytics/logging"
+
+// Kind returns pem/global-settings/analytics/logging.
+func (PEMGlobalSettingsAnalyticsLogging) Kind() string { return KindPEMGlobalSettingsAnalyticsLogging }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMGlobalSettingsAnalyticsLogging) Ref() Ref[PEMGlobalSettingsAnalyticsLogging] {
+	return Ref[PEMGlobalSettingsAnalyticsLogging]{o.NativeKey()}
+}
+
+// Hsl returns hsl. hsl.
+func (o PEMGlobalSettingsAnalyticsLogging) Hsl() (PEMGlobalSettingsAnalyticsLoggingHsl, error) {
+	return blockOf[PEMGlobalSettingsAnalyticsLoggingHsl](o.node, "hsl")
+}
+
+// PEMGlobalSettingsAnalyticsLoggingHsl is an object of the kind pem/global-settings/analytics/logging/hsl.
+//
+// pem/global-settings/analytics/logging/hsl.
+//
+// Kind pem/global-settings/analytics/logging/hsl. Access: read.
+type PEMGlobalSettingsAnalyticsLoggingHsl struct{ node }
+
+// KindPEMGlobalSettingsAnalyticsLoggingHsl is the kind of [PEMGlobalSettingsAnalyticsLoggingHsl], for a load.
+const KindPEMGlobalSettingsAnalyticsLoggingHsl = "pem/global-settings/analytics/logging/hsl"
+
+// Kind returns pem/global-settings/analytics/logging/hsl.
+func (PEMGlobalSettingsAnalyticsLoggingHsl) Kind() string {
+	return KindPEMGlobalSettingsAnalyticsLoggingHsl
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMGlobalSettingsAnalyticsLoggingHsl) Ref() Ref[PEMGlobalSettingsAnalyticsLoggingHsl] {
+	return Ref[PEMGlobalSettingsAnalyticsLoggingHsl]{o.NativeKey()}
+}
+
+// EndpointID returns endpoint-id. endpoint-id.
+func (o PEMGlobalSettingsAnalyticsLoggingHsl) EndpointID() (string, error) {
+	return text(o.node, "endpoint-id")
 }
 
 // PEMGlobalSettingsGx is an object of the kind pem/global-settings/gx.
@@ -377,6 +573,96 @@ func (o PEMGlobalSettingsSubscriberActivityLog) StaticSubscriberIDs() Links[PEMS
 	return linksOf[PEMSubscriber](o.node, "static-subscriber-ids", "")
 }
 
+// DynamicSubscriberIDs returns the parts dynamic-subscriber-ids. dynamic-subscriber-ids.
+func (o PEMGlobalSettingsSubscriberActivityLog) DynamicSubscriberIDs() (Parts[PEMGlobalSettingsSubscriberActivityLogDynamicSubscriberID], error) {
+	return partsOf[PEMGlobalSettingsSubscriberActivityLogDynamicSubscriberID](o.node, "dynamic-subscriber-ids")
+}
+
+// SubscriberIPAddresses returns the parts subscriber-ip-addresses. subscriber-ip-addresses.
+func (o PEMGlobalSettingsSubscriberActivityLog) SubscriberIPAddresses() (Parts[PEMGlobalSettingsSubscriberActivityLogSubscriberIPAddress], error) {
+	return partsOf[PEMGlobalSettingsSubscriberActivityLogSubscriberIPAddress](o.node, "subscriber-ip-addresses")
+}
+
+// PEMGlobalSettingsSubscriberActivityLogDynamicSubscriberID is an object of the kind pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids.
+//
+// pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids.
+//
+// Kind pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids. Access: read.
+type PEMGlobalSettingsSubscriberActivityLogDynamicSubscriberID struct{ node }
+
+// KindPEMGlobalSettingsSubscriberActivityLogDynamicSubscriberID is the kind of [PEMGlobalSettingsSubscriberActivityLogDynamicSubscriberID], for a load.
+const KindPEMGlobalSettingsSubscriberActivityLogDynamicSubscriberID = "pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids"
+
+// Kind returns pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids.
+func (PEMGlobalSettingsSubscriberActivityLogDynamicSubscriberID) Kind() string {
+	return KindPEMGlobalSettingsSubscriberActivityLogDynamicSubscriberID
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMGlobalSettingsSubscriberActivityLogDynamicSubscriberID) Ref() Ref[PEMGlobalSettingsSubscriberActivityLogDynamicSubscriberID] {
+	return Ref[PEMGlobalSettingsSubscriberActivityLogDynamicSubscriberID]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [PEMGlobalSettingsSubscriberActivityLogDynamicSubscriberID.AppService] with its state.
+func (o PEMGlobalSettingsSubscriberActivityLogDynamicSubscriberID) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMGlobalSettingsSubscriberActivityLogDynamicSubscriberID) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o PEMGlobalSettingsSubscriberActivityLogDynamicSubscriberID) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// Globals returns globals. globals.
+func (o PEMGlobalSettingsSubscriberActivityLogDynamicSubscriberID) Globals() (string, error) {
+	return text(o.node, "globals")
+}
+
+// PEMGlobalSettingsSubscriberActivityLogSubscriberIPAddress is an object of the kind pem/global-settings/subscriber-activity-log/subscriber-ip-addresses.
+//
+// pem/global-settings/subscriber-activity-log/subscriber-ip-addresses.
+//
+// Kind pem/global-settings/subscriber-activity-log/subscriber-ip-addresses. Access: read.
+type PEMGlobalSettingsSubscriberActivityLogSubscriberIPAddress struct{ node }
+
+// KindPEMGlobalSettingsSubscriberActivityLogSubscriberIPAddress is the kind of [PEMGlobalSettingsSubscriberActivityLogSubscriberIPAddress], for a load.
+const KindPEMGlobalSettingsSubscriberActivityLogSubscriberIPAddress = "pem/global-settings/subscriber-activity-log/subscriber-ip-addresses"
+
+// Kind returns pem/global-settings/subscriber-activity-log/subscriber-ip-addresses.
+func (PEMGlobalSettingsSubscriberActivityLogSubscriberIPAddress) Kind() string {
+	return KindPEMGlobalSettingsSubscriberActivityLogSubscriberIPAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMGlobalSettingsSubscriberActivityLogSubscriberIPAddress) Ref() Ref[PEMGlobalSettingsSubscriberActivityLogSubscriberIPAddress] {
+	return Ref[PEMGlobalSettingsSubscriberActivityLogSubscriberIPAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [PEMGlobalSettingsSubscriberActivityLogSubscriberIPAddress.AppService] with its state.
+func (o PEMGlobalSettingsSubscriberActivityLogSubscriberIPAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMGlobalSettingsSubscriberActivityLogSubscriberIPAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o PEMGlobalSettingsSubscriberActivityLogSubscriberIPAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// Globals returns globals. globals.
+func (o PEMGlobalSettingsSubscriberActivityLogSubscriberIPAddress) Globals() (string, error) {
+	return text(o.node, "globals")
+}
+
 // PEMInterceptionEndpointPersistence is a word of the method Persistence of [PEMInterceptionEndpoint]. A device of a later version
 // can give another word.
 type PEMInterceptionEndpointPersistence string
@@ -478,6 +764,43 @@ func (o PEMIrule) Priority() (string, error) { return text(o.node, "priority") }
 
 // When returns when. when.
 func (o PEMIrule) When() (string, error) { return text(o.node, "when") }
+
+// Metadata returns metadata. metadata.
+func (o PEMIrule) Metadata() (PEMIruleMetadata, error) {
+	return blockOf[PEMIruleMetadata](o.node, "metadata")
+}
+
+// PEMIruleMetadata is an object of the kind pem/irule/metadata.
+//
+// pem/irule/metadata.
+//
+// Kind pem/irule/metadata. Access: read.
+type PEMIruleMetadata struct{ node }
+
+// KindPEMIruleMetadata is the kind of [PEMIruleMetadata], for a load.
+const KindPEMIruleMetadata = "pem/irule/metadata"
+
+// Kind returns pem/irule/metadata.
+func (PEMIruleMetadata) Kind() string { return KindPEMIruleMetadata }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMIruleMetadata) Ref() Ref[PEMIruleMetadata] { return Ref[PEMIruleMetadata]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [PEMIruleMetadata.AppService] with its state.
+func (o PEMIruleMetadata) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMIruleMetadata) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Persist returns persist. persist. Default: true.
+func (o PEMIruleMetadata) Persist() (string, error) { return text(o.node, "persist") }
+
+// Value returns value. value.
+func (o PEMIruleMetadata) Value() (string, error) { return text(o.node, "value") }
 
 // PEMListener is an object of the kind pem/listener.
 //
@@ -671,6 +994,242 @@ func (o PEMPolicyRule) FlowInfoFilters() (Parts[PEMPolicyRuleFlowInfoFilter], er
 	return partsOf[PEMPolicyRuleFlowInfoFilter](o.node, "flow-info-filters")
 }
 
+// DtosTethering returns dtos-tethering. dtos-tethering.
+func (o PEMPolicyRule) DtosTethering() (PEMPolicyRuleDtosTethering, error) {
+	return blockOf[PEMPolicyRuleDtosTethering](o.node, "dtos-tethering")
+}
+
+// Forwarding returns forwarding. forwarding.
+func (o PEMPolicyRule) Forwarding() (PEMPolicyRuleForwarding, error) {
+	return blockOf[PEMPolicyRuleForwarding](o.node, "forwarding")
+}
+
+// HTTPRedirect returns http-redirect. http-redirect.
+func (o PEMPolicyRule) HTTPRedirect() (PEMPolicyRuleHTTPRedirect, error) {
+	return blockOf[PEMPolicyRuleHTTPRedirect](o.node, "http-redirect")
+}
+
+// InsertContent returns insert-content. insert-content.
+func (o PEMPolicyRule) InsertContent() (PEMPolicyRuleInsertContent, error) {
+	return blockOf[PEMPolicyRuleInsertContent](o.node, "insert-content")
+}
+
+// ModifyHTTPHdr returns modify-http-hdr. modify-http-hdr.
+func (o PEMPolicyRule) ModifyHTTPHdr() (PEMPolicyRuleModifyHTTPHdr, error) {
+	return blockOf[PEMPolicyRuleModifyHTTPHdr](o.node, "modify-http-hdr")
+}
+
+// QoeReporting returns qoe-reporting. qoe-reporting.
+func (o PEMPolicyRule) QoeReporting() (PEMPolicyRuleQoeReporting, error) {
+	return blockOf[PEMPolicyRuleQoeReporting](o.node, "qoe-reporting")
+}
+
+// Quota returns quota. quota.
+func (o PEMPolicyRule) Quota() (PEMPolicyRuleQuota, error) {
+	return blockOf[PEMPolicyRuleQuota](o.node, "quota")
+}
+
+// RanCongestion returns ran-congestion. ran-congestion.
+func (o PEMPolicyRule) RanCongestion() (PEMPolicyRuleRanCongestion, error) {
+	return blockOf[PEMPolicyRuleRanCongestion](o.node, "ran-congestion")
+}
+
+// Reporting returns reporting. reporting.
+func (o PEMPolicyRule) Reporting() (PEMPolicyRuleReporting, error) {
+	return blockOf[PEMPolicyRuleReporting](o.node, "reporting")
+}
+
+// ClassificationFilters returns the parts classification-filters. classification-filters.
+func (o PEMPolicyRule) ClassificationFilters() (Parts[PEMPolicyRuleClassificationFilter], error) {
+	return partsOf[PEMPolicyRuleClassificationFilter](o.node, "classification-filters")
+}
+
+// URLCategorizationFilters returns the parts url-categorization-filters. url-categorization-filters.
+func (o PEMPolicyRule) URLCategorizationFilters() (Parts[PEMPolicyRuleURLCategorizationFilter], error) {
+	return partsOf[PEMPolicyRuleURLCategorizationFilter](o.node, "url-categorization-filters")
+}
+
+// SfcAction returns sfc-action. sfc-action.
+func (o PEMPolicyRule) SfcAction() (PEMPolicyRuleSfcAction, error) {
+	return blockOf[PEMPolicyRuleSfcAction](o.node, "sfc-action")
+}
+
+// PEMPolicyRuleClassificationFilterOperation is a word of the method Operation of [PEMPolicyRuleClassificationFilter]. A device of a later version
+// can give another word.
+type PEMPolicyRuleClassificationFilterOperation string
+
+// The words that the catalogue has.
+const (
+	PEMPolicyRuleClassificationFilterOperationMatch   PEMPolicyRuleClassificationFilterOperation = "match"
+	PEMPolicyRuleClassificationFilterOperationNomatch PEMPolicyRuleClassificationFilterOperation = "nomatch"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMPolicyRuleClassificationFilterOperation) Known() bool {
+	switch word {
+	case PEMPolicyRuleClassificationFilterOperationMatch, PEMPolicyRuleClassificationFilterOperationNomatch:
+		return true
+	}
+	return false
+}
+
+// PEMPolicyRuleClassificationFilter is an object of the kind pem/policy/rules/classification-filters.
+//
+// pem/policy/rules/classification-filters.
+//
+// Kind pem/policy/rules/classification-filters. Access: read.
+type PEMPolicyRuleClassificationFilter struct{ node }
+
+// KindPEMPolicyRuleClassificationFilter is the kind of [PEMPolicyRuleClassificationFilter], for a load.
+const KindPEMPolicyRuleClassificationFilter = "pem/policy/rules/classification-filters"
+
+// Kind returns pem/policy/rules/classification-filters.
+func (PEMPolicyRuleClassificationFilter) Kind() string { return KindPEMPolicyRuleClassificationFilter }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleClassificationFilter) Ref() Ref[PEMPolicyRuleClassificationFilter] {
+	return Ref[PEMPolicyRuleClassificationFilter]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [PEMPolicyRuleClassificationFilter.AppService] with its state.
+func (o PEMPolicyRuleClassificationFilter) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMPolicyRuleClassificationFilter) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Application returns application. application.
+func (o PEMPolicyRuleClassificationFilter) Application() (string, error) {
+	return text(o.node, "application")
+}
+
+// Category returns category. category.
+func (o PEMPolicyRuleClassificationFilter) Category() (string, error) {
+	return text(o.node, "category")
+}
+
+// Operation returns operation. operation. Default: match.
+func (o PEMPolicyRuleClassificationFilter) Operation() (PEMPolicyRuleClassificationFilterOperation, error) {
+	return word[PEMPolicyRuleClassificationFilterOperation](o.node, "operation")
+}
+
+// PEMPolicyRuleDtosTethering is an object of the kind pem/policy/rules/dtos-tethering.
+//
+// pem/policy/rules/dtos-tethering.
+//
+// Kind pem/policy/rules/dtos-tethering. Access: read.
+type PEMPolicyRuleDtosTethering struct{ node }
+
+// KindPEMPolicyRuleDtosTethering is the kind of [PEMPolicyRuleDtosTethering], for a load.
+const KindPEMPolicyRuleDtosTethering = "pem/policy/rules/dtos-tethering"
+
+// Kind returns pem/policy/rules/dtos-tethering.
+func (PEMPolicyRuleDtosTethering) Kind() string { return KindPEMPolicyRuleDtosTethering }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleDtosTethering) Ref() Ref[PEMPolicyRuleDtosTethering] {
+	return Ref[PEMPolicyRuleDtosTethering]{o.NativeKey()}
+}
+
+// DtosDetect returns dtos-detect. dtos-detect. Default: disabled.
+func (o PEMPolicyRuleDtosTethering) DtosDetect() (bool, error) { return flag(o.node, "dtos-detect") }
+
+// TetheringDetect returns tethering-detect. tethering-detect. Default: disabled.
+func (o PEMPolicyRuleDtosTethering) TetheringDetect() (bool, error) {
+	return flag(o.node, "tethering-detect")
+}
+
+// Report returns report. report.
+func (o PEMPolicyRuleDtosTethering) Report() (PEMPolicyRuleDtosTetheringReport, error) {
+	return blockOf[PEMPolicyRuleDtosTetheringReport](o.node, "report")
+}
+
+// PEMPolicyRuleDtosTetheringReport is an object of the kind pem/policy/rules/dtos-tethering/report.
+//
+// pem/policy/rules/dtos-tethering/report.
+//
+// Kind pem/policy/rules/dtos-tethering/report. Access: read.
+type PEMPolicyRuleDtosTetheringReport struct{ node }
+
+// KindPEMPolicyRuleDtosTetheringReport is the kind of [PEMPolicyRuleDtosTetheringReport], for a load.
+const KindPEMPolicyRuleDtosTetheringReport = "pem/policy/rules/dtos-tethering/report"
+
+// Kind returns pem/policy/rules/dtos-tethering/report.
+func (PEMPolicyRuleDtosTetheringReport) Kind() string { return KindPEMPolicyRuleDtosTetheringReport }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleDtosTetheringReport) Ref() Ref[PEMPolicyRuleDtosTetheringReport] {
+	return Ref[PEMPolicyRuleDtosTetheringReport]{o.NativeKey()}
+}
+
+// Dest returns dest. dest.
+func (o PEMPolicyRuleDtosTetheringReport) Dest() (PEMPolicyRuleDtosTetheringReportDest, error) {
+	return blockOf[PEMPolicyRuleDtosTetheringReportDest](o.node, "dest")
+}
+
+// PEMPolicyRuleDtosTetheringReportDest is an object of the kind pem/policy/rules/dtos-tethering/report/dest.
+//
+// pem/policy/rules/dtos-tethering/report/dest.
+//
+// Kind pem/policy/rules/dtos-tethering/report/dest. Access: read.
+type PEMPolicyRuleDtosTetheringReportDest struct{ node }
+
+// KindPEMPolicyRuleDtosTetheringReportDest is the kind of [PEMPolicyRuleDtosTetheringReportDest], for a load.
+const KindPEMPolicyRuleDtosTetheringReportDest = "pem/policy/rules/dtos-tethering/report/dest"
+
+// Kind returns pem/policy/rules/dtos-tethering/report/dest.
+func (PEMPolicyRuleDtosTetheringReportDest) Kind() string {
+	return KindPEMPolicyRuleDtosTetheringReportDest
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleDtosTetheringReportDest) Ref() Ref[PEMPolicyRuleDtosTetheringReportDest] {
+	return Ref[PEMPolicyRuleDtosTetheringReportDest]{o.NativeKey()}
+}
+
+// Hsl returns hsl. hsl.
+func (o PEMPolicyRuleDtosTetheringReportDest) Hsl() (PEMPolicyRuleDtosTetheringReportDestHsl, error) {
+	return blockOf[PEMPolicyRuleDtosTetheringReportDestHsl](o.node, "hsl")
+}
+
+// PEMPolicyRuleDtosTetheringReportDestHsl is an object of the kind pem/policy/rules/dtos-tethering/report/dest/hsl.
+//
+// pem/policy/rules/dtos-tethering/report/dest/hsl.
+//
+// Kind pem/policy/rules/dtos-tethering/report/dest/hsl. Access: read.
+type PEMPolicyRuleDtosTetheringReportDestHsl struct{ node }
+
+// KindPEMPolicyRuleDtosTetheringReportDestHsl is the kind of [PEMPolicyRuleDtosTetheringReportDestHsl], for a load.
+const KindPEMPolicyRuleDtosTetheringReportDestHsl = "pem/policy/rules/dtos-tethering/report/dest/hsl"
+
+// Kind returns pem/policy/rules/dtos-tethering/report/dest/hsl.
+func (PEMPolicyRuleDtosTetheringReportDestHsl) Kind() string {
+	return KindPEMPolicyRuleDtosTetheringReportDestHsl
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleDtosTetheringReportDestHsl) Ref() Ref[PEMPolicyRuleDtosTetheringReportDestHsl] {
+	return Ref[PEMPolicyRuleDtosTetheringReportDestHsl]{o.NativeKey()}
+}
+
+// FormatScript returns format-script. format-script.
+func (o PEMPolicyRuleDtosTetheringReportDestHsl) FormatScript() (string, error) {
+	return text(o.node, "format-script")
+}
+
+// PublisherLink returns the link of [PEMPolicyRuleDtosTetheringReportDestHsl.Publisher] with its state.
+func (o PEMPolicyRuleDtosTetheringReportDestHsl) PublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "publisher")
+}
+
+// Publisher follows the link publisher. publisher.
+func (o PEMPolicyRuleDtosTetheringReportDestHsl) Publisher() (SysLogConfigPublisher, error) {
+	return o.PublisherLink().Get()
+}
+
 // PEMPolicyRuleFlowInfoFilterL2Endpoint is a word of the method L2Endpoint of [PEMPolicyRuleFlowInfoFilter]. A device of a later version
 // can give another word.
 type PEMPolicyRuleFlowInfoFilterL2Endpoint string
@@ -809,6 +1368,922 @@ func (o PEMPolicyRuleFlowInfoFilter) EcnDetection() (bool, error) {
 	return flag(o.node, "ecn-detection")
 }
 
+// PEMPolicyRuleForwardingFallbackAction is a word of the method FallbackAction of [PEMPolicyRuleForwarding]. A device of a later version
+// can give another word.
+type PEMPolicyRuleForwardingFallbackAction string
+
+// The words that the catalogue has.
+const (
+	PEMPolicyRuleForwardingFallbackActionDrop     PEMPolicyRuleForwardingFallbackAction = "drop"
+	PEMPolicyRuleForwardingFallbackActionContinue PEMPolicyRuleForwardingFallbackAction = "continue"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMPolicyRuleForwardingFallbackAction) Known() bool {
+	switch word {
+	case PEMPolicyRuleForwardingFallbackActionDrop, PEMPolicyRuleForwardingFallbackActionContinue:
+		return true
+	}
+	return false
+}
+
+// PEMPolicyRuleForwardingICAPType is a word of the method ICAPType of [PEMPolicyRuleForwarding]. A device of a later version
+// can give another word.
+type PEMPolicyRuleForwardingICAPType string
+
+// The words that the catalogue has.
+const (
+	PEMPolicyRuleForwardingICAPTypeRequest  PEMPolicyRuleForwardingICAPType = "request"
+	PEMPolicyRuleForwardingICAPTypeResponse PEMPolicyRuleForwardingICAPType = "response"
+	PEMPolicyRuleForwardingICAPTypeBoth     PEMPolicyRuleForwardingICAPType = "both"
+	PEMPolicyRuleForwardingICAPTypeNone     PEMPolicyRuleForwardingICAPType = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMPolicyRuleForwardingICAPType) Known() bool {
+	switch word {
+	case PEMPolicyRuleForwardingICAPTypeRequest, PEMPolicyRuleForwardingICAPTypeResponse, PEMPolicyRuleForwardingICAPTypeBoth, PEMPolicyRuleForwardingICAPTypeNone:
+		return true
+	}
+	return false
+}
+
+// PEMPolicyRuleForwardingType is a word of the method Type of [PEMPolicyRuleForwarding]. A device of a later version
+// can give another word.
+type PEMPolicyRuleForwardingType string
+
+// The words that the catalogue has.
+const (
+	PEMPolicyRuleForwardingTypeICAP           PEMPolicyRuleForwardingType = "icap"
+	PEMPolicyRuleForwardingTypePool           PEMPolicyRuleForwardingType = "pool"
+	PEMPolicyRuleForwardingTypeRouteToNetwork PEMPolicyRuleForwardingType = "route-to-network"
+	PEMPolicyRuleForwardingTypeNone           PEMPolicyRuleForwardingType = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMPolicyRuleForwardingType) Known() bool {
+	switch word {
+	case PEMPolicyRuleForwardingTypeICAP, PEMPolicyRuleForwardingTypePool, PEMPolicyRuleForwardingTypeRouteToNetwork, PEMPolicyRuleForwardingTypeNone:
+		return true
+	}
+	return false
+}
+
+// PEMPolicyRuleForwarding is an object of the kind pem/policy/rules/forwarding.
+//
+// pem/policy/rules/forwarding.
+//
+// Kind pem/policy/rules/forwarding. Access: read.
+type PEMPolicyRuleForwarding struct{ node }
+
+// KindPEMPolicyRuleForwarding is the kind of [PEMPolicyRuleForwarding], for a load.
+const KindPEMPolicyRuleForwarding = "pem/policy/rules/forwarding"
+
+// Kind returns pem/policy/rules/forwarding.
+func (PEMPolicyRuleForwarding) Kind() string { return KindPEMPolicyRuleForwarding }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleForwarding) Ref() Ref[PEMPolicyRuleForwarding] {
+	return Ref[PEMPolicyRuleForwarding]{o.NativeKey()}
+}
+
+// Endpoint returns endpoint. endpoint.
+func (o PEMPolicyRuleForwarding) Endpoint() (string, error) { return text(o.node, "endpoint") }
+
+// FallbackAction returns fallback-action. fallback-action. Default: drop.
+func (o PEMPolicyRuleForwarding) FallbackAction() (PEMPolicyRuleForwardingFallbackAction, error) {
+	return word[PEMPolicyRuleForwardingFallbackAction](o.node, "fallback-action")
+}
+
+// ICAPType returns icap-type. icap-type. Default: none.
+func (o PEMPolicyRuleForwarding) ICAPType() (PEMPolicyRuleForwardingICAPType, error) {
+	return word[PEMPolicyRuleForwardingICAPType](o.node, "icap-type")
+}
+
+// InternalVirtual returns internal-virtual. internal-virtual.
+func (o PEMPolicyRuleForwarding) InternalVirtual() (string, error) {
+	return text(o.node, "internal-virtual")
+}
+
+// Type returns type. type. Default: none.
+func (o PEMPolicyRuleForwarding) Type() (PEMPolicyRuleForwardingType, error) {
+	return word[PEMPolicyRuleForwardingType](o.node, "type")
+}
+
+// PEMPolicyRuleHTTPRedirectFallbackAction is a word of the method FallbackAction of [PEMPolicyRuleHTTPRedirect]. A device of a later version
+// can give another word.
+type PEMPolicyRuleHTTPRedirectFallbackAction string
+
+// The words that the catalogue has.
+const (
+	PEMPolicyRuleHTTPRedirectFallbackActionDrop     PEMPolicyRuleHTTPRedirectFallbackAction = "drop"
+	PEMPolicyRuleHTTPRedirectFallbackActionContinue PEMPolicyRuleHTTPRedirectFallbackAction = "continue"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMPolicyRuleHTTPRedirectFallbackAction) Known() bool {
+	switch word {
+	case PEMPolicyRuleHTTPRedirectFallbackActionDrop, PEMPolicyRuleHTTPRedirectFallbackActionContinue:
+		return true
+	}
+	return false
+}
+
+// PEMPolicyRuleHTTPRedirect is an object of the kind pem/policy/rules/http-redirect.
+//
+// pem/policy/rules/http-redirect.
+//
+// Kind pem/policy/rules/http-redirect. Access: read.
+type PEMPolicyRuleHTTPRedirect struct{ node }
+
+// KindPEMPolicyRuleHTTPRedirect is the kind of [PEMPolicyRuleHTTPRedirect], for a load.
+const KindPEMPolicyRuleHTTPRedirect = "pem/policy/rules/http-redirect"
+
+// Kind returns pem/policy/rules/http-redirect.
+func (PEMPolicyRuleHTTPRedirect) Kind() string { return KindPEMPolicyRuleHTTPRedirect }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleHTTPRedirect) Ref() Ref[PEMPolicyRuleHTTPRedirect] {
+	return Ref[PEMPolicyRuleHTTPRedirect]{o.NativeKey()}
+}
+
+// FallbackAction returns fallback-action. fallback-action. Default: drop.
+func (o PEMPolicyRuleHTTPRedirect) FallbackAction() (PEMPolicyRuleHTTPRedirectFallbackAction, error) {
+	return word[PEMPolicyRuleHTTPRedirectFallbackAction](o.node, "fallback-action")
+}
+
+// RedirectURL returns redirect-url. redirect-url.
+func (o PEMPolicyRuleHTTPRedirect) RedirectURL() (string, error) { return text(o.node, "redirect-url") }
+
+// PEMPolicyRuleInsertContentFrequency is a word of the method Frequency of [PEMPolicyRuleInsertContent]. A device of a later version
+// can give another word.
+type PEMPolicyRuleInsertContentFrequency string
+
+// The words that the catalogue has.
+const (
+	PEMPolicyRuleInsertContentFrequencyAlways    PEMPolicyRuleInsertContentFrequency = "always"
+	PEMPolicyRuleInsertContentFrequencyOnce      PEMPolicyRuleInsertContentFrequency = "once"
+	PEMPolicyRuleInsertContentFrequencyOnceEvery PEMPolicyRuleInsertContentFrequency = "once-every"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMPolicyRuleInsertContentFrequency) Known() bool {
+	switch word {
+	case PEMPolicyRuleInsertContentFrequencyAlways, PEMPolicyRuleInsertContentFrequencyOnce, PEMPolicyRuleInsertContentFrequencyOnceEvery:
+		return true
+	}
+	return false
+}
+
+// PEMPolicyRuleInsertContentPosition is a word of the method Position of [PEMPolicyRuleInsertContent]. A device of a later version
+// can give another word.
+type PEMPolicyRuleInsertContentPosition string
+
+// The words that the catalogue has.
+const (
+	PEMPolicyRuleInsertContentPositionAppend  PEMPolicyRuleInsertContentPosition = "append"
+	PEMPolicyRuleInsertContentPositionPrepend PEMPolicyRuleInsertContentPosition = "prepend"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMPolicyRuleInsertContentPosition) Known() bool {
+	switch word {
+	case PEMPolicyRuleInsertContentPositionAppend, PEMPolicyRuleInsertContentPositionPrepend:
+		return true
+	}
+	return false
+}
+
+// PEMPolicyRuleInsertContent is an object of the kind pem/policy/rules/insert-content.
+//
+// pem/policy/rules/insert-content.
+//
+// Kind pem/policy/rules/insert-content. Access: read.
+type PEMPolicyRuleInsertContent struct{ node }
+
+// KindPEMPolicyRuleInsertContent is the kind of [PEMPolicyRuleInsertContent], for a load.
+const KindPEMPolicyRuleInsertContent = "pem/policy/rules/insert-content"
+
+// Kind returns pem/policy/rules/insert-content.
+func (PEMPolicyRuleInsertContent) Kind() string { return KindPEMPolicyRuleInsertContent }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleInsertContent) Ref() Ref[PEMPolicyRuleInsertContent] {
+	return Ref[PEMPolicyRuleInsertContent]{o.NativeKey()}
+}
+
+// Duration returns duration. duration.
+func (o PEMPolicyRuleInsertContent) Duration() (int64, error) { return integer(o.node, "duration") }
+
+// Frequency returns frequency. frequency. Default: always.
+func (o PEMPolicyRuleInsertContent) Frequency() (PEMPolicyRuleInsertContentFrequency, error) {
+	return word[PEMPolicyRuleInsertContentFrequency](o.node, "frequency")
+}
+
+// Position returns position. position. Default: append.
+func (o PEMPolicyRuleInsertContent) Position() (PEMPolicyRuleInsertContentPosition, error) {
+	return word[PEMPolicyRuleInsertContentPosition](o.node, "position")
+}
+
+// TagName returns tag-name. tag-name.
+func (o PEMPolicyRuleInsertContent) TagName() (string, error) { return text(o.node, "tag-name") }
+
+// ValueContent returns value-content. value-content.
+func (o PEMPolicyRuleInsertContent) ValueContent() (string, error) {
+	return text(o.node, "value-content")
+}
+
+// ValueType returns value-type. value-type. Default: string.
+func (o PEMPolicyRuleInsertContent) ValueType() (string, error) { return text(o.node, "value-type") }
+
+// PEMPolicyRuleModifyHTTPHdrOperation is a word of the method Operation of [PEMPolicyRuleModifyHTTPHdr]. A device of a later version
+// can give another word.
+type PEMPolicyRuleModifyHTTPHdrOperation string
+
+// The words that the catalogue has.
+const (
+	PEMPolicyRuleModifyHTTPHdrOperationInsert PEMPolicyRuleModifyHTTPHdrOperation = "insert"
+	PEMPolicyRuleModifyHTTPHdrOperationNone   PEMPolicyRuleModifyHTTPHdrOperation = "none"
+	PEMPolicyRuleModifyHTTPHdrOperationRemove PEMPolicyRuleModifyHTTPHdrOperation = "remove"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMPolicyRuleModifyHTTPHdrOperation) Known() bool {
+	switch word {
+	case PEMPolicyRuleModifyHTTPHdrOperationInsert, PEMPolicyRuleModifyHTTPHdrOperationNone, PEMPolicyRuleModifyHTTPHdrOperationRemove:
+		return true
+	}
+	return false
+}
+
+// PEMPolicyRuleModifyHTTPHdr is an object of the kind pem/policy/rules/modify-http-hdr.
+//
+// pem/policy/rules/modify-http-hdr.
+//
+// Kind pem/policy/rules/modify-http-hdr. Access: read.
+type PEMPolicyRuleModifyHTTPHdr struct{ node }
+
+// KindPEMPolicyRuleModifyHTTPHdr is the kind of [PEMPolicyRuleModifyHTTPHdr], for a load.
+const KindPEMPolicyRuleModifyHTTPHdr = "pem/policy/rules/modify-http-hdr"
+
+// Kind returns pem/policy/rules/modify-http-hdr.
+func (PEMPolicyRuleModifyHTTPHdr) Kind() string { return KindPEMPolicyRuleModifyHTTPHdr }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleModifyHTTPHdr) Ref() Ref[PEMPolicyRuleModifyHTTPHdr] {
+	return Ref[PEMPolicyRuleModifyHTTPHdr]{o.NativeKey()}
+}
+
+// NameValue returns name. name.
+func (o PEMPolicyRuleModifyHTTPHdr) NameValue() (string, error) { return text(o.node, "name") }
+
+// Operation returns operation. operation. Default: none.
+func (o PEMPolicyRuleModifyHTTPHdr) Operation() (PEMPolicyRuleModifyHTTPHdrOperation, error) {
+	return word[PEMPolicyRuleModifyHTTPHdrOperation](o.node, "operation")
+}
+
+// ValueContent returns value-content. value-content.
+func (o PEMPolicyRuleModifyHTTPHdr) ValueContent() (string, error) {
+	return text(o.node, "value-content")
+}
+
+// ValueType returns value-type. value-type. Default: string.
+func (o PEMPolicyRuleModifyHTTPHdr) ValueType() (string, error) { return text(o.node, "value-type") }
+
+// PEMPolicyRuleQoeReporting is an object of the kind pem/policy/rules/qoe-reporting.
+//
+// pem/policy/rules/qoe-reporting.
+//
+// Kind pem/policy/rules/qoe-reporting. Access: read.
+type PEMPolicyRuleQoeReporting struct{ node }
+
+// KindPEMPolicyRuleQoeReporting is the kind of [PEMPolicyRuleQoeReporting], for a load.
+const KindPEMPolicyRuleQoeReporting = "pem/policy/rules/qoe-reporting"
+
+// Kind returns pem/policy/rules/qoe-reporting.
+func (PEMPolicyRuleQoeReporting) Kind() string { return KindPEMPolicyRuleQoeReporting }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleQoeReporting) Ref() Ref[PEMPolicyRuleQoeReporting] {
+	return Ref[PEMPolicyRuleQoeReporting]{o.NativeKey()}
+}
+
+// Dest returns dest. dest.
+func (o PEMPolicyRuleQoeReporting) Dest() (PEMPolicyRuleQoeReportingDest, error) {
+	return blockOf[PEMPolicyRuleQoeReportingDest](o.node, "dest")
+}
+
+// PEMPolicyRuleQoeReportingDest is an object of the kind pem/policy/rules/qoe-reporting/dest.
+//
+// pem/policy/rules/qoe-reporting/dest.
+//
+// Kind pem/policy/rules/qoe-reporting/dest. Access: read.
+type PEMPolicyRuleQoeReportingDest struct{ node }
+
+// KindPEMPolicyRuleQoeReportingDest is the kind of [PEMPolicyRuleQoeReportingDest], for a load.
+const KindPEMPolicyRuleQoeReportingDest = "pem/policy/rules/qoe-reporting/dest"
+
+// Kind returns pem/policy/rules/qoe-reporting/dest.
+func (PEMPolicyRuleQoeReportingDest) Kind() string { return KindPEMPolicyRuleQoeReportingDest }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleQoeReportingDest) Ref() Ref[PEMPolicyRuleQoeReportingDest] {
+	return Ref[PEMPolicyRuleQoeReportingDest]{o.NativeKey()}
+}
+
+// Hsl returns hsl. hsl.
+func (o PEMPolicyRuleQoeReportingDest) Hsl() (PEMPolicyRuleQoeReportingDestHsl, error) {
+	return blockOf[PEMPolicyRuleQoeReportingDestHsl](o.node, "hsl")
+}
+
+// PEMPolicyRuleQoeReportingDestHsl is an object of the kind pem/policy/rules/qoe-reporting/dest/hsl.
+//
+// pem/policy/rules/qoe-reporting/dest/hsl.
+//
+// Kind pem/policy/rules/qoe-reporting/dest/hsl. Access: read.
+type PEMPolicyRuleQoeReportingDestHsl struct{ node }
+
+// KindPEMPolicyRuleQoeReportingDestHsl is the kind of [PEMPolicyRuleQoeReportingDestHsl], for a load.
+const KindPEMPolicyRuleQoeReportingDestHsl = "pem/policy/rules/qoe-reporting/dest/hsl"
+
+// Kind returns pem/policy/rules/qoe-reporting/dest/hsl.
+func (PEMPolicyRuleQoeReportingDestHsl) Kind() string { return KindPEMPolicyRuleQoeReportingDestHsl }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleQoeReportingDestHsl) Ref() Ref[PEMPolicyRuleQoeReportingDestHsl] {
+	return Ref[PEMPolicyRuleQoeReportingDestHsl]{o.NativeKey()}
+}
+
+// FormatScript returns format-script. format-script.
+func (o PEMPolicyRuleQoeReportingDestHsl) FormatScript() (string, error) {
+	return text(o.node, "format-script")
+}
+
+// PublisherLink returns the link of [PEMPolicyRuleQoeReportingDestHsl.Publisher] with its state.
+func (o PEMPolicyRuleQoeReportingDestHsl) PublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "publisher")
+}
+
+// Publisher follows the link publisher. publisher.
+func (o PEMPolicyRuleQoeReportingDestHsl) Publisher() (SysLogConfigPublisher, error) {
+	return o.PublisherLink().Get()
+}
+
+// PEMPolicyRuleQuotaReportingLevel is a word of the method ReportingLevel of [PEMPolicyRuleQuota]. A device of a later version
+// can give another word.
+type PEMPolicyRuleQuotaReportingLevel string
+
+// The words that the catalogue has.
+const (
+	PEMPolicyRuleQuotaReportingLevelRatingGroup PEMPolicyRuleQuotaReportingLevel = "rating-group"
+	PEMPolicyRuleQuotaReportingLevelServiceID   PEMPolicyRuleQuotaReportingLevel = "service-id"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMPolicyRuleQuotaReportingLevel) Known() bool {
+	switch word {
+	case PEMPolicyRuleQuotaReportingLevelRatingGroup, PEMPolicyRuleQuotaReportingLevelServiceID:
+		return true
+	}
+	return false
+}
+
+// PEMPolicyRuleQuota is an object of the kind pem/policy/rules/quota.
+//
+// pem/policy/rules/quota.
+//
+// Kind pem/policy/rules/quota. Access: read.
+type PEMPolicyRuleQuota struct{ node }
+
+// KindPEMPolicyRuleQuota is the kind of [PEMPolicyRuleQuota], for a load.
+const KindPEMPolicyRuleQuota = "pem/policy/rules/quota"
+
+// Kind returns pem/policy/rules/quota.
+func (PEMPolicyRuleQuota) Kind() string { return KindPEMPolicyRuleQuota }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleQuota) Ref() Ref[PEMPolicyRuleQuota] {
+	return Ref[PEMPolicyRuleQuota]{o.NativeKey()}
+}
+
+// RatingGroup returns rating-group. rating-group.
+func (o PEMPolicyRuleQuota) RatingGroup() (string, error) { return text(o.node, "rating-group") }
+
+// ReportingLevel returns reporting-level. reporting-level. Default: rating-group.
+func (o PEMPolicyRuleQuota) ReportingLevel() (PEMPolicyRuleQuotaReportingLevel, error) {
+	return word[PEMPolicyRuleQuotaReportingLevel](o.node, "reporting-level")
+}
+
+// PEMPolicyRuleRanCongestion is an object of the kind pem/policy/rules/ran-congestion.
+//
+// pem/policy/rules/ran-congestion.
+//
+// Kind pem/policy/rules/ran-congestion. Access: read.
+type PEMPolicyRuleRanCongestion struct{ node }
+
+// KindPEMPolicyRuleRanCongestion is the kind of [PEMPolicyRuleRanCongestion], for a load.
+const KindPEMPolicyRuleRanCongestion = "pem/policy/rules/ran-congestion"
+
+// Kind returns pem/policy/rules/ran-congestion.
+func (PEMPolicyRuleRanCongestion) Kind() string { return KindPEMPolicyRuleRanCongestion }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleRanCongestion) Ref() Ref[PEMPolicyRuleRanCongestion] {
+	return Ref[PEMPolicyRuleRanCongestion]{o.NativeKey()}
+}
+
+// Detect returns detect. detect. Default: disabled.
+func (o PEMPolicyRuleRanCongestion) Detect() (bool, error) { return flag(o.node, "detect") }
+
+// LowerthresholdBw returns lowerthreshold-bw. lowerthreshold-bw. Default: 1000.
+func (o PEMPolicyRuleRanCongestion) LowerthresholdBw() (int64, error) {
+	return integer(o.node, "lowerthreshold-bw")
+}
+
+// Report returns report. report.
+func (o PEMPolicyRuleRanCongestion) Report() (PEMPolicyRuleRanCongestionReport, error) {
+	return blockOf[PEMPolicyRuleRanCongestionReport](o.node, "report")
+}
+
+// PEMPolicyRuleRanCongestionReport is an object of the kind pem/policy/rules/ran-congestion/report.
+//
+// pem/policy/rules/ran-congestion/report.
+//
+// Kind pem/policy/rules/ran-congestion/report. Access: read.
+type PEMPolicyRuleRanCongestionReport struct{ node }
+
+// KindPEMPolicyRuleRanCongestionReport is the kind of [PEMPolicyRuleRanCongestionReport], for a load.
+const KindPEMPolicyRuleRanCongestionReport = "pem/policy/rules/ran-congestion/report"
+
+// Kind returns pem/policy/rules/ran-congestion/report.
+func (PEMPolicyRuleRanCongestionReport) Kind() string { return KindPEMPolicyRuleRanCongestionReport }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleRanCongestionReport) Ref() Ref[PEMPolicyRuleRanCongestionReport] {
+	return Ref[PEMPolicyRuleRanCongestionReport]{o.NativeKey()}
+}
+
+// Dest returns dest. dest.
+func (o PEMPolicyRuleRanCongestionReport) Dest() (PEMPolicyRuleRanCongestionReportDest, error) {
+	return blockOf[PEMPolicyRuleRanCongestionReportDest](o.node, "dest")
+}
+
+// PEMPolicyRuleRanCongestionReportDest is an object of the kind pem/policy/rules/ran-congestion/report/dest.
+//
+// pem/policy/rules/ran-congestion/report/dest.
+//
+// Kind pem/policy/rules/ran-congestion/report/dest. Access: read.
+type PEMPolicyRuleRanCongestionReportDest struct{ node }
+
+// KindPEMPolicyRuleRanCongestionReportDest is the kind of [PEMPolicyRuleRanCongestionReportDest], for a load.
+const KindPEMPolicyRuleRanCongestionReportDest = "pem/policy/rules/ran-congestion/report/dest"
+
+// Kind returns pem/policy/rules/ran-congestion/report/dest.
+func (PEMPolicyRuleRanCongestionReportDest) Kind() string {
+	return KindPEMPolicyRuleRanCongestionReportDest
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleRanCongestionReportDest) Ref() Ref[PEMPolicyRuleRanCongestionReportDest] {
+	return Ref[PEMPolicyRuleRanCongestionReportDest]{o.NativeKey()}
+}
+
+// Hsl returns hsl. hsl.
+func (o PEMPolicyRuleRanCongestionReportDest) Hsl() (PEMPolicyRuleRanCongestionReportDestHsl, error) {
+	return blockOf[PEMPolicyRuleRanCongestionReportDestHsl](o.node, "hsl")
+}
+
+// PEMPolicyRuleRanCongestionReportDestHsl is an object of the kind pem/policy/rules/ran-congestion/report/dest/hsl.
+//
+// pem/policy/rules/ran-congestion/report/dest/hsl.
+//
+// Kind pem/policy/rules/ran-congestion/report/dest/hsl. Access: read.
+type PEMPolicyRuleRanCongestionReportDestHsl struct{ node }
+
+// KindPEMPolicyRuleRanCongestionReportDestHsl is the kind of [PEMPolicyRuleRanCongestionReportDestHsl], for a load.
+const KindPEMPolicyRuleRanCongestionReportDestHsl = "pem/policy/rules/ran-congestion/report/dest/hsl"
+
+// Kind returns pem/policy/rules/ran-congestion/report/dest/hsl.
+func (PEMPolicyRuleRanCongestionReportDestHsl) Kind() string {
+	return KindPEMPolicyRuleRanCongestionReportDestHsl
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleRanCongestionReportDestHsl) Ref() Ref[PEMPolicyRuleRanCongestionReportDestHsl] {
+	return Ref[PEMPolicyRuleRanCongestionReportDestHsl]{o.NativeKey()}
+}
+
+// FormatScript returns format-script. format-script.
+func (o PEMPolicyRuleRanCongestionReportDestHsl) FormatScript() (string, error) {
+	return text(o.node, "format-script")
+}
+
+// PublisherLink returns the link of [PEMPolicyRuleRanCongestionReportDestHsl.Publisher] with its state.
+func (o PEMPolicyRuleRanCongestionReportDestHsl) PublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "publisher")
+}
+
+// Publisher follows the link publisher. publisher.
+func (o PEMPolicyRuleRanCongestionReportDestHsl) Publisher() (SysLogConfigPublisher, error) {
+	return o.PublisherLink().Get()
+}
+
+// PEMPolicyRuleReportingGranularity is a word of the method Granularity of [PEMPolicyRuleReporting]. A device of a later version
+// can give another word.
+type PEMPolicyRuleReportingGranularity string
+
+// The words that the catalogue has.
+const (
+	PEMPolicyRuleReportingGranularityFlow              PEMPolicyRuleReportingGranularity = "flow"
+	PEMPolicyRuleReportingGranularitySession           PEMPolicyRuleReportingGranularity = "session"
+	PEMPolicyRuleReportingGranularityTransactionObject PEMPolicyRuleReportingGranularity = "transaction"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMPolicyRuleReportingGranularity) Known() bool {
+	switch word {
+	case PEMPolicyRuleReportingGranularityFlow, PEMPolicyRuleReportingGranularitySession, PEMPolicyRuleReportingGranularityTransactionObject:
+		return true
+	}
+	return false
+}
+
+// PEMPolicyRuleReporting is an object of the kind pem/policy/rules/reporting.
+//
+// pem/policy/rules/reporting.
+//
+// Kind pem/policy/rules/reporting. Access: read.
+type PEMPolicyRuleReporting struct{ node }
+
+// KindPEMPolicyRuleReporting is the kind of [PEMPolicyRuleReporting], for a load.
+const KindPEMPolicyRuleReporting = "pem/policy/rules/reporting"
+
+// Kind returns pem/policy/rules/reporting.
+func (PEMPolicyRuleReporting) Kind() string { return KindPEMPolicyRuleReporting }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleReporting) Ref() Ref[PEMPolicyRuleReporting] {
+	return Ref[PEMPolicyRuleReporting]{o.NativeKey()}
+}
+
+// Granularity returns granularity. granularity. Default: session.
+func (o PEMPolicyRuleReporting) Granularity() (PEMPolicyRuleReportingGranularity, error) {
+	return word[PEMPolicyRuleReportingGranularity](o.node, "granularity")
+}
+
+// Interval returns interval. interval.
+func (o PEMPolicyRuleReporting) Interval() (int64, error) { return integer(o.node, "interval") }
+
+// Dest returns dest. dest.
+func (o PEMPolicyRuleReporting) Dest() (PEMPolicyRuleReportingDest, error) {
+	return blockOf[PEMPolicyRuleReportingDest](o.node, "dest")
+}
+
+// Transaction returns transaction. transaction.
+func (o PEMPolicyRuleReporting) Transaction() (PEMPolicyRuleReportingTransaction, error) {
+	return blockOf[PEMPolicyRuleReportingTransaction](o.node, "transaction")
+}
+
+// Volume returns the parts volume. volume.
+func (o PEMPolicyRuleReporting) Volume() (Parts[PEMPolicyRuleReportingVolume], error) {
+	return partsOf[PEMPolicyRuleReportingVolume](o.node, "volume")
+}
+
+// PEMPolicyRuleReportingDest is an object of the kind pem/policy/rules/reporting/dest.
+//
+// pem/policy/rules/reporting/dest.
+//
+// Kind pem/policy/rules/reporting/dest. Access: read.
+type PEMPolicyRuleReportingDest struct{ node }
+
+// KindPEMPolicyRuleReportingDest is the kind of [PEMPolicyRuleReportingDest], for a load.
+const KindPEMPolicyRuleReportingDest = "pem/policy/rules/reporting/dest"
+
+// Kind returns pem/policy/rules/reporting/dest.
+func (PEMPolicyRuleReportingDest) Kind() string { return KindPEMPolicyRuleReportingDest }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleReportingDest) Ref() Ref[PEMPolicyRuleReportingDest] {
+	return Ref[PEMPolicyRuleReportingDest]{o.NativeKey()}
+}
+
+// Gx returns gx. gx.
+func (o PEMPolicyRuleReportingDest) Gx() (PEMPolicyRuleReportingDestGx, error) {
+	return blockOf[PEMPolicyRuleReportingDestGx](o.node, "gx")
+}
+
+// Hsl returns hsl. hsl.
+func (o PEMPolicyRuleReportingDest) Hsl() (PEMPolicyRuleReportingDestHsl, error) {
+	return blockOf[PEMPolicyRuleReportingDestHsl](o.node, "hsl")
+}
+
+// RadiusAccounting returns radius-accounting. radius-accounting.
+func (o PEMPolicyRuleReportingDest) RadiusAccounting() (PEMPolicyRuleReportingDestRadiusAccounting, error) {
+	return blockOf[PEMPolicyRuleReportingDestRadiusAccounting](o.node, "radius-accounting")
+}
+
+// Sd returns sd. sd.
+func (o PEMPolicyRuleReportingDest) Sd() (PEMPolicyRuleReportingDestSd, error) {
+	return blockOf[PEMPolicyRuleReportingDestSd](o.node, "sd")
+}
+
+// PEMPolicyRuleReportingDestGx is an object of the kind pem/policy/rules/reporting/dest/gx.
+//
+// pem/policy/rules/reporting/dest/gx.
+//
+// Kind pem/policy/rules/reporting/dest/gx. Access: read.
+type PEMPolicyRuleReportingDestGx struct{ node }
+
+// KindPEMPolicyRuleReportingDestGx is the kind of [PEMPolicyRuleReportingDestGx], for a load.
+const KindPEMPolicyRuleReportingDestGx = "pem/policy/rules/reporting/dest/gx"
+
+// Kind returns pem/policy/rules/reporting/dest/gx.
+func (PEMPolicyRuleReportingDestGx) Kind() string { return KindPEMPolicyRuleReportingDestGx }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleReportingDestGx) Ref() Ref[PEMPolicyRuleReportingDestGx] {
+	return Ref[PEMPolicyRuleReportingDestGx]{o.NativeKey()}
+}
+
+// ApplicationReporting returns application-reporting. application-reporting. Default: disabled.
+func (o PEMPolicyRuleReportingDestGx) ApplicationReporting() (bool, error) {
+	return flag(o.node, "application-reporting")
+}
+
+// MonitoringKey returns monitoring-key. monitoring-key.
+func (o PEMPolicyRuleReportingDestGx) MonitoringKey() (string, error) {
+	return text(o.node, "monitoring-key")
+}
+
+// PEMPolicyRuleReportingDestHsl is an object of the kind pem/policy/rules/reporting/dest/hsl.
+//
+// pem/policy/rules/reporting/dest/hsl.
+//
+// Kind pem/policy/rules/reporting/dest/hsl. Access: read.
+type PEMPolicyRuleReportingDestHsl struct{ node }
+
+// KindPEMPolicyRuleReportingDestHsl is the kind of [PEMPolicyRuleReportingDestHsl], for a load.
+const KindPEMPolicyRuleReportingDestHsl = "pem/policy/rules/reporting/dest/hsl"
+
+// Kind returns pem/policy/rules/reporting/dest/hsl.
+func (PEMPolicyRuleReportingDestHsl) Kind() string { return KindPEMPolicyRuleReportingDestHsl }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleReportingDestHsl) Ref() Ref[PEMPolicyRuleReportingDestHsl] {
+	return Ref[PEMPolicyRuleReportingDestHsl]{o.NativeKey()}
+}
+
+// FlowReportingFields returns flow-reporting-fields. flow-reporting-fields.
+func (o PEMPolicyRuleReportingDestHsl) FlowReportingFields() ([]string, error) {
+	return list(o.node, "flow-reporting-fields", asWord[string])
+}
+
+// FormatScript returns format-script. format-script.
+func (o PEMPolicyRuleReportingDestHsl) FormatScript() (string, error) {
+	return text(o.node, "format-script")
+}
+
+// Publisher returns publisher. publisher.
+func (o PEMPolicyRuleReportingDestHsl) Publisher() (string, error) { return text(o.node, "publisher") }
+
+// SessionReportingFields returns session-reporting-fields. session-reporting-fields.
+func (o PEMPolicyRuleReportingDestHsl) SessionReportingFields() ([]string, error) {
+	return list(o.node, "session-reporting-fields", asWord[string])
+}
+
+// TransactionReportingFields returns transaction-reporting-fields. transaction-reporting-fields.
+func (o PEMPolicyRuleReportingDestHsl) TransactionReportingFields() ([]string, error) {
+	return list(o.node, "transaction-reporting-fields", asWord[string])
+}
+
+// PEMPolicyRuleReportingDestRadiusAccounting is an object of the kind pem/policy/rules/reporting/dest/radius-accounting.
+//
+// pem/policy/rules/reporting/dest/radius-accounting.
+//
+// Kind pem/policy/rules/reporting/dest/radius-accounting. Access: read.
+type PEMPolicyRuleReportingDestRadiusAccounting struct{ node }
+
+// KindPEMPolicyRuleReportingDestRadiusAccounting is the kind of [PEMPolicyRuleReportingDestRadiusAccounting], for a load.
+const KindPEMPolicyRuleReportingDestRadiusAccounting = "pem/policy/rules/reporting/dest/radius-accounting"
+
+// Kind returns pem/policy/rules/reporting/dest/radius-accounting.
+func (PEMPolicyRuleReportingDestRadiusAccounting) Kind() string {
+	return KindPEMPolicyRuleReportingDestRadiusAccounting
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleReportingDestRadiusAccounting) Ref() Ref[PEMPolicyRuleReportingDestRadiusAccounting] {
+	return Ref[PEMPolicyRuleReportingDestRadiusAccounting]{o.NativeKey()}
+}
+
+// RadiusAAAVirtual returns radius-aaa-virtual. radius-aaa-virtual.
+func (o PEMPolicyRuleReportingDestRadiusAccounting) RadiusAAAVirtual() (string, error) {
+	return text(o.node, "radius-aaa-virtual")
+}
+
+// PEMPolicyRuleReportingDestSd is an object of the kind pem/policy/rules/reporting/dest/sd.
+//
+// pem/policy/rules/reporting/dest/sd.
+//
+// Kind pem/policy/rules/reporting/dest/sd. Access: read.
+type PEMPolicyRuleReportingDestSd struct{ node }
+
+// KindPEMPolicyRuleReportingDestSd is the kind of [PEMPolicyRuleReportingDestSd], for a load.
+const KindPEMPolicyRuleReportingDestSd = "pem/policy/rules/reporting/dest/sd"
+
+// Kind returns pem/policy/rules/reporting/dest/sd.
+func (PEMPolicyRuleReportingDestSd) Kind() string { return KindPEMPolicyRuleReportingDestSd }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleReportingDestSd) Ref() Ref[PEMPolicyRuleReportingDestSd] {
+	return Ref[PEMPolicyRuleReportingDestSd]{o.NativeKey()}
+}
+
+// ApplicationReporting returns application-reporting. application-reporting. Default: disabled.
+func (o PEMPolicyRuleReportingDestSd) ApplicationReporting() (bool, error) {
+	return flag(o.node, "application-reporting")
+}
+
+// MonitoringKey returns monitoring-key. monitoring-key.
+func (o PEMPolicyRuleReportingDestSd) MonitoringKey() (string, error) {
+	return text(o.node, "monitoring-key")
+}
+
+// PEMPolicyRuleReportingTransaction is an object of the kind pem/policy/rules/reporting/transaction.
+//
+// pem/policy/rules/reporting/transaction.
+//
+// Kind pem/policy/rules/reporting/transaction. Access: read.
+type PEMPolicyRuleReportingTransaction struct{ node }
+
+// KindPEMPolicyRuleReportingTransaction is the kind of [PEMPolicyRuleReportingTransaction], for a load.
+const KindPEMPolicyRuleReportingTransaction = "pem/policy/rules/reporting/transaction"
+
+// Kind returns pem/policy/rules/reporting/transaction.
+func (PEMPolicyRuleReportingTransaction) Kind() string { return KindPEMPolicyRuleReportingTransaction }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleReportingTransaction) Ref() Ref[PEMPolicyRuleReportingTransaction] {
+	return Ref[PEMPolicyRuleReportingTransaction]{o.NativeKey()}
+}
+
+// HTTP returns http. http.
+func (o PEMPolicyRuleReportingTransaction) HTTP() (PEMPolicyRuleReportingTransactionHTTP, error) {
+	return blockOf[PEMPolicyRuleReportingTransactionHTTP](o.node, "http")
+}
+
+// PEMPolicyRuleReportingTransactionHTTP is an object of the kind pem/policy/rules/reporting/transaction/http.
+//
+// pem/policy/rules/reporting/transaction/http.
+//
+// Kind pem/policy/rules/reporting/transaction/http. Access: read.
+type PEMPolicyRuleReportingTransactionHTTP struct{ node }
+
+// KindPEMPolicyRuleReportingTransactionHTTP is the kind of [PEMPolicyRuleReportingTransactionHTTP], for a load.
+const KindPEMPolicyRuleReportingTransactionHTTP = "pem/policy/rules/reporting/transaction/http"
+
+// Kind returns pem/policy/rules/reporting/transaction/http.
+func (PEMPolicyRuleReportingTransactionHTTP) Kind() string {
+	return KindPEMPolicyRuleReportingTransactionHTTP
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleReportingTransactionHTTP) Ref() Ref[PEMPolicyRuleReportingTransactionHTTP] {
+	return Ref[PEMPolicyRuleReportingTransactionHTTP]{o.NativeKey()}
+}
+
+// HostnameLen returns hostname-len. hostname-len. Default: 0.
+func (o PEMPolicyRuleReportingTransactionHTTP) HostnameLen() (int64, error) {
+	return integer(o.node, "hostname-len")
+}
+
+// URILen returns uri-len. uri-len. Default: 256.
+func (o PEMPolicyRuleReportingTransactionHTTP) URILen() (int64, error) {
+	return integer(o.node, "uri-len")
+}
+
+// UserAgentLen returns user-agent-len. user-agent-len. Default: 0.
+func (o PEMPolicyRuleReportingTransactionHTTP) UserAgentLen() (int64, error) {
+	return integer(o.node, "user-agent-len")
+}
+
+// PEMPolicyRuleReportingVolume is an object of the kind pem/policy/rules/reporting/volume.
+//
+// pem/policy/rules/reporting/volume.
+//
+// Kind pem/policy/rules/reporting/volume. Access: read.
+type PEMPolicyRuleReportingVolume struct{ node }
+
+// KindPEMPolicyRuleReportingVolume is the kind of [PEMPolicyRuleReportingVolume], for a load.
+const KindPEMPolicyRuleReportingVolume = "pem/policy/rules/reporting/volume"
+
+// Kind returns pem/policy/rules/reporting/volume.
+func (PEMPolicyRuleReportingVolume) Kind() string { return KindPEMPolicyRuleReportingVolume }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleReportingVolume) Ref() Ref[PEMPolicyRuleReportingVolume] {
+	return Ref[PEMPolicyRuleReportingVolume]{o.NativeKey()}
+}
+
+// Downlink returns downlink. downlink.
+func (o PEMPolicyRuleReportingVolume) Downlink() (int64, error) { return integer(o.node, "downlink") }
+
+// Total returns total. total.
+func (o PEMPolicyRuleReportingVolume) Total() (int64, error) { return integer(o.node, "total") }
+
+// Uplink returns uplink. uplink.
+func (o PEMPolicyRuleReportingVolume) Uplink() (int64, error) { return integer(o.node, "uplink") }
+
+// PEMPolicyRuleSfcAction is an object of the kind pem/policy/rules/sfc-action.
+//
+// pem/policy/rules/sfc-action.
+//
+// Kind pem/policy/rules/sfc-action. Access: read.
+type PEMPolicyRuleSfcAction struct{ node }
+
+// KindPEMPolicyRuleSfcAction is the kind of [PEMPolicyRuleSfcAction], for a load.
+const KindPEMPolicyRuleSfcAction = "pem/policy/rules/sfc-action"
+
+// Kind returns pem/policy/rules/sfc-action.
+func (PEMPolicyRuleSfcAction) Kind() string { return KindPEMPolicyRuleSfcAction }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleSfcAction) Ref() Ref[PEMPolicyRuleSfcAction] {
+	return Ref[PEMPolicyRuleSfcAction]{o.NativeKey()}
+}
+
+// MetadataTemplate returns metadata-template. metadata-template.
+func (o PEMPolicyRuleSfcAction) MetadataTemplate() (string, error) {
+	return text(o.node, "metadata-template")
+}
+
+// PathName returns path-name. path-name.
+func (o PEMPolicyRuleSfcAction) PathName() (string, error) { return text(o.node, "path-name") }
+
+// PEMPolicyRuleURLCategorizationFilterOperation is a word of the method Operation of [PEMPolicyRuleURLCategorizationFilter]. A device of a later version
+// can give another word.
+type PEMPolicyRuleURLCategorizationFilterOperation string
+
+// The words that the catalogue has.
+const (
+	PEMPolicyRuleURLCategorizationFilterOperationMatch   PEMPolicyRuleURLCategorizationFilterOperation = "match"
+	PEMPolicyRuleURLCategorizationFilterOperationNomatch PEMPolicyRuleURLCategorizationFilterOperation = "nomatch"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMPolicyRuleURLCategorizationFilterOperation) Known() bool {
+	switch word {
+	case PEMPolicyRuleURLCategorizationFilterOperationMatch, PEMPolicyRuleURLCategorizationFilterOperationNomatch:
+		return true
+	}
+	return false
+}
+
+// PEMPolicyRuleURLCategorizationFilter is an object of the kind pem/policy/rules/url-categorization-filters.
+//
+// pem/policy/rules/url-categorization-filters.
+//
+// Kind pem/policy/rules/url-categorization-filters. Access: read.
+type PEMPolicyRuleURLCategorizationFilter struct{ node }
+
+// KindPEMPolicyRuleURLCategorizationFilter is the kind of [PEMPolicyRuleURLCategorizationFilter], for a load.
+const KindPEMPolicyRuleURLCategorizationFilter = "pem/policy/rules/url-categorization-filters"
+
+// Kind returns pem/policy/rules/url-categorization-filters.
+func (PEMPolicyRuleURLCategorizationFilter) Kind() string {
+	return KindPEMPolicyRuleURLCategorizationFilter
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMPolicyRuleURLCategorizationFilter) Ref() Ref[PEMPolicyRuleURLCategorizationFilter] {
+	return Ref[PEMPolicyRuleURLCategorizationFilter]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [PEMPolicyRuleURLCategorizationFilter.AppService] with its state.
+func (o PEMPolicyRuleURLCategorizationFilter) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMPolicyRuleURLCategorizationFilter) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Operation returns operation. operation. Default: match.
+func (o PEMPolicyRuleURLCategorizationFilter) Operation() (PEMPolicyRuleURLCategorizationFilterOperation, error) {
+	return word[PEMPolicyRuleURLCategorizationFilterOperation](o.node, "operation")
+}
+
+// URLCategory returns url-category. url-category.
+func (o PEMPolicyRuleURLCategorizationFilter) URLCategory() (string, error) {
+	return text(o.node, "url-category")
+}
+
+// Category returns category. category.
+func (o PEMPolicyRuleURLCategorizationFilter) Category() (string, error) {
+	return text(o.node, "category")
+}
+
 // PEMProfileDiameterEndpointSupportedApps is a word of the method SupportedApps of [PEMProfileDiameterEndpoint]. A device of a later version
 // can give another word.
 type PEMProfileDiameterEndpointSupportedApps string
@@ -933,6 +2408,41 @@ func (o PEMProfileDiameterEndpoint) GySessionIDPrefix() (string, error) {
 // SdSessionIDPrefix returns sd-session-id-prefix. sd-session-id-prefix.
 func (o PEMProfileDiameterEndpoint) SdSessionIDPrefix() (string, error) {
 	return text(o.node, "sd-session-id-prefix")
+}
+
+// FatalGraceTime returns fatal-grace-time. fatal-grace-time.
+func (o PEMProfileDiameterEndpoint) FatalGraceTime() (PEMProfileDiameterEndpointFatalGraceTime, error) {
+	return blockOf[PEMProfileDiameterEndpointFatalGraceTime](o.node, "fatal-grace-time")
+}
+
+// PEMProfileDiameterEndpointFatalGraceTime is an object of the kind pem/profile/diameter-endpoint/fatal-grace-time.
+//
+// pem/profile/diameter-endpoint/fatal-grace-time.
+//
+// Kind pem/profile/diameter-endpoint/fatal-grace-time. Access: read.
+type PEMProfileDiameterEndpointFatalGraceTime struct{ node }
+
+// KindPEMProfileDiameterEndpointFatalGraceTime is the kind of [PEMProfileDiameterEndpointFatalGraceTime], for a load.
+const KindPEMProfileDiameterEndpointFatalGraceTime = "pem/profile/diameter-endpoint/fatal-grace-time"
+
+// Kind returns pem/profile/diameter-endpoint/fatal-grace-time.
+func (PEMProfileDiameterEndpointFatalGraceTime) Kind() string {
+	return KindPEMProfileDiameterEndpointFatalGraceTime
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMProfileDiameterEndpointFatalGraceTime) Ref() Ref[PEMProfileDiameterEndpointFatalGraceTime] {
+	return Ref[PEMProfileDiameterEndpointFatalGraceTime]{o.NativeKey()}
+}
+
+// Enabled returns enabled. enabled. Default: yes.
+func (o PEMProfileDiameterEndpointFatalGraceTime) Enabled() (bool, error) {
+	return flag(o.node, "enabled")
+}
+
+// Time returns time. time. Default: 500.
+func (o PEMProfileDiameterEndpointFatalGraceTime) Time() (int64, error) {
+	return integer(o.node, "time")
 }
 
 // PEMProfileRadiusAAA is an object of the kind pem/profile/radius-aaa.
@@ -1130,6 +2640,46 @@ func (o PEMProfileSubscriberMgmt) SessCreationFromServerSide() (bool, error) {
 	return flag(o.node, "sess-creation-from-server-side")
 }
 
+// DHCPLeaseQuery returns dhcp-lease-query. dhcp-lease-query.
+func (o PEMProfileSubscriberMgmt) DHCPLeaseQuery() (PEMProfileSubscriberMgmtDHCPLeaseQuery, error) {
+	return blockOf[PEMProfileSubscriberMgmtDHCPLeaseQuery](o.node, "dhcp-lease-query")
+}
+
+// PEMProfileSubscriberMgmtDHCPLeaseQuery is an object of the kind pem/profile/subscriber-mgmt/dhcp-lease-query.
+//
+// pem/profile/subscriber-mgmt/dhcp-lease-query.
+//
+// Kind pem/profile/subscriber-mgmt/dhcp-lease-query. Access: read.
+type PEMProfileSubscriberMgmtDHCPLeaseQuery struct{ node }
+
+// KindPEMProfileSubscriberMgmtDHCPLeaseQuery is the kind of [PEMProfileSubscriberMgmtDHCPLeaseQuery], for a load.
+const KindPEMProfileSubscriberMgmtDHCPLeaseQuery = "pem/profile/subscriber-mgmt/dhcp-lease-query"
+
+// Kind returns pem/profile/subscriber-mgmt/dhcp-lease-query.
+func (PEMProfileSubscriberMgmtDHCPLeaseQuery) Kind() string {
+	return KindPEMProfileSubscriberMgmtDHCPLeaseQuery
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMProfileSubscriberMgmtDHCPLeaseQuery) Ref() Ref[PEMProfileSubscriberMgmtDHCPLeaseQuery] {
+	return Ref[PEMProfileSubscriberMgmtDHCPLeaseQuery]{o.NativeKey()}
+}
+
+// Enabled returns enabled. enabled.
+func (o PEMProfileSubscriberMgmtDHCPLeaseQuery) Enabled() (bool, error) {
+	return flag(o.node, "enabled")
+}
+
+// VsNameLink returns the link of [PEMProfileSubscriberMgmtDHCPLeaseQuery.VsName] with its state.
+func (o PEMProfileSubscriberMgmtDHCPLeaseQuery) VsNameLink() Link[LTMVirtual] {
+	return linkOf[LTMVirtual](o.node, "vs-name")
+}
+
+// VsName follows the link vs-name. vs-name.
+func (o PEMProfileSubscriberMgmtDHCPLeaseQuery) VsName() (LTMVirtual, error) {
+	return o.VsNameLink().Get()
+}
+
 // PEMProtocolDiameterAvpDataType is a word of the method DataType of [PEMProtocolDiameterAvp]. A device of a later version
 // can give another word.
 type PEMProtocolDiameterAvpDataType string
@@ -1274,6 +2824,214 @@ func (o PEMProtocolProfileGx) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o PEMProtocolProfileGx) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
+// SubscriberID returns subscriber-id. subscriber-id.
+func (o PEMProtocolProfileGx) SubscriberID() (PEMProtocolProfileGxSubscriberID, error) {
+	return blockOf[PEMProtocolProfileGxSubscriberID](o.node, "subscriber-id")
+}
+
+// Messages returns the parts messages. messages.
+func (o PEMProtocolProfileGx) Messages() (Parts[PEMProtocolProfileGxMessage], error) {
+	return partsOf[PEMProtocolProfileGxMessage](o.node, "messages")
+}
+
+// PEMProtocolProfileGxMessageDirection is a word of the method Direction of [PEMProtocolProfileGxMessage]. A device of a later version
+// can give another word.
+type PEMProtocolProfileGxMessageDirection string
+
+// The words that the catalogue has.
+const (
+	PEMProtocolProfileGxMessageDirectionAny PEMProtocolProfileGxMessageDirection = "any"
+	PEMProtocolProfileGxMessageDirectionIn  PEMProtocolProfileGxMessageDirection = "in"
+	PEMProtocolProfileGxMessageDirectionOut PEMProtocolProfileGxMessageDirection = "out"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMProtocolProfileGxMessageDirection) Known() bool {
+	switch word {
+	case PEMProtocolProfileGxMessageDirectionAny, PEMProtocolProfileGxMessageDirectionIn, PEMProtocolProfileGxMessageDirectionOut:
+		return true
+	}
+	return false
+}
+
+// PEMProtocolProfileGxMessageMessageType is a word of the method MessageType of [PEMProtocolProfileGxMessage]. A device of a later version
+// can give another word.
+type PEMProtocolProfileGxMessageMessageType string
+
+// The words that the catalogue has.
+const (
+	PEMProtocolProfileGxMessageMessageTypeCcrI PEMProtocolProfileGxMessageMessageType = "ccr-i"
+	PEMProtocolProfileGxMessageMessageTypeCcaI PEMProtocolProfileGxMessageMessageType = "cca-i"
+	PEMProtocolProfileGxMessageMessageTypeCcrU PEMProtocolProfileGxMessageMessageType = "ccr-u"
+	PEMProtocolProfileGxMessageMessageTypeCcaU PEMProtocolProfileGxMessageMessageType = "cca-u"
+	PEMProtocolProfileGxMessageMessageTypeCcrT PEMProtocolProfileGxMessageMessageType = "ccr-t"
+	PEMProtocolProfileGxMessageMessageTypeRar  PEMProtocolProfileGxMessageMessageType = "rar"
+	PEMProtocolProfileGxMessageMessageTypeRaa  PEMProtocolProfileGxMessageMessageType = "raa"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMProtocolProfileGxMessageMessageType) Known() bool {
+	switch word {
+	case PEMProtocolProfileGxMessageMessageTypeCcrI, PEMProtocolProfileGxMessageMessageTypeCcaI, PEMProtocolProfileGxMessageMessageTypeCcrU, PEMProtocolProfileGxMessageMessageTypeCcaU, PEMProtocolProfileGxMessageMessageTypeCcrT, PEMProtocolProfileGxMessageMessageTypeRar, PEMProtocolProfileGxMessageMessageTypeRaa:
+		return true
+	}
+	return false
+}
+
+// PEMProtocolProfileGxMessage is an object of the kind pem/protocol/profile/gx/messages.
+//
+// pem/protocol/profile/gx/messages.
+//
+// Kind pem/protocol/profile/gx/messages. Access: read.
+type PEMProtocolProfileGxMessage struct{ node }
+
+// KindPEMProtocolProfileGxMessage is the kind of [PEMProtocolProfileGxMessage], for a load.
+const KindPEMProtocolProfileGxMessage = "pem/protocol/profile/gx/messages"
+
+// Kind returns pem/protocol/profile/gx/messages.
+func (PEMProtocolProfileGxMessage) Kind() string { return KindPEMProtocolProfileGxMessage }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMProtocolProfileGxMessage) Ref() Ref[PEMProtocolProfileGxMessage] {
+	return Ref[PEMProtocolProfileGxMessage]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [PEMProtocolProfileGxMessage.AppService] with its state.
+func (o PEMProtocolProfileGxMessage) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMProtocolProfileGxMessage) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Direction returns direction. direction. Default: any.
+func (o PEMProtocolProfileGxMessage) Direction() (PEMProtocolProfileGxMessageDirection, error) {
+	return word[PEMProtocolProfileGxMessageDirection](o.node, "direction")
+}
+
+// MessageType returns message-type. message-type. Default: ccr-i.
+func (o PEMProtocolProfileGxMessage) MessageType() (PEMProtocolProfileGxMessageMessageType, error) {
+	return word[PEMProtocolProfileGxMessageMessageType](o.node, "message-type")
+}
+
+// Avps returns the parts avps. avps.
+func (o PEMProtocolProfileGxMessage) Avps() (Parts[PEMProtocolProfileGxMessageAvp], error) {
+	return partsOf[PEMProtocolProfileGxMessageAvp](o.node, "avps")
+}
+
+// PEMProtocolProfileGxMessageAvp is an object of the kind pem/protocol/profile/gx/messages/avps.
+//
+// pem/protocol/profile/gx/messages/avps.
+//
+// Kind pem/protocol/profile/gx/messages/avps. Access: read.
+type PEMProtocolProfileGxMessageAvp struct{ node }
+
+// KindPEMProtocolProfileGxMessageAvp is the kind of [PEMProtocolProfileGxMessageAvp], for a load.
+const KindPEMProtocolProfileGxMessageAvp = "pem/protocol/profile/gx/messages/avps"
+
+// Kind returns pem/protocol/profile/gx/messages/avps.
+func (PEMProtocolProfileGxMessageAvp) Kind() string { return KindPEMProtocolProfileGxMessageAvp }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMProtocolProfileGxMessageAvp) Ref() Ref[PEMProtocolProfileGxMessageAvp] {
+	return Ref[PEMProtocolProfileGxMessageAvp]{o.NativeKey()}
+}
+
+// Default returns default. default.
+func (o PEMProtocolProfileGxMessageAvp) Default() (string, error) { return text(o.node, "default") }
+
+// DiameterAvp returns diameter-avp. diameter-avp.
+func (o PEMProtocolProfileGxMessageAvp) DiameterAvp() (string, error) {
+	return text(o.node, "diameter-avp")
+}
+
+// FlagMandatory returns flag-mandatory. flag-mandatory.
+func (o PEMProtocolProfileGxMessageAvp) FlagMandatory() (bool, error) {
+	return flag(o.node, "flag-mandatory")
+}
+
+// FlagProtected returns flag-protected. flag-protected.
+func (o PEMProtocolProfileGxMessageAvp) FlagProtected() (bool, error) {
+	return flag(o.node, "flag-protected")
+}
+
+// FlagVendorSpecific returns flag-vendor-specific. flag-vendor-specific.
+func (o PEMProtocolProfileGxMessageAvp) FlagVendorSpecific() (bool, error) {
+	return flag(o.node, "flag-vendor-specific")
+}
+
+// InterimMessageInclude returns interim-message-include. interim-message-include.
+func (o PEMProtocolProfileGxMessageAvp) InterimMessageInclude() (bool, error) {
+	return flag(o.node, "interim-message-include")
+}
+
+// ParentLabel returns parent-label. parent-label.
+func (o PEMProtocolProfileGxMessageAvp) ParentLabel() (string, error) {
+	return text(o.node, "parent-label")
+}
+
+// ReportingMessageInclude returns reporting-message-include. reporting-message-include.
+func (o PEMProtocolProfileGxMessageAvp) ReportingMessageInclude() (bool, error) {
+	return flag(o.node, "reporting-message-include")
+}
+
+// SubscriberAttr returns subscriber-attr. subscriber-attr.
+func (o PEMProtocolProfileGxMessageAvp) SubscriberAttr() (string, error) {
+	return text(o.node, "subscriber-attr")
+}
+
+// PEMProtocolProfileGxSubscriberIDType is a word of the method Type of [PEMProtocolProfileGxSubscriberID]. A device of a later version
+// can give another word.
+type PEMProtocolProfileGxSubscriberIDType string
+
+// The words that the catalogue has.
+const (
+	PEMProtocolProfileGxSubscriberIDTypeE164    PEMProtocolProfileGxSubscriberIDType = "e164"
+	PEMProtocolProfileGxSubscriberIDTypeImsi    PEMProtocolProfileGxSubscriberIDType = "imsi"
+	PEMProtocolProfileGxSubscriberIDTypeNai     PEMProtocolProfileGxSubscriberIDType = "nai"
+	PEMProtocolProfileGxSubscriberIDTypePrivate PEMProtocolProfileGxSubscriberIDType = "private"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMProtocolProfileGxSubscriberIDType) Known() bool {
+	switch word {
+	case PEMProtocolProfileGxSubscriberIDTypeE164, PEMProtocolProfileGxSubscriberIDTypeImsi, PEMProtocolProfileGxSubscriberIDTypeNai, PEMProtocolProfileGxSubscriberIDTypePrivate:
+		return true
+	}
+	return false
+}
+
+// PEMProtocolProfileGxSubscriberID is an object of the kind pem/protocol/profile/gx/subscriber-id.
+//
+// pem/protocol/profile/gx/subscriber-id.
+//
+// Kind pem/protocol/profile/gx/subscriber-id. Access: read.
+type PEMProtocolProfileGxSubscriberID struct{ node }
+
+// KindPEMProtocolProfileGxSubscriberID is the kind of [PEMProtocolProfileGxSubscriberID], for a load.
+const KindPEMProtocolProfileGxSubscriberID = "pem/protocol/profile/gx/subscriber-id"
+
+// Kind returns pem/protocol/profile/gx/subscriber-id.
+func (PEMProtocolProfileGxSubscriberID) Kind() string { return KindPEMProtocolProfileGxSubscriberID }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMProtocolProfileGxSubscriberID) Ref() Ref[PEMProtocolProfileGxSubscriberID] {
+	return Ref[PEMProtocolProfileGxSubscriberID]{o.NativeKey()}
+}
+
+// Avp returns avp. avp.
+func (o PEMProtocolProfileGxSubscriberID) Avp() (string, error) { return text(o.node, "avp") }
+
+// Type returns type. type. Default: e164.
+func (o PEMProtocolProfileGxSubscriberID) Type() (PEMProtocolProfileGxSubscriberIDType, error) {
+	return word[PEMProtocolProfileGxSubscriberIDType](o.node, "type")
+}
+
+// TypeAvp returns type-avp. type-avp.
+func (o PEMProtocolProfileGxSubscriberID) TypeAvp() (string, error) { return text(o.node, "type-avp") }
+
 // PEMProtocolProfileRadiusSubscriberIDType is a word of the method SubscriberIDType of [PEMProtocolProfileRadius]. A device of a later version
 // can give another word.
 type PEMProtocolProfileRadiusSubscriberIDType string
@@ -1340,6 +3098,200 @@ func (o PEMProtocolProfileRadius) TmPartition() (AuthPartition, error) {
 func (o PEMProtocolProfileRadius) SubscriberIDType() (PEMProtocolProfileRadiusSubscriberIDType, error) {
 	return word[PEMProtocolProfileRadiusSubscriberIDType](o.node, "subscriber-id-type")
 }
+
+// Messages returns the parts messages. messages.
+func (o PEMProtocolProfileRadius) Messages() (Parts[PEMProtocolProfileRadiusMessage], error) {
+	return partsOf[PEMProtocolProfileRadiusMessage](o.node, "messages")
+}
+
+// SubscriberID returns the parts subscriber-id. subscriber-id.
+func (o PEMProtocolProfileRadius) SubscriberID() (Parts[PEMProtocolProfileRadiusSubscriberID], error) {
+	return partsOf[PEMProtocolProfileRadiusSubscriberID](o.node, "subscriber-id")
+}
+
+// PEMProtocolProfileRadiusMessageDirection is a word of the method Direction of [PEMProtocolProfileRadiusMessage]. A device of a later version
+// can give another word.
+type PEMProtocolProfileRadiusMessageDirection string
+
+// The words that the catalogue has.
+const (
+	PEMProtocolProfileRadiusMessageDirectionAny PEMProtocolProfileRadiusMessageDirection = "any"
+	PEMProtocolProfileRadiusMessageDirectionIn  PEMProtocolProfileRadiusMessageDirection = "in"
+	PEMProtocolProfileRadiusMessageDirectionOut PEMProtocolProfileRadiusMessageDirection = "out"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMProtocolProfileRadiusMessageDirection) Known() bool {
+	switch word {
+	case PEMProtocolProfileRadiusMessageDirectionAny, PEMProtocolProfileRadiusMessageDirectionIn, PEMProtocolProfileRadiusMessageDirectionOut:
+		return true
+	}
+	return false
+}
+
+// PEMProtocolProfileRadiusMessageMessageType is a word of the method MessageType of [PEMProtocolProfileRadiusMessage]. A device of a later version
+// can give another word.
+type PEMProtocolProfileRadiusMessageMessageType string
+
+// The words that the catalogue has.
+const (
+	PEMProtocolProfileRadiusMessageMessageTypeAcctReqStart         PEMProtocolProfileRadiusMessageMessageType = "acct-req-start"
+	PEMProtocolProfileRadiusMessageMessageTypeAcctReqStop          PEMProtocolProfileRadiusMessageMessageType = "acct-req-stop"
+	PEMProtocolProfileRadiusMessageMessageTypeAcctReqInterimUpdate PEMProtocolProfileRadiusMessageMessageType = "acct-req-interim-update"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMProtocolProfileRadiusMessageMessageType) Known() bool {
+	switch word {
+	case PEMProtocolProfileRadiusMessageMessageTypeAcctReqStart, PEMProtocolProfileRadiusMessageMessageTypeAcctReqStop, PEMProtocolProfileRadiusMessageMessageTypeAcctReqInterimUpdate:
+		return true
+	}
+	return false
+}
+
+// PEMProtocolProfileRadiusMessage is an object of the kind pem/protocol/profile/radius/messages.
+//
+// pem/protocol/profile/radius/messages.
+//
+// Kind pem/protocol/profile/radius/messages. Access: read.
+type PEMProtocolProfileRadiusMessage struct{ node }
+
+// KindPEMProtocolProfileRadiusMessage is the kind of [PEMProtocolProfileRadiusMessage], for a load.
+const KindPEMProtocolProfileRadiusMessage = "pem/protocol/profile/radius/messages"
+
+// Kind returns pem/protocol/profile/radius/messages.
+func (PEMProtocolProfileRadiusMessage) Kind() string { return KindPEMProtocolProfileRadiusMessage }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMProtocolProfileRadiusMessage) Ref() Ref[PEMProtocolProfileRadiusMessage] {
+	return Ref[PEMProtocolProfileRadiusMessage]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [PEMProtocolProfileRadiusMessage.AppService] with its state.
+func (o PEMProtocolProfileRadiusMessage) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMProtocolProfileRadiusMessage) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Direction returns direction. direction. Default: any.
+func (o PEMProtocolProfileRadiusMessage) Direction() (PEMProtocolProfileRadiusMessageDirection, error) {
+	return word[PEMProtocolProfileRadiusMessageDirection](o.node, "direction")
+}
+
+// MessageType returns message-type. message-type. Default: acct-req-start.
+func (o PEMProtocolProfileRadiusMessage) MessageType() (PEMProtocolProfileRadiusMessageMessageType, error) {
+	return word[PEMProtocolProfileRadiusMessageMessageType](o.node, "message-type")
+}
+
+// Avps returns the parts avps. avps.
+func (o PEMProtocolProfileRadiusMessage) Avps() (Parts[PEMProtocolProfileRadiusMessageAvp], error) {
+	return partsOf[PEMProtocolProfileRadiusMessageAvp](o.node, "avps")
+}
+
+// PEMProtocolProfileRadiusMessageAvpIngressOp is a word of the method IngressOp of [PEMProtocolProfileRadiusMessageAvp]. A device of a later version
+// can give another word.
+type PEMProtocolProfileRadiusMessageAvpIngressOp string
+
+// The words that the catalogue has.
+const (
+	PEMProtocolProfileRadiusMessageAvpIngressOpImport PEMProtocolProfileRadiusMessageAvpIngressOp = "import"
+	PEMProtocolProfileRadiusMessageAvpIngressOpNone   PEMProtocolProfileRadiusMessageAvpIngressOp = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMProtocolProfileRadiusMessageAvpIngressOp) Known() bool {
+	switch word {
+	case PEMProtocolProfileRadiusMessageAvpIngressOpImport, PEMProtocolProfileRadiusMessageAvpIngressOpNone:
+		return true
+	}
+	return false
+}
+
+// PEMProtocolProfileRadiusMessageAvp is an object of the kind pem/protocol/profile/radius/messages/avps.
+//
+// pem/protocol/profile/radius/messages/avps.
+//
+// Kind pem/protocol/profile/radius/messages/avps. Access: read.
+type PEMProtocolProfileRadiusMessageAvp struct{ node }
+
+// KindPEMProtocolProfileRadiusMessageAvp is the kind of [PEMProtocolProfileRadiusMessageAvp], for a load.
+const KindPEMProtocolProfileRadiusMessageAvp = "pem/protocol/profile/radius/messages/avps"
+
+// Kind returns pem/protocol/profile/radius/messages/avps.
+func (PEMProtocolProfileRadiusMessageAvp) Kind() string {
+	return KindPEMProtocolProfileRadiusMessageAvp
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMProtocolProfileRadiusMessageAvp) Ref() Ref[PEMProtocolProfileRadiusMessageAvp] {
+	return Ref[PEMProtocolProfileRadiusMessageAvp]{o.NativeKey()}
+}
+
+// Default returns default. default.
+func (o PEMProtocolProfileRadiusMessageAvp) Default() (string, error) { return text(o.node, "default") }
+
+// IngressOp returns ingress-op. ingress-op.
+func (o PEMProtocolProfileRadiusMessageAvp) IngressOp() (PEMProtocolProfileRadiusMessageAvpIngressOp, error) {
+	return word[PEMProtocolProfileRadiusMessageAvpIngressOp](o.node, "ingress-op")
+}
+
+// RadiusAvp returns radius-avp. radius-avp.
+func (o PEMProtocolProfileRadiusMessageAvp) RadiusAvp() (string, error) {
+	return text(o.node, "radius-avp")
+}
+
+// SubscriberAttr returns subscriber-attr. subscriber-attr.
+func (o PEMProtocolProfileRadiusMessageAvp) SubscriberAttr() (string, error) {
+	return text(o.node, "subscriber-attr")
+}
+
+// PEMProtocolProfileRadiusSubscriberID is an object of the kind pem/protocol/profile/radius/subscriber-id.
+//
+// pem/protocol/profile/radius/subscriber-id.
+//
+// Kind pem/protocol/profile/radius/subscriber-id. Access: read.
+type PEMProtocolProfileRadiusSubscriberID struct{ node }
+
+// KindPEMProtocolProfileRadiusSubscriberID is the kind of [PEMProtocolProfileRadiusSubscriberID], for a load.
+const KindPEMProtocolProfileRadiusSubscriberID = "pem/protocol/profile/radius/subscriber-id"
+
+// Kind returns pem/protocol/profile/radius/subscriber-id.
+func (PEMProtocolProfileRadiusSubscriberID) Kind() string {
+	return KindPEMProtocolProfileRadiusSubscriberID
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMProtocolProfileRadiusSubscriberID) Ref() Ref[PEMProtocolProfileRadiusSubscriberID] {
+	return Ref[PEMProtocolProfileRadiusSubscriberID]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [PEMProtocolProfileRadiusSubscriberID.AppService] with its state.
+func (o PEMProtocolProfileRadiusSubscriberID) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMProtocolProfileRadiusSubscriberID) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Order returns order. order.
+func (o PEMProtocolProfileRadiusSubscriberID) Order() (int64, error) { return integer(o.node, "order") }
+
+// Prefix returns prefix. prefix.
+func (o PEMProtocolProfileRadiusSubscriberID) Prefix() (string, error) { return text(o.node, "prefix") }
+
+// RadiusAvp returns radius-avp. radius-avp.
+func (o PEMProtocolProfileRadiusSubscriberID) RadiusAvp() (string, error) {
+	return text(o.node, "radius-avp")
+}
+
+// Suffix returns suffix. suffix.
+func (o PEMProtocolProfileRadiusSubscriberID) Suffix() (string, error) { return text(o.node, "suffix") }
 
 // PEMProtocolRadiusAvpDataType is a word of the method DataType of [PEMProtocolRadiusAvp]. A device of a later version
 // can give another word.
@@ -1527,6 +3479,186 @@ func (o PEMQuotaMgmtRatingGroup) DefaultBreachAction() (PEMQuotaMgmtRatingGroupD
 	return word[PEMQuotaMgmtRatingGroupDefaultBreachAction](o.node, "default-breach-action")
 }
 
+// DefaultQuota returns default-quota. default-quota.
+func (o PEMQuotaMgmtRatingGroup) DefaultQuota() (PEMQuotaMgmtRatingGroupDefaultQuota, error) {
+	return blockOf[PEMQuotaMgmtRatingGroupDefaultQuota](o.node, "default-quota")
+}
+
+// InitialQuotaRequest returns initial-quota-request. initial-quota-request.
+func (o PEMQuotaMgmtRatingGroup) InitialQuotaRequest() (PEMQuotaMgmtRatingGroupInitialQuotaRequest, error) {
+	return blockOf[PEMQuotaMgmtRatingGroupInitialQuotaRequest](o.node, "initial-quota-request")
+}
+
+// PEMQuotaMgmtRatingGroupDefaultQuota is an object of the kind pem/quota-mgmt/rating-group/default-quota.
+//
+// pem/quota-mgmt/rating-group/default-quota.
+//
+// Kind pem/quota-mgmt/rating-group/default-quota. Access: read.
+type PEMQuotaMgmtRatingGroupDefaultQuota struct{ node }
+
+// KindPEMQuotaMgmtRatingGroupDefaultQuota is the kind of [PEMQuotaMgmtRatingGroupDefaultQuota], for a load.
+const KindPEMQuotaMgmtRatingGroupDefaultQuota = "pem/quota-mgmt/rating-group/default-quota"
+
+// Kind returns pem/quota-mgmt/rating-group/default-quota.
+func (PEMQuotaMgmtRatingGroupDefaultQuota) Kind() string {
+	return KindPEMQuotaMgmtRatingGroupDefaultQuota
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMQuotaMgmtRatingGroupDefaultQuota) Ref() Ref[PEMQuotaMgmtRatingGroupDefaultQuota] {
+	return Ref[PEMQuotaMgmtRatingGroupDefaultQuota]{o.NativeKey()}
+}
+
+// Interval returns interval. interval.
+func (o PEMQuotaMgmtRatingGroupDefaultQuota) Interval() (int64, error) {
+	return integer(o.node, "interval")
+}
+
+// Time returns the parts time. time.
+func (o PEMQuotaMgmtRatingGroupDefaultQuota) Time() (Parts[PEMQuotaMgmtRatingGroupDefaultQuotaTime], error) {
+	return partsOf[PEMQuotaMgmtRatingGroupDefaultQuotaTime](o.node, "time")
+}
+
+// Volume returns the parts volume. volume.
+func (o PEMQuotaMgmtRatingGroupDefaultQuota) Volume() (Parts[PEMQuotaMgmtRatingGroupDefaultQuotaVolume], error) {
+	return partsOf[PEMQuotaMgmtRatingGroupDefaultQuotaVolume](o.node, "volume")
+}
+
+// PEMQuotaMgmtRatingGroupDefaultQuotaTime is an object of the kind pem/quota-mgmt/rating-group/default-quota/time.
+//
+// pem/quota-mgmt/rating-group/default-quota/time.
+//
+// Kind pem/quota-mgmt/rating-group/default-quota/time. Access: read.
+type PEMQuotaMgmtRatingGroupDefaultQuotaTime struct{ node }
+
+// KindPEMQuotaMgmtRatingGroupDefaultQuotaTime is the kind of [PEMQuotaMgmtRatingGroupDefaultQuotaTime], for a load.
+const KindPEMQuotaMgmtRatingGroupDefaultQuotaTime = "pem/quota-mgmt/rating-group/default-quota/time"
+
+// Kind returns pem/quota-mgmt/rating-group/default-quota/time.
+func (PEMQuotaMgmtRatingGroupDefaultQuotaTime) Kind() string {
+	return KindPEMQuotaMgmtRatingGroupDefaultQuotaTime
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMQuotaMgmtRatingGroupDefaultQuotaTime) Ref() Ref[PEMQuotaMgmtRatingGroupDefaultQuotaTime] {
+	return Ref[PEMQuotaMgmtRatingGroupDefaultQuotaTime]{o.NativeKey()}
+}
+
+// ConsumptionTime returns consumption-time. consumption-time. Default: 0.
+func (o PEMQuotaMgmtRatingGroupDefaultQuotaTime) ConsumptionTime() (int64, error) {
+	return integer(o.node, "consumption-time")
+}
+
+// UsageTime returns usage-time. usage-time. Default: 0.
+func (o PEMQuotaMgmtRatingGroupDefaultQuotaTime) UsageTime() (int64, error) {
+	return integer(o.node, "usage-time")
+}
+
+// PEMQuotaMgmtRatingGroupDefaultQuotaVolume is an object of the kind pem/quota-mgmt/rating-group/default-quota/volume.
+//
+// pem/quota-mgmt/rating-group/default-quota/volume.
+//
+// Kind pem/quota-mgmt/rating-group/default-quota/volume. Access: read.
+type PEMQuotaMgmtRatingGroupDefaultQuotaVolume struct{ node }
+
+// KindPEMQuotaMgmtRatingGroupDefaultQuotaVolume is the kind of [PEMQuotaMgmtRatingGroupDefaultQuotaVolume], for a load.
+const KindPEMQuotaMgmtRatingGroupDefaultQuotaVolume = "pem/quota-mgmt/rating-group/default-quota/volume"
+
+// Kind returns pem/quota-mgmt/rating-group/default-quota/volume.
+func (PEMQuotaMgmtRatingGroupDefaultQuotaVolume) Kind() string {
+	return KindPEMQuotaMgmtRatingGroupDefaultQuotaVolume
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMQuotaMgmtRatingGroupDefaultQuotaVolume) Ref() Ref[PEMQuotaMgmtRatingGroupDefaultQuotaVolume] {
+	return Ref[PEMQuotaMgmtRatingGroupDefaultQuotaVolume]{o.NativeKey()}
+}
+
+// InputOctets returns input-octets. input-octets. Default: 0.
+func (o PEMQuotaMgmtRatingGroupDefaultQuotaVolume) InputOctets() (int64, error) {
+	return integer(o.node, "input-octets")
+}
+
+// OutputOctets returns output-octets. output-octets. Default: 0.
+func (o PEMQuotaMgmtRatingGroupDefaultQuotaVolume) OutputOctets() (int64, error) {
+	return integer(o.node, "output-octets")
+}
+
+// TotalOctets returns total-octets. total-octets. Default: 0.
+func (o PEMQuotaMgmtRatingGroupDefaultQuotaVolume) TotalOctets() (int64, error) {
+	return integer(o.node, "total-octets")
+}
+
+// PEMQuotaMgmtRatingGroupInitialQuotaRequest is an object of the kind pem/quota-mgmt/rating-group/initial-quota-request.
+//
+// pem/quota-mgmt/rating-group/initial-quota-request.
+//
+// Kind pem/quota-mgmt/rating-group/initial-quota-request. Access: read.
+type PEMQuotaMgmtRatingGroupInitialQuotaRequest struct{ node }
+
+// KindPEMQuotaMgmtRatingGroupInitialQuotaRequest is the kind of [PEMQuotaMgmtRatingGroupInitialQuotaRequest], for a load.
+const KindPEMQuotaMgmtRatingGroupInitialQuotaRequest = "pem/quota-mgmt/rating-group/initial-quota-request"
+
+// Kind returns pem/quota-mgmt/rating-group/initial-quota-request.
+func (PEMQuotaMgmtRatingGroupInitialQuotaRequest) Kind() string {
+	return KindPEMQuotaMgmtRatingGroupInitialQuotaRequest
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMQuotaMgmtRatingGroupInitialQuotaRequest) Ref() Ref[PEMQuotaMgmtRatingGroupInitialQuotaRequest] {
+	return Ref[PEMQuotaMgmtRatingGroupInitialQuotaRequest]{o.NativeKey()}
+}
+
+// Time returns time. time. Default: 0.
+func (o PEMQuotaMgmtRatingGroupInitialQuotaRequest) Time() (int64, error) {
+	return integer(o.node, "time")
+}
+
+// Interval returns interval. interval.
+func (o PEMQuotaMgmtRatingGroupInitialQuotaRequest) Interval() (int64, error) {
+	return integer(o.node, "interval")
+}
+
+// Volume returns the parts volume. volume.
+func (o PEMQuotaMgmtRatingGroupInitialQuotaRequest) Volume() (Parts[PEMQuotaMgmtRatingGroupInitialQuotaRequestVolume], error) {
+	return partsOf[PEMQuotaMgmtRatingGroupInitialQuotaRequestVolume](o.node, "volume")
+}
+
+// PEMQuotaMgmtRatingGroupInitialQuotaRequestVolume is an object of the kind pem/quota-mgmt/rating-group/initial-quota-request/volume.
+//
+// pem/quota-mgmt/rating-group/initial-quota-request/volume.
+//
+// Kind pem/quota-mgmt/rating-group/initial-quota-request/volume. Access: read.
+type PEMQuotaMgmtRatingGroupInitialQuotaRequestVolume struct{ node }
+
+// KindPEMQuotaMgmtRatingGroupInitialQuotaRequestVolume is the kind of [PEMQuotaMgmtRatingGroupInitialQuotaRequestVolume], for a load.
+const KindPEMQuotaMgmtRatingGroupInitialQuotaRequestVolume = "pem/quota-mgmt/rating-group/initial-quota-request/volume"
+
+// Kind returns pem/quota-mgmt/rating-group/initial-quota-request/volume.
+func (PEMQuotaMgmtRatingGroupInitialQuotaRequestVolume) Kind() string {
+	return KindPEMQuotaMgmtRatingGroupInitialQuotaRequestVolume
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMQuotaMgmtRatingGroupInitialQuotaRequestVolume) Ref() Ref[PEMQuotaMgmtRatingGroupInitialQuotaRequestVolume] {
+	return Ref[PEMQuotaMgmtRatingGroupInitialQuotaRequestVolume]{o.NativeKey()}
+}
+
+// InputOctets returns input-octets. input-octets. Default: 0.
+func (o PEMQuotaMgmtRatingGroupInitialQuotaRequestVolume) InputOctets() (int64, error) {
+	return integer(o.node, "input-octets")
+}
+
+// OutputOctets returns output-octets. output-octets. Default: 0.
+func (o PEMQuotaMgmtRatingGroupInitialQuotaRequestVolume) OutputOctets() (int64, error) {
+	return integer(o.node, "output-octets")
+}
+
+// TotalOctets returns total-octets. total-octets. Default: 0.
+func (o PEMQuotaMgmtRatingGroupInitialQuotaRequestVolume) TotalOctets() (int64, error) {
+	return integer(o.node, "total-octets")
+}
+
 // PEMReportingFormatScript is an object of the kind pem/reporting/format-script.
 //
 // pem/reporting/format-script.
@@ -1607,6 +3739,126 @@ func (o PEMServiceChainEndpoint) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o PEMServiceChainEndpoint) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
+}
+
+// ServiceEndpoints returns the parts service-endpoints. service-endpoints.
+func (o PEMServiceChainEndpoint) ServiceEndpoints() (Parts[PEMServiceChainEndpointServiceEndpoint], error) {
+	return partsOf[PEMServiceChainEndpointServiceEndpoint](o.node, "service-endpoints")
+}
+
+// PEMServiceChainEndpointServiceEndpointServiceOption is a word of the method ServiceOption of [PEMServiceChainEndpointServiceEndpoint]. A device of a later version
+// can give another word.
+type PEMServiceChainEndpointServiceEndpointServiceOption string
+
+// The words that the catalogue has.
+const (
+	PEMServiceChainEndpointServiceEndpointServiceOptionOptional  PEMServiceChainEndpointServiceEndpointServiceOption = "optional"
+	PEMServiceChainEndpointServiceEndpointServiceOptionMandatory PEMServiceChainEndpointServiceEndpointServiceOption = "mandatory"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMServiceChainEndpointServiceEndpointServiceOption) Known() bool {
+	switch word {
+	case PEMServiceChainEndpointServiceEndpointServiceOptionOptional, PEMServiceChainEndpointServiceEndpointServiceOptionMandatory:
+		return true
+	}
+	return false
+}
+
+// PEMServiceChainEndpointServiceEndpointICAPType is a word of the method ICAPType of [PEMServiceChainEndpointServiceEndpoint]. A device of a later version
+// can give another word.
+type PEMServiceChainEndpointServiceEndpointICAPType string
+
+// The words that the catalogue has.
+const (
+	PEMServiceChainEndpointServiceEndpointICAPTypeRequest  PEMServiceChainEndpointServiceEndpointICAPType = "request"
+	PEMServiceChainEndpointServiceEndpointICAPTypeResponse PEMServiceChainEndpointServiceEndpointICAPType = "response"
+	PEMServiceChainEndpointServiceEndpointICAPTypeBoth     PEMServiceChainEndpointServiceEndpointICAPType = "both"
+	PEMServiceChainEndpointServiceEndpointICAPTypeNone     PEMServiceChainEndpointServiceEndpointICAPType = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word PEMServiceChainEndpointServiceEndpointICAPType) Known() bool {
+	switch word {
+	case PEMServiceChainEndpointServiceEndpointICAPTypeRequest, PEMServiceChainEndpointServiceEndpointICAPTypeResponse, PEMServiceChainEndpointServiceEndpointICAPTypeBoth, PEMServiceChainEndpointServiceEndpointICAPTypeNone:
+		return true
+	}
+	return false
+}
+
+// PEMServiceChainEndpointServiceEndpoint is an object of the kind pem/service-chain-endpoint/service-endpoints.
+//
+// pem/service-chain-endpoint/service-endpoints.
+//
+// Kind pem/service-chain-endpoint/service-endpoints. Access: read.
+type PEMServiceChainEndpointServiceEndpoint struct{ node }
+
+// KindPEMServiceChainEndpointServiceEndpoint is the kind of [PEMServiceChainEndpointServiceEndpoint], for a load.
+const KindPEMServiceChainEndpointServiceEndpoint = "pem/service-chain-endpoint/service-endpoints"
+
+// Kind returns pem/service-chain-endpoint/service-endpoints.
+func (PEMServiceChainEndpointServiceEndpoint) Kind() string {
+	return KindPEMServiceChainEndpointServiceEndpoint
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o PEMServiceChainEndpointServiceEndpoint) Ref() Ref[PEMServiceChainEndpointServiceEndpoint] {
+	return Ref[PEMServiceChainEndpointServiceEndpoint]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [PEMServiceChainEndpointServiceEndpoint.AppService] with its state.
+func (o PEMServiceChainEndpointServiceEndpoint) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o PEMServiceChainEndpointServiceEndpoint) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// FromVLANLink returns the link of [PEMServiceChainEndpointServiceEndpoint.FromVLAN] with its state.
+func (o PEMServiceChainEndpointServiceEndpoint) FromVLANLink() Link[Object] {
+	return linkOf[Object](o.node, "from-vlan")
+}
+
+// FromVLAN follows the link from-vlan. from-vlan.
+func (o PEMServiceChainEndpointServiceEndpoint) FromVLAN() (Object, error) {
+	return o.FromVLANLink().Get()
+}
+
+// Order returns order. order. Default: 0.
+func (o PEMServiceChainEndpointServiceEndpoint) Order() (int64, error) {
+	return integer(o.node, "order")
+}
+
+// ServiceOption returns service-option. service-option. Default: optional.
+func (o PEMServiceChainEndpointServiceEndpoint) ServiceOption() (PEMServiceChainEndpointServiceEndpointServiceOption, error) {
+	return word[PEMServiceChainEndpointServiceEndpointServiceOption](o.node, "service-option")
+}
+
+// SteeringPolicy returns steering-policy. steering-policy.
+func (o PEMServiceChainEndpointServiceEndpoint) SteeringPolicy() (string, error) {
+	return text(o.node, "steering-policy")
+}
+
+// ICAPType returns icap-type. icap-type.
+func (o PEMServiceChainEndpointServiceEndpoint) ICAPType() (PEMServiceChainEndpointServiceEndpointICAPType, error) {
+	return word[PEMServiceChainEndpointServiceEndpointICAPType](o.node, "icap-type")
+}
+
+// InternalVirtual returns internal-virtual. internal-virtual.
+func (o PEMServiceChainEndpointServiceEndpoint) InternalVirtual() (string, error) {
+	return text(o.node, "internal-virtual")
+}
+
+// ToEndpointLink returns the link of [PEMServiceChainEndpointServiceEndpoint.ToEndpoint] with its state.
+func (o PEMServiceChainEndpointServiceEndpoint) ToEndpointLink() Link[PEMForwardingEndpoint] {
+	return linkOf[PEMForwardingEndpoint](o.node, "to-endpoint")
+}
+
+// ToEndpoint follows the link to-endpoint. to-endpoint.
+func (o PEMServiceChainEndpointServiceEndpoint) ToEndpoint() (PEMForwardingEndpoint, error) {
+	return o.ToEndpointLink().Get()
 }
 
 // PEMSessiondb is an object of the kind pem/sessiondb.

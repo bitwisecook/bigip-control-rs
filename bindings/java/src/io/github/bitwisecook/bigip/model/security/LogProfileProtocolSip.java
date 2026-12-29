@@ -85,4 +85,26 @@ public final class LogProfileProtocolSip extends TypedObject
         return readLink(
                 "publisher", io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
     }
+
+    /**
+     * filter.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LogProfileProtocolSipFilter> filter() {
+        return readBlock("filter", LogProfileProtocolSipFilter.class);
+    }
+
+    /**
+     * format.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LogProfileProtocolSipFormat> format() {
+        return readBlock("format", LogProfileProtocolSipFormat.class);
+    }
 }

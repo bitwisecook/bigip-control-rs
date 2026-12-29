@@ -15,6 +15,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -139,6 +140,17 @@ public final class IpIntelligencePolicy extends TypedObject implements Named<IpI
      */
     public Links<IpIntelligenceFeedList> feedLists() {
         return readLinks("feed-lists", null, IpIntelligenceFeedList.class);
+    }
+
+    /**
+     * blacklist-categories.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, IpIntelligencePolicyBlacklistCategory> blacklistCategories() {
+        return readParts("blacklist-categories", IpIntelligencePolicyBlacklistCategory.class);
     }
 
     /** The words of <code>default-action</code>. */

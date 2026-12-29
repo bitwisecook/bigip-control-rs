@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -104,6 +105,17 @@ public final class AdPolicy extends TypedObject implements Named<AdPolicy> {
      */
     public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
         return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
+    }
+
+    /**
+     * ads.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, AdPolicyAd> ads() {
+        return readParts("ads", AdPolicyAd.class);
     }
 
     /** The words of <code>ad-insertion-order</code>. */

@@ -161,4 +161,37 @@ public final class RoutingProfileBgp extends TypedObject implements Named<Routin
     public Optional<Address> routerId() {
         return readAddress("router-id");
     }
+
+    /**
+     * max-paths.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RoutingProfileBgpMaxPaths> maxPaths() {
+        return readBlock("max-paths", RoutingProfileBgpMaxPaths.class);
+    }
+
+    /**
+     * nexthop-trigger.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RoutingProfileBgpNexthopTrigger> nexthopTrigger() {
+        return readBlock("nexthop-trigger", RoutingProfileBgpNexthopTrigger.class);
+    }
+
+    /**
+     * rfc1771.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RoutingProfileBgpRfc1771> rfc1771() {
+        return readBlock("rfc1771", RoutingProfileBgpRfc1771.class);
+    }
 }

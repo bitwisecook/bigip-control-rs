@@ -85,4 +85,26 @@ public final class LogProfileProtocolDns extends TypedObject
         return readLink(
                 "publisher", io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
     }
+
+    /**
+     * filter.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LogProfileProtocolDnsFilter> filter() {
+        return readBlock("filter", LogProfileProtocolDnsFilter.class);
+    }
+
+    /**
+     * format.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LogProfileProtocolDnsFormat> format() {
+        return readBlock("format", LogProfileProtocolDnsFormat.class);
+    }
 }

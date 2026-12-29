@@ -597,11 +597,28 @@ module BigIP
 
         # virtual-server-name.
         def virtual_server_name: () -> (::BigIP::Model::Ltm::Virtual)?
+
+        # enforcement-state.
+        def enforcement_state: () -> ::BigIP::Model::Asm::EventsIncidentsEnforcementState?
       end
 
       # The state of each link of a <tt>asm/events/incidents</tt>.
       class EventsIncidentsLinks < ::BigIP::Model::ObjectLinks
         def virtual_server_name: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
+      end
+
+      # asm/events/incidents/enforcement-state.
+      #
+      # Kind <tt>asm/events/incidents/enforcement-state</tt>. Access: read.
+      class EventsIncidentsEnforcementState < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # attack-type-references.
+        def attack_type_references: () -> Array[String]?
+
+        # violation-references.
+        def violation_references: () -> Array[String]?
       end
 
       # asm/events/requests.
@@ -821,11 +838,164 @@ module BigIP
 
         # web-socket-message-type-enums.
         def web_socket_message_type_enums: () -> Array[String]?
+
+        # enforcement-state.
+        def enforcement_state: () -> ::BigIP::Model::Asm::EventsRequestsEnforcementState?
+
+        # raw-request.
+        def raw_request: () -> ::BigIP::Model::Asm::EventsRequestsRawRequest?
+
+        # raw-response.
+        def raw_response: () -> ::BigIP::Model::Asm::EventsRequestsRawResponse?
       end
 
       # The state of each link of a <tt>asm/events/requests</tt>.
       class EventsRequestsLinks < ::BigIP::Model::ObjectLinks
         def virtual_server_name: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
+      end
+
+      # asm/events/requests/enforcement-state.
+      #
+      # Kind <tt>asm/events/requests/enforcement-state</tt>. Access: read.
+      class EventsRequestsEnforcementState < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # attack-type-references.
+        def attack_type_references: () -> Array[String]?
+
+        # has-likely-false-positive-violations.
+        def has_likely_false_positive_violations: () -> bool?
+        def has_likely_false_positive_violations?: () -> bool
+
+        # has-request-violations.
+        def has_request_violations: () -> bool?
+        def has_request_violations?: () -> bool
+
+        # has-response-violations.
+        def has_response_violations: () -> bool?
+        def has_response_violations?: () -> bool
+
+        # has-staging-violations.
+        def has_staging_violations: () -> bool?
+        def has_staging_violations?: () -> bool
+
+        # has-violations.
+        def has_violations: () -> bool?
+        def has_violations?: () -> bool
+
+        # is-alarmed.
+        def is_alarmed: () -> bool?
+        def is_alarmed?: () -> bool
+
+        # is-blocked.
+        def is_blocked: () -> bool?
+        def is_blocked?: () -> bool
+
+        # is-unblocked.
+        def is_unblocked: () -> bool?
+        def is_unblocked?: () -> bool
+
+        # rating.
+        def rating: () -> Integer?
+
+        # severity.
+        def severity: () -> String?
+
+        # severity-enums.
+        def severity_enums: () -> Array[String]?
+      end
+
+      # asm/events/requests/raw-request.
+      #
+      # Kind <tt>asm/events/requests/raw-request</tt>. Access: read.
+      class EventsRequestsRawRequest < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # actual-size.
+        def actual_size: () -> Integer?
+
+        # compression-method.
+        def compression_method: () -> String?
+
+        # compression-method-enums.
+        def compression_method_enums: () -> Array[String]?
+
+        # http-request.
+        def http_request: () -> String?
+
+        # http-request-base64-encoded.
+        def http_request_base64_encoded: () -> bool?
+        def http_request_base64_encoded?: () -> bool
+
+        # http-request-unescaped.
+        def http_request_unescaped: () -> String?
+
+        # http-request-unescaped-base64-encoded.
+        def http_request_unescaped_base64_encoded: () -> bool?
+        def http_request_unescaped_base64_encoded?: () -> bool
+
+        # is-base64-encoded.
+        def is_base64_encoded: () -> bool?
+        def is_base64_encoded?: () -> bool
+
+        # is-truncated.
+        def is_truncated: () -> bool?
+        def is_truncated?: () -> bool
+
+        # was-compressed.
+        def was_compressed: () -> bool?
+        def was_compressed?: () -> bool
+      end
+
+      # asm/events/requests/raw-response.
+      #
+      # Kind <tt>asm/events/requests/raw-response</tt>. Access: read.
+      class EventsRequestsRawResponse < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # actual-size.
+        def actual_size: () -> Integer?
+
+        # compression-method.
+        def compression_method: () -> String?
+
+        # compression-method-enums.
+        def compression_method_enums: () -> Array[String]?
+
+        # exclusion-reason.
+        def exclusion_reason: () -> String?
+
+        # exclusion-reason-enums.
+        def exclusion_reason_enums: () -> Array[String]?
+
+        # http-response.
+        def http_response: () -> String?
+
+        # http-response-base64-encoded.
+        def http_response_base64_encoded: () -> bool?
+        def http_response_base64_encoded?: () -> bool
+
+        # http-response-unescaped.
+        def http_response_unescaped: () -> String?
+
+        # http-response-unescaped-base64-encoded.
+        def http_response_unescaped_base64_encoded: () -> bool?
+        def http_response_unescaped_base64_encoded?: () -> bool
+
+        # is-base64-encoded.
+        def is_base64_encoded: () -> bool?
+        def is_base64_encoded?: () -> bool
+
+        # is-truncated.
+        def is_truncated: () -> bool?
+        def is_truncated?: () -> bool
+
+        # was-compressed.
+        def was_compressed: () -> bool?
+        def was_compressed?: () -> bool
       end
 
       # asm/file-content-detection-formats.
@@ -1015,6 +1185,61 @@ module BigIP
         # signature-staging-enabled. Default: <tt>false</tt>.
         def signature_staging_enabled: () -> bool?
         def signature_staging_enabled?: () -> bool
+
+        # security-risks.
+        def security_risks: () -> Hash[String, ::BigIP::Model::Asm::OwaspPolicyScoreSecurityRisk]
+
+        # signature-scores.
+        def signature_scores: () -> ::BigIP::Model::Asm::OwaspPolicyScoreSignatureScores?
+      end
+
+      # asm/owasp/policy-score/security-risks.
+      #
+      # Kind <tt>asm/owasp/policy-score/security-risks</tt>. Access: read.
+      class OwaspPolicyScoreSecurityRisk < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # security-risk-score.
+        def security_risk_score: () -> Integer?
+      end
+
+      # asm/owasp/policy-score/signature-scores.
+      #
+      # Kind <tt>asm/owasp/policy-score/signature-scores</tt>. Access: read.
+      class OwaspPolicyScoreSignatureScores < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # s-q-l--injection.
+        def s_q_l_injection: () -> ::BigIP::Model::Asm::OwaspPolicyScoreSignatureScoresSQLInjection?
+      end
+
+      # asm/owasp/policy-score/signature-scores/s-q-l--injection.
+      #
+      # Kind <tt>asm/owasp/policy-score/signature-scores/s-q-l--injection</tt>. Access: read.
+      class OwaspPolicyScoreSignatureScoresSQLInjection < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # enforced.
+        def enforced: () -> Integer?
+
+        # ignored.
+        def ignored: () -> bool?
+        def ignored?: () -> bool
+
+        # name.
+        def name_value: () -> String?
+
+        # score.
+        def score: () -> Integer?
+
+        # staging.
+        def staging: () -> Integer?
+
+        # total.
+        def total: () -> Integer?
       end
 
       # asm/owasp/policy-setting.
@@ -1332,6 +1557,55 @@ module BigIP
 
         # signature-overrides.
         def signature_overrides: () -> Array[String]?
+
+        # defense-attributes.
+        def defense_attributes: () -> ::BigIP::Model::Asm::PoliciesGraphqlProfileDefenseAttributes?
+
+        # response-enforcement.
+        def response_enforcement: () -> ::BigIP::Model::Asm::PoliciesGraphqlProfileResponseEnforcement?
+      end
+
+      # asm/policies/graphql-profiles/defense-attributes.
+      #
+      # Kind <tt>asm/policies/graphql-profiles/defense-attributes</tt>. Access: read.
+      class PoliciesGraphqlProfileDefenseAttributes < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # allow-introspection-queries.
+        def allow_introspection_queries: () -> bool?
+        def allow_introspection_queries?: () -> bool
+
+        # maximum-batched-queries.
+        def maximum_batched_queries: () -> (Integer | :any | String)?
+
+        # maximum-query-cost.
+        def maximum_query_cost: () -> (Integer | :any | String)?
+
+        # maximum-structure-depth.
+        def maximum_structure_depth: () -> (Integer | :any | String)?
+
+        # maximum-total-length.
+        def maximum_total_length: () -> (Integer | :any | String)?
+
+        # maximum-value-length.
+        def maximum_value_length: () -> (Integer | :any | String)?
+
+        # tolerate-parsing-warnings.
+        def tolerate_parsing_warnings: () -> bool?
+        def tolerate_parsing_warnings?: () -> bool
+      end
+
+      # asm/policies/graphql-profiles/response-enforcement.
+      #
+      # Kind <tt>asm/policies/graphql-profiles/response-enforcement</tt>. Access: read.
+      class PoliciesGraphqlProfileResponseEnforcement < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # block-disallowed-patterns.
+        def block_disallowed_patterns: () -> bool?
+        def block_disallowed_patterns?: () -> bool
       end
 
       # asm/policies/gwt-profiles.
@@ -1368,6 +1642,27 @@ module BigIP
 
         # signature-overrides.
         def signature_overrides: () -> Array[String]?
+
+        # defense-attributes.
+        def defense_attributes: () -> ::BigIP::Model::Asm::PoliciesGwtProfileDefenseAttributes?
+      end
+
+      # asm/policies/gwt-profiles/defense-attributes.
+      #
+      # Kind <tt>asm/policies/gwt-profiles/defense-attributes</tt>. Access: read.
+      class PoliciesGwtProfileDefenseAttributes < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # maximum-total-length-of-g-w-t-data.
+        def maximum_total_length_of_g_w_t_data: () -> Integer?
+
+        # maximum-value-length.
+        def maximum_value_length: () -> Integer?
+
+        # tolerate-g-w-t-parsing-warnings.
+        def tolerate_g_w_t_parsing_warnings: () -> bool?
+        def tolerate_g_w_t_parsing_warnings?: () -> bool
       end
 
       # asm/policies/history-revisions.
@@ -1473,6 +1768,33 @@ module BigIP
 
         # validation-files.
         def validation_files: () -> Array[String]?
+
+        # defense-attributes.
+        def defense_attributes: () -> ::BigIP::Model::Asm::PoliciesJsonProfileDefenseAttributes?
+      end
+
+      # asm/policies/json-profiles/defense-attributes.
+      #
+      # Kind <tt>asm/policies/json-profiles/defense-attributes</tt>. Access: read.
+      class PoliciesJsonProfileDefenseAttributes < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # maximum-array-length.
+        def maximum_array_length: () -> (Integer | :any | String)?
+
+        # maximum-structure-depth.
+        def maximum_structure_depth: () -> (Integer | :any | String)?
+
+        # maximum-total-length-of-j-s-o-n-data.
+        def maximum_total_length_of_j_s_o_n_data: () -> (Integer | :any | String)?
+
+        # maximum-value-length.
+        def maximum_value_length: () -> (Integer | :any | String)?
+
+        # tolerate-j-s-o-n-parsing-warnings.
+        def tolerate_j_s_o_n_parsing_warnings: () -> bool?
+        def tolerate_j_s_o_n_parsing_warnings?: () -> bool
       end
 
       # asm/policies/json-validation-files.
@@ -1539,6 +1861,27 @@ module BigIP
 
         # signature-overrides.
         def signature_overrides: () -> Array[String]?
+
+        # defense-attributes.
+        def defense_attributes: () -> ::BigIP::Model::Asm::PoliciesPlainTextProfileDefenseAttributes?
+      end
+
+      # asm/policies/plain-text-profiles/defense-attributes.
+      #
+      # Kind <tt>asm/policies/plain-text-profiles/defense-attributes</tt>. Access: read.
+      class PoliciesPlainTextProfileDefenseAttributes < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # maximum-line-length.
+        def maximum_line_length: () -> (Integer | :any | String)?
+
+        # maximum-total-length.
+        def maximum_total_length: () -> (Integer | :any | String)?
+
+        # perform-percent-decoding.
+        def perform_percent_decoding: () -> bool?
+        def perform_percent_decoding?: () -> bool
       end
 
       # asm/policies/sensitive-parameters.
@@ -2574,6 +2917,173 @@ module BigIP
 
         # title.
         def title: () -> String?
+
+        # template-defaults.
+        def template_defaults: () -> ::BigIP::Model::Asm::PolicyTemplatesTemplateDefaults?
+      end
+
+      # asm/policy-templates/template-defaults.
+      #
+      # Kind <tt>asm/policy-templates/template-defaults</tt>. Access: read.
+      class PolicyTemplatesTemplateDefaults < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # application-language.
+        def application_language: () -> (:auto_detect | :utf_8 | String)?
+
+        # case-insensitive.
+        def case_insensitive: () -> bool?
+        def case_insensitive?: () -> bool
+
+        # enable-behavioral-enforcement.
+        def enable_behavioral_enforcement: () -> bool?
+        def enable_behavioral_enforcement?: () -> bool
+
+        # enable-passive-mode.
+        def enable_passive_mode: () -> bool?
+        def enable_passive_mode?: () -> bool
+
+        # enforcement-mode.
+        def enforcement_mode: () -> (:blocking | :transparent | String)?
+
+        # enforcement-readiness-period.
+        def enforcement_readiness_period: () -> Integer?
+
+        # fully-automatic.
+        def fully_automatic: () -> bool?
+        def fully_automatic?: () -> bool
+
+        # learning-mode.
+        def learning_mode: () -> (:automatic | :disabled | :manual | String)?
+
+        # minimum-accuracy-for-auto-added-signatures.
+        def minimum_accuracy_for_auto_added_signatures: () -> (:high | :medium | String)?
+
+        # protocol-independent.
+        def protocol_independent: () -> bool?
+        def protocol_independent?: () -> bool
+
+        # server-technologies.
+        def server_technologies: () -> Array[String]?
+
+        # signature-staging.
+        def signature_staging: () -> bool?
+        def signature_staging?: () -> bool
+
+        # type.
+        def `type`: () -> String?
+
+        # learning-speed.
+        def learning_speed: () -> ::BigIP::Model::Asm::PolicyTemplatesTemplateDefaultsLearningSpeed?
+      end
+
+      # asm/policy-templates/template-defaults/learning-speed.
+      #
+      # Kind <tt>asm/policy-templates/template-defaults/learning-speed</tt>. Access: read.
+      class PolicyTemplatesTemplateDefaultsLearningSpeed < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # traffic-tighten.
+        def traffic_tighten: () -> ::BigIP::Model::Asm::PolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten?
+
+        # trusted-traffic-loosen.
+        def trusted_traffic_loosen: () -> ::BigIP::Model::Asm::PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen?
+
+        # trusted-traffic-site-change-tracking.
+        def trusted_traffic_site_change_tracking: () -> ::BigIP::Model::Asm::PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking?
+
+        # untrusted-traffic-loosen.
+        def untrusted_traffic_loosen: () -> ::BigIP::Model::Asm::PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen?
+
+        # untrusted-traffic-site-change-tracking.
+        def untrusted_traffic_site_change_tracking: () -> ::BigIP::Model::Asm::PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking?
+      end
+
+      # asm/policy-templates/template-defaults/learning-speed/traffic-tighten.
+      #
+      # Kind <tt>asm/policy-templates/template-defaults/learning-speed/traffic-tighten</tt>. Access: read.
+      class PolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # max-modification-suggestion-score.
+        def max_modification_suggestion_score: () -> Integer?
+
+        # min-days-between-samples.
+        def min_days_between_samples: () -> Integer?
+
+        # total-requests.
+        def total_requests: () -> Integer?
+      end
+
+      # asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen.
+      #
+      # Kind <tt>asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen</tt>. Access: read.
+      class PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # different-sources.
+        def different_sources: () -> Integer?
+
+        # max-days-between-samples.
+        def max_days_between_samples: () -> Integer?
+
+        # min-hours-between-samples.
+        def min_hours_between_samples: () -> Integer?
+      end
+
+      # asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking.
+      #
+      # Kind <tt>asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking</tt>. Access: read.
+      class PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # different-sources.
+        def different_sources: () -> Integer?
+
+        # max-days-between-samples.
+        def max_days_between_samples: () -> Integer?
+
+        # min-minutes-between-samples.
+        def min_minutes_between_samples: () -> Integer?
+      end
+
+      # asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen.
+      #
+      # Kind <tt>asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen</tt>. Access: read.
+      class PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # different-sources.
+        def different_sources: () -> Integer?
+
+        # max-days-between-samples.
+        def max_days_between_samples: () -> Integer?
+
+        # min-hours-between-samples.
+        def min_hours_between_samples: () -> Integer?
+      end
+
+      # asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking.
+      #
+      # Kind <tt>asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking</tt>. Access: read.
+      class PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # different-sources.
+        def different_sources: () -> Integer?
+
+        # max-days-between-samples.
+        def max_days_between_samples: () -> Integer?
+
+        # min-minutes-between-samples.
+        def min_minutes_between_samples: () -> Integer?
       end
 
       # Access profile.
@@ -5463,6 +5973,31 @@ module BigIP
 
         # server-technology-name.
         def server_technology_name: () -> String?
+
+        # server-technology-references.
+        def server_technology_references: () -> Array[::BigIP::Model::Asm::ServerTechnologiesServerTechnologyReference]
+      end
+
+      # asm/server-technologies/server-technology-references.
+      #
+      # Kind <tt>asm/server-technologies/server-technology-references</tt>. Access: read.
+      class ServerTechnologiesServerTechnologyReference < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ServerTechnologiesServerTechnologyReferenceLinks
+
+        # link.
+        def link: () -> String?
+
+        # server-technology-name.
+        def server_technology_name: () -> (::BigIP::Model::Asm::ServerTechnologies)?
+      end
+
+      # The state of each link of a <tt>asm/server-technologies/server-technology-references</tt>.
+      class ServerTechnologiesServerTechnologyReferenceLinks < ::BigIP::Model::ObjectLinks
+        def server_technology_name: () -> ::BigIP::Model::Link[::BigIP::Model::Asm::ServerTechnologies]
       end
 
       # Signature set.
@@ -5538,6 +6073,9 @@ module BigIP
 
         # type-enums.
         def type_enums: () -> Array[String]?
+
+        # filter.
+        def filter: () -> ::BigIP::Model::Asm::SignatureSetsFilter?
       end
 
       # The changes to one <tt>asm/signature-sets</tt> in a transaction. Assign a field to set it, and call its
@@ -5614,6 +6152,77 @@ module BigIP
         def signatures=: ((String | ::BigIP::Model::later) value) -> void
         # Gives <tt>signatures</tt> its default.
         def clear_signatures: () -> self
+      end
+
+      # asm/signature-sets/filter.
+      #
+      # Kind <tt>asm/signature-sets/filter</tt>. Access: read.
+      class SignatureSetsFilter < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # accuracy-filter.
+        def accuracy_filter: () -> (:all | :ge | String)?
+
+        # accuracy-filter-enums.
+        def accuracy_filter_enums: () -> Array[String]?
+
+        # accuracy-value.
+        def accuracy_value: () -> (:all | :high | :low | :medium | String)?
+
+        # accuracy-value-enums.
+        def accuracy_value_enums: () -> Array[String]?
+
+        # has-cve.
+        def has_cve: () -> String?
+
+        # has-cve-enums.
+        def has_cve_enums: () -> Array[String]?
+
+        # last-updated-filter.
+        def last_updated_filter: () -> String?
+
+        # last-updated-filter-enums.
+        def last_updated_filter_enums: () -> Array[String]?
+
+        # last-updated-value.
+        def last_updated_value: () -> String?
+
+        # risk-filter.
+        def risk_filter: () -> String?
+
+        # risk-filter-enums.
+        def risk_filter_enums: () -> Array[String]?
+
+        # risk-value.
+        def risk_value: () -> String?
+
+        # risk-value-enums.
+        def risk_value_enums: () -> Array[String]?
+
+        # signature-type.
+        def signature_type: () -> (:all | :request | :response | String)?
+
+        # signature-type-enums.
+        def signature_type_enums: () -> Array[String]?
+
+        # tag-filter.
+        def tag_filter: () -> (:all | :untagged | String)?
+
+        # tag-filter-enums.
+        def tag_filter_enums: () -> Array[String]?
+
+        # tag-policy-value.
+        def tag_policy_value: () -> String?
+
+        # tag-value.
+        def tag_value: () -> String?
+
+        # user-defined-filter.
+        def user_defined_filter: () -> String?
+
+        # user-defined-filter-enums.
+        def user_defined_filter_enums: () -> Array[String]?
       end
 
       # asm/signature-statuses.
@@ -5709,6 +6318,20 @@ module BigIP
 
         # id.
         def id: () -> String?
+
+        # signature-system-references.
+        def signature_system_references: () -> Hash[String, ::BigIP::Model::Asm::SignatureSystemGroupsSignatureSystemReference]
+      end
+
+      # asm/signature-system-groups/signature-system-references.
+      #
+      # Kind <tt>asm/signature-system-groups/signature-system-references</tt>. Access: read.
+      class SignatureSystemGroupsSignatureSystemReference < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # link.
+        def link: () -> String?
       end
 
       # asm/signature-systems.
@@ -5829,6 +6452,9 @@ module BigIP
 
         # tag-policy.
         def tag_policy: () -> String?
+
+        # references.
+        def references: () -> Array[::BigIP::Model::Asm::SignaturesReference]
       end
 
       # The changes to one <tt>asm/signatures</tt> in a transaction. Assign a field to set it, and call its
@@ -5875,6 +6501,20 @@ module BigIP
         def rule=: ((String | ::BigIP::Model::later) value) -> void
         # Gives <tt>rule</tt> its default.
         def clear_rule: () -> self
+      end
+
+      # asm/signatures/references.
+      #
+      # Kind <tt>asm/signatures/references</tt>. Access: read.
+      class SignaturesReference < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # type.
+        def `type`: () -> (:cve | :url | String)?
+
+        # value.
+        def value: () -> String?
       end
 
       # asm/sub-violations/evasions.
@@ -5995,6 +6635,20 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksApiProtectionProfileConfigResult?
+      end
+
+      # asm/tasks/api-protection-profile-config/result.
+      #
+      # Kind <tt>asm/tasks/api-protection-profile-config/result</tt>. Access: read.
+      class TasksApiProtectionProfileConfigResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # message.
+        def message: () -> String?
       end
 
       # asm/tasks/apply-policy.
@@ -6021,6 +6675,20 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksApplyPolicyResult?
+      end
+
+      # asm/tasks/apply-policy/result.
+      #
+      # Kind <tt>asm/tasks/apply-policy/result</tt>. Access: read.
+      class TasksApplyPolicyResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # message.
+        def message: () -> String?
       end
 
       # asm/tasks/apply-server-technologies.
@@ -6061,6 +6729,20 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksApplyServerTechnologiesResult?
+      end
+
+      # asm/tasks/apply-server-technologies/result.
+      #
+      # Kind <tt>asm/tasks/apply-server-technologies/result</tt>. Access: read.
+      class TasksApplyServerTechnologiesResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # message.
+        def message: () -> String?
       end
 
       # asm/tasks/associate-idl-files-to-graphql-profile.
@@ -6090,6 +6772,20 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksAssociateIdlFilesToGraphqlProfileResult?
+      end
+
+      # asm/tasks/associate-idl-files-to-graphql-profile/result.
+      #
+      # Kind <tt>asm/tasks/associate-idl-files-to-graphql-profile/result</tt>. Access: read.
+      class TasksAssociateIdlFilesToGraphqlProfileResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # message.
+        def message: () -> String?
       end
 
       # asm/tasks/associate-json-validation-files-to-json-profile.
@@ -6126,6 +6822,23 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksAssociateJsonValidationFilesToJsonProfileResult?
+      end
+
+      # asm/tasks/associate-json-validation-files-to-json-profile/result.
+      #
+      # Kind <tt>asm/tasks/associate-json-validation-files-to-json-profile/result</tt>. Access: read.
+      class TasksAssociateJsonValidationFilesToJsonProfileResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # message.
+        def message: () -> String?
+
+        # missing-files.
+        def missing_files: () -> Array[String]?
       end
 
       # asm/tasks/associate-xml-validation-files-to-xml-profile.
@@ -6162,6 +6875,23 @@ module BigIP
 
         # xml-validation-files.
         def xml_validation_files: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksAssociateXmlValidationFilesToXmlProfileResult?
+      end
+
+      # asm/tasks/associate-xml-validation-files-to-xml-profile/result.
+      #
+      # Kind <tt>asm/tasks/associate-xml-validation-files-to-xml-profile/result</tt>. Access: read.
+      class TasksAssociateXmlValidationFilesToXmlProfileResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # message.
+        def message: () -> String?
+
+        # missing-files.
+        def missing_files: () -> Array[String]?
       end
 
       # asm/tasks/bulk.
@@ -6204,6 +6934,54 @@ module BigIP
         # transaction. Default: <tt>true</tt>.
         def transaction: () -> bool?
         def transaction?: () -> bool
+
+        # commands.
+        def commands: () -> Array[::BigIP::Model::Asm::TasksBulkCommand]
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksBulkResult?
+      end
+
+      # asm/tasks/bulk/commands.
+      #
+      # Kind <tt>asm/tasks/bulk/commands</tt>. Access: read.
+      class TasksBulkCommand < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # method.
+        def method_value: () -> String?
+
+        # uri.
+        def uri: () -> String?
+
+        # body.
+        def body: () -> ::BigIP::Model::Asm::TasksBulkCommandBody?
+      end
+
+      # asm/tasks/bulk/commands/body.
+      #
+      # Kind <tt>asm/tasks/bulk/commands/body</tt>. Access: read.
+      class TasksBulkCommandBody < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # enforcement-mode.
+        def enforcement_mode: () -> (:blocking | :enforce_urls_in_list | :ignore_urls_in_list | :transparent | String)?
+      end
+
+      # asm/tasks/bulk/result.
+      #
+      # Kind <tt>asm/tasks/bulk/result</tt>. Access: read.
+      class TasksBulkResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # file-size.
+        def file_size: () -> Integer?
+
+        # message.
+        def message: () -> String?
       end
 
       # asm/tasks/check-signatures.
@@ -6233,6 +7011,24 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksCheckSignaturesResult?
+      end
+
+      # asm/tasks/check-signatures/result.
+      #
+      # Kind <tt>asm/tasks/check-signatures/result</tt>. Access: read.
+      class TasksCheckSignaturesResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # message.
+        def message: () -> String?
+
+        # updates-available.
+        def updates_available: () -> bool?
+        def updates_available?: () -> bool
       end
 
       # asm/tasks/check-threat-campaigns.
@@ -6262,6 +7058,24 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksCheckThreatCampaignsResult?
+      end
+
+      # asm/tasks/check-threat-campaigns/result.
+      #
+      # Kind <tt>asm/tasks/check-threat-campaigns/result</tt>. Access: read.
+      class TasksCheckThreatCampaignsResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # message.
+        def message: () -> String?
+
+        # updates-available.
+        def updates_available: () -> bool?
+        def updates_available?: () -> bool
       end
 
       # asm/tasks/export-data-protection.
@@ -6298,6 +7112,26 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksExportDataProtectionResult?
+      end
+
+      # asm/tasks/export-data-protection/result.
+      #
+      # Kind <tt>asm/tasks/export-data-protection/result</tt>. Access: read.
+      class TasksExportDataProtectionResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # file.
+        def file: () -> String?
+
+        # file-size.
+        def file_size: () -> Integer?
+
+        # message.
+        def message: () -> String?
       end
 
       # asm/tasks/export-policy.
@@ -6356,6 +7190,9 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksExportPolicyResult?
       end
 
       # asm/tasks/export-policy-template.
@@ -6396,6 +7233,43 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksExportPolicyTemplateResult?
+      end
+
+      # asm/tasks/export-policy-template/result.
+      #
+      # Kind <tt>asm/tasks/export-policy-template/result</tt>. Access: read.
+      class TasksExportPolicyTemplateResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # file.
+        def file: () -> String?
+
+        # file-size.
+        def file_size: () -> Integer?
+
+        # message.
+        def message: () -> String?
+      end
+
+      # asm/tasks/export-policy/result.
+      #
+      # Kind <tt>asm/tasks/export-policy/result</tt>. Access: read.
+      class TasksExportPolicyResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # file.
+        def file: () -> String?
+
+        # file-size.
+        def file_size: () -> Integer?
+
+        # message.
+        def message: () -> String?
       end
 
       # asm/tasks/export-requests.
@@ -6442,6 +7316,23 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksExportRequestsResult?
+      end
+
+      # asm/tasks/export-requests/result.
+      #
+      # Kind <tt>asm/tasks/export-requests/result</tt>. Access: read.
+      class TasksExportRequestsResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # file.
+        def file: () -> String?
+
+        # file-size.
+        def file_size: () -> Integer?
       end
 
       # asm/tasks/export-signatures.
@@ -6494,6 +7385,26 @@ module BigIP
 
         # tag.
         def tag: () -> String?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksExportSignaturesResult?
+      end
+
+      # asm/tasks/export-signatures/result.
+      #
+      # Kind <tt>asm/tasks/export-signatures/result</tt>. Access: read.
+      class TasksExportSignaturesResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # file.
+        def file: () -> String?
+
+        # file-size.
+        def file_size: () -> Integer?
+
+        # message.
+        def message: () -> String?
       end
 
       # asm/tasks/export-suggestions.
@@ -6530,6 +7441,23 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksExportSuggestionsResult?
+      end
+
+      # asm/tasks/export-suggestions/result.
+      #
+      # Kind <tt>asm/tasks/export-suggestions/result</tt>. Access: read.
+      class TasksExportSuggestionsResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # file-size.
+        def file_size: () -> Integer?
+
+        # suggestions.
+        def suggestions: () -> String?
       end
 
       # asm/tasks/export-to-file.
@@ -6582,6 +7510,23 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksExportToFileResult?
+      end
+
+      # asm/tasks/export-to-file/result.
+      #
+      # Kind <tt>asm/tasks/export-to-file/result</tt>. Access: read.
+      class TasksExportToFileResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # file.
+        def file: () -> String?
+
+        # file-size.
+        def file_size: () -> Integer?
       end
 
       # asm/tasks/get-vulnerability-assessment-subscriptions.
@@ -6611,6 +7556,23 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksGetVulnerabilityAssessmentSubscriptionsResult?
+      end
+
+      # asm/tasks/get-vulnerability-assessment-subscriptions/result.
+      #
+      # Kind <tt>asm/tasks/get-vulnerability-assessment-subscriptions/result</tt>. Access: read.
+      class TasksGetVulnerabilityAssessmentSubscriptionsResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # message.
+        def message: () -> String?
+
+        # subscriptions.
+        def subscriptions: () -> Array[String]?
       end
 
       # asm/tasks/import-certificate.
@@ -6659,6 +7621,20 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksImportCertificateResult?
+      end
+
+      # asm/tasks/import-certificate/result.
+      #
+      # Kind <tt>asm/tasks/import-certificate/result</tt>. Access: read.
+      class TasksImportCertificateResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # message.
+        def message: () -> String?
       end
 
       # asm/tasks/import-data-protection.
@@ -6706,6 +7682,20 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksImportDataProtectionResult?
+      end
+
+      # asm/tasks/import-data-protection/result.
+      #
+      # Kind <tt>asm/tasks/import-data-protection/result</tt>. Access: read.
+      class TasksImportDataProtectionResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # message.
+        def message: () -> String?
       end
 
       # asm/tasks/import-open-api.
@@ -6772,6 +7762,20 @@ module BigIP
 
         # username.
         def username: () -> String?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksImportOpenApiResult?
+      end
+
+      # asm/tasks/import-open-api/result.
+      #
+      # Kind <tt>asm/tasks/import-open-api/result</tt>. Access: read.
+      class TasksImportOpenApiResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # message.
+        def message: () -> String?
       end
 
       # asm/tasks/import-policy.
@@ -6831,6 +7835,9 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksImportPolicyResult?
       end
 
       # asm/tasks/import-policy-template.
@@ -6876,6 +7883,38 @@ module BigIP
 
         # title.
         def title: () -> String?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksImportPolicyTemplateResult?
+      end
+
+      # asm/tasks/import-policy-template/result.
+      #
+      # Kind <tt>asm/tasks/import-policy-template/result</tt>. Access: read.
+      class TasksImportPolicyTemplateResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # message.
+        def message: () -> String?
+      end
+
+      # asm/tasks/import-policy/result.
+      #
+      # Kind <tt>asm/tasks/import-policy/result</tt>. Access: read.
+      class TasksImportPolicyResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # allow-parent-policy.
+        def allow_parent_policy: () -> bool?
+        def allow_parent_policy?: () -> bool
+
+        # message.
+        def message: () -> String?
+
+        # policy-attributes.
+        def policy_attributes: () -> String?
       end
 
       # asm/tasks/import-vulnerabilities.
@@ -6932,6 +7971,26 @@ module BigIP
 
         # subscription-id.
         def subscription_id: () -> String?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksImportVulnerabilitiesResult?
+      end
+
+      # asm/tasks/import-vulnerabilities/result.
+      #
+      # Kind <tt>asm/tasks/import-vulnerabilities/result</tt>. Access: read.
+      class TasksImportVulnerabilitiesResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # message.
+        def message: () -> String?
+
+        # total-vulnerability-count.
+        def total_vulnerability_count: () -> Integer?
+
+        # vulnerable-hosts.
+        def vulnerable_hosts: () -> Array[String]?
       end
 
       # asm/tasks/initiate-vulnerability-assessment.
@@ -6964,6 +8023,23 @@ module BigIP
 
         # subscription-id.
         def subscription_id: () -> String?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksInitiateVulnerabilityAssessmentResult?
+      end
+
+      # asm/tasks/initiate-vulnerability-assessment/result.
+      #
+      # Kind <tt>asm/tasks/initiate-vulnerability-assessment/result</tt>. Access: read.
+      class TasksInitiateVulnerabilityAssessmentResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # message.
+        def message: () -> String?
+
+        # scan-id.
+        def scan_id: () -> String?
       end
 
       # asm/tasks/policy-diff.
@@ -6993,6 +8069,20 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksPolicyDiffResult?
+      end
+
+      # asm/tasks/policy-diff/result.
+      #
+      # Kind <tt>asm/tasks/policy-diff/result</tt>. Access: read.
+      class TasksPolicyDiffResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # message.
+        def message: () -> String?
       end
 
       # asm/tasks/policy-merge.
@@ -7039,6 +8129,20 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksPolicyMergeResult?
+      end
+
+      # asm/tasks/policy-merge/result.
+      #
+      # Kind <tt>asm/tasks/policy-merge/result</tt>. Access: read.
+      class TasksPolicyMergeResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # message.
+        def message: () -> String?
       end
 
       # asm/tasks/resolve-vulnerabilities.
@@ -7079,6 +8183,20 @@ module BigIP
 
         # vulnerability-references.
         def vulnerability_references: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksResolveVulnerabilitiesResult?
+      end
+
+      # asm/tasks/resolve-vulnerabilities/result.
+      #
+      # Kind <tt>asm/tasks/resolve-vulnerabilities/result</tt>. Access: read.
+      class TasksResolveVulnerabilitiesResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # message.
+        def message: () -> String?
       end
 
       # asm/tasks/terminate-vulnerability-assessment.
@@ -7108,6 +8226,20 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksTerminateVulnerabilityAssessmentResult?
+      end
+
+      # asm/tasks/terminate-vulnerability-assessment/result.
+      #
+      # Kind <tt>asm/tasks/terminate-vulnerability-assessment/result</tt>. Access: read.
+      class TasksTerminateVulnerabilityAssessmentResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # message.
+        def message: () -> String?
       end
 
       # asm/tasks/update-enforcer.
@@ -7137,6 +8269,20 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksUpdateEnforcerResult?
+      end
+
+      # asm/tasks/update-enforcer/result.
+      #
+      # Kind <tt>asm/tasks/update-enforcer/result</tt>. Access: read.
+      class TasksUpdateEnforcerResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # message.
+        def message: () -> String?
       end
 
       # asm/tasks/update-signatures.
@@ -7184,6 +8330,20 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksUpdateSignaturesResult?
+      end
+
+      # asm/tasks/update-signatures/result.
+      #
+      # Kind <tt>asm/tasks/update-signatures/result</tt>. Access: read.
+      class TasksUpdateSignaturesResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # message.
+        def message: () -> String?
       end
 
       # asm/tasks/update-threat-campaigns.
@@ -7227,6 +8387,20 @@ module BigIP
 
         # status-enums.
         def status_enums: () -> Array[String]?
+
+        # result.
+        def result: () -> ::BigIP::Model::Asm::TasksUpdateThreatCampaignsResult?
+      end
+
+      # asm/tasks/update-threat-campaigns/result.
+      #
+      # Kind <tt>asm/tasks/update-threat-campaigns/result</tt>. Access: read.
+      class TasksUpdateThreatCampaignsResult < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # message.
+        def message: () -> String?
       end
 
       # asm/threat-campaign-statuses.

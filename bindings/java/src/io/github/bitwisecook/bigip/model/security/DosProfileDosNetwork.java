@@ -83,4 +83,26 @@ public final class DosProfileDosNetwork extends TypedObject implements Named<Dos
     public OptionalLong multiplierMitigationPercentage() {
         return readInteger("multiplier-mitigation-percentage");
     }
+
+    /**
+     * dynamic-signatures.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DosProfileDosNetworkDynamicSignatures> dynamicSignatures() {
+        return readBlock("dynamic-signatures", DosProfileDosNetworkDynamicSignatures.class);
+    }
+
+    /**
+     * network-attack-vector.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DosProfileDosNetworkNetworkAttackVector> networkAttackVector() {
+        return readBlock("network-attack-vector", DosProfileDosNetworkNetworkAttackVector.class);
+    }
 }

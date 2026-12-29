@@ -137,4 +137,70 @@ public final class LsnLogProfile extends TypedObject implements Named<LsnLogProf
     public Optional<Boolean> subscriberId() {
         return readFlag("subscriber-id");
     }
+
+    /**
+     * end-inbound-session.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LsnLogProfileEndInboundSession> endInboundSession() {
+        return readBlock("end-inbound-session", LsnLogProfileEndInboundSession.class);
+    }
+
+    /**
+     * end-outbound-session.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LsnLogProfileEndOutboundSession> endOutboundSession() {
+        return readBlock("end-outbound-session", LsnLogProfileEndOutboundSession.class);
+    }
+
+    /**
+     * errors.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LsnLogProfileErrors> errors() {
+        return readBlock("errors", LsnLogProfileErrors.class);
+    }
+
+    /**
+     * quota-exceeded.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LsnLogProfileQuotaExceeded> quotaExceeded() {
+        return readBlock("quota-exceeded", LsnLogProfileQuotaExceeded.class);
+    }
+
+    /**
+     * start-inbound-session.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LsnLogProfileStartInboundSession> startInboundSession() {
+        return readBlock("start-inbound-session", LsnLogProfileStartInboundSession.class);
+    }
+
+    /**
+     * start-outbound-session.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LsnLogProfileStartOutboundSession> startOutboundSession() {
+        return readBlock("start-outbound-session", LsnLogProfileStartOutboundSession.class);
+    }
 }

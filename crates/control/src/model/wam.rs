@@ -84,6 +84,14 @@ impl<'v> AdPolicy<'v> {
     pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
+
+    /// ads.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ads(&self) -> Result<BTreeMap<&'v str, AdPolicyAd<'v>>, Error> {
+        self.0.block_map("ads")
+    }
 }
 
 words! {
@@ -91,6 +99,49 @@ words! {
     AdPolicyAdInsertionOrder {
         Random = "random",
         Sequential = "sequential",
+    }
+}
+
+read_kind! {
+    /// wam/ad-policy/ads.
+    ///
+    /// Kind `wam/ad-policy/ads`. Access: read.
+    AdPolicyAd, "wam/ad-policy/ads", Read
+}
+
+impl<'v> AdPolicyAd<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// preroll. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn preroll(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("preroll")
+    }
+
+    /// url.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("url")
     }
 }
 
@@ -326,6 +377,14 @@ impl<'v> Application<'v> {
     pub fn send_metadata(&self) -> Result<Option<ApplicationSendMetadata>, Error> {
         self.0.word("send-metadata")
     }
+
+    /// hosts.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn hosts(&self) -> Result<BTreeMap<&'v str, ApplicationHost<'v>>, Error> {
+        self.0.block_map("hosts")
+    }
 }
 
 words! {
@@ -376,6 +435,65 @@ words! {
         Never = "never",
         Always = "always",
         Uncompressed = "uncompressed",
+    }
+}
+
+read_kind! {
+    /// wam/application/hosts.
+    ///
+    /// Kind `wam/application/hosts`. Access: read.
+    ApplicationHost, "wam/application/hosts", Read
+}
+
+impl<'v> ApplicationHost<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// code.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn code(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("code")
+    }
+
+    /// subdomain-number-of-http.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subdomain_number_of_http(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("subdomain-number-of-http")
+    }
+
+    /// subdomain-number-of-https.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subdomain_number_of_https(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("subdomain-number-of-https")
+    }
+
+    /// subdomain-prefix. Default: `wa`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subdomain_prefix(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("subdomain-prefix")
     }
 }
 
@@ -513,6 +631,22 @@ impl<'v> ObjectType<'v> {
     pub fn symmetric_compression(&self) -> Result<Option<bool>, Error> {
         self.0.flag("symmetric-compression")
     }
+
+    /// extensions.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn extensions(&self) -> Result<BTreeMap<&'v str, ObjectTypeExtension<'v>>, Error> {
+        self.0.block_map("extensions")
+    }
+
+    /// mime-types.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mime_types(&self) -> Result<BTreeMap<&'v str, ObjectTypeMimeType<'v>>, Error> {
+        self.0.block_map("mime-types")
+    }
 }
 
 words! {
@@ -520,6 +654,60 @@ words! {
     ObjectTypeCompression {
         Disabled = "disabled",
         PolicyControlled = "policy-controlled",
+    }
+}
+
+read_kind! {
+    /// wam/object-type/extensions.
+    ///
+    /// Kind `wam/object-type/extensions`. Access: read.
+    ObjectTypeExtension, "wam/object-type/extensions", Read
+}
+
+impl<'v> ObjectTypeExtension<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+}
+
+read_kind! {
+    /// wam/object-type/mime-types.
+    ///
+    /// Kind `wam/object-type/mime-types`. Access: read.
+    ObjectTypeMimeType, "wam/object-type/mime-types", Read
+}
+
+impl<'v> ObjectTypeMimeType<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
     }
 }
 
@@ -1467,6 +1655,14 @@ impl<'v> PolicyNodes<'v> {
     pub fn webp_quality(&self) -> Result<Option<i64>, Error> {
         self.0.integer("webp-quality")
     }
+
+    /// values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn values(&self) -> Result<BTreeMap<&'v str, PolicyNodesValue<'v>>, Error> {
+        self.0.block_map("values")
+    }
 }
 
 words! {
@@ -1969,6 +2165,16 @@ impl<'v> PolicyNodesInvalidationsCacheContent<'v> {
     pub fn value_case_sensitive(&self) -> Result<Option<bool>, Error> {
         self.0.flag("value-case-sensitive")
     }
+
+    /// values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn values(
+        &self,
+    ) -> Result<BTreeMap<&'v str, PolicyNodesInvalidationsCacheContentValue<'v>>, Error> {
+        self.0.block_map("values")
+    }
 }
 
 words! {
@@ -1984,6 +2190,57 @@ words! {
     PolicyNodesInvalidationsCacheContentRequestDataDirection {
         LeftToRight = "left-to-right",
         RightToLeft = "right-to-left",
+    }
+}
+
+read_kind! {
+    /// wam/policy/nodes/invalidations/cache-content/values.
+    ///
+    /// Kind `wam/policy/nodes/invalidations/cache-content/values`. Access: read.
+    PolicyNodesInvalidationsCacheContentValue, "wam/policy/nodes/invalidations/cache-content/values", Read
+}
+
+impl<'v> PolicyNodesInvalidationsCacheContentValue<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// can-be-empty. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn can_be_empty(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("can-be-empty")
+    }
+
+    /// can-be-missing. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn can_be_missing(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("can-be-missing")
+    }
+
+    /// invert-match. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn invert_match(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("invert-match")
     }
 }
 
@@ -2060,6 +2317,65 @@ impl<'v> PolicyNodesInvalidationsRequest<'v> {
     pub fn value_case_sensitive(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("value-case-sensitive")
     }
+
+    /// values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn values(&self) -> Result<Option<PolicyNodesInvalidationsRequestValues<'v>>, Error> {
+        self.0.block("values")
+    }
+}
+
+read_kind! {
+    /// wam/policy/nodes/invalidations/request/values.
+    ///
+    /// Kind `wam/policy/nodes/invalidations/request/values`. Access: read.
+    PolicyNodesInvalidationsRequestValues, "wam/policy/nodes/invalidations/request/values", Read
+}
+
+impl<'v> PolicyNodesInvalidationsRequestValues<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// can-be-empty. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn can_be_empty(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("can-be-empty")
+    }
+
+    /// can-be-missing. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn can_be_missing(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("can-be-missing")
+    }
+
+    /// invert-match. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn invert_match(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("invert-match")
+    }
 }
 
 read_kind! {
@@ -2135,6 +2451,14 @@ impl<'v> PolicyNodesMatching<'v> {
     pub fn value_case_sensitive(&self) -> Result<Option<bool>, Error> {
         self.0.flag("value-case-sensitive")
     }
+
+    /// values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn values(&self) -> Result<BTreeMap<&'v str, PolicyNodesMatchingValue<'v>>, Error> {
+        self.0.block_map("values")
+    }
 }
 
 words! {
@@ -2142,6 +2466,57 @@ words! {
     PolicyNodesMatchingArgDirection {
         LeftToRight = "left-to-right",
         RightToLeft = "right-to-left",
+    }
+}
+
+read_kind! {
+    /// wam/policy/nodes/matching/values.
+    ///
+    /// Kind `wam/policy/nodes/matching/values`. Access: read.
+    PolicyNodesMatchingValue, "wam/policy/nodes/matching/values", Read
+}
+
+impl<'v> PolicyNodesMatchingValue<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// can-be-empty. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn can_be_empty(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("can-be-empty")
+    }
+
+    /// can-be-missing. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn can_be_missing(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("can-be-missing")
+    }
+
+    /// invert-match. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn invert_match(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("invert-match")
     }
 }
 
@@ -2218,6 +2593,14 @@ impl<'v> PolicyNodesProxy<'v> {
     pub fn value_case_sensitive(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("value-case-sensitive")
     }
+
+    /// values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn values(&self) -> Result<Option<PolicyNodesProxyValues<'v>>, Error> {
+        self.0.block("values")
+    }
 }
 
 read_kind! {
@@ -2292,6 +2675,116 @@ impl<'v> PolicyNodesProxyOverride<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn value_case_sensitive(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("value-case-sensitive")
+    }
+
+    /// values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn values(&self) -> Result<Option<PolicyNodesProxyOverrideValues<'v>>, Error> {
+        self.0.block("values")
+    }
+}
+
+read_kind! {
+    /// wam/policy/nodes/proxy-override/values.
+    ///
+    /// Kind `wam/policy/nodes/proxy-override/values`. Access: read.
+    PolicyNodesProxyOverrideValues, "wam/policy/nodes/proxy-override/values", Read
+}
+
+impl<'v> PolicyNodesProxyOverrideValues<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// can-be-empty. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn can_be_empty(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("can-be-empty")
+    }
+
+    /// can-be-missing. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn can_be_missing(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("can-be-missing")
+    }
+
+    /// invert-match. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn invert_match(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("invert-match")
+    }
+}
+
+read_kind! {
+    /// wam/policy/nodes/proxy/values.
+    ///
+    /// Kind `wam/policy/nodes/proxy/values`. Access: read.
+    PolicyNodesProxyValues, "wam/policy/nodes/proxy/values", Read
+}
+
+impl<'v> PolicyNodesProxyValues<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// can-be-empty. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn can_be_empty(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("can-be-empty")
+    }
+
+    /// can-be-missing. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn can_be_missing(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("can-be-missing")
+    }
+
+    /// invert-match. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn invert_match(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("invert-match")
     }
 }
 
@@ -2471,6 +2964,57 @@ words! {
 }
 
 read_kind! {
+    /// wam/policy/nodes/values.
+    ///
+    /// Kind `wam/policy/nodes/values`. Access: read.
+    PolicyNodesValue, "wam/policy/nodes/values", Read
+}
+
+impl<'v> PolicyNodesValue<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// can-be-empty.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn can_be_empty(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("can-be-empty")
+    }
+
+    /// can-be-missing.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn can_be_missing(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("can-be-missing")
+    }
+
+    /// invert-match.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn invert_match(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("invert-match")
+    }
+}
+
+read_kind! {
     /// wam/policy/nodes/variation.
     ///
     /// Kind `wam/policy/nodes/variation`. Access: read.
@@ -2559,6 +3103,14 @@ impl<'v> PolicyNodesVariation<'v> {
     pub fn value_case_sensitive(&self) -> Result<Option<bool>, Error> {
         self.0.flag("value-case-sensitive")
     }
+
+    /// values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn values(&self) -> Result<BTreeMap<&'v str, PolicyNodesVariationValue<'v>>, Error> {
+        self.0.block_map("values")
+    }
 }
 
 words! {
@@ -2566,6 +3118,81 @@ words! {
     PolicyNodesVariationArgDirection {
         LeftToRight = "left-to-right",
         RightToLeft = "right-to-left",
+    }
+}
+
+read_kind! {
+    /// wam/policy/nodes/variation/values.
+    ///
+    /// Kind `wam/policy/nodes/variation/values`. Access: read.
+    PolicyNodesVariationValue, "wam/policy/nodes/variation/values", Read
+}
+
+impl<'v> PolicyNodesVariationValue<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// cache-as.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cache_as(&self) -> Result<Option<PolicyNodesVariationValueCacheAs>, Error> {
+        self.0.word("cache-as")
+    }
+
+    /// can-be-empty. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn can_be_empty(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("can-be-empty")
+    }
+
+    /// can-be-missing. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn can_be_missing(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("can-be-missing")
+    }
+
+    /// match-all. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn match_all(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("match-all")
+    }
+
+    /// invert-match.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn invert_match(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("invert-match")
+    }
+}
+
+words! {
+    /// The words of `cache-as` of `wam/policy/nodes/variation/values`.
+    PolicyNodesVariationValueCacheAs {
+        Same = "same",
+        Different = "different",
     }
 }
 

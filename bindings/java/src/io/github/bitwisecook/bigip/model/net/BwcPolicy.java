@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -217,5 +218,16 @@ public final class BwcPolicy extends TypedObject implements Named<BwcPolicy> {
      */
     public Optional<String> trafficPriorityMap() {
         return readText("traffic-priority-map");
+    }
+
+    /**
+     * categories.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, BwcPolicyCategory> categories() {
+        return readParts("categories", BwcPolicyCategory.class);
     }
 }

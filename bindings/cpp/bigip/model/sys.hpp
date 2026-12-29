@@ -50,11 +50,13 @@ class ApplicationCustomStat;
 class ApplicationService;
 class ApplicationTemplate;
 class ApplicationTemplateAction;
+class ApplicationTemplateActionDefinition;
 class AutoscaleGroup;
 class Availability;
 class ClassificationSignature;
 class Clock;
 class Cluster;
+class ClusterMember;
 class Config;
 class ConfigDiff;
 class Connection;
@@ -70,6 +72,7 @@ class CryptoCertOrderManager;
 class CryptoCertValidationResponseOcsp;
 class CryptoCertValidatorCrl;
 class CryptoCertValidatorOcsp;
+class CryptoCertApiRawValues;
 class CryptoCertCertValidator;
 class CryptoCheckCert;
 class CryptoClient;
@@ -79,9 +82,11 @@ class CryptoEncryptedAttributes;
 class CryptoFipsByHandle;
 class CryptoFipsExternalHsm;
 class CryptoFipsKey;
+class CryptoFipsKeyApiRawValues;
 class CryptoFipsNethsmPartition;
 class CryptoKey;
 class CryptoKeyAcmeProvider;
+class CryptoKeyAcmeProviderApiRawValues;
 class CryptoKeyCertOrderManager;
 class CryptoMasterKey;
 class CryptoPkcs12;
@@ -103,6 +108,7 @@ class DiagsIhealthRequest;
 class DiagsIhealthResult;
 class DiskApplicationVolume;
 class DiskDirectory;
+class DiskDirectoryApiRawValues;
 class DiskLogicalDisk;
 class Dns;
 class DynadInstrumentation;
@@ -111,9 +117,11 @@ class DynadRpm;
 class DynadSettings;
 class DynadStatus;
 class EcmCloudProvider;
+class EcmCloudProviderPropertyTemplate;
 class EcmConfig;
 class EcmRegister;
 class Failover;
+class FailoverApiRawValues;
 class FeatureModule;
 class FileApacheSslCert;
 class FileApacheSslCertBundleCertificate;
@@ -145,7 +153,11 @@ class FpgaInfo;
 class FpgaTurboflexProfile;
 class Geoip;
 class GlobalSettings;
+class GlobalSettingsRemoteHost;
 class HaGroup;
+class HaGroupCluster;
+class HaGroupPool;
+class HaGroupTrunk;
 class HaStatus;
 class Hardware;
 class HostInfo;
@@ -156,11 +168,14 @@ class IcallEvent;
 class IcallHandlerPeriodic;
 class IcallHandlerPerpetual;
 class IcallHandlerPerpetualSubscription;
+class IcallHandlerPerpetualSubscriptionFilter;
 class IcallHandlerTriggered;
 class IcallHandlerTriggeredSubscription;
+class IcallHandlerTriggeredSubscriptionFilter;
 class IcallIstatsTrigger;
 class IcallPublisher;
 class IcallScript;
+class IcallScriptEvent;
 class IcmpStat;
 class IcontrolSoap;
 class IntegrityStatusCheck;
@@ -184,6 +199,7 @@ class LogConfigDestinationRemoteSyslog;
 class LogConfigDestinationSplunk;
 class LogConfigFilter;
 class LogConfigPublisher;
+class LogConfigPublisherDestination;
 class LogRotate;
 class LtcfgClass;
 class LtcfgClassField;
@@ -191,6 +207,7 @@ class LtcfgInstance;
 class LtcfgInstanceField;
 class MacAddress;
 class ManagementDhcp;
+class ManagementDhcpSupersedeOptions;
 class ManagementIp;
 class ManagementOvsdb;
 class ManagementProxyConfig;
@@ -214,6 +231,7 @@ class PerformanceThroughput;
 class PfmanConsumer;
 class PfmanDevice;
 class PptpCallInfo;
+class PptpCallInfoApiRawValues;
 class ProcInfo;
 class Provision;
 class PvaTraffic;
@@ -224,6 +242,8 @@ class Ready;
 class RestrictedModule;
 class Scriptd;
 class Service;
+class ServiceApiRawValues;
+class ServiceSysServiceId;
 class SflowDataSourceHttp;
 class SflowDataSourceInterface;
 class SflowDataSourceSystem;
@@ -236,8 +256,12 @@ class SflowReceiver;
 class SmtpServer;
 class Snmp;
 class SnmpCommunities;
+class SnmpDiskMonitor;
+class SnmpProcessMonitor;
 class SnmpTraps;
 class SnmpUsers;
+class SnmpV1Trap;
+class SnmpV2Trap;
 class SoftwareBlockDeviceHotfix;
 class SoftwareBlockDeviceImage;
 class SoftwareDryRunHotfix;
@@ -249,10 +273,12 @@ class SoftwareStatus;
 class SoftwareUpdate;
 class SoftwareUpdateStatus;
 class SoftwareVolume;
+class SoftwareVolumeMedia;
 class Sshd;
 class StateMirroring;
 class SyncSysFiles;
 class Syslog;
+class SyslogRemoteServer;
 class TmmInfo;
 class TmmTraffic;
 class Traffic;
@@ -265,6 +291,7 @@ class Ucs;
 class UrlDbDownloadResult;
 class UrlDbDownloadSchedule;
 class UrlDbUrlCategory;
+class UrlDbUrlCategoryUrl;
 class Version;
 
 /**
@@ -648,6 +675,39 @@ class ApplicationTemplateAction : public ::bigip::model::Typed<ApplicationTempla
     ::std::optional<::std::string> presentation() const { return text_("presentation"); }
     /** role-acl. */
     ::std::optional<::std::vector<::std::string>> role_acl() const { return list_<::std::string>("role-acl"); }
+    /** definition. */
+    ::bigip::model::Block<::bigip::model::sys::ApplicationTemplateActionDefinition> definition() const {
+        return block_<::bigip::model::sys::ApplicationTemplateActionDefinition>(
+            "definition", "sys/application/template/actions/definition");
+    }
+};
+
+/**
+ * sys/application/template/actions/definition.
+ *
+ * Kind `sys/application/template/actions/definition`. Access: read.
+ */
+class ApplicationTemplateActionDefinition : public ::bigip::model::Typed<ApplicationTemplateActionDefinition> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/application/template/actions/definition";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApplicationTemplateActionDefinition(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApplicationTemplateActionDefinition>(::std::move(view), observation) {}
+    /** html-help. */
+    ::std::optional<::std::string> html_help() const { return text_("html-help"); }
+    /** implementation. */
+    ::std::optional<::std::vector<::std::string>> implementation() const {
+        return list_<::std::string>("implementation");
+    }
+    /** presentation. */
+    ::std::optional<::std::vector<::std::string>> presentation() const { return list_<::std::string>("presentation"); }
+    /** role-acl. */
+    ::std::optional<::std::vector<::std::string>> role_acl() const { return list_<::std::string>("role-acl"); }
+    /** run-as. */
+    ::std::optional<::std::string> run_as() const { return text_("run-as"); }
 };
 
 /**
@@ -748,6 +808,34 @@ class Cluster : public ::bigip::model::Typed<Cluster> {
     ::std::optional<bool> min_up_members_enabled() const { return flag_("min-up-members-enabled"); }
     /** alt-address. */
     ::std::optional<::bigip::Network> alt_address() const { return network_("alt-address"); }
+    /** members. */
+    ::bigip::model::Parts<::bigip::model::sys::ClusterMember> members() const {
+        return block_map_<::bigip::model::sys::ClusterMember>("members", "sys/cluster/members");
+    }
+};
+
+/**
+ * sys/cluster/members.
+ *
+ * Kind `sys/cluster/members`. Access: read.
+ */
+class ClusterMember : public ::bigip::model::Typed<ClusterMember> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/cluster/members";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ClusterMember(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ClusterMember>(::std::move(view), observation) {}
+    /** address. */
+    ::std::optional<::bigip::Address> address() const { return address_("address"); }
+    /** enabled. Default: `true`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** priming. Default: `disabled`. */
+    ::std::optional<bool> priming() const { return flag_("priming"); }
+    /** alt-address. */
+    ::std::optional<::bigip::Address> alt_address() const { return address_("alt-address"); }
 };
 
 /**
@@ -1184,6 +1272,10 @@ class CryptoCert : public ::bigip::model::Typed<CryptoCert> {
     }
     /** fingerprint. */
     ::std::optional<::std::string> fingerprint() const { return text_("fingerprint"); }
+    /** api-raw-values. */
+    ::bigip::model::Block<::bigip::model::sys::CryptoCertApiRawValues> api_raw_values() const {
+        return block_<::bigip::model::sys::CryptoCertApiRawValues>("api-raw-values", "sys/crypto/cert/api-raw-values");
+    }
 };
 
 /** The words of `authority` of `sys/crypto/cert-order-manager`. A field gives them as a bigip::model::Word. */
@@ -1374,6 +1466,32 @@ class CryptoCertValidatorOcsp : public ::bigip::model::Typed<CryptoCertValidator
     ::bigip::model::Link<::bigip::model::sys::FileSslCert> trusted_responders() const {
         return link_<::bigip::model::sys::FileSslCert>("trusted-responders");
     }
+};
+
+/**
+ * sys/crypto/cert/api-raw-values.
+ *
+ * Kind `sys/crypto/cert/api-raw-values`. Access: read.
+ */
+class CryptoCertApiRawValues : public ::bigip::model::Typed<CryptoCertApiRawValues> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/crypto/cert/api-raw-values";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    CryptoCertApiRawValues(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<CryptoCertApiRawValues>(::std::move(view), observation) {}
+    /** certificate-key-curve-name. */
+    ::std::optional<::std::string> certificate_key_curve_name() const { return text_("certificate-key-curve-name"); }
+    /** certificate-key-size. */
+    ::std::optional<::std::string> certificate_key_size() const { return text_("certificate-key-size"); }
+    /** expiration. */
+    ::std::optional<::std::string> expiration() const { return text_("expiration"); }
+    /** issuer. */
+    ::std::optional<::std::string> issuer() const { return text_("issuer"); }
+    /** public-key-type. */
+    ::std::optional<::std::string> public_key_type() const { return text_("public-key-type"); }
 };
 
 /**
@@ -1624,17 +1742,40 @@ class CryptoFipsExternalHsm : public ::bigip::model::Typed<CryptoFipsExternalHsm
 /**
  * sys/crypto/fips/key.
  *
- * Kind `sys/crypto/fips/key`. Access: refer.
+ * Kind `sys/crypto/fips/key`. Access: read.
  */
 class CryptoFipsKey : public ::bigip::model::Typed<CryptoFipsKey> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "sys/crypto/fips/key";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     CryptoFipsKey(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<CryptoFipsKey>(::std::move(view), observation) {}
+    /** api-raw-values. */
+    ::bigip::model::Block<::bigip::model::sys::CryptoFipsKeyApiRawValues> api_raw_values() const {
+        return block_<::bigip::model::sys::CryptoFipsKeyApiRawValues>("api-raw-values",
+                                                                      "sys/crypto/fips/key/api-raw-values");
+    }
+};
+
+/**
+ * sys/crypto/fips/key/api-raw-values.
+ *
+ * Kind `sys/crypto/fips/key/api-raw-values`. Access: read.
+ */
+class CryptoFipsKeyApiRawValues : public ::bigip::model::Typed<CryptoFipsKeyApiRawValues> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/crypto/fips/key/api-raw-values";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    CryptoFipsKeyApiRawValues(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<CryptoFipsKeyApiRawValues>(::std::move(view), observation) {}
+    /** api-anonymous. */
+    ::std::optional<::std::string> api_anonymous() const { return text_("api-anonymous"); }
 };
 
 /**
@@ -1799,17 +1940,40 @@ class CryptoKey : public ::bigip::model::Typed<CryptoKey> {
 /**
  * sys/crypto/key/acme-provider.
  *
- * Kind `sys/crypto/key/acme-provider`. Access: refer.
+ * Kind `sys/crypto/key/acme-provider`. Access: read.
  */
 class CryptoKeyAcmeProvider : public ::bigip::model::Typed<CryptoKeyAcmeProvider> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "sys/crypto/key/acme-provider";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     CryptoKeyAcmeProvider(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<CryptoKeyAcmeProvider>(::std::move(view), observation) {}
+    /** api-raw-values. */
+    ::bigip::model::Block<::bigip::model::sys::CryptoKeyAcmeProviderApiRawValues> api_raw_values() const {
+        return block_<::bigip::model::sys::CryptoKeyAcmeProviderApiRawValues>(
+            "api-raw-values", "sys/crypto/key/acme-provider/api-raw-values");
+    }
+};
+
+/**
+ * sys/crypto/key/acme-provider/api-raw-values.
+ *
+ * Kind `sys/crypto/key/acme-provider/api-raw-values`. Access: read.
+ */
+class CryptoKeyAcmeProviderApiRawValues : public ::bigip::model::Typed<CryptoKeyAcmeProviderApiRawValues> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/crypto/key/acme-provider/api-raw-values";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    CryptoKeyAcmeProviderApiRawValues(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<CryptoKeyAcmeProviderApiRawValues>(::std::move(view), observation) {}
+    /** api-anonymous. */
+    ::std::optional<::std::string> api_anonymous() const { return text_("api-anonymous"); }
 };
 
 /** The words of `order-type` of `sys/crypto/key/cert-order-manager`. A field gives them as a bigip::model::Word. */
@@ -2715,6 +2879,29 @@ class DiskDirectory : public ::bigip::model::Typed<DiskDirectory> {
         : ::bigip::model::Typed<DiskDirectory>(::std::move(view), observation) {}
     /** new-size. */
     ::std::optional<::std::int64_t> new_size() const { return integer_("new-size"); }
+    /** api-raw-values. */
+    ::bigip::model::Block<::bigip::model::sys::DiskDirectoryApiRawValues> api_raw_values() const {
+        return block_<::bigip::model::sys::DiskDirectoryApiRawValues>("api-raw-values",
+                                                                      "sys/disk/directory/api-raw-values");
+    }
+};
+
+/**
+ * sys/disk/directory/api-raw-values.
+ *
+ * Kind `sys/disk/directory/api-raw-values`. Access: read.
+ */
+class DiskDirectoryApiRawValues : public ::bigip::model::Typed<DiskDirectoryApiRawValues> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/disk/directory/api-raw-values";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DiskDirectoryApiRawValues(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DiskDirectoryApiRawValues>(::std::move(view), observation) {}
+    /** api-anonymous. */
+    ::std::optional<::std::string> api_anonymous() const { return text_("api-anonymous"); }
 };
 
 /** The words of `mode` of `sys/disk/logical-disk`. A field gives them as a bigip::model::Word. */
@@ -2904,6 +3091,33 @@ class EcmCloudProvider : public ::bigip::model::Typed<EcmCloudProvider> {
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
+    /** property-template. */
+    ::bigip::model::Parts<::bigip::model::sys::EcmCloudProviderPropertyTemplate> property_template() const {
+        return block_map_<::bigip::model::sys::EcmCloudProviderPropertyTemplate>(
+            "property-template", "sys/ecm/cloud-provider/property-template");
+    }
+};
+
+/**
+ * sys/ecm/cloud-provider/property-template.
+ *
+ * Kind `sys/ecm/cloud-provider/property-template`. Access: read.
+ */
+class EcmCloudProviderPropertyTemplate : public ::bigip::model::Typed<EcmCloudProviderPropertyTemplate> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/ecm/cloud-provider/property-template";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EcmCloudProviderPropertyTemplate(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EcmCloudProviderPropertyTemplate>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** valid-values. */
+    ::std::optional<::std::vector<::std::string>> valid_values() const { return list_<::std::string>("valid-values"); }
 };
 
 /**
@@ -3022,6 +3236,28 @@ class Failover : public ::bigip::model::Typed<Failover> {
     ::std::optional<bool> standby() const { return flag_("standby"); }
     /** traffic-group. */
     ::std::optional<::std::string> traffic_group() const { return text_("traffic-group"); }
+    /** api-raw-values. */
+    ::bigip::model::Block<::bigip::model::sys::FailoverApiRawValues> api_raw_values() const {
+        return block_<::bigip::model::sys::FailoverApiRawValues>("api-raw-values", "sys/failover/api-raw-values");
+    }
+};
+
+/**
+ * sys/failover/api-raw-values.
+ *
+ * Kind `sys/failover/api-raw-values`. Access: read.
+ */
+class FailoverApiRawValues : public ::bigip::model::Typed<FailoverApiRawValues> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/failover/api-raw-values";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    FailoverApiRawValues(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<FailoverApiRawValues>(::std::move(view), observation) {}
+    /** api-anonymous. */
+    ::std::optional<::std::string> api_anonymous() const { return text_("api-anonymous"); }
 };
 
 /**
@@ -4668,6 +4904,31 @@ class GlobalSettings : public ::bigip::model::Typed<GlobalSettings> {
     ::std::optional<bool> ssh_root_session_limit() const { return flag_("ssh-root-session-limit"); }
     /** ssh-session-limit. Default: `disabled`. */
     ::std::optional<bool> ssh_session_limit() const { return flag_("ssh-session-limit"); }
+    /** remote-host. */
+    ::bigip::model::Parts<::bigip::model::sys::GlobalSettingsRemoteHost> remote_host() const {
+        return block_map_<::bigip::model::sys::GlobalSettingsRemoteHost>("remote-host",
+                                                                         "sys/global-settings/remote-host");
+    }
+};
+
+/**
+ * sys/global-settings/remote-host.
+ *
+ * Kind `sys/global-settings/remote-host`. Access: read.
+ */
+class GlobalSettingsRemoteHost : public ::bigip::model::Typed<GlobalSettingsRemoteHost> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/global-settings/remote-host";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    GlobalSettingsRemoteHost(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<GlobalSettingsRemoteHost>(::std::move(view), observation) {}
+    /** addr. */
+    ::std::optional<::bigip::Address> addr() const { return address_("addr"); }
+    /** hostname. */
+    ::std::optional<::std::string> hostname() const { return text_("hostname"); }
 };
 
 /**
@@ -4696,6 +4957,114 @@ class HaGroup : public ::bigip::model::Typed<HaGroup> {
     ::std::optional<bool> disabled() const { return flag_("disabled"); }
     /** enabled. Default: `true`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** clusters. */
+    ::bigip::model::Parts<::bigip::model::sys::HaGroupCluster> clusters() const {
+        return block_map_<::bigip::model::sys::HaGroupCluster>("clusters", "sys/ha-group/clusters");
+    }
+    /** pools. */
+    ::bigip::model::Parts<::bigip::model::sys::HaGroupPool> pools() const {
+        return block_map_<::bigip::model::sys::HaGroupPool>("pools", "sys/ha-group/pools");
+    }
+    /** trunks. */
+    ::bigip::model::Parts<::bigip::model::sys::HaGroupTrunk> trunks() const {
+        return block_map_<::bigip::model::sys::HaGroupTrunk>("trunks", "sys/ha-group/trunks");
+    }
+};
+
+/**
+ * sys/ha-group/clusters.
+ *
+ * Kind `sys/ha-group/clusters`. Access: read.
+ */
+class HaGroupCluster : public ::bigip::model::Typed<HaGroupCluster> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/ha-group/clusters";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    HaGroupCluster(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<HaGroupCluster>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** attribute. Default: `percent-up-members`. */
+    ::std::optional<::std::string> attribute() const { return text_("attribute"); }
+    /** minimum-threshold. */
+    ::std::optional<::std::int64_t> minimum_threshold() const { return integer_("minimum-threshold"); }
+    /** percent-up. */
+    ::std::optional<::std::int64_t> percent_up() const { return integer_("percent-up"); }
+    /** sufficient-threshold. */
+    ::std::optional<::std::string> sufficient_threshold() const { return text_("sufficient-threshold"); }
+    /** threshold. */
+    ::std::optional<::std::int64_t> threshold() const { return integer_("threshold"); }
+    /** weight. */
+    ::std::optional<::std::int64_t> weight() const { return integer_("weight"); }
+};
+
+/**
+ * sys/ha-group/pools.
+ *
+ * Kind `sys/ha-group/pools`. Access: read.
+ */
+class HaGroupPool : public ::bigip::model::Typed<HaGroupPool> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/ha-group/pools";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    HaGroupPool(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<HaGroupPool>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** attribute. Default: `percent-up-members`. */
+    ::std::optional<::std::string> attribute() const { return text_("attribute"); }
+    /** minimum-threshold. */
+    ::std::optional<::std::int64_t> minimum_threshold() const { return integer_("minimum-threshold"); }
+    /** percent-up. */
+    ::std::optional<::std::int64_t> percent_up() const { return integer_("percent-up"); }
+    /** sufficient-threshold. */
+    ::std::optional<::std::string> sufficient_threshold() const { return text_("sufficient-threshold"); }
+    /** threshold. */
+    ::std::optional<::std::int64_t> threshold() const { return integer_("threshold"); }
+    /** weight. */
+    ::std::optional<::std::int64_t> weight() const { return integer_("weight"); }
+};
+
+/**
+ * sys/ha-group/trunks.
+ *
+ * Kind `sys/ha-group/trunks`. Access: read.
+ */
+class HaGroupTrunk : public ::bigip::model::Typed<HaGroupTrunk> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/ha-group/trunks";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    HaGroupTrunk(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<HaGroupTrunk>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** attribute. Default: `percent-up-members`. */
+    ::std::optional<::std::string> attribute() const { return text_("attribute"); }
+    /** minimum-threshold. */
+    ::std::optional<::std::int64_t> minimum_threshold() const { return integer_("minimum-threshold"); }
+    /** percent-up. */
+    ::std::optional<::std::int64_t> percent_up() const { return integer_("percent-up"); }
+    /** sufficient-threshold. */
+    ::std::optional<::std::string> sufficient_threshold() const { return text_("sufficient-threshold"); }
+    /** threshold. */
+    ::std::optional<::std::int64_t> threshold() const { return integer_("threshold"); }
+    /** weight. */
+    ::std::optional<::std::int64_t> weight() const { return integer_("weight"); }
 };
 
 /**
@@ -5131,6 +5500,50 @@ class IcallHandlerPerpetualSubscription : public ::bigip::model::Typed<IcallHand
         : ::bigip::model::Typed<IcallHandlerPerpetualSubscription>(::std::move(view), observation) {}
     /** event-name. */
     ::std::optional<::std::string> event_name() const { return text_("event-name"); }
+    /** filters. */
+    ::bigip::model::Parts<::bigip::model::sys::IcallHandlerPerpetualSubscriptionFilter> filters() const {
+        return block_map_<::bigip::model::sys::IcallHandlerPerpetualSubscriptionFilter>(
+            "filters", "sys/icall/handler/perpetual/subscriptions/filters");
+    }
+};
+
+/** The words of `match-algorithm` of `sys/icall/handler/perpetual/subscriptions/filters`. A field gives them as a
+ * bigip::model::Word. */
+enum class IcallHandlerPerpetualSubscriptionFilterMatchAlgorithm {
+    accept_all,  /**< `accept-all` */
+    exact,       /**< `exact` */
+    subnet,      /**< `subnet` */
+    glob,        /**< `glob` */
+    regex,       /**< `regex` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5>
+catalogue_words(IcallHandlerPerpetualSubscriptionFilterMatchAlgorithm) noexcept {
+    return {{"accept-all", "exact", "subnet", "glob", "regex"}};
+}
+
+/**
+ * sys/icall/handler/perpetual/subscriptions/filters.
+ *
+ * Kind `sys/icall/handler/perpetual/subscriptions/filters`. Access: read.
+ */
+class IcallHandlerPerpetualSubscriptionFilter : public ::bigip::model::Typed<IcallHandlerPerpetualSubscriptionFilter> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/icall/handler/perpetual/subscriptions/filters";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    IcallHandlerPerpetualSubscriptionFilter(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<IcallHandlerPerpetualSubscriptionFilter>(::std::move(view), observation) {}
+    /** match-algorithm. */
+    ::std::optional<::bigip::model::Word<IcallHandlerPerpetualSubscriptionFilterMatchAlgorithm>>
+    match_algorithm() const {
+        return word_<IcallHandlerPerpetualSubscriptionFilterMatchAlgorithm>("match-algorithm");
+    }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /** The words of `status` of `sys/icall/handler/triggered`. A field gives them as a bigip::model::Word. */
@@ -5195,6 +5608,50 @@ class IcallHandlerTriggeredSubscription : public ::bigip::model::Typed<IcallHand
         : ::bigip::model::Typed<IcallHandlerTriggeredSubscription>(::std::move(view), observation) {}
     /** event-name. */
     ::std::optional<::std::string> event_name() const { return text_("event-name"); }
+    /** filters. */
+    ::bigip::model::Parts<::bigip::model::sys::IcallHandlerTriggeredSubscriptionFilter> filters() const {
+        return block_map_<::bigip::model::sys::IcallHandlerTriggeredSubscriptionFilter>(
+            "filters", "sys/icall/handler/triggered/subscriptions/filters");
+    }
+};
+
+/** The words of `match-algorithm` of `sys/icall/handler/triggered/subscriptions/filters`. A field gives them as a
+ * bigip::model::Word. */
+enum class IcallHandlerTriggeredSubscriptionFilterMatchAlgorithm {
+    accept_all,  /**< `accept-all` */
+    exact,       /**< `exact` */
+    subnet,      /**< `subnet` */
+    glob,        /**< `glob` */
+    regex,       /**< `regex` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5>
+catalogue_words(IcallHandlerTriggeredSubscriptionFilterMatchAlgorithm) noexcept {
+    return {{"accept-all", "exact", "subnet", "glob", "regex"}};
+}
+
+/**
+ * sys/icall/handler/triggered/subscriptions/filters.
+ *
+ * Kind `sys/icall/handler/triggered/subscriptions/filters`. Access: read.
+ */
+class IcallHandlerTriggeredSubscriptionFilter : public ::bigip::model::Typed<IcallHandlerTriggeredSubscriptionFilter> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/icall/handler/triggered/subscriptions/filters";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    IcallHandlerTriggeredSubscriptionFilter(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<IcallHandlerTriggeredSubscriptionFilter>(::std::move(view), observation) {}
+    /** match-algorithm. */
+    ::std::optional<::bigip::model::Word<IcallHandlerTriggeredSubscriptionFilterMatchAlgorithm>>
+    match_algorithm() const {
+        return word_<IcallHandlerTriggeredSubscriptionFilterMatchAlgorithm>("match-algorithm");
+    }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
@@ -5275,6 +5732,30 @@ class IcallScript : public ::bigip::model::Typed<IcallScript> {
     ::std::optional<::std::string> definition() const { return text_("definition"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
+    /** events. */
+    ::bigip::model::Parts<::bigip::model::sys::IcallScriptEvent> events() const {
+        return block_map_<::bigip::model::sys::IcallScriptEvent>("events", "sys/icall/script/events");
+    }
+};
+
+/**
+ * sys/icall/script/events.
+ *
+ * Kind `sys/icall/script/events`. Access: read.
+ */
+class IcallScriptEvent : public ::bigip::model::Typed<IcallScriptEvent> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/icall/script/events";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    IcallScriptEvent(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<IcallScriptEvent>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
 };
 
 /**
@@ -6482,6 +6963,27 @@ class LogConfigPublisher : public ::bigip::model::Typed<LogConfigPublisher> {
     }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
+    /** destinations. */
+    ::bigip::model::Parts<::bigip::model::sys::LogConfigPublisherDestination> destinations() const {
+        return block_map_<::bigip::model::sys::LogConfigPublisherDestination>("destinations",
+                                                                              "sys/log-config/publisher/destinations");
+    }
+};
+
+/**
+ * sys/log-config/publisher/destinations.
+ *
+ * Kind `sys/log-config/publisher/destinations`. Access: read.
+ */
+class LogConfigPublisherDestination : public ::bigip::model::Typed<LogConfigPublisherDestination> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/log-config/publisher/destinations";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LogConfigPublisherDestination(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LogConfigPublisherDestination>(::std::move(view), observation) {}
 };
 
 /**
@@ -6710,6 +7212,29 @@ class ManagementDhcp : public ::bigip::model::Typed<ManagementDhcp> {
     ::std::optional<::std::vector<::bigip::model::Word<ManagementDhcpSendOptions>>> send_options() const {
         return list_<::bigip::model::Word<ManagementDhcpSendOptions>>("send-options");
     }
+    /** supersede-options. */
+    ::bigip::model::Parts<::bigip::model::sys::ManagementDhcpSupersedeOptions> supersede_options() const {
+        return block_map_<::bigip::model::sys::ManagementDhcpSupersedeOptions>("supersede-options",
+                                                                               "sys/management-dhcp/supersede-options");
+    }
+};
+
+/**
+ * sys/management-dhcp/supersede-options.
+ *
+ * Kind `sys/management-dhcp/supersede-options`. Access: read.
+ */
+class ManagementDhcpSupersedeOptions : public ::bigip::model::Typed<ManagementDhcpSupersedeOptions> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/management-dhcp/supersede-options";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ManagementDhcpSupersedeOptions(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ManagementDhcpSupersedeOptions>(::std::move(view), observation) {}
+    /** value. */
+    ::std::optional<::std::vector<::std::string>> value() const { return list_<::std::string>("value"); }
 };
 
 /**
@@ -7501,6 +8026,29 @@ class PptpCallInfo : public ::bigip::model::Typed<PptpCallInfo> {
     ::std::optional<::std::int64_t> trans_call_id() const { return integer_("trans-call-id"); }
     /** trans-ip. */
     ::std::optional<::std::string> trans_ip() const { return text_("trans-ip"); }
+    /** api-raw-values. */
+    ::bigip::model::Block<::bigip::model::sys::PptpCallInfoApiRawValues> api_raw_values() const {
+        return block_<::bigip::model::sys::PptpCallInfoApiRawValues>("api-raw-values",
+                                                                     "sys/pptp-call-info/api-raw-values");
+    }
+};
+
+/**
+ * sys/pptp-call-info/api-raw-values.
+ *
+ * Kind `sys/pptp-call-info/api-raw-values`. Access: read.
+ */
+class PptpCallInfoApiRawValues : public ::bigip::model::Typed<PptpCallInfoApiRawValues> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/pptp-call-info/api-raw-values";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PptpCallInfoApiRawValues(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PptpCallInfoApiRawValues>(::std::move(view), observation) {}
+    /** api-anonymous. */
+    ::std::optional<::std::string> api_anonymous() const { return text_("api-anonymous"); }
 };
 
 /**
@@ -7730,6 +8278,58 @@ class Service : public ::bigip::model::Typed<Service> {
     ::std::optional<bool> reinit() const { return flag_("reinit"); }
     /** remove. */
     ::std::optional<bool> remove() const { return flag_("remove"); }
+    /** sys-service-id. The device sets it. */
+    ::bigip::model::Parts<::bigip::model::sys::ServiceSysServiceId> sys_service_id() const {
+        return block_map_<::bigip::model::sys::ServiceSysServiceId>("sys-service-id", "sys/service/sys-service-id");
+    }
+    /** api-raw-values. */
+    ::bigip::model::Block<::bigip::model::sys::ServiceApiRawValues> api_raw_values() const {
+        return block_<::bigip::model::sys::ServiceApiRawValues>("api-raw-values", "sys/service/api-raw-values");
+    }
+};
+
+/**
+ * sys/service/api-raw-values.
+ *
+ * Kind `sys/service/api-raw-values`. Access: read.
+ */
+class ServiceApiRawValues : public ::bigip::model::Typed<ServiceApiRawValues> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/service/api-raw-values";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ServiceApiRawValues(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ServiceApiRawValues>(::std::move(view), observation) {}
+    /** boot. */
+    ::std::optional<::std::string> boot() const { return text_("boot"); }
+    /** default. */
+    ::std::optional<::std::string> default_() const { return text_("default"); }
+};
+
+/**
+ * sys/service/sys-service-id.
+ *
+ * Kind `sys/service/sys-service-id`. Access: read.
+ */
+class ServiceSysServiceId : public ::bigip::model::Typed<ServiceSysServiceId> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/service/sys-service-id";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ServiceSysServiceId(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ServiceSysServiceId>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** boot. */
+    ::std::optional<::std::string> boot() const { return text_("boot"); }
+    /** default. */
+    ::std::optional<::std::string> default_() const { return text_("default"); }
 };
 
 /**
@@ -8078,6 +8678,22 @@ class Snmp : public ::bigip::model::Typed<Snmp> {
     }
     /** snmpv2. */
     ::std::optional<bool> snmpv2() const { return flag_("snmpv2"); }
+    /** disk-monitors. */
+    ::bigip::model::Parts<::bigip::model::sys::SnmpDiskMonitor> disk_monitors() const {
+        return block_map_<::bigip::model::sys::SnmpDiskMonitor>("disk-monitors", "sys/snmp/disk-monitors");
+    }
+    /** process-monitors. */
+    ::bigip::model::Parts<::bigip::model::sys::SnmpProcessMonitor> process_monitors() const {
+        return block_map_<::bigip::model::sys::SnmpProcessMonitor>("process-monitors", "sys/snmp/process-monitors");
+    }
+    /** v1-traps. */
+    ::bigip::model::Parts<::bigip::model::sys::SnmpV1Trap> v1_traps() const {
+        return block_map_<::bigip::model::sys::SnmpV1Trap>("v1-traps", "sys/snmp/v1-traps");
+    }
+    /** v2-traps. */
+    ::bigip::model::Parts<::bigip::model::sys::SnmpV2Trap> v2_traps() const {
+        return block_map_<::bigip::model::sys::SnmpV2Trap>("v2-traps", "sys/snmp/v2-traps");
+    }
 };
 
 /** The words of `access` of `sys/snmp/communities`. A field gives them as a bigip::model::Word. */
@@ -8117,6 +8733,67 @@ class SnmpCommunities : public ::bigip::model::Typed<SnmpCommunities> {
     ::std::optional<::std::string> oid_subset() const { return text_("oid-subset"); }
     /** source. */
     ::std::optional<::std::string> source() const { return text_("source"); }
+};
+
+/** The words of `minspace-type` of `sys/snmp/disk-monitors`. A field gives them as a bigip::model::Word. */
+enum class SnmpDiskMonitorMinspaceType {
+    size,        /**< `size` */
+    percent,     /**< `percent` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SnmpDiskMonitorMinspaceType) noexcept {
+    return {{"size", "percent"}};
+}
+
+/**
+ * sys/snmp/disk-monitors.
+ *
+ * Kind `sys/snmp/disk-monitors`. Access: read.
+ */
+class SnmpDiskMonitor : public ::bigip::model::Typed<SnmpDiskMonitor> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/snmp/disk-monitors";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SnmpDiskMonitor(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SnmpDiskMonitor>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** minspace. */
+    ::std::optional<::std::int64_t> minspace() const { return integer_("minspace"); }
+    /** minspace-type. */
+    ::std::optional<::bigip::model::Word<SnmpDiskMonitorMinspaceType>> minspace_type() const {
+        return word_<SnmpDiskMonitorMinspaceType>("minspace-type");
+    }
+    /** path. */
+    ::std::optional<::std::string> path() const { return text_("path"); }
+};
+
+/**
+ * sys/snmp/process-monitors.
+ *
+ * Kind `sys/snmp/process-monitors`. Access: read.
+ */
+class SnmpProcessMonitor : public ::bigip::model::Typed<SnmpProcessMonitor> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/snmp/process-monitors";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SnmpProcessMonitor(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SnmpProcessMonitor>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** max-processes. */
+    ::std::optional<::bigip::model::NumberOrWord> max_processes() const { return number_("max-processes"); }
+    /** min-processes. */
+    ::std::optional<::std::int64_t> min_processes() const { return integer_("min-processes"); }
+    /** process. */
+    ::std::optional<::std::string> process() const { return text_("process"); }
 };
 
 /** The words of `auth-protocol` of `sys/snmp/traps`. A field gives them as a bigip::model::Word. */
@@ -8308,6 +8985,54 @@ class SnmpUsers : public ::bigip::model::Typed<SnmpUsers> {
     }
     /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
+};
+
+/**
+ * sys/snmp/v1-traps.
+ *
+ * Kind `sys/snmp/v1-traps`. Access: read.
+ */
+class SnmpV1Trap : public ::bigip::model::Typed<SnmpV1Trap> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/snmp/v1-traps";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SnmpV1Trap(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SnmpV1Trap>(::std::move(view), observation) {}
+    /** community. */
+    ::std::optional<::std::string> community() const { return text_("community"); }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** host. */
+    ::std::optional<::std::string> host() const { return text_("host"); }
+    /** port. */
+    ::std::optional<::std::int64_t> port() const { return integer_("port"); }
+};
+
+/**
+ * sys/snmp/v2-traps.
+ *
+ * Kind `sys/snmp/v2-traps`. Access: read.
+ */
+class SnmpV2Trap : public ::bigip::model::Typed<SnmpV2Trap> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/snmp/v2-traps";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SnmpV2Trap(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SnmpV2Trap>(::std::move(view), observation) {}
+    /** community. */
+    ::std::optional<::std::string> community() const { return text_("community"); }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** host. */
+    ::std::optional<::std::string> host() const { return text_("host"); }
+    /** port. */
+    ::std::optional<::std::int64_t> port() const { return integer_("port"); }
 };
 
 /**
@@ -8657,6 +9382,32 @@ class SoftwareVolume : public ::bigip::model::Typed<SoftwareVolume> {
     }
     /** version. */
     ::std::optional<::std::string> version() const { return text_("version"); }
+    /** media. */
+    ::bigip::model::Parts<::bigip::model::sys::SoftwareVolumeMedia> media() const {
+        return block_map_<::bigip::model::sys::SoftwareVolumeMedia>("media", "sys/software/volume/media");
+    }
+};
+
+/**
+ * sys/software/volume/media.
+ *
+ * Kind `sys/software/volume/media`. Access: read.
+ */
+class SoftwareVolumeMedia : public ::bigip::model::Typed<SoftwareVolumeMedia> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/software/volume/media";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SoftwareVolumeMedia(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SoftwareVolumeMedia>(::std::move(view), observation) {}
+    /** default-boot-location. */
+    ::std::optional<bool> default_boot_location() const { return flag_("default-boot-location"); }
+    /** media. */
+    ::std::optional<::std::string> media() const { return text_("media"); }
+    /** size. */
+    ::std::optional<::std::string> size() const { return text_("size"); }
 };
 
 /** The words of `log-level` of `sys/sshd`. A field gives them as a bigip::model::Word. */
@@ -9117,6 +9868,34 @@ class Syslog : public ::bigip::model::Typed<Syslog> {
     }
     /** clustered-host-name. */
     ::std::optional<bool> clustered_host_name() const { return flag_("clustered-host-name"); }
+    /** remote-servers. */
+    ::bigip::model::Parts<::bigip::model::sys::SyslogRemoteServer> remote_servers() const {
+        return block_map_<::bigip::model::sys::SyslogRemoteServer>("remote-servers", "sys/syslog/remote-servers");
+    }
+};
+
+/**
+ * sys/syslog/remote-servers.
+ *
+ * Kind `sys/syslog/remote-servers`. Access: read.
+ */
+class SyslogRemoteServer : public ::bigip::model::Typed<SyslogRemoteServer> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/syslog/remote-servers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SyslogRemoteServer(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SyslogRemoteServer>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** host. */
+    ::std::optional<::std::string> host() const { return text_("host"); }
+    /** local-ip. */
+    ::std::optional<::bigip::Address> local_ip() const { return address_("local-ip"); }
+    /** remote-port. */
+    ::std::optional<::std::int64_t> remote_port() const { return integer_("remote-port"); }
 };
 
 /**
@@ -9411,6 +10190,32 @@ class UrlDbUrlCategory : public ::bigip::model::Typed<UrlDbUrlCategory> {
     }
     /** severity-level. */
     ::std::optional<::std::int64_t> severity_level() const { return integer_("severity-level"); }
+    /** urls. */
+    ::bigip::model::Parts<::bigip::model::sys::UrlDbUrlCategoryUrl> urls() const {
+        return block_map_<::bigip::model::sys::UrlDbUrlCategoryUrl>("urls", "sys/url-db/url-category/urls");
+    }
+};
+
+/**
+ * sys/url-db/url-category/urls.
+ *
+ * Kind `sys/url-db/url-category/urls`. Access: read.
+ */
+class UrlDbUrlCategoryUrl : public ::bigip::model::Typed<UrlDbUrlCategoryUrl> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "sys/url-db/url-category/urls";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    UrlDbUrlCategoryUrl(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<UrlDbUrlCategoryUrl>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** type. Default: `exact-match`. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
 /**

@@ -35,10 +35,12 @@ import io.github.bitwisecook.bigip.model.sys.ApplicationCustomStat
 import io.github.bitwisecook.bigip.model.sys.ApplicationService
 import io.github.bitwisecook.bigip.model.sys.ApplicationTemplate
 import io.github.bitwisecook.bigip.model.sys.ApplicationTemplateAction
+import io.github.bitwisecook.bigip.model.sys.ApplicationTemplateActionDefinition
 import io.github.bitwisecook.bigip.model.sys.AutoscaleGroup
 import io.github.bitwisecook.bigip.model.sys.ClassificationSignature
 import io.github.bitwisecook.bigip.model.sys.Clock
 import io.github.bitwisecook.bigip.model.sys.Cluster
+import io.github.bitwisecook.bigip.model.sys.ClusterMember
 import io.github.bitwisecook.bigip.model.sys.ConnectionObject
 import io.github.bitwisecook.bigip.model.sys.Console
 import io.github.bitwisecook.bigip.model.sys.Core
@@ -47,6 +49,7 @@ import io.github.bitwisecook.bigip.model.sys.CryptoAcmeProvider
 import io.github.bitwisecook.bigip.model.sys.CryptoAllowKeyExport
 import io.github.bitwisecook.bigip.model.sys.CryptoCaBundleManager
 import io.github.bitwisecook.bigip.model.sys.CryptoCert
+import io.github.bitwisecook.bigip.model.sys.CryptoCertApiRawValues
 import io.github.bitwisecook.bigip.model.sys.CryptoCertCertValidator
 import io.github.bitwisecook.bigip.model.sys.CryptoCertOrderManager
 import io.github.bitwisecook.bigip.model.sys.CryptoCertValidationResponseOcsp
@@ -57,7 +60,11 @@ import io.github.bitwisecook.bigip.model.sys.CryptoClient
 import io.github.bitwisecook.bigip.model.sys.CryptoCrl
 import io.github.bitwisecook.bigip.model.sys.CryptoCsr
 import io.github.bitwisecook.bigip.model.sys.CryptoFipsExternalHsm
+import io.github.bitwisecook.bigip.model.sys.CryptoFipsKey
+import io.github.bitwisecook.bigip.model.sys.CryptoFipsKeyApiRawValues
 import io.github.bitwisecook.bigip.model.sys.CryptoKey
+import io.github.bitwisecook.bigip.model.sys.CryptoKeyAcmeProvider
+import io.github.bitwisecook.bigip.model.sys.CryptoKeyAcmeProviderApiRawValues
 import io.github.bitwisecook.bigip.model.sys.CryptoKeyCertOrderManager
 import io.github.bitwisecook.bigip.model.sys.CryptoPkcs12
 import io.github.bitwisecook.bigip.model.sys.CryptoServer
@@ -77,6 +84,7 @@ import io.github.bitwisecook.bigip.model.sys.DiagsIhealthRequest
 import io.github.bitwisecook.bigip.model.sys.DiagsIhealthResult
 import io.github.bitwisecook.bigip.model.sys.DiskApplicationVolume
 import io.github.bitwisecook.bigip.model.sys.DiskDirectory
+import io.github.bitwisecook.bigip.model.sys.DiskDirectoryApiRawValues
 import io.github.bitwisecook.bigip.model.sys.DiskLogicalDisk
 import io.github.bitwisecook.bigip.model.sys.Dns
 import io.github.bitwisecook.bigip.model.sys.DynadInstrumentation
@@ -84,8 +92,10 @@ import io.github.bitwisecook.bigip.model.sys.DynadKey
 import io.github.bitwisecook.bigip.model.sys.DynadRpm
 import io.github.bitwisecook.bigip.model.sys.DynadSettings
 import io.github.bitwisecook.bigip.model.sys.EcmCloudProvider
+import io.github.bitwisecook.bigip.model.sys.EcmCloudProviderPropertyTemplate
 import io.github.bitwisecook.bigip.model.sys.EcmConfig
 import io.github.bitwisecook.bigip.model.sys.Failover
+import io.github.bitwisecook.bigip.model.sys.FailoverApiRawValues
 import io.github.bitwisecook.bigip.model.sys.FeatureModule
 import io.github.bitwisecook.bigip.model.sys.FileApacheSslCert
 import io.github.bitwisecook.bigip.model.sys.FileBrowserCapabilitiesDb
@@ -111,18 +121,25 @@ import io.github.bitwisecook.bigip.model.sys.Folder
 import io.github.bitwisecook.bigip.model.sys.FpgaFirmwareConfig
 import io.github.bitwisecook.bigip.model.sys.FpgaInfo
 import io.github.bitwisecook.bigip.model.sys.GlobalSettings
+import io.github.bitwisecook.bigip.model.sys.GlobalSettingsRemoteHost
 import io.github.bitwisecook.bigip.model.sys.HaGroup
+import io.github.bitwisecook.bigip.model.sys.HaGroupCluster
+import io.github.bitwisecook.bigip.model.sys.HaGroupPool
+import io.github.bitwisecook.bigip.model.sys.HaGroupTrunk
 import io.github.bitwisecook.bigip.model.sys.Httpd
 import io.github.bitwisecook.bigip.model.sys.IappRestrictedKey
 import io.github.bitwisecook.bigip.model.sys.IcallEvent
 import io.github.bitwisecook.bigip.model.sys.IcallHandlerPeriodic
 import io.github.bitwisecook.bigip.model.sys.IcallHandlerPerpetual
 import io.github.bitwisecook.bigip.model.sys.IcallHandlerPerpetualSubscription
+import io.github.bitwisecook.bigip.model.sys.IcallHandlerPerpetualSubscriptionFilter
 import io.github.bitwisecook.bigip.model.sys.IcallHandlerTriggered
 import io.github.bitwisecook.bigip.model.sys.IcallHandlerTriggeredSubscription
+import io.github.bitwisecook.bigip.model.sys.IcallHandlerTriggeredSubscriptionFilter
 import io.github.bitwisecook.bigip.model.sys.IcallIstatsTrigger
 import io.github.bitwisecook.bigip.model.sys.IcallPublisher
 import io.github.bitwisecook.bigip.model.sys.IcallScript
+import io.github.bitwisecook.bigip.model.sys.IcallScriptEvent
 import io.github.bitwisecook.bigip.model.sys.IcontrolSoap
 import io.github.bitwisecook.bigip.model.sys.InternalProxy
 import io.github.bitwisecook.bigip.model.sys.IpfixElement
@@ -139,10 +156,12 @@ import io.github.bitwisecook.bigip.model.sys.LogConfigDestinationRemoteSyslog
 import io.github.bitwisecook.bigip.model.sys.LogConfigDestinationSplunk
 import io.github.bitwisecook.bigip.model.sys.LogConfigFilter
 import io.github.bitwisecook.bigip.model.sys.LogConfigPublisher
+import io.github.bitwisecook.bigip.model.sys.LogConfigPublisherDestination
 import io.github.bitwisecook.bigip.model.sys.LogRotate
 import io.github.bitwisecook.bigip.model.sys.LtcfgClassField
 import io.github.bitwisecook.bigip.model.sys.LtcfgInstanceField
 import io.github.bitwisecook.bigip.model.sys.ManagementDhcp
+import io.github.bitwisecook.bigip.model.sys.ManagementDhcpSupersedeOptions
 import io.github.bitwisecook.bigip.model.sys.ManagementIp
 import io.github.bitwisecook.bigip.model.sys.ManagementOvsdb
 import io.github.bitwisecook.bigip.model.sys.ManagementProxyConfig
@@ -153,10 +172,13 @@ import io.github.bitwisecook.bigip.model.sys.OutboundSmtp
 import io.github.bitwisecook.bigip.model.sys.PfmanConsumer
 import io.github.bitwisecook.bigip.model.sys.PfmanDevice
 import io.github.bitwisecook.bigip.model.sys.PptpCallInfo
+import io.github.bitwisecook.bigip.model.sys.PptpCallInfoApiRawValues
 import io.github.bitwisecook.bigip.model.sys.Provision
 import io.github.bitwisecook.bigip.model.sys.RestrictedModule
 import io.github.bitwisecook.bigip.model.sys.Scriptd
 import io.github.bitwisecook.bigip.model.sys.Service
+import io.github.bitwisecook.bigip.model.sys.ServiceApiRawValues
+import io.github.bitwisecook.bigip.model.sys.ServiceSysServiceId
 import io.github.bitwisecook.bigip.model.sys.SflowDataSourceHttp
 import io.github.bitwisecook.bigip.model.sys.SflowDataSourceInterface
 import io.github.bitwisecook.bigip.model.sys.SflowDataSourceVlan
@@ -168,8 +190,12 @@ import io.github.bitwisecook.bigip.model.sys.SflowReceiver
 import io.github.bitwisecook.bigip.model.sys.SmtpServer
 import io.github.bitwisecook.bigip.model.sys.Snmp
 import io.github.bitwisecook.bigip.model.sys.SnmpCommunities
+import io.github.bitwisecook.bigip.model.sys.SnmpDiskMonitor
+import io.github.bitwisecook.bigip.model.sys.SnmpProcessMonitor
 import io.github.bitwisecook.bigip.model.sys.SnmpTraps
 import io.github.bitwisecook.bigip.model.sys.SnmpUsers
+import io.github.bitwisecook.bigip.model.sys.SnmpV1Trap
+import io.github.bitwisecook.bigip.model.sys.SnmpV2Trap
 import io.github.bitwisecook.bigip.model.sys.SoftwareBlockDeviceHotfix
 import io.github.bitwisecook.bigip.model.sys.SoftwareBlockDeviceImage
 import io.github.bitwisecook.bigip.model.sys.SoftwareHotfix
@@ -177,14 +203,17 @@ import io.github.bitwisecook.bigip.model.sys.SoftwareImage
 import io.github.bitwisecook.bigip.model.sys.SoftwareUpdate
 import io.github.bitwisecook.bigip.model.sys.SoftwareUpdateStatus
 import io.github.bitwisecook.bigip.model.sys.SoftwareVolume
+import io.github.bitwisecook.bigip.model.sys.SoftwareVolumeMedia
 import io.github.bitwisecook.bigip.model.sys.Sshd
 import io.github.bitwisecook.bigip.model.sys.StateMirroring
 import io.github.bitwisecook.bigip.model.sys.SyncSysFiles
 import io.github.bitwisecook.bigip.model.sys.Syslog
+import io.github.bitwisecook.bigip.model.sys.SyslogRemoteServer
 import io.github.bitwisecook.bigip.model.sys.TurboflexProfileConfig
 import io.github.bitwisecook.bigip.model.sys.UrlDbDownloadResult
 import io.github.bitwisecook.bigip.model.sys.UrlDbDownloadSchedule
 import io.github.bitwisecook.bigip.model.sys.UrlDbUrlCategory
+import io.github.bitwisecook.bigip.model.sys.UrlDbUrlCategoryUrl
 import kotlin.time.Instant
 
 /** priority. Default: `warning`. */
@@ -467,6 +496,30 @@ val ApplicationTemplateAction.presentation: String?
 val ApplicationTemplateAction.roleAcl: List<String>?
     get() = roleAcl().orElse(null)
 
+/** definition. */
+val ApplicationTemplateAction.definition: ApplicationTemplateActionDefinition?
+    get() = definition().orElse(null)
+
+/** html-help. */
+val ApplicationTemplateActionDefinition.htmlHelp: String?
+    get() = htmlHelp().orElse(null)
+
+/** implementation. */
+val ApplicationTemplateActionDefinition.implementation: List<String>?
+    get() = implementation().orElse(null)
+
+/** presentation. */
+val ApplicationTemplateActionDefinition.presentation: List<String>?
+    get() = presentation().orElse(null)
+
+/** role-acl. */
+val ApplicationTemplateActionDefinition.roleAcl: List<String>?
+    get() = roleAcl().orElse(null)
+
+/** run-as. */
+val ApplicationTemplateActionDefinition.runAs: String?
+    get() = runAs().orElse(null)
+
 /** autoscale-group-id. */
 val AutoscaleGroup.autoscaleGroupId: String?
     get() = autoscaleGroupId().orElse(null)
@@ -505,6 +558,26 @@ val Cluster.minUpMembersEnabled: Boolean?
 
 /** alt-address. */
 val Cluster.altAddress: Network?
+    get() = altAddress().orElse(null)
+
+/** members. */
+val Cluster.members: Map<String, ClusterMember>
+    get() = members()
+
+/** address. */
+val ClusterMember.address: Address?
+    get() = address().orElse(null)
+
+/** enabled. Default: `true`. */
+val ClusterMember.enabled: Boolean?
+    get() = enabled().orElse(null)
+
+/** priming. Default: `disabled`. */
+val ClusterMember.priming: Boolean?
+    get() = priming().orElse(null)
+
+/** alt-address. */
+val ClusterMember.altAddress: Address?
     get() = altAddress().orElse(null)
 
 /** age. */
@@ -855,6 +928,10 @@ val CryptoCert.certValidators: Map<String, CryptoCertCertValidator>
 val CryptoCert.fingerprint: String?
     get() = fingerprint().orElse(null)
 
+/** api-raw-values. */
+val CryptoCert.apiRawValues: CryptoCertApiRawValues?
+    get() = apiRawValues().orElse(null)
+
 /** additional-headers. */
 val CryptoCertOrderManager.additionalHeaders: String?
     get() = additionalHeaders().orElse(null)
@@ -1049,6 +1126,26 @@ val CryptoCertValidatorOcsp.trustedResponders: FileSslCert?
 val CryptoCertValidatorOcsp.trustedRespondersLink: Link<FileSslCert>?
     get() = trustedRespondersLink().orElse(null)
 
+/** certificate-key-curve-name. */
+val CryptoCertApiRawValues.certificateKeyCurveName: String?
+    get() = certificateKeyCurveName().orElse(null)
+
+/** certificate-key-size. */
+val CryptoCertApiRawValues.certificateKeySize: String?
+    get() = certificateKeySize().orElse(null)
+
+/** expiration. */
+val CryptoCertApiRawValues.expiration: String?
+    get() = expiration().orElse(null)
+
+/** issuer. */
+val CryptoCertApiRawValues.issuer: String?
+    get() = issuer().orElse(null)
+
+/** public-key-type. */
+val CryptoCertApiRawValues.publicKeyType: String?
+    get() = publicKeyType().orElse(null)
+
 /** ignore-large-cert-bundles. Default: `disabled`. */
 val CryptoCheckCert.ignoreLargeCertBundles: String?
     get() = ignoreLargeCertBundles().orElse(null)
@@ -1217,6 +1314,14 @@ val CryptoFipsExternalHsm.vendor: CryptoFipsExternalHsm.Vendor?
 val CryptoFipsExternalHsm.pkcs11LibPath: String?
     get() = pkcs11LibPath().orElse(null)
 
+/** api-raw-values. */
+val CryptoFipsKey.apiRawValues: CryptoFipsKeyApiRawValues?
+    get() = apiRawValues().orElse(null)
+
+/** api-anonymous. */
+val CryptoFipsKeyApiRawValues.apiAnonymous: String?
+    get() = apiAnonymous().orElse(null)
+
 /** admin-email-address. */
 val CryptoKey.adminEmailAddress: String?
     get() = adminEmailAddress().orElse(null)
@@ -1316,6 +1421,14 @@ val CryptoKey.keyUsage: String?
 /** nethsm-partition-name. */
 val CryptoKey.nethsmPartitionName: String?
     get() = nethsmPartitionName().orElse(null)
+
+/** api-raw-values. */
+val CryptoKeyAcmeProvider.apiRawValues: CryptoKeyAcmeProviderApiRawValues?
+    get() = apiRawValues().orElse(null)
+
+/** api-anonymous. */
+val CryptoKeyAcmeProviderApiRawValues.apiAnonymous: String?
+    get() = apiAnonymous().orElse(null)
 
 /** check-status. */
 val CryptoKeyCertOrderManager.checkStatus: Boolean?
@@ -1741,6 +1854,14 @@ val DiskApplicationVolume.volumeSetVisibilityRestraint: String?
 val DiskDirectory.newSize: Long?
     get() = newSize().orNull()
 
+/** api-raw-values. */
+val DiskDirectory.apiRawValues: DiskDirectoryApiRawValues?
+    get() = apiRawValues().orElse(null)
+
+/** api-anonymous. */
+val DiskDirectoryApiRawValues.apiAnonymous: String?
+    get() = apiAnonymous().orElse(null)
+
 /** mode. Default: `none`. */
 val DiskLogicalDisk.mode: ValueOrText<DiskLogicalDisk.Mode>?
     get() = mode().orElse(null)
@@ -1832,6 +1953,22 @@ val EcmCloudProvider.tmPartition: io.github.bitwisecook.bigip.model.auth.Partiti
 /** The link of [tmPartition], with the name of its target. It does not follow the link. */
 val EcmCloudProvider.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
     get() = tmPartitionLink().orElse(null)
+
+/** property-template. */
+val EcmCloudProvider.propertyTemplate: Map<String, EcmCloudProviderPropertyTemplate>
+    get() = propertyTemplate()
+
+/** app-service. */
+val EcmCloudProviderPropertyTemplate.appService: ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val EcmCloudProviderPropertyTemplate.appServiceLink: Link<ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** valid-values. */
+val EcmCloudProviderPropertyTemplate.validValues: List<String>?
+    get() = validValues().orElse(null)
 
 /** auth. */
 val EcmConfig.auth: String?
@@ -1964,6 +2101,14 @@ val Failover.standby: Boolean?
 /** traffic-group. */
 val Failover.trafficGroup: String?
     get() = trafficGroup().orElse(null)
+
+/** api-raw-values. */
+val Failover.apiRawValues: FailoverApiRawValues?
+    get() = apiRawValues().orElse(null)
+
+/** api-anonymous. */
+val FailoverApiRawValues.apiAnonymous: String?
+    get() = apiAnonymous().orElse(null)
 
 /** description. */
 val FeatureModule.description: String?
@@ -3733,6 +3878,18 @@ val GlobalSettings.sshRootSessionLimit: Boolean?
 val GlobalSettings.sshSessionLimit: Boolean?
     get() = sshSessionLimit().orElse(null)
 
+/** remote-host. */
+val GlobalSettings.remoteHost: Map<String, GlobalSettingsRemoteHost>
+    get() = remoteHost()
+
+/** addr. */
+val GlobalSettingsRemoteHost.addr: Address?
+    get() = addr().orElse(null)
+
+/** hostname. */
+val GlobalSettingsRemoteHost.hostname: String?
+    get() = hostname().orElse(null)
+
 /** active-bonus. Default: `10`. */
 val HaGroup.activeBonus: Long?
     get() = activeBonus().orNull()
@@ -3756,6 +3913,114 @@ val HaGroup.disabled: Boolean?
 /** enabled. Default: `true`. */
 val HaGroup.enabled: Boolean?
     get() = enabled().orElse(null)
+
+/** clusters. */
+val HaGroup.clusters: Map<String, HaGroupCluster>
+    get() = clusters()
+
+/** pools. */
+val HaGroup.pools: Map<String, HaGroupPool>
+    get() = pools()
+
+/** trunks. */
+val HaGroup.trunks: Map<String, HaGroupTrunk>
+    get() = trunks()
+
+/** app-service. */
+val HaGroupCluster.appService: ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val HaGroupCluster.appServiceLink: Link<ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** attribute. Default: `percent-up-members`. */
+val HaGroupCluster.attribute: String?
+    get() = attribute().orElse(null)
+
+/** minimum-threshold. */
+val HaGroupCluster.minimumThreshold: Long?
+    get() = minimumThreshold().orNull()
+
+/** percent-up. */
+val HaGroupCluster.percentUp: Long?
+    get() = percentUp().orNull()
+
+/** sufficient-threshold. */
+val HaGroupCluster.sufficientThreshold: String?
+    get() = sufficientThreshold().orElse(null)
+
+/** threshold. */
+val HaGroupCluster.threshold: Long?
+    get() = threshold().orNull()
+
+/** weight. */
+val HaGroupCluster.weight: Long?
+    get() = weight().orNull()
+
+/** app-service. */
+val HaGroupPool.appService: ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val HaGroupPool.appServiceLink: Link<ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** attribute. Default: `percent-up-members`. */
+val HaGroupPool.attribute: String?
+    get() = attribute().orElse(null)
+
+/** minimum-threshold. */
+val HaGroupPool.minimumThreshold: Long?
+    get() = minimumThreshold().orNull()
+
+/** percent-up. */
+val HaGroupPool.percentUp: Long?
+    get() = percentUp().orNull()
+
+/** sufficient-threshold. */
+val HaGroupPool.sufficientThreshold: String?
+    get() = sufficientThreshold().orElse(null)
+
+/** threshold. */
+val HaGroupPool.threshold: Long?
+    get() = threshold().orNull()
+
+/** weight. */
+val HaGroupPool.weight: Long?
+    get() = weight().orNull()
+
+/** app-service. */
+val HaGroupTrunk.appService: ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val HaGroupTrunk.appServiceLink: Link<ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** attribute. Default: `percent-up-members`. */
+val HaGroupTrunk.attribute: String?
+    get() = attribute().orElse(null)
+
+/** minimum-threshold. */
+val HaGroupTrunk.minimumThreshold: Long?
+    get() = minimumThreshold().orNull()
+
+/** percent-up. */
+val HaGroupTrunk.percentUp: Long?
+    get() = percentUp().orNull()
+
+/** sufficient-threshold. */
+val HaGroupTrunk.sufficientThreshold: String?
+    get() = sufficientThreshold().orElse(null)
+
+/** threshold. */
+val HaGroupTrunk.threshold: Long?
+    get() = threshold().orNull()
+
+/** weight. */
+val HaGroupTrunk.weight: Long?
+    get() = weight().orNull()
 
 /** allow. */
 val Httpd.allow: List<ValueOrText<Network>>?
@@ -4009,6 +4274,19 @@ val IcallHandlerPerpetual.subscriptions: Map<String, IcallHandlerPerpetualSubscr
 val IcallHandlerPerpetualSubscription.eventName: String?
     get() = eventName().orElse(null)
 
+/** filters. */
+val IcallHandlerPerpetualSubscription.filters: Map<String, IcallHandlerPerpetualSubscriptionFilter>
+    get() = filters()
+
+/** match-algorithm. */
+val IcallHandlerPerpetualSubscriptionFilter.matchAlgorithm:
+    IcallHandlerPerpetualSubscriptionFilter.MatchAlgorithm?
+    get() = matchAlgorithm().orElse(null)
+
+/** value. */
+val IcallHandlerPerpetualSubscriptionFilter.value: String?
+    get() = value().orElse(null)
+
 /** app-service. */
 val IcallHandlerTriggered.appService: ApplicationService?
     get() = appService().orElse(null)
@@ -4040,6 +4318,19 @@ val IcallHandlerTriggered.subscriptions: Map<String, IcallHandlerTriggeredSubscr
 /** event-name. */
 val IcallHandlerTriggeredSubscription.eventName: String?
     get() = eventName().orElse(null)
+
+/** filters. */
+val IcallHandlerTriggeredSubscription.filters: Map<String, IcallHandlerTriggeredSubscriptionFilter>
+    get() = filters()
+
+/** match-algorithm. */
+val IcallHandlerTriggeredSubscriptionFilter.matchAlgorithm:
+    IcallHandlerTriggeredSubscriptionFilter.MatchAlgorithm?
+    get() = matchAlgorithm().orElse(null)
+
+/** value. */
+val IcallHandlerTriggeredSubscriptionFilter.value: String?
+    get() = value().orElse(null)
 
 /** app-service. */
 val IcallIstatsTrigger.appService: ApplicationService?
@@ -4104,6 +4395,18 @@ val IcallScript.definition: String?
 /** description. */
 val IcallScript.description: String?
     get() = description().orElse(null)
+
+/** events. */
+val IcallScript.events: Map<String, IcallScriptEvent>
+    get() = events()
+
+/** app-service. */
+val IcallScriptEvent.appService: ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val IcallScriptEvent.appServiceLink: Link<ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** allow. */
 val IcontrolSoap.allow: List<ValueOrText<Network>>?
@@ -4451,6 +4754,10 @@ val LogConfigPublisher.appServiceLink: Link<ApplicationService>?
 val LogConfigPublisher.description: String?
     get() = description().orElse(null)
 
+/** destinations. */
+val LogConfigPublisher.destinations: Map<String, LogConfigPublisherDestination>
+    get() = destinations()
+
 /** common-backlogs. */
 val LogRotate.commonBacklogs: Long?
     get() = commonBacklogs().orNull()
@@ -4622,6 +4929,14 @@ val ManagementDhcp.requestOptions: List<ManagementDhcp.RequestOptions>?
 /** send-options. */
 val ManagementDhcp.sendOptions: List<ManagementDhcp.SendOptions>?
     get() = sendOptions().orElse(null)
+
+/** supersede-options. */
+val ManagementDhcp.supersedeOptions: Map<String, ManagementDhcpSupersedeOptions>
+    get() = supersedeOptions()
+
+/** value. */
+val ManagementDhcpSupersedeOptions.value: List<String>?
+    get() = value().orElse(null)
 
 /** app-service. */
 val ManagementIp.appService: ApplicationService?
@@ -4939,6 +5254,14 @@ val PptpCallInfo.transCallId: Long?
 val PptpCallInfo.transIp: String?
     get() = transIp().orElse(null)
 
+/** api-raw-values. */
+val PptpCallInfo.apiRawValues: PptpCallInfoApiRawValues?
+    get() = apiRawValues().orElse(null)
+
+/** api-anonymous. */
+val PptpCallInfoApiRawValues.apiAnonymous: String?
+    get() = apiAnonymous().orElse(null)
+
 /** cpu-ratio. Default: `0`. */
 val Provision.cpuRatio: Long?
     get() = cpuRatio().orNull()
@@ -5010,6 +5333,38 @@ val Service.reinit: Boolean?
 /** remove. */
 val Service.remove: Boolean?
     get() = remove().orElse(null)
+
+/** sys-service-id. The device sets it. */
+val Service.sysServiceId: Map<String, ServiceSysServiceId>
+    get() = sysServiceId()
+
+/** api-raw-values. */
+val Service.apiRawValues: ServiceApiRawValues?
+    get() = apiRawValues().orElse(null)
+
+/** boot. */
+val ServiceApiRawValues.boot: String?
+    get() = boot().orElse(null)
+
+/** default. */
+val ServiceApiRawValues.default: String?
+    get() = default_().orElse(null)
+
+/** app-service. */
+val ServiceSysServiceId.appService: ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ServiceSysServiceId.appServiceLink: Link<ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** boot. */
+val ServiceSysServiceId.boot: String?
+    get() = boot().orElse(null)
+
+/** default. */
+val ServiceSysServiceId.default: String?
+    get() = default_().orElse(null)
 
 /** app-service. */
 val SflowDataSourceHttp.appService: ApplicationService?
@@ -5280,6 +5635,22 @@ val Snmp.users: Map<String, SnmpUsers>
 val Snmp.snmpv2: Boolean?
     get() = snmpv2().orElse(null)
 
+/** disk-monitors. */
+val Snmp.diskMonitors: Map<String, SnmpDiskMonitor>
+    get() = diskMonitors()
+
+/** process-monitors. */
+val Snmp.processMonitors: Map<String, SnmpProcessMonitor>
+    get() = processMonitors()
+
+/** v1-traps. */
+val Snmp.v1Traps: Map<String, SnmpV1Trap>
+    get() = v1Traps()
+
+/** v2-traps. */
+val Snmp.v2Traps: Map<String, SnmpV2Trap>
+    get() = v2Traps()
+
 /** access. */
 val SnmpCommunities.accessValue: SnmpCommunities.AccessValue?
     get() = accessValue().orElse(null)
@@ -5303,6 +5674,38 @@ val SnmpCommunities.oidSubset: String?
 /** source. */
 val SnmpCommunities.source: String?
     get() = source().orElse(null)
+
+/** description. */
+val SnmpDiskMonitor.description: String?
+    get() = description().orElse(null)
+
+/** minspace. */
+val SnmpDiskMonitor.minspace: Long?
+    get() = minspace().orNull()
+
+/** minspace-type. */
+val SnmpDiskMonitor.minspaceType: SnmpDiskMonitor.MinspaceType?
+    get() = minspaceType().orElse(null)
+
+/** path. */
+val SnmpDiskMonitor.path: String?
+    get() = path().orElse(null)
+
+/** description. */
+val SnmpProcessMonitor.description: String?
+    get() = description().orElse(null)
+
+/** max-processes. */
+val SnmpProcessMonitor.maxProcesses: NumberOrWord?
+    get() = maxProcesses().orElse(null)
+
+/** min-processes. */
+val SnmpProcessMonitor.minProcesses: Long?
+    get() = minProcesses().orNull()
+
+/** process. */
+val SnmpProcessMonitor.process: String?
+    get() = process().orElse(null)
 
 /** auth-password. */
 val SnmpTraps.authPassword: String?
@@ -5407,6 +5810,38 @@ val SnmpUsers.securityLevel: SnmpUsers.SecurityLevel?
 /** username. */
 val SnmpUsers.username: String?
     get() = username().orElse(null)
+
+/** community. */
+val SnmpV1Trap.community: String?
+    get() = community().orElse(null)
+
+/** description. */
+val SnmpV1Trap.description: String?
+    get() = description().orElse(null)
+
+/** host. */
+val SnmpV1Trap.host: String?
+    get() = host().orElse(null)
+
+/** port. */
+val SnmpV1Trap.port: Long?
+    get() = port().orNull()
+
+/** community. */
+val SnmpV2Trap.community: String?
+    get() = community().orElse(null)
+
+/** description. */
+val SnmpV2Trap.description: String?
+    get() = description().orElse(null)
+
+/** host. */
+val SnmpV2Trap.host: String?
+    get() = host().orElse(null)
+
+/** port. */
+val SnmpV2Trap.port: Long?
+    get() = port().orNull()
 
 /** app-service. */
 val SoftwareBlockDeviceHotfix.appService: ApplicationService?
@@ -5676,6 +6111,22 @@ val SoftwareVolume.status: ValueOrText<SoftwareVolume.Status>?
 val SoftwareVolume.version: String?
     get() = version().orElse(null)
 
+/** media. */
+val SoftwareVolume.media: Map<String, SoftwareVolumeMedia>
+    get() = media()
+
+/** default-boot-location. */
+val SoftwareVolumeMedia.defaultBootLocation: Boolean?
+    get() = defaultBootLocation().orElse(null)
+
+/** media. */
+val SoftwareVolumeMedia.media: String?
+    get() = media().orElse(null)
+
+/** size. */
+val SoftwareVolumeMedia.size: String?
+    get() = size().orElse(null)
+
 /** allow. */
 val Sshd.allow: List<ValueOrText<Network>>?
     get() = allow().orElse(null)
@@ -5832,6 +6283,26 @@ val Syslog.userLogTo: Syslog.UserLogTo?
 val Syslog.clusteredHostName: Boolean?
     get() = clusteredHostName().orElse(null)
 
+/** remote-servers. */
+val Syslog.remoteServers: Map<String, SyslogRemoteServer>
+    get() = remoteServers()
+
+/** description. */
+val SyslogRemoteServer.description: String?
+    get() = description().orElse(null)
+
+/** host. */
+val SyslogRemoteServer.host: String?
+    get() = host().orElse(null)
+
+/** local-ip. */
+val SyslogRemoteServer.localIp: Address?
+    get() = localIp().orElse(null)
+
+/** remote-port. */
+val SyslogRemoteServer.remotePort: Long?
+    get() = remotePort().orNull()
+
 /** type. Default: `turboflex-adc`. */
 val TurboflexProfileConfig.type: ValueOrText<TurboflexProfileConfig.Type>?
     get() = type().orElse(null)
@@ -5967,3 +6438,19 @@ val UrlDbUrlCategory.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.aut
 /** severity-level. */
 val UrlDbUrlCategory.severityLevel: Long?
     get() = severityLevel().orNull()
+
+/** urls. */
+val UrlDbUrlCategory.urls: Map<String, UrlDbUrlCategoryUrl>
+    get() = urls()
+
+/** app-service. */
+val UrlDbUrlCategoryUrl.appService: ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val UrlDbUrlCategoryUrl.appServiceLink: Link<ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** type. Default: `exact-match`. */
+val UrlDbUrlCategoryUrl.type: String?
+    get() = type().orElse(null)

@@ -518,6 +518,24 @@ fn getters(
         })
     };
     match shape {
+        Shape::Block | Shape::BlockList => {
+            let Some(block) = part(interface, field) else {
+                return vec![];
+            };
+            let block = class_ref(module, block, "");
+            if shape == Shape::Block {
+                let optional = imports.name("java.util.Optional");
+                let body = format!("readBlock({id}, {block}.class)");
+                return one(format!("{optional}<{block}>"), body);
+            }
+            vec![Getter {
+                name,
+                result: format!("{}<{block}>", imports.name("java.util.List")),
+                body: format!("readBlocks({id}, {block}.class)"),
+                doc,
+                returns: "each block, in the order of the device",
+            }]
+        }
         Shape::Integer => one(
             imports.name("java.util.OptionalLong"),
             format!("readInteger({id})"),
@@ -702,7 +720,13 @@ fn set_type(
         return simple(imports.name("io.github.bitwisecook.bigip.secret.SecretToken"));
     }
     match shape {
-        Shape::Text | Shape::Target | Shape::Parts | Shape::Attachments => simple("String".into()),
+        Shape::Text
+        | Shape::Target
+        | Shape::Parts
+        | Shape::Attachments
+        | Shape::Block
+        | Shape::BlockList
+        | Shape::BlockMap => simple("String".into()),
         Shape::Integer => simple("long".into()),
         Shape::IntegerOrWord => simple(imports.model("NumberOrWord")),
         Shape::Flag | Shape::Switch(..) => simple("boolean".into()),

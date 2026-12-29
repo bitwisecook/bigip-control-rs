@@ -32,6 +32,10 @@
         traffic_profile {traffic-profile link 1 vcmp/traffic-profile {} 0 {}}
         virtual_disk {virtual-disk link 1 vcmp/virtual-disk {} 0 {}}
         vlans {vlans links 1 net/vlan {} 0 {}}
+        capabilities {capabilities block-map 0 vcmp/guest/capabilities {} 0 {}}
+    }}
+    GuestCapability {read {
+        value {value integer 1 {} {} 0 {}}
     }}
     HealthHaStatus {refer {
     }}

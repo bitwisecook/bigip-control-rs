@@ -234,4 +234,37 @@ public final class Workspace extends TypedObject implements Named<Workspace> {
     public Optional<String> rule() {
         return readText("rule");
     }
+
+    /**
+     * extensions.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<WorkspaceExtensions> extensions() {
+        return readBlock("extensions", WorkspaceExtensions.class);
+    }
+
+    /**
+     * files.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<WorkspaceFiles> files() {
+        return readBlock("files", WorkspaceFiles.class);
+    }
+
+    /**
+     * rules.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<WorkspaceRules> rules() {
+        return readBlock("rules", WorkspaceRules.class);
+    }
 }

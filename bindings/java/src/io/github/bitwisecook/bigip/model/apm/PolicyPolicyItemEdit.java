@@ -321,25 +321,4 @@ public final class PolicyPolicyItemEdit extends Edit {
         clearField("tm-partition");
         return this;
     }
-
-    /**
-     * Sets: rules.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public PolicyPolicyItemEdit setRules(String value) {
-        change("rules", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>rules</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public PolicyPolicyItemEdit clearRules() {
-        clearField("rules");
-        return this;
-    }
 }

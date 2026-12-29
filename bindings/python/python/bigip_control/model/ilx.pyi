@@ -123,6 +123,38 @@ class Plugin(Object):
     @property
     def extensions(self) -> Mapping[str, PluginExtension]:
         """extensions."""
+    @property
+    def directories(self) -> PluginDirectories | None:
+        """directories."""
+    @property
+    def files(self) -> PluginFiles | None:
+        """files."""
+
+class PluginDirectoriesLinks(ObjectLinks):
+    """The state of each link of a ``ilx/plugin/directories``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PluginDirectories(Object):
+    """ilx/plugin/directories.
+
+    Kind ``ilx/plugin/directories``. Access: read.
+    """
+
+    @property
+    def links(self) -> PluginDirectoriesLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def directory_names(self) -> str | None:
+        """directory-names. The device sets it."""
+    @property
+    def file_names(self) -> str | None:
+        """file-names. The device sets it."""
 
 class PluginExtensionConcurrencyMode(Word):
     """The words of ``PluginExtension.concurrency_mode``."""
@@ -204,6 +236,32 @@ class PluginExtension(Object):
     def log_publisher(self) -> _sys.LogConfigPublisher | None:
         """log-publisher."""
 
+class PluginFilesLinks(ObjectLinks):
+    """The state of each link of a ``ilx/plugin/files``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PluginFiles(Object):
+    """ilx/plugin/files.
+
+    Kind ``ilx/plugin/files``. Access: read.
+    """
+
+    @property
+    def links(self) -> PluginFilesLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def directory_names(self) -> str | None:
+        """directory-names. The device sets it."""
+    @property
+    def file_names(self) -> str | None:
+        """file-names. The device sets it."""
+
 class WorkspaceLinks(ObjectLinks):
     """The state of each link of a ``ilx/workspace``."""
 
@@ -271,6 +329,75 @@ class Workspace(Object):
     @property
     def rule(self) -> str | None:
         """rule."""
+    @property
+    def extensions(self) -> WorkspaceExtensions | None:
+        """extensions."""
+    @property
+    def files(self) -> WorkspaceFiles | None:
+        """files."""
+    @property
+    def rules(self) -> WorkspaceRules | None:
+        """rules."""
+
+class WorkspaceExtensionsLinks(ObjectLinks):
+    """The state of each link of a ``ilx/workspace/extensions``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class WorkspaceExtensions(Object):
+    """ilx/workspace/extensions.
+
+    Kind ``ilx/workspace/extensions``. Access: read.
+    """
+
+    @property
+    def links(self) -> WorkspaceExtensionsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class WorkspaceFilesLinks(ObjectLinks):
+    """The state of each link of a ``ilx/workspace/files``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class WorkspaceFiles(Object):
+    """ilx/workspace/files.
+
+    Kind ``ilx/workspace/files``. Access: read.
+    """
+
+    @property
+    def links(self) -> WorkspaceFilesLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class WorkspaceRulesLinks(ObjectLinks):
+    """The state of each link of a ``ilx/workspace/rules``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class WorkspaceRules(Object):
+    """ilx/workspace/rules.
+
+    Kind ``ilx/workspace/rules``. Access: read.
+    """
+
+    @property
+    def links(self) -> WorkspaceRulesLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
 
 __all__ = [
     "GlobalSettings",
@@ -278,10 +405,20 @@ __all__ = [
     "Ilx",
     "NodeVersion",
     "Plugin",
+    "PluginDirectories",
+    "PluginDirectoriesLinks",
     "PluginExtension",
     "PluginExtensionConcurrencyMode",
     "PluginExtensionLinks",
+    "PluginFiles",
+    "PluginFilesLinks",
     "PluginLinks",
     "Workspace",
+    "WorkspaceExtensions",
+    "WorkspaceExtensionsLinks",
+    "WorkspaceFiles",
+    "WorkspaceFilesLinks",
     "WorkspaceLinks",
+    "WorkspaceRules",
+    "WorkspaceRulesLinks",
 ]

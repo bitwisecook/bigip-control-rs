@@ -254,6 +254,132 @@ bigip_asm_policy_templates_template_type_from(const char *text) {
         text, bigip_asm_policy_templates_template_type_words, 3);
 }
 
+/** The words of `application-language` of `asm/policy-templates/template-defaults`. */
+typedef enum bigip_asm_policy_templates_template_defaults_application_language {
+    BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_APPLICATION_LANGUAGE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_APPLICATION_LANGUAGE_AUTO_DETECT, /**<
+                                                                                      `auto-detect`
+                                                                                    */
+    BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_APPLICATION_LANGUAGE_UTF_8,       /**< `utf-8` */
+} bigip_asm_policy_templates_template_defaults_application_language;
+
+static const char *const bigip_asm_policy_templates_template_defaults_application_language_words[] =
+    {"auto-detect", "utf-8"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_APPLICATION_LANGUAGE_UNRECOGNISED. */
+static inline const char *bigip_asm_policy_templates_template_defaults_application_language_text(
+    bigip_asm_policy_templates_template_defaults_application_language value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_asm_policy_templates_template_defaults_application_language_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_APPLICATION_LANGUAGE_UNRECOGNISED. */
+static inline bigip_asm_policy_templates_template_defaults_application_language
+bigip_asm_policy_templates_template_defaults_application_language_from(const char *text) {
+    return (bigip_asm_policy_templates_template_defaults_application_language)bigip_model_word(
+        text, bigip_asm_policy_templates_template_defaults_application_language_words, 2);
+}
+
+/** The words of `enforcement-mode` of `asm/policy-templates/template-defaults`. */
+typedef enum bigip_asm_policy_templates_template_defaults_enforcement_mode {
+    BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_ENFORCEMENT_MODE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_ENFORCEMENT_MODE_BLOCKING,    /**< `blocking` */
+    BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_ENFORCEMENT_MODE_TRANSPARENT, /**< `transparent` */
+} bigip_asm_policy_templates_template_defaults_enforcement_mode;
+
+static const char *const bigip_asm_policy_templates_template_defaults_enforcement_mode_words[] = {
+    "blocking", "transparent"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_ENFORCEMENT_MODE_UNRECOGNISED. */
+static inline const char *bigip_asm_policy_templates_template_defaults_enforcement_mode_text(
+    bigip_asm_policy_templates_template_defaults_enforcement_mode value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_asm_policy_templates_template_defaults_enforcement_mode_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_ENFORCEMENT_MODE_UNRECOGNISED. */
+static inline bigip_asm_policy_templates_template_defaults_enforcement_mode
+bigip_asm_policy_templates_template_defaults_enforcement_mode_from(const char *text) {
+    return (bigip_asm_policy_templates_template_defaults_enforcement_mode)bigip_model_word(
+        text, bigip_asm_policy_templates_template_defaults_enforcement_mode_words, 2);
+}
+
+/** The words of `learning-mode` of `asm/policy-templates/template-defaults`. */
+typedef enum bigip_asm_policy_templates_template_defaults_learning_mode {
+    BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_LEARNING_MODE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_LEARNING_MODE_AUTOMATIC, /**< `automatic` */
+    BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_LEARNING_MODE_DISABLED,  /**< `disabled` */
+    BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_LEARNING_MODE_MANUAL,    /**< `manual` */
+} bigip_asm_policy_templates_template_defaults_learning_mode;
+
+static const char *const bigip_asm_policy_templates_template_defaults_learning_mode_words[] = {
+    "automatic", "disabled", "manual"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_LEARNING_MODE_UNRECOGNISED. */
+static inline const char *bigip_asm_policy_templates_template_defaults_learning_mode_text(
+    bigip_asm_policy_templates_template_defaults_learning_mode value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_asm_policy_templates_template_defaults_learning_mode_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_LEARNING_MODE_UNRECOGNISED.
+ */
+static inline bigip_asm_policy_templates_template_defaults_learning_mode
+bigip_asm_policy_templates_template_defaults_learning_mode_from(const char *text) {
+    return (bigip_asm_policy_templates_template_defaults_learning_mode)bigip_model_word(
+        text, bigip_asm_policy_templates_template_defaults_learning_mode_words, 3);
+}
+
+/** The words of `minimum-accuracy-for-auto-added-signatures` of
+ * `asm/policy-templates/template-defaults`. */
+typedef enum bigip_asm_policy_templates_template_defaults_minimum_accuracy_for_auto_added_signatures {
+    BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_MINIMUM_ACCURACY_FOR_AUTO_ADDED_SIGNATURES_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_MINIMUM_ACCURACY_FOR_AUTO_ADDED_SIGNATURES_HIGH, /**< `high` */
+    BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_MINIMUM_ACCURACY_FOR_AUTO_ADDED_SIGNATURES_MEDIUM, /**< `medium` */
+} bigip_asm_policy_templates_template_defaults_minimum_accuracy_for_auto_added_signatures;
+
+static const char *const
+    bigip_asm_policy_templates_template_defaults_minimum_accuracy_for_auto_added_signatures_words
+        [] = {"high", "medium"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_MINIMUM_ACCURACY_FOR_AUTO_ADDED_SIGNATURES_UNRECOGNISED.
+ */
+static inline const char *
+bigip_asm_policy_templates_template_defaults_minimum_accuracy_for_auto_added_signatures_text(
+    bigip_asm_policy_templates_template_defaults_minimum_accuracy_for_auto_added_signatures value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_asm_policy_templates_template_defaults_minimum_accuracy_for_auto_added_signatures_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_MINIMUM_ACCURACY_FOR_AUTO_ADDED_SIGNATURES_UNRECOGNISED.
+ */
+static inline bigip_asm_policy_templates_template_defaults_minimum_accuracy_for_auto_added_signatures
+bigip_asm_policy_templates_template_defaults_minimum_accuracy_for_auto_added_signatures_from(
+    const char *text) {
+    return (bigip_asm_policy_templates_template_defaults_minimum_accuracy_for_auto_added_signatures)
+        bigip_model_word(
+            text,
+            bigip_asm_policy_templates_template_defaults_minimum_accuracy_for_auto_added_signatures_words,
+            2);
+}
+
 /** The words of `location-in` of `asm/policy/access-profile`. */
 typedef enum bigip_asm_policy_access_profile_location_in {
     BIGIP_ASM_POLICY_ACCESS_PROFILE_LOCATION_IN_UNRECOGNISED =
@@ -1622,6 +1748,112 @@ typedef struct bigip_asm_signature_sets_edit {
     bigip_edit edit; /**< Where the changes go. */
 } bigip_asm_signature_sets_edit;
 
+/** The words of `accuracy-filter` of `asm/signature-sets/filter`. */
+typedef enum bigip_asm_signature_sets_filter_accuracy_filter {
+    BIGIP_ASM_SIGNATURE_SETS_FILTER_ACCURACY_FILTER_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ASM_SIGNATURE_SETS_FILTER_ACCURACY_FILTER_ALL, /**< `all` */
+    BIGIP_ASM_SIGNATURE_SETS_FILTER_ACCURACY_FILTER_GE,  /**< `ge` */
+} bigip_asm_signature_sets_filter_accuracy_filter;
+
+static const char *const bigip_asm_signature_sets_filter_accuracy_filter_words[] = {"all", "ge"};
+
+/** The word of a value, or NULL for BIGIP_ASM_SIGNATURE_SETS_FILTER_ACCURACY_FILTER_UNRECOGNISED.
+ */
+static inline const char *bigip_asm_signature_sets_filter_accuracy_filter_text(
+    bigip_asm_signature_sets_filter_accuracy_filter value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_asm_signature_sets_filter_accuracy_filter_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ASM_SIGNATURE_SETS_FILTER_ACCURACY_FILTER_UNRECOGNISED. */
+static inline bigip_asm_signature_sets_filter_accuracy_filter
+bigip_asm_signature_sets_filter_accuracy_filter_from(const char *text) {
+    return (bigip_asm_signature_sets_filter_accuracy_filter)bigip_model_word(
+        text, bigip_asm_signature_sets_filter_accuracy_filter_words, 2);
+}
+
+/** The words of `accuracy-value` of `asm/signature-sets/filter`. */
+typedef enum bigip_asm_signature_sets_filter_accuracy_value {
+    BIGIP_ASM_SIGNATURE_SETS_FILTER_ACCURACY_VALUE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ASM_SIGNATURE_SETS_FILTER_ACCURACY_VALUE_ALL,    /**< `all` */
+    BIGIP_ASM_SIGNATURE_SETS_FILTER_ACCURACY_VALUE_HIGH,   /**< `high` */
+    BIGIP_ASM_SIGNATURE_SETS_FILTER_ACCURACY_VALUE_LOW,    /**< `low` */
+    BIGIP_ASM_SIGNATURE_SETS_FILTER_ACCURACY_VALUE_MEDIUM, /**< `medium` */
+} bigip_asm_signature_sets_filter_accuracy_value;
+
+static const char *const bigip_asm_signature_sets_filter_accuracy_value_words[] = {"all", "high",
+                                                                                   "low", "medium"};
+
+/** The word of a value, or NULL for BIGIP_ASM_SIGNATURE_SETS_FILTER_ACCURACY_VALUE_UNRECOGNISED. */
+static inline const char *bigip_asm_signature_sets_filter_accuracy_value_text(
+    bigip_asm_signature_sets_filter_accuracy_value value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_asm_signature_sets_filter_accuracy_value_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ASM_SIGNATURE_SETS_FILTER_ACCURACY_VALUE_UNRECOGNISED. */
+static inline bigip_asm_signature_sets_filter_accuracy_value
+bigip_asm_signature_sets_filter_accuracy_value_from(const char *text) {
+    return (bigip_asm_signature_sets_filter_accuracy_value)bigip_model_word(
+        text, bigip_asm_signature_sets_filter_accuracy_value_words, 4);
+}
+
+/** The words of `signature-type` of `asm/signature-sets/filter`. */
+typedef enum bigip_asm_signature_sets_filter_signature_type {
+    BIGIP_ASM_SIGNATURE_SETS_FILTER_SIGNATURE_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ASM_SIGNATURE_SETS_FILTER_SIGNATURE_TYPE_ALL,      /**< `all` */
+    BIGIP_ASM_SIGNATURE_SETS_FILTER_SIGNATURE_TYPE_REQUEST,  /**< `request` */
+    BIGIP_ASM_SIGNATURE_SETS_FILTER_SIGNATURE_TYPE_RESPONSE, /**< `response` */
+} bigip_asm_signature_sets_filter_signature_type;
+
+static const char *const bigip_asm_signature_sets_filter_signature_type_words[] = {"all", "request",
+                                                                                   "response"};
+
+/** The word of a value, or NULL for BIGIP_ASM_SIGNATURE_SETS_FILTER_SIGNATURE_TYPE_UNRECOGNISED. */
+static inline const char *bigip_asm_signature_sets_filter_signature_type_text(
+    bigip_asm_signature_sets_filter_signature_type value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_asm_signature_sets_filter_signature_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ASM_SIGNATURE_SETS_FILTER_SIGNATURE_TYPE_UNRECOGNISED. */
+static inline bigip_asm_signature_sets_filter_signature_type
+bigip_asm_signature_sets_filter_signature_type_from(const char *text) {
+    return (bigip_asm_signature_sets_filter_signature_type)bigip_model_word(
+        text, bigip_asm_signature_sets_filter_signature_type_words, 3);
+}
+
+/** The words of `tag-filter` of `asm/signature-sets/filter`. */
+typedef enum bigip_asm_signature_sets_filter_tag_filter {
+    BIGIP_ASM_SIGNATURE_SETS_FILTER_TAG_FILTER_UNRECOGNISED =
+        0,                                          /**< A word that this version does not know. */
+    BIGIP_ASM_SIGNATURE_SETS_FILTER_TAG_FILTER_ALL, /**< `all` */
+    BIGIP_ASM_SIGNATURE_SETS_FILTER_TAG_FILTER_UNTAGGED, /**< `untagged` */
+} bigip_asm_signature_sets_filter_tag_filter;
+
+static const char *const bigip_asm_signature_sets_filter_tag_filter_words[] = {"all", "untagged"};
+
+/** The word of a value, or NULL for BIGIP_ASM_SIGNATURE_SETS_FILTER_TAG_FILTER_UNRECOGNISED. */
+static inline const char *
+bigip_asm_signature_sets_filter_tag_filter_text(bigip_asm_signature_sets_filter_tag_filter value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_asm_signature_sets_filter_tag_filter_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ASM_SIGNATURE_SETS_FILTER_TAG_FILTER_UNRECOGNISED. */
+static inline bigip_asm_signature_sets_filter_tag_filter
+bigip_asm_signature_sets_filter_tag_filter_from(const char *text) {
+    return (bigip_asm_signature_sets_filter_tag_filter)bigip_model_word(
+        text, bigip_asm_signature_sets_filter_tag_filter_words, 2);
+}
+
 /** The words of `signature-type` of `asm/signatures`. */
 typedef enum bigip_asm_signatures_signature_type {
     BIGIP_ASM_SIGNATURES_SIGNATURE_TYPE_UNRECOGNISED =
@@ -1694,6 +1926,31 @@ static inline bigip_asm_signatures_risk bigip_asm_signatures_risk_from(const cha
 typedef struct bigip_asm_signatures_edit {
     bigip_edit edit; /**< Where the changes go. */
 } bigip_asm_signatures_edit;
+
+/** The words of `type` of `asm/signatures/references`. */
+typedef enum bigip_asm_signatures_reference_type {
+    BIGIP_ASM_SIGNATURES_REFERENCE_TYPE_UNRECOGNISED =
+        0,                                   /**< A word that this version does not know. */
+    BIGIP_ASM_SIGNATURES_REFERENCE_TYPE_CVE, /**< `cve` */
+    BIGIP_ASM_SIGNATURES_REFERENCE_TYPE_URL, /**< `url` */
+} bigip_asm_signatures_reference_type;
+
+static const char *const bigip_asm_signatures_reference_type_words[] = {"cve", "url"};
+
+/** The word of a value, or NULL for BIGIP_ASM_SIGNATURES_REFERENCE_TYPE_UNRECOGNISED. */
+static inline const char *
+bigip_asm_signatures_reference_type_text(bigip_asm_signatures_reference_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_asm_signatures_reference_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ASM_SIGNATURES_REFERENCE_TYPE_UNRECOGNISED. */
+static inline bigip_asm_signatures_reference_type
+bigip_asm_signatures_reference_type_from(const char *text) {
+    return (bigip_asm_signatures_reference_type)bigip_model_word(
+        text, bigip_asm_signatures_reference_type_words, 2);
+}
 
 /** The words of `status` of `asm/tasks/api-protection-profile-config`. */
 typedef enum bigip_asm_tasks_api_protection_profile_config_status {
@@ -1894,6 +2151,39 @@ static inline const char *bigip_asm_tasks_bulk_status_text(bigip_asm_tasks_bulk_
 static inline bigip_asm_tasks_bulk_status bigip_asm_tasks_bulk_status_from(const char *text) {
     return (bigip_asm_tasks_bulk_status)bigip_model_word(text, bigip_asm_tasks_bulk_status_words,
                                                          3);
+}
+
+/** The words of `enforcement-mode` of `asm/tasks/bulk/commands/body`. */
+typedef enum bigip_asm_tasks_bulk_command_body_enforcement_mode {
+    BIGIP_ASM_TASKS_BULK_COMMAND_BODY_ENFORCEMENT_MODE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ASM_TASKS_BULK_COMMAND_BODY_ENFORCEMENT_MODE_BLOCKING,             /**< `blocking` */
+    BIGIP_ASM_TASKS_BULK_COMMAND_BODY_ENFORCEMENT_MODE_ENFORCE_URLS_IN_LIST, /**<
+                                                                                `enforce-urls-in-list`
+                                                                              */
+    BIGIP_ASM_TASKS_BULK_COMMAND_BODY_ENFORCEMENT_MODE_IGNORE_URLS_IN_LIST,  /**<
+                                                                                `ignore-urls-in-list`
+                                                                              */
+    BIGIP_ASM_TASKS_BULK_COMMAND_BODY_ENFORCEMENT_MODE_TRANSPARENT,          /**< `transparent` */
+} bigip_asm_tasks_bulk_command_body_enforcement_mode;
+
+static const char *const bigip_asm_tasks_bulk_command_body_enforcement_mode_words[] = {
+    "blocking", "enforce-urls-in-list", "ignore-urls-in-list", "transparent"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ASM_TASKS_BULK_COMMAND_BODY_ENFORCEMENT_MODE_UNRECOGNISED. */
+static inline const char *bigip_asm_tasks_bulk_command_body_enforcement_mode_text(
+    bigip_asm_tasks_bulk_command_body_enforcement_mode value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_asm_tasks_bulk_command_body_enforcement_mode_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ASM_TASKS_BULK_COMMAND_BODY_ENFORCEMENT_MODE_UNRECOGNISED. */
+static inline bigip_asm_tasks_bulk_command_body_enforcement_mode
+bigip_asm_tasks_bulk_command_body_enforcement_mode_from(const char *text) {
+    return (bigip_asm_tasks_bulk_command_body_enforcement_mode)bigip_model_word(
+        text, bigip_asm_tasks_bulk_command_body_enforcement_mode_words, 4);
 }
 
 /** The words of `status` of `asm/tasks/check-signatures`. */
@@ -3842,6 +4132,35 @@ bigip_asm_events_incidents_get_virtual_server_name_name(bigip_asm_events_inciden
                                                         const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "virtual-server-name", value, error);
 }
+/** enforcement-state. */
+static inline bigip_got bigip_asm_events_incidents_get_enforcement_state(
+    bigip_asm_events_incidents object, bigip_asm_events_incidents_enforcement_state *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "enforcement-state",
+                             "asm/events/incidents/enforcement-state", NULL, &block->object, error);
+}
+
+// asm/events/incidents/enforcement-state
+
+/** The kind `asm/events/incidents/enforcement-state`. */
+#define BIGIP_ASM_EVENTS_INCIDENTS_ENFORCEMENT_STATE_KIND "asm/events/incidents/enforcement-state"
+/** The access to `asm/events/incidents/enforcement-state`: `read`. */
+#define BIGIP_ASM_EVENTS_INCIDENTS_ENFORCEMENT_STATE_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/events/incidents/enforcement-state`. */
+static inline bool bigip_asm_events_incidents_enforcement_state_of(
+    bigip_object any, bigip_asm_events_incidents_enforcement_state *object) {
+    return bigip_model_of(any, "asm/events/incidents/enforcement-state", &object->object);
+}
+/** attack-type-references. */
+static inline bigip_got bigip_asm_events_incidents_enforcement_state_get_attack_type_references(
+    bigip_asm_events_incidents_enforcement_state object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "attack-type-references", value, error);
+}
+/** violation-references. */
+static inline bigip_got bigip_asm_events_incidents_enforcement_state_get_violation_references(
+    bigip_asm_events_incidents_enforcement_state object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "violation-references", value, error);
+}
 
 // asm/events/requests
 
@@ -4273,6 +4592,244 @@ bigip_asm_events_requests_get_web_socket_message_type(bigip_asm_events_requests 
 static inline bigip_got bigip_asm_events_requests_get_web_socket_message_type_enums(
     bigip_asm_events_requests object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "web-socket-message-type-enums", value, error);
+}
+/** enforcement-state. */
+static inline bigip_got
+bigip_asm_events_requests_get_enforcement_state(bigip_asm_events_requests object,
+                                                bigip_asm_events_requests_enforcement_state *block,
+                                                bigip_error **error) {
+    return bigip_model_block(object.object, "enforcement-state",
+                             "asm/events/requests/enforcement-state", NULL, &block->object, error);
+}
+/** raw-request. */
+static inline bigip_got
+bigip_asm_events_requests_get_raw_request(bigip_asm_events_requests object,
+                                          bigip_asm_events_requests_raw_request *block,
+                                          bigip_error **error) {
+    return bigip_model_block(object.object, "raw-request", "asm/events/requests/raw-request", NULL,
+                             &block->object, error);
+}
+/** raw-response. */
+static inline bigip_got
+bigip_asm_events_requests_get_raw_response(bigip_asm_events_requests object,
+                                           bigip_asm_events_requests_raw_response *block,
+                                           bigip_error **error) {
+    return bigip_model_block(object.object, "raw-response", "asm/events/requests/raw-response",
+                             NULL, &block->object, error);
+}
+
+// asm/events/requests/enforcement-state
+
+/** The kind `asm/events/requests/enforcement-state`. */
+#define BIGIP_ASM_EVENTS_REQUESTS_ENFORCEMENT_STATE_KIND "asm/events/requests/enforcement-state"
+/** The access to `asm/events/requests/enforcement-state`: `read`. */
+#define BIGIP_ASM_EVENTS_REQUESTS_ENFORCEMENT_STATE_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/events/requests/enforcement-state`. */
+static inline bool bigip_asm_events_requests_enforcement_state_of(
+    bigip_object any, bigip_asm_events_requests_enforcement_state *object) {
+    return bigip_model_of(any, "asm/events/requests/enforcement-state", &object->object);
+}
+/** attack-type-references. */
+static inline bigip_got bigip_asm_events_requests_enforcement_state_get_attack_type_references(
+    bigip_asm_events_requests_enforcement_state object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "attack-type-references", value, error);
+}
+/** has-likely-false-positive-violations. */
+static inline bigip_got
+bigip_asm_events_requests_enforcement_state_get_has_likely_false_positive_violations(
+    bigip_asm_events_requests_enforcement_state object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "has-likely-false-positive-violations", value, error);
+}
+/** has-request-violations. */
+static inline bigip_got bigip_asm_events_requests_enforcement_state_get_has_request_violations(
+    bigip_asm_events_requests_enforcement_state object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "has-request-violations", value, error);
+}
+/** has-response-violations. */
+static inline bigip_got bigip_asm_events_requests_enforcement_state_get_has_response_violations(
+    bigip_asm_events_requests_enforcement_state object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "has-response-violations", value, error);
+}
+/** has-staging-violations. */
+static inline bigip_got bigip_asm_events_requests_enforcement_state_get_has_staging_violations(
+    bigip_asm_events_requests_enforcement_state object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "has-staging-violations", value, error);
+}
+/** has-violations. */
+static inline bigip_got bigip_asm_events_requests_enforcement_state_get_has_violations(
+    bigip_asm_events_requests_enforcement_state object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "has-violations", value, error);
+}
+/** is-alarmed. */
+static inline bigip_got bigip_asm_events_requests_enforcement_state_get_is_alarmed(
+    bigip_asm_events_requests_enforcement_state object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "is-alarmed", value, error);
+}
+/** is-blocked. */
+static inline bigip_got bigip_asm_events_requests_enforcement_state_get_is_blocked(
+    bigip_asm_events_requests_enforcement_state object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "is-blocked", value, error);
+}
+/** is-unblocked. */
+static inline bigip_got bigip_asm_events_requests_enforcement_state_get_is_unblocked(
+    bigip_asm_events_requests_enforcement_state object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "is-unblocked", value, error);
+}
+/** rating. */
+static inline bigip_got bigip_asm_events_requests_enforcement_state_get_rating(
+    bigip_asm_events_requests_enforcement_state object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "rating", value, error);
+}
+/** severity. */
+static inline bigip_got bigip_asm_events_requests_enforcement_state_get_severity(
+    bigip_asm_events_requests_enforcement_state object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "severity", value, error);
+}
+/** severity-enums. */
+static inline bigip_got bigip_asm_events_requests_enforcement_state_get_severity_enums(
+    bigip_asm_events_requests_enforcement_state object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "severity-enums", value, error);
+}
+
+// asm/events/requests/raw-request
+
+/** The kind `asm/events/requests/raw-request`. */
+#define BIGIP_ASM_EVENTS_REQUESTS_RAW_REQUEST_KIND "asm/events/requests/raw-request"
+/** The access to `asm/events/requests/raw-request`: `read`. */
+#define BIGIP_ASM_EVENTS_REQUESTS_RAW_REQUEST_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/events/requests/raw-request`. */
+static inline bool
+bigip_asm_events_requests_raw_request_of(bigip_object any,
+                                         bigip_asm_events_requests_raw_request *object) {
+    return bigip_model_of(any, "asm/events/requests/raw-request", &object->object);
+}
+/** actual-size. */
+static inline bigip_got
+bigip_asm_events_requests_raw_request_get_actual_size(bigip_asm_events_requests_raw_request object,
+                                                      int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "actual-size", value, error);
+}
+/** compression-method. */
+static inline bigip_got bigip_asm_events_requests_raw_request_get_compression_method(
+    bigip_asm_events_requests_raw_request object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "compression-method", value, error);
+}
+/** compression-method-enums. */
+static inline bigip_got bigip_asm_events_requests_raw_request_get_compression_method_enums(
+    bigip_asm_events_requests_raw_request object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "compression-method-enums", value, error);
+}
+/** http-request. */
+static inline bigip_got
+bigip_asm_events_requests_raw_request_get_http_request(bigip_asm_events_requests_raw_request object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "http-request", value, error);
+}
+/** http-request-base64-encoded. */
+static inline bigip_got bigip_asm_events_requests_raw_request_get_http_request_base64_encoded(
+    bigip_asm_events_requests_raw_request object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "http-request-base64-encoded", value, error);
+}
+/** http-request-unescaped. */
+static inline bigip_got bigip_asm_events_requests_raw_request_get_http_request_unescaped(
+    bigip_asm_events_requests_raw_request object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "http-request-unescaped", value, error);
+}
+/** http-request-unescaped-base64-encoded. */
+static inline bigip_got
+bigip_asm_events_requests_raw_request_get_http_request_unescaped_base64_encoded(
+    bigip_asm_events_requests_raw_request object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "http-request-unescaped-base64-encoded", value, error);
+}
+/** is-base64-encoded. */
+static inline bigip_got bigip_asm_events_requests_raw_request_get_is_base64_encoded(
+    bigip_asm_events_requests_raw_request object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "is-base64-encoded", value, error);
+}
+/** is-truncated. */
+static inline bigip_got
+bigip_asm_events_requests_raw_request_get_is_truncated(bigip_asm_events_requests_raw_request object,
+                                                       bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "is-truncated", value, error);
+}
+/** was-compressed. */
+static inline bigip_got bigip_asm_events_requests_raw_request_get_was_compressed(
+    bigip_asm_events_requests_raw_request object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "was-compressed", value, error);
+}
+
+// asm/events/requests/raw-response
+
+/** The kind `asm/events/requests/raw-response`. */
+#define BIGIP_ASM_EVENTS_REQUESTS_RAW_RESPONSE_KIND "asm/events/requests/raw-response"
+/** The access to `asm/events/requests/raw-response`: `read`. */
+#define BIGIP_ASM_EVENTS_REQUESTS_RAW_RESPONSE_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/events/requests/raw-response`. */
+static inline bool
+bigip_asm_events_requests_raw_response_of(bigip_object any,
+                                          bigip_asm_events_requests_raw_response *object) {
+    return bigip_model_of(any, "asm/events/requests/raw-response", &object->object);
+}
+/** actual-size. */
+static inline bigip_got bigip_asm_events_requests_raw_response_get_actual_size(
+    bigip_asm_events_requests_raw_response object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "actual-size", value, error);
+}
+/** compression-method. */
+static inline bigip_got bigip_asm_events_requests_raw_response_get_compression_method(
+    bigip_asm_events_requests_raw_response object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "compression-method", value, error);
+}
+/** compression-method-enums. */
+static inline bigip_got bigip_asm_events_requests_raw_response_get_compression_method_enums(
+    bigip_asm_events_requests_raw_response object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "compression-method-enums", value, error);
+}
+/** exclusion-reason. */
+static inline bigip_got bigip_asm_events_requests_raw_response_get_exclusion_reason(
+    bigip_asm_events_requests_raw_response object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "exclusion-reason", value, error);
+}
+/** exclusion-reason-enums. */
+static inline bigip_got bigip_asm_events_requests_raw_response_get_exclusion_reason_enums(
+    bigip_asm_events_requests_raw_response object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "exclusion-reason-enums", value, error);
+}
+/** http-response. */
+static inline bigip_got bigip_asm_events_requests_raw_response_get_http_response(
+    bigip_asm_events_requests_raw_response object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "http-response", value, error);
+}
+/** http-response-base64-encoded. */
+static inline bigip_got bigip_asm_events_requests_raw_response_get_http_response_base64_encoded(
+    bigip_asm_events_requests_raw_response object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "http-response-base64-encoded", value, error);
+}
+/** http-response-unescaped. */
+static inline bigip_got bigip_asm_events_requests_raw_response_get_http_response_unescaped(
+    bigip_asm_events_requests_raw_response object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "http-response-unescaped", value, error);
+}
+/** http-response-unescaped-base64-encoded. */
+static inline bigip_got
+bigip_asm_events_requests_raw_response_get_http_response_unescaped_base64_encoded(
+    bigip_asm_events_requests_raw_response object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "http-response-unescaped-base64-encoded", value, error);
+}
+/** is-base64-encoded. */
+static inline bigip_got bigip_asm_events_requests_raw_response_get_is_base64_encoded(
+    bigip_asm_events_requests_raw_response object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "is-base64-encoded", value, error);
+}
+/** is-truncated. */
+static inline bigip_got bigip_asm_events_requests_raw_response_get_is_truncated(
+    bigip_asm_events_requests_raw_response object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "is-truncated", value, error);
+}
+/** was-compressed. */
+static inline bigip_got bigip_asm_events_requests_raw_response_get_was_compressed(
+    bigip_asm_events_requests_raw_response object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "was-compressed", value, error);
 }
 
 // asm/file-content-detection-formats
@@ -4749,6 +5306,119 @@ static inline bigip_got
 bigip_asm_owasp_policy_score_get_signature_staging_enabled(bigip_asm_owasp_policy_score object,
                                                            bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "signature-staging-enabled", value, error);
+}
+/** security-risks. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_asm_owasp_policy_score_get_security_risks(
+    bigip_asm_owasp_policy_score object, const char *name,
+    bigip_asm_owasp_policy_score_security_risk *block, bigip_error **error) {
+    return bigip_model_block(object.object, "security-risks",
+                             "asm/owasp/policy-score/security-risks", name, &block->object, error);
+}
+/** security-risks. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_asm_owasp_policy_score_next_security_risks(
+    bigip_asm_owasp_policy_score object, size_t *cursor,
+    bigip_asm_owasp_policy_score_security_risk *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "security-risks",
+                                  "asm/owasp/policy-score/security-risks", cursor, &block->object,
+                                  error);
+}
+/** signature-scores. */
+static inline bigip_got bigip_asm_owasp_policy_score_get_signature_scores(
+    bigip_asm_owasp_policy_score object, bigip_asm_owasp_policy_score_signature_scores *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "signature-scores",
+                             "asm/owasp/policy-score/signature-scores", NULL, &block->object,
+                             error);
+}
+
+// asm/owasp/policy-score/security-risks
+
+/** The kind `asm/owasp/policy-score/security-risks`. */
+#define BIGIP_ASM_OWASP_POLICY_SCORE_SECURITY_RISK_KIND "asm/owasp/policy-score/security-risks"
+/** The access to `asm/owasp/policy-score/security-risks`: `read`. */
+#define BIGIP_ASM_OWASP_POLICY_SCORE_SECURITY_RISK_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/owasp/policy-score/security-risks`. */
+static inline bool
+bigip_asm_owasp_policy_score_security_risk_of(bigip_object any,
+                                              bigip_asm_owasp_policy_score_security_risk *object) {
+    return bigip_model_of(any, "asm/owasp/policy-score/security-risks", &object->object);
+}
+/** security-risk-score. */
+static inline bigip_got bigip_asm_owasp_policy_score_security_risk_get_security_risk_score(
+    bigip_asm_owasp_policy_score_security_risk object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "security-risk-score", value, error);
+}
+
+// asm/owasp/policy-score/signature-scores
+
+/** The kind `asm/owasp/policy-score/signature-scores`. */
+#define BIGIP_ASM_OWASP_POLICY_SCORE_SIGNATURE_SCORES_KIND "asm/owasp/policy-score/signature-scores"
+/** The access to `asm/owasp/policy-score/signature-scores`: `read`. */
+#define BIGIP_ASM_OWASP_POLICY_SCORE_SIGNATURE_SCORES_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/owasp/policy-score/signature-scores`. */
+static inline bool bigip_asm_owasp_policy_score_signature_scores_of(
+    bigip_object any, bigip_asm_owasp_policy_score_signature_scores *object) {
+    return bigip_model_of(any, "asm/owasp/policy-score/signature-scores", &object->object);
+}
+/** s-q-l--injection. */
+static inline bigip_got bigip_asm_owasp_policy_score_signature_scores_get_s_q_l_injection(
+    bigip_asm_owasp_policy_score_signature_scores object,
+    bigip_asm_owasp_policy_score_signature_scores_s_q_l_injection *block, bigip_error **error) {
+    return bigip_model_block(object.object, "s-q-l--injection",
+                             "asm/owasp/policy-score/signature-scores/s-q-l--injection", NULL,
+                             &block->object, error);
+}
+
+// asm/owasp/policy-score/signature-scores/s-q-l--injection
+
+/** The kind `asm/owasp/policy-score/signature-scores/s-q-l--injection`. */
+#define BIGIP_ASM_OWASP_POLICY_SCORE_SIGNATURE_SCORES_S_Q_L_INJECTION_KIND                         \
+    "asm/owasp/policy-score/signature-scores/s-q-l--injection"
+/** The access to `asm/owasp/policy-score/signature-scores/s-q-l--injection`: `read`. */
+#define BIGIP_ASM_OWASP_POLICY_SCORE_SIGNATURE_SCORES_S_Q_L_INJECTION_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `asm/owasp/policy-score/signature-scores/s-q-l--injection`. */
+static inline bool bigip_asm_owasp_policy_score_signature_scores_s_q_l_injection_of(
+    bigip_object any, bigip_asm_owasp_policy_score_signature_scores_s_q_l_injection *object) {
+    return bigip_model_of(any, "asm/owasp/policy-score/signature-scores/s-q-l--injection",
+                          &object->object);
+}
+/** enforced. */
+static inline bigip_got bigip_asm_owasp_policy_score_signature_scores_s_q_l_injection_get_enforced(
+    bigip_asm_owasp_policy_score_signature_scores_s_q_l_injection object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "enforced", value, error);
+}
+/** ignored. */
+static inline bigip_got bigip_asm_owasp_policy_score_signature_scores_s_q_l_injection_get_ignored(
+    bigip_asm_owasp_policy_score_signature_scores_s_q_l_injection object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "ignored", value, error);
+}
+/** name. */
+static inline bigip_got bigip_asm_owasp_policy_score_signature_scores_s_q_l_injection_get_name(
+    bigip_asm_owasp_policy_score_signature_scores_s_q_l_injection object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "name", value, error);
+}
+/** score. */
+static inline bigip_got bigip_asm_owasp_policy_score_signature_scores_s_q_l_injection_get_score(
+    bigip_asm_owasp_policy_score_signature_scores_s_q_l_injection object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "score", value, error);
+}
+/** staging. */
+static inline bigip_got bigip_asm_owasp_policy_score_signature_scores_s_q_l_injection_get_staging(
+    bigip_asm_owasp_policy_score_signature_scores_s_q_l_injection object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "staging", value, error);
+}
+/** total. */
+static inline bigip_got bigip_asm_owasp_policy_score_signature_scores_s_q_l_injection_get_total(
+    bigip_asm_owasp_policy_score_signature_scores_s_q_l_injection object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "total", value, error);
 }
 
 // asm/owasp/policy-setting
@@ -5295,6 +5965,107 @@ static inline bigip_got bigip_asm_policies_graphql_profile_get_signature_overrid
     bigip_asm_policies_graphql_profile object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "signature-overrides", value, error);
 }
+/** defense-attributes. */
+static inline bigip_got bigip_asm_policies_graphql_profile_get_defense_attributes(
+    bigip_asm_policies_graphql_profile object,
+    bigip_asm_policies_graphql_profile_defense_attributes *block, bigip_error **error) {
+    return bigip_model_block(object.object, "defense-attributes",
+                             "asm/policies/graphql-profiles/defense-attributes", NULL,
+                             &block->object, error);
+}
+/** response-enforcement. */
+static inline bigip_got bigip_asm_policies_graphql_profile_get_response_enforcement(
+    bigip_asm_policies_graphql_profile object,
+    bigip_asm_policies_graphql_profile_response_enforcement *block, bigip_error **error) {
+    return bigip_model_block(object.object, "response-enforcement",
+                             "asm/policies/graphql-profiles/response-enforcement", NULL,
+                             &block->object, error);
+}
+
+// asm/policies/graphql-profiles/defense-attributes
+
+/** The kind `asm/policies/graphql-profiles/defense-attributes`. */
+#define BIGIP_ASM_POLICIES_GRAPHQL_PROFILE_DEFENSE_ATTRIBUTES_KIND                                 \
+    "asm/policies/graphql-profiles/defense-attributes"
+/** The access to `asm/policies/graphql-profiles/defense-attributes`: `read`. */
+#define BIGIP_ASM_POLICIES_GRAPHQL_PROFILE_DEFENSE_ATTRIBUTES_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `asm/policies/graphql-profiles/defense-attributes`. */
+static inline bool bigip_asm_policies_graphql_profile_defense_attributes_of(
+    bigip_object any, bigip_asm_policies_graphql_profile_defense_attributes *object) {
+    return bigip_model_of(any, "asm/policies/graphql-profiles/defense-attributes", &object->object);
+}
+/** allow-introspection-queries. */
+static inline bigip_got
+bigip_asm_policies_graphql_profile_defense_attributes_get_allow_introspection_queries(
+    bigip_asm_policies_graphql_profile_defense_attributes object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "allow-introspection-queries", value, error);
+}
+/** maximum-batched-queries. */
+static inline bigip_got
+bigip_asm_policies_graphql_profile_defense_attributes_get_maximum_batched_queries(
+    bigip_asm_policies_graphql_profile_defense_attributes object, bigip_number_or_word *value,
+    bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "maximum-batched-queries", value, error);
+}
+/** maximum-query-cost. */
+static inline bigip_got
+bigip_asm_policies_graphql_profile_defense_attributes_get_maximum_query_cost(
+    bigip_asm_policies_graphql_profile_defense_attributes object, bigip_number_or_word *value,
+    bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "maximum-query-cost", value, error);
+}
+/** maximum-structure-depth. */
+static inline bigip_got
+bigip_asm_policies_graphql_profile_defense_attributes_get_maximum_structure_depth(
+    bigip_asm_policies_graphql_profile_defense_attributes object, bigip_number_or_word *value,
+    bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "maximum-structure-depth", value, error);
+}
+/** maximum-total-length. */
+static inline bigip_got
+bigip_asm_policies_graphql_profile_defense_attributes_get_maximum_total_length(
+    bigip_asm_policies_graphql_profile_defense_attributes object, bigip_number_or_word *value,
+    bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "maximum-total-length", value, error);
+}
+/** maximum-value-length. */
+static inline bigip_got
+bigip_asm_policies_graphql_profile_defense_attributes_get_maximum_value_length(
+    bigip_asm_policies_graphql_profile_defense_attributes object, bigip_number_or_word *value,
+    bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "maximum-value-length", value, error);
+}
+/** tolerate-parsing-warnings. */
+static inline bigip_got
+bigip_asm_policies_graphql_profile_defense_attributes_get_tolerate_parsing_warnings(
+    bigip_asm_policies_graphql_profile_defense_attributes object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "tolerate-parsing-warnings", value, error);
+}
+
+// asm/policies/graphql-profiles/response-enforcement
+
+/** The kind `asm/policies/graphql-profiles/response-enforcement`. */
+#define BIGIP_ASM_POLICIES_GRAPHQL_PROFILE_RESPONSE_ENFORCEMENT_KIND                               \
+    "asm/policies/graphql-profiles/response-enforcement"
+/** The access to `asm/policies/graphql-profiles/response-enforcement`: `read`. */
+#define BIGIP_ASM_POLICIES_GRAPHQL_PROFILE_RESPONSE_ENFORCEMENT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `asm/policies/graphql-profiles/response-enforcement`. */
+static inline bool bigip_asm_policies_graphql_profile_response_enforcement_of(
+    bigip_object any, bigip_asm_policies_graphql_profile_response_enforcement *object) {
+    return bigip_model_of(any, "asm/policies/graphql-profiles/response-enforcement",
+                          &object->object);
+}
+/** block-disallowed-patterns. */
+static inline bigip_got
+bigip_asm_policies_graphql_profile_response_enforcement_get_block_disallowed_patterns(
+    bigip_asm_policies_graphql_profile_response_enforcement object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "block-disallowed-patterns", value, error);
+}
 
 // asm/policies/gwt-profiles
 
@@ -5354,6 +6125,45 @@ static inline bigip_got
 bigip_asm_policies_gwt_profile_get_signature_overrides(bigip_asm_policies_gwt_profile object,
                                                        bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "signature-overrides", value, error);
+}
+/** defense-attributes. */
+static inline bigip_got bigip_asm_policies_gwt_profile_get_defense_attributes(
+    bigip_asm_policies_gwt_profile object, bigip_asm_policies_gwt_profile_defense_attributes *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "defense-attributes",
+                             "asm/policies/gwt-profiles/defense-attributes", NULL, &block->object,
+                             error);
+}
+
+// asm/policies/gwt-profiles/defense-attributes
+
+/** The kind `asm/policies/gwt-profiles/defense-attributes`. */
+#define BIGIP_ASM_POLICIES_GWT_PROFILE_DEFENSE_ATTRIBUTES_KIND                                     \
+    "asm/policies/gwt-profiles/defense-attributes"
+/** The access to `asm/policies/gwt-profiles/defense-attributes`: `read`. */
+#define BIGIP_ASM_POLICIES_GWT_PROFILE_DEFENSE_ATTRIBUTES_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/policies/gwt-profiles/defense-attributes`.
+ */
+static inline bool bigip_asm_policies_gwt_profile_defense_attributes_of(
+    bigip_object any, bigip_asm_policies_gwt_profile_defense_attributes *object) {
+    return bigip_model_of(any, "asm/policies/gwt-profiles/defense-attributes", &object->object);
+}
+/** maximum-total-length-of-g-w-t-data. */
+static inline bigip_got
+bigip_asm_policies_gwt_profile_defense_attributes_get_maximum_total_length_of_g_w_t_data(
+    bigip_asm_policies_gwt_profile_defense_attributes object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "maximum-total-length-of-g-w-t-data", value, error);
+}
+/** maximum-value-length. */
+static inline bigip_got bigip_asm_policies_gwt_profile_defense_attributes_get_maximum_value_length(
+    bigip_asm_policies_gwt_profile_defense_attributes object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "maximum-value-length", value, error);
+}
+/** tolerate-g-w-t-parsing-warnings. */
+static inline bigip_got
+bigip_asm_policies_gwt_profile_defense_attributes_get_tolerate_g_w_t_parsing_warnings(
+    bigip_asm_policies_gwt_profile_defense_attributes object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "tolerate-g-w-t-parsing-warnings", value, error);
 }
 
 // asm/policies/history-revisions
@@ -5524,6 +6334,61 @@ bigip_asm_policies_json_profile_get_validation_files(bigip_asm_policies_json_pro
                                                      bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "validation-files", value, error);
 }
+/** defense-attributes. */
+static inline bigip_got bigip_asm_policies_json_profile_get_defense_attributes(
+    bigip_asm_policies_json_profile object,
+    bigip_asm_policies_json_profile_defense_attributes *block, bigip_error **error) {
+    return bigip_model_block(object.object, "defense-attributes",
+                             "asm/policies/json-profiles/defense-attributes", NULL, &block->object,
+                             error);
+}
+
+// asm/policies/json-profiles/defense-attributes
+
+/** The kind `asm/policies/json-profiles/defense-attributes`. */
+#define BIGIP_ASM_POLICIES_JSON_PROFILE_DEFENSE_ATTRIBUTES_KIND                                    \
+    "asm/policies/json-profiles/defense-attributes"
+/** The access to `asm/policies/json-profiles/defense-attributes`: `read`. */
+#define BIGIP_ASM_POLICIES_JSON_PROFILE_DEFENSE_ATTRIBUTES_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/policies/json-profiles/defense-attributes`.
+ */
+static inline bool bigip_asm_policies_json_profile_defense_attributes_of(
+    bigip_object any, bigip_asm_policies_json_profile_defense_attributes *object) {
+    return bigip_model_of(any, "asm/policies/json-profiles/defense-attributes", &object->object);
+}
+/** maximum-array-length. */
+static inline bigip_got bigip_asm_policies_json_profile_defense_attributes_get_maximum_array_length(
+    bigip_asm_policies_json_profile_defense_attributes object, bigip_number_or_word *value,
+    bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "maximum-array-length", value, error);
+}
+/** maximum-structure-depth. */
+static inline bigip_got
+bigip_asm_policies_json_profile_defense_attributes_get_maximum_structure_depth(
+    bigip_asm_policies_json_profile_defense_attributes object, bigip_number_or_word *value,
+    bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "maximum-structure-depth", value, error);
+}
+/** maximum-total-length-of-j-s-o-n-data. */
+static inline bigip_got
+bigip_asm_policies_json_profile_defense_attributes_get_maximum_total_length_of_j_s_o_n_data(
+    bigip_asm_policies_json_profile_defense_attributes object, bigip_number_or_word *value,
+    bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "maximum-total-length-of-j-s-o-n-data", value,
+                                       error);
+}
+/** maximum-value-length. */
+static inline bigip_got bigip_asm_policies_json_profile_defense_attributes_get_maximum_value_length(
+    bigip_asm_policies_json_profile_defense_attributes object, bigip_number_or_word *value,
+    bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "maximum-value-length", value, error);
+}
+/** tolerate-j-s-o-n-parsing-warnings. */
+static inline bigip_got
+bigip_asm_policies_json_profile_defense_attributes_get_tolerate_j_s_o_n_parsing_warnings(
+    bigip_asm_policies_json_profile_defense_attributes object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "tolerate-j-s-o-n-parsing-warnings", value, error);
+}
 
 // asm/policies/json-validation-files
 
@@ -5626,6 +6491,50 @@ static inline bigip_got bigip_asm_policies_plain_text_profile_get_metachar_eleme
 static inline bigip_got bigip_asm_policies_plain_text_profile_get_signature_overrides(
     bigip_asm_policies_plain_text_profile object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "signature-overrides", value, error);
+}
+/** defense-attributes. */
+static inline bigip_got bigip_asm_policies_plain_text_profile_get_defense_attributes(
+    bigip_asm_policies_plain_text_profile object,
+    bigip_asm_policies_plain_text_profile_defense_attributes *block, bigip_error **error) {
+    return bigip_model_block(object.object, "defense-attributes",
+                             "asm/policies/plain-text-profiles/defense-attributes", NULL,
+                             &block->object, error);
+}
+
+// asm/policies/plain-text-profiles/defense-attributes
+
+/** The kind `asm/policies/plain-text-profiles/defense-attributes`. */
+#define BIGIP_ASM_POLICIES_PLAIN_TEXT_PROFILE_DEFENSE_ATTRIBUTES_KIND                              \
+    "asm/policies/plain-text-profiles/defense-attributes"
+/** The access to `asm/policies/plain-text-profiles/defense-attributes`: `read`. */
+#define BIGIP_ASM_POLICIES_PLAIN_TEXT_PROFILE_DEFENSE_ATTRIBUTES_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `asm/policies/plain-text-profiles/defense-attributes`. */
+static inline bool bigip_asm_policies_plain_text_profile_defense_attributes_of(
+    bigip_object any, bigip_asm_policies_plain_text_profile_defense_attributes *object) {
+    return bigip_model_of(any, "asm/policies/plain-text-profiles/defense-attributes",
+                          &object->object);
+}
+/** maximum-line-length. */
+static inline bigip_got
+bigip_asm_policies_plain_text_profile_defense_attributes_get_maximum_line_length(
+    bigip_asm_policies_plain_text_profile_defense_attributes object, bigip_number_or_word *value,
+    bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "maximum-line-length", value, error);
+}
+/** maximum-total-length. */
+static inline bigip_got
+bigip_asm_policies_plain_text_profile_defense_attributes_get_maximum_total_length(
+    bigip_asm_policies_plain_text_profile_defense_attributes object, bigip_number_or_word *value,
+    bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "maximum-total-length", value, error);
+}
+/** perform-percent-decoding. */
+static inline bigip_got
+bigip_asm_policies_plain_text_profile_defense_attributes_get_perform_percent_decoding(
+    bigip_asm_policies_plain_text_profile_defense_attributes object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "perform-percent-decoding", value, error);
 }
 
 // asm/policies/sensitive-parameters
@@ -8078,6 +8987,444 @@ static inline bigip_got bigip_asm_policy_templates_get_title(bigip_asm_policy_te
                                                              const char **value,
                                                              bigip_error **error) {
     return bigip_model_text(object.object, "title", value, error);
+}
+/** template-defaults. */
+static inline bigip_got bigip_asm_policy_templates_get_template_defaults(
+    bigip_asm_policy_templates object, bigip_asm_policy_templates_template_defaults *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "template-defaults",
+                             "asm/policy-templates/template-defaults", NULL, &block->object, error);
+}
+
+// asm/policy-templates/template-defaults
+
+/** The kind `asm/policy-templates/template-defaults`. */
+#define BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_KIND "asm/policy-templates/template-defaults"
+/** The access to `asm/policy-templates/template-defaults`: `read`. */
+#define BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/policy-templates/template-defaults`. */
+static inline bool bigip_asm_policy_templates_template_defaults_of(
+    bigip_object any, bigip_asm_policy_templates_template_defaults *object) {
+    return bigip_model_of(any, "asm/policy-templates/template-defaults", &object->object);
+}
+/** The word of `application-language`, also one that this version does not know. */
+static inline bigip_got bigip_asm_policy_templates_template_defaults_get_application_language_text(
+    bigip_asm_policy_templates_template_defaults object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "application-language", value, error);
+}
+/** application-language. */
+static inline bigip_got bigip_asm_policy_templates_template_defaults_get_application_language(
+    bigip_asm_policy_templates_template_defaults object,
+    bigip_asm_policy_templates_template_defaults_application_language *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_asm_policy_templates_template_defaults_get_application_language_text(object, &text,
+                                                                                   error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_asm_policy_templates_template_defaults_application_language_from(text);
+    return got;
+}
+/** case-insensitive. */
+static inline bigip_got bigip_asm_policy_templates_template_defaults_get_case_insensitive(
+    bigip_asm_policy_templates_template_defaults object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "case-insensitive", value, error);
+}
+/** enable-behavioral-enforcement. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_get_enable_behavioral_enforcement(
+    bigip_asm_policy_templates_template_defaults object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enable-behavioral-enforcement", value, error);
+}
+/** enable-passive-mode. */
+static inline bigip_got bigip_asm_policy_templates_template_defaults_get_enable_passive_mode(
+    bigip_asm_policy_templates_template_defaults object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enable-passive-mode", value, error);
+}
+/** The word of `enforcement-mode`, also one that this version does not know. */
+static inline bigip_got bigip_asm_policy_templates_template_defaults_get_enforcement_mode_text(
+    bigip_asm_policy_templates_template_defaults object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "enforcement-mode", value, error);
+}
+/** enforcement-mode. */
+static inline bigip_got bigip_asm_policy_templates_template_defaults_get_enforcement_mode(
+    bigip_asm_policy_templates_template_defaults object,
+    bigip_asm_policy_templates_template_defaults_enforcement_mode *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_asm_policy_templates_template_defaults_get_enforcement_mode_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_asm_policy_templates_template_defaults_enforcement_mode_from(text);
+    return got;
+}
+/** enforcement-readiness-period. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_get_enforcement_readiness_period(
+    bigip_asm_policy_templates_template_defaults object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "enforcement-readiness-period", value, error);
+}
+/** fully-automatic. */
+static inline bigip_got bigip_asm_policy_templates_template_defaults_get_fully_automatic(
+    bigip_asm_policy_templates_template_defaults object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "fully-automatic", value, error);
+}
+/** The word of `learning-mode`, also one that this version does not know. */
+static inline bigip_got bigip_asm_policy_templates_template_defaults_get_learning_mode_text(
+    bigip_asm_policy_templates_template_defaults object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "learning-mode", value, error);
+}
+/** learning-mode. */
+static inline bigip_got bigip_asm_policy_templates_template_defaults_get_learning_mode(
+    bigip_asm_policy_templates_template_defaults object,
+    bigip_asm_policy_templates_template_defaults_learning_mode *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_asm_policy_templates_template_defaults_get_learning_mode_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_asm_policy_templates_template_defaults_learning_mode_from(text);
+    return got;
+}
+/** The word of `minimum-accuracy-for-auto-added-signatures`, also one that this version does not
+ * know. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_get_minimum_accuracy_for_auto_added_signatures_text(
+    bigip_asm_policy_templates_template_defaults object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "minimum-accuracy-for-auto-added-signatures", value,
+                            error);
+}
+/** minimum-accuracy-for-auto-added-signatures. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_get_minimum_accuracy_for_auto_added_signatures(
+    bigip_asm_policy_templates_template_defaults object,
+    bigip_asm_policy_templates_template_defaults_minimum_accuracy_for_auto_added_signatures *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_asm_policy_templates_template_defaults_get_minimum_accuracy_for_auto_added_signatures_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_asm_policy_templates_template_defaults_minimum_accuracy_for_auto_added_signatures_from(
+                text);
+    return got;
+}
+/** protocol-independent. */
+static inline bigip_got bigip_asm_policy_templates_template_defaults_get_protocol_independent(
+    bigip_asm_policy_templates_template_defaults object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "protocol-independent", value, error);
+}
+/** server-technologies. */
+static inline bigip_got bigip_asm_policy_templates_template_defaults_get_server_technologies(
+    bigip_asm_policy_templates_template_defaults object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "server-technologies", value, error);
+}
+/** signature-staging. */
+static inline bigip_got bigip_asm_policy_templates_template_defaults_get_signature_staging(
+    bigip_asm_policy_templates_template_defaults object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "signature-staging", value, error);
+}
+/** type. */
+static inline bigip_got bigip_asm_policy_templates_template_defaults_get_type(
+    bigip_asm_policy_templates_template_defaults object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
+/** learning-speed. */
+static inline bigip_got bigip_asm_policy_templates_template_defaults_get_learning_speed(
+    bigip_asm_policy_templates_template_defaults object,
+    bigip_asm_policy_templates_template_defaults_learning_speed *block, bigip_error **error) {
+    return bigip_model_block(object.object, "learning-speed",
+                             "asm/policy-templates/template-defaults/learning-speed", NULL,
+                             &block->object, error);
+}
+
+// asm/policy-templates/template-defaults/learning-speed
+
+/** The kind `asm/policy-templates/template-defaults/learning-speed`. */
+#define BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_LEARNING_SPEED_KIND                           \
+    "asm/policy-templates/template-defaults/learning-speed"
+/** The access to `asm/policy-templates/template-defaults/learning-speed`: `read`. */
+#define BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_LEARNING_SPEED_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `asm/policy-templates/template-defaults/learning-speed`. */
+static inline bool bigip_asm_policy_templates_template_defaults_learning_speed_of(
+    bigip_object any, bigip_asm_policy_templates_template_defaults_learning_speed *object) {
+    return bigip_model_of(any, "asm/policy-templates/template-defaults/learning-speed",
+                          &object->object);
+}
+/** traffic-tighten. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_learning_speed_get_traffic_tighten(
+    bigip_asm_policy_templates_template_defaults_learning_speed object,
+    bigip_asm_policy_templates_template_defaults_learning_speed_traffic_tighten *block,
+    bigip_error **error) {
+    return bigip_model_block(
+        object.object, "traffic-tighten",
+        "asm/policy-templates/template-defaults/learning-speed/traffic-tighten", NULL,
+        &block->object, error);
+}
+/** trusted-traffic-loosen. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_learning_speed_get_trusted_traffic_loosen(
+    bigip_asm_policy_templates_template_defaults_learning_speed object,
+    bigip_asm_policy_templates_template_defaults_learning_speed_trusted_traffic_loosen *block,
+    bigip_error **error) {
+    return bigip_model_block(
+        object.object, "trusted-traffic-loosen",
+        "asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen", NULL,
+        &block->object, error);
+}
+/** trusted-traffic-site-change-tracking. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_learning_speed_get_trusted_traffic_site_change_tracking(
+    bigip_asm_policy_templates_template_defaults_learning_speed object,
+    bigip_asm_policy_templates_template_defaults_learning_speed_trusted_traffic_site_change_tracking
+        *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "trusted-traffic-site-change-tracking",
+                             "asm/policy-templates/template-defaults/learning-speed/"
+                             "trusted-traffic-site-change-tracking",
+                             NULL, &block->object, error);
+}
+/** untrusted-traffic-loosen. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_learning_speed_get_untrusted_traffic_loosen(
+    bigip_asm_policy_templates_template_defaults_learning_speed object,
+    bigip_asm_policy_templates_template_defaults_learning_speed_untrusted_traffic_loosen *block,
+    bigip_error **error) {
+    return bigip_model_block(
+        object.object, "untrusted-traffic-loosen",
+        "asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen", NULL,
+        &block->object, error);
+}
+/** untrusted-traffic-site-change-tracking. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_learning_speed_get_untrusted_traffic_site_change_tracking(
+    bigip_asm_policy_templates_template_defaults_learning_speed object,
+    bigip_asm_policy_templates_template_defaults_learning_speed_untrusted_traffic_site_change_tracking
+        *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "untrusted-traffic-site-change-tracking",
+                             "asm/policy-templates/template-defaults/learning-speed/"
+                             "untrusted-traffic-site-change-tracking",
+                             NULL, &block->object, error);
+}
+
+// asm/policy-templates/template-defaults/learning-speed/traffic-tighten
+
+/** The kind `asm/policy-templates/template-defaults/learning-speed/traffic-tighten`. */
+#define BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_LEARNING_SPEED_TRAFFIC_TIGHTEN_KIND           \
+    "asm/policy-templates/template-defaults/learning-speed/traffic-tighten"
+/** The access to `asm/policy-templates/template-defaults/learning-speed/traffic-tighten`: `read`.
+ */
+#define BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_LEARNING_SPEED_TRAFFIC_TIGHTEN_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `asm/policy-templates/template-defaults/learning-speed/traffic-tighten`. */
+static inline bool bigip_asm_policy_templates_template_defaults_learning_speed_traffic_tighten_of(
+    bigip_object any,
+    bigip_asm_policy_templates_template_defaults_learning_speed_traffic_tighten *object) {
+    return bigip_model_of(any,
+                          "asm/policy-templates/template-defaults/learning-speed/traffic-tighten",
+                          &object->object);
+}
+/** max-modification-suggestion-score. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_learning_speed_traffic_tighten_get_max_modification_suggestion_score(
+    bigip_asm_policy_templates_template_defaults_learning_speed_traffic_tighten object,
+    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "max-modification-suggestion-score", value, error);
+}
+/** min-days-between-samples. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_learning_speed_traffic_tighten_get_min_days_between_samples(
+    bigip_asm_policy_templates_template_defaults_learning_speed_traffic_tighten object,
+    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "min-days-between-samples", value, error);
+}
+/** total-requests. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_learning_speed_traffic_tighten_get_total_requests(
+    bigip_asm_policy_templates_template_defaults_learning_speed_traffic_tighten object,
+    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "total-requests", value, error);
+}
+
+// asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen
+
+/** The kind `asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen`. */
+#define BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_LEARNING_SPEED_TRUSTED_TRAFFIC_LOOSEN_KIND    \
+    "asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen"
+/** The access to `asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen`:
+ * `read`. */
+#define BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_LEARNING_SPEED_TRUSTED_TRAFFIC_LOOSEN_ACCESS  \
+    "read"
+/** True, and the struct, if an object has the kind
+ * `asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen`. */
+static inline bool
+bigip_asm_policy_templates_template_defaults_learning_speed_trusted_traffic_loosen_of(
+    bigip_object any,
+    bigip_asm_policy_templates_template_defaults_learning_speed_trusted_traffic_loosen *object) {
+    return bigip_model_of(
+        any, "asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen",
+        &object->object);
+}
+/** different-sources. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_learning_speed_trusted_traffic_loosen_get_different_sources(
+    bigip_asm_policy_templates_template_defaults_learning_speed_trusted_traffic_loosen object,
+    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "different-sources", value, error);
+}
+/** max-days-between-samples. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_learning_speed_trusted_traffic_loosen_get_max_days_between_samples(
+    bigip_asm_policy_templates_template_defaults_learning_speed_trusted_traffic_loosen object,
+    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "max-days-between-samples", value, error);
+}
+/** min-hours-between-samples. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_learning_speed_trusted_traffic_loosen_get_min_hours_between_samples(
+    bigip_asm_policy_templates_template_defaults_learning_speed_trusted_traffic_loosen object,
+    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "min-hours-between-samples", value, error);
+}
+
+// asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking
+
+/** The kind
+ * `asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking`. */
+#define BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_LEARNING_SPEED_TRUSTED_TRAFFIC_SITE_CHANGE_TRACKING_KIND \
+    "asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking"
+/** The access to
+ * `asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking`:
+ * `read`. */
+#define BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_LEARNING_SPEED_TRUSTED_TRAFFIC_SITE_CHANGE_TRACKING_ACCESS \
+    "read"
+/** True, and the struct, if an object has the kind
+ * `asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking`. */
+static inline bool
+bigip_asm_policy_templates_template_defaults_learning_speed_trusted_traffic_site_change_tracking_of(
+    bigip_object any,
+    bigip_asm_policy_templates_template_defaults_learning_speed_trusted_traffic_site_change_tracking
+        *object) {
+    return bigip_model_of(any,
+                          "asm/policy-templates/template-defaults/learning-speed/"
+                          "trusted-traffic-site-change-tracking",
+                          &object->object);
+}
+/** different-sources. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_learning_speed_trusted_traffic_site_change_tracking_get_different_sources(
+    bigip_asm_policy_templates_template_defaults_learning_speed_trusted_traffic_site_change_tracking
+        object,
+    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "different-sources", value, error);
+}
+/** max-days-between-samples. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_learning_speed_trusted_traffic_site_change_tracking_get_max_days_between_samples(
+    bigip_asm_policy_templates_template_defaults_learning_speed_trusted_traffic_site_change_tracking
+        object,
+    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "max-days-between-samples", value, error);
+}
+/** min-minutes-between-samples. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_learning_speed_trusted_traffic_site_change_tracking_get_min_minutes_between_samples(
+    bigip_asm_policy_templates_template_defaults_learning_speed_trusted_traffic_site_change_tracking
+        object,
+    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "min-minutes-between-samples", value, error);
+}
+
+// asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen
+
+/** The kind `asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen`. */
+#define BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_LEARNING_SPEED_UNTRUSTED_TRAFFIC_LOOSEN_KIND  \
+    "asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen"
+/** The access to `asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen`:
+ * `read`. */
+#define BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_LEARNING_SPEED_UNTRUSTED_TRAFFIC_LOOSEN_ACCESS \
+    "read"
+/** True, and the struct, if an object has the kind
+ * `asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen`. */
+static inline bool
+bigip_asm_policy_templates_template_defaults_learning_speed_untrusted_traffic_loosen_of(
+    bigip_object any,
+    bigip_asm_policy_templates_template_defaults_learning_speed_untrusted_traffic_loosen *object) {
+    return bigip_model_of(
+        any, "asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen",
+        &object->object);
+}
+/** different-sources. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_learning_speed_untrusted_traffic_loosen_get_different_sources(
+    bigip_asm_policy_templates_template_defaults_learning_speed_untrusted_traffic_loosen object,
+    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "different-sources", value, error);
+}
+/** max-days-between-samples. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_learning_speed_untrusted_traffic_loosen_get_max_days_between_samples(
+    bigip_asm_policy_templates_template_defaults_learning_speed_untrusted_traffic_loosen object,
+    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "max-days-between-samples", value, error);
+}
+/** min-hours-between-samples. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_learning_speed_untrusted_traffic_loosen_get_min_hours_between_samples(
+    bigip_asm_policy_templates_template_defaults_learning_speed_untrusted_traffic_loosen object,
+    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "min-hours-between-samples", value, error);
+}
+
+// asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking
+
+/** The kind
+ * `asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking`.
+ */
+#define BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_LEARNING_SPEED_UNTRUSTED_TRAFFIC_SITE_CHANGE_TRACKING_KIND \
+    "asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking"
+/** The access to
+ * `asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking`:
+ * `read`. */
+#define BIGIP_ASM_POLICY_TEMPLATES_TEMPLATE_DEFAULTS_LEARNING_SPEED_UNTRUSTED_TRAFFIC_SITE_CHANGE_TRACKING_ACCESS \
+    "read"
+/** True, and the struct, if an object has the kind
+ * `asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking`.
+ */
+static inline bool
+bigip_asm_policy_templates_template_defaults_learning_speed_untrusted_traffic_site_change_tracking_of(
+    bigip_object any,
+    bigip_asm_policy_templates_template_defaults_learning_speed_untrusted_traffic_site_change_tracking
+        *object) {
+    return bigip_model_of(any,
+                          "asm/policy-templates/template-defaults/learning-speed/"
+                          "untrusted-traffic-site-change-tracking",
+                          &object->object);
+}
+/** different-sources. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_learning_speed_untrusted_traffic_site_change_tracking_get_different_sources(
+    bigip_asm_policy_templates_template_defaults_learning_speed_untrusted_traffic_site_change_tracking
+        object,
+    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "different-sources", value, error);
+}
+/** max-days-between-samples. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_learning_speed_untrusted_traffic_site_change_tracking_get_max_days_between_samples(
+    bigip_asm_policy_templates_template_defaults_learning_speed_untrusted_traffic_site_change_tracking
+        object,
+    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "max-days-between-samples", value, error);
+}
+/** min-minutes-between-samples. */
+static inline bigip_got
+bigip_asm_policy_templates_template_defaults_learning_speed_untrusted_traffic_site_change_tracking_get_min_minutes_between_samples(
+    bigip_asm_policy_templates_template_defaults_learning_speed_untrusted_traffic_site_change_tracking
+        object,
+    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "min-minutes-between-samples", value, error);
 }
 
 // asm/policy/access-profile
@@ -14463,6 +15810,50 @@ bigip_asm_server_technologies_get_server_technology_name(bigip_asm_server_techno
                                                          const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "server-technology-name", value, error);
 }
+/** server-technology-references. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_asm_server_technologies_next_server_technology_references(
+    bigip_asm_server_technologies object, size_t *cursor,
+    bigip_asm_server_technologies_server_technology_reference *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "server-technology-references",
+                                  "asm/server-technologies/server-technology-references", cursor,
+                                  &block->object, error);
+}
+
+// asm/server-technologies/server-technology-references
+
+/** The kind `asm/server-technologies/server-technology-references`. */
+#define BIGIP_ASM_SERVER_TECHNOLOGIES_SERVER_TECHNOLOGY_REFERENCE_KIND                             \
+    "asm/server-technologies/server-technology-references"
+/** The access to `asm/server-technologies/server-technology-references`: `read`. */
+#define BIGIP_ASM_SERVER_TECHNOLOGIES_SERVER_TECHNOLOGY_REFERENCE_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `asm/server-technologies/server-technology-references`. */
+static inline bool bigip_asm_server_technologies_server_technology_reference_of(
+    bigip_object any, bigip_asm_server_technologies_server_technology_reference *object) {
+    return bigip_model_of(any, "asm/server-technologies/server-technology-references",
+                          &object->object);
+}
+/** link. */
+static inline bigip_got bigip_asm_server_technologies_server_technology_reference_get_link(
+    bigip_asm_server_technologies_server_technology_reference object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "link", value, error);
+}
+/** server-technology-name. */
+static inline bigip_got
+bigip_asm_server_technologies_server_technology_reference_get_server_technology_name(
+    bigip_asm_server_technologies_server_technology_reference object,
+    bigip_asm_server_technologies *target, bigip_error **error) {
+    return bigip_model_link(object.object, "server-technology-name", &target->object, error);
+}
+/** The full path that `server-technology-name` gives. */
+static inline bigip_got
+bigip_asm_server_technologies_server_technology_reference_get_server_technology_name_name(
+    bigip_asm_server_technologies_server_technology_reference object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "server-technology-name", value, error);
+}
 
 // asm/signature-sets
 
@@ -14617,6 +16008,13 @@ static inline bigip_got bigip_asm_signature_sets_get_type_enums(bigip_asm_signat
                                                                 bigip_texts *value,
                                                                 bigip_error **error) {
     return bigip_model_texts(object.object, "type-enums", value, error);
+}
+/** filter. */
+static inline bigip_got bigip_asm_signature_sets_get_filter(bigip_asm_signature_sets object,
+                                                            bigip_asm_signature_sets_filter *block,
+                                                            bigip_error **error) {
+    return bigip_model_block(object.object, "filter", "asm/signature-sets/filter", NULL,
+                             &block->object, error);
 }
 
 /** True, and the edit, if the key has the kind `asm/signature-sets`. The edit borrows the
@@ -14796,6 +16194,186 @@ bigip_asm_signature_sets_set_signatures(bigip_asm_signature_sets_edit edit, cons
 static inline bigip_result
 bigip_asm_signature_sets_clear_signatures(bigip_asm_signature_sets_edit edit, bigip_error **error) {
     return bigip_model_clear(&edit.edit, "signatures", error);
+}
+
+// asm/signature-sets/filter
+
+/** The kind `asm/signature-sets/filter`. */
+#define BIGIP_ASM_SIGNATURE_SETS_FILTER_KIND "asm/signature-sets/filter"
+/** The access to `asm/signature-sets/filter`: `read`. */
+#define BIGIP_ASM_SIGNATURE_SETS_FILTER_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/signature-sets/filter`. */
+static inline bool bigip_asm_signature_sets_filter_of(bigip_object any,
+                                                      bigip_asm_signature_sets_filter *object) {
+    return bigip_model_of(any, "asm/signature-sets/filter", &object->object);
+}
+/** The word of `accuracy-filter`, also one that this version does not know. */
+static inline bigip_got
+bigip_asm_signature_sets_filter_get_accuracy_filter_text(bigip_asm_signature_sets_filter object,
+                                                         const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "accuracy-filter", value, error);
+}
+/** accuracy-filter. */
+static inline bigip_got bigip_asm_signature_sets_filter_get_accuracy_filter(
+    bigip_asm_signature_sets_filter object, bigip_asm_signature_sets_filter_accuracy_filter *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_asm_signature_sets_filter_get_accuracy_filter_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_asm_signature_sets_filter_accuracy_filter_from(text);
+    return got;
+}
+/** accuracy-filter-enums. */
+static inline bigip_got
+bigip_asm_signature_sets_filter_get_accuracy_filter_enums(bigip_asm_signature_sets_filter object,
+                                                          bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "accuracy-filter-enums", value, error);
+}
+/** The word of `accuracy-value`, also one that this version does not know. */
+static inline bigip_got
+bigip_asm_signature_sets_filter_get_accuracy_value_text(bigip_asm_signature_sets_filter object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "accuracy-value", value, error);
+}
+/** accuracy-value. */
+static inline bigip_got bigip_asm_signature_sets_filter_get_accuracy_value(
+    bigip_asm_signature_sets_filter object, bigip_asm_signature_sets_filter_accuracy_value *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_asm_signature_sets_filter_get_accuracy_value_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_asm_signature_sets_filter_accuracy_value_from(text);
+    return got;
+}
+/** accuracy-value-enums. */
+static inline bigip_got
+bigip_asm_signature_sets_filter_get_accuracy_value_enums(bigip_asm_signature_sets_filter object,
+                                                         bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "accuracy-value-enums", value, error);
+}
+/** has-cve. */
+static inline bigip_got
+bigip_asm_signature_sets_filter_get_has_cve(bigip_asm_signature_sets_filter object,
+                                            const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "has-cve", value, error);
+}
+/** has-cve-enums. */
+static inline bigip_got
+bigip_asm_signature_sets_filter_get_has_cve_enums(bigip_asm_signature_sets_filter object,
+                                                  bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "has-cve-enums", value, error);
+}
+/** last-updated-filter. */
+static inline bigip_got
+bigip_asm_signature_sets_filter_get_last_updated_filter(bigip_asm_signature_sets_filter object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "last-updated-filter", value, error);
+}
+/** last-updated-filter-enums. */
+static inline bigip_got bigip_asm_signature_sets_filter_get_last_updated_filter_enums(
+    bigip_asm_signature_sets_filter object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "last-updated-filter-enums", value, error);
+}
+/** last-updated-value. */
+static inline bigip_got
+bigip_asm_signature_sets_filter_get_last_updated_value(bigip_asm_signature_sets_filter object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "last-updated-value", value, error);
+}
+/** risk-filter. */
+static inline bigip_got
+bigip_asm_signature_sets_filter_get_risk_filter(bigip_asm_signature_sets_filter object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "risk-filter", value, error);
+}
+/** risk-filter-enums. */
+static inline bigip_got
+bigip_asm_signature_sets_filter_get_risk_filter_enums(bigip_asm_signature_sets_filter object,
+                                                      bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "risk-filter-enums", value, error);
+}
+/** risk-value. */
+static inline bigip_got
+bigip_asm_signature_sets_filter_get_risk_value(bigip_asm_signature_sets_filter object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "risk-value", value, error);
+}
+/** risk-value-enums. */
+static inline bigip_got
+bigip_asm_signature_sets_filter_get_risk_value_enums(bigip_asm_signature_sets_filter object,
+                                                     bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "risk-value-enums", value, error);
+}
+/** The word of `signature-type`, also one that this version does not know. */
+static inline bigip_got
+bigip_asm_signature_sets_filter_get_signature_type_text(bigip_asm_signature_sets_filter object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "signature-type", value, error);
+}
+/** signature-type. */
+static inline bigip_got bigip_asm_signature_sets_filter_get_signature_type(
+    bigip_asm_signature_sets_filter object, bigip_asm_signature_sets_filter_signature_type *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_asm_signature_sets_filter_get_signature_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_asm_signature_sets_filter_signature_type_from(text);
+    return got;
+}
+/** signature-type-enums. */
+static inline bigip_got
+bigip_asm_signature_sets_filter_get_signature_type_enums(bigip_asm_signature_sets_filter object,
+                                                         bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "signature-type-enums", value, error);
+}
+/** The word of `tag-filter`, also one that this version does not know. */
+static inline bigip_got
+bigip_asm_signature_sets_filter_get_tag_filter_text(bigip_asm_signature_sets_filter object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "tag-filter", value, error);
+}
+/** tag-filter. */
+static inline bigip_got
+bigip_asm_signature_sets_filter_get_tag_filter(bigip_asm_signature_sets_filter object,
+                                               bigip_asm_signature_sets_filter_tag_filter *value,
+                                               bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_asm_signature_sets_filter_get_tag_filter_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_asm_signature_sets_filter_tag_filter_from(text);
+    return got;
+}
+/** tag-filter-enums. */
+static inline bigip_got
+bigip_asm_signature_sets_filter_get_tag_filter_enums(bigip_asm_signature_sets_filter object,
+                                                     bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "tag-filter-enums", value, error);
+}
+/** tag-policy-value. */
+static inline bigip_got
+bigip_asm_signature_sets_filter_get_tag_policy_value(bigip_asm_signature_sets_filter object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "tag-policy-value", value, error);
+}
+/** tag-value. */
+static inline bigip_got
+bigip_asm_signature_sets_filter_get_tag_value(bigip_asm_signature_sets_filter object,
+                                              const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "tag-value", value, error);
+}
+/** user-defined-filter. */
+static inline bigip_got
+bigip_asm_signature_sets_filter_get_user_defined_filter(bigip_asm_signature_sets_filter object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "user-defined-filter", value, error);
+}
+/** user-defined-filter-enums. */
+static inline bigip_got bigip_asm_signature_sets_filter_get_user_defined_filter_enums(
+    bigip_asm_signature_sets_filter object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "user-defined-filter-enums", value, error);
 }
 
 // asm/signature-statuses
@@ -15006,6 +16584,45 @@ static inline bigip_got
 bigip_asm_signature_system_groups_get_id(bigip_asm_signature_system_groups object,
                                          const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "id", value, error);
+}
+/** signature-system-references. This gives the block of a name, or BIGIP_GOT_EMPTY if there is
+ * none. */
+static inline bigip_got bigip_asm_signature_system_groups_get_signature_system_references(
+    bigip_asm_signature_system_groups object, const char *name,
+    bigip_asm_signature_system_groups_signature_system_reference *block, bigip_error **error) {
+    return bigip_model_block(object.object, "signature-system-references",
+                             "asm/signature-system-groups/signature-system-references", name,
+                             &block->object, error);
+}
+/** signature-system-references. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_asm_signature_system_groups_next_signature_system_references(
+    bigip_asm_signature_system_groups object, size_t *cursor,
+    bigip_asm_signature_system_groups_signature_system_reference *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "signature-system-references",
+                                  "asm/signature-system-groups/signature-system-references", cursor,
+                                  &block->object, error);
+}
+
+// asm/signature-system-groups/signature-system-references
+
+/** The kind `asm/signature-system-groups/signature-system-references`. */
+#define BIGIP_ASM_SIGNATURE_SYSTEM_GROUPS_SIGNATURE_SYSTEM_REFERENCE_KIND                          \
+    "asm/signature-system-groups/signature-system-references"
+/** The access to `asm/signature-system-groups/signature-system-references`: `read`. */
+#define BIGIP_ASM_SIGNATURE_SYSTEM_GROUPS_SIGNATURE_SYSTEM_REFERENCE_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `asm/signature-system-groups/signature-system-references`. */
+static inline bool bigip_asm_signature_system_groups_signature_system_reference_of(
+    bigip_object any, bigip_asm_signature_system_groups_signature_system_reference *object) {
+    return bigip_model_of(any, "asm/signature-system-groups/signature-system-references",
+                          &object->object);
+}
+/** link. */
+static inline bigip_got bigip_asm_signature_system_groups_signature_system_reference_get_link(
+    bigip_asm_signature_system_groups_signature_system_reference object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "link", value, error);
 }
 
 // asm/signature-systems
@@ -15260,6 +16877,15 @@ static inline bigip_got bigip_asm_signatures_get_tag_policy(bigip_asm_signatures
                                                             bigip_error **error) {
     return bigip_model_text(object.object, "tag-policy", value, error);
 }
+/** references. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_asm_signatures_next_references(bigip_asm_signatures object,
+                                                             size_t *cursor,
+                                                             bigip_asm_signatures_reference *block,
+                                                             bigip_error **error) {
+    return bigip_model_next_block(object.object, "references", "asm/signatures/references", cursor,
+                                  &block->object, error);
+}
 
 /** True, and the edit, if the key has the kind `asm/signatures`. The edit borrows the transaction
  * and the key. */
@@ -15374,6 +17000,41 @@ static inline bigip_result bigip_asm_signatures_set_rule(bigip_asm_signatures_ed
 static inline bigip_result bigip_asm_signatures_clear_rule(bigip_asm_signatures_edit edit,
                                                            bigip_error **error) {
     return bigip_model_clear(&edit.edit, "rule", error);
+}
+
+// asm/signatures/references
+
+/** The kind `asm/signatures/references`. */
+#define BIGIP_ASM_SIGNATURES_REFERENCE_KIND "asm/signatures/references"
+/** The access to `asm/signatures/references`: `read`. */
+#define BIGIP_ASM_SIGNATURES_REFERENCE_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/signatures/references`. */
+static inline bool bigip_asm_signatures_reference_of(bigip_object any,
+                                                     bigip_asm_signatures_reference *object) {
+    return bigip_model_of(any, "asm/signatures/references", &object->object);
+}
+/** The word of `type`, also one that this version does not know. */
+static inline bigip_got
+bigip_asm_signatures_reference_get_type_text(bigip_asm_signatures_reference object,
+                                             const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
+/** type. */
+static inline bigip_got
+bigip_asm_signatures_reference_get_type(bigip_asm_signatures_reference object,
+                                        bigip_asm_signatures_reference_type *value,
+                                        bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_asm_signatures_reference_get_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_asm_signatures_reference_type_from(text);
+    return got;
+}
+/** value. */
+static inline bigip_got
+bigip_asm_signatures_reference_get_value(bigip_asm_signatures_reference object, const char **value,
+                                         bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // asm/sub-violations/evasions
@@ -15668,6 +17329,34 @@ static inline bigip_got bigip_asm_tasks_api_protection_profile_config_get_status
     bigip_asm_tasks_api_protection_profile_config object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
 }
+/** result. */
+static inline bigip_got bigip_asm_tasks_api_protection_profile_config_get_result(
+    bigip_asm_tasks_api_protection_profile_config object,
+    bigip_asm_tasks_api_protection_profile_config_result *block, bigip_error **error) {
+    return bigip_model_block(object.object, "result",
+                             "asm/tasks/api-protection-profile-config/result", NULL, &block->object,
+                             error);
+}
+
+// asm/tasks/api-protection-profile-config/result
+
+/** The kind `asm/tasks/api-protection-profile-config/result`. */
+#define BIGIP_ASM_TASKS_API_PROTECTION_PROFILE_CONFIG_RESULT_KIND                                  \
+    "asm/tasks/api-protection-profile-config/result"
+/** The access to `asm/tasks/api-protection-profile-config/result`: `read`. */
+#define BIGIP_ASM_TASKS_API_PROTECTION_PROFILE_CONFIG_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `asm/tasks/api-protection-profile-config/result`. */
+static inline bool bigip_asm_tasks_api_protection_profile_config_result_of(
+    bigip_object any, bigip_asm_tasks_api_protection_profile_config_result *object) {
+    return bigip_model_of(any, "asm/tasks/api-protection-profile-config/result", &object->object);
+}
+/** message. */
+static inline bigip_got bigip_asm_tasks_api_protection_profile_config_result_get_message(
+    bigip_asm_tasks_api_protection_profile_config_result object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
+}
 
 // asm/tasks/apply-policy
 
@@ -15740,6 +17429,33 @@ static inline bigip_got
 bigip_asm_tasks_apply_policy_get_status_enums(bigip_asm_tasks_apply_policy object,
                                               bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
+}
+/** result. */
+static inline bigip_got
+bigip_asm_tasks_apply_policy_get_result(bigip_asm_tasks_apply_policy object,
+                                        bigip_asm_tasks_apply_policy_result *block,
+                                        bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/apply-policy/result", NULL,
+                             &block->object, error);
+}
+
+// asm/tasks/apply-policy/result
+
+/** The kind `asm/tasks/apply-policy/result`. */
+#define BIGIP_ASM_TASKS_APPLY_POLICY_RESULT_KIND "asm/tasks/apply-policy/result"
+/** The access to `asm/tasks/apply-policy/result`: `read`. */
+#define BIGIP_ASM_TASKS_APPLY_POLICY_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/apply-policy/result`. */
+static inline bool
+bigip_asm_tasks_apply_policy_result_of(bigip_object any,
+                                       bigip_asm_tasks_apply_policy_result *object) {
+    return bigip_model_of(any, "asm/tasks/apply-policy/result", &object->object);
+}
+/** message. */
+static inline bigip_got
+bigip_asm_tasks_apply_policy_result_get_message(bigip_asm_tasks_apply_policy_result object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
 }
 
 // asm/tasks/apply-server-technologies
@@ -15835,6 +17551,32 @@ static inline bigip_got bigip_asm_tasks_apply_server_technologies_get_status_enu
     bigip_asm_tasks_apply_server_technologies object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
 }
+/** result. */
+static inline bigip_got bigip_asm_tasks_apply_server_technologies_get_result(
+    bigip_asm_tasks_apply_server_technologies object,
+    bigip_asm_tasks_apply_server_technologies_result *block, bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/apply-server-technologies/result",
+                             NULL, &block->object, error);
+}
+
+// asm/tasks/apply-server-technologies/result
+
+/** The kind `asm/tasks/apply-server-technologies/result`. */
+#define BIGIP_ASM_TASKS_APPLY_SERVER_TECHNOLOGIES_RESULT_KIND                                      \
+    "asm/tasks/apply-server-technologies/result"
+/** The access to `asm/tasks/apply-server-technologies/result`: `read`. */
+#define BIGIP_ASM_TASKS_APPLY_SERVER_TECHNOLOGIES_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/apply-server-technologies/result`. */
+static inline bool bigip_asm_tasks_apply_server_technologies_result_of(
+    bigip_object any, bigip_asm_tasks_apply_server_technologies_result *object) {
+    return bigip_model_of(any, "asm/tasks/apply-server-technologies/result", &object->object);
+}
+/** message. */
+static inline bigip_got bigip_asm_tasks_apply_server_technologies_result_get_message(
+    bigip_asm_tasks_apply_server_technologies_result object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
+}
 
 // asm/tasks/associate-idl-files-to-graphql-profile
 
@@ -15919,6 +17661,35 @@ static inline bigip_got bigip_asm_tasks_associate_idl_files_to_graphql_profile_g
     bigip_asm_tasks_associate_idl_files_to_graphql_profile object, bigip_texts *value,
     bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
+}
+/** result. */
+static inline bigip_got bigip_asm_tasks_associate_idl_files_to_graphql_profile_get_result(
+    bigip_asm_tasks_associate_idl_files_to_graphql_profile object,
+    bigip_asm_tasks_associate_idl_files_to_graphql_profile_result *block, bigip_error **error) {
+    return bigip_model_block(object.object, "result",
+                             "asm/tasks/associate-idl-files-to-graphql-profile/result", NULL,
+                             &block->object, error);
+}
+
+// asm/tasks/associate-idl-files-to-graphql-profile/result
+
+/** The kind `asm/tasks/associate-idl-files-to-graphql-profile/result`. */
+#define BIGIP_ASM_TASKS_ASSOCIATE_IDL_FILES_TO_GRAPHQL_PROFILE_RESULT_KIND                         \
+    "asm/tasks/associate-idl-files-to-graphql-profile/result"
+/** The access to `asm/tasks/associate-idl-files-to-graphql-profile/result`: `read`. */
+#define BIGIP_ASM_TASKS_ASSOCIATE_IDL_FILES_TO_GRAPHQL_PROFILE_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `asm/tasks/associate-idl-files-to-graphql-profile/result`. */
+static inline bool bigip_asm_tasks_associate_idl_files_to_graphql_profile_result_of(
+    bigip_object any, bigip_asm_tasks_associate_idl_files_to_graphql_profile_result *object) {
+    return bigip_model_of(any, "asm/tasks/associate-idl-files-to-graphql-profile/result",
+                          &object->object);
+}
+/** message. */
+static inline bigip_got bigip_asm_tasks_associate_idl_files_to_graphql_profile_result_get_message(
+    bigip_asm_tasks_associate_idl_files_to_graphql_profile_result object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
 }
 
 // asm/tasks/associate-json-validation-files-to-json-profile
@@ -16027,6 +17798,45 @@ bigip_asm_tasks_associate_json_validation_files_to_json_profile_get_status_enums
     bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
 }
+/** result. */
+static inline bigip_got bigip_asm_tasks_associate_json_validation_files_to_json_profile_get_result(
+    bigip_asm_tasks_associate_json_validation_files_to_json_profile object,
+    bigip_asm_tasks_associate_json_validation_files_to_json_profile_result *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "result",
+                             "asm/tasks/associate-json-validation-files-to-json-profile/result",
+                             NULL, &block->object, error);
+}
+
+// asm/tasks/associate-json-validation-files-to-json-profile/result
+
+/** The kind `asm/tasks/associate-json-validation-files-to-json-profile/result`. */
+#define BIGIP_ASM_TASKS_ASSOCIATE_JSON_VALIDATION_FILES_TO_JSON_PROFILE_RESULT_KIND                \
+    "asm/tasks/associate-json-validation-files-to-json-profile/result"
+/** The access to `asm/tasks/associate-json-validation-files-to-json-profile/result`: `read`. */
+#define BIGIP_ASM_TASKS_ASSOCIATE_JSON_VALIDATION_FILES_TO_JSON_PROFILE_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `asm/tasks/associate-json-validation-files-to-json-profile/result`. */
+static inline bool bigip_asm_tasks_associate_json_validation_files_to_json_profile_result_of(
+    bigip_object any,
+    bigip_asm_tasks_associate_json_validation_files_to_json_profile_result *object) {
+    return bigip_model_of(any, "asm/tasks/associate-json-validation-files-to-json-profile/result",
+                          &object->object);
+}
+/** message. */
+static inline bigip_got
+bigip_asm_tasks_associate_json_validation_files_to_json_profile_result_get_message(
+    bigip_asm_tasks_associate_json_validation_files_to_json_profile_result object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
+}
+/** missing-files. */
+static inline bigip_got
+bigip_asm_tasks_associate_json_validation_files_to_json_profile_result_get_missing_files(
+    bigip_asm_tasks_associate_json_validation_files_to_json_profile_result object,
+    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "missing-files", value, error);
+}
 
 // asm/tasks/associate-xml-validation-files-to-xml-profile
 
@@ -16132,6 +17942,45 @@ bigip_asm_tasks_associate_xml_validation_files_to_xml_profile_get_xml_validation
     bigip_error **error) {
     return bigip_model_texts(object.object, "xml-validation-files", value, error);
 }
+/** result. */
+static inline bigip_got bigip_asm_tasks_associate_xml_validation_files_to_xml_profile_get_result(
+    bigip_asm_tasks_associate_xml_validation_files_to_xml_profile object,
+    bigip_asm_tasks_associate_xml_validation_files_to_xml_profile_result *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "result",
+                             "asm/tasks/associate-xml-validation-files-to-xml-profile/result", NULL,
+                             &block->object, error);
+}
+
+// asm/tasks/associate-xml-validation-files-to-xml-profile/result
+
+/** The kind `asm/tasks/associate-xml-validation-files-to-xml-profile/result`. */
+#define BIGIP_ASM_TASKS_ASSOCIATE_XML_VALIDATION_FILES_TO_XML_PROFILE_RESULT_KIND                  \
+    "asm/tasks/associate-xml-validation-files-to-xml-profile/result"
+/** The access to `asm/tasks/associate-xml-validation-files-to-xml-profile/result`: `read`. */
+#define BIGIP_ASM_TASKS_ASSOCIATE_XML_VALIDATION_FILES_TO_XML_PROFILE_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `asm/tasks/associate-xml-validation-files-to-xml-profile/result`. */
+static inline bool bigip_asm_tasks_associate_xml_validation_files_to_xml_profile_result_of(
+    bigip_object any,
+    bigip_asm_tasks_associate_xml_validation_files_to_xml_profile_result *object) {
+    return bigip_model_of(any, "asm/tasks/associate-xml-validation-files-to-xml-profile/result",
+                          &object->object);
+}
+/** message. */
+static inline bigip_got
+bigip_asm_tasks_associate_xml_validation_files_to_xml_profile_result_get_message(
+    bigip_asm_tasks_associate_xml_validation_files_to_xml_profile_result object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
+}
+/** missing-files. */
+static inline bigip_got
+bigip_asm_tasks_associate_xml_validation_files_to_xml_profile_result_get_missing_files(
+    bigip_asm_tasks_associate_xml_validation_files_to_xml_profile_result object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "missing-files", value, error);
+}
 
 // asm/tasks/bulk
 
@@ -16228,6 +18077,105 @@ static inline bigip_got bigip_asm_tasks_bulk_get_transaction(bigip_asm_tasks_bul
                                                              bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "transaction", value, error);
 }
+/** commands. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_asm_tasks_bulk_next_commands(bigip_asm_tasks_bulk object,
+                                                           size_t *cursor,
+                                                           bigip_asm_tasks_bulk_command *block,
+                                                           bigip_error **error) {
+    return bigip_model_next_block(object.object, "commands", "asm/tasks/bulk/commands", cursor,
+                                  &block->object, error);
+}
+/** result. */
+static inline bigip_got bigip_asm_tasks_bulk_get_result(bigip_asm_tasks_bulk object,
+                                                        bigip_asm_tasks_bulk_result *block,
+                                                        bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/bulk/result", NULL, &block->object,
+                             error);
+}
+
+// asm/tasks/bulk/commands
+
+/** The kind `asm/tasks/bulk/commands`. */
+#define BIGIP_ASM_TASKS_BULK_COMMAND_KIND "asm/tasks/bulk/commands"
+/** The access to `asm/tasks/bulk/commands`: `read`. */
+#define BIGIP_ASM_TASKS_BULK_COMMAND_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/bulk/commands`. */
+static inline bool bigip_asm_tasks_bulk_command_of(bigip_object any,
+                                                   bigip_asm_tasks_bulk_command *object) {
+    return bigip_model_of(any, "asm/tasks/bulk/commands", &object->object);
+}
+/** method. */
+static inline bigip_got bigip_asm_tasks_bulk_command_get_method(bigip_asm_tasks_bulk_command object,
+                                                                const char **value,
+                                                                bigip_error **error) {
+    return bigip_model_text(object.object, "method", value, error);
+}
+/** uri. */
+static inline bigip_got bigip_asm_tasks_bulk_command_get_uri(bigip_asm_tasks_bulk_command object,
+                                                             const char **value,
+                                                             bigip_error **error) {
+    return bigip_model_text(object.object, "uri", value, error);
+}
+/** body. */
+static inline bigip_got
+bigip_asm_tasks_bulk_command_get_body(bigip_asm_tasks_bulk_command object,
+                                      bigip_asm_tasks_bulk_command_body *block,
+                                      bigip_error **error) {
+    return bigip_model_block(object.object, "body", "asm/tasks/bulk/commands/body", NULL,
+                             &block->object, error);
+}
+
+// asm/tasks/bulk/commands/body
+
+/** The kind `asm/tasks/bulk/commands/body`. */
+#define BIGIP_ASM_TASKS_BULK_COMMAND_BODY_KIND "asm/tasks/bulk/commands/body"
+/** The access to `asm/tasks/bulk/commands/body`: `read`. */
+#define BIGIP_ASM_TASKS_BULK_COMMAND_BODY_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/bulk/commands/body`. */
+static inline bool bigip_asm_tasks_bulk_command_body_of(bigip_object any,
+                                                        bigip_asm_tasks_bulk_command_body *object) {
+    return bigip_model_of(any, "asm/tasks/bulk/commands/body", &object->object);
+}
+/** The word of `enforcement-mode`, also one that this version does not know. */
+static inline bigip_got bigip_asm_tasks_bulk_command_body_get_enforcement_mode_text(
+    bigip_asm_tasks_bulk_command_body object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "enforcement-mode", value, error);
+}
+/** enforcement-mode. */
+static inline bigip_got bigip_asm_tasks_bulk_command_body_get_enforcement_mode(
+    bigip_asm_tasks_bulk_command_body object,
+    bigip_asm_tasks_bulk_command_body_enforcement_mode *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_asm_tasks_bulk_command_body_get_enforcement_mode_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_asm_tasks_bulk_command_body_enforcement_mode_from(text);
+    return got;
+}
+
+// asm/tasks/bulk/result
+
+/** The kind `asm/tasks/bulk/result`. */
+#define BIGIP_ASM_TASKS_BULK_RESULT_KIND "asm/tasks/bulk/result"
+/** The access to `asm/tasks/bulk/result`: `read`. */
+#define BIGIP_ASM_TASKS_BULK_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/bulk/result`. */
+static inline bool bigip_asm_tasks_bulk_result_of(bigip_object any,
+                                                  bigip_asm_tasks_bulk_result *object) {
+    return bigip_model_of(any, "asm/tasks/bulk/result", &object->object);
+}
+/** file-size. */
+static inline bigip_got
+bigip_asm_tasks_bulk_result_get_file_size(bigip_asm_tasks_bulk_result object, int64_t *value,
+                                          bigip_error **error) {
+    return bigip_model_integer(object.object, "file-size", value, error);
+}
+/** message. */
+static inline bigip_got bigip_asm_tasks_bulk_result_get_message(bigip_asm_tasks_bulk_result object,
+                                                                const char **value,
+                                                                bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
+}
 
 // asm/tasks/check-signatures
 
@@ -16309,6 +18257,38 @@ bigip_asm_tasks_check_signatures_get_status_enums(bigip_asm_tasks_check_signatur
                                                   bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
 }
+/** result. */
+static inline bigip_got
+bigip_asm_tasks_check_signatures_get_result(bigip_asm_tasks_check_signatures object,
+                                            bigip_asm_tasks_check_signatures_result *block,
+                                            bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/check-signatures/result", NULL,
+                             &block->object, error);
+}
+
+// asm/tasks/check-signatures/result
+
+/** The kind `asm/tasks/check-signatures/result`. */
+#define BIGIP_ASM_TASKS_CHECK_SIGNATURES_RESULT_KIND "asm/tasks/check-signatures/result"
+/** The access to `asm/tasks/check-signatures/result`: `read`. */
+#define BIGIP_ASM_TASKS_CHECK_SIGNATURES_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/check-signatures/result`. */
+static inline bool
+bigip_asm_tasks_check_signatures_result_of(bigip_object any,
+                                           bigip_asm_tasks_check_signatures_result *object) {
+    return bigip_model_of(any, "asm/tasks/check-signatures/result", &object->object);
+}
+/** message. */
+static inline bigip_got
+bigip_asm_tasks_check_signatures_result_get_message(bigip_asm_tasks_check_signatures_result object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
+}
+/** updates-available. */
+static inline bigip_got bigip_asm_tasks_check_signatures_result_get_updates_available(
+    bigip_asm_tasks_check_signatures_result object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "updates-available", value, error);
+}
 
 // asm/tasks/check-threat-campaigns
 
@@ -16387,6 +18367,35 @@ static inline bigip_got bigip_asm_tasks_check_threat_campaigns_get_status(
 static inline bigip_got bigip_asm_tasks_check_threat_campaigns_get_status_enums(
     bigip_asm_tasks_check_threat_campaigns object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
+}
+/** result. */
+static inline bigip_got bigip_asm_tasks_check_threat_campaigns_get_result(
+    bigip_asm_tasks_check_threat_campaigns object,
+    bigip_asm_tasks_check_threat_campaigns_result *block, bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/check-threat-campaigns/result",
+                             NULL, &block->object, error);
+}
+
+// asm/tasks/check-threat-campaigns/result
+
+/** The kind `asm/tasks/check-threat-campaigns/result`. */
+#define BIGIP_ASM_TASKS_CHECK_THREAT_CAMPAIGNS_RESULT_KIND "asm/tasks/check-threat-campaigns/result"
+/** The access to `asm/tasks/check-threat-campaigns/result`: `read`. */
+#define BIGIP_ASM_TASKS_CHECK_THREAT_CAMPAIGNS_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/check-threat-campaigns/result`. */
+static inline bool bigip_asm_tasks_check_threat_campaigns_result_of(
+    bigip_object any, bigip_asm_tasks_check_threat_campaigns_result *object) {
+    return bigip_model_of(any, "asm/tasks/check-threat-campaigns/result", &object->object);
+}
+/** message. */
+static inline bigip_got bigip_asm_tasks_check_threat_campaigns_result_get_message(
+    bigip_asm_tasks_check_threat_campaigns_result object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
+}
+/** updates-available. */
+static inline bigip_got bigip_asm_tasks_check_threat_campaigns_result_get_updates_available(
+    bigip_asm_tasks_check_threat_campaigns_result object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "updates-available", value, error);
 }
 
 // asm/tasks/export-data-protection
@@ -16478,6 +18487,40 @@ static inline bigip_got bigip_asm_tasks_export_data_protection_get_status(
 static inline bigip_got bigip_asm_tasks_export_data_protection_get_status_enums(
     bigip_asm_tasks_export_data_protection object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
+}
+/** result. */
+static inline bigip_got bigip_asm_tasks_export_data_protection_get_result(
+    bigip_asm_tasks_export_data_protection object,
+    bigip_asm_tasks_export_data_protection_result *block, bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/export-data-protection/result",
+                             NULL, &block->object, error);
+}
+
+// asm/tasks/export-data-protection/result
+
+/** The kind `asm/tasks/export-data-protection/result`. */
+#define BIGIP_ASM_TASKS_EXPORT_DATA_PROTECTION_RESULT_KIND "asm/tasks/export-data-protection/result"
+/** The access to `asm/tasks/export-data-protection/result`: `read`. */
+#define BIGIP_ASM_TASKS_EXPORT_DATA_PROTECTION_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/export-data-protection/result`. */
+static inline bool bigip_asm_tasks_export_data_protection_result_of(
+    bigip_object any, bigip_asm_tasks_export_data_protection_result *object) {
+    return bigip_model_of(any, "asm/tasks/export-data-protection/result", &object->object);
+}
+/** file. */
+static inline bigip_got bigip_asm_tasks_export_data_protection_result_get_file(
+    bigip_asm_tasks_export_data_protection_result object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "file", value, error);
+}
+/** file-size. */
+static inline bigip_got bigip_asm_tasks_export_data_protection_result_get_file_size(
+    bigip_asm_tasks_export_data_protection_result object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "file-size", value, error);
+}
+/** message. */
+static inline bigip_got bigip_asm_tasks_export_data_protection_result_get_message(
+    bigip_asm_tasks_export_data_protection_result object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
 }
 
 // asm/tasks/export-policy
@@ -16607,6 +18650,14 @@ bigip_asm_tasks_export_policy_get_status_enums(bigip_asm_tasks_export_policy obj
                                                bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
 }
+/** result. */
+static inline bigip_got
+bigip_asm_tasks_export_policy_get_result(bigip_asm_tasks_export_policy object,
+                                         bigip_asm_tasks_export_policy_result *block,
+                                         bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/export-policy/result", NULL,
+                             &block->object, error);
+}
 
 // asm/tasks/export-policy-template
 
@@ -16703,6 +18754,71 @@ static inline bigip_got bigip_asm_tasks_export_policy_template_get_status(
 static inline bigip_got bigip_asm_tasks_export_policy_template_get_status_enums(
     bigip_asm_tasks_export_policy_template object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
+}
+/** result. */
+static inline bigip_got bigip_asm_tasks_export_policy_template_get_result(
+    bigip_asm_tasks_export_policy_template object,
+    bigip_asm_tasks_export_policy_template_result *block, bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/export-policy-template/result",
+                             NULL, &block->object, error);
+}
+
+// asm/tasks/export-policy-template/result
+
+/** The kind `asm/tasks/export-policy-template/result`. */
+#define BIGIP_ASM_TASKS_EXPORT_POLICY_TEMPLATE_RESULT_KIND "asm/tasks/export-policy-template/result"
+/** The access to `asm/tasks/export-policy-template/result`: `read`. */
+#define BIGIP_ASM_TASKS_EXPORT_POLICY_TEMPLATE_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/export-policy-template/result`. */
+static inline bool bigip_asm_tasks_export_policy_template_result_of(
+    bigip_object any, bigip_asm_tasks_export_policy_template_result *object) {
+    return bigip_model_of(any, "asm/tasks/export-policy-template/result", &object->object);
+}
+/** file. */
+static inline bigip_got bigip_asm_tasks_export_policy_template_result_get_file(
+    bigip_asm_tasks_export_policy_template_result object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "file", value, error);
+}
+/** file-size. */
+static inline bigip_got bigip_asm_tasks_export_policy_template_result_get_file_size(
+    bigip_asm_tasks_export_policy_template_result object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "file-size", value, error);
+}
+/** message. */
+static inline bigip_got bigip_asm_tasks_export_policy_template_result_get_message(
+    bigip_asm_tasks_export_policy_template_result object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
+}
+
+// asm/tasks/export-policy/result
+
+/** The kind `asm/tasks/export-policy/result`. */
+#define BIGIP_ASM_TASKS_EXPORT_POLICY_RESULT_KIND "asm/tasks/export-policy/result"
+/** The access to `asm/tasks/export-policy/result`: `read`. */
+#define BIGIP_ASM_TASKS_EXPORT_POLICY_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/export-policy/result`. */
+static inline bool
+bigip_asm_tasks_export_policy_result_of(bigip_object any,
+                                        bigip_asm_tasks_export_policy_result *object) {
+    return bigip_model_of(any, "asm/tasks/export-policy/result", &object->object);
+}
+/** file. */
+static inline bigip_got
+bigip_asm_tasks_export_policy_result_get_file(bigip_asm_tasks_export_policy_result object,
+                                              const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "file", value, error);
+}
+/** file-size. */
+static inline bigip_got
+bigip_asm_tasks_export_policy_result_get_file_size(bigip_asm_tasks_export_policy_result object,
+                                                   int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "file-size", value, error);
+}
+/** message. */
+static inline bigip_got
+bigip_asm_tasks_export_policy_result_get_message(bigip_asm_tasks_export_policy_result object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
 }
 
 // asm/tasks/export-requests
@@ -16812,6 +18928,39 @@ static inline bigip_got
 bigip_asm_tasks_export_requests_get_status_enums(bigip_asm_tasks_export_requests object,
                                                  bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
+}
+/** result. */
+static inline bigip_got
+bigip_asm_tasks_export_requests_get_result(bigip_asm_tasks_export_requests object,
+                                           bigip_asm_tasks_export_requests_result *block,
+                                           bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/export-requests/result", NULL,
+                             &block->object, error);
+}
+
+// asm/tasks/export-requests/result
+
+/** The kind `asm/tasks/export-requests/result`. */
+#define BIGIP_ASM_TASKS_EXPORT_REQUESTS_RESULT_KIND "asm/tasks/export-requests/result"
+/** The access to `asm/tasks/export-requests/result`: `read`. */
+#define BIGIP_ASM_TASKS_EXPORT_REQUESTS_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/export-requests/result`. */
+static inline bool
+bigip_asm_tasks_export_requests_result_of(bigip_object any,
+                                          bigip_asm_tasks_export_requests_result *object) {
+    return bigip_model_of(any, "asm/tasks/export-requests/result", &object->object);
+}
+/** file. */
+static inline bigip_got
+bigip_asm_tasks_export_requests_result_get_file(bigip_asm_tasks_export_requests_result object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "file", value, error);
+}
+/** file-size. */
+static inline bigip_got
+bigip_asm_tasks_export_requests_result_get_file_size(bigip_asm_tasks_export_requests_result object,
+                                                     int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "file-size", value, error);
 }
 
 // asm/tasks/export-signatures
@@ -16936,6 +19085,43 @@ bigip_asm_tasks_export_signatures_get_tag(bigip_asm_tasks_export_signatures obje
                                           const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "tag", value, error);
 }
+/** result. */
+static inline bigip_got
+bigip_asm_tasks_export_signatures_get_result(bigip_asm_tasks_export_signatures object,
+                                             bigip_asm_tasks_export_signatures_result *block,
+                                             bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/export-signatures/result", NULL,
+                             &block->object, error);
+}
+
+// asm/tasks/export-signatures/result
+
+/** The kind `asm/tasks/export-signatures/result`. */
+#define BIGIP_ASM_TASKS_EXPORT_SIGNATURES_RESULT_KIND "asm/tasks/export-signatures/result"
+/** The access to `asm/tasks/export-signatures/result`: `read`. */
+#define BIGIP_ASM_TASKS_EXPORT_SIGNATURES_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/export-signatures/result`. */
+static inline bool
+bigip_asm_tasks_export_signatures_result_of(bigip_object any,
+                                            bigip_asm_tasks_export_signatures_result *object) {
+    return bigip_model_of(any, "asm/tasks/export-signatures/result", &object->object);
+}
+/** file. */
+static inline bigip_got
+bigip_asm_tasks_export_signatures_result_get_file(bigip_asm_tasks_export_signatures_result object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "file", value, error);
+}
+/** file-size. */
+static inline bigip_got bigip_asm_tasks_export_signatures_result_get_file_size(
+    bigip_asm_tasks_export_signatures_result object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "file-size", value, error);
+}
+/** message. */
+static inline bigip_got bigip_asm_tasks_export_signatures_result_get_message(
+    bigip_asm_tasks_export_signatures_result object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
+}
 
 // asm/tasks/export-suggestions
 
@@ -17029,6 +19215,37 @@ static inline bigip_got
 bigip_asm_tasks_export_suggestions_get_status_enums(bigip_asm_tasks_export_suggestions object,
                                                     bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
+}
+/** result. */
+static inline bigip_got
+bigip_asm_tasks_export_suggestions_get_result(bigip_asm_tasks_export_suggestions object,
+                                              bigip_asm_tasks_export_suggestions_result *block,
+                                              bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/export-suggestions/result", NULL,
+                             &block->object, error);
+}
+
+// asm/tasks/export-suggestions/result
+
+/** The kind `asm/tasks/export-suggestions/result`. */
+#define BIGIP_ASM_TASKS_EXPORT_SUGGESTIONS_RESULT_KIND "asm/tasks/export-suggestions/result"
+/** The access to `asm/tasks/export-suggestions/result`: `read`. */
+#define BIGIP_ASM_TASKS_EXPORT_SUGGESTIONS_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/export-suggestions/result`. */
+static inline bool
+bigip_asm_tasks_export_suggestions_result_of(bigip_object any,
+                                             bigip_asm_tasks_export_suggestions_result *object) {
+    return bigip_model_of(any, "asm/tasks/export-suggestions/result", &object->object);
+}
+/** file-size. */
+static inline bigip_got bigip_asm_tasks_export_suggestions_result_get_file_size(
+    bigip_asm_tasks_export_suggestions_result object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "file-size", value, error);
+}
+/** suggestions. */
+static inline bigip_got bigip_asm_tasks_export_suggestions_result_get_suggestions(
+    bigip_asm_tasks_export_suggestions_result object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "suggestions", value, error);
 }
 
 // asm/tasks/export-to-file
@@ -17152,6 +19369,39 @@ bigip_asm_tasks_export_to_file_get_status_enums(bigip_asm_tasks_export_to_file o
                                                 bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
 }
+/** result. */
+static inline bigip_got
+bigip_asm_tasks_export_to_file_get_result(bigip_asm_tasks_export_to_file object,
+                                          bigip_asm_tasks_export_to_file_result *block,
+                                          bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/export-to-file/result", NULL,
+                             &block->object, error);
+}
+
+// asm/tasks/export-to-file/result
+
+/** The kind `asm/tasks/export-to-file/result`. */
+#define BIGIP_ASM_TASKS_EXPORT_TO_FILE_RESULT_KIND "asm/tasks/export-to-file/result"
+/** The access to `asm/tasks/export-to-file/result`: `read`. */
+#define BIGIP_ASM_TASKS_EXPORT_TO_FILE_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/export-to-file/result`. */
+static inline bool
+bigip_asm_tasks_export_to_file_result_of(bigip_object any,
+                                         bigip_asm_tasks_export_to_file_result *object) {
+    return bigip_model_of(any, "asm/tasks/export-to-file/result", &object->object);
+}
+/** file. */
+static inline bigip_got
+bigip_asm_tasks_export_to_file_result_get_file(bigip_asm_tasks_export_to_file_result object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "file", value, error);
+}
+/** file-size. */
+static inline bigip_got
+bigip_asm_tasks_export_to_file_result_get_file_size(bigip_asm_tasks_export_to_file_result object,
+                                                    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "file-size", value, error);
+}
 
 // asm/tasks/get-vulnerability-assessment-subscriptions
 
@@ -17238,6 +19488,43 @@ static inline bigip_got bigip_asm_tasks_get_vulnerability_assessment_subscriptio
     bigip_asm_tasks_get_vulnerability_assessment_subscriptions object, bigip_texts *value,
     bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
+}
+/** result. */
+static inline bigip_got bigip_asm_tasks_get_vulnerability_assessment_subscriptions_get_result(
+    bigip_asm_tasks_get_vulnerability_assessment_subscriptions object,
+    bigip_asm_tasks_get_vulnerability_assessment_subscriptions_result *block, bigip_error **error) {
+    return bigip_model_block(object.object, "result",
+                             "asm/tasks/get-vulnerability-assessment-subscriptions/result", NULL,
+                             &block->object, error);
+}
+
+// asm/tasks/get-vulnerability-assessment-subscriptions/result
+
+/** The kind `asm/tasks/get-vulnerability-assessment-subscriptions/result`. */
+#define BIGIP_ASM_TASKS_GET_VULNERABILITY_ASSESSMENT_SUBSCRIPTIONS_RESULT_KIND                     \
+    "asm/tasks/get-vulnerability-assessment-subscriptions/result"
+/** The access to `asm/tasks/get-vulnerability-assessment-subscriptions/result`: `read`. */
+#define BIGIP_ASM_TASKS_GET_VULNERABILITY_ASSESSMENT_SUBSCRIPTIONS_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `asm/tasks/get-vulnerability-assessment-subscriptions/result`. */
+static inline bool bigip_asm_tasks_get_vulnerability_assessment_subscriptions_result_of(
+    bigip_object any, bigip_asm_tasks_get_vulnerability_assessment_subscriptions_result *object) {
+    return bigip_model_of(any, "asm/tasks/get-vulnerability-assessment-subscriptions/result",
+                          &object->object);
+}
+/** message. */
+static inline bigip_got
+bigip_asm_tasks_get_vulnerability_assessment_subscriptions_result_get_message(
+    bigip_asm_tasks_get_vulnerability_assessment_subscriptions_result object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
+}
+/** subscriptions. */
+static inline bigip_got
+bigip_asm_tasks_get_vulnerability_assessment_subscriptions_result_get_subscriptions(
+    bigip_asm_tasks_get_vulnerability_assessment_subscriptions_result object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "subscriptions", value, error);
 }
 
 // asm/tasks/import-certificate
@@ -17355,6 +19642,32 @@ bigip_asm_tasks_import_certificate_get_status_enums(bigip_asm_tasks_import_certi
                                                     bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
 }
+/** result. */
+static inline bigip_got
+bigip_asm_tasks_import_certificate_get_result(bigip_asm_tasks_import_certificate object,
+                                              bigip_asm_tasks_import_certificate_result *block,
+                                              bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/import-certificate/result", NULL,
+                             &block->object, error);
+}
+
+// asm/tasks/import-certificate/result
+
+/** The kind `asm/tasks/import-certificate/result`. */
+#define BIGIP_ASM_TASKS_IMPORT_CERTIFICATE_RESULT_KIND "asm/tasks/import-certificate/result"
+/** The access to `asm/tasks/import-certificate/result`: `read`. */
+#define BIGIP_ASM_TASKS_IMPORT_CERTIFICATE_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/import-certificate/result`. */
+static inline bool
+bigip_asm_tasks_import_certificate_result_of(bigip_object any,
+                                             bigip_asm_tasks_import_certificate_result *object) {
+    return bigip_model_of(any, "asm/tasks/import-certificate/result", &object->object);
+}
+/** message. */
+static inline bigip_got bigip_asm_tasks_import_certificate_result_get_message(
+    bigip_asm_tasks_import_certificate_result object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
+}
 
 // asm/tasks/import-data-protection
 
@@ -17467,6 +19780,30 @@ static inline bigip_got bigip_asm_tasks_import_data_protection_get_status(
 static inline bigip_got bigip_asm_tasks_import_data_protection_get_status_enums(
     bigip_asm_tasks_import_data_protection object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
+}
+/** result. */
+static inline bigip_got bigip_asm_tasks_import_data_protection_get_result(
+    bigip_asm_tasks_import_data_protection object,
+    bigip_asm_tasks_import_data_protection_result *block, bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/import-data-protection/result",
+                             NULL, &block->object, error);
+}
+
+// asm/tasks/import-data-protection/result
+
+/** The kind `asm/tasks/import-data-protection/result`. */
+#define BIGIP_ASM_TASKS_IMPORT_DATA_PROTECTION_RESULT_KIND "asm/tasks/import-data-protection/result"
+/** The access to `asm/tasks/import-data-protection/result`: `read`. */
+#define BIGIP_ASM_TASKS_IMPORT_DATA_PROTECTION_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/import-data-protection/result`. */
+static inline bool bigip_asm_tasks_import_data_protection_result_of(
+    bigip_object any, bigip_asm_tasks_import_data_protection_result *object) {
+    return bigip_model_of(any, "asm/tasks/import-data-protection/result", &object->object);
+}
+/** message. */
+static inline bigip_got bigip_asm_tasks_import_data_protection_result_get_message(
+    bigip_asm_tasks_import_data_protection_result object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
 }
 
 // asm/tasks/import-open-api
@@ -17617,6 +19954,33 @@ bigip_asm_tasks_import_open_api_get_username(bigip_asm_tasks_import_open_api obj
                                              const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "username", value, error);
 }
+/** result. */
+static inline bigip_got
+bigip_asm_tasks_import_open_api_get_result(bigip_asm_tasks_import_open_api object,
+                                           bigip_asm_tasks_import_open_api_result *block,
+                                           bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/import-open-api/result", NULL,
+                             &block->object, error);
+}
+
+// asm/tasks/import-open-api/result
+
+/** The kind `asm/tasks/import-open-api/result`. */
+#define BIGIP_ASM_TASKS_IMPORT_OPEN_API_RESULT_KIND "asm/tasks/import-open-api/result"
+/** The access to `asm/tasks/import-open-api/result`: `read`. */
+#define BIGIP_ASM_TASKS_IMPORT_OPEN_API_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/import-open-api/result`. */
+static inline bool
+bigip_asm_tasks_import_open_api_result_of(bigip_object any,
+                                          bigip_asm_tasks_import_open_api_result *object) {
+    return bigip_model_of(any, "asm/tasks/import-open-api/result", &object->object);
+}
+/** message. */
+static inline bigip_got
+bigip_asm_tasks_import_open_api_result_get_message(bigip_asm_tasks_import_open_api_result object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
+}
 
 // asm/tasks/import-policy
 
@@ -17749,6 +20113,14 @@ bigip_asm_tasks_import_policy_get_status_enums(bigip_asm_tasks_import_policy obj
                                                bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
 }
+/** result. */
+static inline bigip_got
+bigip_asm_tasks_import_policy_get_result(bigip_asm_tasks_import_policy object,
+                                         bigip_asm_tasks_import_policy_result *block,
+                                         bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/import-policy/result", NULL,
+                             &block->object, error);
+}
 
 // asm/tasks/import-policy-template
 
@@ -17856,6 +20228,59 @@ static inline bigip_got
 bigip_asm_tasks_import_policy_template_get_title(bigip_asm_tasks_import_policy_template object,
                                                  const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "title", value, error);
+}
+/** result. */
+static inline bigip_got bigip_asm_tasks_import_policy_template_get_result(
+    bigip_asm_tasks_import_policy_template object,
+    bigip_asm_tasks_import_policy_template_result *block, bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/import-policy-template/result",
+                             NULL, &block->object, error);
+}
+
+// asm/tasks/import-policy-template/result
+
+/** The kind `asm/tasks/import-policy-template/result`. */
+#define BIGIP_ASM_TASKS_IMPORT_POLICY_TEMPLATE_RESULT_KIND "asm/tasks/import-policy-template/result"
+/** The access to `asm/tasks/import-policy-template/result`: `read`. */
+#define BIGIP_ASM_TASKS_IMPORT_POLICY_TEMPLATE_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/import-policy-template/result`. */
+static inline bool bigip_asm_tasks_import_policy_template_result_of(
+    bigip_object any, bigip_asm_tasks_import_policy_template_result *object) {
+    return bigip_model_of(any, "asm/tasks/import-policy-template/result", &object->object);
+}
+/** message. */
+static inline bigip_got bigip_asm_tasks_import_policy_template_result_get_message(
+    bigip_asm_tasks_import_policy_template_result object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
+}
+
+// asm/tasks/import-policy/result
+
+/** The kind `asm/tasks/import-policy/result`. */
+#define BIGIP_ASM_TASKS_IMPORT_POLICY_RESULT_KIND "asm/tasks/import-policy/result"
+/** The access to `asm/tasks/import-policy/result`: `read`. */
+#define BIGIP_ASM_TASKS_IMPORT_POLICY_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/import-policy/result`. */
+static inline bool
+bigip_asm_tasks_import_policy_result_of(bigip_object any,
+                                        bigip_asm_tasks_import_policy_result *object) {
+    return bigip_model_of(any, "asm/tasks/import-policy/result", &object->object);
+}
+/** allow-parent-policy. */
+static inline bigip_got bigip_asm_tasks_import_policy_result_get_allow_parent_policy(
+    bigip_asm_tasks_import_policy_result object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "allow-parent-policy", value, error);
+}
+/** message. */
+static inline bigip_got
+bigip_asm_tasks_import_policy_result_get_message(bigip_asm_tasks_import_policy_result object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
+}
+/** policy-attributes. */
+static inline bigip_got bigip_asm_tasks_import_policy_result_get_policy_attributes(
+    bigip_asm_tasks_import_policy_result object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "policy-attributes", value, error);
 }
 
 // asm/tasks/import-vulnerabilities
@@ -17980,6 +20405,40 @@ static inline bigip_got bigip_asm_tasks_import_vulnerabilities_get_subscription_
     bigip_asm_tasks_import_vulnerabilities object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "subscription-id", value, error);
 }
+/** result. */
+static inline bigip_got bigip_asm_tasks_import_vulnerabilities_get_result(
+    bigip_asm_tasks_import_vulnerabilities object,
+    bigip_asm_tasks_import_vulnerabilities_result *block, bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/import-vulnerabilities/result",
+                             NULL, &block->object, error);
+}
+
+// asm/tasks/import-vulnerabilities/result
+
+/** The kind `asm/tasks/import-vulnerabilities/result`. */
+#define BIGIP_ASM_TASKS_IMPORT_VULNERABILITIES_RESULT_KIND "asm/tasks/import-vulnerabilities/result"
+/** The access to `asm/tasks/import-vulnerabilities/result`: `read`. */
+#define BIGIP_ASM_TASKS_IMPORT_VULNERABILITIES_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/import-vulnerabilities/result`. */
+static inline bool bigip_asm_tasks_import_vulnerabilities_result_of(
+    bigip_object any, bigip_asm_tasks_import_vulnerabilities_result *object) {
+    return bigip_model_of(any, "asm/tasks/import-vulnerabilities/result", &object->object);
+}
+/** message. */
+static inline bigip_got bigip_asm_tasks_import_vulnerabilities_result_get_message(
+    bigip_asm_tasks_import_vulnerabilities_result object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
+}
+/** total-vulnerability-count. */
+static inline bigip_got bigip_asm_tasks_import_vulnerabilities_result_get_total_vulnerability_count(
+    bigip_asm_tasks_import_vulnerabilities_result object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "total-vulnerability-count", value, error);
+}
+/** vulnerable-hosts. */
+static inline bigip_got bigip_asm_tasks_import_vulnerabilities_result_get_vulnerable_hosts(
+    bigip_asm_tasks_import_vulnerabilities_result object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "vulnerable-hosts", value, error);
+}
 
 // asm/tasks/initiate-vulnerability-assessment
 
@@ -18065,6 +20524,41 @@ static inline bigip_got bigip_asm_tasks_initiate_vulnerability_assessment_get_su
     bigip_error **error) {
     return bigip_model_text(object.object, "subscription-id", value, error);
 }
+/** result. */
+static inline bigip_got bigip_asm_tasks_initiate_vulnerability_assessment_get_result(
+    bigip_asm_tasks_initiate_vulnerability_assessment object,
+    bigip_asm_tasks_initiate_vulnerability_assessment_result *block, bigip_error **error) {
+    return bigip_model_block(object.object, "result",
+                             "asm/tasks/initiate-vulnerability-assessment/result", NULL,
+                             &block->object, error);
+}
+
+// asm/tasks/initiate-vulnerability-assessment/result
+
+/** The kind `asm/tasks/initiate-vulnerability-assessment/result`. */
+#define BIGIP_ASM_TASKS_INITIATE_VULNERABILITY_ASSESSMENT_RESULT_KIND                              \
+    "asm/tasks/initiate-vulnerability-assessment/result"
+/** The access to `asm/tasks/initiate-vulnerability-assessment/result`: `read`. */
+#define BIGIP_ASM_TASKS_INITIATE_VULNERABILITY_ASSESSMENT_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `asm/tasks/initiate-vulnerability-assessment/result`. */
+static inline bool bigip_asm_tasks_initiate_vulnerability_assessment_result_of(
+    bigip_object any, bigip_asm_tasks_initiate_vulnerability_assessment_result *object) {
+    return bigip_model_of(any, "asm/tasks/initiate-vulnerability-assessment/result",
+                          &object->object);
+}
+/** message. */
+static inline bigip_got bigip_asm_tasks_initiate_vulnerability_assessment_result_get_message(
+    bigip_asm_tasks_initiate_vulnerability_assessment_result object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
+}
+/** scan-id. */
+static inline bigip_got bigip_asm_tasks_initiate_vulnerability_assessment_result_get_scan_id(
+    bigip_asm_tasks_initiate_vulnerability_assessment_result object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "scan-id", value, error);
+}
 
 // asm/tasks/policy-diff
 
@@ -18143,6 +20637,33 @@ static inline bigip_got
 bigip_asm_tasks_policy_diff_get_status_enums(bigip_asm_tasks_policy_diff object, bigip_texts *value,
                                              bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
+}
+/** result. */
+static inline bigip_got
+bigip_asm_tasks_policy_diff_get_result(bigip_asm_tasks_policy_diff object,
+                                       bigip_asm_tasks_policy_diff_result *block,
+                                       bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/policy-diff/result", NULL,
+                             &block->object, error);
+}
+
+// asm/tasks/policy-diff/result
+
+/** The kind `asm/tasks/policy-diff/result`. */
+#define BIGIP_ASM_TASKS_POLICY_DIFF_RESULT_KIND "asm/tasks/policy-diff/result"
+/** The access to `asm/tasks/policy-diff/result`: `read`. */
+#define BIGIP_ASM_TASKS_POLICY_DIFF_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/policy-diff/result`. */
+static inline bool
+bigip_asm_tasks_policy_diff_result_of(bigip_object any,
+                                      bigip_asm_tasks_policy_diff_result *object) {
+    return bigip_model_of(any, "asm/tasks/policy-diff/result", &object->object);
+}
+/** message. */
+static inline bigip_got
+bigip_asm_tasks_policy_diff_result_get_message(bigip_asm_tasks_policy_diff_result object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
 }
 
 // asm/tasks/policy-merge
@@ -18252,6 +20773,33 @@ bigip_asm_tasks_policy_merge_get_status_enums(bigip_asm_tasks_policy_merge objec
                                               bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
 }
+/** result. */
+static inline bigip_got
+bigip_asm_tasks_policy_merge_get_result(bigip_asm_tasks_policy_merge object,
+                                        bigip_asm_tasks_policy_merge_result *block,
+                                        bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/policy-merge/result", NULL,
+                             &block->object, error);
+}
+
+// asm/tasks/policy-merge/result
+
+/** The kind `asm/tasks/policy-merge/result`. */
+#define BIGIP_ASM_TASKS_POLICY_MERGE_RESULT_KIND "asm/tasks/policy-merge/result"
+/** The access to `asm/tasks/policy-merge/result`: `read`. */
+#define BIGIP_ASM_TASKS_POLICY_MERGE_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/policy-merge/result`. */
+static inline bool
+bigip_asm_tasks_policy_merge_result_of(bigip_object any,
+                                       bigip_asm_tasks_policy_merge_result *object) {
+    return bigip_model_of(any, "asm/tasks/policy-merge/result", &object->object);
+}
+/** message. */
+static inline bigip_got
+bigip_asm_tasks_policy_merge_result_get_message(bigip_asm_tasks_policy_merge_result object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
+}
 
 // asm/tasks/resolve-vulnerabilities
 
@@ -18346,6 +20894,32 @@ static inline bigip_got bigip_asm_tasks_resolve_vulnerabilities_get_vulnerabilit
     bigip_asm_tasks_resolve_vulnerabilities object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "vulnerability-references", value, error);
 }
+/** result. */
+static inline bigip_got bigip_asm_tasks_resolve_vulnerabilities_get_result(
+    bigip_asm_tasks_resolve_vulnerabilities object,
+    bigip_asm_tasks_resolve_vulnerabilities_result *block, bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/resolve-vulnerabilities/result",
+                             NULL, &block->object, error);
+}
+
+// asm/tasks/resolve-vulnerabilities/result
+
+/** The kind `asm/tasks/resolve-vulnerabilities/result`. */
+#define BIGIP_ASM_TASKS_RESOLVE_VULNERABILITIES_RESULT_KIND                                        \
+    "asm/tasks/resolve-vulnerabilities/result"
+/** The access to `asm/tasks/resolve-vulnerabilities/result`: `read`. */
+#define BIGIP_ASM_TASKS_RESOLVE_VULNERABILITIES_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/resolve-vulnerabilities/result`. */
+static inline bool bigip_asm_tasks_resolve_vulnerabilities_result_of(
+    bigip_object any, bigip_asm_tasks_resolve_vulnerabilities_result *object) {
+    return bigip_model_of(any, "asm/tasks/resolve-vulnerabilities/result", &object->object);
+}
+/** message. */
+static inline bigip_got bigip_asm_tasks_resolve_vulnerabilities_result_get_message(
+    bigip_asm_tasks_resolve_vulnerabilities_result object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
+}
 
 // asm/tasks/terminate-vulnerability-assessment
 
@@ -18426,6 +21000,35 @@ static inline bigip_got bigip_asm_tasks_terminate_vulnerability_assessment_get_s
     bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
 }
+/** result. */
+static inline bigip_got bigip_asm_tasks_terminate_vulnerability_assessment_get_result(
+    bigip_asm_tasks_terminate_vulnerability_assessment object,
+    bigip_asm_tasks_terminate_vulnerability_assessment_result *block, bigip_error **error) {
+    return bigip_model_block(object.object, "result",
+                             "asm/tasks/terminate-vulnerability-assessment/result", NULL,
+                             &block->object, error);
+}
+
+// asm/tasks/terminate-vulnerability-assessment/result
+
+/** The kind `asm/tasks/terminate-vulnerability-assessment/result`. */
+#define BIGIP_ASM_TASKS_TERMINATE_VULNERABILITY_ASSESSMENT_RESULT_KIND                             \
+    "asm/tasks/terminate-vulnerability-assessment/result"
+/** The access to `asm/tasks/terminate-vulnerability-assessment/result`: `read`. */
+#define BIGIP_ASM_TASKS_TERMINATE_VULNERABILITY_ASSESSMENT_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `asm/tasks/terminate-vulnerability-assessment/result`. */
+static inline bool bigip_asm_tasks_terminate_vulnerability_assessment_result_of(
+    bigip_object any, bigip_asm_tasks_terminate_vulnerability_assessment_result *object) {
+    return bigip_model_of(any, "asm/tasks/terminate-vulnerability-assessment/result",
+                          &object->object);
+}
+/** message. */
+static inline bigip_got bigip_asm_tasks_terminate_vulnerability_assessment_result_get_message(
+    bigip_asm_tasks_terminate_vulnerability_assessment_result object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
+}
 
 // asm/tasks/update-enforcer
 
@@ -18504,6 +21107,33 @@ static inline bigip_got
 bigip_asm_tasks_update_enforcer_get_status_enums(bigip_asm_tasks_update_enforcer object,
                                                  bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
+}
+/** result. */
+static inline bigip_got
+bigip_asm_tasks_update_enforcer_get_result(bigip_asm_tasks_update_enforcer object,
+                                           bigip_asm_tasks_update_enforcer_result *block,
+                                           bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/update-enforcer/result", NULL,
+                             &block->object, error);
+}
+
+// asm/tasks/update-enforcer/result
+
+/** The kind `asm/tasks/update-enforcer/result`. */
+#define BIGIP_ASM_TASKS_UPDATE_ENFORCER_RESULT_KIND "asm/tasks/update-enforcer/result"
+/** The access to `asm/tasks/update-enforcer/result`: `read`. */
+#define BIGIP_ASM_TASKS_UPDATE_ENFORCER_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/update-enforcer/result`. */
+static inline bool
+bigip_asm_tasks_update_enforcer_result_of(bigip_object any,
+                                          bigip_asm_tasks_update_enforcer_result *object) {
+    return bigip_model_of(any, "asm/tasks/update-enforcer/result", &object->object);
+}
+/** message. */
+static inline bigip_got
+bigip_asm_tasks_update_enforcer_result_get_message(bigip_asm_tasks_update_enforcer_result object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
 }
 
 // asm/tasks/update-signatures
@@ -18615,6 +21245,32 @@ bigip_asm_tasks_update_signatures_get_status_enums(bigip_asm_tasks_update_signat
                                                    bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
 }
+/** result. */
+static inline bigip_got
+bigip_asm_tasks_update_signatures_get_result(bigip_asm_tasks_update_signatures object,
+                                             bigip_asm_tasks_update_signatures_result *block,
+                                             bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/update-signatures/result", NULL,
+                             &block->object, error);
+}
+
+// asm/tasks/update-signatures/result
+
+/** The kind `asm/tasks/update-signatures/result`. */
+#define BIGIP_ASM_TASKS_UPDATE_SIGNATURES_RESULT_KIND "asm/tasks/update-signatures/result"
+/** The access to `asm/tasks/update-signatures/result`: `read`. */
+#define BIGIP_ASM_TASKS_UPDATE_SIGNATURES_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/update-signatures/result`. */
+static inline bool
+bigip_asm_tasks_update_signatures_result_of(bigip_object any,
+                                            bigip_asm_tasks_update_signatures_result *object) {
+    return bigip_model_of(any, "asm/tasks/update-signatures/result", &object->object);
+}
+/** message. */
+static inline bigip_got bigip_asm_tasks_update_signatures_result_get_message(
+    bigip_asm_tasks_update_signatures_result object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
+}
 
 // asm/tasks/update-threat-campaigns
 
@@ -18715,6 +21371,32 @@ static inline bigip_got bigip_asm_tasks_update_threat_campaigns_get_status(
 static inline bigip_got bigip_asm_tasks_update_threat_campaigns_get_status_enums(
     bigip_asm_tasks_update_threat_campaigns object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "status-enums", value, error);
+}
+/** result. */
+static inline bigip_got bigip_asm_tasks_update_threat_campaigns_get_result(
+    bigip_asm_tasks_update_threat_campaigns object,
+    bigip_asm_tasks_update_threat_campaigns_result *block, bigip_error **error) {
+    return bigip_model_block(object.object, "result", "asm/tasks/update-threat-campaigns/result",
+                             NULL, &block->object, error);
+}
+
+// asm/tasks/update-threat-campaigns/result
+
+/** The kind `asm/tasks/update-threat-campaigns/result`. */
+#define BIGIP_ASM_TASKS_UPDATE_THREAT_CAMPAIGNS_RESULT_KIND                                        \
+    "asm/tasks/update-threat-campaigns/result"
+/** The access to `asm/tasks/update-threat-campaigns/result`: `read`. */
+#define BIGIP_ASM_TASKS_UPDATE_THREAT_CAMPAIGNS_RESULT_ACCESS "read"
+/** True, and the struct, if an object has the kind `asm/tasks/update-threat-campaigns/result`. */
+static inline bool bigip_asm_tasks_update_threat_campaigns_result_of(
+    bigip_object any, bigip_asm_tasks_update_threat_campaigns_result *object) {
+    return bigip_model_of(any, "asm/tasks/update-threat-campaigns/result", &object->object);
+}
+/** message. */
+static inline bigip_got bigip_asm_tasks_update_threat_campaigns_result_get_message(
+    bigip_asm_tasks_update_threat_campaigns_result object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "message", value, error);
 }
 
 // asm/threat-campaign-statuses

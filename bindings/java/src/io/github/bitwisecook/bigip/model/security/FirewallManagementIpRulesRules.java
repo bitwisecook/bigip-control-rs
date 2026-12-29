@@ -14,6 +14,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -205,6 +206,39 @@ public final class FirewallManagementIpRulesRules extends TypedObject
      */
     public Optional<ValueOrText<Uuid>> uuid() {
         return readOpenWord("uuid", Uuid.values());
+    }
+
+    /**
+     * destination.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FirewallManagementIpRulesRulesDestination> destination() {
+        return readBlock("destination", FirewallManagementIpRulesRulesDestination.class);
+    }
+
+    /**
+     * source.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FirewallManagementIpRulesRulesSource> source() {
+        return readBlock("source", FirewallManagementIpRulesRulesSource.class);
+    }
+
+    /**
+     * icmp.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, FirewallManagementIpRulesRulesIcmp> icmp() {
+        return readParts("icmp", FirewallManagementIpRulesRulesIcmp.class);
     }
 
     /** The words of <code>status</code>. */

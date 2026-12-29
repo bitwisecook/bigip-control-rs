@@ -16,6 +16,7 @@ import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -196,6 +197,28 @@ public final class PolicyAccessPolicy extends TypedObject implements Named<Polic
      */
     public Optional<Boolean> oneshotMacro() {
         return readFlag("oneshot-macro");
+    }
+
+    /**
+     * subroutine-properties.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyAccessPolicySubroutineProperty> subroutineProperties() {
+        return readParts("subroutine-properties", PolicyAccessPolicySubroutineProperty.class);
+    }
+
+    /**
+     * per-req-policy-properties.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyAccessPolicyPerReqPolicyProperty> perReqPolicyProperties() {
+        return readParts("per-req-policy-properties", PolicyAccessPolicyPerReqPolicyProperty.class);
     }
 
     /** The words of <code>type</code>. */

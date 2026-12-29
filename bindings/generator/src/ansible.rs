@@ -188,6 +188,8 @@ fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>
             | Form::Target
             | Form::Link
             | Form::Monitors
+            | Form::Block
+            | Form::Blocks { .. }
             | Form::Code
             | Form::Structure => (Type::Str, None, Vec::new(), None),
         };
@@ -558,7 +560,7 @@ mod tests {
     use super::*;
 
     fn built() -> Options {
-        let interface = Interface::built().unwrap_or_else(|conflict| panic!("{conflict}"));
+        let interface = Interface::without_blocks();
         options(&interface).unwrap_or_else(|conflict| panic!("{conflict}"))
     }
 
@@ -568,7 +570,7 @@ mod tests {
 
     #[test]
     fn a_secret_is_marked_and_a_virtual_server_has_a_list_of_profiles() {
-        let interface = Interface::built().unwrap();
+        let interface = Interface::without_blocks();
         let find = |id: &str| {
             let kind = interface.kind(id).unwrap();
             options_of(&interface, kind, false).unwrap()
@@ -630,7 +632,7 @@ mod tests {
 
     #[test]
     fn the_collection_has_a_module_and_an_action_for_each_kind() {
-        let interface = Interface::built().unwrap();
+        let interface = Interface::without_blocks();
         let files = files(&interface).unwrap();
         let pool = &files[std::path::Path::new("plugins/modules/ltm_pool.py")];
         assert!(pool.contains("module: ltm_pool\n"));

@@ -14,6 +14,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -271,6 +272,17 @@ public final class AaaHttp extends TypedObject implements Named<AaaHttp> {
      */
     public OptionalLong requestTimeout() {
         return readInteger("request-timeout");
+    }
+
+    /**
+     * headers.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, AaaHttpHeader> headers() {
+        return readParts("headers", AaaHttpHeader.class);
     }
 
     /** The words of <code>form-method</code>. */

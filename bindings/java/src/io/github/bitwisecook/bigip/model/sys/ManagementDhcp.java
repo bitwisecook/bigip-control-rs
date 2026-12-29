@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -91,6 +92,17 @@ public final class ManagementDhcp extends TypedObject implements Named<Managemen
      */
     public Optional<List<SendOptions>> sendOptions() {
         return readList("send-options", text -> word(text, SendOptions.values()));
+    }
+
+    /**
+     * supersede-options.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ManagementDhcpSupersedeOptions> supersedeOptions() {
+        return readParts("supersede-options", ManagementDhcpSupersedeOptions.class);
     }
 
     /** The words of <code>request-options</code>. */

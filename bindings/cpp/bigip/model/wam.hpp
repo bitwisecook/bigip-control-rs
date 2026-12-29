@@ -27,19 +27,30 @@ namespace bigip::model::wam {
 
 class Wam;
 class AdPolicy;
+class AdPolicyAd;
 class Application;
+class ApplicationHost;
 class DomainList;
 class ObjectType;
+class ObjectTypeExtension;
+class ObjectTypeMimeType;
 class Policy;
 class PolicyNodes;
 class PolicyNodesInvalidations;
 class PolicyNodesInvalidationsCacheContent;
+class PolicyNodesInvalidationsCacheContentValue;
 class PolicyNodesInvalidationsRequest;
+class PolicyNodesInvalidationsRequestValues;
 class PolicyNodesMatching;
+class PolicyNodesMatchingValue;
 class PolicyNodesProxy;
 class PolicyNodesProxyOverride;
+class PolicyNodesProxyOverrideValues;
+class PolicyNodesProxyValues;
 class PolicyNodesSubstitutions;
+class PolicyNodesValue;
 class PolicyNodesVariation;
+class PolicyNodesVariationValue;
 class ResourceConcatSet;
 class ResourceDomainList;
 class ResourceUrl;
@@ -100,6 +111,34 @@ class AdPolicy : public ::bigip::model::Typed<AdPolicy> {
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
+    /** ads. */
+    ::bigip::model::Parts<::bigip::model::wam::AdPolicyAd> ads() const {
+        return block_map_<::bigip::model::wam::AdPolicyAd>("ads", "wam/ad-policy/ads");
+    }
+};
+
+/**
+ * wam/ad-policy/ads.
+ *
+ * Kind `wam/ad-policy/ads`. Access: read.
+ */
+class AdPolicyAd : public ::bigip::model::Typed<AdPolicyAd> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "wam/ad-policy/ads";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AdPolicyAd(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AdPolicyAd>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** preroll. Default: `no`. */
+    ::std::optional<bool> preroll() const { return flag_("preroll"); }
+    /** url. */
+    ::std::optional<::std::string> url() const { return text_("url"); }
 };
 
 /** The words of `info-header` of `wam/application`. A field gives them as a bigip::model::Word. */
@@ -253,6 +292,38 @@ class Application : public ::bigip::model::Typed<Application> {
     ::std::optional<::bigip::model::Word<ApplicationSendMetadata>> send_metadata() const {
         return word_<ApplicationSendMetadata>("send-metadata");
     }
+    /** hosts. */
+    ::bigip::model::Parts<::bigip::model::wam::ApplicationHost> hosts() const {
+        return block_map_<::bigip::model::wam::ApplicationHost>("hosts", "wam/application/hosts");
+    }
+};
+
+/**
+ * wam/application/hosts.
+ *
+ * Kind `wam/application/hosts`. Access: read.
+ */
+class ApplicationHost : public ::bigip::model::Typed<ApplicationHost> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "wam/application/hosts";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ApplicationHost(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ApplicationHost>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** code. */
+    ::std::optional<::std::string> code() const { return text_("code"); }
+    /** subdomain-number-of-http. */
+    ::std::optional<::std::string> subdomain_number_of_http() const { return text_("subdomain-number-of-http"); }
+    /** subdomain-number-of-https. */
+    ::std::optional<::std::string> subdomain_number_of_https() const { return text_("subdomain-number-of-https"); }
+    /** subdomain-prefix. Default: `wa`. */
+    ::std::optional<::std::string> subdomain_prefix() const { return text_("subdomain-prefix"); }
 };
 
 /**
@@ -326,6 +397,54 @@ class ObjectType : public ::bigip::model::Typed<ObjectType> {
     ::std::optional<::std::string> predefined() const { return text_("predefined"); }
     /** symmetric-compression. */
     ::std::optional<bool> symmetric_compression() const { return flag_("symmetric-compression"); }
+    /** extensions. */
+    ::bigip::model::Parts<::bigip::model::wam::ObjectTypeExtension> extensions() const {
+        return block_map_<::bigip::model::wam::ObjectTypeExtension>("extensions", "wam/object-type/extensions");
+    }
+    /** mime-types. */
+    ::bigip::model::Parts<::bigip::model::wam::ObjectTypeMimeType> mime_types() const {
+        return block_map_<::bigip::model::wam::ObjectTypeMimeType>("mime-types", "wam/object-type/mime-types");
+    }
+};
+
+/**
+ * wam/object-type/extensions.
+ *
+ * Kind `wam/object-type/extensions`. Access: read.
+ */
+class ObjectTypeExtension : public ::bigip::model::Typed<ObjectTypeExtension> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "wam/object-type/extensions";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ObjectTypeExtension(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ObjectTypeExtension>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+};
+
+/**
+ * wam/object-type/mime-types.
+ *
+ * Kind `wam/object-type/mime-types`. Access: read.
+ */
+class ObjectTypeMimeType : public ::bigip::model::Typed<ObjectTypeMimeType> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "wam/object-type/mime-types";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ObjectTypeMimeType(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ObjectTypeMimeType>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
 };
 
 /**
@@ -1135,6 +1254,10 @@ class PolicyNodes : public ::bigip::model::Typed<PolicyNodes> {
     ::std::optional<::std::string> viewstate_tag() const { return text_("viewstate-tag"); }
     /** webp-quality. */
     ::std::optional<::std::int64_t> webp_quality() const { return integer_("webp-quality"); }
+    /** values. */
+    ::bigip::model::Parts<::bigip::model::wam::PolicyNodesValue> values() const {
+        return block_map_<::bigip::model::wam::PolicyNodesValue>("values", "wam/policy/nodes/values");
+    }
 };
 
 /**
@@ -1241,6 +1364,38 @@ class PolicyNodesInvalidationsCacheContent : public ::bigip::model::Typed<Policy
     ::std::optional<::std::string> request_data_type() const { return text_("request-data-type"); }
     /** value-case-sensitive. Default: `no`. */
     ::std::optional<bool> value_case_sensitive() const { return flag_("value-case-sensitive"); }
+    /** values. */
+    ::bigip::model::Parts<::bigip::model::wam::PolicyNodesInvalidationsCacheContentValue> values() const {
+        return block_map_<::bigip::model::wam::PolicyNodesInvalidationsCacheContentValue>(
+            "values", "wam/policy/nodes/invalidations/cache-content/values");
+    }
+};
+
+/**
+ * wam/policy/nodes/invalidations/cache-content/values.
+ *
+ * Kind `wam/policy/nodes/invalidations/cache-content/values`. Access: read.
+ */
+class PolicyNodesInvalidationsCacheContentValue
+    : public ::bigip::model::Typed<PolicyNodesInvalidationsCacheContentValue> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "wam/policy/nodes/invalidations/cache-content/values";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyNodesInvalidationsCacheContentValue(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyNodesInvalidationsCacheContentValue>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** can-be-empty. Default: `no`. */
+    ::std::optional<bool> can_be_empty() const { return flag_("can-be-empty"); }
+    /** can-be-missing. Default: `no`. */
+    ::std::optional<bool> can_be_missing() const { return flag_("can-be-missing"); }
+    /** invert-match. Default: `no`. */
+    ::std::optional<bool> invert_match() const { return flag_("invert-match"); }
 };
 
 /**
@@ -1273,6 +1428,37 @@ class PolicyNodesInvalidationsRequest : public ::bigip::model::Typed<PolicyNodes
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** value-case-sensitive. Default: `no`. */
     ::std::optional<::std::string> value_case_sensitive() const { return text_("value-case-sensitive"); }
+    /** values. */
+    ::bigip::model::Block<::bigip::model::wam::PolicyNodesInvalidationsRequestValues> values() const {
+        return block_<::bigip::model::wam::PolicyNodesInvalidationsRequestValues>(
+            "values", "wam/policy/nodes/invalidations/request/values");
+    }
+};
+
+/**
+ * wam/policy/nodes/invalidations/request/values.
+ *
+ * Kind `wam/policy/nodes/invalidations/request/values`. Access: read.
+ */
+class PolicyNodesInvalidationsRequestValues : public ::bigip::model::Typed<PolicyNodesInvalidationsRequestValues> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "wam/policy/nodes/invalidations/request/values";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyNodesInvalidationsRequestValues(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyNodesInvalidationsRequestValues>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** can-be-empty. Default: `no`. */
+    ::std::optional<::std::string> can_be_empty() const { return text_("can-be-empty"); }
+    /** can-be-missing. Default: `no`. */
+    ::std::optional<::std::string> can_be_missing() const { return text_("can-be-missing"); }
+    /** invert-match. Default: `no`. */
+    ::std::optional<::std::string> invert_match() const { return text_("invert-match"); }
 };
 
 /** The words of `arg-direction` of `wam/policy/nodes/matching`. A field gives them as a bigip::model::Word. */
@@ -1318,6 +1504,36 @@ class PolicyNodesMatching : public ::bigip::model::Typed<PolicyNodesMatching> {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** value-case-sensitive. Default: `no`. */
     ::std::optional<bool> value_case_sensitive() const { return flag_("value-case-sensitive"); }
+    /** values. */
+    ::bigip::model::Parts<::bigip::model::wam::PolicyNodesMatchingValue> values() const {
+        return block_map_<::bigip::model::wam::PolicyNodesMatchingValue>("values", "wam/policy/nodes/matching/values");
+    }
+};
+
+/**
+ * wam/policy/nodes/matching/values.
+ *
+ * Kind `wam/policy/nodes/matching/values`. Access: read.
+ */
+class PolicyNodesMatchingValue : public ::bigip::model::Typed<PolicyNodesMatchingValue> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "wam/policy/nodes/matching/values";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyNodesMatchingValue(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyNodesMatchingValue>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** can-be-empty. Default: `no`. */
+    ::std::optional<bool> can_be_empty() const { return flag_("can-be-empty"); }
+    /** can-be-missing. Default: `no`. */
+    ::std::optional<bool> can_be_missing() const { return flag_("can-be-missing"); }
+    /** invert-match. Default: `no`. */
+    ::std::optional<bool> invert_match() const { return flag_("invert-match"); }
 };
 
 /**
@@ -1350,6 +1566,10 @@ class PolicyNodesProxy : public ::bigip::model::Typed<PolicyNodesProxy> {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** value-case-sensitive. Default: `no`. */
     ::std::optional<::std::string> value_case_sensitive() const { return text_("value-case-sensitive"); }
+    /** values. */
+    ::bigip::model::Block<::bigip::model::wam::PolicyNodesProxyValues> values() const {
+        return block_<::bigip::model::wam::PolicyNodesProxyValues>("values", "wam/policy/nodes/proxy/values");
+    }
 };
 
 /**
@@ -1382,6 +1602,63 @@ class PolicyNodesProxyOverride : public ::bigip::model::Typed<PolicyNodesProxyOv
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** value-case-sensitive. Default: `no`. */
     ::std::optional<::std::string> value_case_sensitive() const { return text_("value-case-sensitive"); }
+    /** values. */
+    ::bigip::model::Block<::bigip::model::wam::PolicyNodesProxyOverrideValues> values() const {
+        return block_<::bigip::model::wam::PolicyNodesProxyOverrideValues>("values",
+                                                                           "wam/policy/nodes/proxy-override/values");
+    }
+};
+
+/**
+ * wam/policy/nodes/proxy-override/values.
+ *
+ * Kind `wam/policy/nodes/proxy-override/values`. Access: read.
+ */
+class PolicyNodesProxyOverrideValues : public ::bigip::model::Typed<PolicyNodesProxyOverrideValues> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "wam/policy/nodes/proxy-override/values";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyNodesProxyOverrideValues(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyNodesProxyOverrideValues>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** can-be-empty. Default: `no`. */
+    ::std::optional<::std::string> can_be_empty() const { return text_("can-be-empty"); }
+    /** can-be-missing. Default: `no`. */
+    ::std::optional<::std::string> can_be_missing() const { return text_("can-be-missing"); }
+    /** invert-match. Default: `no`. */
+    ::std::optional<::std::string> invert_match() const { return text_("invert-match"); }
+};
+
+/**
+ * wam/policy/nodes/proxy/values.
+ *
+ * Kind `wam/policy/nodes/proxy/values`. Access: read.
+ */
+class PolicyNodesProxyValues : public ::bigip::model::Typed<PolicyNodesProxyValues> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "wam/policy/nodes/proxy/values";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyNodesProxyValues(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyNodesProxyValues>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** can-be-empty. Default: `no`. */
+    ::std::optional<::std::string> can_be_empty() const { return text_("can-be-empty"); }
+    /** can-be-missing. Default: `no`. */
+    ::std::optional<::std::string> can_be_missing() const { return text_("can-be-missing"); }
+    /** invert-match. Default: `no`. */
+    ::std::optional<::std::string> invert_match() const { return text_("invert-match"); }
 };
 
 /** The words of `dst-direction` of `wam/policy/nodes/substitutions`. A field gives them as a bigip::model::Word. */
@@ -1499,6 +1776,32 @@ class PolicyNodesSubstitutions : public ::bigip::model::Typed<PolicyNodesSubstit
     }
 };
 
+/**
+ * wam/policy/nodes/values.
+ *
+ * Kind `wam/policy/nodes/values`. Access: read.
+ */
+class PolicyNodesValue : public ::bigip::model::Typed<PolicyNodesValue> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "wam/policy/nodes/values";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyNodesValue(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyNodesValue>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** can-be-empty. */
+    ::std::optional<bool> can_be_empty() const { return flag_("can-be-empty"); }
+    /** can-be-missing. */
+    ::std::optional<bool> can_be_missing() const { return flag_("can-be-missing"); }
+    /** invert-match. */
+    ::std::optional<bool> invert_match() const { return flag_("invert-match"); }
+};
+
 /** The words of `arg-direction` of `wam/policy/nodes/variation`. A field gives them as a bigip::model::Word. */
 enum class PolicyNodesVariationArgDirection {
     left_to_right, /**< `left-to-right` */
@@ -1546,6 +1849,54 @@ class PolicyNodesVariation : public ::bigip::model::Typed<PolicyNodesVariation> 
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** value-case-sensitive. Default: `no`. */
     ::std::optional<bool> value_case_sensitive() const { return flag_("value-case-sensitive"); }
+    /** values. */
+    ::bigip::model::Parts<::bigip::model::wam::PolicyNodesVariationValue> values() const {
+        return block_map_<::bigip::model::wam::PolicyNodesVariationValue>("values",
+                                                                          "wam/policy/nodes/variation/values");
+    }
+};
+
+/** The words of `cache-as` of `wam/policy/nodes/variation/values`. A field gives them as a bigip::model::Word. */
+enum class PolicyNodesVariationValueCacheAs {
+    same,        /**< `same` */
+    different,   /**< `different` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyNodesVariationValueCacheAs) noexcept {
+    return {{"same", "different"}};
+}
+
+/**
+ * wam/policy/nodes/variation/values.
+ *
+ * Kind `wam/policy/nodes/variation/values`. Access: read.
+ */
+class PolicyNodesVariationValue : public ::bigip::model::Typed<PolicyNodesVariationValue> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "wam/policy/nodes/variation/values";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyNodesVariationValue(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyNodesVariationValue>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** cache-as. */
+    ::std::optional<::bigip::model::Word<PolicyNodesVariationValueCacheAs>> cache_as() const {
+        return word_<PolicyNodesVariationValueCacheAs>("cache-as");
+    }
+    /** can-be-empty. Default: `no`. */
+    ::std::optional<bool> can_be_empty() const { return flag_("can-be-empty"); }
+    /** can-be-missing. Default: `no`. */
+    ::std::optional<bool> can_be_missing() const { return flag_("can-be-missing"); }
+    /** match-all. Default: `no`. */
+    ::std::optional<bool> match_all() const { return flag_("match-all"); }
+    /** invert-match. */
+    ::std::optional<bool> invert_match() const { return flag_("invert-match"); }
 };
 
 /** The words of `type` of `wam/resource/concat-set`. A field gives them as a bigip::model::Word. */

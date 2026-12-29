@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -83,5 +84,33 @@ public final class GlobalSettingsSubscriberActivityLog extends TypedObject
      */
     public Links<Subscriber> staticSubscriberIds() {
         return readLinks("static-subscriber-ids", null, Subscriber.class);
+    }
+
+    /**
+     * dynamic-subscriber-ids.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, GlobalSettingsSubscriberActivityLogDynamicSubscriberId>
+            dynamicSubscriberIds() {
+        return readParts(
+                "dynamic-subscriber-ids",
+                GlobalSettingsSubscriberActivityLogDynamicSubscriberId.class);
+    }
+
+    /**
+     * subscriber-ip-addresses.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, GlobalSettingsSubscriberActivityLogSubscriberIpAddress>
+            subscriberIpAddresses() {
+        return readParts(
+                "subscriber-ip-addresses",
+                GlobalSettingsSubscriberActivityLogSubscriberIpAddress.class);
     }
 }

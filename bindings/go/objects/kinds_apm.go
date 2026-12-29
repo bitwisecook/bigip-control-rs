@@ -189,6 +189,11 @@ func (o APMAAAActiveDirectory) KeytabFileObj() (string, error) {
 // ServiceName returns service-name. service-name.
 func (o APMAAAActiveDirectory) ServiceName() (string, error) { return text(o.node, "service-name") }
 
+// DomainControllers returns the parts domain-controllers. domain-controllers.
+func (o APMAAAActiveDirectory) DomainControllers() (Parts[APMAAAActiveDirectoryDomainController], error) {
+	return partsOf[APMAAAActiveDirectoryDomainController](o.node, "domain-controllers")
+}
+
 // APMAAAActiveDirectoryTrustedDomains is an object of the kind apm/aaa/active-directory-trusted-domains.
 //
 // apm/aaa/active-directory-trusted-domains.
@@ -242,6 +247,41 @@ func (o APMAAAActiveDirectoryTrustedDomains) RootDomain() (string, error) {
 // TrustedDomains follows the links trusted-domains. trusted-domains.
 func (o APMAAAActiveDirectoryTrustedDomains) TrustedDomains() Links[APMAAAActiveDirectory] {
 	return linksOf[APMAAAActiveDirectory](o.node, "trusted-domains", "")
+}
+
+// APMAAAActiveDirectoryDomainController is an object of the kind apm/aaa/active-directory/domain-controllers.
+//
+// apm/aaa/active-directory/domain-controllers.
+//
+// Kind apm/aaa/active-directory/domain-controllers. Access: read.
+type APMAAAActiveDirectoryDomainController struct{ node }
+
+// KindAPMAAAActiveDirectoryDomainController is the kind of [APMAAAActiveDirectoryDomainController], for a load.
+const KindAPMAAAActiveDirectoryDomainController = "apm/aaa/active-directory/domain-controllers"
+
+// Kind returns apm/aaa/active-directory/domain-controllers.
+func (APMAAAActiveDirectoryDomainController) Kind() string {
+	return KindAPMAAAActiveDirectoryDomainController
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMAAAActiveDirectoryDomainController) Ref() Ref[APMAAAActiveDirectoryDomainController] {
+	return Ref[APMAAAActiveDirectoryDomainController]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMAAAActiveDirectoryDomainController.AppService] with its state.
+func (o APMAAAActiveDirectoryDomainController) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAAActiveDirectoryDomainController) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// IP returns ip. ip.
+func (o APMAAAActiveDirectoryDomainController) IP() (model.Address, error) {
+	return address(o.node, "ip")
 }
 
 // APMAAACrldp is an object of the kind apm/aaa/crldp.
@@ -490,6 +530,96 @@ func (o APMAAAEndpointManagementSystem) GraphURL() (string, error) { return text
 
 // TenantID returns tenant-id. tenant-id.
 func (o APMAAAEndpointManagementSystem) TenantID() (string, error) { return text(o.node, "tenant-id") }
+
+// SyncState returns sync-state. sync-state.
+func (o APMAAAEndpointManagementSystem) SyncState() (APMAAAEndpointManagementSystemSyncState, error) {
+	return blockOf[APMAAAEndpointManagementSystemSyncState](o.node, "sync-state")
+}
+
+// APMAAAEndpointManagementSystemSyncState is an object of the kind apm/aaa/endpoint-management-system/sync-state.
+//
+// apm/aaa/endpoint-management-system/sync-state.
+//
+// Kind apm/aaa/endpoint-management-system/sync-state. Access: read.
+type APMAAAEndpointManagementSystemSyncState struct{ node }
+
+// KindAPMAAAEndpointManagementSystemSyncState is the kind of [APMAAAEndpointManagementSystemSyncState], for a load.
+const KindAPMAAAEndpointManagementSystemSyncState = "apm/aaa/endpoint-management-system/sync-state"
+
+// Kind returns apm/aaa/endpoint-management-system/sync-state.
+func (APMAAAEndpointManagementSystemSyncState) Kind() string {
+	return KindAPMAAAEndpointManagementSystemSyncState
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMAAAEndpointManagementSystemSyncState) Ref() Ref[APMAAAEndpointManagementSystemSyncState] {
+	return Ref[APMAAAEndpointManagementSystemSyncState]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMAAAEndpointManagementSystemSyncState.AppService] with its state.
+func (o APMAAAEndpointManagementSystemSyncState) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAAEndpointManagementSystemSyncState) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Attempt returns attempt. attempt.
+func (o APMAAAEndpointManagementSystemSyncState) Attempt() (int64, error) {
+	return integer(o.node, "attempt")
+}
+
+// ConnectorName returns connector-name. connector-name.
+func (o APMAAAEndpointManagementSystemSyncState) ConnectorName() (string, error) {
+	return text(o.node, "connector-name")
+}
+
+// CurrentPage returns current-page. current-page.
+func (o APMAAAEndpointManagementSystemSyncState) CurrentPage() (int64, error) {
+	return integer(o.node, "current-page")
+}
+
+// DevicesHidden returns devices-hidden. devices-hidden.
+func (o APMAAAEndpointManagementSystemSyncState) DevicesHidden() (int64, error) {
+	return integer(o.node, "devices-hidden")
+}
+
+// DevicesTotal returns devices-total. devices-total.
+func (o APMAAAEndpointManagementSystemSyncState) DevicesTotal() (int64, error) {
+	return integer(o.node, "devices-total")
+}
+
+// DevicesUpdated returns devices-updated. devices-updated.
+func (o APMAAAEndpointManagementSystemSyncState) DevicesUpdated() (int64, error) {
+	return integer(o.node, "devices-updated")
+}
+
+// LastSyncTime returns last-sync-time. last-sync-time.
+func (o APMAAAEndpointManagementSystemSyncState) LastSyncTime() (string, error) {
+	return text(o.node, "last-sync-time")
+}
+
+// NextSyncTime returns next-sync-time. next-sync-time.
+func (o APMAAAEndpointManagementSystemSyncState) NextSyncTime() (string, error) {
+	return text(o.node, "next-sync-time")
+}
+
+// Progress returns progress. progress.
+func (o APMAAAEndpointManagementSystemSyncState) Progress() (string, error) {
+	return text(o.node, "progress")
+}
+
+// StartSyncTime returns start-sync-time. start-sync-time.
+func (o APMAAAEndpointManagementSystemSyncState) StartSyncTime() (string, error) {
+	return text(o.node, "start-sync-time")
+}
+
+// Status returns status. status. Default: synchronized.
+func (o APMAAAEndpointManagementSystemSyncState) Status() (string, error) {
+	return text(o.node, "status")
+}
 
 // APMAAAF5MfaConfigurationPermittedDevicesTypes is a word of the method PermittedDevicesTypes of [APMAAAF5MfaConfiguration]. A device of a later version
 // can give another word.
@@ -772,6 +902,11 @@ func (o APMAAAHTTP) FormParams() (string, error) { return text(o.node, "form-par
 // RequestTimeout returns request-timeout. request-timeout. Default: 60.
 func (o APMAAAHTTP) RequestTimeout() (int64, error) { return integer(o.node, "request-timeout") }
 
+// Headers returns the parts headers. headers.
+func (o APMAAAHTTP) Headers() (Parts[APMAAAHTTPHeader], error) {
+	return partsOf[APMAAAHTTPHeader](o.node, "headers")
+}
+
 // APMAAAHTTPConnectorRequestAuth is a word of the method Auth of [APMAAAHTTPConnectorRequest]. A device of a later version
 // can give another word.
 type APMAAAHTTPConnectorRequestAuth string
@@ -953,6 +1088,41 @@ func (o APMAAAHTTPConnectorTransport) TargetVs() (LTMVirtual, error) { return o.
 
 // Timeout returns timeout. timeout. Default: 5.
 func (o APMAAAHTTPConnectorTransport) Timeout() (int64, error) { return integer(o.node, "timeout") }
+
+// APMAAAHTTPHeader is an object of the kind apm/aaa/http/headers.
+//
+// apm/aaa/http/headers.
+//
+// Kind apm/aaa/http/headers. Access: read.
+type APMAAAHTTPHeader struct{ node }
+
+// KindAPMAAAHTTPHeader is the kind of [APMAAAHTTPHeader], for a load.
+const KindAPMAAAHTTPHeader = "apm/aaa/http/headers"
+
+// Kind returns apm/aaa/http/headers.
+func (APMAAAHTTPHeader) Kind() string { return KindAPMAAAHTTPHeader }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMAAAHTTPHeader) Ref() Ref[APMAAAHTTPHeader] { return Ref[APMAAAHTTPHeader]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [APMAAAHTTPHeader.AppService] with its state.
+func (o APMAAAHTTPHeader) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAAHTTPHeader) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Value returns value. value.
+func (o APMAAAHTTPHeader) Value() (string, error) { return text(o.node, "value") }
+
+// Hname returns hname. hname.
+func (o APMAAAHTTPHeader) Hname() (string, error) { return text(o.node, "hname") }
+
+// Hvalue returns hvalue. hvalue.
+func (o APMAAAHTTPHeader) Hvalue() (string, error) { return text(o.node, "hvalue") }
 
 // APMAAAKerberosSpnFormat is a word of the method SpnFormat of [APMAAAKerberos]. A device of a later version
 // can give another word.
@@ -1218,6 +1388,53 @@ func (o APMAAALDAP) Timeout() (int64, error) { return integer(o.node, "timeout")
 
 // UsePool returns use-pool. use-pool. Default: enabled.
 func (o APMAAALDAP) UsePool() (bool, error) { return flag(o.node, "use-pool") }
+
+// SchemaAttr returns schema-attr. schema-attr.
+func (o APMAAALDAP) SchemaAttr() (APMAAALDAPSchemaAttr, error) {
+	return blockOf[APMAAALDAPSchemaAttr](o.node, "schema-attr")
+}
+
+// APMAAALDAPSchemaAttr is an object of the kind apm/aaa/ldap/schema-attr.
+//
+// apm/aaa/ldap/schema-attr.
+//
+// Kind apm/aaa/ldap/schema-attr. Access: read.
+type APMAAALDAPSchemaAttr struct{ node }
+
+// KindAPMAAALDAPSchemaAttr is the kind of [APMAAALDAPSchemaAttr], for a load.
+const KindAPMAAALDAPSchemaAttr = "apm/aaa/ldap/schema-attr"
+
+// Kind returns apm/aaa/ldap/schema-attr.
+func (APMAAALDAPSchemaAttr) Kind() string { return KindAPMAAALDAPSchemaAttr }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMAAALDAPSchemaAttr) Ref() Ref[APMAAALDAPSchemaAttr] {
+	return Ref[APMAAALDAPSchemaAttr]{o.NativeKey()}
+}
+
+// GroupMember returns group-member. group-member. Default: member.
+func (o APMAAALDAPSchemaAttr) GroupMember() (string, error) { return text(o.node, "group-member") }
+
+// GroupMemberValue returns group-member-value. group-member-value. Default: dn.
+func (o APMAAALDAPSchemaAttr) GroupMemberValue() (string, error) {
+	return text(o.node, "group-member-value")
+}
+
+// GroupMemberof returns group-memberof. group-memberof. Default: memberOf.
+func (o APMAAALDAPSchemaAttr) GroupMemberof() (string, error) { return text(o.node, "group-memberof") }
+
+// GroupObjectClass returns group-object-class. group-object-class. Default: group.
+func (o APMAAALDAPSchemaAttr) GroupObjectClass() (string, error) {
+	return text(o.node, "group-object-class")
+}
+
+// UserMemberof returns user-memberof. user-memberof. Default: memberOf.
+func (o APMAAALDAPSchemaAttr) UserMemberof() (string, error) { return text(o.node, "user-memberof") }
+
+// UserObjectClass returns user-object-class. user-object-class. Default: user.
+func (o APMAAALDAPSchemaAttr) UserObjectClass() (string, error) {
+	return text(o.node, "user-object-class")
+}
 
 // APMAAALocaldb is an object of the kind apm/aaa/localdb.
 //
@@ -1701,6 +1918,106 @@ func (o APMAAAOauthRequest) Type() (APMAAAOauthRequestType, error) {
 
 // URI returns uri. uri.
 func (o APMAAAOauthRequest) URI() (string, error) { return text(o.node, "uri") }
+
+// Headers returns the parts headers. headers.
+func (o APMAAAOauthRequest) Headers() (Parts[APMAAAOauthRequestHeader], error) {
+	return partsOf[APMAAAOauthRequestHeader](o.node, "headers")
+}
+
+// Parameters returns the parts parameters. parameters.
+func (o APMAAAOauthRequest) Parameters() (Parts[APMAAAOauthRequestParameter], error) {
+	return partsOf[APMAAAOauthRequestParameter](o.node, "parameters")
+}
+
+// APMAAAOauthRequestHeader is an object of the kind apm/aaa/oauth-request/headers.
+//
+// apm/aaa/oauth-request/headers.
+//
+// Kind apm/aaa/oauth-request/headers. Access: read.
+type APMAAAOauthRequestHeader struct{ node }
+
+// KindAPMAAAOauthRequestHeader is the kind of [APMAAAOauthRequestHeader], for a load.
+const KindAPMAAAOauthRequestHeader = "apm/aaa/oauth-request/headers"
+
+// Kind returns apm/aaa/oauth-request/headers.
+func (APMAAAOauthRequestHeader) Kind() string { return KindAPMAAAOauthRequestHeader }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMAAAOauthRequestHeader) Ref() Ref[APMAAAOauthRequestHeader] {
+	return Ref[APMAAAOauthRequestHeader]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMAAAOauthRequestHeader.AppService] with its state.
+func (o APMAAAOauthRequestHeader) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAAOauthRequestHeader) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Value returns value. value.
+func (o APMAAAOauthRequestHeader) Value() (string, error) { return text(o.node, "value") }
+
+// APMAAAOauthRequestParameterType is a word of the method Type of [APMAAAOauthRequestParameter]. A device of a later version
+// can give another word.
+type APMAAAOauthRequestParameterType string
+
+// The words that the catalogue has.
+const (
+	APMAAAOauthRequestParameterTypeCustom               APMAAAOauthRequestParameterType = "custom"
+	APMAAAOauthRequestParameterTypeClientSecret         APMAAAOauthRequestParameterType = "client-secret"
+	APMAAAOauthRequestParameterTypeGrantType            APMAAAOauthRequestParameterType = "grant-type"
+	APMAAAOauthRequestParameterTypeNonce                APMAAAOauthRequestParameterType = "nonce"
+	APMAAAOauthRequestParameterTypeResourceServerSecret APMAAAOauthRequestParameterType = "resource-server-secret"
+	APMAAAOauthRequestParameterTypeVendorSpecific       APMAAAOauthRequestParameterType = "vendor-specific"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAOauthRequestParameterType) Known() bool {
+	switch word {
+	case APMAAAOauthRequestParameterTypeCustom, APMAAAOauthRequestParameterTypeClientSecret, APMAAAOauthRequestParameterTypeGrantType, APMAAAOauthRequestParameterTypeNonce, APMAAAOauthRequestParameterTypeResourceServerSecret, APMAAAOauthRequestParameterTypeVendorSpecific:
+		return true
+	}
+	return false
+}
+
+// APMAAAOauthRequestParameter is an object of the kind apm/aaa/oauth-request/parameters.
+//
+// apm/aaa/oauth-request/parameters.
+//
+// Kind apm/aaa/oauth-request/parameters. Access: read.
+type APMAAAOauthRequestParameter struct{ node }
+
+// KindAPMAAAOauthRequestParameter is the kind of [APMAAAOauthRequestParameter], for a load.
+const KindAPMAAAOauthRequestParameter = "apm/aaa/oauth-request/parameters"
+
+// Kind returns apm/aaa/oauth-request/parameters.
+func (APMAAAOauthRequestParameter) Kind() string { return KindAPMAAAOauthRequestParameter }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMAAAOauthRequestParameter) Ref() Ref[APMAAAOauthRequestParameter] {
+	return Ref[APMAAAOauthRequestParameter]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMAAAOauthRequestParameter.AppService] with its state.
+func (o APMAAAOauthRequestParameter) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAAOauthRequestParameter) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Type returns type. type. Default: custom.
+func (o APMAAAOauthRequestParameter) Type() (APMAAAOauthRequestParameterType, error) {
+	return word[APMAAAOauthRequestParameterType](o.node, "type")
+}
+
+// Value returns value. value.
+func (o APMAAAOauthRequestParameter) Value() (string, error) { return text(o.node, "value") }
 
 // APMAAAOauthServerMode is a word of the method Mode of [APMAAAOauthServer]. A device of a later version
 // can give another word.
@@ -2631,6 +2948,16 @@ func (o APMAAASAML) DefaultAttributeConsumingService() (APMSAMLAttributeConsumin
 // ProviderName returns provider-name. provider-name.
 func (o APMAAASAML) ProviderName() (string, error) { return text(o.node, "provider-name") }
 
+// IdpConnectors returns the parts idp-connectors. idp-connectors.
+func (o APMAAASAML) IdpConnectors() (Parts[APMAAASAMLIdpConnectorEntry], error) {
+	return partsOf[APMAAASAMLIdpConnectorEntry](o.node, "idp-connectors")
+}
+
+// AttributeConsumingServices returns the parts attribute-consuming-services. attribute-consuming-services.
+func (o APMAAASAML) AttributeConsumingServices() (Parts[APMAAASAMLAttributeConsumingService], error) {
+	return partsOf[APMAAASAMLAttributeConsumingService](o.node, "attribute-consuming-services")
+}
+
 // APMAAASAMLIdpAutomation is an object of the kind apm/aaa/saml-idp-automation.
 //
 // apm/aaa/saml-idp-automation.
@@ -2703,6 +3030,61 @@ func (o APMAAASAMLIdpAutomation) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o APMAAASAMLIdpAutomation) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
+}
+
+// ConnectionProperties returns the parts connection-properties. connection-properties.
+func (o APMAAASAMLIdpAutomation) ConnectionProperties() (Parts[APMAAASAMLIdpAutomationConnectionProperty], error) {
+	return partsOf[APMAAASAMLIdpAutomationConnectionProperty](o.node, "connection-properties")
+}
+
+// APMAAASAMLIdpAutomationConnectionProperty is an object of the kind apm/aaa/saml-idp-automation/connection-properties.
+//
+// apm/aaa/saml-idp-automation/connection-properties.
+//
+// Kind apm/aaa/saml-idp-automation/connection-properties. Access: read.
+type APMAAASAMLIdpAutomationConnectionProperty struct{ node }
+
+// KindAPMAAASAMLIdpAutomationConnectionProperty is the kind of [APMAAASAMLIdpAutomationConnectionProperty], for a load.
+const KindAPMAAASAMLIdpAutomationConnectionProperty = "apm/aaa/saml-idp-automation/connection-properties"
+
+// Kind returns apm/aaa/saml-idp-automation/connection-properties.
+func (APMAAASAMLIdpAutomationConnectionProperty) Kind() string {
+	return KindAPMAAASAMLIdpAutomationConnectionProperty
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMAAASAMLIdpAutomationConnectionProperty) Ref() Ref[APMAAASAMLIdpAutomationConnectionProperty] {
+	return Ref[APMAAASAMLIdpAutomationConnectionProperty]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMAAASAMLIdpAutomationConnectionProperty.AppService] with its state.
+func (o APMAAASAMLIdpAutomationConnectionProperty) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMAAASAMLIdpAutomationConnectionProperty) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// DNSResolverNameLink returns the link of [APMAAASAMLIdpAutomationConnectionProperty.DNSResolverName] with its state.
+func (o APMAAASAMLIdpAutomationConnectionProperty) DNSResolverNameLink() Link[NetDNSResolver] {
+	return linkOf[NetDNSResolver](o.node, "dns-resolver-name")
+}
+
+// DNSResolverName follows the link dns-resolver-name. dns-resolver-name.
+func (o APMAAASAMLIdpAutomationConnectionProperty) DNSResolverName() (NetDNSResolver, error) {
+	return o.DNSResolverNameLink().Get()
+}
+
+// ServersslProfileNameLink returns the link of [APMAAASAMLIdpAutomationConnectionProperty.ServersslProfileName] with its state.
+func (o APMAAASAMLIdpAutomationConnectionProperty) ServersslProfileNameLink() Link[LTMProfileServerSSL] {
+	return linkOf[LTMProfileServerSSL](o.node, "serverssl-profile-name")
+}
+
+// ServersslProfileName follows the link serverssl-profile-name. serverssl-profile-name.
+func (o APMAAASAMLIdpAutomationConnectionProperty) ServersslProfileName() (LTMProfileServerSSL, error) {
+	return o.ServersslProfileNameLink().Get()
 }
 
 // APMAAASAMLIdpConnectorIdentityLocation is a word of the method IdentityLocation of [APMAAASAMLIdpConnector]. A device of a later version
@@ -2948,6 +3330,59 @@ func (o APMAAASAMLIdpConnector) WantDetachedSignature() (bool, error) {
 // NameQualifier returns name-qualifier. name-qualifier.
 func (o APMAAASAMLIdpConnector) NameQualifier() (string, error) {
 	return text(o.node, "name-qualifier")
+}
+
+// APMAAASAMLAttributeConsumingService is an object of the kind apm/aaa/saml/attribute-consuming-services.
+//
+// apm/aaa/saml/attribute-consuming-services.
+//
+// Kind apm/aaa/saml/attribute-consuming-services. Access: read.
+type APMAAASAMLAttributeConsumingService struct{ node }
+
+// KindAPMAAASAMLAttributeConsumingService is the kind of [APMAAASAMLAttributeConsumingService], for a load.
+const KindAPMAAASAMLAttributeConsumingService = "apm/aaa/saml/attribute-consuming-services"
+
+// Kind returns apm/aaa/saml/attribute-consuming-services.
+func (APMAAASAMLAttributeConsumingService) Kind() string {
+	return KindAPMAAASAMLAttributeConsumingService
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMAAASAMLAttributeConsumingService) Ref() Ref[APMAAASAMLAttributeConsumingService] {
+	return Ref[APMAAASAMLAttributeConsumingService]{o.NativeKey()}
+}
+
+// AttributeConsumingServiceIndex returns attribute-consuming-service-index. attribute-consuming-service-index.
+func (o APMAAASAMLAttributeConsumingService) AttributeConsumingServiceIndex() (int64, error) {
+	return integer(o.node, "attribute-consuming-service-index")
+}
+
+// APMAAASAMLIdpConnectorEntry is an object of the kind apm/aaa/saml/idp-connectors.
+//
+// apm/aaa/saml/idp-connectors.
+//
+// Kind apm/aaa/saml/idp-connectors. Access: read.
+type APMAAASAMLIdpConnectorEntry struct{ node }
+
+// KindAPMAAASAMLIdpConnectorEntry is the kind of [APMAAASAMLIdpConnectorEntry], for a load.
+const KindAPMAAASAMLIdpConnectorEntry = "apm/aaa/saml/idp-connectors"
+
+// Kind returns apm/aaa/saml/idp-connectors.
+func (APMAAASAMLIdpConnectorEntry) Kind() string { return KindAPMAAASAMLIdpConnectorEntry }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMAAASAMLIdpConnectorEntry) Ref() Ref[APMAAASAMLIdpConnectorEntry] {
+	return Ref[APMAAASAMLIdpConnectorEntry]{o.NativeKey()}
+}
+
+// IdpMatchingSource returns idp-matching-source. idp-matching-source.
+func (o APMAAASAMLIdpConnectorEntry) IdpMatchingSource() (string, error) {
+	return text(o.node, "idp-matching-source")
+}
+
+// IdpMatchingValue returns idp-matching-value. idp-matching-value.
+func (o APMAAASAMLIdpConnectorEntry) IdpMatchingValue() (string, error) {
+	return text(o.node, "idp-matching-value")
 }
 
 // APMAAASecurid is an object of the kind apm/aaa/securid.
@@ -3567,6 +4002,288 @@ func (o APMClientPackaging) TmPartitionLink() Link[AuthPartition] {
 
 // TmPartition follows the link tm-partition. tm-partition.
 func (o APMClientPackaging) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// MACEc returns mac-ec. mac-ec.
+func (o APMClientPackaging) MACEc() (APMClientPackagingMACEc, error) {
+	return blockOf[APMClientPackagingMACEc](o.node, "mac-ec")
+}
+
+// WinDialup returns win-dialup. win-dialup.
+func (o APMClientPackaging) WinDialup() (APMClientPackagingWinDialup, error) {
+	return blockOf[APMClientPackagingWinDialup](o.node, "win-dialup")
+}
+
+// WinEc returns win-ec. win-ec.
+func (o APMClientPackaging) WinEc() (APMClientPackagingWinEc, error) {
+	return blockOf[APMClientPackagingWinEc](o.node, "win-ec")
+}
+
+// WinFeature returns win-feature. win-feature.
+func (o APMClientPackaging) WinFeature() (APMClientPackagingWinFeature, error) {
+	return blockOf[APMClientPackagingWinFeature](o.node, "win-feature")
+}
+
+// WmEc returns wm-ec. wm-ec.
+func (o APMClientPackaging) WmEc() (APMClientPackagingWmEc, error) {
+	return blockOf[APMClientPackagingWmEc](o.node, "wm-ec")
+}
+
+// APMClientPackagingMACEc is an object of the kind apm/client-packaging/mac-ec.
+//
+// apm/client-packaging/mac-ec.
+//
+// Kind apm/client-packaging/mac-ec. Access: read.
+type APMClientPackagingMACEc struct{ node }
+
+// KindAPMClientPackagingMACEc is the kind of [APMClientPackagingMACEc], for a load.
+const KindAPMClientPackagingMACEc = "apm/client-packaging/mac-ec"
+
+// Kind returns apm/client-packaging/mac-ec.
+func (APMClientPackagingMACEc) Kind() string { return KindAPMClientPackagingMACEc }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMClientPackagingMACEc) Ref() Ref[APMClientPackagingMACEc] {
+	return Ref[APMClientPackagingMACEc]{o.NativeKey()}
+}
+
+// AutoLaunch returns auto-launch. auto-launch. Default: true.
+func (o APMClientPackagingMACEc) AutoLaunch() (bool, error) { return flag(o.node, "auto-launch") }
+
+// APMClientPackagingWinDialup is an object of the kind apm/client-packaging/win-dialup.
+//
+// apm/client-packaging/win-dialup.
+//
+// Kind apm/client-packaging/win-dialup. Access: read.
+type APMClientPackagingWinDialup struct{ node }
+
+// KindAPMClientPackagingWinDialup is the kind of [APMClientPackagingWinDialup], for a load.
+const KindAPMClientPackagingWinDialup = "apm/client-packaging/win-dialup"
+
+// Kind returns apm/client-packaging/win-dialup.
+func (APMClientPackagingWinDialup) Kind() string { return KindAPMClientPackagingWinDialup }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMClientPackagingWinDialup) Ref() Ref[APMClientPackagingWinDialup] {
+	return Ref[APMClientPackagingWinDialup]{o.NativeKey()}
+}
+
+// EnforceAccessPolicy returns enforce-access-policy. enforce-access-policy. Default: false.
+func (o APMClientPackagingWinDialup) EnforceAccessPolicy() (bool, error) {
+	return flag(o.node, "enforce-access-policy")
+}
+
+// IncludeLogonDomain returns include-logon-domain. include-logon-domain. Default: false.
+func (o APMClientPackagingWinDialup) IncludeLogonDomain() (bool, error) {
+	return flag(o.node, "include-logon-domain")
+}
+
+// PhonebookEntry returns phonebook-entry. phonebook-entry.
+func (o APMClientPackagingWinDialup) PhonebookEntry() (string, error) {
+	return text(o.node, "phonebook-entry")
+}
+
+// PromoteAlternateServer returns promote-alternate-server. promote-alternate-server. Default: false.
+func (o APMClientPackagingWinDialup) PromoteAlternateServer() (bool, error) {
+	return flag(o.node, "promote-alternate-server")
+}
+
+// PromptAddress returns prompt-address. prompt-address. Default: true.
+func (o APMClientPackagingWinDialup) PromptAddress() (bool, error) {
+	return flag(o.node, "prompt-address")
+}
+
+// PromptUserPassword returns prompt-user-password. prompt-user-password. Default: true.
+func (o APMClientPackagingWinDialup) PromptUserPassword() (bool, error) {
+	return flag(o.node, "prompt-user-password")
+}
+
+// ReconnectAttempt returns reconnect-attempt. reconnect-attempt. Default: 3.
+func (o APMClientPackagingWinDialup) ReconnectAttempt() (int64, error) {
+	return integer(o.node, "reconnect-attempt")
+}
+
+// ReconnectDelay returns reconnect-delay. reconnect-delay. Default: 60.
+func (o APMClientPackagingWinDialup) ReconnectDelay() (int64, error) {
+	return integer(o.node, "reconnect-delay")
+}
+
+// ShowDialingProgress returns show-dialing-progress. show-dialing-progress. Default: true.
+func (o APMClientPackagingWinDialup) ShowDialingProgress() (bool, error) {
+	return flag(o.node, "show-dialing-progress")
+}
+
+// ShowTaskbarMonitor returns show-taskbar-monitor. show-taskbar-monitor. Default: true.
+func (o APMClientPackagingWinDialup) ShowTaskbarMonitor() (bool, error) {
+	return flag(o.node, "show-taskbar-monitor")
+}
+
+// UseAlternateServer returns use-alternate-server. use-alternate-server. Default: true.
+func (o APMClientPackagingWinDialup) UseAlternateServer() (bool, error) {
+	return flag(o.node, "use-alternate-server")
+}
+
+// APMClientPackagingWinEcDisconnectedVPNTrafficOption is a word of the method DisconnectedVPNTrafficOption of [APMClientPackagingWinEc]. A device of a later version
+// can give another word.
+type APMClientPackagingWinEcDisconnectedVPNTrafficOption string
+
+// The words that the catalogue has.
+const (
+	APMClientPackagingWinEcDisconnectedVPNTrafficOptionBlock                APMClientPackagingWinEcDisconnectedVPNTrafficOption = "block"
+	APMClientPackagingWinEcDisconnectedVPNTrafficOptionAllow                APMClientPackagingWinEcDisconnectedVPNTrafficOption = "allow"
+	APMClientPackagingWinEcDisconnectedVPNTrafficOptionAllowInEnterpriseLan APMClientPackagingWinEcDisconnectedVPNTrafficOption = "allow-in-enterprise-lan"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMClientPackagingWinEcDisconnectedVPNTrafficOption) Known() bool {
+	switch word {
+	case APMClientPackagingWinEcDisconnectedVPNTrafficOptionBlock, APMClientPackagingWinEcDisconnectedVPNTrafficOptionAllow, APMClientPackagingWinEcDisconnectedVPNTrafficOptionAllowInEnterpriseLan:
+		return true
+	}
+	return false
+}
+
+// APMClientPackagingWinEc is an object of the kind apm/client-packaging/win-ec.
+//
+// apm/client-packaging/win-ec.
+//
+// Kind apm/client-packaging/win-ec. Access: read.
+type APMClientPackagingWinEc struct{ node }
+
+// KindAPMClientPackagingWinEc is the kind of [APMClientPackagingWinEc], for a load.
+const KindAPMClientPackagingWinEc = "apm/client-packaging/win-ec"
+
+// Kind returns apm/client-packaging/win-ec.
+func (APMClientPackagingWinEc) Kind() string { return KindAPMClientPackagingWinEc }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMClientPackagingWinEc) Ref() Ref[APMClientPackagingWinEc] {
+	return Ref[APMClientPackagingWinEc]{o.NativeKey()}
+}
+
+// AddVirtualsToTrusted returns add-virtuals-to-trusted. add-virtuals-to-trusted. Default: true.
+func (o APMClientPackagingWinEc) AddVirtualsToTrusted() (bool, error) {
+	return flag(o.node, "add-virtuals-to-trusted")
+}
+
+// AlwaysConnectedModeExclusions returns always-connected-mode-exclusions. always-connected-mode-exclusions.
+func (o APMClientPackagingWinEc) AlwaysConnectedModeExclusions() ([]string, error) {
+	return list(o.node, "always-connected-mode-exclusions", asWord[string])
+}
+
+// AutoLaunch returns auto-launch. auto-launch. Default: true.
+func (o APMClientPackagingWinEc) AutoLaunch() (bool, error) { return flag(o.node, "auto-launch") }
+
+// DisconnectedVPNTrafficOption returns disconnected-vpn-traffic-option. disconnected-vpn-traffic-option. Default: block.
+func (o APMClientPackagingWinEc) DisconnectedVPNTrafficOption() (APMClientPackagingWinEcDisconnectedVPNTrafficOption, error) {
+	return word[APMClientPackagingWinEcDisconnectedVPNTrafficOption](o.node, "disconnected-vpn-traffic-option")
+}
+
+// EnableAlwaysConnectedMode returns enable-always-connected-mode. enable-always-connected-mode. Default: false.
+func (o APMClientPackagingWinEc) EnableAlwaysConnectedMode() (bool, error) {
+	return flag(o.node, "enable-always-connected-mode")
+}
+
+// APMClientPackagingWinFeature is an object of the kind apm/client-packaging/win-feature.
+//
+// apm/client-packaging/win-feature.
+//
+// Kind apm/client-packaging/win-feature. Access: read.
+type APMClientPackagingWinFeature struct{ node }
+
+// KindAPMClientPackagingWinFeature is the kind of [APMClientPackagingWinFeature], for a load.
+const KindAPMClientPackagingWinFeature = "apm/client-packaging/win-feature"
+
+// Kind returns apm/client-packaging/win-feature.
+func (APMClientPackagingWinFeature) Kind() string { return KindAPMClientPackagingWinFeature }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMClientPackagingWinFeature) Ref() Ref[APMClientPackagingWinFeature] {
+	return Ref[APMClientPackagingWinFeature]{o.NativeKey()}
+}
+
+// ClientAPI returns client-api. client-api. Default: true.
+func (o APMClientPackagingWinFeature) ClientAPI() (bool, error) { return flag(o.node, "client-api") }
+
+// DialupEntry returns dialup-entry. dialup-entry. Default: true.
+func (o APMClientPackagingWinFeature) DialupEntry() (bool, error) {
+	return flag(o.node, "dialup-entry")
+}
+
+// DNSRelayService returns dns-relay-service. dns-relay-service. Default: true.
+func (o APMClientPackagingWinFeature) DNSRelayService() (bool, error) {
+	return flag(o.node, "dns-relay-service")
+}
+
+// EndpointSecurity returns endpoint-security. endpoint-security. Default: true.
+func (o APMClientPackagingWinFeature) EndpointSecurity() (bool, error) {
+	return flag(o.node, "endpoint-security")
+}
+
+// InstallerService returns installer-service. installer-service. Default: true.
+func (o APMClientPackagingWinFeature) InstallerService() (bool, error) {
+	return flag(o.node, "installer-service")
+}
+
+// LogonCredentialsService returns logon-credentials-service. logon-credentials-service. Default: false.
+func (o APMClientPackagingWinFeature) LogonCredentialsService() (bool, error) {
+	return flag(o.node, "logon-credentials-service")
+}
+
+// StandaloneClient returns standalone-client. standalone-client. Default: true.
+func (o APMClientPackagingWinFeature) StandaloneClient() (bool, error) {
+	return flag(o.node, "standalone-client")
+}
+
+// TrafficControlService returns traffic-control-service. traffic-control-service. Default: true.
+func (o APMClientPackagingWinFeature) TrafficControlService() (bool, error) {
+	return flag(o.node, "traffic-control-service")
+}
+
+// WebClientControls returns web-client-controls. web-client-controls. Default: true.
+func (o APMClientPackagingWinFeature) WebClientControls() (bool, error) {
+	return flag(o.node, "web-client-controls")
+}
+
+// InspectionHostService returns inspection-host-service. inspection-host-service.
+func (o APMClientPackagingWinFeature) InspectionHostService() (bool, error) {
+	return flag(o.node, "inspection-host-service")
+}
+
+// MachineCertService returns machine-cert-service. machine-cert-service.
+func (o APMClientPackagingWinFeature) MachineCertService() (bool, error) {
+	return flag(o.node, "machine-cert-service")
+}
+
+// MachineTunnelService returns machine-tunnel-service. machine-tunnel-service.
+func (o APMClientPackagingWinFeature) MachineTunnelService() (bool, error) {
+	return flag(o.node, "machine-tunnel-service")
+}
+
+// APMClientPackagingWmEc is an object of the kind apm/client-packaging/wm-ec.
+//
+// apm/client-packaging/wm-ec.
+//
+// Kind apm/client-packaging/wm-ec. Access: read.
+type APMClientPackagingWmEc struct{ node }
+
+// KindAPMClientPackagingWmEc is the kind of [APMClientPackagingWmEc], for a load.
+const KindAPMClientPackagingWmEc = "apm/client-packaging/wm-ec"
+
+// Kind returns apm/client-packaging/wm-ec.
+func (APMClientPackagingWmEc) Kind() string { return KindAPMClientPackagingWmEc }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMClientPackagingWmEc) Ref() Ref[APMClientPackagingWmEc] {
+	return Ref[APMClientPackagingWmEc]{o.NativeKey()}
+}
+
+// Server returns server. server.
+func (o APMClientPackagingWmEc) Server() (string, error) { return text(o.node, "server") }
+
+// WorkURLExceptionList returns work-url-exception-list. work-url-exception-list.
+func (o APMClientPackagingWmEc) WorkURLExceptionList() ([]string, error) {
+	return list(o.node, "work-url-exception-list", asWord[string])
+}
 
 // APMClientImage is an object of the kind apm/client/image.
 //
@@ -4193,6 +4910,215 @@ func (o APMEphemeralAuthSSHSecurityConfig) Description() (string, error) {
 	return text(o.node, "description")
 }
 
+// Ciphers returns the parts ciphers. ciphers.
+func (o APMEphemeralAuthSSHSecurityConfig) Ciphers() (Parts[APMEphemeralAuthSSHSecurityConfigCipher], error) {
+	return partsOf[APMEphemeralAuthSSHSecurityConfigCipher](o.node, "ciphers")
+}
+
+// Compressions returns the parts compressions. compressions.
+func (o APMEphemeralAuthSSHSecurityConfig) Compressions() (Parts[APMEphemeralAuthSSHSecurityConfigCompression], error) {
+	return partsOf[APMEphemeralAuthSSHSecurityConfigCompression](o.node, "compressions")
+}
+
+// Hmacs returns the parts hmacs. hmacs.
+func (o APMEphemeralAuthSSHSecurityConfig) Hmacs() (Parts[APMEphemeralAuthSSHSecurityConfigHmac], error) {
+	return partsOf[APMEphemeralAuthSSHSecurityConfigHmac](o.node, "hmacs")
+}
+
+// KexMethods returns the parts kex-methods. kex-methods.
+func (o APMEphemeralAuthSSHSecurityConfig) KexMethods() (Parts[APMEphemeralAuthSSHSecurityConfigKexMethod], error) {
+	return partsOf[APMEphemeralAuthSSHSecurityConfigKexMethod](o.node, "kex-methods")
+}
+
+// APMEphemeralAuthSSHSecurityConfigCipherCipherName is a word of the method CipherName of [APMEphemeralAuthSSHSecurityConfigCipher]. A device of a later version
+// can give another word.
+type APMEphemeralAuthSSHSecurityConfigCipherCipherName string
+
+// The words that the catalogue has.
+const (
+	APMEphemeralAuthSSHSecurityConfigCipherCipherNameN3desCbc    APMEphemeralAuthSSHSecurityConfigCipherCipherName = "3des-cbc"
+	APMEphemeralAuthSSHSecurityConfigCipherCipherNameAes128Cbc   APMEphemeralAuthSSHSecurityConfigCipherCipherName = "aes128-cbc"
+	APMEphemeralAuthSSHSecurityConfigCipherCipherNameAes192Cbc   APMEphemeralAuthSSHSecurityConfigCipherCipherName = "aes192-cbc"
+	APMEphemeralAuthSSHSecurityConfigCipherCipherNameAes256Cbc   APMEphemeralAuthSSHSecurityConfigCipherCipherName = "aes256-cbc"
+	APMEphemeralAuthSSHSecurityConfigCipherCipherNameArcfour     APMEphemeralAuthSSHSecurityConfigCipherCipherName = "arcfour"
+	APMEphemeralAuthSSHSecurityConfigCipherCipherNameArcfour128  APMEphemeralAuthSSHSecurityConfigCipherCipherName = "arcfour128"
+	APMEphemeralAuthSSHSecurityConfigCipherCipherNameBlowfishCbc APMEphemeralAuthSSHSecurityConfigCipherCipherName = "blowfish-cbc"
+	APMEphemeralAuthSSHSecurityConfigCipherCipherNameCast128Cbc  APMEphemeralAuthSSHSecurityConfigCipherCipherName = "cast128-cbc"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMEphemeralAuthSSHSecurityConfigCipherCipherName) Known() bool {
+	switch word {
+	case APMEphemeralAuthSSHSecurityConfigCipherCipherNameN3desCbc, APMEphemeralAuthSSHSecurityConfigCipherCipherNameAes128Cbc, APMEphemeralAuthSSHSecurityConfigCipherCipherNameAes192Cbc, APMEphemeralAuthSSHSecurityConfigCipherCipherNameAes256Cbc, APMEphemeralAuthSSHSecurityConfigCipherCipherNameArcfour, APMEphemeralAuthSSHSecurityConfigCipherCipherNameArcfour128, APMEphemeralAuthSSHSecurityConfigCipherCipherNameBlowfishCbc, APMEphemeralAuthSSHSecurityConfigCipherCipherNameCast128Cbc:
+		return true
+	}
+	return false
+}
+
+// APMEphemeralAuthSSHSecurityConfigCipher is an object of the kind apm/ephemeral-auth/ssh-security-config/ciphers.
+//
+// apm/ephemeral-auth/ssh-security-config/ciphers.
+//
+// Kind apm/ephemeral-auth/ssh-security-config/ciphers. Access: read.
+type APMEphemeralAuthSSHSecurityConfigCipher struct{ node }
+
+// KindAPMEphemeralAuthSSHSecurityConfigCipher is the kind of [APMEphemeralAuthSSHSecurityConfigCipher], for a load.
+const KindAPMEphemeralAuthSSHSecurityConfigCipher = "apm/ephemeral-auth/ssh-security-config/ciphers"
+
+// Kind returns apm/ephemeral-auth/ssh-security-config/ciphers.
+func (APMEphemeralAuthSSHSecurityConfigCipher) Kind() string {
+	return KindAPMEphemeralAuthSSHSecurityConfigCipher
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMEphemeralAuthSSHSecurityConfigCipher) Ref() Ref[APMEphemeralAuthSSHSecurityConfigCipher] {
+	return Ref[APMEphemeralAuthSSHSecurityConfigCipher]{o.NativeKey()}
+}
+
+// CipherName returns cipher-name. cipher-name.
+func (o APMEphemeralAuthSSHSecurityConfigCipher) CipherName() (APMEphemeralAuthSSHSecurityConfigCipherCipherName, error) {
+	return word[APMEphemeralAuthSSHSecurityConfigCipherCipherName](o.node, "cipher-name")
+}
+
+// APMEphemeralAuthSSHSecurityConfigCompressionCompressionName is a word of the method CompressionName of [APMEphemeralAuthSSHSecurityConfigCompression]. A device of a later version
+// can give another word.
+type APMEphemeralAuthSSHSecurityConfigCompressionCompressionName string
+
+// The words that the catalogue has.
+const (
+	APMEphemeralAuthSSHSecurityConfigCompressionCompressionNameZlib        APMEphemeralAuthSSHSecurityConfigCompressionCompressionName = "zlib"
+	APMEphemeralAuthSSHSecurityConfigCompressionCompressionNameZlibOpenssh APMEphemeralAuthSSHSecurityConfigCompressionCompressionName = "zlib-openssh"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMEphemeralAuthSSHSecurityConfigCompressionCompressionName) Known() bool {
+	switch word {
+	case APMEphemeralAuthSSHSecurityConfigCompressionCompressionNameZlib, APMEphemeralAuthSSHSecurityConfigCompressionCompressionNameZlibOpenssh:
+		return true
+	}
+	return false
+}
+
+// APMEphemeralAuthSSHSecurityConfigCompression is an object of the kind apm/ephemeral-auth/ssh-security-config/compressions.
+//
+// apm/ephemeral-auth/ssh-security-config/compressions.
+//
+// Kind apm/ephemeral-auth/ssh-security-config/compressions. Access: read.
+type APMEphemeralAuthSSHSecurityConfigCompression struct{ node }
+
+// KindAPMEphemeralAuthSSHSecurityConfigCompression is the kind of [APMEphemeralAuthSSHSecurityConfigCompression], for a load.
+const KindAPMEphemeralAuthSSHSecurityConfigCompression = "apm/ephemeral-auth/ssh-security-config/compressions"
+
+// Kind returns apm/ephemeral-auth/ssh-security-config/compressions.
+func (APMEphemeralAuthSSHSecurityConfigCompression) Kind() string {
+	return KindAPMEphemeralAuthSSHSecurityConfigCompression
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMEphemeralAuthSSHSecurityConfigCompression) Ref() Ref[APMEphemeralAuthSSHSecurityConfigCompression] {
+	return Ref[APMEphemeralAuthSSHSecurityConfigCompression]{o.NativeKey()}
+}
+
+// CompressionName returns compression-name. compression-name.
+func (o APMEphemeralAuthSSHSecurityConfigCompression) CompressionName() (APMEphemeralAuthSSHSecurityConfigCompressionCompressionName, error) {
+	return word[APMEphemeralAuthSSHSecurityConfigCompressionCompressionName](o.node, "compression-name")
+}
+
+// APMEphemeralAuthSSHSecurityConfigHmacHmacName is a word of the method HmacName of [APMEphemeralAuthSSHSecurityConfigHmac]. A device of a later version
+// can give another word.
+type APMEphemeralAuthSSHSecurityConfigHmacHmacName string
+
+// The words that the catalogue has.
+const (
+	APMEphemeralAuthSSHSecurityConfigHmacHmacNameHmacMd5       APMEphemeralAuthSSHSecurityConfigHmacHmacName = "hmac-md5"
+	APMEphemeralAuthSSHSecurityConfigHmacHmacNameHmacMd596     APMEphemeralAuthSSHSecurityConfigHmacHmacName = "hmac-md5-96"
+	APMEphemeralAuthSSHSecurityConfigHmacHmacNameHmacRipemd160 APMEphemeralAuthSSHSecurityConfigHmacHmacName = "hmac-ripemd160"
+	APMEphemeralAuthSSHSecurityConfigHmacHmacNameHmacSha1      APMEphemeralAuthSSHSecurityConfigHmacHmacName = "hmac-sha1"
+	APMEphemeralAuthSSHSecurityConfigHmacHmacNameHmacSha196    APMEphemeralAuthSSHSecurityConfigHmacHmacName = "hmac-sha1-96"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMEphemeralAuthSSHSecurityConfigHmacHmacName) Known() bool {
+	switch word {
+	case APMEphemeralAuthSSHSecurityConfigHmacHmacNameHmacMd5, APMEphemeralAuthSSHSecurityConfigHmacHmacNameHmacMd596, APMEphemeralAuthSSHSecurityConfigHmacHmacNameHmacRipemd160, APMEphemeralAuthSSHSecurityConfigHmacHmacNameHmacSha1, APMEphemeralAuthSSHSecurityConfigHmacHmacNameHmacSha196:
+		return true
+	}
+	return false
+}
+
+// APMEphemeralAuthSSHSecurityConfigHmac is an object of the kind apm/ephemeral-auth/ssh-security-config/hmacs.
+//
+// apm/ephemeral-auth/ssh-security-config/hmacs.
+//
+// Kind apm/ephemeral-auth/ssh-security-config/hmacs. Access: read.
+type APMEphemeralAuthSSHSecurityConfigHmac struct{ node }
+
+// KindAPMEphemeralAuthSSHSecurityConfigHmac is the kind of [APMEphemeralAuthSSHSecurityConfigHmac], for a load.
+const KindAPMEphemeralAuthSSHSecurityConfigHmac = "apm/ephemeral-auth/ssh-security-config/hmacs"
+
+// Kind returns apm/ephemeral-auth/ssh-security-config/hmacs.
+func (APMEphemeralAuthSSHSecurityConfigHmac) Kind() string {
+	return KindAPMEphemeralAuthSSHSecurityConfigHmac
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMEphemeralAuthSSHSecurityConfigHmac) Ref() Ref[APMEphemeralAuthSSHSecurityConfigHmac] {
+	return Ref[APMEphemeralAuthSSHSecurityConfigHmac]{o.NativeKey()}
+}
+
+// HmacName returns hmac-name. hmac-name.
+func (o APMEphemeralAuthSSHSecurityConfigHmac) HmacName() (APMEphemeralAuthSSHSecurityConfigHmacHmacName, error) {
+	return word[APMEphemeralAuthSSHSecurityConfigHmacHmacName](o.node, "hmac-name")
+}
+
+// APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodName is a word of the method KexMethodName of [APMEphemeralAuthSSHSecurityConfigKexMethod]. A device of a later version
+// can give another word.
+type APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodName string
+
+// The words that the catalogue has.
+const (
+	APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodNameDiffieHellmanGroupExchangeSha1   APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodName = "diffie-hellman-group-exchange-sha1"
+	APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodNameDiffieHellmanGroupExchangeSha256 APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodName = "diffie-hellman-group-exchange-sha256"
+	APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodNameDiffieHellmanGroup1Sha1          APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodName = "diffie-hellman-group1-sha1"
+	APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodNameDiffieHellmanGroup14Sha1         APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodName = "diffie-hellman-group14-sha1"
+	APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodNameEcdhSha2Nistp384                 APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodName = "ecdh-sha2-nistp384"
+	APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodNameEcdhSha2Nistp521                 APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodName = "ecdh-sha2-nistp521"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodName) Known() bool {
+	switch word {
+	case APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodNameDiffieHellmanGroupExchangeSha1, APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodNameDiffieHellmanGroupExchangeSha256, APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodNameDiffieHellmanGroup1Sha1, APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodNameDiffieHellmanGroup14Sha1, APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodNameEcdhSha2Nistp384, APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodNameEcdhSha2Nistp521:
+		return true
+	}
+	return false
+}
+
+// APMEphemeralAuthSSHSecurityConfigKexMethod is an object of the kind apm/ephemeral-auth/ssh-security-config/kex-methods.
+//
+// apm/ephemeral-auth/ssh-security-config/kex-methods.
+//
+// Kind apm/ephemeral-auth/ssh-security-config/kex-methods. Access: read.
+type APMEphemeralAuthSSHSecurityConfigKexMethod struct{ node }
+
+// KindAPMEphemeralAuthSSHSecurityConfigKexMethod is the kind of [APMEphemeralAuthSSHSecurityConfigKexMethod], for a load.
+const KindAPMEphemeralAuthSSHSecurityConfigKexMethod = "apm/ephemeral-auth/ssh-security-config/kex-methods"
+
+// Kind returns apm/ephemeral-auth/ssh-security-config/kex-methods.
+func (APMEphemeralAuthSSHSecurityConfigKexMethod) Kind() string {
+	return KindAPMEphemeralAuthSSHSecurityConfigKexMethod
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMEphemeralAuthSSHSecurityConfigKexMethod) Ref() Ref[APMEphemeralAuthSSHSecurityConfigKexMethod] {
+	return Ref[APMEphemeralAuthSSHSecurityConfigKexMethod]{o.NativeKey()}
+}
+
+// KexMethodName returns kex-method-name. kex-method-name.
+func (o APMEphemeralAuthSSHSecurityConfigKexMethod) KexMethodName() (APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodName, error) {
+	return word[APMEphemeralAuthSSHSecurityConfigKexMethodKexMethodName](o.node, "kex-method-name")
+}
+
 // APMEpsecEpsecPackage is an object of the kind apm/epsec/epsec-package.
 //
 // apm/epsec/epsec-package.
@@ -4422,6 +5348,437 @@ func (o APMLogSetting) TmPartitionLink() Link[AuthPartition] {
 
 // TmPartition follows the link tm-partition. tm-partition.
 func (o APMLogSetting) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// AccessValue returns the parts access. access.
+func (o APMLogSetting) AccessValue() (Parts[APMLogSettingAccess], error) {
+	return partsOf[APMLogSettingAccess](o.node, "access")
+}
+
+// URLFilters returns the parts url-filters. url-filters.
+func (o APMLogSetting) URLFilters() (Parts[APMLogSettingURLFilter], error) {
+	return partsOf[APMLogSettingURLFilter](o.node, "url-filters")
+}
+
+// APMLogSettingAccessType is a word of the method Type of [APMLogSettingAccess]. A device of a later version
+// can give another word.
+type APMLogSettingAccessType string
+
+// The words that the catalogue has.
+const (
+	APMLogSettingAccessTypeAccess          APMLogSettingAccessType = "access"
+	APMLogSettingAccessTypeSSLOrchestrator APMLogSettingAccessType = "ssl-orchestrator"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMLogSettingAccessType) Known() bool {
+	switch word {
+	case APMLogSettingAccessTypeAccess, APMLogSettingAccessTypeSSLOrchestrator:
+		return true
+	}
+	return false
+}
+
+// APMLogSettingAccess is an object of the kind apm/log-setting/access.
+//
+// apm/log-setting/access.
+//
+// Kind apm/log-setting/access. Access: read.
+type APMLogSettingAccess struct{ node }
+
+// KindAPMLogSettingAccess is the kind of [APMLogSettingAccess], for a load.
+const KindAPMLogSettingAccess = "apm/log-setting/access"
+
+// Kind returns apm/log-setting/access.
+func (APMLogSettingAccess) Kind() string { return KindAPMLogSettingAccess }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMLogSettingAccess) Ref() Ref[APMLogSettingAccess] {
+	return Ref[APMLogSettingAccess]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMLogSettingAccess.AppService] with its state.
+func (o APMLogSettingAccess) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMLogSettingAccess) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Enabled returns enabled. enabled. Default: true.
+func (o APMLogSettingAccess) Enabled() (bool, error) { return flag(o.node, "enabled") }
+
+// PublisherLink returns the link of [APMLogSettingAccess.Publisher] with its state.
+func (o APMLogSettingAccess) PublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "publisher")
+}
+
+// Publisher follows the link publisher. publisher.
+func (o APMLogSettingAccess) Publisher() (SysLogConfigPublisher, error) {
+	return o.PublisherLink().Get()
+}
+
+// Type returns type. type.
+func (o APMLogSettingAccess) Type() (APMLogSettingAccessType, error) {
+	return word[APMLogSettingAccessType](o.node, "type")
+}
+
+// LogLevel returns log-level. log-level.
+func (o APMLogSettingAccess) LogLevel() (APMLogSettingAccessLogLevel, error) {
+	return blockOf[APMLogSettingAccessLogLevel](o.node, "log-level")
+}
+
+// APMLogSettingAccessLogLevelAccessControl is a word of the method AccessControl of [APMLogSettingAccessLogLevel]. A device of a later version
+// can give another word.
+type APMLogSettingAccessLogLevelAccessControl string
+
+// The words that the catalogue has.
+const (
+	APMLogSettingAccessLogLevelAccessControlEmerg  APMLogSettingAccessLogLevelAccessControl = "emerg"
+	APMLogSettingAccessLogLevelAccessControlAlert  APMLogSettingAccessLogLevelAccessControl = "alert"
+	APMLogSettingAccessLogLevelAccessControlCrit   APMLogSettingAccessLogLevelAccessControl = "crit"
+	APMLogSettingAccessLogLevelAccessControlErr    APMLogSettingAccessLogLevelAccessControl = "err"
+	APMLogSettingAccessLogLevelAccessControlWarn   APMLogSettingAccessLogLevelAccessControl = "warn"
+	APMLogSettingAccessLogLevelAccessControlNotice APMLogSettingAccessLogLevelAccessControl = "notice"
+	APMLogSettingAccessLogLevelAccessControlInfo   APMLogSettingAccessLogLevelAccessControl = "info"
+	APMLogSettingAccessLogLevelAccessControlDebug  APMLogSettingAccessLogLevelAccessControl = "debug"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMLogSettingAccessLogLevelAccessControl) Known() bool {
+	switch word {
+	case APMLogSettingAccessLogLevelAccessControlEmerg, APMLogSettingAccessLogLevelAccessControlAlert, APMLogSettingAccessLogLevelAccessControlCrit, APMLogSettingAccessLogLevelAccessControlErr, APMLogSettingAccessLogLevelAccessControlWarn, APMLogSettingAccessLogLevelAccessControlNotice, APMLogSettingAccessLogLevelAccessControlInfo, APMLogSettingAccessLogLevelAccessControlDebug:
+		return true
+	}
+	return false
+}
+
+// APMLogSettingAccessLogLevelAccessPerRequest is a word of the method AccessPerRequest of [APMLogSettingAccessLogLevel]. A device of a later version
+// can give another word.
+type APMLogSettingAccessLogLevelAccessPerRequest string
+
+// The words that the catalogue has.
+const (
+	APMLogSettingAccessLogLevelAccessPerRequestEmerg  APMLogSettingAccessLogLevelAccessPerRequest = "emerg"
+	APMLogSettingAccessLogLevelAccessPerRequestAlert  APMLogSettingAccessLogLevelAccessPerRequest = "alert"
+	APMLogSettingAccessLogLevelAccessPerRequestCrit   APMLogSettingAccessLogLevelAccessPerRequest = "crit"
+	APMLogSettingAccessLogLevelAccessPerRequestErr    APMLogSettingAccessLogLevelAccessPerRequest = "err"
+	APMLogSettingAccessLogLevelAccessPerRequestWarn   APMLogSettingAccessLogLevelAccessPerRequest = "warn"
+	APMLogSettingAccessLogLevelAccessPerRequestNotice APMLogSettingAccessLogLevelAccessPerRequest = "notice"
+	APMLogSettingAccessLogLevelAccessPerRequestInfo   APMLogSettingAccessLogLevelAccessPerRequest = "info"
+	APMLogSettingAccessLogLevelAccessPerRequestDebug  APMLogSettingAccessLogLevelAccessPerRequest = "debug"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMLogSettingAccessLogLevelAccessPerRequest) Known() bool {
+	switch word {
+	case APMLogSettingAccessLogLevelAccessPerRequestEmerg, APMLogSettingAccessLogLevelAccessPerRequestAlert, APMLogSettingAccessLogLevelAccessPerRequestCrit, APMLogSettingAccessLogLevelAccessPerRequestErr, APMLogSettingAccessLogLevelAccessPerRequestWarn, APMLogSettingAccessLogLevelAccessPerRequestNotice, APMLogSettingAccessLogLevelAccessPerRequestInfo, APMLogSettingAccessLogLevelAccessPerRequestDebug:
+		return true
+	}
+	return false
+}
+
+// APMLogSettingAccessLogLevelAPMACL is a word of the method APMACL of [APMLogSettingAccessLogLevel]. A device of a later version
+// can give another word.
+type APMLogSettingAccessLogLevelAPMACL string
+
+// The words that the catalogue has.
+const (
+	APMLogSettingAccessLogLevelAPMACLEmerg  APMLogSettingAccessLogLevelAPMACL = "emerg"
+	APMLogSettingAccessLogLevelAPMACLAlert  APMLogSettingAccessLogLevelAPMACL = "alert"
+	APMLogSettingAccessLogLevelAPMACLCrit   APMLogSettingAccessLogLevelAPMACL = "crit"
+	APMLogSettingAccessLogLevelAPMACLErr    APMLogSettingAccessLogLevelAPMACL = "err"
+	APMLogSettingAccessLogLevelAPMACLWarn   APMLogSettingAccessLogLevelAPMACL = "warn"
+	APMLogSettingAccessLogLevelAPMACLNotice APMLogSettingAccessLogLevelAPMACL = "notice"
+	APMLogSettingAccessLogLevelAPMACLInfo   APMLogSettingAccessLogLevelAPMACL = "info"
+	APMLogSettingAccessLogLevelAPMACLDebug  APMLogSettingAccessLogLevelAPMACL = "debug"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMLogSettingAccessLogLevelAPMACL) Known() bool {
+	switch word {
+	case APMLogSettingAccessLogLevelAPMACLEmerg, APMLogSettingAccessLogLevelAPMACLAlert, APMLogSettingAccessLogLevelAPMACLCrit, APMLogSettingAccessLogLevelAPMACLErr, APMLogSettingAccessLogLevelAPMACLWarn, APMLogSettingAccessLogLevelAPMACLNotice, APMLogSettingAccessLogLevelAPMACLInfo, APMLogSettingAccessLogLevelAPMACLDebug:
+		return true
+	}
+	return false
+}
+
+// APMLogSettingAccessLogLevelEca is a word of the method Eca of [APMLogSettingAccessLogLevel]. A device of a later version
+// can give another word.
+type APMLogSettingAccessLogLevelEca string
+
+// The words that the catalogue has.
+const (
+	APMLogSettingAccessLogLevelEcaEmerg  APMLogSettingAccessLogLevelEca = "emerg"
+	APMLogSettingAccessLogLevelEcaAlert  APMLogSettingAccessLogLevelEca = "alert"
+	APMLogSettingAccessLogLevelEcaCrit   APMLogSettingAccessLogLevelEca = "crit"
+	APMLogSettingAccessLogLevelEcaErr    APMLogSettingAccessLogLevelEca = "err"
+	APMLogSettingAccessLogLevelEcaWarn   APMLogSettingAccessLogLevelEca = "warn"
+	APMLogSettingAccessLogLevelEcaNotice APMLogSettingAccessLogLevelEca = "notice"
+	APMLogSettingAccessLogLevelEcaInfo   APMLogSettingAccessLogLevelEca = "info"
+	APMLogSettingAccessLogLevelEcaDebug  APMLogSettingAccessLogLevelEca = "debug"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMLogSettingAccessLogLevelEca) Known() bool {
+	switch word {
+	case APMLogSettingAccessLogLevelEcaEmerg, APMLogSettingAccessLogLevelEcaAlert, APMLogSettingAccessLogLevelEcaCrit, APMLogSettingAccessLogLevelEcaErr, APMLogSettingAccessLogLevelEcaWarn, APMLogSettingAccessLogLevelEcaNotice, APMLogSettingAccessLogLevelEcaInfo, APMLogSettingAccessLogLevelEcaDebug:
+		return true
+	}
+	return false
+}
+
+// APMLogSettingAccessLogLevelPaa is a word of the method Paa of [APMLogSettingAccessLogLevel]. A device of a later version
+// can give another word.
+type APMLogSettingAccessLogLevelPaa string
+
+// The words that the catalogue has.
+const (
+	APMLogSettingAccessLogLevelPaaEmerg  APMLogSettingAccessLogLevelPaa = "emerg"
+	APMLogSettingAccessLogLevelPaaAlert  APMLogSettingAccessLogLevelPaa = "alert"
+	APMLogSettingAccessLogLevelPaaCrit   APMLogSettingAccessLogLevelPaa = "crit"
+	APMLogSettingAccessLogLevelPaaErr    APMLogSettingAccessLogLevelPaa = "err"
+	APMLogSettingAccessLogLevelPaaWarn   APMLogSettingAccessLogLevelPaa = "warn"
+	APMLogSettingAccessLogLevelPaaNotice APMLogSettingAccessLogLevelPaa = "notice"
+	APMLogSettingAccessLogLevelPaaInfo   APMLogSettingAccessLogLevelPaa = "info"
+	APMLogSettingAccessLogLevelPaaDebug  APMLogSettingAccessLogLevelPaa = "debug"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMLogSettingAccessLogLevelPaa) Known() bool {
+	switch word {
+	case APMLogSettingAccessLogLevelPaaEmerg, APMLogSettingAccessLogLevelPaaAlert, APMLogSettingAccessLogLevelPaaCrit, APMLogSettingAccessLogLevelPaaErr, APMLogSettingAccessLogLevelPaaWarn, APMLogSettingAccessLogLevelPaaNotice, APMLogSettingAccessLogLevelPaaInfo, APMLogSettingAccessLogLevelPaaDebug:
+		return true
+	}
+	return false
+}
+
+// APMLogSettingAccessLogLevelSSO is a word of the method SSO of [APMLogSettingAccessLogLevel]. A device of a later version
+// can give another word.
+type APMLogSettingAccessLogLevelSSO string
+
+// The words that the catalogue has.
+const (
+	APMLogSettingAccessLogLevelSSOEmerg  APMLogSettingAccessLogLevelSSO = "emerg"
+	APMLogSettingAccessLogLevelSSOAlert  APMLogSettingAccessLogLevelSSO = "alert"
+	APMLogSettingAccessLogLevelSSOCrit   APMLogSettingAccessLogLevelSSO = "crit"
+	APMLogSettingAccessLogLevelSSOErr    APMLogSettingAccessLogLevelSSO = "err"
+	APMLogSettingAccessLogLevelSSOWarn   APMLogSettingAccessLogLevelSSO = "warn"
+	APMLogSettingAccessLogLevelSSONotice APMLogSettingAccessLogLevelSSO = "notice"
+	APMLogSettingAccessLogLevelSSOInfo   APMLogSettingAccessLogLevelSSO = "info"
+	APMLogSettingAccessLogLevelSSODebug  APMLogSettingAccessLogLevelSSO = "debug"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMLogSettingAccessLogLevelSSO) Known() bool {
+	switch word {
+	case APMLogSettingAccessLogLevelSSOEmerg, APMLogSettingAccessLogLevelSSOAlert, APMLogSettingAccessLogLevelSSOCrit, APMLogSettingAccessLogLevelSSOErr, APMLogSettingAccessLogLevelSSOWarn, APMLogSettingAccessLogLevelSSONotice, APMLogSettingAccessLogLevelSSOInfo, APMLogSettingAccessLogLevelSSODebug:
+		return true
+	}
+	return false
+}
+
+// APMLogSettingAccessLogLevelSwg is a word of the method Swg of [APMLogSettingAccessLogLevel]. A device of a later version
+// can give another word.
+type APMLogSettingAccessLogLevelSwg string
+
+// The words that the catalogue has.
+const (
+	APMLogSettingAccessLogLevelSwgEmerg  APMLogSettingAccessLogLevelSwg = "emerg"
+	APMLogSettingAccessLogLevelSwgAlert  APMLogSettingAccessLogLevelSwg = "alert"
+	APMLogSettingAccessLogLevelSwgCrit   APMLogSettingAccessLogLevelSwg = "crit"
+	APMLogSettingAccessLogLevelSwgErr    APMLogSettingAccessLogLevelSwg = "err"
+	APMLogSettingAccessLogLevelSwgWarn   APMLogSettingAccessLogLevelSwg = "warn"
+	APMLogSettingAccessLogLevelSwgNotice APMLogSettingAccessLogLevelSwg = "notice"
+	APMLogSettingAccessLogLevelSwgInfo   APMLogSettingAccessLogLevelSwg = "info"
+	APMLogSettingAccessLogLevelSwgDebug  APMLogSettingAccessLogLevelSwg = "debug"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMLogSettingAccessLogLevelSwg) Known() bool {
+	switch word {
+	case APMLogSettingAccessLogLevelSwgEmerg, APMLogSettingAccessLogLevelSwgAlert, APMLogSettingAccessLogLevelSwgCrit, APMLogSettingAccessLogLevelSwgErr, APMLogSettingAccessLogLevelSwgWarn, APMLogSettingAccessLogLevelSwgNotice, APMLogSettingAccessLogLevelSwgInfo, APMLogSettingAccessLogLevelSwgDebug:
+		return true
+	}
+	return false
+}
+
+// APMLogSettingAccessLogLevel is an object of the kind apm/log-setting/access/log-level.
+//
+// apm/log-setting/access/log-level.
+//
+// Kind apm/log-setting/access/log-level. Access: read.
+type APMLogSettingAccessLogLevel struct{ node }
+
+// KindAPMLogSettingAccessLogLevel is the kind of [APMLogSettingAccessLogLevel], for a load.
+const KindAPMLogSettingAccessLogLevel = "apm/log-setting/access/log-level"
+
+// Kind returns apm/log-setting/access/log-level.
+func (APMLogSettingAccessLogLevel) Kind() string { return KindAPMLogSettingAccessLogLevel }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMLogSettingAccessLogLevel) Ref() Ref[APMLogSettingAccessLogLevel] {
+	return Ref[APMLogSettingAccessLogLevel]{o.NativeKey()}
+}
+
+// AccessControl returns access-control. access-control.
+func (o APMLogSettingAccessLogLevel) AccessControl() (APMLogSettingAccessLogLevelAccessControl, error) {
+	return word[APMLogSettingAccessLogLevelAccessControl](o.node, "access-control")
+}
+
+// AccessPerRequest returns access-per-request. access-per-request.
+func (o APMLogSettingAccessLogLevel) AccessPerRequest() (APMLogSettingAccessLogLevelAccessPerRequest, error) {
+	return word[APMLogSettingAccessLogLevelAccessPerRequest](o.node, "access-per-request")
+}
+
+// AdfsProxy returns adfs-proxy. adfs-proxy.
+func (o APMLogSettingAccessLogLevel) AdfsProxy() (string, error) { return text(o.node, "adfs-proxy") }
+
+// APIProtection returns api-protection. api-protection.
+func (o APMLogSettingAccessLogLevel) APIProtection() (string, error) {
+	return text(o.node, "api-protection")
+}
+
+// APMACL returns apm-acl. apm-acl.
+func (o APMLogSettingAccessLogLevel) APMACL() (APMLogSettingAccessLogLevelAPMACL, error) {
+	return word[APMLogSettingAccessLogLevelAPMACL](o.node, "apm-acl")
+}
+
+// Eca returns eca. eca.
+func (o APMLogSettingAccessLogLevel) Eca() (APMLogSettingAccessLogLevelEca, error) {
+	return word[APMLogSettingAccessLogLevelEca](o.node, "eca")
+}
+
+// EndpointManagementSystem returns endpoint-management-system. endpoint-management-system.
+func (o APMLogSettingAccessLogLevel) EndpointManagementSystem() (string, error) {
+	return text(o.node, "endpoint-management-system")
+}
+
+// FTP returns ftp. ftp.
+func (o APMLogSettingAccessLogLevel) FTP() (string, error) { return text(o.node, "ftp") }
+
+// Htconnector returns htconnector. htconnector.
+func (o APMLogSettingAccessLogLevel) Htconnector() (string, error) {
+	return text(o.node, "htconnector")
+}
+
+// IMAP returns imap. imap.
+func (o APMLogSettingAccessLogLevel) IMAP() (string, error) { return text(o.node, "imap") }
+
+// Oauth returns oauth. oauth.
+func (o APMLogSettingAccessLogLevel) Oauth() (string, error) { return text(o.node, "oauth") }
+
+// Paa returns paa. paa.
+func (o APMLogSettingAccessLogLevel) Paa() (APMLogSettingAccessLogLevelPaa, error) {
+	return word[APMLogSettingAccessLogLevelPaa](o.node, "paa")
+}
+
+// Pop3 returns pop3. pop3.
+func (o APMLogSettingAccessLogLevel) Pop3() (string, error) { return text(o.node, "pop3") }
+
+// SMTPs returns smtps. smtps.
+func (o APMLogSettingAccessLogLevel) SMTPs() (string, error) { return text(o.node, "smtps") }
+
+// SSLOrchestrator returns ssl-orchestrator. ssl-orchestrator.
+func (o APMLogSettingAccessLogLevel) SSLOrchestrator() (string, error) {
+	return text(o.node, "ssl-orchestrator")
+}
+
+// SSO returns sso. sso.
+func (o APMLogSettingAccessLogLevel) SSO() (APMLogSettingAccessLogLevelSSO, error) {
+	return word[APMLogSettingAccessLogLevelSSO](o.node, "sso")
+}
+
+// Swg returns swg. swg.
+func (o APMLogSettingAccessLogLevel) Swg() (APMLogSettingAccessLogLevelSwg, error) {
+	return word[APMLogSettingAccessLogLevelSwg](o.node, "swg")
+}
+
+// Vdi returns vdi. vdi.
+func (o APMLogSettingAccessLogLevel) Vdi() (string, error) { return text(o.node, "vdi") }
+
+// Webssh returns webssh. webssh.
+func (o APMLogSettingAccessLogLevel) Webssh() (string, error) { return text(o.node, "webssh") }
+
+// APMLogSettingURLFilter is an object of the kind apm/log-setting/url-filters.
+//
+// apm/log-setting/url-filters.
+//
+// Kind apm/log-setting/url-filters. Access: read.
+type APMLogSettingURLFilter struct{ node }
+
+// KindAPMLogSettingURLFilter is the kind of [APMLogSettingURLFilter], for a load.
+const KindAPMLogSettingURLFilter = "apm/log-setting/url-filters"
+
+// Kind returns apm/log-setting/url-filters.
+func (APMLogSettingURLFilter) Kind() string { return KindAPMLogSettingURLFilter }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMLogSettingURLFilter) Ref() Ref[APMLogSettingURLFilter] {
+	return Ref[APMLogSettingURLFilter]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMLogSettingURLFilter.AppService] with its state.
+func (o APMLogSettingURLFilter) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMLogSettingURLFilter) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Enabled returns enabled. enabled. Default: true.
+func (o APMLogSettingURLFilter) Enabled() (bool, error) { return flag(o.node, "enabled") }
+
+// PublisherLink returns the link of [APMLogSettingURLFilter.Publisher] with its state.
+func (o APMLogSettingURLFilter) PublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "publisher")
+}
+
+// Publisher follows the link publisher. publisher.
+func (o APMLogSettingURLFilter) Publisher() (SysLogConfigPublisher, error) {
+	return o.PublisherLink().Get()
+}
+
+// Filter returns filter. filter.
+func (o APMLogSettingURLFilter) Filter() (APMLogSettingURLFilterFilter, error) {
+	return blockOf[APMLogSettingURLFilterFilter](o.node, "filter")
+}
+
+// APMLogSettingURLFilterFilter is an object of the kind apm/log-setting/url-filters/filter.
+//
+// apm/log-setting/url-filters/filter.
+//
+// Kind apm/log-setting/url-filters/filter. Access: read.
+type APMLogSettingURLFilterFilter struct{ node }
+
+// KindAPMLogSettingURLFilterFilter is the kind of [APMLogSettingURLFilterFilter], for a load.
+const KindAPMLogSettingURLFilterFilter = "apm/log-setting/url-filters/filter"
+
+// Kind returns apm/log-setting/url-filters/filter.
+func (APMLogSettingURLFilterFilter) Kind() string { return KindAPMLogSettingURLFilterFilter }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMLogSettingURLFilterFilter) Ref() Ref[APMLogSettingURLFilterFilter] {
+	return Ref[APMLogSettingURLFilterFilter]{o.NativeKey()}
+}
+
+// LogAllowedURL returns log-allowed-url. log-allowed-url.
+func (o APMLogSettingURLFilterFilter) LogAllowedURL() (bool, error) {
+	return flag(o.node, "log-allowed-url")
+}
+
+// LogBlockedURL returns log-blocked-url. log-blocked-url.
+func (o APMLogSettingURLFilterFilter) LogBlockedURL() (bool, error) {
+	return flag(o.node, "log-blocked-url")
+}
+
+// LogConfimedURL returns log-confimed-url. log-confimed-url.
+func (o APMLogSettingURLFilterFilter) LogConfimedURL() (bool, error) {
+	return flag(o.node, "log-confimed-url")
+}
 
 // APMNtlmMachineAccount is an object of the kind apm/ntlm/machine-account.
 //
@@ -5038,6 +6395,11 @@ func (o APMOauthJWTConfig) UseJWTProviderListSettings() (APMOauthJWTConfigUseJWT
 	return word[APMOauthJWTConfigUseJWTProviderListSettings](o.node, "use-jwt-provider-list-settings")
 }
 
+// BlacklistAccessTokens returns the parts blacklist-access-tokens. blacklist-access-tokens.
+func (o APMOauthJWTConfig) BlacklistAccessTokens() (Parts[APMOauthJWTConfigBlacklistAccessToken], error) {
+	return partsOf[APMOauthJWTConfigBlacklistAccessToken](o.node, "blacklist-access-tokens")
+}
+
 // APMOauthJWTConfigAllowedKey is an object of the kind apm/oauth/jwt-config/allowed-keys.
 //
 // apm/oauth/jwt-config/allowed-keys.
@@ -5054,6 +6416,66 @@ func (APMOauthJWTConfigAllowedKey) Kind() string { return KindAPMOauthJWTConfigA
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APMOauthJWTConfigAllowedKey) Ref() Ref[APMOauthJWTConfigAllowedKey] {
 	return Ref[APMOauthJWTConfigAllowedKey]{o.NativeKey()}
+}
+
+// APMOauthJWTConfigBlacklistAccessToken is an object of the kind apm/oauth/jwt-config/blacklist-access-tokens.
+//
+// apm/oauth/jwt-config/blacklist-access-tokens.
+//
+// Kind apm/oauth/jwt-config/blacklist-access-tokens. Access: read.
+type APMOauthJWTConfigBlacklistAccessToken struct{ node }
+
+// KindAPMOauthJWTConfigBlacklistAccessToken is the kind of [APMOauthJWTConfigBlacklistAccessToken], for a load.
+const KindAPMOauthJWTConfigBlacklistAccessToken = "apm/oauth/jwt-config/blacklist-access-tokens"
+
+// Kind returns apm/oauth/jwt-config/blacklist-access-tokens.
+func (APMOauthJWTConfigBlacklistAccessToken) Kind() string {
+	return KindAPMOauthJWTConfigBlacklistAccessToken
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMOauthJWTConfigBlacklistAccessToken) Ref() Ref[APMOauthJWTConfigBlacklistAccessToken] {
+	return Ref[APMOauthJWTConfigBlacklistAccessToken]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMOauthJWTConfigBlacklistAccessToken.AppService] with its state.
+func (o APMOauthJWTConfigBlacklistAccessToken) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMOauthJWTConfigBlacklistAccessToken) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ValueList returns value-list. value-list.
+func (o APMOauthJWTConfigBlacklistAccessToken) ValueList() (APMOauthJWTConfigBlacklistAccessTokenValueList, error) {
+	return blockOf[APMOauthJWTConfigBlacklistAccessTokenValueList](o.node, "value-list")
+}
+
+// APMOauthJWTConfigBlacklistAccessTokenValueList is an object of the kind apm/oauth/jwt-config/blacklist-access-tokens/value-list.
+//
+// apm/oauth/jwt-config/blacklist-access-tokens/value-list.
+//
+// Kind apm/oauth/jwt-config/blacklist-access-tokens/value-list. Access: read.
+type APMOauthJWTConfigBlacklistAccessTokenValueList struct{ node }
+
+// KindAPMOauthJWTConfigBlacklistAccessTokenValueList is the kind of [APMOauthJWTConfigBlacklistAccessTokenValueList], for a load.
+const KindAPMOauthJWTConfigBlacklistAccessTokenValueList = "apm/oauth/jwt-config/blacklist-access-tokens/value-list"
+
+// Kind returns apm/oauth/jwt-config/blacklist-access-tokens/value-list.
+func (APMOauthJWTConfigBlacklistAccessTokenValueList) Kind() string {
+	return KindAPMOauthJWTConfigBlacklistAccessTokenValueList
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMOauthJWTConfigBlacklistAccessTokenValueList) Ref() Ref[APMOauthJWTConfigBlacklistAccessTokenValueList] {
+	return Ref[APMOauthJWTConfigBlacklistAccessTokenValueList]{o.NativeKey()}
+}
+
+// NameValue returns name. name.
+func (o APMOauthJWTConfigBlacklistAccessTokenValueList) NameValue() (string, error) {
+	return text(o.node, "name")
 }
 
 // APMOauthJWTConfigBlockedKey is an object of the kind apm/oauth/jwt-config/blocked-keys.
@@ -5924,6 +7346,16 @@ func (o APMPolicyAccessPolicy) Type() (APMPolicyAccessPolicyType, error) {
 // OneshotMacro returns oneshot-macro. oneshot-macro. Default: false.
 func (o APMPolicyAccessPolicy) OneshotMacro() (bool, error) { return flag(o.node, "oneshot-macro") }
 
+// SubroutineProperties returns the parts subroutine-properties. subroutine-properties.
+func (o APMPolicyAccessPolicy) SubroutineProperties() (Parts[APMPolicyAccessPolicySubroutineProperty], error) {
+	return partsOf[APMPolicyAccessPolicySubroutineProperty](o.node, "subroutine-properties")
+}
+
+// PerReqPolicyProperties returns the parts per-req-policy-properties. per-req-policy-properties.
+func (o APMPolicyAccessPolicy) PerReqPolicyProperties() (Parts[APMPolicyAccessPolicyPerReqPolicyProperty], error) {
+	return partsOf[APMPolicyAccessPolicyPerReqPolicyProperty](o.node, "per-req-policy-properties")
+}
+
 // APMPolicyAccessPolicyEdit changes one apm/policy/access-policy in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
 // Preview and its Commit return it.
@@ -6040,6 +7472,100 @@ func (e APMPolicyAccessPolicyEdit) SetType(value APMPolicyAccessPolicyType) APMP
 func (e APMPolicyAccessPolicyEdit) ClearType() APMPolicyAccessPolicyEdit {
 	e.clear("type")
 	return e
+}
+
+// APMPolicyAccessPolicyPerReqPolicyPropertyIncompleteAction is a word of the method IncompleteAction of [APMPolicyAccessPolicyPerReqPolicyProperty]. A device of a later version
+// can give another word.
+type APMPolicyAccessPolicyPerReqPolicyPropertyIncompleteAction string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAccessPolicyPerReqPolicyPropertyIncompleteActionAllow APMPolicyAccessPolicyPerReqPolicyPropertyIncompleteAction = "allow"
+	APMPolicyAccessPolicyPerReqPolicyPropertyIncompleteActionDeny  APMPolicyAccessPolicyPerReqPolicyPropertyIncompleteAction = "deny"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAccessPolicyPerReqPolicyPropertyIncompleteAction) Known() bool {
+	switch word {
+	case APMPolicyAccessPolicyPerReqPolicyPropertyIncompleteActionAllow, APMPolicyAccessPolicyPerReqPolicyPropertyIncompleteActionDeny:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAccessPolicyPerReqPolicyProperty is an object of the kind apm/policy/access-policy/per-req-policy-properties.
+//
+// apm/policy/access-policy/per-req-policy-properties.
+//
+// Kind apm/policy/access-policy/per-req-policy-properties. Access: read.
+type APMPolicyAccessPolicyPerReqPolicyProperty struct{ node }
+
+// KindAPMPolicyAccessPolicyPerReqPolicyProperty is the kind of [APMPolicyAccessPolicyPerReqPolicyProperty], for a load.
+const KindAPMPolicyAccessPolicyPerReqPolicyProperty = "apm/policy/access-policy/per-req-policy-properties"
+
+// Kind returns apm/policy/access-policy/per-req-policy-properties.
+func (APMPolicyAccessPolicyPerReqPolicyProperty) Kind() string {
+	return KindAPMPolicyAccessPolicyPerReqPolicyProperty
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMPolicyAccessPolicyPerReqPolicyProperty) Ref() Ref[APMPolicyAccessPolicyPerReqPolicyProperty] {
+	return Ref[APMPolicyAccessPolicyPerReqPolicyProperty]{o.NativeKey()}
+}
+
+// IncompleteAction returns incomplete-action. incomplete-action.
+func (o APMPolicyAccessPolicyPerReqPolicyProperty) IncompleteAction() (APMPolicyAccessPolicyPerReqPolicyPropertyIncompleteAction, error) {
+	return word[APMPolicyAccessPolicyPerReqPolicyPropertyIncompleteAction](o.node, "incomplete-action")
+}
+
+// APMPolicyAccessPolicySubroutineProperty is an object of the kind apm/policy/access-policy/subroutine-properties.
+//
+// apm/policy/access-policy/subroutine-properties.
+//
+// Kind apm/policy/access-policy/subroutine-properties. Access: read.
+type APMPolicyAccessPolicySubroutineProperty struct{ node }
+
+// KindAPMPolicyAccessPolicySubroutineProperty is the kind of [APMPolicyAccessPolicySubroutineProperty], for a load.
+const KindAPMPolicyAccessPolicySubroutineProperty = "apm/policy/access-policy/subroutine-properties"
+
+// Kind returns apm/policy/access-policy/subroutine-properties.
+func (APMPolicyAccessPolicySubroutineProperty) Kind() string {
+	return KindAPMPolicyAccessPolicySubroutineProperty
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMPolicyAccessPolicySubroutineProperty) Ref() Ref[APMPolicyAccessPolicySubroutineProperty] {
+	return Ref[APMPolicyAccessPolicySubroutineProperty]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyAccessPolicySubroutineProperty.AppService] with its state.
+func (o APMPolicyAccessPolicySubroutineProperty) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAccessPolicySubroutineProperty) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// GatingCriteria returns gating-criteria. gating-criteria.
+func (o APMPolicyAccessPolicySubroutineProperty) GatingCriteria() (string, error) {
+	return text(o.node, "gating-criteria")
+}
+
+// InactivityTimeout returns inactivity-timeout. inactivity-timeout. Default: 300.
+func (o APMPolicyAccessPolicySubroutineProperty) InactivityTimeout() (int64, error) {
+	return integer(o.node, "inactivity-timeout")
+}
+
+// MaxSubsessionLifetime returns max-subsession-lifetime. max-subsession-lifetime. Default: 900.
+func (o APMPolicyAccessPolicySubroutineProperty) MaxSubsessionLifetime() (int64, error) {
+	return integer(o.node, "max-subsession-lifetime")
+}
+
+// SubroutineTimeout returns subroutine-timeout. subroutine-timeout. Default: 120.
+func (o APMPolicyAccessPolicySubroutineProperty) SubroutineTimeout() (int64, error) {
+	return integer(o.node, "subroutine-timeout")
 }
 
 // APMPolicyAgentAAAActiveDirectoryType is a word of the method Type of [APMPolicyAgentAAAActiveDirectory]. A device of a later version
@@ -6652,6 +8178,49 @@ func (o APMPolicyAgentAAALDAP) Type() (APMPolicyAgentAAALDAPType, error) {
 // UserDn returns user-dn. user-dn.
 func (o APMPolicyAgentAAALDAP) UserDn() (string, error) { return text(o.node, "user-dn") }
 
+// LdapmodAttributes returns the parts ldapmod-attributes. ldapmod-attributes.
+func (o APMPolicyAgentAAALDAP) LdapmodAttributes() (Parts[APMPolicyAgentAAALDAPLdapmodAttribute], error) {
+	return partsOf[APMPolicyAgentAAALDAPLdapmodAttribute](o.node, "ldapmod-attributes")
+}
+
+// APMPolicyAgentAAALDAPLdapmodAttribute is an object of the kind apm/policy/agent/aaa-ldap/ldapmod-attributes.
+//
+// apm/policy/agent/aaa-ldap/ldapmod-attributes.
+//
+// Kind apm/policy/agent/aaa-ldap/ldapmod-attributes. Access: read.
+type APMPolicyAgentAAALDAPLdapmodAttribute struct{ node }
+
+// KindAPMPolicyAgentAAALDAPLdapmodAttribute is the kind of [APMPolicyAgentAAALDAPLdapmodAttribute], for a load.
+const KindAPMPolicyAgentAAALDAPLdapmodAttribute = "apm/policy/agent/aaa-ldap/ldapmod-attributes"
+
+// Kind returns apm/policy/agent/aaa-ldap/ldapmod-attributes.
+func (APMPolicyAgentAAALDAPLdapmodAttribute) Kind() string {
+	return KindAPMPolicyAgentAAALDAPLdapmodAttribute
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMPolicyAgentAAALDAPLdapmodAttribute) Ref() Ref[APMPolicyAgentAAALDAPLdapmodAttribute] {
+	return Ref[APMPolicyAgentAAALDAPLdapmodAttribute]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentAAALDAPLdapmodAttribute.AppService] with its state.
+func (o APMPolicyAgentAAALDAPLdapmodAttribute) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAAALDAPLdapmodAttribute) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ModOp returns mod-op. mod-op. Default: add.
+func (o APMPolicyAgentAAALDAPLdapmodAttribute) ModOp() (string, error) { return text(o.node, "mod-op") }
+
+// ModValues returns mod-values. mod-values.
+func (o APMPolicyAgentAAALDAPLdapmodAttribute) ModValues() (string, error) {
+	return text(o.node, "mod-values")
+}
+
 // APMPolicyAgentAAALocaldb is an object of the kind apm/policy/agent/aaa-localdb.
 //
 // apm/policy/agent/aaa-localdb.
@@ -7151,6 +8720,46 @@ func (o APMPolicyAgentAAAOauth) TokenValidationMode() (APMPolicyAgentAAAOauthTok
 // UsingDynamicServer returns using-dynamic-server. using-dynamic-server. Default: disabled.
 func (o APMPolicyAgentAAAOauth) UsingDynamicServer() (bool, error) {
 	return flag(o.node, "using-dynamic-server")
+}
+
+// ScopeDataRequest returns the parts scope-data-request. scope-data-request.
+func (o APMPolicyAgentAAAOauth) ScopeDataRequest() (Parts[APMPolicyAgentAAAOauthScopeDataRequest], error) {
+	return partsOf[APMPolicyAgentAAAOauthScopeDataRequest](o.node, "scope-data-request")
+}
+
+// APMPolicyAgentAAAOauthScopeDataRequest is an object of the kind apm/policy/agent/aaa-oauth/scope-data-request.
+//
+// apm/policy/agent/aaa-oauth/scope-data-request.
+//
+// Kind apm/policy/agent/aaa-oauth/scope-data-request. Access: read.
+type APMPolicyAgentAAAOauthScopeDataRequest struct{ node }
+
+// KindAPMPolicyAgentAAAOauthScopeDataRequest is the kind of [APMPolicyAgentAAAOauthScopeDataRequest], for a load.
+const KindAPMPolicyAgentAAAOauthScopeDataRequest = "apm/policy/agent/aaa-oauth/scope-data-request"
+
+// Kind returns apm/policy/agent/aaa-oauth/scope-data-request.
+func (APMPolicyAgentAAAOauthScopeDataRequest) Kind() string {
+	return KindAPMPolicyAgentAAAOauthScopeDataRequest
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMPolicyAgentAAAOauthScopeDataRequest) Ref() Ref[APMPolicyAgentAAAOauthScopeDataRequest] {
+	return Ref[APMPolicyAgentAAAOauthScopeDataRequest]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentAAAOauthScopeDataRequest.AppService] with its state.
+func (o APMPolicyAgentAAAOauthScopeDataRequest) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentAAAOauthScopeDataRequest) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Request returns request. request.
+func (o APMPolicyAgentAAAOauthScopeDataRequest) Request() (string, error) {
+	return text(o.node, "request")
 }
 
 // APMPolicyAgentAAAOCSPCertificateType is a word of the method CertificateType of [APMPolicyAgentAAAOCSP]. A device of a later version
@@ -7863,6 +9472,41 @@ func (o APMPolicyAgentAPIRateLimiting) EnableWhitelist() (bool, error) {
 // Response returns response. response.
 func (o APMPolicyAgentAPIRateLimiting) Response() (string, error) { return text(o.node, "response") }
 
+// RateLimitingConfigs returns the parts rate-limiting-configs. rate-limiting-configs.
+func (o APMPolicyAgentAPIRateLimiting) RateLimitingConfigs() (Parts[APMPolicyAgentAPIRateLimitingRateLimitingConfig], error) {
+	return partsOf[APMPolicyAgentAPIRateLimitingRateLimitingConfig](o.node, "rate-limiting-configs")
+}
+
+// APMPolicyAgentAPIRateLimitingRateLimitingConfig is an object of the kind apm/policy/agent/api-rate-limiting/rate-limiting-configs.
+//
+// apm/policy/agent/api-rate-limiting/rate-limiting-configs.
+//
+// Kind apm/policy/agent/api-rate-limiting/rate-limiting-configs. Access: read.
+type APMPolicyAgentAPIRateLimitingRateLimitingConfig struct{ node }
+
+// KindAPMPolicyAgentAPIRateLimitingRateLimitingConfig is the kind of [APMPolicyAgentAPIRateLimitingRateLimitingConfig], for a load.
+const KindAPMPolicyAgentAPIRateLimitingRateLimitingConfig = "apm/policy/agent/api-rate-limiting/rate-limiting-configs"
+
+// Kind returns apm/policy/agent/api-rate-limiting/rate-limiting-configs.
+func (APMPolicyAgentAPIRateLimitingRateLimitingConfig) Kind() string {
+	return KindAPMPolicyAgentAPIRateLimitingRateLimitingConfig
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMPolicyAgentAPIRateLimitingRateLimitingConfig) Ref() Ref[APMPolicyAgentAPIRateLimitingRateLimitingConfig] {
+	return Ref[APMPolicyAgentAPIRateLimitingRateLimitingConfig]{o.NativeKey()}
+}
+
+// RateLimitingConfigLink returns the link of [APMPolicyAgentAPIRateLimitingRateLimitingConfig.RateLimitingConfig] with its state.
+func (o APMPolicyAgentAPIRateLimitingRateLimitingConfig) RateLimitingConfigLink() Link[APIProtectionRateLimitingConfig] {
+	return linkOf[APIProtectionRateLimitingConfig](o.node, "rate-limiting-config")
+}
+
+// RateLimitingConfig follows the link rate-limiting-config. rate-limiting-config.
+func (o APMPolicyAgentAPIRateLimitingRateLimitingConfig) RateLimitingConfig() (APIProtectionRateLimitingConfig, error) {
+	return o.RateLimitingConfigLink().Get()
+}
+
 // APMPolicyAgentAPIServerSelection is an object of the kind apm/policy/agent/api-server-selection.
 //
 // apm/policy/agent/api-server-selection.
@@ -8327,6 +9971,69 @@ func (o APMPolicyAgentDynamicACL) TmPartitionLink() Link[AuthPartition] {
 func (o APMPolicyAgentDynamicACL) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
 }
+
+// Entries returns the parts entries. entries.
+func (o APMPolicyAgentDynamicACL) Entries() (Parts[APMPolicyAgentDynamicACLEntry], error) {
+	return partsOf[APMPolicyAgentDynamicACLEntry](o.node, "entries")
+}
+
+// APMPolicyAgentDynamicACLEntryFormat is a word of the method Format of [APMPolicyAgentDynamicACLEntry]. A device of a later version
+// can give another word.
+type APMPolicyAgentDynamicACLEntryFormat string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentDynamicACLEntryFormatF5    APMPolicyAgentDynamicACLEntryFormat = "f5"
+	APMPolicyAgentDynamicACLEntryFormatCisco APMPolicyAgentDynamicACLEntryFormat = "cisco"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentDynamicACLEntryFormat) Known() bool {
+	switch word {
+	case APMPolicyAgentDynamicACLEntryFormatF5, APMPolicyAgentDynamicACLEntryFormatCisco:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentDynamicACLEntry is an object of the kind apm/policy/agent/dynamic-acl/entries.
+//
+// apm/policy/agent/dynamic-acl/entries.
+//
+// Kind apm/policy/agent/dynamic-acl/entries. Access: read.
+type APMPolicyAgentDynamicACLEntry struct{ node }
+
+// KindAPMPolicyAgentDynamicACLEntry is the kind of [APMPolicyAgentDynamicACLEntry], for a load.
+const KindAPMPolicyAgentDynamicACLEntry = "apm/policy/agent/dynamic-acl/entries"
+
+// Kind returns apm/policy/agent/dynamic-acl/entries.
+func (APMPolicyAgentDynamicACLEntry) Kind() string { return KindAPMPolicyAgentDynamicACLEntry }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMPolicyAgentDynamicACLEntry) Ref() Ref[APMPolicyAgentDynamicACLEntry] {
+	return Ref[APMPolicyAgentDynamicACLEntry]{o.NativeKey()}
+}
+
+// ACL returns acl. acl.
+func (o APMPolicyAgentDynamicACLEntry) ACL() (string, error) { return text(o.node, "acl") }
+
+// AppServiceLink returns the link of [APMPolicyAgentDynamicACLEntry.AppService] with its state.
+func (o APMPolicyAgentDynamicACLEntry) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentDynamicACLEntry) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Format returns format. format. Default: f5.
+func (o APMPolicyAgentDynamicACLEntry) Format() (APMPolicyAgentDynamicACLEntryFormat, error) {
+	return word[APMPolicyAgentDynamicACLEntryFormat](o.node, "format")
+}
+
+// Source returns source. source.
+func (o APMPolicyAgentDynamicACLEntry) Source() (string, error) { return text(o.node, "source") }
 
 // APMPolicyAgentEmail is an object of the kind apm/policy/agent/email.
 //
@@ -9719,6 +11426,151 @@ func (o APMPolicyAgentHTTPHeaderModify) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
 }
 
+// CookieEntries returns the parts cookie-entries. cookie-entries.
+func (o APMPolicyAgentHTTPHeaderModify) CookieEntries() (Parts[APMPolicyAgentHTTPHeaderModifyCookieEntry], error) {
+	return partsOf[APMPolicyAgentHTTPHeaderModifyCookieEntry](o.node, "cookie-entries")
+}
+
+// HeaderEntries returns the parts header-entries. header-entries.
+func (o APMPolicyAgentHTTPHeaderModify) HeaderEntries() (Parts[APMPolicyAgentHTTPHeaderModifyHeaderEntry], error) {
+	return partsOf[APMPolicyAgentHTTPHeaderModifyHeaderEntry](o.node, "header-entries")
+}
+
+// APMPolicyAgentHTTPHeaderModifyCookieEntryCookieOperation is a word of the method CookieOperation of [APMPolicyAgentHTTPHeaderModifyCookieEntry]. A device of a later version
+// can give another word.
+type APMPolicyAgentHTTPHeaderModifyCookieEntryCookieOperation string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentHTTPHeaderModifyCookieEntryCookieOperationCookieDelete APMPolicyAgentHTTPHeaderModifyCookieEntryCookieOperation = "cookie-delete"
+	APMPolicyAgentHTTPHeaderModifyCookieEntryCookieOperationCookieUpdate APMPolicyAgentHTTPHeaderModifyCookieEntryCookieOperation = "cookie-update"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentHTTPHeaderModifyCookieEntryCookieOperation) Known() bool {
+	switch word {
+	case APMPolicyAgentHTTPHeaderModifyCookieEntryCookieOperationCookieDelete, APMPolicyAgentHTTPHeaderModifyCookieEntryCookieOperationCookieUpdate:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentHTTPHeaderModifyCookieEntry is an object of the kind apm/policy/agent/http-header-modify/cookie-entries.
+//
+// apm/policy/agent/http-header-modify/cookie-entries.
+//
+// Kind apm/policy/agent/http-header-modify/cookie-entries. Access: read.
+type APMPolicyAgentHTTPHeaderModifyCookieEntry struct{ node }
+
+// KindAPMPolicyAgentHTTPHeaderModifyCookieEntry is the kind of [APMPolicyAgentHTTPHeaderModifyCookieEntry], for a load.
+const KindAPMPolicyAgentHTTPHeaderModifyCookieEntry = "apm/policy/agent/http-header-modify/cookie-entries"
+
+// Kind returns apm/policy/agent/http-header-modify/cookie-entries.
+func (APMPolicyAgentHTTPHeaderModifyCookieEntry) Kind() string {
+	return KindAPMPolicyAgentHTTPHeaderModifyCookieEntry
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMPolicyAgentHTTPHeaderModifyCookieEntry) Ref() Ref[APMPolicyAgentHTTPHeaderModifyCookieEntry] {
+	return Ref[APMPolicyAgentHTTPHeaderModifyCookieEntry]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentHTTPHeaderModifyCookieEntry.AppService] with its state.
+func (o APMPolicyAgentHTTPHeaderModifyCookieEntry) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentHTTPHeaderModifyCookieEntry) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// CookieName returns cookie-name. cookie-name.
+func (o APMPolicyAgentHTTPHeaderModifyCookieEntry) CookieName() (string, error) {
+	return text(o.node, "cookie-name")
+}
+
+// CookieOperation returns cookie-operation. cookie-operation. Default: cookie-update.
+func (o APMPolicyAgentHTTPHeaderModifyCookieEntry) CookieOperation() (APMPolicyAgentHTTPHeaderModifyCookieEntryCookieOperation, error) {
+	return word[APMPolicyAgentHTTPHeaderModifyCookieEntryCookieOperation](o.node, "cookie-operation")
+}
+
+// CookieValue returns cookie-value. cookie-value.
+func (o APMPolicyAgentHTTPHeaderModifyCookieEntry) CookieValue() (string, error) {
+	return text(o.node, "cookie-value")
+}
+
+// APMPolicyAgentHTTPHeaderModifyHeaderEntryHeaderOperation is a word of the method HeaderOperation of [APMPolicyAgentHTTPHeaderModifyHeaderEntry]. A device of a later version
+// can give another word.
+type APMPolicyAgentHTTPHeaderModifyHeaderEntryHeaderOperation string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentHTTPHeaderModifyHeaderEntryHeaderOperationHeaderAppend  APMPolicyAgentHTTPHeaderModifyHeaderEntryHeaderOperation = "header-append"
+	APMPolicyAgentHTTPHeaderModifyHeaderEntryHeaderOperationHeaderInsert  APMPolicyAgentHTTPHeaderModifyHeaderEntryHeaderOperation = "header-insert"
+	APMPolicyAgentHTTPHeaderModifyHeaderEntryHeaderOperationHeaderRemove  APMPolicyAgentHTTPHeaderModifyHeaderEntryHeaderOperation = "header-remove"
+	APMPolicyAgentHTTPHeaderModifyHeaderEntryHeaderOperationHeaderReplace APMPolicyAgentHTTPHeaderModifyHeaderEntryHeaderOperation = "header-replace"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentHTTPHeaderModifyHeaderEntryHeaderOperation) Known() bool {
+	switch word {
+	case APMPolicyAgentHTTPHeaderModifyHeaderEntryHeaderOperationHeaderAppend, APMPolicyAgentHTTPHeaderModifyHeaderEntryHeaderOperationHeaderInsert, APMPolicyAgentHTTPHeaderModifyHeaderEntryHeaderOperationHeaderRemove, APMPolicyAgentHTTPHeaderModifyHeaderEntryHeaderOperationHeaderReplace:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentHTTPHeaderModifyHeaderEntry is an object of the kind apm/policy/agent/http-header-modify/header-entries.
+//
+// apm/policy/agent/http-header-modify/header-entries.
+//
+// Kind apm/policy/agent/http-header-modify/header-entries. Access: read.
+type APMPolicyAgentHTTPHeaderModifyHeaderEntry struct{ node }
+
+// KindAPMPolicyAgentHTTPHeaderModifyHeaderEntry is the kind of [APMPolicyAgentHTTPHeaderModifyHeaderEntry], for a load.
+const KindAPMPolicyAgentHTTPHeaderModifyHeaderEntry = "apm/policy/agent/http-header-modify/header-entries"
+
+// Kind returns apm/policy/agent/http-header-modify/header-entries.
+func (APMPolicyAgentHTTPHeaderModifyHeaderEntry) Kind() string {
+	return KindAPMPolicyAgentHTTPHeaderModifyHeaderEntry
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMPolicyAgentHTTPHeaderModifyHeaderEntry) Ref() Ref[APMPolicyAgentHTTPHeaderModifyHeaderEntry] {
+	return Ref[APMPolicyAgentHTTPHeaderModifyHeaderEntry]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentHTTPHeaderModifyHeaderEntry.AppService] with its state.
+func (o APMPolicyAgentHTTPHeaderModifyHeaderEntry) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentHTTPHeaderModifyHeaderEntry) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// HeaderDelimiter returns header-delimiter. header-delimiter.
+func (o APMPolicyAgentHTTPHeaderModifyHeaderEntry) HeaderDelimiter() (string, error) {
+	return text(o.node, "header-delimiter")
+}
+
+// HeaderName returns header-name. header-name.
+func (o APMPolicyAgentHTTPHeaderModifyHeaderEntry) HeaderName() (string, error) {
+	return text(o.node, "header-name")
+}
+
+// HeaderOperation returns header-operation. header-operation. Default: header-insert.
+func (o APMPolicyAgentHTTPHeaderModifyHeaderEntry) HeaderOperation() (APMPolicyAgentHTTPHeaderModifyHeaderEntryHeaderOperation, error) {
+	return word[APMPolicyAgentHTTPHeaderModifyHeaderEntryHeaderOperation](o.node, "header-operation")
+}
+
+// HeaderValue returns header-value. header-value.
+func (o APMPolicyAgentHTTPHeaderModifyHeaderEntry) HeaderValue() (string, error) {
+	return text(o.node, "header-value")
+}
+
 // APMPolicyAgentIPGeolocationLookupInput is a word of the method Input of [APMPolicyAgentIPGeolocationLookup]. A device of a later version
 // can give another word.
 type APMPolicyAgentIPGeolocationLookupInput string
@@ -10085,6 +11937,91 @@ func (o APMPolicyAgentLocaldb) TmPartition() (AuthPartition, error) { return o.T
 
 // UserName returns user-name. user-name. Default: session.logon.last.username.
 func (o APMPolicyAgentLocaldb) UserName() (string, error) { return text(o.node, "user-name") }
+
+// Entries returns the parts entries. entries.
+func (o APMPolicyAgentLocaldb) Entries() (Parts[APMPolicyAgentLocaldbEntry], error) {
+	return partsOf[APMPolicyAgentLocaldbEntry](o.node, "entries")
+}
+
+// APMPolicyAgentLocaldbEntryActionType is a word of the method ActionType of [APMPolicyAgentLocaldbEntry]. A device of a later version
+// can give another word.
+type APMPolicyAgentLocaldbEntryActionType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentLocaldbEntryActionTypeRead  APMPolicyAgentLocaldbEntryActionType = "read"
+	APMPolicyAgentLocaldbEntryActionTypeWrite APMPolicyAgentLocaldbEntryActionType = "write"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentLocaldbEntryActionType) Known() bool {
+	switch word {
+	case APMPolicyAgentLocaldbEntryActionTypeRead, APMPolicyAgentLocaldbEntryActionTypeWrite:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentLocaldbEntryDBProperty is a word of the method DBProperty of [APMPolicyAgentLocaldbEntry]. A device of a later version
+// can give another word.
+type APMPolicyAgentLocaldbEntryDBProperty string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentLocaldbEntryDBPropertyLoginFailures APMPolicyAgentLocaldbEntryDBProperty = "login-failures"
+	APMPolicyAgentLocaldbEntryDBPropertyGroups        APMPolicyAgentLocaldbEntryDBProperty = "groups"
+	APMPolicyAgentLocaldbEntryDBPropertyLockedOut     APMPolicyAgentLocaldbEntryDBProperty = "locked-out"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentLocaldbEntryDBProperty) Known() bool {
+	switch word {
+	case APMPolicyAgentLocaldbEntryDBPropertyLoginFailures, APMPolicyAgentLocaldbEntryDBPropertyGroups, APMPolicyAgentLocaldbEntryDBPropertyLockedOut:
+		return true
+	}
+	return false
+}
+
+// APMPolicyAgentLocaldbEntry is an object of the kind apm/policy/agent/localdb/entries.
+//
+// apm/policy/agent/localdb/entries.
+//
+// Kind apm/policy/agent/localdb/entries. Access: read.
+type APMPolicyAgentLocaldbEntry struct{ node }
+
+// KindAPMPolicyAgentLocaldbEntry is the kind of [APMPolicyAgentLocaldbEntry], for a load.
+const KindAPMPolicyAgentLocaldbEntry = "apm/policy/agent/localdb/entries"
+
+// Kind returns apm/policy/agent/localdb/entries.
+func (APMPolicyAgentLocaldbEntry) Kind() string { return KindAPMPolicyAgentLocaldbEntry }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMPolicyAgentLocaldbEntry) Ref() Ref[APMPolicyAgentLocaldbEntry] {
+	return Ref[APMPolicyAgentLocaldbEntry]{o.NativeKey()}
+}
+
+// ActionType returns action-type. action-type. Default: read.
+func (o APMPolicyAgentLocaldbEntry) ActionType() (APMPolicyAgentLocaldbEntryActionType, error) {
+	return word[APMPolicyAgentLocaldbEntryActionType](o.node, "action-type")
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentLocaldbEntry.AppService] with its state.
+func (o APMPolicyAgentLocaldbEntry) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentLocaldbEntry) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// DBProperty returns db-property. db-property. Default: login-failures.
+func (o APMPolicyAgentLocaldbEntry) DBProperty() (APMPolicyAgentLocaldbEntryDBProperty, error) {
+	return word[APMPolicyAgentLocaldbEntryDBProperty](o.node, "db-property")
+}
+
+// SessionVar returns session-var. session-var.
+func (o APMPolicyAgentLocaldbEntry) SessionVar() (string, error) { return text(o.node, "session-var") }
 
 // APMPolicyAgentLogging is an object of the kind apm/policy/agent/logging.
 //
@@ -10780,6 +12717,244 @@ func (o APMPolicyAgentOauthAuthz) Audience() ([]string, error) {
 
 // Subject returns subject. subject.
 func (o APMPolicyAgentOauthAuthz) Subject() (string, error) { return text(o.node, "subject") }
+
+// Entries returns the parts entries. entries.
+func (o APMPolicyAgentOauthAuthz) Entries() (Parts[APMPolicyAgentOauthAuthzEntry], error) {
+	return partsOf[APMPolicyAgentOauthAuthzEntry](o.node, "entries")
+}
+
+// APMPolicyAgentOauthAuthzEntry is an object of the kind apm/policy/agent/oauth-authz/entries.
+//
+// apm/policy/agent/oauth-authz/entries.
+//
+// Kind apm/policy/agent/oauth-authz/entries. Access: read.
+type APMPolicyAgentOauthAuthzEntry struct{ node }
+
+// KindAPMPolicyAgentOauthAuthzEntry is the kind of [APMPolicyAgentOauthAuthzEntry], for a load.
+const KindAPMPolicyAgentOauthAuthzEntry = "apm/policy/agent/oauth-authz/entries"
+
+// Kind returns apm/policy/agent/oauth-authz/entries.
+func (APMPolicyAgentOauthAuthzEntry) Kind() string { return KindAPMPolicyAgentOauthAuthzEntry }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMPolicyAgentOauthAuthzEntry) Ref() Ref[APMPolicyAgentOauthAuthzEntry] {
+	return Ref[APMPolicyAgentOauthAuthzEntry]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentOauthAuthzEntry.AppService] with its state.
+func (o APMPolicyAgentOauthAuthzEntry) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentOauthAuthzEntry) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Expression returns expression. expression.
+func (o APMPolicyAgentOauthAuthzEntry) Expression() (string, error) {
+	return text(o.node, "expression")
+}
+
+// IDTokenClaimEntries returns the parts id-token-claim-entries. id-token-claim-entries.
+func (o APMPolicyAgentOauthAuthzEntry) IDTokenClaimEntries() (Parts[APMPolicyAgentOauthAuthzEntryIDTokenClaimEntry], error) {
+	return partsOf[APMPolicyAgentOauthAuthzEntryIDTokenClaimEntry](o.node, "id-token-claim-entries")
+}
+
+// JWTAccessTokenClaimEntries returns the parts jwt-access-token-claim-entries. jwt-access-token-claim-entries.
+func (o APMPolicyAgentOauthAuthzEntry) JWTAccessTokenClaimEntries() (Parts[APMPolicyAgentOauthAuthzEntryJWTAccessTokenClaimEntry], error) {
+	return partsOf[APMPolicyAgentOauthAuthzEntryJWTAccessTokenClaimEntry](o.node, "jwt-access-token-claim-entries")
+}
+
+// ScopeEntries returns the parts scope-entries. scope-entries.
+func (o APMPolicyAgentOauthAuthzEntry) ScopeEntries() (Parts[APMPolicyAgentOauthAuthzEntryScopeEntry], error) {
+	return partsOf[APMPolicyAgentOauthAuthzEntryScopeEntry](o.node, "scope-entries")
+}
+
+// UserinfoClaimEntries returns the parts userinfo-claim-entries. userinfo-claim-entries.
+func (o APMPolicyAgentOauthAuthzEntry) UserinfoClaimEntries() (Parts[APMPolicyAgentOauthAuthzEntryUserinfoClaimEntry], error) {
+	return partsOf[APMPolicyAgentOauthAuthzEntryUserinfoClaimEntry](o.node, "userinfo-claim-entries")
+}
+
+// APMPolicyAgentOauthAuthzEntryIDTokenClaimEntry is an object of the kind apm/policy/agent/oauth-authz/entries/id-token-claim-entries.
+//
+// apm/policy/agent/oauth-authz/entries/id-token-claim-entries.
+//
+// Kind apm/policy/agent/oauth-authz/entries/id-token-claim-entries. Access: read.
+type APMPolicyAgentOauthAuthzEntryIDTokenClaimEntry struct{ node }
+
+// KindAPMPolicyAgentOauthAuthzEntryIDTokenClaimEntry is the kind of [APMPolicyAgentOauthAuthzEntryIDTokenClaimEntry], for a load.
+const KindAPMPolicyAgentOauthAuthzEntryIDTokenClaimEntry = "apm/policy/agent/oauth-authz/entries/id-token-claim-entries"
+
+// Kind returns apm/policy/agent/oauth-authz/entries/id-token-claim-entries.
+func (APMPolicyAgentOauthAuthzEntryIDTokenClaimEntry) Kind() string {
+	return KindAPMPolicyAgentOauthAuthzEntryIDTokenClaimEntry
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMPolicyAgentOauthAuthzEntryIDTokenClaimEntry) Ref() Ref[APMPolicyAgentOauthAuthzEntryIDTokenClaimEntry] {
+	return Ref[APMPolicyAgentOauthAuthzEntryIDTokenClaimEntry]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentOauthAuthzEntryIDTokenClaimEntry.AppService] with its state.
+func (o APMPolicyAgentOauthAuthzEntryIDTokenClaimEntry) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentOauthAuthzEntryIDTokenClaimEntry) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ClaimNameLink returns the link of [APMPolicyAgentOauthAuthzEntryIDTokenClaimEntry.ClaimName] with its state.
+func (o APMPolicyAgentOauthAuthzEntryIDTokenClaimEntry) ClaimNameLink() Link[APMOauthOauthClaim] {
+	return linkOf[APMOauthOauthClaim](o.node, "claim-name")
+}
+
+// ClaimName follows the link claim-name. claim-name.
+func (o APMPolicyAgentOauthAuthzEntryIDTokenClaimEntry) ClaimName() (APMOauthOauthClaim, error) {
+	return o.ClaimNameLink().Get()
+}
+
+// ClaimValue returns claim-value. claim-value.
+func (o APMPolicyAgentOauthAuthzEntryIDTokenClaimEntry) ClaimValue() (string, error) {
+	return text(o.node, "claim-value")
+}
+
+// APMPolicyAgentOauthAuthzEntryJWTAccessTokenClaimEntry is an object of the kind apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries.
+//
+// apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries.
+//
+// Kind apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries. Access: read.
+type APMPolicyAgentOauthAuthzEntryJWTAccessTokenClaimEntry struct{ node }
+
+// KindAPMPolicyAgentOauthAuthzEntryJWTAccessTokenClaimEntry is the kind of [APMPolicyAgentOauthAuthzEntryJWTAccessTokenClaimEntry], for a load.
+const KindAPMPolicyAgentOauthAuthzEntryJWTAccessTokenClaimEntry = "apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries"
+
+// Kind returns apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries.
+func (APMPolicyAgentOauthAuthzEntryJWTAccessTokenClaimEntry) Kind() string {
+	return KindAPMPolicyAgentOauthAuthzEntryJWTAccessTokenClaimEntry
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMPolicyAgentOauthAuthzEntryJWTAccessTokenClaimEntry) Ref() Ref[APMPolicyAgentOauthAuthzEntryJWTAccessTokenClaimEntry] {
+	return Ref[APMPolicyAgentOauthAuthzEntryJWTAccessTokenClaimEntry]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentOauthAuthzEntryJWTAccessTokenClaimEntry.AppService] with its state.
+func (o APMPolicyAgentOauthAuthzEntryJWTAccessTokenClaimEntry) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentOauthAuthzEntryJWTAccessTokenClaimEntry) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ClaimNameLink returns the link of [APMPolicyAgentOauthAuthzEntryJWTAccessTokenClaimEntry.ClaimName] with its state.
+func (o APMPolicyAgentOauthAuthzEntryJWTAccessTokenClaimEntry) ClaimNameLink() Link[APMOauthOauthClaim] {
+	return linkOf[APMOauthOauthClaim](o.node, "claim-name")
+}
+
+// ClaimName follows the link claim-name. claim-name.
+func (o APMPolicyAgentOauthAuthzEntryJWTAccessTokenClaimEntry) ClaimName() (APMOauthOauthClaim, error) {
+	return o.ClaimNameLink().Get()
+}
+
+// ClaimValue returns claim-value. claim-value.
+func (o APMPolicyAgentOauthAuthzEntryJWTAccessTokenClaimEntry) ClaimValue() (string, error) {
+	return text(o.node, "claim-value")
+}
+
+// APMPolicyAgentOauthAuthzEntryScopeEntry is an object of the kind apm/policy/agent/oauth-authz/entries/scope-entries.
+//
+// apm/policy/agent/oauth-authz/entries/scope-entries.
+//
+// Kind apm/policy/agent/oauth-authz/entries/scope-entries. Access: read.
+type APMPolicyAgentOauthAuthzEntryScopeEntry struct{ node }
+
+// KindAPMPolicyAgentOauthAuthzEntryScopeEntry is the kind of [APMPolicyAgentOauthAuthzEntryScopeEntry], for a load.
+const KindAPMPolicyAgentOauthAuthzEntryScopeEntry = "apm/policy/agent/oauth-authz/entries/scope-entries"
+
+// Kind returns apm/policy/agent/oauth-authz/entries/scope-entries.
+func (APMPolicyAgentOauthAuthzEntryScopeEntry) Kind() string {
+	return KindAPMPolicyAgentOauthAuthzEntryScopeEntry
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMPolicyAgentOauthAuthzEntryScopeEntry) Ref() Ref[APMPolicyAgentOauthAuthzEntryScopeEntry] {
+	return Ref[APMPolicyAgentOauthAuthzEntryScopeEntry]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentOauthAuthzEntryScopeEntry.AppService] with its state.
+func (o APMPolicyAgentOauthAuthzEntryScopeEntry) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentOauthAuthzEntryScopeEntry) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ScopeNameLink returns the link of [APMPolicyAgentOauthAuthzEntryScopeEntry.ScopeName] with its state.
+func (o APMPolicyAgentOauthAuthzEntryScopeEntry) ScopeNameLink() Link[APMOauthOauthScope] {
+	return linkOf[APMOauthOauthScope](o.node, "scope-name")
+}
+
+// ScopeName follows the link scope-name. scope-name.
+func (o APMPolicyAgentOauthAuthzEntryScopeEntry) ScopeName() (APMOauthOauthScope, error) {
+	return o.ScopeNameLink().Get()
+}
+
+// ScopeValue returns scope-value. scope-value.
+func (o APMPolicyAgentOauthAuthzEntryScopeEntry) ScopeValue() (string, error) {
+	return text(o.node, "scope-value")
+}
+
+// APMPolicyAgentOauthAuthzEntryUserinfoClaimEntry is an object of the kind apm/policy/agent/oauth-authz/entries/userinfo-claim-entries.
+//
+// apm/policy/agent/oauth-authz/entries/userinfo-claim-entries.
+//
+// Kind apm/policy/agent/oauth-authz/entries/userinfo-claim-entries. Access: read.
+type APMPolicyAgentOauthAuthzEntryUserinfoClaimEntry struct{ node }
+
+// KindAPMPolicyAgentOauthAuthzEntryUserinfoClaimEntry is the kind of [APMPolicyAgentOauthAuthzEntryUserinfoClaimEntry], for a load.
+const KindAPMPolicyAgentOauthAuthzEntryUserinfoClaimEntry = "apm/policy/agent/oauth-authz/entries/userinfo-claim-entries"
+
+// Kind returns apm/policy/agent/oauth-authz/entries/userinfo-claim-entries.
+func (APMPolicyAgentOauthAuthzEntryUserinfoClaimEntry) Kind() string {
+	return KindAPMPolicyAgentOauthAuthzEntryUserinfoClaimEntry
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMPolicyAgentOauthAuthzEntryUserinfoClaimEntry) Ref() Ref[APMPolicyAgentOauthAuthzEntryUserinfoClaimEntry] {
+	return Ref[APMPolicyAgentOauthAuthzEntryUserinfoClaimEntry]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMPolicyAgentOauthAuthzEntryUserinfoClaimEntry.AppService] with its state.
+func (o APMPolicyAgentOauthAuthzEntryUserinfoClaimEntry) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMPolicyAgentOauthAuthzEntryUserinfoClaimEntry) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ClaimNameLink returns the link of [APMPolicyAgentOauthAuthzEntryUserinfoClaimEntry.ClaimName] with its state.
+func (o APMPolicyAgentOauthAuthzEntryUserinfoClaimEntry) ClaimNameLink() Link[APMOauthOauthClaim] {
+	return linkOf[APMOauthOauthClaim](o.node, "claim-name")
+}
+
+// ClaimName follows the link claim-name. claim-name.
+func (o APMPolicyAgentOauthAuthzEntryUserinfoClaimEntry) ClaimName() (APMOauthOauthClaim, error) {
+	return o.ClaimNameLink().Get()
+}
+
+// ClaimValue returns claim-value. claim-value.
+func (o APMPolicyAgentOauthAuthzEntryUserinfoClaimEntry) ClaimValue() (string, error) {
+	return text(o.node, "claim-value")
+}
 
 // APMPolicyAgentOktaMfa is an object of the kind apm/policy/agent/okta-mfa.
 //
@@ -12005,6 +14180,11 @@ func (o APMPolicyCustomizationGroup) Source() (APMPolicyCustomizationSource, err
 	return o.SourceLink().Get()
 }
 
+// Images returns the parts images. images.
+func (o APMPolicyCustomizationGroup) Images() (Parts[APMPolicyCustomizationGroupImage], error) {
+	return partsOf[APMPolicyCustomizationGroupImage](o.node, "images")
+}
+
 // APMPolicyCustomizationGroupSet is an object of the kind apm/policy/customization-group-set.
 //
 // apm/policy/customization-group-set.
@@ -12075,6 +14255,30 @@ func (o APMPolicyCustomizationGroupSet) FrameworkInstallationGroup() (string, er
 func (o APMPolicyCustomizationGroupSet) GeneralUIGroup() (string, error) {
 	return text(o.node, "general-ui-group")
 }
+
+// APMPolicyCustomizationGroupImage is an object of the kind apm/policy/customization-group/images.
+//
+// apm/policy/customization-group/images.
+//
+// Kind apm/policy/customization-group/images. Access: read.
+type APMPolicyCustomizationGroupImage struct{ node }
+
+// KindAPMPolicyCustomizationGroupImage is the kind of [APMPolicyCustomizationGroupImage], for a load.
+const KindAPMPolicyCustomizationGroupImage = "apm/policy/customization-group/images"
+
+// Kind returns apm/policy/customization-group/images.
+func (APMPolicyCustomizationGroupImage) Kind() string { return KindAPMPolicyCustomizationGroupImage }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMPolicyCustomizationGroupImage) Ref() Ref[APMPolicyCustomizationGroupImage] {
+	return Ref[APMPolicyCustomizationGroupImage]{o.NativeKey()}
+}
+
+// Locale returns locale. locale.
+func (o APMPolicyCustomizationGroupImage) Locale() (string, error) { return text(o.node, "locale") }
+
+// Property returns property. property.
+func (o APMPolicyCustomizationGroupImage) Property() (string, error) { return text(o.node, "property") }
 
 // APMPolicyCustomizationGroupTemplate is an object of the kind apm/policy/customization-group/templates.
 //
@@ -12322,7 +14526,9 @@ func (o APMPolicyPolicyItem) TmPartitionLink() Link[AuthPartition] {
 func (o APMPolicyPolicyItem) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Rules returns rules. rules.
-func (o APMPolicyPolicyItem) Rules() (string, error) { return text(o.node, "rules") }
+func (o APMPolicyPolicyItem) Rules() ([]APMPolicyPolicyItemRule, error) {
+	return blocksOf[APMPolicyPolicyItemRule](o.node, "rules")
+}
 
 // APMPolicyPolicyItemEdit changes one apm/policy/policy-item in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
@@ -12430,16 +14636,38 @@ func (e APMPolicyPolicyItemEdit) ClearTmPartition() APMPolicyPolicyItemEdit {
 	return e
 }
 
-// SetRules sets rules. rules.
-func (e APMPolicyPolicyItemEdit) SetRules(value string) APMPolicyPolicyItemEdit {
-	e.set("rules", native.Text(value))
-	return e
+// APMPolicyPolicyItemRule is an object of the kind apm/policy/policy-item/rules.
+//
+// apm/policy/policy-item/rules.
+//
+// Kind apm/policy/policy-item/rules. Access: read.
+type APMPolicyPolicyItemRule struct{ node }
+
+// KindAPMPolicyPolicyItemRule is the kind of [APMPolicyPolicyItemRule], for a load.
+const KindAPMPolicyPolicyItemRule = "apm/policy/policy-item/rules"
+
+// Kind returns apm/policy/policy-item/rules.
+func (APMPolicyPolicyItemRule) Kind() string { return KindAPMPolicyPolicyItemRule }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMPolicyPolicyItemRule) Ref() Ref[APMPolicyPolicyItemRule] {
+	return Ref[APMPolicyPolicyItemRule]{o.NativeKey()}
 }
 
-// ClearRules gives rules its default.
-func (e APMPolicyPolicyItemEdit) ClearRules() APMPolicyPolicyItemEdit {
-	e.clear("rules")
-	return e
+// Caption returns caption. caption.
+func (o APMPolicyPolicyItemRule) Caption() (string, error) { return text(o.node, "caption") }
+
+// Expression returns expression. expression.
+func (o APMPolicyPolicyItemRule) Expression() (string, error) { return text(o.node, "expression") }
+
+// NextItemLink returns the link of [APMPolicyPolicyItemRule.NextItem] with its state.
+func (o APMPolicyPolicyItemRule) NextItemLink() Link[APMPolicyPolicyItem] {
+	return linkOf[APMPolicyPolicyItem](o.node, "next-item")
+}
+
+// NextItem follows the link next-item. next-item.
+func (o APMPolicyPolicyItemRule) NextItem() (APMPolicyPolicyItem, error) {
+	return o.NextItemLink().Get()
 }
 
 // APMPolicyPsyncData is an object of the kind apm/policy/psync-data.
@@ -13269,6 +15497,11 @@ func (o APMProfileAccess) WebtopRedirectOnRootURI() (bool, error) {
 	return flag(o.node, "webtop-redirect-on-root-uri")
 }
 
+// Sandboxes returns the parts sandboxes. sandboxes.
+func (o APMProfileAccess) Sandboxes() (Parts[APMProfileAccessSandbox], error) {
+	return partsOf[APMProfileAccessSandbox](o.node, "sandboxes")
+}
+
 // APMProfileAccessEdit changes one apm/profile/access in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
 // Preview and its Commit return it.
@@ -13810,6 +16043,29 @@ func (o APMProfileAccessDomainGroup) SecureCookie() (bool, error) {
 	return flag(o.node, "secure-cookie")
 }
 
+// APMProfileAccessSandbox is an object of the kind apm/profile/access/sandboxes.
+//
+// apm/profile/access/sandboxes.
+//
+// Kind apm/profile/access/sandboxes. Access: read.
+type APMProfileAccessSandbox struct{ node }
+
+// KindAPMProfileAccessSandbox is the kind of [APMProfileAccessSandbox], for a load.
+const KindAPMProfileAccessSandbox = "apm/profile/access/sandboxes"
+
+// Kind returns apm/profile/access/sandboxes.
+func (APMProfileAccessSandbox) Kind() string { return KindAPMProfileAccessSandbox }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMProfileAccessSandbox) Ref() Ref[APMProfileAccessSandbox] {
+	return Ref[APMProfileAccessSandbox]{o.NativeKey()}
+}
+
+// RetainPublicAccess returns retain-public-access. retain-public-access. Default: false.
+func (o APMProfileAccessSandbox) RetainPublicAccess() (bool, error) {
+	return flag(o.node, "retain-public-access")
+}
+
 // APMProfileConnectivityCompressPreferredMethod is a word of the method CompressPreferredMethod of [APMProfileConnectivity]. A device of a later version
 // can give another word.
 type APMProfileConnectivityCompressPreferredMethod string
@@ -14054,6 +16310,946 @@ func (o APMProfileConnectivityClientPolicy) Ref() Ref[APMProfileConnectivityClie
 // LocationSpecific returns location-specific. location-specific.
 func (o APMProfileConnectivityClientPolicy) LocationSpecific() (bool, error) {
 	return flag(o.node, "location-specific")
+}
+
+// AndroidEc returns android-ec. android-ec.
+func (o APMProfileConnectivityClientPolicy) AndroidEc() (APMProfileConnectivityClientPolicyAndroidEc, error) {
+	return blockOf[APMProfileConnectivityClientPolicyAndroidEc](o.node, "android-ec")
+}
+
+// AndroidEp returns android-ep. android-ep.
+func (o APMProfileConnectivityClientPolicy) AndroidEp() (APMProfileConnectivityClientPolicyAndroidEp, error) {
+	return blockOf[APMProfileConnectivityClientPolicyAndroidEp](o.node, "android-ep")
+}
+
+// ChromeosEc returns chromeos-ec. chromeos-ec.
+func (o APMProfileConnectivityClientPolicy) ChromeosEc() (APMProfileConnectivityClientPolicyChromeosEc, error) {
+	return blockOf[APMProfileConnectivityClientPolicyChromeosEc](o.node, "chromeos-ec")
+}
+
+// Ec returns ec. ec.
+func (o APMProfileConnectivityClientPolicy) Ec() (APMProfileConnectivityClientPolicyEc, error) {
+	return blockOf[APMProfileConnectivityClientPolicyEc](o.node, "ec")
+}
+
+// IosEc returns ios-ec. ios-ec.
+func (o APMProfileConnectivityClientPolicy) IosEc() (APMProfileConnectivityClientPolicyIosEc, error) {
+	return blockOf[APMProfileConnectivityClientPolicyIosEc](o.node, "ios-ec")
+}
+
+// IosEp returns ios-ep. ios-ep.
+func (o APMProfileConnectivityClientPolicy) IosEp() (APMProfileConnectivityClientPolicyIosEp, error) {
+	return blockOf[APMProfileConnectivityClientPolicyIosEp](o.node, "ios-ep")
+}
+
+// MacosEc returns macos-ec. macos-ec.
+func (o APMProfileConnectivityClientPolicy) MacosEc() (APMProfileConnectivityClientPolicyMacosEc, error) {
+	return blockOf[APMProfileConnectivityClientPolicyMacosEc](o.node, "macos-ec")
+}
+
+// Oauth returns oauth. oauth.
+func (o APMProfileConnectivityClientPolicy) Oauth() (APMProfileConnectivityClientPolicyOauth, error) {
+	return blockOf[APMProfileConnectivityClientPolicyOauth](o.node, "oauth")
+}
+
+// Servers returns servers. servers.
+func (o APMProfileConnectivityClientPolicy) Servers() (APMProfileConnectivityClientPolicyServers, error) {
+	return blockOf[APMProfileConnectivityClientPolicyServers](o.node, "servers")
+}
+
+// APMProfileConnectivityClientPolicyAndroidEcDeviceLockComplexity is a word of the method DeviceLockComplexity of [APMProfileConnectivityClientPolicyAndroidEc]. A device of a later version
+// can give another word.
+type APMProfileConnectivityClientPolicyAndroidEcDeviceLockComplexity string
+
+// The words that the catalogue has.
+const (
+	APMProfileConnectivityClientPolicyAndroidEcDeviceLockComplexityNone   APMProfileConnectivityClientPolicyAndroidEcDeviceLockComplexity = "none"
+	APMProfileConnectivityClientPolicyAndroidEcDeviceLockComplexityLow    APMProfileConnectivityClientPolicyAndroidEcDeviceLockComplexity = "low"
+	APMProfileConnectivityClientPolicyAndroidEcDeviceLockComplexityMedium APMProfileConnectivityClientPolicyAndroidEcDeviceLockComplexity = "medium"
+	APMProfileConnectivityClientPolicyAndroidEcDeviceLockComplexityHigh   APMProfileConnectivityClientPolicyAndroidEcDeviceLockComplexity = "high"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileConnectivityClientPolicyAndroidEcDeviceLockComplexity) Known() bool {
+	switch word {
+	case APMProfileConnectivityClientPolicyAndroidEcDeviceLockComplexityNone, APMProfileConnectivityClientPolicyAndroidEcDeviceLockComplexityLow, APMProfileConnectivityClientPolicyAndroidEcDeviceLockComplexityMedium, APMProfileConnectivityClientPolicyAndroidEcDeviceLockComplexityHigh:
+		return true
+	}
+	return false
+}
+
+// APMProfileConnectivityClientPolicyAndroidEcDeviceLockMethod is a word of the method DeviceLockMethod of [APMProfileConnectivityClientPolicyAndroidEc]. A device of a later version
+// can give another word.
+type APMProfileConnectivityClientPolicyAndroidEcDeviceLockMethod string
+
+// The words that the catalogue has.
+const (
+	APMProfileConnectivityClientPolicyAndroidEcDeviceLockMethodAlphabetic   APMProfileConnectivityClientPolicyAndroidEcDeviceLockMethod = "alphabetic"
+	APMProfileConnectivityClientPolicyAndroidEcDeviceLockMethodAlphanumeric APMProfileConnectivityClientPolicyAndroidEcDeviceLockMethod = "alphanumeric"
+	APMProfileConnectivityClientPolicyAndroidEcDeviceLockMethodAny          APMProfileConnectivityClientPolicyAndroidEcDeviceLockMethod = "any"
+	APMProfileConnectivityClientPolicyAndroidEcDeviceLockMethodNumeric      APMProfileConnectivityClientPolicyAndroidEcDeviceLockMethod = "numeric"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileConnectivityClientPolicyAndroidEcDeviceLockMethod) Known() bool {
+	switch word {
+	case APMProfileConnectivityClientPolicyAndroidEcDeviceLockMethodAlphabetic, APMProfileConnectivityClientPolicyAndroidEcDeviceLockMethodAlphanumeric, APMProfileConnectivityClientPolicyAndroidEcDeviceLockMethodAny, APMProfileConnectivityClientPolicyAndroidEcDeviceLockMethodNumeric:
+		return true
+	}
+	return false
+}
+
+// APMProfileConnectivityClientPolicyAndroidEcLogonMode is a word of the method LogonMode of [APMProfileConnectivityClientPolicyAndroidEc]. A device of a later version
+// can give another word.
+type APMProfileConnectivityClientPolicyAndroidEcLogonMode string
+
+// The words that the catalogue has.
+const (
+	APMProfileConnectivityClientPolicyAndroidEcLogonModeNative APMProfileConnectivityClientPolicyAndroidEcLogonMode = "native"
+	APMProfileConnectivityClientPolicyAndroidEcLogonModeWeb    APMProfileConnectivityClientPolicyAndroidEcLogonMode = "web"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileConnectivityClientPolicyAndroidEcLogonMode) Known() bool {
+	switch word {
+	case APMProfileConnectivityClientPolicyAndroidEcLogonModeNative, APMProfileConnectivityClientPolicyAndroidEcLogonModeWeb:
+		return true
+	}
+	return false
+}
+
+// APMProfileConnectivityClientPolicyAndroidEcSavePasswordMethod is a word of the method SavePasswordMethod of [APMProfileConnectivityClientPolicyAndroidEc]. A device of a later version
+// can give another word.
+type APMProfileConnectivityClientPolicyAndroidEcSavePasswordMethod string
+
+// The words that the catalogue has.
+const (
+	APMProfileConnectivityClientPolicyAndroidEcSavePasswordMethodDisk   APMProfileConnectivityClientPolicyAndroidEcSavePasswordMethod = "disk"
+	APMProfileConnectivityClientPolicyAndroidEcSavePasswordMethodMemory APMProfileConnectivityClientPolicyAndroidEcSavePasswordMethod = "memory"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileConnectivityClientPolicyAndroidEcSavePasswordMethod) Known() bool {
+	switch word {
+	case APMProfileConnectivityClientPolicyAndroidEcSavePasswordMethodDisk, APMProfileConnectivityClientPolicyAndroidEcSavePasswordMethodMemory:
+		return true
+	}
+	return false
+}
+
+// APMProfileConnectivityClientPolicyAndroidEc is an object of the kind apm/profile/connectivity/client-policy/android-ec.
+//
+// apm/profile/connectivity/client-policy/android-ec.
+//
+// Kind apm/profile/connectivity/client-policy/android-ec. Access: read.
+type APMProfileConnectivityClientPolicyAndroidEc struct{ node }
+
+// KindAPMProfileConnectivityClientPolicyAndroidEc is the kind of [APMProfileConnectivityClientPolicyAndroidEc], for a load.
+const KindAPMProfileConnectivityClientPolicyAndroidEc = "apm/profile/connectivity/client-policy/android-ec"
+
+// Kind returns apm/profile/connectivity/client-policy/android-ec.
+func (APMProfileConnectivityClientPolicyAndroidEc) Kind() string {
+	return KindAPMProfileConnectivityClientPolicyAndroidEc
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMProfileConnectivityClientPolicyAndroidEc) Ref() Ref[APMProfileConnectivityClientPolicyAndroidEc] {
+	return Ref[APMProfileConnectivityClientPolicyAndroidEc]{o.NativeKey()}
+}
+
+// DeviceLockComplexity returns device-lock-complexity. device-lock-complexity.
+func (o APMProfileConnectivityClientPolicyAndroidEc) DeviceLockComplexity() (APMProfileConnectivityClientPolicyAndroidEcDeviceLockComplexity, error) {
+	return word[APMProfileConnectivityClientPolicyAndroidEcDeviceLockComplexity](o.node, "device-lock-complexity")
+}
+
+// DeviceLockMethod returns device-lock-method. device-lock-method.
+func (o APMProfileConnectivityClientPolicyAndroidEc) DeviceLockMethod() (APMProfileConnectivityClientPolicyAndroidEcDeviceLockMethod, error) {
+	return word[APMProfileConnectivityClientPolicyAndroidEcDeviceLockMethod](o.node, "device-lock-method")
+}
+
+// EnableMobilesafe returns enable-mobilesafe. enable-mobilesafe.
+func (o APMProfileConnectivityClientPolicyAndroidEc) EnableMobilesafe() (bool, error) {
+	return flag(o.node, "enable-mobilesafe")
+}
+
+// EnforceDeviceLock returns enforce-device-lock. enforce-device-lock.
+func (o APMProfileConnectivityClientPolicyAndroidEc) EnforceDeviceLock() (bool, error) {
+	return flag(o.node, "enforce-device-lock")
+}
+
+// EnforceLogonMode returns enforce-logon-mode. enforce-logon-mode.
+func (o APMProfileConnectivityClientPolicyAndroidEc) EnforceLogonMode() (bool, error) {
+	return flag(o.node, "enforce-logon-mode")
+}
+
+// LogonMode returns logon-mode. logon-mode.
+func (o APMProfileConnectivityClientPolicyAndroidEc) LogonMode() (APMProfileConnectivityClientPolicyAndroidEcLogonMode, error) {
+	return word[APMProfileConnectivityClientPolicyAndroidEcLogonMode](o.node, "logon-mode")
+}
+
+// MaxInactivityTime returns max-inactivity-time. max-inactivity-time.
+func (o APMProfileConnectivityClientPolicyAndroidEc) MaxInactivityTime() (int64, error) {
+	return integer(o.node, "max-inactivity-time")
+}
+
+// MinPasscodeLength returns min-passcode-length. min-passcode-length.
+func (o APMProfileConnectivityClientPolicyAndroidEc) MinPasscodeLength() (int64, error) {
+	return integer(o.node, "min-passcode-length")
+}
+
+// MobilesafeServer returns mobilesafe-server. mobilesafe-server.
+func (o APMProfileConnectivityClientPolicyAndroidEc) MobilesafeServer() (string, error) {
+	return text(o.node, "mobilesafe-server")
+}
+
+// RequireDeviceAuth returns require-device-auth. require-device-auth.
+func (o APMProfileConnectivityClientPolicyAndroidEc) RequireDeviceAuth() (bool, error) {
+	return flag(o.node, "require-device-auth")
+}
+
+// SavePassword returns save-password. save-password.
+func (o APMProfileConnectivityClientPolicyAndroidEc) SavePassword() (bool, error) {
+	return flag(o.node, "save-password")
+}
+
+// SavePasswordMethod returns save-password-method. save-password-method.
+func (o APMProfileConnectivityClientPolicyAndroidEc) SavePasswordMethod() (APMProfileConnectivityClientPolicyAndroidEcSavePasswordMethod, error) {
+	return word[APMProfileConnectivityClientPolicyAndroidEcSavePasswordMethod](o.node, "save-password-method")
+}
+
+// SavePasswordTimeout returns save-password-timeout. save-password-timeout.
+func (o APMProfileConnectivityClientPolicyAndroidEc) SavePasswordTimeout() (int64, error) {
+	return integer(o.node, "save-password-timeout")
+}
+
+// APMProfileConnectivityClientPolicyAndroidEpDeviceLockMethod is a word of the method DeviceLockMethod of [APMProfileConnectivityClientPolicyAndroidEp]. A device of a later version
+// can give another word.
+type APMProfileConnectivityClientPolicyAndroidEpDeviceLockMethod string
+
+// The words that the catalogue has.
+const (
+	APMProfileConnectivityClientPolicyAndroidEpDeviceLockMethodAlphabetic   APMProfileConnectivityClientPolicyAndroidEpDeviceLockMethod = "alphabetic"
+	APMProfileConnectivityClientPolicyAndroidEpDeviceLockMethodAlphanumeric APMProfileConnectivityClientPolicyAndroidEpDeviceLockMethod = "alphanumeric"
+	APMProfileConnectivityClientPolicyAndroidEpDeviceLockMethodAny          APMProfileConnectivityClientPolicyAndroidEpDeviceLockMethod = "any"
+	APMProfileConnectivityClientPolicyAndroidEpDeviceLockMethodNumeric      APMProfileConnectivityClientPolicyAndroidEpDeviceLockMethod = "numeric"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileConnectivityClientPolicyAndroidEpDeviceLockMethod) Known() bool {
+	switch word {
+	case APMProfileConnectivityClientPolicyAndroidEpDeviceLockMethodAlphabetic, APMProfileConnectivityClientPolicyAndroidEpDeviceLockMethodAlphanumeric, APMProfileConnectivityClientPolicyAndroidEpDeviceLockMethodAny, APMProfileConnectivityClientPolicyAndroidEpDeviceLockMethodNumeric:
+		return true
+	}
+	return false
+}
+
+// APMProfileConnectivityClientPolicyAndroidEpLogonMode is a word of the method LogonMode of [APMProfileConnectivityClientPolicyAndroidEp]. A device of a later version
+// can give another word.
+type APMProfileConnectivityClientPolicyAndroidEpLogonMode string
+
+// The words that the catalogue has.
+const (
+	APMProfileConnectivityClientPolicyAndroidEpLogonModeNative APMProfileConnectivityClientPolicyAndroidEpLogonMode = "native"
+	APMProfileConnectivityClientPolicyAndroidEpLogonModeWeb    APMProfileConnectivityClientPolicyAndroidEpLogonMode = "web"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileConnectivityClientPolicyAndroidEpLogonMode) Known() bool {
+	switch word {
+	case APMProfileConnectivityClientPolicyAndroidEpLogonModeNative, APMProfileConnectivityClientPolicyAndroidEpLogonModeWeb:
+		return true
+	}
+	return false
+}
+
+// APMProfileConnectivityClientPolicyAndroidEpSavePasswordMethod is a word of the method SavePasswordMethod of [APMProfileConnectivityClientPolicyAndroidEp]. A device of a later version
+// can give another word.
+type APMProfileConnectivityClientPolicyAndroidEpSavePasswordMethod string
+
+// The words that the catalogue has.
+const (
+	APMProfileConnectivityClientPolicyAndroidEpSavePasswordMethodDisk   APMProfileConnectivityClientPolicyAndroidEpSavePasswordMethod = "disk"
+	APMProfileConnectivityClientPolicyAndroidEpSavePasswordMethodMemory APMProfileConnectivityClientPolicyAndroidEpSavePasswordMethod = "memory"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileConnectivityClientPolicyAndroidEpSavePasswordMethod) Known() bool {
+	switch word {
+	case APMProfileConnectivityClientPolicyAndroidEpSavePasswordMethodDisk, APMProfileConnectivityClientPolicyAndroidEpSavePasswordMethodMemory:
+		return true
+	}
+	return false
+}
+
+// APMProfileConnectivityClientPolicyAndroidEp is an object of the kind apm/profile/connectivity/client-policy/android-ep.
+//
+// apm/profile/connectivity/client-policy/android-ep.
+//
+// Kind apm/profile/connectivity/client-policy/android-ep. Access: read.
+type APMProfileConnectivityClientPolicyAndroidEp struct{ node }
+
+// KindAPMProfileConnectivityClientPolicyAndroidEp is the kind of [APMProfileConnectivityClientPolicyAndroidEp], for a load.
+const KindAPMProfileConnectivityClientPolicyAndroidEp = "apm/profile/connectivity/client-policy/android-ep"
+
+// Kind returns apm/profile/connectivity/client-policy/android-ep.
+func (APMProfileConnectivityClientPolicyAndroidEp) Kind() string {
+	return KindAPMProfileConnectivityClientPolicyAndroidEp
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMProfileConnectivityClientPolicyAndroidEp) Ref() Ref[APMProfileConnectivityClientPolicyAndroidEp] {
+	return Ref[APMProfileConnectivityClientPolicyAndroidEp]{o.NativeKey()}
+}
+
+// DeviceLockMethod returns device-lock-method. device-lock-method.
+func (o APMProfileConnectivityClientPolicyAndroidEp) DeviceLockMethod() (APMProfileConnectivityClientPolicyAndroidEpDeviceLockMethod, error) {
+	return word[APMProfileConnectivityClientPolicyAndroidEpDeviceLockMethod](o.node, "device-lock-method")
+}
+
+// EnableMobilesafe returns enable-mobilesafe. enable-mobilesafe.
+func (o APMProfileConnectivityClientPolicyAndroidEp) EnableMobilesafe() (bool, error) {
+	return flag(o.node, "enable-mobilesafe")
+}
+
+// EnforceDeviceLock returns enforce-device-lock. enforce-device-lock.
+func (o APMProfileConnectivityClientPolicyAndroidEp) EnforceDeviceLock() (bool, error) {
+	return flag(o.node, "enforce-device-lock")
+}
+
+// EnforceLogonMode returns enforce-logon-mode. enforce-logon-mode.
+func (o APMProfileConnectivityClientPolicyAndroidEp) EnforceLogonMode() (bool, error) {
+	return flag(o.node, "enforce-logon-mode")
+}
+
+// LogonMode returns logon-mode. logon-mode.
+func (o APMProfileConnectivityClientPolicyAndroidEp) LogonMode() (APMProfileConnectivityClientPolicyAndroidEpLogonMode, error) {
+	return word[APMProfileConnectivityClientPolicyAndroidEpLogonMode](o.node, "logon-mode")
+}
+
+// MaxInactivityTime returns max-inactivity-time. max-inactivity-time.
+func (o APMProfileConnectivityClientPolicyAndroidEp) MaxInactivityTime() (int64, error) {
+	return integer(o.node, "max-inactivity-time")
+}
+
+// MinPasscodeLength returns min-passcode-length. min-passcode-length.
+func (o APMProfileConnectivityClientPolicyAndroidEp) MinPasscodeLength() (int64, error) {
+	return integer(o.node, "min-passcode-length")
+}
+
+// MobilesafeServer returns mobilesafe-server. mobilesafe-server.
+func (o APMProfileConnectivityClientPolicyAndroidEp) MobilesafeServer() (string, error) {
+	return text(o.node, "mobilesafe-server")
+}
+
+// SavePassword returns save-password. save-password.
+func (o APMProfileConnectivityClientPolicyAndroidEp) SavePassword() (bool, error) {
+	return flag(o.node, "save-password")
+}
+
+// SavePasswordMethod returns save-password-method. save-password-method.
+func (o APMProfileConnectivityClientPolicyAndroidEp) SavePasswordMethod() (APMProfileConnectivityClientPolicyAndroidEpSavePasswordMethod, error) {
+	return word[APMProfileConnectivityClientPolicyAndroidEpSavePasswordMethod](o.node, "save-password-method")
+}
+
+// SavePasswordTimeout returns save-password-timeout. save-password-timeout.
+func (o APMProfileConnectivityClientPolicyAndroidEp) SavePasswordTimeout() (int64, error) {
+	return integer(o.node, "save-password-timeout")
+}
+
+// APMProfileConnectivityClientPolicyChromeosEcLogonMode is a word of the method LogonMode of [APMProfileConnectivityClientPolicyChromeosEc]. A device of a later version
+// can give another word.
+type APMProfileConnectivityClientPolicyChromeosEcLogonMode string
+
+// The words that the catalogue has.
+const (
+	APMProfileConnectivityClientPolicyChromeosEcLogonModeNative APMProfileConnectivityClientPolicyChromeosEcLogonMode = "native"
+	APMProfileConnectivityClientPolicyChromeosEcLogonModeWeb    APMProfileConnectivityClientPolicyChromeosEcLogonMode = "web"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileConnectivityClientPolicyChromeosEcLogonMode) Known() bool {
+	switch word {
+	case APMProfileConnectivityClientPolicyChromeosEcLogonModeNative, APMProfileConnectivityClientPolicyChromeosEcLogonModeWeb:
+		return true
+	}
+	return false
+}
+
+// APMProfileConnectivityClientPolicyChromeosEcSavePasswordMethod is a word of the method SavePasswordMethod of [APMProfileConnectivityClientPolicyChromeosEc]. A device of a later version
+// can give another word.
+type APMProfileConnectivityClientPolicyChromeosEcSavePasswordMethod string
+
+// The words that the catalogue has.
+const (
+	APMProfileConnectivityClientPolicyChromeosEcSavePasswordMethodDisk   APMProfileConnectivityClientPolicyChromeosEcSavePasswordMethod = "disk"
+	APMProfileConnectivityClientPolicyChromeosEcSavePasswordMethodMemory APMProfileConnectivityClientPolicyChromeosEcSavePasswordMethod = "memory"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileConnectivityClientPolicyChromeosEcSavePasswordMethod) Known() bool {
+	switch word {
+	case APMProfileConnectivityClientPolicyChromeosEcSavePasswordMethodDisk, APMProfileConnectivityClientPolicyChromeosEcSavePasswordMethodMemory:
+		return true
+	}
+	return false
+}
+
+// APMProfileConnectivityClientPolicyChromeosEc is an object of the kind apm/profile/connectivity/client-policy/chromeos-ec.
+//
+// apm/profile/connectivity/client-policy/chromeos-ec.
+//
+// Kind apm/profile/connectivity/client-policy/chromeos-ec. Access: read.
+type APMProfileConnectivityClientPolicyChromeosEc struct{ node }
+
+// KindAPMProfileConnectivityClientPolicyChromeosEc is the kind of [APMProfileConnectivityClientPolicyChromeosEc], for a load.
+const KindAPMProfileConnectivityClientPolicyChromeosEc = "apm/profile/connectivity/client-policy/chromeos-ec"
+
+// Kind returns apm/profile/connectivity/client-policy/chromeos-ec.
+func (APMProfileConnectivityClientPolicyChromeosEc) Kind() string {
+	return KindAPMProfileConnectivityClientPolicyChromeosEc
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMProfileConnectivityClientPolicyChromeosEc) Ref() Ref[APMProfileConnectivityClientPolicyChromeosEc] {
+	return Ref[APMProfileConnectivityClientPolicyChromeosEc]{o.NativeKey()}
+}
+
+// EnforceLogonMode returns enforce-logon-mode. enforce-logon-mode.
+func (o APMProfileConnectivityClientPolicyChromeosEc) EnforceLogonMode() (bool, error) {
+	return flag(o.node, "enforce-logon-mode")
+}
+
+// LogonMode returns logon-mode. logon-mode.
+func (o APMProfileConnectivityClientPolicyChromeosEc) LogonMode() (APMProfileConnectivityClientPolicyChromeosEcLogonMode, error) {
+	return word[APMProfileConnectivityClientPolicyChromeosEcLogonMode](o.node, "logon-mode")
+}
+
+// SavePassword returns save-password. save-password.
+func (o APMProfileConnectivityClientPolicyChromeosEc) SavePassword() (bool, error) {
+	return flag(o.node, "save-password")
+}
+
+// SavePasswordMethod returns save-password-method. save-password-method.
+func (o APMProfileConnectivityClientPolicyChromeosEc) SavePasswordMethod() (APMProfileConnectivityClientPolicyChromeosEcSavePasswordMethod, error) {
+	return word[APMProfileConnectivityClientPolicyChromeosEcSavePasswordMethod](o.node, "save-password-method")
+}
+
+// SavePasswordTimeout returns save-password-timeout. save-password-timeout.
+func (o APMProfileConnectivityClientPolicyChromeosEc) SavePasswordTimeout() (int64, error) {
+	return integer(o.node, "save-password-timeout")
+}
+
+// APMProfileConnectivityClientPolicyEcComponentUpdate is a word of the method ComponentUpdate of [APMProfileConnectivityClientPolicyEc]. A device of a later version
+// can give another word.
+type APMProfileConnectivityClientPolicyEcComponentUpdate string
+
+// The words that the catalogue has.
+const (
+	APMProfileConnectivityClientPolicyEcComponentUpdateYes    APMProfileConnectivityClientPolicyEcComponentUpdate = "yes"
+	APMProfileConnectivityClientPolicyEcComponentUpdatePrompt APMProfileConnectivityClientPolicyEcComponentUpdate = "prompt"
+	APMProfileConnectivityClientPolicyEcComponentUpdateNo     APMProfileConnectivityClientPolicyEcComponentUpdate = "no"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileConnectivityClientPolicyEcComponentUpdate) Known() bool {
+	switch word {
+	case APMProfileConnectivityClientPolicyEcComponentUpdateYes, APMProfileConnectivityClientPolicyEcComponentUpdatePrompt, APMProfileConnectivityClientPolicyEcComponentUpdateNo:
+		return true
+	}
+	return false
+}
+
+// APMProfileConnectivityClientPolicyEcSavePasswordMethod is a word of the method SavePasswordMethod of [APMProfileConnectivityClientPolicyEc]. A device of a later version
+// can give another word.
+type APMProfileConnectivityClientPolicyEcSavePasswordMethod string
+
+// The words that the catalogue has.
+const (
+	APMProfileConnectivityClientPolicyEcSavePasswordMethodDisk   APMProfileConnectivityClientPolicyEcSavePasswordMethod = "disk"
+	APMProfileConnectivityClientPolicyEcSavePasswordMethodMemory APMProfileConnectivityClientPolicyEcSavePasswordMethod = "memory"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileConnectivityClientPolicyEcSavePasswordMethod) Known() bool {
+	switch word {
+	case APMProfileConnectivityClientPolicyEcSavePasswordMethodDisk, APMProfileConnectivityClientPolicyEcSavePasswordMethodMemory:
+		return true
+	}
+	return false
+}
+
+// APMProfileConnectivityClientPolicyEc is an object of the kind apm/profile/connectivity/client-policy/ec.
+//
+// apm/profile/connectivity/client-policy/ec.
+//
+// Kind apm/profile/connectivity/client-policy/ec. Access: read.
+type APMProfileConnectivityClientPolicyEc struct{ node }
+
+// KindAPMProfileConnectivityClientPolicyEc is the kind of [APMProfileConnectivityClientPolicyEc], for a load.
+const KindAPMProfileConnectivityClientPolicyEc = "apm/profile/connectivity/client-policy/ec"
+
+// Kind returns apm/profile/connectivity/client-policy/ec.
+func (APMProfileConnectivityClientPolicyEc) Kind() string {
+	return KindAPMProfileConnectivityClientPolicyEc
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMProfileConnectivityClientPolicyEc) Ref() Ref[APMProfileConnectivityClientPolicyEc] {
+	return Ref[APMProfileConnectivityClientPolicyEc]{o.NativeKey()}
+}
+
+// ComponentUpdate returns component-update. component-update.
+func (o APMProfileConnectivityClientPolicyEc) ComponentUpdate() (APMProfileConnectivityClientPolicyEcComponentUpdate, error) {
+	return word[APMProfileConnectivityClientPolicyEcComponentUpdate](o.node, "component-update")
+}
+
+// EnableSystemBrowser returns enable-system-browser. enable-system-browser.
+func (o APMProfileConnectivityClientPolicyEc) EnableSystemBrowser() (bool, error) {
+	return flag(o.node, "enable-system-browser")
+}
+
+// LocationDNS returns location-dns. location-dns.
+func (o APMProfileConnectivityClientPolicyEc) LocationDNS() ([]string, error) {
+	return list(o.node, "location-dns", asWord[string])
+}
+
+// ReuseWinlogonCreds returns reuse-winlogon-creds. reuse-winlogon-creds.
+func (o APMProfileConnectivityClientPolicyEc) ReuseWinlogonCreds() (bool, error) {
+	return flag(o.node, "reuse-winlogon-creds")
+}
+
+// ReuseWinlogonSession returns reuse-winlogon-session. reuse-winlogon-session.
+func (o APMProfileConnectivityClientPolicyEc) ReuseWinlogonSession() (bool, error) {
+	return flag(o.node, "reuse-winlogon-session")
+}
+
+// RunLogoffScript returns run-logoff-script. run-logoff-script.
+func (o APMProfileConnectivityClientPolicyEc) RunLogoffScript() (bool, error) {
+	return flag(o.node, "run-logoff-script")
+}
+
+// SavePassword returns save-password. save-password.
+func (o APMProfileConnectivityClientPolicyEc) SavePassword() (bool, error) {
+	return flag(o.node, "save-password")
+}
+
+// SavePasswordMethod returns save-password-method. save-password-method.
+func (o APMProfileConnectivityClientPolicyEc) SavePasswordMethod() (APMProfileConnectivityClientPolicyEcSavePasswordMethod, error) {
+	return word[APMProfileConnectivityClientPolicyEcSavePasswordMethod](o.node, "save-password-method")
+}
+
+// SavePasswordTimeout returns save-password-timeout. save-password-timeout.
+func (o APMProfileConnectivityClientPolicyEc) SavePasswordTimeout() (int64, error) {
+	return integer(o.node, "save-password-timeout")
+}
+
+// SaveServersOnExit returns save-servers-on-exit. save-servers-on-exit.
+func (o APMProfileConnectivityClientPolicyEc) SaveServersOnExit() (bool, error) {
+	return flag(o.node, "save-servers-on-exit")
+}
+
+// WarnBeforeScriptLaunch returns warn-before-script-launch. warn-before-script-launch.
+func (o APMProfileConnectivityClientPolicyEc) WarnBeforeScriptLaunch() (bool, error) {
+	return flag(o.node, "warn-before-script-launch")
+}
+
+// APMProfileConnectivityClientPolicyIosEcLogonMode is a word of the method LogonMode of [APMProfileConnectivityClientPolicyIosEc]. A device of a later version
+// can give another word.
+type APMProfileConnectivityClientPolicyIosEcLogonMode string
+
+// The words that the catalogue has.
+const (
+	APMProfileConnectivityClientPolicyIosEcLogonModeNative APMProfileConnectivityClientPolicyIosEcLogonMode = "native"
+	APMProfileConnectivityClientPolicyIosEcLogonModeWeb    APMProfileConnectivityClientPolicyIosEcLogonMode = "web"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileConnectivityClientPolicyIosEcLogonMode) Known() bool {
+	switch word {
+	case APMProfileConnectivityClientPolicyIosEcLogonModeNative, APMProfileConnectivityClientPolicyIosEcLogonModeWeb:
+		return true
+	}
+	return false
+}
+
+// APMProfileConnectivityClientPolicyIosEcSavePasswordMethod is a word of the method SavePasswordMethod of [APMProfileConnectivityClientPolicyIosEc]. A device of a later version
+// can give another word.
+type APMProfileConnectivityClientPolicyIosEcSavePasswordMethod string
+
+// The words that the catalogue has.
+const (
+	APMProfileConnectivityClientPolicyIosEcSavePasswordMethodDisk   APMProfileConnectivityClientPolicyIosEcSavePasswordMethod = "disk"
+	APMProfileConnectivityClientPolicyIosEcSavePasswordMethodMemory APMProfileConnectivityClientPolicyIosEcSavePasswordMethod = "memory"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileConnectivityClientPolicyIosEcSavePasswordMethod) Known() bool {
+	switch word {
+	case APMProfileConnectivityClientPolicyIosEcSavePasswordMethodDisk, APMProfileConnectivityClientPolicyIosEcSavePasswordMethodMemory:
+		return true
+	}
+	return false
+}
+
+// APMProfileConnectivityClientPolicyIosEc is an object of the kind apm/profile/connectivity/client-policy/ios-ec.
+//
+// apm/profile/connectivity/client-policy/ios-ec.
+//
+// Kind apm/profile/connectivity/client-policy/ios-ec. Access: read.
+type APMProfileConnectivityClientPolicyIosEc struct{ node }
+
+// KindAPMProfileConnectivityClientPolicyIosEc is the kind of [APMProfileConnectivityClientPolicyIosEc], for a load.
+const KindAPMProfileConnectivityClientPolicyIosEc = "apm/profile/connectivity/client-policy/ios-ec"
+
+// Kind returns apm/profile/connectivity/client-policy/ios-ec.
+func (APMProfileConnectivityClientPolicyIosEc) Kind() string {
+	return KindAPMProfileConnectivityClientPolicyIosEc
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMProfileConnectivityClientPolicyIosEc) Ref() Ref[APMProfileConnectivityClientPolicyIosEc] {
+	return Ref[APMProfileConnectivityClientPolicyIosEc]{o.NativeKey()}
+}
+
+// EnableMobilesafe returns enable-mobilesafe. enable-mobilesafe.
+func (o APMProfileConnectivityClientPolicyIosEc) EnableMobilesafe() (bool, error) {
+	return flag(o.node, "enable-mobilesafe")
+}
+
+// EnforceLogonMode returns enforce-logon-mode. enforce-logon-mode.
+func (o APMProfileConnectivityClientPolicyIosEc) EnforceLogonMode() (bool, error) {
+	return flag(o.node, "enforce-logon-mode")
+}
+
+// LogonMode returns logon-mode. logon-mode.
+func (o APMProfileConnectivityClientPolicyIosEc) LogonMode() (APMProfileConnectivityClientPolicyIosEcLogonMode, error) {
+	return word[APMProfileConnectivityClientPolicyIosEcLogonMode](o.node, "logon-mode")
+}
+
+// MobilesafeServer returns mobilesafe-server. mobilesafe-server.
+func (o APMProfileConnectivityClientPolicyIosEc) MobilesafeServer() (string, error) {
+	return text(o.node, "mobilesafe-server")
+}
+
+// RequireDeviceAuth returns require-device-auth. require-device-auth.
+func (o APMProfileConnectivityClientPolicyIosEc) RequireDeviceAuth() (bool, error) {
+	return flag(o.node, "require-device-auth")
+}
+
+// SavePassword returns save-password. save-password.
+func (o APMProfileConnectivityClientPolicyIosEc) SavePassword() (bool, error) {
+	return flag(o.node, "save-password")
+}
+
+// SavePasswordMethod returns save-password-method. save-password-method.
+func (o APMProfileConnectivityClientPolicyIosEc) SavePasswordMethod() (APMProfileConnectivityClientPolicyIosEcSavePasswordMethod, error) {
+	return word[APMProfileConnectivityClientPolicyIosEcSavePasswordMethod](o.node, "save-password-method")
+}
+
+// SavePasswordTimeout returns save-password-timeout. save-password-timeout.
+func (o APMProfileConnectivityClientPolicyIosEc) SavePasswordTimeout() (int64, error) {
+	return integer(o.node, "save-password-timeout")
+}
+
+// VodDisconnectTimeout returns vod-disconnect-timeout. vod-disconnect-timeout.
+func (o APMProfileConnectivityClientPolicyIosEc) VodDisconnectTimeout() (int64, error) {
+	return integer(o.node, "vod-disconnect-timeout")
+}
+
+// APMProfileConnectivityClientPolicyIosEpLogonMode is a word of the method LogonMode of [APMProfileConnectivityClientPolicyIosEp]. A device of a later version
+// can give another word.
+type APMProfileConnectivityClientPolicyIosEpLogonMode string
+
+// The words that the catalogue has.
+const (
+	APMProfileConnectivityClientPolicyIosEpLogonModeNative APMProfileConnectivityClientPolicyIosEpLogonMode = "native"
+	APMProfileConnectivityClientPolicyIosEpLogonModeWeb    APMProfileConnectivityClientPolicyIosEpLogonMode = "web"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileConnectivityClientPolicyIosEpLogonMode) Known() bool {
+	switch word {
+	case APMProfileConnectivityClientPolicyIosEpLogonModeNative, APMProfileConnectivityClientPolicyIosEpLogonModeWeb:
+		return true
+	}
+	return false
+}
+
+// APMProfileConnectivityClientPolicyIosEpSavePasswordMethod is a word of the method SavePasswordMethod of [APMProfileConnectivityClientPolicyIosEp]. A device of a later version
+// can give another word.
+type APMProfileConnectivityClientPolicyIosEpSavePasswordMethod string
+
+// The words that the catalogue has.
+const (
+	APMProfileConnectivityClientPolicyIosEpSavePasswordMethodDisk   APMProfileConnectivityClientPolicyIosEpSavePasswordMethod = "disk"
+	APMProfileConnectivityClientPolicyIosEpSavePasswordMethodMemory APMProfileConnectivityClientPolicyIosEpSavePasswordMethod = "memory"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileConnectivityClientPolicyIosEpSavePasswordMethod) Known() bool {
+	switch word {
+	case APMProfileConnectivityClientPolicyIosEpSavePasswordMethodDisk, APMProfileConnectivityClientPolicyIosEpSavePasswordMethodMemory:
+		return true
+	}
+	return false
+}
+
+// APMProfileConnectivityClientPolicyIosEp is an object of the kind apm/profile/connectivity/client-policy/ios-ep.
+//
+// apm/profile/connectivity/client-policy/ios-ep.
+//
+// Kind apm/profile/connectivity/client-policy/ios-ep. Access: read.
+type APMProfileConnectivityClientPolicyIosEp struct{ node }
+
+// KindAPMProfileConnectivityClientPolicyIosEp is the kind of [APMProfileConnectivityClientPolicyIosEp], for a load.
+const KindAPMProfileConnectivityClientPolicyIosEp = "apm/profile/connectivity/client-policy/ios-ep"
+
+// Kind returns apm/profile/connectivity/client-policy/ios-ep.
+func (APMProfileConnectivityClientPolicyIosEp) Kind() string {
+	return KindAPMProfileConnectivityClientPolicyIosEp
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMProfileConnectivityClientPolicyIosEp) Ref() Ref[APMProfileConnectivityClientPolicyIosEp] {
+	return Ref[APMProfileConnectivityClientPolicyIosEp]{o.NativeKey()}
+}
+
+// EnableMobilesafe returns enable-mobilesafe. enable-mobilesafe.
+func (o APMProfileConnectivityClientPolicyIosEp) EnableMobilesafe() (bool, error) {
+	return flag(o.node, "enable-mobilesafe")
+}
+
+// EnforceLogonMode returns enforce-logon-mode. enforce-logon-mode.
+func (o APMProfileConnectivityClientPolicyIosEp) EnforceLogonMode() (bool, error) {
+	return flag(o.node, "enforce-logon-mode")
+}
+
+// EnforcePinLock returns enforce-pin-lock. enforce-pin-lock.
+func (o APMProfileConnectivityClientPolicyIosEp) EnforcePinLock() (bool, error) {
+	return flag(o.node, "enforce-pin-lock")
+}
+
+// LogonMode returns logon-mode. logon-mode.
+func (o APMProfileConnectivityClientPolicyIosEp) LogonMode() (APMProfileConnectivityClientPolicyIosEpLogonMode, error) {
+	return word[APMProfileConnectivityClientPolicyIosEpLogonMode](o.node, "logon-mode")
+}
+
+// MaxGracePeriod returns max-grace-period. max-grace-period.
+func (o APMProfileConnectivityClientPolicyIosEp) MaxGracePeriod() (int64, error) {
+	return integer(o.node, "max-grace-period")
+}
+
+// MobilesafeServer returns mobilesafe-server. mobilesafe-server.
+func (o APMProfileConnectivityClientPolicyIosEp) MobilesafeServer() (string, error) {
+	return text(o.node, "mobilesafe-server")
+}
+
+// SavePassword returns save-password. save-password.
+func (o APMProfileConnectivityClientPolicyIosEp) SavePassword() (bool, error) {
+	return flag(o.node, "save-password")
+}
+
+// SavePasswordMethod returns save-password-method. save-password-method.
+func (o APMProfileConnectivityClientPolicyIosEp) SavePasswordMethod() (APMProfileConnectivityClientPolicyIosEpSavePasswordMethod, error) {
+	return word[APMProfileConnectivityClientPolicyIosEpSavePasswordMethod](o.node, "save-password-method")
+}
+
+// SavePasswordTimeout returns save-password-timeout. save-password-timeout.
+func (o APMProfileConnectivityClientPolicyIosEp) SavePasswordTimeout() (int64, error) {
+	return integer(o.node, "save-password-timeout")
+}
+
+// APMProfileConnectivityClientPolicyMacosEcComponentUpdate is a word of the method ComponentUpdate of [APMProfileConnectivityClientPolicyMacosEc]. A device of a later version
+// can give another word.
+type APMProfileConnectivityClientPolicyMacosEcComponentUpdate string
+
+// The words that the catalogue has.
+const (
+	APMProfileConnectivityClientPolicyMacosEcComponentUpdateYes    APMProfileConnectivityClientPolicyMacosEcComponentUpdate = "yes"
+	APMProfileConnectivityClientPolicyMacosEcComponentUpdatePrompt APMProfileConnectivityClientPolicyMacosEcComponentUpdate = "prompt"
+	APMProfileConnectivityClientPolicyMacosEcComponentUpdateNo     APMProfileConnectivityClientPolicyMacosEcComponentUpdate = "no"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileConnectivityClientPolicyMacosEcComponentUpdate) Known() bool {
+	switch word {
+	case APMProfileConnectivityClientPolicyMacosEcComponentUpdateYes, APMProfileConnectivityClientPolicyMacosEcComponentUpdatePrompt, APMProfileConnectivityClientPolicyMacosEcComponentUpdateNo:
+		return true
+	}
+	return false
+}
+
+// APMProfileConnectivityClientPolicyMacosEcLogonMode is a word of the method LogonMode of [APMProfileConnectivityClientPolicyMacosEc]. A device of a later version
+// can give another word.
+type APMProfileConnectivityClientPolicyMacosEcLogonMode string
+
+// The words that the catalogue has.
+const (
+	APMProfileConnectivityClientPolicyMacosEcLogonModeNative APMProfileConnectivityClientPolicyMacosEcLogonMode = "native"
+	APMProfileConnectivityClientPolicyMacosEcLogonModeWeb    APMProfileConnectivityClientPolicyMacosEcLogonMode = "web"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileConnectivityClientPolicyMacosEcLogonMode) Known() bool {
+	switch word {
+	case APMProfileConnectivityClientPolicyMacosEcLogonModeNative, APMProfileConnectivityClientPolicyMacosEcLogonModeWeb:
+		return true
+	}
+	return false
+}
+
+// APMProfileConnectivityClientPolicyMacosEcSavePasswordMethod is a word of the method SavePasswordMethod of [APMProfileConnectivityClientPolicyMacosEc]. A device of a later version
+// can give another word.
+type APMProfileConnectivityClientPolicyMacosEcSavePasswordMethod string
+
+// The words that the catalogue has.
+const (
+	APMProfileConnectivityClientPolicyMacosEcSavePasswordMethodDisk   APMProfileConnectivityClientPolicyMacosEcSavePasswordMethod = "disk"
+	APMProfileConnectivityClientPolicyMacosEcSavePasswordMethodMemory APMProfileConnectivityClientPolicyMacosEcSavePasswordMethod = "memory"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMProfileConnectivityClientPolicyMacosEcSavePasswordMethod) Known() bool {
+	switch word {
+	case APMProfileConnectivityClientPolicyMacosEcSavePasswordMethodDisk, APMProfileConnectivityClientPolicyMacosEcSavePasswordMethodMemory:
+		return true
+	}
+	return false
+}
+
+// APMProfileConnectivityClientPolicyMacosEc is an object of the kind apm/profile/connectivity/client-policy/macos-ec.
+//
+// apm/profile/connectivity/client-policy/macos-ec.
+//
+// Kind apm/profile/connectivity/client-policy/macos-ec. Access: read.
+type APMProfileConnectivityClientPolicyMacosEc struct{ node }
+
+// KindAPMProfileConnectivityClientPolicyMacosEc is the kind of [APMProfileConnectivityClientPolicyMacosEc], for a load.
+const KindAPMProfileConnectivityClientPolicyMacosEc = "apm/profile/connectivity/client-policy/macos-ec"
+
+// Kind returns apm/profile/connectivity/client-policy/macos-ec.
+func (APMProfileConnectivityClientPolicyMacosEc) Kind() string {
+	return KindAPMProfileConnectivityClientPolicyMacosEc
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMProfileConnectivityClientPolicyMacosEc) Ref() Ref[APMProfileConnectivityClientPolicyMacosEc] {
+	return Ref[APMProfileConnectivityClientPolicyMacosEc]{o.NativeKey()}
+}
+
+// ComponentUpdate returns component-update. component-update.
+func (o APMProfileConnectivityClientPolicyMacosEc) ComponentUpdate() (APMProfileConnectivityClientPolicyMacosEcComponentUpdate, error) {
+	return word[APMProfileConnectivityClientPolicyMacosEcComponentUpdate](o.node, "component-update")
+}
+
+// EnforceLogonMode returns enforce-logon-mode. enforce-logon-mode.
+func (o APMProfileConnectivityClientPolicyMacosEc) EnforceLogonMode() (bool, error) {
+	return flag(o.node, "enforce-logon-mode")
+}
+
+// LocationDNS returns location-dns. location-dns.
+func (o APMProfileConnectivityClientPolicyMacosEc) LocationDNS() ([]string, error) {
+	return list(o.node, "location-dns", asWord[string])
+}
+
+// LogonMode returns logon-mode. logon-mode.
+func (o APMProfileConnectivityClientPolicyMacosEc) LogonMode() (APMProfileConnectivityClientPolicyMacosEcLogonMode, error) {
+	return word[APMProfileConnectivityClientPolicyMacosEcLogonMode](o.node, "logon-mode")
+}
+
+// SavePassword returns save-password. save-password.
+func (o APMProfileConnectivityClientPolicyMacosEc) SavePassword() (bool, error) {
+	return flag(o.node, "save-password")
+}
+
+// SavePasswordMethod returns save-password-method. save-password-method.
+func (o APMProfileConnectivityClientPolicyMacosEc) SavePasswordMethod() (APMProfileConnectivityClientPolicyMacosEcSavePasswordMethod, error) {
+	return word[APMProfileConnectivityClientPolicyMacosEcSavePasswordMethod](o.node, "save-password-method")
+}
+
+// SavePasswordTimeout returns save-password-timeout. save-password-timeout.
+func (o APMProfileConnectivityClientPolicyMacosEc) SavePasswordTimeout() (int64, error) {
+	return integer(o.node, "save-password-timeout")
+}
+
+// APMProfileConnectivityClientPolicyOauth is an object of the kind apm/profile/connectivity/client-policy/oauth.
+//
+// apm/profile/connectivity/client-policy/oauth.
+//
+// Kind apm/profile/connectivity/client-policy/oauth. Access: read.
+type APMProfileConnectivityClientPolicyOauth struct{ node }
+
+// KindAPMProfileConnectivityClientPolicyOauth is the kind of [APMProfileConnectivityClientPolicyOauth], for a load.
+const KindAPMProfileConnectivityClientPolicyOauth = "apm/profile/connectivity/client-policy/oauth"
+
+// Kind returns apm/profile/connectivity/client-policy/oauth.
+func (APMProfileConnectivityClientPolicyOauth) Kind() string {
+	return KindAPMProfileConnectivityClientPolicyOauth
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMProfileConnectivityClientPolicyOauth) Ref() Ref[APMProfileConnectivityClientPolicyOauth] {
+	return Ref[APMProfileConnectivityClientPolicyOauth]{o.NativeKey()}
+}
+
+// ClientID returns client-id. client-id.
+func (o APMProfileConnectivityClientPolicyOauth) ClientID() (string, error) {
+	return text(o.node, "client-id")
+}
+
+// DoneURI returns done-uri. done-uri.
+func (o APMProfileConnectivityClientPolicyOauth) DoneURI() (string, error) {
+	return text(o.node, "done-uri")
+}
+
+// ProviderNameLink returns the link of [APMProfileConnectivityClientPolicyOauth.ProviderName] with its state.
+func (o APMProfileConnectivityClientPolicyOauth) ProviderNameLink() Link[APMAAAOauthProvider] {
+	return linkOf[APMAAAOauthProvider](o.node, "provider-name")
+}
+
+// ProviderName follows the link provider-name. provider-name.
+func (o APMProfileConnectivityClientPolicyOauth) ProviderName() (APMAAAOauthProvider, error) {
+	return o.ProviderNameLink().Get()
+}
+
+// ScopesLink returns the link of [APMProfileConnectivityClientPolicyOauth.Scopes] with its state.
+func (o APMProfileConnectivityClientPolicyOauth) ScopesLink() Link[APMOauthOauthScope] {
+	return linkOf[APMOauthOauthScope](o.node, "scopes")
+}
+
+// Scopes follows the link scopes. scopes.
+func (o APMProfileConnectivityClientPolicyOauth) Scopes() (APMOauthOauthScope, error) {
+	return o.ScopesLink().Get()
+}
+
+// APMProfileConnectivityClientPolicyServers is an object of the kind apm/profile/connectivity/client-policy/servers.
+//
+// apm/profile/connectivity/client-policy/servers.
+//
+// Kind apm/profile/connectivity/client-policy/servers. Access: read.
+type APMProfileConnectivityClientPolicyServers struct{ node }
+
+// KindAPMProfileConnectivityClientPolicyServers is the kind of [APMProfileConnectivityClientPolicyServers], for a load.
+const KindAPMProfileConnectivityClientPolicyServers = "apm/profile/connectivity/client-policy/servers"
+
+// Kind returns apm/profile/connectivity/client-policy/servers.
+func (APMProfileConnectivityClientPolicyServers) Kind() string {
+	return KindAPMProfileConnectivityClientPolicyServers
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMProfileConnectivityClientPolicyServers) Ref() Ref[APMProfileConnectivityClientPolicyServers] {
+	return Ref[APMProfileConnectivityClientPolicyServers]{o.NativeKey()}
+}
+
+// Alias returns alias. alias.
+func (o APMProfileConnectivityClientPolicyServers) Alias() (string, error) {
+	return text(o.node, "alias")
+}
+
+// Host returns host. host.
+func (o APMProfileConnectivityClientPolicyServers) Host() (string, error) {
+	return text(o.node, "host")
 }
 
 // APMProfileEca is an object of the kind apm/profile/eca.
@@ -16043,6 +19239,39 @@ func (o APMResourceIpv6Leasepool) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
 }
 
+// Members returns the parts members. members.
+func (o APMResourceIpv6Leasepool) Members() (Parts[APMResourceIpv6LeasepoolMember], error) {
+	return partsOf[APMResourceIpv6LeasepoolMember](o.node, "members")
+}
+
+// APMResourceIpv6LeasepoolMember is an object of the kind apm/resource/ipv6-leasepool/members.
+//
+// apm/resource/ipv6-leasepool/members.
+//
+// Kind apm/resource/ipv6-leasepool/members. Access: read.
+type APMResourceIpv6LeasepoolMember struct{ node }
+
+// KindAPMResourceIpv6LeasepoolMember is the kind of [APMResourceIpv6LeasepoolMember], for a load.
+const KindAPMResourceIpv6LeasepoolMember = "apm/resource/ipv6-leasepool/members"
+
+// Kind returns apm/resource/ipv6-leasepool/members.
+func (APMResourceIpv6LeasepoolMember) Kind() string { return KindAPMResourceIpv6LeasepoolMember }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMResourceIpv6LeasepoolMember) Ref() Ref[APMResourceIpv6LeasepoolMember] {
+	return Ref[APMResourceIpv6LeasepoolMember]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMResourceIpv6LeasepoolMember.AppService] with its state.
+func (o APMResourceIpv6LeasepoolMember) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMResourceIpv6LeasepoolMember) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
 // APMResourceLeasepool is an object of the kind apm/resource/leasepool.
 //
 // apm/resource/leasepool.
@@ -16086,6 +19315,39 @@ func (o APMResourceLeasepool) TmPartitionLink() Link[AuthPartition] {
 
 // TmPartition follows the link tm-partition. tm-partition.
 func (o APMResourceLeasepool) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// Members returns the parts members. members.
+func (o APMResourceLeasepool) Members() (Parts[APMResourceLeasepoolMember], error) {
+	return partsOf[APMResourceLeasepoolMember](o.node, "members")
+}
+
+// APMResourceLeasepoolMember is an object of the kind apm/resource/leasepool/members.
+//
+// apm/resource/leasepool/members.
+//
+// Kind apm/resource/leasepool/members. Access: read.
+type APMResourceLeasepoolMember struct{ node }
+
+// KindAPMResourceLeasepoolMember is the kind of [APMResourceLeasepoolMember], for a load.
+const KindAPMResourceLeasepoolMember = "apm/resource/leasepool/members"
+
+// Kind returns apm/resource/leasepool/members.
+func (APMResourceLeasepoolMember) Kind() string { return KindAPMResourceLeasepoolMember }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMResourceLeasepoolMember) Ref() Ref[APMResourceLeasepoolMember] {
+	return Ref[APMResourceLeasepoolMember]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMResourceLeasepoolMember.AppService] with its state.
+func (o APMResourceLeasepoolMember) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMResourceLeasepoolMember) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // APMResourceNetworkAccessClientPowerManagement is a word of the method ClientPowerManagement of [APMResourceNetworkAccess]. A device of a later version
 // can give another word.
@@ -17468,6 +20730,41 @@ func (o APMResourceRemoteDesktopQuest) UsernameSource() (APMResourceRemoteDeskto
 	return word[APMResourceRemoteDesktopQuestUsernameSource](o.node, "username-source")
 }
 
+// CustomizationGroup returns the parts customization-group. customization-group.
+func (o APMResourceRemoteDesktopQuest) CustomizationGroup() (Parts[APMResourceRemoteDesktopQuestCustomizationGroup], error) {
+	return partsOf[APMResourceRemoteDesktopQuestCustomizationGroup](o.node, "customization-group")
+}
+
+// APMResourceRemoteDesktopQuestCustomizationGroup is an object of the kind apm/resource/remote-desktop/quest/customization-group.
+//
+// apm/resource/remote-desktop/quest/customization-group.
+//
+// Kind apm/resource/remote-desktop/quest/customization-group. Access: read.
+type APMResourceRemoteDesktopQuestCustomizationGroup struct{ node }
+
+// KindAPMResourceRemoteDesktopQuestCustomizationGroup is the kind of [APMResourceRemoteDesktopQuestCustomizationGroup], for a load.
+const KindAPMResourceRemoteDesktopQuestCustomizationGroup = "apm/resource/remote-desktop/quest/customization-group"
+
+// Kind returns apm/resource/remote-desktop/quest/customization-group.
+func (APMResourceRemoteDesktopQuestCustomizationGroup) Kind() string {
+	return KindAPMResourceRemoteDesktopQuestCustomizationGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMResourceRemoteDesktopQuestCustomizationGroup) Ref() Ref[APMResourceRemoteDesktopQuestCustomizationGroup] {
+	return Ref[APMResourceRemoteDesktopQuestCustomizationGroup]{o.NativeKey()}
+}
+
+// Caption returns caption. caption.
+func (o APMResourceRemoteDesktopQuestCustomizationGroup) Caption() (string, error) {
+	return text(o.node, "caption")
+}
+
+// DetailedDescription returns detailed-description. detailed-description.
+func (o APMResourceRemoteDesktopQuestCustomizationGroup) DetailedDescription() (string, error) {
+	return text(o.node, "detailed-description")
+}
+
 // APMResourceRemoteDesktopRdpDomainSource is a word of the method DomainSource of [APMResourceRemoteDesktopRdp]. A device of a later version
 // can give another word.
 type APMResourceRemoteDesktopRdpDomainSource string
@@ -18516,6 +21813,78 @@ func (o APMResourceWebtopSection) SortResources() (APMResourceWebtopSectionSortR
 	return word[APMResourceWebtopSectionSortResources](o.node, "sort-resources")
 }
 
+// Resources returns the parts resources. resources.
+func (o APMResourceWebtopSection) Resources() (Parts[APMResourceWebtopSectionResource], error) {
+	return partsOf[APMResourceWebtopSectionResource](o.node, "resources")
+}
+
+// APMResourceWebtopSectionResourceResourceType is a word of the method ResourceType of [APMResourceWebtopSectionResource]. A device of a later version
+// can give another word.
+type APMResourceWebtopSectionResourceResourceType string
+
+// The words that the catalogue has.
+const (
+	APMResourceWebtopSectionResourceResourceTypePortalAccess   APMResourceWebtopSectionResourceResourceType = "portal-access"
+	APMResourceWebtopSectionResourceResourceTypeAppTunnel      APMResourceWebtopSectionResourceResourceType = "app-tunnel"
+	APMResourceWebtopSectionResourceResourceTypeNetworkAccess  APMResourceWebtopSectionResourceResourceType = "network-access"
+	APMResourceWebtopSectionResourceResourceTypeRemoteDesktop  APMResourceWebtopSectionResourceResourceType = "remote-desktop"
+	APMResourceWebtopSectionResourceResourceTypeSAMLResource   APMResourceWebtopSectionResourceResourceType = "saml-resource"
+	APMResourceWebtopSectionResourceResourceTypeWebsshResource APMResourceWebtopSectionResourceResourceType = "webssh-resource"
+	APMResourceWebtopSectionResourceResourceTypeWebtopLink     APMResourceWebtopSectionResourceResourceType = "webtop-link"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMResourceWebtopSectionResourceResourceType) Known() bool {
+	switch word {
+	case APMResourceWebtopSectionResourceResourceTypePortalAccess, APMResourceWebtopSectionResourceResourceTypeAppTunnel, APMResourceWebtopSectionResourceResourceTypeNetworkAccess, APMResourceWebtopSectionResourceResourceTypeRemoteDesktop, APMResourceWebtopSectionResourceResourceTypeSAMLResource, APMResourceWebtopSectionResourceResourceTypeWebsshResource, APMResourceWebtopSectionResourceResourceTypeWebtopLink:
+		return true
+	}
+	return false
+}
+
+// APMResourceWebtopSectionResource is an object of the kind apm/resource/webtop-section/resources.
+//
+// apm/resource/webtop-section/resources.
+//
+// Kind apm/resource/webtop-section/resources. Access: read.
+type APMResourceWebtopSectionResource struct{ node }
+
+// KindAPMResourceWebtopSectionResource is the kind of [APMResourceWebtopSectionResource], for a load.
+const KindAPMResourceWebtopSectionResource = "apm/resource/webtop-section/resources"
+
+// Kind returns apm/resource/webtop-section/resources.
+func (APMResourceWebtopSectionResource) Kind() string { return KindAPMResourceWebtopSectionResource }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMResourceWebtopSectionResource) Ref() Ref[APMResourceWebtopSectionResource] {
+	return Ref[APMResourceWebtopSectionResource]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMResourceWebtopSectionResource.AppService] with its state.
+func (o APMResourceWebtopSectionResource) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMResourceWebtopSectionResource) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Priority returns priority. priority. Default: 0.
+func (o APMResourceWebtopSectionResource) Priority() (int64, error) {
+	return integer(o.node, "priority")
+}
+
+// ResourceName returns resource-name. resource-name.
+func (o APMResourceWebtopSectionResource) ResourceName() (string, error) {
+	return text(o.node, "resource-name")
+}
+
+// ResourceType returns resource-type. resource-type. Default: portal-access.
+func (o APMResourceWebtopSectionResource) ResourceType() (APMResourceWebtopSectionResourceResourceType, error) {
+	return word[APMResourceWebtopSectionResourceResourceType](o.node, "resource-type")
+}
+
 // APMRiskClass is an object of the kind apm/risk-class.
 //
 // apm/risk-class.
@@ -18807,6 +22176,45 @@ func (o APMSAMLAuthContextClassList) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
 }
 
+// Classes returns the parts classes. classes.
+func (o APMSAMLAuthContextClassList) Classes() (Parts[APMSAMLAuthContextClassListClass], error) {
+	return partsOf[APMSAMLAuthContextClassListClass](o.node, "classes")
+}
+
+// APMSAMLAuthContextClassListClass is an object of the kind apm/saml/auth-context-class-list/classes.
+//
+// apm/saml/auth-context-class-list/classes.
+//
+// Kind apm/saml/auth-context-class-list/classes. Access: read.
+type APMSAMLAuthContextClassListClass struct{ node }
+
+// KindAPMSAMLAuthContextClassListClass is the kind of [APMSAMLAuthContextClassListClass], for a load.
+const KindAPMSAMLAuthContextClassListClass = "apm/saml/auth-context-class-list/classes"
+
+// Kind returns apm/saml/auth-context-class-list/classes.
+func (APMSAMLAuthContextClassListClass) Kind() string { return KindAPMSAMLAuthContextClassListClass }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMSAMLAuthContextClassListClass) Ref() Ref[APMSAMLAuthContextClassListClass] {
+	return Ref[APMSAMLAuthContextClassListClass]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMSAMLAuthContextClassListClass.AppService] with its state.
+func (o APMSAMLAuthContextClassListClass) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSAMLAuthContextClassListClass) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Order returns order. order.
+func (o APMSAMLAuthContextClassListClass) Order() (int64, error) { return integer(o.node, "order") }
+
+// Value returns value. value.
+func (o APMSAMLAuthContextClassListClass) Value() (string, error) { return text(o.node, "value") }
+
 // APMSession is an object of the kind apm/session.
 //
 // apm/session.
@@ -18954,6 +22362,46 @@ func (o APMSSOBasic) UsernameSource() (APMSSOBasicUsernameSource, error) {
 func (o APMSSOBasic) EphemeralAuthAuthConfig() (string, error) {
 	return text(o.node, "ephemeral-auth-auth-config")
 }
+
+// Headers returns the parts headers. headers.
+func (o APMSSOBasic) Headers() (Parts[APMSSOBasicHeader], error) {
+	return partsOf[APMSSOBasicHeader](o.node, "headers")
+}
+
+// APMSSOBasicHeader is an object of the kind apm/sso/basic/headers.
+//
+// apm/sso/basic/headers.
+//
+// Kind apm/sso/basic/headers. Access: read.
+type APMSSOBasicHeader struct{ node }
+
+// KindAPMSSOBasicHeader is the kind of [APMSSOBasicHeader], for a load.
+const KindAPMSSOBasicHeader = "apm/sso/basic/headers"
+
+// Kind returns apm/sso/basic/headers.
+func (APMSSOBasicHeader) Kind() string { return KindAPMSSOBasicHeader }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMSSOBasicHeader) Ref() Ref[APMSSOBasicHeader] { return Ref[APMSSOBasicHeader]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [APMSSOBasicHeader.AppService] with its state.
+func (o APMSSOBasicHeader) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSSOBasicHeader) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Hname returns hname. hname.
+func (o APMSSOBasicHeader) Hname() (string, error) { return text(o.node, "hname") }
+
+// Hvalue returns hvalue. hvalue.
+func (o APMSSOBasicHeader) Hvalue() (string, error) { return text(o.node, "hvalue") }
+
+// LocationSpecific returns location-specific. location-specific.
+func (o APMSSOBasicHeader) LocationSpecific() (bool, error) { return flag(o.node, "location-specific") }
 
 // APMSSOFormBasedFormMethod is a word of the method FormMethod of [APMSSOFormBased]. A device of a later version
 // can give another word.
@@ -19155,6 +22603,45 @@ func (o APMSSOFormBased) ExternalAccessManagement() (APMSSOFormBasedExternalAcce
 	return word[APMSSOFormBasedExternalAccessManagement](o.node, "external-access-management")
 }
 
+// Headers returns the parts headers. headers.
+func (o APMSSOFormBased) Headers() (Parts[APMSSOFormBasedHeader], error) {
+	return partsOf[APMSSOFormBasedHeader](o.node, "headers")
+}
+
+// APMSSOFormBasedHeader is an object of the kind apm/sso/form-based/headers.
+//
+// apm/sso/form-based/headers.
+//
+// Kind apm/sso/form-based/headers. Access: read.
+type APMSSOFormBasedHeader struct{ node }
+
+// KindAPMSSOFormBasedHeader is the kind of [APMSSOFormBasedHeader], for a load.
+const KindAPMSSOFormBasedHeader = "apm/sso/form-based/headers"
+
+// Kind returns apm/sso/form-based/headers.
+func (APMSSOFormBasedHeader) Kind() string { return KindAPMSSOFormBasedHeader }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMSSOFormBasedHeader) Ref() Ref[APMSSOFormBasedHeader] {
+	return Ref[APMSSOFormBasedHeader]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMSSOFormBasedHeader.AppService] with its state.
+func (o APMSSOFormBasedHeader) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSSOFormBasedHeader) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Hname returns hname. hname.
+func (o APMSSOFormBasedHeader) Hname() (string, error) { return text(o.node, "hname") }
+
+// Hvalue returns hvalue. hvalue.
+func (o APMSSOFormBasedHeader) Hvalue() (string, error) { return text(o.node, "hvalue") }
+
 // APMSSOFormBasedv2LogLevel is a word of the method LogLevel of [APMSSOFormBasedv2]. A device of a later version
 // can give another word.
 type APMSSOFormBasedv2LogLevel string
@@ -19236,6 +22723,11 @@ func (o APMSSOFormBasedv2) PassthroughMode() (bool, error) { return flag(o.node,
 // Forms returns the parts forms. forms.
 func (o APMSSOFormBasedv2) Forms() (Parts[APMSSOFormBasedv2Form], error) {
 	return partsOf[APMSSOFormBasedv2Form](o.node, "forms")
+}
+
+// Headers returns the parts headers. headers.
+func (o APMSSOFormBasedv2) Headers() (Parts[APMSSOFormBasedv2Header], error) {
+	return partsOf[APMSSOFormBasedv2Header](o.node, "headers")
 }
 
 // APMSSOFormBasedv2FormIDType is a word of the method IDType of [APMSSOFormBasedv2Form]. A device of a later version
@@ -19453,6 +22945,69 @@ func (o APMSSOFormBasedv2Form) SuccessMatchType() (APMSSOFormBasedv2FormSuccessM
 	return word[APMSSOFormBasedv2FormSuccessMatchType](o.node, "success-match-type")
 }
 
+// Controls returns the parts controls. controls.
+func (o APMSSOFormBasedv2Form) Controls() (Parts[APMSSOFormBasedv2FormControl], error) {
+	return partsOf[APMSSOFormBasedv2FormControl](o.node, "controls")
+}
+
+// APMSSOFormBasedv2FormControl is an object of the kind apm/sso/form-basedv2/forms/controls.
+//
+// apm/sso/form-basedv2/forms/controls.
+//
+// Kind apm/sso/form-basedv2/forms/controls. Access: read.
+type APMSSOFormBasedv2FormControl struct{ node }
+
+// KindAPMSSOFormBasedv2FormControl is the kind of [APMSSOFormBasedv2FormControl], for a load.
+const KindAPMSSOFormBasedv2FormControl = "apm/sso/form-basedv2/forms/controls"
+
+// Kind returns apm/sso/form-basedv2/forms/controls.
+func (APMSSOFormBasedv2FormControl) Kind() string { return KindAPMSSOFormBasedv2FormControl }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMSSOFormBasedv2FormControl) Ref() Ref[APMSSOFormBasedv2FormControl] {
+	return Ref[APMSSOFormBasedv2FormControl]{o.NativeKey()}
+}
+
+// Secure returns secure. secure.
+func (o APMSSOFormBasedv2FormControl) Secure() (bool, error) { return flag(o.node, "secure") }
+
+// Value returns value. value.
+func (o APMSSOFormBasedv2FormControl) Value() (string, error) { return text(o.node, "value") }
+
+// APMSSOFormBasedv2Header is an object of the kind apm/sso/form-basedv2/headers.
+//
+// apm/sso/form-basedv2/headers.
+//
+// Kind apm/sso/form-basedv2/headers. Access: read.
+type APMSSOFormBasedv2Header struct{ node }
+
+// KindAPMSSOFormBasedv2Header is the kind of [APMSSOFormBasedv2Header], for a load.
+const KindAPMSSOFormBasedv2Header = "apm/sso/form-basedv2/headers"
+
+// Kind returns apm/sso/form-basedv2/headers.
+func (APMSSOFormBasedv2Header) Kind() string { return KindAPMSSOFormBasedv2Header }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMSSOFormBasedv2Header) Ref() Ref[APMSSOFormBasedv2Header] {
+	return Ref[APMSSOFormBasedv2Header]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMSSOFormBasedv2Header.AppService] with its state.
+func (o APMSSOFormBasedv2Header) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSSOFormBasedv2Header) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o APMSSOFormBasedv2Header) Description() (string, error) { return text(o.node, "description") }
+
+// Value returns value. value.
+func (o APMSSOFormBasedv2Header) Value() (string, error) { return text(o.node, "value") }
+
 // APMSSOKerberosSendAuthorization is a word of the method SendAuthorization of [APMSSOKerberos]. A device of a later version
 // can give another word.
 type APMSSOKerberosSendAuthorization string
@@ -19549,6 +23104,45 @@ func (o APMSSOKerberos) UsernameSource() (string, error) { return text(o.node, "
 
 // UpnSupport returns upn-support. upn-support. Default: disabled.
 func (o APMSSOKerberos) UpnSupport() (bool, error) { return flag(o.node, "upn-support") }
+
+// Headers returns the parts headers. headers.
+func (o APMSSOKerberos) Headers() (Parts[APMSSOKerberosHeader], error) {
+	return partsOf[APMSSOKerberosHeader](o.node, "headers")
+}
+
+// APMSSOKerberosHeader is an object of the kind apm/sso/kerberos/headers.
+//
+// apm/sso/kerberos/headers.
+//
+// Kind apm/sso/kerberos/headers. Access: read.
+type APMSSOKerberosHeader struct{ node }
+
+// KindAPMSSOKerberosHeader is the kind of [APMSSOKerberosHeader], for a load.
+const KindAPMSSOKerberosHeader = "apm/sso/kerberos/headers"
+
+// Kind returns apm/sso/kerberos/headers.
+func (APMSSOKerberosHeader) Kind() string { return KindAPMSSOKerberosHeader }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMSSOKerberosHeader) Ref() Ref[APMSSOKerberosHeader] {
+	return Ref[APMSSOKerberosHeader]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMSSOKerberosHeader.AppService] with its state.
+func (o APMSSOKerberosHeader) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSSOKerberosHeader) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Hname returns hname. hname.
+func (o APMSSOKerberosHeader) Hname() (string, error) { return text(o.node, "hname") }
+
+// Hvalue returns hvalue. hvalue.
+func (o APMSSOKerberosHeader) Hvalue() (string, error) { return text(o.node, "hvalue") }
 
 // APMSSONtlmv1DomainSource is a word of the method DomainSource of [APMSSONtlmv1]. A device of a later version
 // can give another word.
@@ -19704,6 +23298,45 @@ func (o APMSSONtlmv1) UsernameSource() (APMSSONtlmv1UsernameSource, error) {
 	return word[APMSSONtlmv1UsernameSource](o.node, "username-source")
 }
 
+// Headers returns the parts headers. headers.
+func (o APMSSONtlmv1) Headers() (Parts[APMSSONtlmv1Header], error) {
+	return partsOf[APMSSONtlmv1Header](o.node, "headers")
+}
+
+// APMSSONtlmv1Header is an object of the kind apm/sso/ntlmv1/headers.
+//
+// apm/sso/ntlmv1/headers.
+//
+// Kind apm/sso/ntlmv1/headers. Access: read.
+type APMSSONtlmv1Header struct{ node }
+
+// KindAPMSSONtlmv1Header is the kind of [APMSSONtlmv1Header], for a load.
+const KindAPMSSONtlmv1Header = "apm/sso/ntlmv1/headers"
+
+// Kind returns apm/sso/ntlmv1/headers.
+func (APMSSONtlmv1Header) Kind() string { return KindAPMSSONtlmv1Header }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMSSONtlmv1Header) Ref() Ref[APMSSONtlmv1Header] {
+	return Ref[APMSSONtlmv1Header]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMSSONtlmv1Header.AppService] with its state.
+func (o APMSSONtlmv1Header) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSSONtlmv1Header) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Hname returns hname. hname.
+func (o APMSSONtlmv1Header) Hname() (string, error) { return text(o.node, "hname") }
+
+// Hvalue returns hvalue. hvalue.
+func (o APMSSONtlmv1Header) Hvalue() (string, error) { return text(o.node, "hvalue") }
+
 // APMSSONtlmv2DomainSource is a word of the method DomainSource of [APMSSONtlmv2]. A device of a later version
 // can give another word.
 type APMSSONtlmv2DomainSource string
@@ -19857,6 +23490,45 @@ func (o APMSSONtlmv2) UsernameConversion() (bool, error) { return flag(o.node, "
 func (o APMSSONtlmv2) UsernameSource() (APMSSONtlmv2UsernameSource, error) {
 	return word[APMSSONtlmv2UsernameSource](o.node, "username-source")
 }
+
+// Headers returns the parts headers. headers.
+func (o APMSSONtlmv2) Headers() (Parts[APMSSONtlmv2Header], error) {
+	return partsOf[APMSSONtlmv2Header](o.node, "headers")
+}
+
+// APMSSONtlmv2Header is an object of the kind apm/sso/ntlmv2/headers.
+//
+// apm/sso/ntlmv2/headers.
+//
+// Kind apm/sso/ntlmv2/headers. Access: read.
+type APMSSONtlmv2Header struct{ node }
+
+// KindAPMSSONtlmv2Header is the kind of [APMSSONtlmv2Header], for a load.
+const KindAPMSSONtlmv2Header = "apm/sso/ntlmv2/headers"
+
+// Kind returns apm/sso/ntlmv2/headers.
+func (APMSSONtlmv2Header) Kind() string { return KindAPMSSONtlmv2Header }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMSSONtlmv2Header) Ref() Ref[APMSSONtlmv2Header] {
+	return Ref[APMSSONtlmv2Header]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMSSONtlmv2Header.AppService] with its state.
+func (o APMSSONtlmv2Header) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSSONtlmv2Header) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Hname returns hname. hname.
+func (o APMSSONtlmv2Header) Hname() (string, error) { return text(o.node, "hname") }
+
+// Hvalue returns hvalue. hvalue.
+func (o APMSSONtlmv2Header) Hvalue() (string, error) { return text(o.node, "hvalue") }
 
 // APMSSOOauthBearerJWTType is a word of the method JWTType of [APMSSOOauthBearer]. A device of a later version
 // can give another word.
@@ -20038,6 +23710,50 @@ func (o APMSSOOauthBearer) TokenSource() (APMSSOOauthBearerTokenSource, error) {
 // TokenValidationMode returns token-validation-mode. token-validation-mode. Default: external.
 func (o APMSSOOauthBearer) TokenValidationMode() (APMSSOOauthBearerTokenValidationMode, error) {
 	return word[APMSSOOauthBearerTokenValidationMode](o.node, "token-validation-mode")
+}
+
+// Headers returns the parts headers. headers.
+func (o APMSSOOauthBearer) Headers() (Parts[APMSSOOauthBearerHeader], error) {
+	return partsOf[APMSSOOauthBearerHeader](o.node, "headers")
+}
+
+// APMSSOOauthBearerHeader is an object of the kind apm/sso/oauth-bearer/headers.
+//
+// apm/sso/oauth-bearer/headers.
+//
+// Kind apm/sso/oauth-bearer/headers. Access: read.
+type APMSSOOauthBearerHeader struct{ node }
+
+// KindAPMSSOOauthBearerHeader is the kind of [APMSSOOauthBearerHeader], for a load.
+const KindAPMSSOOauthBearerHeader = "apm/sso/oauth-bearer/headers"
+
+// Kind returns apm/sso/oauth-bearer/headers.
+func (APMSSOOauthBearerHeader) Kind() string { return KindAPMSSOOauthBearerHeader }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMSSOOauthBearerHeader) Ref() Ref[APMSSOOauthBearerHeader] {
+	return Ref[APMSSOOauthBearerHeader]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [APMSSOOauthBearerHeader.AppService] with its state.
+func (o APMSSOOauthBearerHeader) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o APMSSOOauthBearerHeader) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Hname returns hname. hname.
+func (o APMSSOOauthBearerHeader) Hname() (string, error) { return text(o.node, "hname") }
+
+// Hvalue returns hvalue. hvalue.
+func (o APMSSOOauthBearerHeader) Hvalue() (string, error) { return text(o.node, "hvalue") }
+
+// LocationSpecific returns location-specific. location-specific.
+func (o APMSSOOauthBearerHeader) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
 // APMSSOOauthBearerJWTAccessTokenClaim is an object of the kind apm/sso/oauth-bearer/jwt-access-token-claims.

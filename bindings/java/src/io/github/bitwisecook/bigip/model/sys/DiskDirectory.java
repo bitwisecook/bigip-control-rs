@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
 import java.util.OptionalLong;
 
 /**
@@ -45,5 +46,16 @@ public final class DiskDirectory extends TypedObject implements Named<DiskDirect
      */
     public OptionalLong newSize() {
         return readInteger("new-size");
+    }
+
+    /**
+     * api-raw-values.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DiskDirectoryApiRawValues> apiRawValues() {
+        return readBlock("api-raw-values", DiskDirectoryApiRawValues.class);
     }
 }

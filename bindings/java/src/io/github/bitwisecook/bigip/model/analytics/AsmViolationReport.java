@@ -15,6 +15,7 @@ import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -185,6 +186,28 @@ public final class AsmViolationReport extends TypedObject implements Named<AsmVi
      */
     public Optional<ViewBy> viewBy() {
         return readWord("view-by", ViewBy.values());
+    }
+
+    /**
+     * drilldown.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, AsmViolationReportDrilldown> drilldown() {
+        return readParts("drilldown", AsmViolationReportDrilldown.class);
+    }
+
+    /**
+     * order-by.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, AsmViolationReportOrderBy> orderBy() {
+        return readParts("order-by", AsmViolationReportOrderBy.class);
     }
 
     /** The words of <code>format</code>. */

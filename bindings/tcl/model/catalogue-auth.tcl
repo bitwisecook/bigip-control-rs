@@ -178,5 +178,9 @@
         shell {shell words 1 {} {bash none tmsh} 0 {}}
         session_limit {session-limit integer 1 {} {} 0 {}}
         where {where text 1 {} {} 0 {}}
+        partition_access {partition-access block-map 0 auth/user/partition-access {} 0 {}}
+    }}
+    UserPartitionAccess {read {
+        role {role text 1 {} {} 0 {}}
     }}
 }

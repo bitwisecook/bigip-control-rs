@@ -46,4 +46,26 @@ public final class RoutingRouteMapEntry extends TypedObject implements Named<Rou
     public Optional<String> action() {
         return readText("action");
     }
+
+    /**
+     * match.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RoutingRouteMapEntryMatch> match() {
+        return readBlock("match", RoutingRouteMapEntryMatch.class);
+    }
+
+    /**
+     * set.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RoutingRouteMapEntrySet> set() {
+        return readBlock("set", RoutingRouteMapEntrySet.class);
+    }
 }

@@ -15,6 +15,7 @@ import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -173,6 +174,17 @@ public final class DnsCacheTransparent extends TypedObject implements Named<DnsC
      */
     public Optional<String> description() {
         return readText("description");
+    }
+
+    /**
+     * response-policy-zones.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, DnsCacheTransparentResponsePolicyZone> responsePolicyZones() {
+        return readParts("response-policy-zones", DnsCacheTransparentResponsePolicyZone.class);
     }
 
     /** The words of <code>rrset-rotate</code>. */

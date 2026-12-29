@@ -211,6 +211,19 @@ impl Scope<'_> {
         }
     }
 
+    fn blocks(&mut self, read: &str, name: &str, method: &str, field: &Field) {
+        let Some(block) = java::part(self.interface, field) else {
+            return;
+        };
+        let block = self.class(block, "");
+        let (result, call) = if field.shape() == Shape::Block {
+            (format!("{block}?"), format!("{method}().orElse(null)"))
+        } else {
+            (format!("List<{block}>"), format!("{method}()"))
+        };
+        self.val(read, name, &result, &call, &field.doc());
+    }
+
     /// A `val` for each getter of a read class. An empty `Optional` is null.
     fn read(&mut self, kind: &Kind) {
         let read = self.class(kind, "");
@@ -224,7 +237,11 @@ impl Scope<'_> {
             let parts = java::part(self.interface, field)
                 .map(|part| format!("Map<String, {}>", self.class(part, "")));
             let simple = match field.shape() {
-                Shape::Parts => {
+                Shape::Block | Shape::BlockList => {
+                    self.blocks(&read, &name, &method, field);
+                    continue;
+                }
+                Shape::Parts | Shape::BlockMap => {
                     if let Some(parts) = parts {
                         self.val(&read, &name, &parts, &format!("{method}()"), &doc);
                     }
@@ -387,9 +404,13 @@ impl Scope<'_> {
                 self.own("io.github.bitwisecook.bigip.secret.SecretToken")
             } else {
                 match shape {
-                    Shape::Text | Shape::Target | Shape::Parts | Shape::Attachments => {
-                        "String".into()
-                    }
+                    Shape::Text
+                    | Shape::Target
+                    | Shape::Parts
+                    | Shape::Attachments
+                    | Shape::Block
+                    | Shape::BlockList
+                    | Shape::BlockMap => "String".into(),
                     Shape::Integer => "Long".into(),
                     Shape::Flag | Shape::Switch(..) => "Boolean".into(),
                     Shape::IntegerOrWord => self.model("NumberOrWord"),

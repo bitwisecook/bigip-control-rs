@@ -29,6 +29,13 @@
         revision {revision integer 1 {} {} 0 {}}
         staged_directory {staged-directory text 1 {} {} 0 {}}
         extensions {extensions parts 1 ilx/plugin/extensions {} 0 {}}
+        directories {directories block 0 ilx/plugin/directories {} 0 {}}
+        files {files block 0 ilx/plugin/files {} 0 {}}
+    }}
+    PluginDirectories {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        directory_names {directory-names text 0 {} {} 0 {}}
+        file_names {file-names text 0 {} {} 0 {}}
     }}
     PluginExtension {read {
         allowed_route_domains {allowed-route-domains text 1 {} {} 0 {}}
@@ -50,6 +57,11 @@
         trace_level {trace-level integer 1 {} {} 0 {}}
         log_publisher {log-publisher link 1 sys/log-config/publisher {} 0 {}}
     }}
+    PluginFiles {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        directory_names {directory-names text 0 {} {} 0 {}}
+        file_names {file-names text 0 {} {} 0 {}}
+    }}
     Workspace {read {
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         staged_directory {staged-directory text 0 {} {} 0 {}}
@@ -65,5 +77,17 @@
         from_workspace {from-workspace link 1 ilx/workspace {} 0 {}}
         node_version {node-version text 1 {} {} 0 {}}
         rule {rule text 1 {} {} 0 {}}
+        extensions {extensions block 0 ilx/workspace/extensions {} 0 {}}
+        files {files block 0 ilx/workspace/files {} 0 {}}
+        rules {rules block 0 ilx/workspace/rules {} 0 {}}
+    }}
+    WorkspaceExtensions {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+    }}
+    WorkspaceFiles {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+    }}
+    WorkspaceRules {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
     }}
 }

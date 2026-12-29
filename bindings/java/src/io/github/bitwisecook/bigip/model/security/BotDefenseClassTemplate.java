@@ -11,10 +11,12 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+
 /**
  * security/bot-defense/class/templates.
  *
- * <p>Kind <code>security/bot-defense/class/templates</code>. Access: refer.
+ * <p>Kind <code>security/bot-defense/class/templates</code>. Access: read.
  */
 public final class BotDefenseClassTemplate extends TypedObject
         implements Named<BotDefenseClassTemplate> {
@@ -22,7 +24,7 @@ public final class BotDefenseClassTemplate extends TypedObject
     public static final String KIND = "security/bot-defense/class/templates";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +35,27 @@ public final class BotDefenseClassTemplate extends TypedObject
      */
     public BotDefenseClassTemplate(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * mitigation.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BotDefenseClassTemplateMitigation> mitigation() {
+        return readBlock("mitigation", BotDefenseClassTemplateMitigation.class);
+    }
+
+    /**
+     * verification.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BotDefenseClassTemplateVerification> verification() {
+        return readBlock("verification", BotDefenseClassTemplateVerification.class);
     }
 }

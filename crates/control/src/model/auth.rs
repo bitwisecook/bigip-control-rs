@@ -1668,6 +1668,14 @@ impl<'v> User<'v> {
     pub fn where_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("where")
     }
+
+    /// partition-access.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn partition_access(&self) -> Result<BTreeMap<&'v str, UserPartitionAccess<'v>>, Error> {
+        self.0.block_map("partition-access")
+    }
 }
 
 words! {
@@ -1676,5 +1684,22 @@ words! {
         Bash = "bash",
         None = "none",
         Tmsh = "tmsh",
+    }
+}
+
+read_kind! {
+    /// auth/user/partition-access.
+    ///
+    /// Kind `auth/user/partition-access`. Access: read.
+    UserPartitionAccess, "auth/user/partition-access", Read
+}
+
+impl<'v> UserPartitionAccess<'v> {
+    /// role. Default: `admin`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn role(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("role")
     }
 }

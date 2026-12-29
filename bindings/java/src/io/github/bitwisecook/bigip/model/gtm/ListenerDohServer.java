@@ -276,6 +276,18 @@ public final class ListenerDohServer extends TypedObject implements Named<Listen
         return readLinks("vlans", null, BigipObject.class);
     }
 
+    /**
+     * source-address-translation.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ListenerDohServerSourceAddressTranslation> sourceAddressTranslation() {
+        return readBlock(
+                "source-address-translation", ListenerDohServerSourceAddressTranslation.class);
+    }
+
     /** The words of <code>auto-lasthop</code>. */
     public enum AutoLasthop implements Word {
         /** <code>default</code>. */

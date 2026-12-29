@@ -124,4 +124,15 @@ public final class Cmetrics extends TypedObject implements Named<Cmetrics> {
     public OptionalLong tmm() {
         return readInteger("tmm");
     }
+
+    /**
+     * api-raw-values.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<CmetricsApiRawValues> apiRawValues() {
+        return readBlock("api-raw-values", CmetricsApiRawValues.class);
+    }
 }

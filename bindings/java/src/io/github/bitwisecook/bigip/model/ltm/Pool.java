@@ -379,6 +379,17 @@ public final class Pool extends TypedObject implements Named<Pool> {
         return readLinks("profiles", null, BigipObject.class);
     }
 
+    /**
+     * metadata.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PoolMetadata> metadata() {
+        return readParts("metadata", PoolMetadata.class);
+    }
+
     /** The words of <code>load-balancing-mode</code>. */
     public enum LoadBalancingMode implements Word {
         /** <code>dynamic-ratio-member</code>. */

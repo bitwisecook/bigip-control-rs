@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -58,5 +59,17 @@ public final class ProtocolInspectionCommonConfigComplianceMeta extends TypedObj
      */
     public OptionalLong id() {
         return readInteger("id");
+    }
+
+    /**
+     * compliances.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ProtocolInspectionCommonConfigComplianceMetaCompliance> compliances() {
+        return readParts(
+                "compliances", ProtocolInspectionCommonConfigComplianceMetaCompliance.class);
     }
 }

@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -183,6 +184,39 @@ public final class DosDeviceConfig extends TypedObject implements Named<DosDevic
      */
     public Optional<Boolean> synCookieWhitelist() {
         return readFlag("syn-cookie-whitelist");
+    }
+
+    /**
+     * dynamic-signatures.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DosDeviceConfigDynamicSignatures> dynamicSignatures() {
+        return readBlock("dynamic-signatures", DosDeviceConfigDynamicSignatures.class);
+    }
+
+    /**
+     * dos-device-vector.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, DosDeviceConfigDosDeviceVector> dosDeviceVector() {
+        return readParts("dos-device-vector", DosDeviceConfigDosDeviceVector.class);
+    }
+
+    /**
+     * custom-signatures.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, DosDeviceConfigCustomSignature> customSignatures() {
+        return readParts("custom-signatures", DosDeviceConfigCustomSignature.class);
     }
 
     /** The words of <code>threshold-sensitivity</code>. */

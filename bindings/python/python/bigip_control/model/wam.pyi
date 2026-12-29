@@ -67,6 +67,35 @@ class AdPolicy(Object):
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def ads(self) -> Mapping[str, AdPolicyAd]:
+        """ads."""
+
+class AdPolicyAdLinks(ObjectLinks):
+    """The state of each link of a ``wam/ad-policy/ads``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class AdPolicyAd(Object):
+    """wam/ad-policy/ads.
+
+    Kind ``wam/ad-policy/ads``. Access: read.
+    """
+
+    @property
+    def links(self) -> AdPolicyAdLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def preroll(self) -> bool | None:
+        """preroll. Default: ``no``."""
+    @property
+    def url(self) -> str | None:
+        """url."""
 
 class ApplicationInfoHeader(Word):
     """The words of ``Application.info_header``."""
@@ -205,6 +234,41 @@ class Application(Object):
     @property
     def send_metadata(self) -> ApplicationSendMetadata | None:
         """send-metadata. Default: ``always``."""
+    @property
+    def hosts(self) -> Mapping[str, ApplicationHost]:
+        """hosts."""
+
+class ApplicationHostLinks(ObjectLinks):
+    """The state of each link of a ``wam/application/hosts``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class ApplicationHost(Object):
+    """wam/application/hosts.
+
+    Kind ``wam/application/hosts``. Access: read.
+    """
+
+    @property
+    def links(self) -> ApplicationHostLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def code(self) -> str | None:
+        """code."""
+    @property
+    def subdomain_number_of_http(self) -> str | None:
+        """subdomain-number-of-http."""
+    @property
+    def subdomain_number_of_https(self) -> str | None:
+        """subdomain-number-of-https."""
+    @property
+    def subdomain_prefix(self) -> str | None:
+        """subdomain-prefix. Default: ``wa``."""
 
 class DomainListLinks(ObjectLinks):
     """The state of each link of a ``wam/domain/list``."""
@@ -281,6 +345,52 @@ class ObjectType(Object):
     @property
     def symmetric_compression(self) -> bool | None:
         """symmetric-compression."""
+    @property
+    def extensions(self) -> Mapping[str, ObjectTypeExtension]:
+        """extensions."""
+    @property
+    def mime_types(self) -> Mapping[str, ObjectTypeMimeType]:
+        """mime-types."""
+
+class ObjectTypeExtensionLinks(ObjectLinks):
+    """The state of each link of a ``wam/object-type/extensions``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class ObjectTypeExtension(Object):
+    """wam/object-type/extensions.
+
+    Kind ``wam/object-type/extensions``. Access: read.
+    """
+
+    @property
+    def links(self) -> ObjectTypeExtensionLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class ObjectTypeMimeTypeLinks(ObjectLinks):
+    """The state of each link of a ``wam/object-type/mime-types``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class ObjectTypeMimeType(Object):
+    """wam/object-type/mime-types.
+
+    Kind ``wam/object-type/mime-types``. Access: read.
+    """
+
+    @property
+    def links(self) -> ObjectTypeMimeTypeLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
 
 class PolicyLinks(ObjectLinks):
     """The state of each link of a ``wam/policy``."""
@@ -912,6 +1022,9 @@ class PolicyNodes(Object):
     @property
     def webp_quality(self) -> int | None:
         """webp-quality."""
+    @property
+    def values(self) -> Mapping[str, PolicyNodesValue]:
+        """values."""
 
 class PolicyNodesInvalidationsLinks(ObjectLinks):
     """The state of each link of a ``wam/policy/nodes/invalidations``."""
@@ -1014,6 +1127,38 @@ class PolicyNodesInvalidationsCacheContent(Object):
     @property
     def value_case_sensitive(self) -> bool | None:
         """value-case-sensitive. Default: ``no``."""
+    @property
+    def values(self) -> Mapping[str, PolicyNodesInvalidationsCacheContentValue]:
+        """values."""
+
+class PolicyNodesInvalidationsCacheContentValueLinks(ObjectLinks):
+    """The state of each link of a ``wam/policy/nodes/invalidations/cache-content/values``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PolicyNodesInvalidationsCacheContentValue(Object):
+    """wam/policy/nodes/invalidations/cache-content/values.
+
+    Kind ``wam/policy/nodes/invalidations/cache-content/values``. Access: read.
+    """
+
+    @property
+    def links(self) -> PolicyNodesInvalidationsCacheContentValueLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def can_be_empty(self) -> bool | None:
+        """can-be-empty. Default: ``no``."""
+    @property
+    def can_be_missing(self) -> bool | None:
+        """can-be-missing. Default: ``no``."""
+    @property
+    def invert_match(self) -> bool | None:
+        """invert-match. Default: ``no``."""
 
 class PolicyNodesInvalidationsRequestLinks(ObjectLinks):
     """The state of each link of a ``wam/policy/nodes/invalidations/request``."""
@@ -1052,6 +1197,38 @@ class PolicyNodesInvalidationsRequest(Object):
     @property
     def value_case_sensitive(self) -> str | None:
         """value-case-sensitive. Default: ``no``."""
+    @property
+    def values(self) -> PolicyNodesInvalidationsRequestValues | None:
+        """values."""
+
+class PolicyNodesInvalidationsRequestValuesLinks(ObjectLinks):
+    """The state of each link of a ``wam/policy/nodes/invalidations/request/values``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PolicyNodesInvalidationsRequestValues(Object):
+    """wam/policy/nodes/invalidations/request/values.
+
+    Kind ``wam/policy/nodes/invalidations/request/values``. Access: read.
+    """
+
+    @property
+    def links(self) -> PolicyNodesInvalidationsRequestValuesLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def can_be_empty(self) -> str | None:
+        """can-be-empty. Default: ``no``."""
+    @property
+    def can_be_missing(self) -> str | None:
+        """can-be-missing. Default: ``no``."""
+    @property
+    def invert_match(self) -> str | None:
+        """invert-match. Default: ``no``."""
 
 class PolicyNodesMatchingArgDirection(Word):
     """The words of ``PolicyNodesMatching.arg_direction``."""
@@ -1096,6 +1273,38 @@ class PolicyNodesMatching(Object):
     @property
     def value_case_sensitive(self) -> bool | None:
         """value-case-sensitive. Default: ``no``."""
+    @property
+    def values(self) -> Mapping[str, PolicyNodesMatchingValue]:
+        """values."""
+
+class PolicyNodesMatchingValueLinks(ObjectLinks):
+    """The state of each link of a ``wam/policy/nodes/matching/values``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PolicyNodesMatchingValue(Object):
+    """wam/policy/nodes/matching/values.
+
+    Kind ``wam/policy/nodes/matching/values``. Access: read.
+    """
+
+    @property
+    def links(self) -> PolicyNodesMatchingValueLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def can_be_empty(self) -> bool | None:
+        """can-be-empty. Default: ``no``."""
+    @property
+    def can_be_missing(self) -> bool | None:
+        """can-be-missing. Default: ``no``."""
+    @property
+    def invert_match(self) -> bool | None:
+        """invert-match. Default: ``no``."""
 
 class PolicyNodesProxyLinks(ObjectLinks):
     """The state of each link of a ``wam/policy/nodes/proxy``."""
@@ -1134,6 +1343,9 @@ class PolicyNodesProxy(Object):
     @property
     def value_case_sensitive(self) -> str | None:
         """value-case-sensitive. Default: ``no``."""
+    @property
+    def values(self) -> PolicyNodesProxyValues | None:
+        """values."""
 
 class PolicyNodesProxyOverrideLinks(ObjectLinks):
     """The state of each link of a ``wam/policy/nodes/proxy-override``."""
@@ -1172,6 +1384,67 @@ class PolicyNodesProxyOverride(Object):
     @property
     def value_case_sensitive(self) -> str | None:
         """value-case-sensitive. Default: ``no``."""
+    @property
+    def values(self) -> PolicyNodesProxyOverrideValues | None:
+        """values."""
+
+class PolicyNodesProxyOverrideValuesLinks(ObjectLinks):
+    """The state of each link of a ``wam/policy/nodes/proxy-override/values``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PolicyNodesProxyOverrideValues(Object):
+    """wam/policy/nodes/proxy-override/values.
+
+    Kind ``wam/policy/nodes/proxy-override/values``. Access: read.
+    """
+
+    @property
+    def links(self) -> PolicyNodesProxyOverrideValuesLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def can_be_empty(self) -> str | None:
+        """can-be-empty. Default: ``no``."""
+    @property
+    def can_be_missing(self) -> str | None:
+        """can-be-missing. Default: ``no``."""
+    @property
+    def invert_match(self) -> str | None:
+        """invert-match. Default: ``no``."""
+
+class PolicyNodesProxyValuesLinks(ObjectLinks):
+    """The state of each link of a ``wam/policy/nodes/proxy/values``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PolicyNodesProxyValues(Object):
+    """wam/policy/nodes/proxy/values.
+
+    Kind ``wam/policy/nodes/proxy/values``. Access: read.
+    """
+
+    @property
+    def links(self) -> PolicyNodesProxyValuesLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def can_be_empty(self) -> str | None:
+        """can-be-empty. Default: ``no``."""
+    @property
+    def can_be_missing(self) -> str | None:
+        """can-be-missing. Default: ``no``."""
+    @property
+    def invert_match(self) -> str | None:
+        """invert-match. Default: ``no``."""
 
 class PolicyNodesSubstitutionsDstDirection(Word):
     """The words of ``PolicyNodesSubstitutions.dst_direction``."""
@@ -1266,6 +1539,35 @@ class PolicyNodesSubstitutions(Object):
     def src_url(self) -> PolicyNodesSubstitutionsSrcUrl | None:
         """src-url. Default: ``absolute``."""
 
+class PolicyNodesValueLinks(ObjectLinks):
+    """The state of each link of a ``wam/policy/nodes/values``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PolicyNodesValue(Object):
+    """wam/policy/nodes/values.
+
+    Kind ``wam/policy/nodes/values``. Access: read.
+    """
+
+    @property
+    def links(self) -> PolicyNodesValueLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def can_be_empty(self) -> bool | None:
+        """can-be-empty."""
+    @property
+    def can_be_missing(self) -> bool | None:
+        """can-be-missing."""
+    @property
+    def invert_match(self) -> bool | None:
+        """invert-match."""
+
 class PolicyNodesVariationArgDirection(Word):
     """The words of ``PolicyNodesVariation.arg_direction``."""
 
@@ -1315,6 +1617,50 @@ class PolicyNodesVariation(Object):
     @property
     def value_case_sensitive(self) -> bool | None:
         """value-case-sensitive. Default: ``no``."""
+    @property
+    def values(self) -> Mapping[str, PolicyNodesVariationValue]:
+        """values."""
+
+class PolicyNodesVariationValueCacheAs(Word):
+    """The words of ``PolicyNodesVariationValue.cache_as``."""
+
+    SAME = "same"
+    DIFFERENT = "different"
+
+class PolicyNodesVariationValueLinks(ObjectLinks):
+    """The state of each link of a ``wam/policy/nodes/variation/values``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PolicyNodesVariationValue(Object):
+    """wam/policy/nodes/variation/values.
+
+    Kind ``wam/policy/nodes/variation/values``. Access: read.
+    """
+
+    @property
+    def links(self) -> PolicyNodesVariationValueLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def cache_as(self) -> PolicyNodesVariationValueCacheAs | None:
+        """cache-as."""
+    @property
+    def can_be_empty(self) -> bool | None:
+        """can-be-empty. Default: ``no``."""
+    @property
+    def can_be_missing(self) -> bool | None:
+        """can-be-missing. Default: ``no``."""
+    @property
+    def match_all(self) -> bool | None:
+        """match-all. Default: ``no``."""
+    @property
+    def invert_match(self) -> bool | None:
+        """invert-match."""
 
 class ResourceConcatSetType(Word):
     """The words of ``ResourceConcatSet.type``."""
@@ -1449,9 +1795,13 @@ class RoiStatistics(Object):
 
 __all__ = [
     "AdPolicy",
+    "AdPolicyAd",
     "AdPolicyAdInsertionOrder",
+    "AdPolicyAdLinks",
     "AdPolicyLinks",
     "Application",
+    "ApplicationHost",
+    "ApplicationHostLinks",
     "ApplicationInfoHeader",
     "ApplicationLinks",
     "ApplicationMultibox",
@@ -1462,7 +1812,11 @@ __all__ = [
     "DomainListLinks",
     "ObjectType",
     "ObjectTypeCompression",
+    "ObjectTypeExtension",
+    "ObjectTypeExtensionLinks",
     "ObjectTypeLinks",
+    "ObjectTypeMimeType",
+    "ObjectTypeMimeTypeLinks",
     "Policy",
     "PolicyLinks",
     "PolicyNodes",
@@ -1495,9 +1849,13 @@ __all__ = [
     "PolicyNodesInvalidationsCacheContentArgDirection",
     "PolicyNodesInvalidationsCacheContentLinks",
     "PolicyNodesInvalidationsCacheContentRequestDataDirection",
+    "PolicyNodesInvalidationsCacheContentValue",
+    "PolicyNodesInvalidationsCacheContentValueLinks",
     "PolicyNodesInvalidationsLinks",
     "PolicyNodesInvalidationsRequest",
     "PolicyNodesInvalidationsRequestLinks",
+    "PolicyNodesInvalidationsRequestValues",
+    "PolicyNodesInvalidationsRequestValuesLinks",
     "PolicyNodesJpegStripExif",
     "PolicyNodesLifetimeHonorOwsValues",
     "PolicyNodesLifetimeHonorRequestValues",
@@ -1506,6 +1864,8 @@ __all__ = [
     "PolicyNodesMatching",
     "PolicyNodesMatchingArgDirection",
     "PolicyNodesMatchingLinks",
+    "PolicyNodesMatchingValue",
+    "PolicyNodesMatchingValueLinks",
     "PolicyNodesNone",
     "PolicyNodesOptimizeImage",
     "PolicyNodesOptions",
@@ -1513,6 +1873,10 @@ __all__ = [
     "PolicyNodesProxyLinks",
     "PolicyNodesProxyOverride",
     "PolicyNodesProxyOverrideLinks",
+    "PolicyNodesProxyOverrideValues",
+    "PolicyNodesProxyOverrideValuesLinks",
+    "PolicyNodesProxyValues",
+    "PolicyNodesProxyValuesLinks",
     "PolicyNodesRequestQueueing",
     "PolicyNodesSubstitutions",
     "PolicyNodesSubstitutionsDstDirection",
@@ -1521,9 +1885,14 @@ __all__ = [
     "PolicyNodesSubstitutionsSrcDirection",
     "PolicyNodesSubstitutionsSrcType",
     "PolicyNodesSubstitutionsSrcUrl",
+    "PolicyNodesValue",
+    "PolicyNodesValueLinks",
     "PolicyNodesVariation",
     "PolicyNodesVariationArgDirection",
     "PolicyNodesVariationLinks",
+    "PolicyNodesVariationValue",
+    "PolicyNodesVariationValueCacheAs",
+    "PolicyNodesVariationValueLinks",
     "PolicyNodesVideoOptimizationFastStart",
     "PolicyNodesVideoOptimizationInsertAd",
     "PolicyNodesVideoOptimizationPrerollAd",

@@ -109,4 +109,26 @@ public final class ScrubberProfile extends TypedObject implements Named<Scrubber
     public Optional<String> value() {
         return readText("value");
     }
+
+    /**
+     * action.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ScrubberProfileAction> action() {
+        return readParts("action", ScrubberProfileAction.class);
+    }
+
+    /**
+     * silverline.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ScrubberProfileSilverline> silverline() {
+        return readBlock("silverline", ScrubberProfileSilverline.class);
+    }
 }

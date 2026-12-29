@@ -92,6 +92,68 @@ class ForwardingEndpoint(Object):
     @property
     def translate_service(self) -> bool | None:
         """translate-service. Default: ``disabled``."""
+    @property
+    def persistence(self) -> ForwardingEndpointPersistence | None:
+        """persistence."""
+
+class ForwardingEndpointPersistenceFallback(Word):
+    """The words of ``ForwardingEndpointPersistence.fallback``."""
+
+    DESTINATION_IP = "destination-ip"
+    DISABLED = "disabled"
+    SOURCE_IP = "source-ip"
+
+class ForwardingEndpointPersistenceType(Word):
+    """The words of ``ForwardingEndpointPersistence.type``."""
+
+    DESTINATION_IP = "destination-ip"
+    DISABLED = "disabled"
+    HASH = "hash"
+    SOURCE_IP = "source-ip"
+
+class ForwardingEndpointPersistence(Object):
+    """pem/forwarding-endpoint/persistence.
+
+    Kind ``pem/forwarding-endpoint/persistence``. Access: read.
+    """
+
+    @property
+    def fallback(self) -> ForwardingEndpointPersistenceFallback | None:
+        """fallback. Default: ``disabled``."""
+    @property
+    def type(self) -> ForwardingEndpointPersistenceType | None:
+        """type. Default: ``disabled``."""
+    @property
+    def hash_settings(self) -> ForwardingEndpointPersistenceHashSettings | None:
+        """hash-settings."""
+
+class ForwardingEndpointPersistenceHashSettingsSource(Word):
+    """The words of ``ForwardingEndpointPersistenceHashSettings.source``."""
+
+    TCL_SNIPPET = "tcl-snippet"
+    URI = "uri"
+
+class ForwardingEndpointPersistenceHashSettings(Object):
+    """pem/forwarding-endpoint/persistence/hash-settings.
+
+    Kind ``pem/forwarding-endpoint/persistence/hash-settings``. Access: read.
+    """
+
+    @property
+    def algorithm(self) -> str | None:
+        """algorithm. Default: ``carp``."""
+    @property
+    def length(self) -> int | None:
+        """length. Default: ``1024``."""
+    @property
+    def offset(self) -> int | None:
+        """offset. Default: ``0``."""
+    @property
+    def source(self) -> ForwardingEndpointPersistenceHashSettingsSource | None:
+        """source. Default: ``uri``."""
+    @property
+    def tcl_value(self) -> str | None:
+        """tcl-value."""
 
 class GlobalSettingsAnalytics(Object):
     """pem/global-settings/analytics.
@@ -105,6 +167,29 @@ class GlobalSettingsAnalytics(Object):
     @property
     def subscriber_aware(self) -> bool | None:
         """subscriber-aware. Default: ``disabled``."""
+    @property
+    def logging(self) -> GlobalSettingsAnalyticsLogging | None:
+        """logging."""
+
+class GlobalSettingsAnalyticsLogging(Object):
+    """pem/global-settings/analytics/logging.
+
+    Kind ``pem/global-settings/analytics/logging``. Access: read.
+    """
+
+    @property
+    def hsl(self) -> GlobalSettingsAnalyticsLoggingHsl | None:
+        """hsl."""
+
+class GlobalSettingsAnalyticsLoggingHsl(Object):
+    """pem/global-settings/analytics/logging/hsl.
+
+    Kind ``pem/global-settings/analytics/logging/hsl``. Access: read.
+    """
+
+    @property
+    def endpoint_id(self) -> str | None:
+        """endpoint-id."""
 
 class GlobalSettingsGx(Object):
     """pem/global-settings/gx.
@@ -225,6 +310,68 @@ class GlobalSettingsSubscriberActivityLog(Object):
     @property
     def static_subscriber_ids(self) -> Links[Subscriber]:
         """static-subscriber-ids."""
+    @property
+    def dynamic_subscriber_ids(
+        self,
+    ) -> Mapping[str, GlobalSettingsSubscriberActivityLogDynamicSubscriberId]:
+        """dynamic-subscriber-ids."""
+    @property
+    def subscriber_ip_addresses(
+        self,
+    ) -> Mapping[str, GlobalSettingsSubscriberActivityLogSubscriberIpAddress]:
+        """subscriber-ip-addresses."""
+
+class GlobalSettingsSubscriberActivityLogDynamicSubscriberIdLinks(ObjectLinks):
+    """The state of each link of a ``pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class GlobalSettingsSubscriberActivityLogDynamicSubscriberId(Object):
+    """pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids.
+
+    Kind ``pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids``. Access: read.
+    """
+
+    @property
+    def links(self) -> GlobalSettingsSubscriberActivityLogDynamicSubscriberIdLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def globals(self) -> str | None:
+        """globals."""
+
+class GlobalSettingsSubscriberActivityLogSubscriberIpAddressLinks(ObjectLinks):
+    """The state of each link of a ``pem/global-settings/subscriber-activity-log/subscriber-ip-addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class GlobalSettingsSubscriberActivityLogSubscriberIpAddress(Object):
+    """pem/global-settings/subscriber-activity-log/subscriber-ip-addresses.
+
+    Kind ``pem/global-settings/subscriber-activity-log/subscriber-ip-addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> GlobalSettingsSubscriberActivityLogSubscriberIpAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def globals(self) -> str | None:
+        """globals."""
 
 class InterceptionEndpointPersistence(Word):
     """The words of ``InterceptionEndpoint.persistence``."""
@@ -296,6 +443,35 @@ class Irule(Object):
     @property
     def when(self) -> str | None:
         """when."""
+    @property
+    def metadata(self) -> IruleMetadata | None:
+        """metadata."""
+
+class IruleMetadataLinks(ObjectLinks):
+    """The state of each link of a ``pem/irule/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class IruleMetadata(Object):
+    """pem/irule/metadata.
+
+    Kind ``pem/irule/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> IruleMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> str | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class ListenerLinks(ObjectLinks):
     """The state of each link of a ``pem/listener``."""
@@ -449,6 +625,138 @@ class PolicyRule(Object):
     @property
     def flow_info_filters(self) -> Mapping[str, PolicyRuleFlowInfoFilter]:
         """flow-info-filters."""
+    @property
+    def dtos_tethering(self) -> PolicyRuleDtosTethering | None:
+        """dtos-tethering."""
+    @property
+    def forwarding(self) -> PolicyRuleForwarding | None:
+        """forwarding."""
+    @property
+    def http_redirect(self) -> PolicyRuleHttpRedirect | None:
+        """http-redirect."""
+    @property
+    def insert_content(self) -> PolicyRuleInsertContent | None:
+        """insert-content."""
+    @property
+    def modify_http_hdr(self) -> PolicyRuleModifyHttpHdr | None:
+        """modify-http-hdr."""
+    @property
+    def qoe_reporting(self) -> PolicyRuleQoeReporting | None:
+        """qoe-reporting."""
+    @property
+    def quota(self) -> PolicyRuleQuota | None:
+        """quota."""
+    @property
+    def ran_congestion(self) -> PolicyRuleRanCongestion | None:
+        """ran-congestion."""
+    @property
+    def reporting(self) -> PolicyRuleReporting | None:
+        """reporting."""
+    @property
+    def classification_filters(self) -> Mapping[str, PolicyRuleClassificationFilter]:
+        """classification-filters."""
+    @property
+    def url_categorization_filters(
+        self,
+    ) -> Mapping[str, PolicyRuleUrlCategorizationFilter]:
+        """url-categorization-filters."""
+    @property
+    def sfc_action(self) -> PolicyRuleSfcAction | None:
+        """sfc-action."""
+
+class PolicyRuleClassificationFilterOperation(Word):
+    """The words of ``PolicyRuleClassificationFilter.operation``."""
+
+    MATCH = "match"
+    NOMATCH = "nomatch"
+
+class PolicyRuleClassificationFilterLinks(ObjectLinks):
+    """The state of each link of a ``pem/policy/rules/classification-filters``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PolicyRuleClassificationFilter(Object):
+    """pem/policy/rules/classification-filters.
+
+    Kind ``pem/policy/rules/classification-filters``. Access: read.
+    """
+
+    @property
+    def links(self) -> PolicyRuleClassificationFilterLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def application(self) -> str | None:
+        """application."""
+    @property
+    def category(self) -> str | None:
+        """category."""
+    @property
+    def operation(self) -> PolicyRuleClassificationFilterOperation | None:
+        """operation. Default: ``match``."""
+
+class PolicyRuleDtosTethering(Object):
+    """pem/policy/rules/dtos-tethering.
+
+    Kind ``pem/policy/rules/dtos-tethering``. Access: read.
+    """
+
+    @property
+    def dtos_detect(self) -> bool | None:
+        """dtos-detect. Default: ``disabled``."""
+    @property
+    def tethering_detect(self) -> bool | None:
+        """tethering-detect. Default: ``disabled``."""
+    @property
+    def report(self) -> PolicyRuleDtosTetheringReport | None:
+        """report."""
+
+class PolicyRuleDtosTetheringReport(Object):
+    """pem/policy/rules/dtos-tethering/report.
+
+    Kind ``pem/policy/rules/dtos-tethering/report``. Access: read.
+    """
+
+    @property
+    def dest(self) -> PolicyRuleDtosTetheringReportDest | None:
+        """dest."""
+
+class PolicyRuleDtosTetheringReportDest(Object):
+    """pem/policy/rules/dtos-tethering/report/dest.
+
+    Kind ``pem/policy/rules/dtos-tethering/report/dest``. Access: read.
+    """
+
+    @property
+    def hsl(self) -> PolicyRuleDtosTetheringReportDestHsl | None:
+        """hsl."""
+
+class PolicyRuleDtosTetheringReportDestHslLinks(ObjectLinks):
+    """The state of each link of a ``pem/policy/rules/dtos-tethering/report/dest/hsl``."""
+
+    @property
+    def publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """publisher."""
+
+class PolicyRuleDtosTetheringReportDestHsl(Object):
+    """pem/policy/rules/dtos-tethering/report/dest/hsl.
+
+    Kind ``pem/policy/rules/dtos-tethering/report/dest/hsl``. Access: read.
+    """
+
+    @property
+    def links(self) -> PolicyRuleDtosTetheringReportDestHslLinks:
+        """Each link of the object with its state."""
+    @property
+    def format_script(self) -> str | None:
+        """format-script."""
+    @property
+    def publisher(self) -> _sys.LogConfigPublisher | None:
+        """publisher."""
 
 class PolicyRuleFlowInfoFilterL2Endpoint(Word):
     """The words of ``PolicyRuleFlowInfoFilter.l2_endpoint``."""
@@ -525,6 +833,450 @@ class PolicyRuleFlowInfoFilter(Object):
     def ecn_detection(self) -> bool | None:
         """ecn-detection."""
 
+class PolicyRuleForwardingFallbackAction(Word):
+    """The words of ``PolicyRuleForwarding.fallback_action``."""
+
+    DROP = "drop"
+    CONTINUE = "continue"
+
+class PolicyRuleForwardingIcapType(Word):
+    """The words of ``PolicyRuleForwarding.icap_type``."""
+
+    REQUEST = "request"
+    RESPONSE = "response"
+    BOTH = "both"
+    NONE = "none"
+
+class PolicyRuleForwardingType(Word):
+    """The words of ``PolicyRuleForwarding.type``."""
+
+    ICAP = "icap"
+    POOL = "pool"
+    ROUTE_TO_NETWORK = "route-to-network"
+    NONE = "none"
+
+class PolicyRuleForwarding(Object):
+    """pem/policy/rules/forwarding.
+
+    Kind ``pem/policy/rules/forwarding``. Access: read.
+    """
+
+    @property
+    def endpoint(self) -> str | None:
+        """endpoint."""
+    @property
+    def fallback_action(self) -> PolicyRuleForwardingFallbackAction | None:
+        """fallback-action. Default: ``drop``."""
+    @property
+    def icap_type(self) -> PolicyRuleForwardingIcapType | None:
+        """icap-type. Default: ``none``."""
+    @property
+    def internal_virtual(self) -> str | None:
+        """internal-virtual."""
+    @property
+    def type(self) -> PolicyRuleForwardingType | None:
+        """type. Default: ``none``."""
+
+class PolicyRuleHttpRedirectFallbackAction(Word):
+    """The words of ``PolicyRuleHttpRedirect.fallback_action``."""
+
+    DROP = "drop"
+    CONTINUE = "continue"
+
+class PolicyRuleHttpRedirect(Object):
+    """pem/policy/rules/http-redirect.
+
+    Kind ``pem/policy/rules/http-redirect``. Access: read.
+    """
+
+    @property
+    def fallback_action(self) -> PolicyRuleHttpRedirectFallbackAction | None:
+        """fallback-action. Default: ``drop``."""
+    @property
+    def redirect_url(self) -> str | None:
+        """redirect-url."""
+
+class PolicyRuleInsertContentFrequency(Word):
+    """The words of ``PolicyRuleInsertContent.frequency``."""
+
+    ALWAYS = "always"
+    ONCE = "once"
+    ONCE_EVERY = "once-every"
+
+class PolicyRuleInsertContentPosition(Word):
+    """The words of ``PolicyRuleInsertContent.position``."""
+
+    APPEND = "append"
+    PREPEND = "prepend"
+
+class PolicyRuleInsertContent(Object):
+    """pem/policy/rules/insert-content.
+
+    Kind ``pem/policy/rules/insert-content``. Access: read.
+    """
+
+    @property
+    def duration(self) -> int | None:
+        """duration."""
+    @property
+    def frequency(self) -> PolicyRuleInsertContentFrequency | None:
+        """frequency. Default: ``always``."""
+    @property
+    def position(self) -> PolicyRuleInsertContentPosition | None:
+        """position. Default: ``append``."""
+    @property
+    def tag_name(self) -> str | None:
+        """tag-name."""
+    @property
+    def value_content(self) -> str | None:
+        """value-content."""
+    @property
+    def value_type(self) -> str | None:
+        """value-type. Default: ``string``."""
+
+class PolicyRuleModifyHttpHdrOperation(Word):
+    """The words of ``PolicyRuleModifyHttpHdr.operation``."""
+
+    INSERT = "insert"
+    NONE = "none"
+    REMOVE = "remove"
+
+class PolicyRuleModifyHttpHdr(Object):
+    """pem/policy/rules/modify-http-hdr.
+
+    Kind ``pem/policy/rules/modify-http-hdr``. Access: read.
+    """
+
+    @property
+    def name_value(self) -> str | None:
+        """name."""
+    @property
+    def operation(self) -> PolicyRuleModifyHttpHdrOperation | None:
+        """operation. Default: ``none``."""
+    @property
+    def value_content(self) -> str | None:
+        """value-content."""
+    @property
+    def value_type(self) -> str | None:
+        """value-type. Default: ``string``."""
+
+class PolicyRuleQoeReporting(Object):
+    """pem/policy/rules/qoe-reporting.
+
+    Kind ``pem/policy/rules/qoe-reporting``. Access: read.
+    """
+
+    @property
+    def dest(self) -> PolicyRuleQoeReportingDest | None:
+        """dest."""
+
+class PolicyRuleQoeReportingDest(Object):
+    """pem/policy/rules/qoe-reporting/dest.
+
+    Kind ``pem/policy/rules/qoe-reporting/dest``. Access: read.
+    """
+
+    @property
+    def hsl(self) -> PolicyRuleQoeReportingDestHsl | None:
+        """hsl."""
+
+class PolicyRuleQoeReportingDestHslLinks(ObjectLinks):
+    """The state of each link of a ``pem/policy/rules/qoe-reporting/dest/hsl``."""
+
+    @property
+    def publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """publisher."""
+
+class PolicyRuleQoeReportingDestHsl(Object):
+    """pem/policy/rules/qoe-reporting/dest/hsl.
+
+    Kind ``pem/policy/rules/qoe-reporting/dest/hsl``. Access: read.
+    """
+
+    @property
+    def links(self) -> PolicyRuleQoeReportingDestHslLinks:
+        """Each link of the object with its state."""
+    @property
+    def format_script(self) -> str | None:
+        """format-script."""
+    @property
+    def publisher(self) -> _sys.LogConfigPublisher | None:
+        """publisher."""
+
+class PolicyRuleQuotaReportingLevel(Word):
+    """The words of ``PolicyRuleQuota.reporting_level``."""
+
+    RATING_GROUP = "rating-group"
+    SERVICE_ID = "service-id"
+
+class PolicyRuleQuota(Object):
+    """pem/policy/rules/quota.
+
+    Kind ``pem/policy/rules/quota``. Access: read.
+    """
+
+    @property
+    def rating_group(self) -> str | None:
+        """rating-group."""
+    @property
+    def reporting_level(self) -> PolicyRuleQuotaReportingLevel | None:
+        """reporting-level. Default: ``rating-group``."""
+
+class PolicyRuleRanCongestion(Object):
+    """pem/policy/rules/ran-congestion.
+
+    Kind ``pem/policy/rules/ran-congestion``. Access: read.
+    """
+
+    @property
+    def detect(self) -> bool | None:
+        """detect. Default: ``disabled``."""
+    @property
+    def lowerthreshold_bw(self) -> int | None:
+        """lowerthreshold-bw. Default: ``1000``."""
+    @property
+    def report(self) -> PolicyRuleRanCongestionReport | None:
+        """report."""
+
+class PolicyRuleRanCongestionReport(Object):
+    """pem/policy/rules/ran-congestion/report.
+
+    Kind ``pem/policy/rules/ran-congestion/report``. Access: read.
+    """
+
+    @property
+    def dest(self) -> PolicyRuleRanCongestionReportDest | None:
+        """dest."""
+
+class PolicyRuleRanCongestionReportDest(Object):
+    """pem/policy/rules/ran-congestion/report/dest.
+
+    Kind ``pem/policy/rules/ran-congestion/report/dest``. Access: read.
+    """
+
+    @property
+    def hsl(self) -> PolicyRuleRanCongestionReportDestHsl | None:
+        """hsl."""
+
+class PolicyRuleRanCongestionReportDestHslLinks(ObjectLinks):
+    """The state of each link of a ``pem/policy/rules/ran-congestion/report/dest/hsl``."""
+
+    @property
+    def publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """publisher."""
+
+class PolicyRuleRanCongestionReportDestHsl(Object):
+    """pem/policy/rules/ran-congestion/report/dest/hsl.
+
+    Kind ``pem/policy/rules/ran-congestion/report/dest/hsl``. Access: read.
+    """
+
+    @property
+    def links(self) -> PolicyRuleRanCongestionReportDestHslLinks:
+        """Each link of the object with its state."""
+    @property
+    def format_script(self) -> str | None:
+        """format-script."""
+    @property
+    def publisher(self) -> _sys.LogConfigPublisher | None:
+        """publisher."""
+
+class PolicyRuleReportingGranularity(Word):
+    """The words of ``PolicyRuleReporting.granularity``."""
+
+    FLOW = "flow"
+    SESSION = "session"
+    TRANSACTION = "transaction"
+
+class PolicyRuleReporting(Object):
+    """pem/policy/rules/reporting.
+
+    Kind ``pem/policy/rules/reporting``. Access: read.
+    """
+
+    @property
+    def granularity(self) -> PolicyRuleReportingGranularity | None:
+        """granularity. Default: ``session``."""
+    @property
+    def interval(self) -> int | None:
+        """interval."""
+    @property
+    def dest(self) -> PolicyRuleReportingDest | None:
+        """dest."""
+    @property
+    def transaction(self) -> PolicyRuleReportingTransaction | None:
+        """transaction."""
+    @property
+    def volume(self) -> Mapping[str, PolicyRuleReportingVolume]:
+        """volume."""
+
+class PolicyRuleReportingDest(Object):
+    """pem/policy/rules/reporting/dest.
+
+    Kind ``pem/policy/rules/reporting/dest``. Access: read.
+    """
+
+    @property
+    def gx(self) -> PolicyRuleReportingDestGx | None:
+        """gx."""
+    @property
+    def hsl(self) -> PolicyRuleReportingDestHsl | None:
+        """hsl."""
+    @property
+    def radius_accounting(self) -> PolicyRuleReportingDestRadiusAccounting | None:
+        """radius-accounting."""
+    @property
+    def sd(self) -> PolicyRuleReportingDestSd | None:
+        """sd."""
+
+class PolicyRuleReportingDestGx(Object):
+    """pem/policy/rules/reporting/dest/gx.
+
+    Kind ``pem/policy/rules/reporting/dest/gx``. Access: read.
+    """
+
+    @property
+    def application_reporting(self) -> bool | None:
+        """application-reporting. Default: ``disabled``."""
+    @property
+    def monitoring_key(self) -> str | None:
+        """monitoring-key."""
+
+class PolicyRuleReportingDestHsl(Object):
+    """pem/policy/rules/reporting/dest/hsl.
+
+    Kind ``pem/policy/rules/reporting/dest/hsl``. Access: read.
+    """
+
+    @property
+    def flow_reporting_fields(self) -> tuple[str, ...] | None:
+        """flow-reporting-fields."""
+    @property
+    def format_script(self) -> str | None:
+        """format-script."""
+    @property
+    def publisher(self) -> str | None:
+        """publisher."""
+    @property
+    def session_reporting_fields(self) -> tuple[str, ...] | None:
+        """session-reporting-fields."""
+    @property
+    def transaction_reporting_fields(self) -> tuple[str, ...] | None:
+        """transaction-reporting-fields."""
+
+class PolicyRuleReportingDestRadiusAccounting(Object):
+    """pem/policy/rules/reporting/dest/radius-accounting.
+
+    Kind ``pem/policy/rules/reporting/dest/radius-accounting``. Access: read.
+    """
+
+    @property
+    def radius_aaa_virtual(self) -> str | None:
+        """radius-aaa-virtual."""
+
+class PolicyRuleReportingDestSd(Object):
+    """pem/policy/rules/reporting/dest/sd.
+
+    Kind ``pem/policy/rules/reporting/dest/sd``. Access: read.
+    """
+
+    @property
+    def application_reporting(self) -> bool | None:
+        """application-reporting. Default: ``disabled``."""
+    @property
+    def monitoring_key(self) -> str | None:
+        """monitoring-key."""
+
+class PolicyRuleReportingTransaction(Object):
+    """pem/policy/rules/reporting/transaction.
+
+    Kind ``pem/policy/rules/reporting/transaction``. Access: read.
+    """
+
+    @property
+    def http(self) -> PolicyRuleReportingTransactionHttp | None:
+        """http."""
+
+class PolicyRuleReportingTransactionHttp(Object):
+    """pem/policy/rules/reporting/transaction/http.
+
+    Kind ``pem/policy/rules/reporting/transaction/http``. Access: read.
+    """
+
+    @property
+    def hostname_len(self) -> int | None:
+        """hostname-len. Default: ``0``."""
+    @property
+    def uri_len(self) -> int | None:
+        """uri-len. Default: ``256``."""
+    @property
+    def user_agent_len(self) -> int | None:
+        """user-agent-len. Default: ``0``."""
+
+class PolicyRuleReportingVolume(Object):
+    """pem/policy/rules/reporting/volume.
+
+    Kind ``pem/policy/rules/reporting/volume``. Access: read.
+    """
+
+    @property
+    def downlink(self) -> int | None:
+        """downlink."""
+    @property
+    def total(self) -> int | None:
+        """total."""
+    @property
+    def uplink(self) -> int | None:
+        """uplink."""
+
+class PolicyRuleSfcAction(Object):
+    """pem/policy/rules/sfc-action.
+
+    Kind ``pem/policy/rules/sfc-action``. Access: read.
+    """
+
+    @property
+    def metadata_template(self) -> str | None:
+        """metadata-template."""
+    @property
+    def path_name(self) -> str | None:
+        """path-name."""
+
+class PolicyRuleUrlCategorizationFilterOperation(Word):
+    """The words of ``PolicyRuleUrlCategorizationFilter.operation``."""
+
+    MATCH = "match"
+    NOMATCH = "nomatch"
+
+class PolicyRuleUrlCategorizationFilterLinks(ObjectLinks):
+    """The state of each link of a ``pem/policy/rules/url-categorization-filters``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PolicyRuleUrlCategorizationFilter(Object):
+    """pem/policy/rules/url-categorization-filters.
+
+    Kind ``pem/policy/rules/url-categorization-filters``. Access: read.
+    """
+
+    @property
+    def links(self) -> PolicyRuleUrlCategorizationFilterLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def operation(self) -> PolicyRuleUrlCategorizationFilterOperation | None:
+        """operation. Default: ``match``."""
+    @property
+    def url_category(self) -> str | None:
+        """url-category."""
+    @property
+    def category(self) -> str | None:
+        """category."""
+
 class ProfileDiameterEndpointSupportedApps(Word):
     """The words of ``ProfileDiameterEndpoint.supported_apps``."""
 
@@ -599,6 +1351,22 @@ class ProfileDiameterEndpoint(Object):
     @property
     def sd_session_id_prefix(self) -> str | None:
         """sd-session-id-prefix."""
+    @property
+    def fatal_grace_time(self) -> ProfileDiameterEndpointFatalGraceTime | None:
+        """fatal-grace-time."""
+
+class ProfileDiameterEndpointFatalGraceTime(Object):
+    """pem/profile/diameter-endpoint/fatal-grace-time.
+
+    Kind ``pem/profile/diameter-endpoint/fatal-grace-time``. Access: read.
+    """
+
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``yes``."""
+    @property
+    def time(self) -> int | None:
+        """time. Default: ``500``."""
 
 class ProfileRadiusAaaLinks(ObjectLinks):
     """The state of each link of a ``pem/profile/radius-aaa``."""
@@ -749,6 +1517,32 @@ class ProfileSubscriberMgmt(Object):
     @property
     def sess_creation_from_server_side(self) -> bool | None:
         """sess-creation-from-server-side. Default: ``enabled``."""
+    @property
+    def dhcp_lease_query(self) -> ProfileSubscriberMgmtDhcpLeaseQuery | None:
+        """dhcp-lease-query."""
+
+class ProfileSubscriberMgmtDhcpLeaseQueryLinks(ObjectLinks):
+    """The state of each link of a ``pem/profile/subscriber-mgmt/dhcp-lease-query``."""
+
+    @property
+    def vs_name(self) -> Link[_ltm.Virtual]:
+        """vs-name."""
+
+class ProfileSubscriberMgmtDhcpLeaseQuery(Object):
+    """pem/profile/subscriber-mgmt/dhcp-lease-query.
+
+    Kind ``pem/profile/subscriber-mgmt/dhcp-lease-query``. Access: read.
+    """
+
+    @property
+    def links(self) -> ProfileSubscriberMgmtDhcpLeaseQueryLinks:
+        """Each link of the object with its state."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled."""
+    @property
+    def vs_name(self) -> _ltm.Virtual | None:
+        """vs-name."""
 
 class ProtocolDiameterAvpDataType(Word):
     """The words of ``ProtocolDiameterAvp.data_type``."""
@@ -844,6 +1638,117 @@ class ProtocolProfileGx(Object):
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def subscriber_id(self) -> ProtocolProfileGxSubscriberId | None:
+        """subscriber-id."""
+    @property
+    def messages(self) -> Mapping[str, ProtocolProfileGxMessage]:
+        """messages."""
+
+class ProtocolProfileGxMessageDirection(Word):
+    """The words of ``ProtocolProfileGxMessage.direction``."""
+
+    ANY = "any"
+    IN = "in"
+    OUT = "out"
+
+class ProtocolProfileGxMessageMessageType(Word):
+    """The words of ``ProtocolProfileGxMessage.message_type``."""
+
+    CCR_I = "ccr-i"
+    CCA_I = "cca-i"
+    CCR_U = "ccr-u"
+    CCA_U = "cca-u"
+    CCR_T = "ccr-t"
+    RAR = "rar"
+    RAA = "raa"
+
+class ProtocolProfileGxMessageLinks(ObjectLinks):
+    """The state of each link of a ``pem/protocol/profile/gx/messages``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class ProtocolProfileGxMessage(Object):
+    """pem/protocol/profile/gx/messages.
+
+    Kind ``pem/protocol/profile/gx/messages``. Access: read.
+    """
+
+    @property
+    def links(self) -> ProtocolProfileGxMessageLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def direction(self) -> ProtocolProfileGxMessageDirection | None:
+        """direction. Default: ``any``."""
+    @property
+    def message_type(self) -> ProtocolProfileGxMessageMessageType | None:
+        """message-type. Default: ``ccr-i``."""
+    @property
+    def avps(self) -> Mapping[str, ProtocolProfileGxMessageAvp]:
+        """avps."""
+
+class ProtocolProfileGxMessageAvp(Object):
+    """pem/protocol/profile/gx/messages/avps.
+
+    Kind ``pem/protocol/profile/gx/messages/avps``. Access: read.
+    """
+
+    @property
+    def default(self) -> str | None:
+        """default."""
+    @property
+    def diameter_avp(self) -> str | None:
+        """diameter-avp."""
+    @property
+    def flag_mandatory(self) -> bool | None:
+        """flag-mandatory."""
+    @property
+    def flag_protected(self) -> bool | None:
+        """flag-protected."""
+    @property
+    def flag_vendor_specific(self) -> bool | None:
+        """flag-vendor-specific."""
+    @property
+    def interim_message_include(self) -> bool | None:
+        """interim-message-include."""
+    @property
+    def parent_label(self) -> str | None:
+        """parent-label."""
+    @property
+    def reporting_message_include(self) -> bool | None:
+        """reporting-message-include."""
+    @property
+    def subscriber_attr(self) -> str | None:
+        """subscriber-attr."""
+
+class ProtocolProfileGxSubscriberIdType(Word):
+    """The words of ``ProtocolProfileGxSubscriberId.type``."""
+
+    E164 = "e164"
+    IMSI = "imsi"
+    NAI = "nai"
+    PRIVATE = "private"
+
+class ProtocolProfileGxSubscriberId(Object):
+    """pem/protocol/profile/gx/subscriber-id.
+
+    Kind ``pem/protocol/profile/gx/subscriber-id``. Access: read.
+    """
+
+    @property
+    def avp(self) -> str | None:
+        """avp."""
+    @property
+    def type(self) -> ProtocolProfileGxSubscriberIdType | None:
+        """type. Default: ``e164``."""
+    @property
+    def type_avp(self) -> str | None:
+        """type-avp."""
 
 class ProtocolProfileRadiusSubscriberIdType(Word):
     """The words of ``ProtocolProfileRadius.subscriber_id_type``."""
@@ -884,6 +1789,112 @@ class ProtocolProfileRadius(Object):
     @property
     def subscriber_id_type(self) -> ProtocolProfileRadiusSubscriberIdType | None:
         """subscriber-id-type. Default: ``e164``."""
+    @property
+    def messages(self) -> Mapping[str, ProtocolProfileRadiusMessage]:
+        """messages."""
+    @property
+    def subscriber_id(self) -> Mapping[str, ProtocolProfileRadiusSubscriberId]:
+        """subscriber-id."""
+
+class ProtocolProfileRadiusMessageDirection(Word):
+    """The words of ``ProtocolProfileRadiusMessage.direction``."""
+
+    ANY = "any"
+    IN = "in"
+    OUT = "out"
+
+class ProtocolProfileRadiusMessageMessageType(Word):
+    """The words of ``ProtocolProfileRadiusMessage.message_type``."""
+
+    ACCT_REQ_START = "acct-req-start"
+    ACCT_REQ_STOP = "acct-req-stop"
+    ACCT_REQ_INTERIM_UPDATE = "acct-req-interim-update"
+
+class ProtocolProfileRadiusMessageLinks(ObjectLinks):
+    """The state of each link of a ``pem/protocol/profile/radius/messages``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class ProtocolProfileRadiusMessage(Object):
+    """pem/protocol/profile/radius/messages.
+
+    Kind ``pem/protocol/profile/radius/messages``. Access: read.
+    """
+
+    @property
+    def links(self) -> ProtocolProfileRadiusMessageLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def direction(self) -> ProtocolProfileRadiusMessageDirection | None:
+        """direction. Default: ``any``."""
+    @property
+    def message_type(self) -> ProtocolProfileRadiusMessageMessageType | None:
+        """message-type. Default: ``acct-req-start``."""
+    @property
+    def avps(self) -> Mapping[str, ProtocolProfileRadiusMessageAvp]:
+        """avps."""
+
+class ProtocolProfileRadiusMessageAvpIngressOp(Word):
+    """The words of ``ProtocolProfileRadiusMessageAvp.ingress_op``."""
+
+    IMPORT = "import"
+    NONE = "none"
+
+class ProtocolProfileRadiusMessageAvp(Object):
+    """pem/protocol/profile/radius/messages/avps.
+
+    Kind ``pem/protocol/profile/radius/messages/avps``. Access: read.
+    """
+
+    @property
+    def default(self) -> str | None:
+        """default."""
+    @property
+    def ingress_op(self) -> ProtocolProfileRadiusMessageAvpIngressOp | None:
+        """ingress-op."""
+    @property
+    def radius_avp(self) -> str | None:
+        """radius-avp."""
+    @property
+    def subscriber_attr(self) -> str | None:
+        """subscriber-attr."""
+
+class ProtocolProfileRadiusSubscriberIdLinks(ObjectLinks):
+    """The state of each link of a ``pem/protocol/profile/radius/subscriber-id``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class ProtocolProfileRadiusSubscriberId(Object):
+    """pem/protocol/profile/radius/subscriber-id.
+
+    Kind ``pem/protocol/profile/radius/subscriber-id``. Access: read.
+    """
+
+    @property
+    def links(self) -> ProtocolProfileRadiusSubscriberIdLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def order(self) -> int | None:
+        """order."""
+    @property
+    def prefix(self) -> str | None:
+        """prefix."""
+    @property
+    def radius_avp(self) -> str | None:
+        """radius-avp."""
+    @property
+    def suffix(self) -> str | None:
+        """suffix."""
 
 class ProtocolRadiusAvpDataType(Word):
     """The words of ``ProtocolRadiusAvp.data_type``."""
@@ -1004,6 +2015,89 @@ class QuotaMgmtRatingGroup(Object):
     @property
     def default_breach_action(self) -> QuotaMgmtRatingGroupDefaultBreachAction | None:
         """default-breach-action."""
+    @property
+    def default_quota(self) -> QuotaMgmtRatingGroupDefaultQuota | None:
+        """default-quota."""
+    @property
+    def initial_quota_request(self) -> QuotaMgmtRatingGroupInitialQuotaRequest | None:
+        """initial-quota-request."""
+
+class QuotaMgmtRatingGroupDefaultQuota(Object):
+    """pem/quota-mgmt/rating-group/default-quota.
+
+    Kind ``pem/quota-mgmt/rating-group/default-quota``. Access: read.
+    """
+
+    @property
+    def interval(self) -> int | None:
+        """interval."""
+    @property
+    def time(self) -> Mapping[str, QuotaMgmtRatingGroupDefaultQuotaTime]:
+        """time."""
+    @property
+    def volume(self) -> Mapping[str, QuotaMgmtRatingGroupDefaultQuotaVolume]:
+        """volume."""
+
+class QuotaMgmtRatingGroupDefaultQuotaTime(Object):
+    """pem/quota-mgmt/rating-group/default-quota/time.
+
+    Kind ``pem/quota-mgmt/rating-group/default-quota/time``. Access: read.
+    """
+
+    @property
+    def consumption_time(self) -> int | None:
+        """consumption-time. Default: ``0``."""
+    @property
+    def usage_time(self) -> int | None:
+        """usage-time. Default: ``0``."""
+
+class QuotaMgmtRatingGroupDefaultQuotaVolume(Object):
+    """pem/quota-mgmt/rating-group/default-quota/volume.
+
+    Kind ``pem/quota-mgmt/rating-group/default-quota/volume``. Access: read.
+    """
+
+    @property
+    def input_octets(self) -> int | None:
+        """input-octets. Default: ``0``."""
+    @property
+    def output_octets(self) -> int | None:
+        """output-octets. Default: ``0``."""
+    @property
+    def total_octets(self) -> int | None:
+        """total-octets. Default: ``0``."""
+
+class QuotaMgmtRatingGroupInitialQuotaRequest(Object):
+    """pem/quota-mgmt/rating-group/initial-quota-request.
+
+    Kind ``pem/quota-mgmt/rating-group/initial-quota-request``. Access: read.
+    """
+
+    @property
+    def time(self) -> int | None:
+        """time. Default: ``0``."""
+    @property
+    def interval(self) -> int | None:
+        """interval."""
+    @property
+    def volume(self) -> Mapping[str, QuotaMgmtRatingGroupInitialQuotaRequestVolume]:
+        """volume."""
+
+class QuotaMgmtRatingGroupInitialQuotaRequestVolume(Object):
+    """pem/quota-mgmt/rating-group/initial-quota-request/volume.
+
+    Kind ``pem/quota-mgmt/rating-group/initial-quota-request/volume``. Access: read.
+    """
+
+    @property
+    def input_octets(self) -> int | None:
+        """input-octets. Default: ``0``."""
+    @property
+    def output_octets(self) -> int | None:
+        """output-octets. Default: ``0``."""
+    @property
+    def total_octets(self) -> int | None:
+        """total-octets. Default: ``0``."""
 
 class ReportingFormatScriptLinks(ObjectLinks):
     """The state of each link of a ``pem/reporting/format-script``."""
@@ -1062,6 +2156,70 @@ class ServiceChainEndpoint(Object):
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def service_endpoints(self) -> Mapping[str, ServiceChainEndpointServiceEndpoint]:
+        """service-endpoints."""
+
+class ServiceChainEndpointServiceEndpointServiceOption(Word):
+    """The words of ``ServiceChainEndpointServiceEndpoint.service_option``."""
+
+    OPTIONAL = "optional"
+    MANDATORY = "mandatory"
+
+class ServiceChainEndpointServiceEndpointIcapType(Word):
+    """The words of ``ServiceChainEndpointServiceEndpoint.icap_type``."""
+
+    REQUEST = "request"
+    RESPONSE = "response"
+    BOTH = "both"
+    NONE = "none"
+
+class ServiceChainEndpointServiceEndpointLinks(ObjectLinks):
+    """The state of each link of a ``pem/service-chain-endpoint/service-endpoints``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def from_vlan(self) -> Link[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
+        """from-vlan."""
+    @property
+    def to_endpoint(self) -> Link[ForwardingEndpoint]:
+        """to-endpoint."""
+
+class ServiceChainEndpointServiceEndpoint(Object):
+    """pem/service-chain-endpoint/service-endpoints.
+
+    Kind ``pem/service-chain-endpoint/service-endpoints``. Access: read.
+    """
+
+    @property
+    def links(self) -> ServiceChainEndpointServiceEndpointLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def from_vlan(self) -> _net.TunnelsTunnel | _net.Vlan | _net.VlanGroup | None:
+        """from-vlan."""
+    @property
+    def order(self) -> int | None:
+        """order. Default: ``0``."""
+    @property
+    def service_option(self) -> ServiceChainEndpointServiceEndpointServiceOption | None:
+        """service-option. Default: ``optional``."""
+    @property
+    def steering_policy(self) -> str | None:
+        """steering-policy."""
+    @property
+    def icap_type(self) -> ServiceChainEndpointServiceEndpointIcapType | None:
+        """icap-type."""
+    @property
+    def internal_virtual(self) -> str | None:
+        """internal-virtual."""
+    @property
+    def to_endpoint(self) -> ForwardingEndpoint | None:
+        """to-endpoint."""
 
 class Sessiondb(Object):
     """pem/sessiondb.
@@ -1349,8 +2507,15 @@ class Subscribers(Object):
 __all__ = [
     "ForwardingEndpoint",
     "ForwardingEndpointLinks",
+    "ForwardingEndpointPersistence",
+    "ForwardingEndpointPersistenceFallback",
+    "ForwardingEndpointPersistenceHashSettings",
+    "ForwardingEndpointPersistenceHashSettingsSource",
+    "ForwardingEndpointPersistenceType",
     "ForwardingEndpointSourcePort",
     "GlobalSettingsAnalytics",
+    "GlobalSettingsAnalyticsLogging",
+    "GlobalSettingsAnalyticsLoggingHsl",
     "GlobalSettingsGx",
     "GlobalSettingsHslFlow",
     "GlobalSettingsHslReport",
@@ -1359,25 +2524,76 @@ __all__ = [
     "GlobalSettingsQuotaMgmt",
     "GlobalSettingsSessionMgmtAttributes",
     "GlobalSettingsSubscriberActivityLog",
+    "GlobalSettingsSubscriberActivityLogDynamicSubscriberId",
+    "GlobalSettingsSubscriberActivityLogDynamicSubscriberIdLinks",
     "GlobalSettingsSubscriberActivityLogLinks",
+    "GlobalSettingsSubscriberActivityLogSubscriberIpAddress",
+    "GlobalSettingsSubscriberActivityLogSubscriberIpAddressLinks",
     "InterceptionEndpoint",
     "InterceptionEndpointLinks",
     "InterceptionEndpointPersistence",
     "Irule",
     "IruleLinks",
+    "IruleMetadata",
+    "IruleMetadataLinks",
     "Listener",
     "ListenerLinks",
     "Pem",
     "Policy",
     "PolicyLinks",
     "PolicyRule",
+    "PolicyRuleClassificationFilter",
+    "PolicyRuleClassificationFilterLinks",
+    "PolicyRuleClassificationFilterOperation",
+    "PolicyRuleDtosTethering",
+    "PolicyRuleDtosTetheringReport",
+    "PolicyRuleDtosTetheringReportDest",
+    "PolicyRuleDtosTetheringReportDestHsl",
+    "PolicyRuleDtosTetheringReportDestHslLinks",
     "PolicyRuleFlowInfoFilter",
     "PolicyRuleFlowInfoFilterL2Endpoint",
     "PolicyRuleFlowInfoFilterLinks",
     "PolicyRuleFlowInfoFilterOperation",
     "PolicyRuleFlowInfoFilterProto",
+    "PolicyRuleForwarding",
+    "PolicyRuleForwardingFallbackAction",
+    "PolicyRuleForwardingIcapType",
+    "PolicyRuleForwardingType",
+    "PolicyRuleHttpRedirect",
+    "PolicyRuleHttpRedirectFallbackAction",
+    "PolicyRuleInsertContent",
+    "PolicyRuleInsertContentFrequency",
+    "PolicyRuleInsertContentPosition",
     "PolicyRuleLinks",
+    "PolicyRuleModifyHttpHdr",
+    "PolicyRuleModifyHttpHdrOperation",
+    "PolicyRuleQoeReporting",
+    "PolicyRuleQoeReportingDest",
+    "PolicyRuleQoeReportingDestHsl",
+    "PolicyRuleQoeReportingDestHslLinks",
+    "PolicyRuleQuota",
+    "PolicyRuleQuotaReportingLevel",
+    "PolicyRuleRanCongestion",
+    "PolicyRuleRanCongestionReport",
+    "PolicyRuleRanCongestionReportDest",
+    "PolicyRuleRanCongestionReportDestHsl",
+    "PolicyRuleRanCongestionReportDestHslLinks",
+    "PolicyRuleReporting",
+    "PolicyRuleReportingDest",
+    "PolicyRuleReportingDestGx",
+    "PolicyRuleReportingDestHsl",
+    "PolicyRuleReportingDestRadiusAccounting",
+    "PolicyRuleReportingDestSd",
+    "PolicyRuleReportingGranularity",
+    "PolicyRuleReportingTransaction",
+    "PolicyRuleReportingTransactionHttp",
+    "PolicyRuleReportingVolume",
+    "PolicyRuleSfcAction",
+    "PolicyRuleUrlCategorizationFilter",
+    "PolicyRuleUrlCategorizationFilterLinks",
+    "PolicyRuleUrlCategorizationFilterOperation",
     "ProfileDiameterEndpoint",
+    "ProfileDiameterEndpointFatalGraceTime",
     "ProfileDiameterEndpointLinks",
     "ProfileDiameterEndpointSupportedApps",
     "ProfileRadiusAaa",
@@ -1385,6 +2601,8 @@ __all__ = [
     "ProfileSpm",
     "ProfileSpmLinks",
     "ProfileSubscriberMgmt",
+    "ProfileSubscriberMgmtDhcpLeaseQuery",
+    "ProfileSubscriberMgmtDhcpLeaseQueryLinks",
     "ProfileSubscriberMgmtLinks",
     "ProtocolDiameterAvp",
     "ProtocolDiameterAvpDataType",
@@ -1392,19 +2610,43 @@ __all__ = [
     "ProtocolProfileDiameter",
     "ProtocolProfileGx",
     "ProtocolProfileGxLinks",
+    "ProtocolProfileGxMessage",
+    "ProtocolProfileGxMessageAvp",
+    "ProtocolProfileGxMessageDirection",
+    "ProtocolProfileGxMessageLinks",
+    "ProtocolProfileGxMessageMessageType",
+    "ProtocolProfileGxSubscriberId",
+    "ProtocolProfileGxSubscriberIdType",
     "ProtocolProfileRadius",
     "ProtocolProfileRadiusLinks",
+    "ProtocolProfileRadiusMessage",
+    "ProtocolProfileRadiusMessageAvp",
+    "ProtocolProfileRadiusMessageAvpIngressOp",
+    "ProtocolProfileRadiusMessageDirection",
+    "ProtocolProfileRadiusMessageLinks",
+    "ProtocolProfileRadiusMessageMessageType",
+    "ProtocolProfileRadiusSubscriberId",
+    "ProtocolProfileRadiusSubscriberIdLinks",
     "ProtocolProfileRadiusSubscriberIdType",
     "ProtocolRadiusAvp",
     "ProtocolRadiusAvpDataType",
     "ProtocolRadiusAvpLinks",
     "QuotaMgmtRatingGroup",
     "QuotaMgmtRatingGroupDefaultBreachAction",
+    "QuotaMgmtRatingGroupDefaultQuota",
+    "QuotaMgmtRatingGroupDefaultQuotaTime",
+    "QuotaMgmtRatingGroupDefaultQuotaVolume",
+    "QuotaMgmtRatingGroupInitialQuotaRequest",
+    "QuotaMgmtRatingGroupInitialQuotaRequestVolume",
     "QuotaMgmtRatingGroupLinks",
     "ReportingFormatScript",
     "ReportingFormatScriptLinks",
     "ServiceChainEndpoint",
     "ServiceChainEndpointLinks",
+    "ServiceChainEndpointServiceEndpoint",
+    "ServiceChainEndpointServiceEndpointIcapType",
+    "ServiceChainEndpointServiceEndpointLinks",
+    "ServiceChainEndpointServiceEndpointServiceOption",
     "Sessiondb",
     "SfcMetadataFormat",
     "SfcMetadataFormatEdit",

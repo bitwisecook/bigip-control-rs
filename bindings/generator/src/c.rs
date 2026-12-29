@@ -339,7 +339,10 @@ fn reader(shape: Shape) -> Option<(&'static str, &'static str)> {
         | Shape::LinkOrWord
         | Shape::Links
         | Shape::Attachments
-        | Shape::Parts => return None,
+        | Shape::Parts
+        | Shape::Block
+        | Shape::BlockList
+        | Shape::BlockMap => return None,
     })
 }
 
@@ -435,6 +438,7 @@ fn getters(out: &mut String, interface: &Interface, module: &Module, kind: &Kind
         }
         Shape::Links | Shape::Attachments => links_getters(&mut getter, interface, field, &name),
         Shape::Parts => part_getters(&mut getter, interface, field, &name, &doc),
+        shape if shape.is_block() => block_getters(&mut getter, interface, field, &name, &doc),
         _ => {}
     }
 }
@@ -525,6 +529,47 @@ fn part_getters(getter: &mut Get<'_>, interface: &Interface, field: &Field, name
     );
 }
 
+fn block_getters(
+    getter: &mut Get<'_>,
+    interface: &Interface,
+    field: &Field,
+    name: &str,
+    doc: &str,
+) {
+    let Some(block) = part(interface, field) else {
+        return;
+    };
+    let (class, kind, id) = (block.class(C), quote(&block.id), quote(&field.id));
+    if field.shape() == Shape::BlockMap {
+        getter(
+            &format!("{doc} This gives the block of a name, or BIGIP_GOT_EMPTY if there is none."),
+            &format!("get_{name}"),
+            &format!("const char *name, {class} *block"),
+            "block",
+            &format!("{id}, {kind}, name, &block->object"),
+        );
+    }
+    if field.shape() == Shape::Block {
+        getter(
+            doc,
+            &format!("get_{name}"),
+            &format!("{class} *block"),
+            "block",
+            &format!("{id}, {kind}, NULL, &block->object"),
+        );
+        return;
+    }
+    getter(
+        &format!(
+            "{doc} The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last."
+        ),
+        &format!("next_{name}"),
+        &format!("size_t *cursor, {class} *block"),
+        "next_block",
+        &format!("{id}, {kind}, cursor, &block->object"),
+    );
+}
+
 /// The setters of a field: the end of the name, the function of `kinds.h`, the
 /// C parameters of its value and the arguments.
 fn writers(
@@ -584,6 +629,9 @@ fn writers(
         | Shape::LinkOrWord
         | Shape::Attachments
         | Shape::Parts
+        | Shape::Block
+        | Shape::BlockList
+        | Shape::BlockMap
         | Shape::Monitors => vec![one("text", "const char *value")],
     }
 }

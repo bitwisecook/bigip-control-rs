@@ -331,6 +331,13 @@ module BigIP
           end.freeze
         end
 
+        # The nested blocks of a field, in the order of the device.
+        def blocks(object, id, kind)
+          object.view.native_handle.check_parts(object.ref, id, kind)
+          type = class_of(kind)
+          object.observation.blocks.fetch(id, []).map { |observation| type.new(object.view, observation) }.freeze
+        end
+
         def text(value)
           value.is_a?(Array) ? value.map { |item| text(item) }.join(" ") : value.to_s
         end
@@ -502,6 +509,9 @@ module BigIP
                  when "links" then -> { Links.new(view, ref, id, nil, filter) }
                  when "attachments" then -> { Links.new(view, ref, id, through) }
                  when "parts" then -> { Kinds.parts(self, id, part) }
+                 when "block" then -> { Kinds.blocks(self, id, part).first }
+                 when "block-list" then -> { Kinds.blocks(self, id, part) }
+                 when "block-map" then -> { Kinds.blocks(self, id, part).to_h { |block| [block.name, block] }.freeze }
                  when "monitors" then -> { Kinds.monitors(self, id) }
                  else
                    convert = reader(field, words)

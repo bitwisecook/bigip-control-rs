@@ -214,4 +214,59 @@ public final class AnalyticsSettings extends TypedObject implements Named<Analyt
     public Optional<String> sipCollectStats() {
         return readText("sip-collect-stats");
     }
+
+    /**
+     * acl-rules.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AnalyticsSettingsAclRules> aclRules() {
+        return readBlock("acl-rules", AnalyticsSettingsAclRules.class);
+    }
+
+    /**
+     * dns.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AnalyticsSettingsDns> dns() {
+        return readBlock("dns", AnalyticsSettingsDns.class);
+    }
+
+    /**
+     * dos-l2-l4.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AnalyticsSettingsDosL2L4> dosL2L4() {
+        return readBlock("dos-l2-l4", AnalyticsSettingsDosL2L4.class);
+    }
+
+    /**
+     * l3-l4-errors.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AnalyticsSettingsL3L4Errors> l3L4Errors() {
+        return readBlock("l3-l4-errors", AnalyticsSettingsL3L4Errors.class);
+    }
+
+    /**
+     * stale-rules.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AnalyticsSettingsStaleRules> staleRules() {
+        return readBlock("stale-rules", AnalyticsSettingsStaleRules.class);
+    }
 }

@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -165,5 +166,104 @@ public final class DosProfileApplication extends TypedObject
      */
     public Optional<Boolean> scrubbingEnable() {
         return readFlag("scrubbing-enable");
+    }
+
+    /**
+     * bot-defense.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DosProfileApplicationBotDefense> botDefense() {
+        return readBlock("bot-defense", DosProfileApplicationBotDefense.class);
+    }
+
+    /**
+     * bot-signatures.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DosProfileApplicationBotSignatures> botSignatures() {
+        return readBlock("bot-signatures", DosProfileApplicationBotSignatures.class);
+    }
+
+    /**
+     * captcha-response.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DosProfileApplicationCaptchaResponse> captchaResponse() {
+        return readBlock("captcha-response", DosProfileApplicationCaptchaResponse.class);
+    }
+
+    /**
+     * heavy-urls.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DosProfileApplicationHeavyUrls> heavyUrls() {
+        return readBlock("heavy-urls", DosProfileApplicationHeavyUrls.class);
+    }
+
+    /**
+     * stress-based.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DosProfileApplicationStressBased> stressBased() {
+        return readBlock("stress-based", DosProfileApplicationStressBased.class);
+    }
+
+    /**
+     * tcp-dump.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DosProfileApplicationTcpDump> tcpDump() {
+        return readBlock("tcp-dump", DosProfileApplicationTcpDump.class);
+    }
+
+    /**
+     * tps-based.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DosProfileApplicationTpsBased> tpsBased() {
+        return readBlock("tps-based", DosProfileApplicationTpsBased.class);
+    }
+
+    /**
+     * geolocations.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, DosProfileApplicationGeolocation> geolocations() {
+        return readParts("geolocations", DosProfileApplicationGeolocation.class);
+    }
+
+    /**
+     * ip-whitelist.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, DosProfileApplicationIpWhitelist> ipWhitelist() {
+        return readParts("ip-whitelist", DosProfileApplicationIpWhitelist.class);
     }
 }

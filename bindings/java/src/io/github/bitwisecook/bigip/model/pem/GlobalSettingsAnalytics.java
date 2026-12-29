@@ -58,4 +58,15 @@ public final class GlobalSettingsAnalytics extends TypedObject
     public Optional<Boolean> subscriberAware() {
         return readFlag("subscriber-aware");
     }
+
+    /**
+     * logging.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<GlobalSettingsAnalyticsLogging> logging() {
+        return readBlock("logging", GlobalSettingsAnalyticsLogging.class);
+    }
 }

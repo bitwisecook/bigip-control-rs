@@ -276,9 +276,15 @@ extension TypedObject {
 
     func _parts<Part: TypedObject>(_ field: String) throws(BigipError) -> Parts<Part> {
         try view.requireParts(ref, field, Part.kind)
-        return Parts(
-            parts: observation.parts.filter { $0.observation.key.kind == Part.kind }
-                .map { Part(view: view, observation: $0.observation) })
+        let blocks = observation.blocks[field] ?? []
+        let parts = observation.parts.map(\.observation).filter { $0.key.kind == Part.kind }
+        return Parts(parts: (parts + blocks).map { Part(view: view, observation: $0) })
+    }
+
+    /// The nested blocks of a field, in the order of the device.
+    func _blocks<Block: TypedObject>(_ field: String) throws(BigipError) -> [Block] {
+        try view.requireParts(ref, field, Block.kind)
+        return (observation.blocks[field] ?? []).map { Block(view: view, observation: $0) }
     }
 
     func _isPair(_ key: some TypedObject) throws(BigipError) -> Bool {

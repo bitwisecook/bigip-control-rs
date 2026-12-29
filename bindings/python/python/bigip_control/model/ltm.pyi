@@ -74,6 +74,111 @@ class AlgLogProfile(Object):
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def end_control_channel(self) -> AlgLogProfileEndControlChannel | None:
+        """end-control-channel."""
+    @property
+    def end_data_channel(self) -> AlgLogProfileEndDataChannel | None:
+        """end-data-channel."""
+    @property
+    def inbound_transaction(self) -> AlgLogProfileInboundTransaction | None:
+        """inbound-transaction."""
+    @property
+    def start_control_channel(self) -> AlgLogProfileStartControlChannel | None:
+        """start-control-channel."""
+    @property
+    def start_data_channel(self) -> AlgLogProfileStartDataChannel | None:
+        """start-data-channel."""
+
+class AlgLogProfileEndControlChannelAction(Word):
+    """The words of ``AlgLogProfileEndControlChannel.action``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+    BACKUP_ALLOCATION_ONLY = "backup-allocation-only"
+
+class AlgLogProfileEndControlChannel(Object):
+    """ltm/alg-log-profile/end-control-channel.
+
+    Kind ``ltm/alg-log-profile/end-control-channel``. Access: read.
+    """
+
+    @property
+    def action(self) -> AlgLogProfileEndControlChannelAction | None:
+        """action. Default: ``disabled``."""
+    @property
+    def elements(self) -> tuple[str, ...] | None:
+        """elements."""
+
+class AlgLogProfileEndDataChannelAction(Word):
+    """The words of ``AlgLogProfileEndDataChannel.action``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+    BACKUP_ALLOCATION_ONLY = "backup-allocation-only"
+
+class AlgLogProfileEndDataChannel(Object):
+    """ltm/alg-log-profile/end-data-channel.
+
+    Kind ``ltm/alg-log-profile/end-data-channel``. Access: read.
+    """
+
+    @property
+    def action(self) -> AlgLogProfileEndDataChannelAction | None:
+        """action. Default: ``disabled``."""
+    @property
+    def elements(self) -> tuple[str, ...] | None:
+        """elements."""
+
+class AlgLogProfileInboundTransaction(Object):
+    """ltm/alg-log-profile/inbound-transaction.
+
+    Kind ``ltm/alg-log-profile/inbound-transaction``. Access: read.
+    """
+
+    @property
+    def action(self) -> bool | None:
+        """action. Default: ``disabled``."""
+
+class AlgLogProfileStartControlChannelAction(Word):
+    """The words of ``AlgLogProfileStartControlChannel.action``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+    BACKUP_ALLOCATION_ONLY = "backup-allocation-only"
+
+class AlgLogProfileStartControlChannel(Object):
+    """ltm/alg-log-profile/start-control-channel.
+
+    Kind ``ltm/alg-log-profile/start-control-channel``. Access: read.
+    """
+
+    @property
+    def action(self) -> AlgLogProfileStartControlChannelAction | None:
+        """action. Default: ``disabled``."""
+    @property
+    def elements(self) -> tuple[str, ...] | None:
+        """elements."""
+
+class AlgLogProfileStartDataChannelAction(Word):
+    """The words of ``AlgLogProfileStartDataChannel.action``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+    BACKUP_ALLOCATION_ONLY = "backup-allocation-only"
+
+class AlgLogProfileStartDataChannel(Object):
+    """ltm/alg-log-profile/start-data-channel.
+
+    Kind ``ltm/alg-log-profile/start-data-channel``. Access: read.
+    """
+
+    @property
+    def action(self) -> AlgLogProfileStartDataChannelAction | None:
+        """action. Default: ``disabled``."""
+    @property
+    def elements(self) -> tuple[str, ...] | None:
+        """elements."""
 
 class AuthCrldpServerLinks(ObjectLinks):
     """The state of each link of a ``ltm/auth/crldp-server``."""
@@ -1742,6 +1847,9 @@ class DataGroupExternal(Object):
     @property
     def type(self) -> DataGroupExternalType | None:
         """type."""
+    @property
+    def records(self) -> DataGroupExternalRecords | None:
+        """records."""
     def _edit(self) -> DataGroupExternalEdit: ...
 
 class DataGroupExternalEdit(Edit):
@@ -1787,6 +1895,29 @@ class DataGroupExternalEdit(Edit):
         self, value: DataGroupExternalType | Literal["integer", "ip", "string"]
     ) -> None: ...
     def clear_type(self) -> None: ...
+
+class DataGroupExternalRecordsLinks(ObjectLinks):
+    """The state of each link of a ``ltm/data-group/external/records``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class DataGroupExternalRecords(Object):
+    """ltm/data-group/external/records.
+
+    Kind ``ltm/data-group/external/records``. Access: read.
+    """
+
+    @property
+    def links(self) -> DataGroupExternalRecordsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def data(self) -> str | None:
+        """data."""
 
 class DataGroupInternalLinks(ObjectLinks):
     """The state of each link of a ``ltm/data-group/internal``."""
@@ -2164,6 +2295,63 @@ class DnsCacheResolver(Object):
     @property
     def qname_minimisation(self) -> bool | None:
         """qname-minimisation. Default: ``no``."""
+    @property
+    def forward_zones(self) -> Mapping[str, DnsCacheResolverForwardZone]:
+        """forward-zones."""
+    @property
+    def response_policy_zones(self) -> Mapping[str, DnsCacheResolverResponsePolicyZone]:
+        """response-policy-zones."""
+
+class DnsCacheResolverForwardZone(Object):
+    """ltm/dns/cache/resolver/forward-zones.
+
+    Kind ``ltm/dns/cache/resolver/forward-zones``. Access: read.
+    """
+
+    @property
+    def nameservers(self) -> tuple[str, ...] | None:
+        """nameservers."""
+
+class DnsCacheResolverResponsePolicyZoneAction(Word):
+    """The words of ``DnsCacheResolverResponsePolicyZone.action``."""
+
+    DONOTUSE = "donotuse"
+    NXDOMAIN = "nxdomain"
+    WALLED_GARDEN = "walled-garden"
+    DISABLED = "disabled"
+    DROP = "drop"
+    GIVEN = "given"
+    NODATA = "nodata"
+    PASSTHRU = "passthru"
+
+class DnsCacheResolverResponsePolicyZoneLinks(ObjectLinks):
+    """The state of each link of a ``ltm/dns/cache/resolver/response-policy-zones``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class DnsCacheResolverResponsePolicyZone(Object):
+    """ltm/dns/cache/resolver/response-policy-zones.
+
+    Kind ``ltm/dns/cache/resolver/response-policy-zones``. Access: read.
+    """
+
+    @property
+    def links(self) -> DnsCacheResolverResponsePolicyZoneLinks:
+        """Each link of the object with its state."""
+    @property
+    def action(self) -> DnsCacheResolverResponsePolicyZoneAction | None:
+        """action. Default: ``donotuse``."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def logs_and_stats_only(self) -> bool | None:
+        """logs-and-stats-only. Default: ``no``."""
+    @property
+    def walled_garden(self) -> str | None:
+        """walled-garden."""
 
 class DnsCacheTransparentRrsetRotate(Word):
     """The words of ``DnsCacheTransparent.rrset_rotate``."""
@@ -2220,6 +2408,52 @@ class DnsCacheTransparent(Object):
     @property
     def description(self) -> str | None:
         """description."""
+    @property
+    def response_policy_zones(
+        self,
+    ) -> Mapping[str, DnsCacheTransparentResponsePolicyZone]:
+        """response-policy-zones."""
+
+class DnsCacheTransparentResponsePolicyZoneAction(Word):
+    """The words of ``DnsCacheTransparentResponsePolicyZone.action``."""
+
+    DONOTUSE = "donotuse"
+    NXDOMAIN = "nxdomain"
+    WALLED_GARDEN = "walled-garden"
+    DISABLED = "disabled"
+    DROP = "drop"
+    GIVEN = "given"
+    NODATA = "nodata"
+    PASSTHRU = "passthru"
+
+class DnsCacheTransparentResponsePolicyZoneLinks(ObjectLinks):
+    """The state of each link of a ``ltm/dns/cache/transparent/response-policy-zones``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class DnsCacheTransparentResponsePolicyZone(Object):
+    """ltm/dns/cache/transparent/response-policy-zones.
+
+    Kind ``ltm/dns/cache/transparent/response-policy-zones``. Access: read.
+    """
+
+    @property
+    def links(self) -> DnsCacheTransparentResponsePolicyZoneLinks:
+        """Each link of the object with its state."""
+    @property
+    def action(self) -> DnsCacheTransparentResponsePolicyZoneAction | None:
+        """action. Default: ``donotuse``."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def logs_and_stats_only(self) -> bool | None:
+        """logs-and-stats-only. Default: ``no``."""
+    @property
+    def walled_garden(self) -> str | None:
+        """walled-garden."""
 
 class DnsCacheValidatingResolverRrsetRotate(Word):
     """The words of ``DnsCacheValidatingResolver.rrset_rotate``."""
@@ -2348,6 +2582,65 @@ class DnsCacheValidatingResolver(Object):
     @property
     def qname_minimisation(self) -> bool | None:
         """qname-minimisation. Default: ``no``."""
+    @property
+    def forward_zones(self) -> Mapping[str, DnsCacheValidatingResolverForwardZone]:
+        """forward-zones."""
+    @property
+    def response_policy_zones(
+        self,
+    ) -> Mapping[str, DnsCacheValidatingResolverResponsePolicyZone]:
+        """response-policy-zones."""
+
+class DnsCacheValidatingResolverForwardZone(Object):
+    """ltm/dns/cache/validating-resolver/forward-zones.
+
+    Kind ``ltm/dns/cache/validating-resolver/forward-zones``. Access: read.
+    """
+
+    @property
+    def nameservers(self) -> tuple[str, ...] | None:
+        """nameservers."""
+
+class DnsCacheValidatingResolverResponsePolicyZoneAction(Word):
+    """The words of ``DnsCacheValidatingResolverResponsePolicyZone.action``."""
+
+    DONOTUSE = "donotuse"
+    NXDOMAIN = "nxdomain"
+    WALLED_GARDEN = "walled-garden"
+    DISABLED = "disabled"
+    DROP = "drop"
+    GIVEN = "given"
+    NODATA = "nodata"
+    PASSTHRU = "passthru"
+
+class DnsCacheValidatingResolverResponsePolicyZoneLinks(ObjectLinks):
+    """The state of each link of a ``ltm/dns/cache/validating-resolver/response-policy-zones``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class DnsCacheValidatingResolverResponsePolicyZone(Object):
+    """ltm/dns/cache/validating-resolver/response-policy-zones.
+
+    Kind ``ltm/dns/cache/validating-resolver/response-policy-zones``. Access: read.
+    """
+
+    @property
+    def links(self) -> DnsCacheValidatingResolverResponsePolicyZoneLinks:
+        """Each link of the object with its state."""
+    @property
+    def action(self) -> DnsCacheValidatingResolverResponsePolicyZoneAction | None:
+        """action. Default: ``donotuse``."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def logs_and_stats_only(self) -> bool | None:
+        """logs-and-stats-only. Default: ``no``."""
+    @property
+    def walled_garden(self) -> str | None:
+        """walled-garden."""
 
 class DnsDnsExpressDb(Object):
     """ltm/dns/dns-express-db.
@@ -2806,6 +3099,248 @@ class EvictionPolicy(Object):
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def slow_flow(self) -> EvictionPolicySlowFlow | None:
+        """slow-flow."""
+    @property
+    def strategies(self) -> EvictionPolicyStrategies | None:
+        """strategies."""
+
+class EvictionPolicySlowFlowEvictionType(Word):
+    """The words of ``EvictionPolicySlowFlow.eviction_type``."""
+
+    COUNT = "count"
+    PERCENT = "percent"
+
+class EvictionPolicySlowFlow(Object):
+    """ltm/eviction-policy/slow-flow.
+
+    Kind ``ltm/eviction-policy/slow-flow``. Access: read.
+    """
+
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``false``."""
+    @property
+    def eviction_type(self) -> EvictionPolicySlowFlowEvictionType | None:
+        """eviction-type. Default: ``percent``."""
+    @property
+    def grace_period(self) -> int | None:
+        """grace-period. Default: ``10``."""
+    @property
+    def maximum(self) -> int | None:
+        """maximum. Default: ``100``."""
+    @property
+    def threshold_bps(self) -> int | None:
+        """threshold-bps. Default: ``32``."""
+    @property
+    def throttling(self) -> bool | None:
+        """throttling. Default: ``disabled``."""
+
+class EvictionPolicyStrategies(Object):
+    """ltm/eviction-policy/strategies.
+
+    Kind ``ltm/eviction-policy/strategies``. Access: read.
+    """
+
+    @property
+    def bias_bytes(self) -> EvictionPolicyStrategiesBiasBytes | None:
+        """bias-bytes."""
+    @property
+    def bias_fast(self) -> EvictionPolicyStrategiesBiasFast | None:
+        """bias-fast."""
+    @property
+    def bias_idle(self) -> EvictionPolicyStrategiesBiasIdle | None:
+        """bias-idle."""
+    @property
+    def bias_oldest(self) -> EvictionPolicyStrategiesBiasOldest | None:
+        """bias-oldest."""
+    @property
+    def bias_slow(self) -> EvictionPolicyStrategiesBiasSlow | None:
+        """bias-slow."""
+    @property
+    def low_priority_geographies(
+        self,
+    ) -> EvictionPolicyStrategiesLowPriorityGeographies | None:
+        """low-priority-geographies."""
+    @property
+    def low_priority_port(self) -> EvictionPolicyStrategiesLowPriorityPort | None:
+        """low-priority-port."""
+    @property
+    def low_priority_route_domain(
+        self,
+    ) -> EvictionPolicyStrategiesLowPriorityRouteDomain | None:
+        """low-priority-route-domain."""
+    @property
+    def low_priority_virtual_server(
+        self,
+    ) -> EvictionPolicyStrategiesLowPriorityVirtualServer | None:
+        """low-priority-virtual-server."""
+
+class EvictionPolicyStrategiesBiasBytes(Object):
+    """ltm/eviction-policy/strategies/bias-bytes.
+
+    Kind ``ltm/eviction-policy/strategies/bias-bytes``. Access: read.
+    """
+
+    @property
+    def delay(self) -> int | None:
+        """delay."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``false``."""
+
+class EvictionPolicyStrategiesBiasFast(Object):
+    """ltm/eviction-policy/strategies/bias-fast.
+
+    Kind ``ltm/eviction-policy/strategies/bias-fast``. Access: read.
+    """
+
+    @property
+    def delay(self) -> int | None:
+        """delay."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``false``."""
+
+class EvictionPolicyStrategiesBiasIdle(Object):
+    """ltm/eviction-policy/strategies/bias-idle.
+
+    Kind ``ltm/eviction-policy/strategies/bias-idle``. Access: read.
+    """
+
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``false``."""
+
+class EvictionPolicyStrategiesBiasOldest(Object):
+    """ltm/eviction-policy/strategies/bias-oldest.
+
+    Kind ``ltm/eviction-policy/strategies/bias-oldest``. Access: read.
+    """
+
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``false``."""
+
+class EvictionPolicyStrategiesBiasSlow(Object):
+    """ltm/eviction-policy/strategies/bias-slow.
+
+    Kind ``ltm/eviction-policy/strategies/bias-slow``. Access: read.
+    """
+
+    @property
+    def delay(self) -> int | None:
+        """delay."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``false``."""
+
+class EvictionPolicyStrategiesLowPriorityGeographies(Object):
+    """ltm/eviction-policy/strategies/low-priority-geographies.
+
+    Kind ``ltm/eviction-policy/strategies/low-priority-geographies``. Access: read.
+    """
+
+    @property
+    def countries(self) -> tuple[str, ...] | None:
+        """countries."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``false``."""
+
+class EvictionPolicyStrategiesLowPriorityPort(Object):
+    """ltm/eviction-policy/strategies/low-priority-port.
+
+    Kind ``ltm/eviction-policy/strategies/low-priority-port``. Access: read.
+    """
+
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``false``."""
+    @property
+    def ports(self) -> Mapping[str, EvictionPolicyStrategiesLowPriorityPortPort]:
+        """ports."""
+
+class EvictionPolicyStrategiesLowPriorityPortPortProtocol(Word):
+    """The words of ``EvictionPolicyStrategiesLowPriorityPortPort.protocol``."""
+
+    ANY = "any"
+    SCTP = "sctp"
+    TCP = "tcp"
+    UDP = "udp"
+
+class EvictionPolicyStrategiesLowPriorityPortPortLinks(ObjectLinks):
+    """The state of each link of a ``ltm/eviction-policy/strategies/low-priority-port/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class EvictionPolicyStrategiesLowPriorityPortPort(Object):
+    """ltm/eviction-policy/strategies/low-priority-port/ports.
+
+    Kind ``ltm/eviction-policy/strategies/low-priority-port/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> EvictionPolicyStrategiesLowPriorityPortPortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def port_number(self) -> str | None:
+        """port-number."""
+    @property
+    def protocol(self) -> EvictionPolicyStrategiesLowPriorityPortPortProtocol | None:
+        """protocol."""
+
+class EvictionPolicyStrategiesLowPriorityRouteDomainLinks(ObjectLinks):
+    """The state of each link of a ``ltm/eviction-policy/strategies/low-priority-route-domain``."""
+
+    @property
+    def names(self) -> tuple[Link[_net.RouteDomain], ...]:
+        """names."""
+
+class EvictionPolicyStrategiesLowPriorityRouteDomain(Object):
+    """ltm/eviction-policy/strategies/low-priority-route-domain.
+
+    Kind ``ltm/eviction-policy/strategies/low-priority-route-domain``. Access: read.
+    """
+
+    @property
+    def links(self) -> EvictionPolicyStrategiesLowPriorityRouteDomainLinks:
+        """Each link of the object with its state."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``false``."""
+    @property
+    def names(self) -> Links[_net.RouteDomain]:
+        """names."""
+
+class EvictionPolicyStrategiesLowPriorityVirtualServerLinks(ObjectLinks):
+    """The state of each link of a ``ltm/eviction-policy/strategies/low-priority-virtual-server``."""
+
+    @property
+    def names(self) -> tuple[Link[Virtual], ...]:
+        """names."""
+
+class EvictionPolicyStrategiesLowPriorityVirtualServer(Object):
+    """ltm/eviction-policy/strategies/low-priority-virtual-server.
+
+    Kind ``ltm/eviction-policy/strategies/low-priority-virtual-server``. Access: read.
+    """
+
+    @property
+    def links(self) -> EvictionPolicyStrategiesLowPriorityVirtualServerLinks:
+        """Each link of the object with its state."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``false``."""
+    @property
+    def names(self) -> Links[Virtual]:
+        """names."""
 
 class GlobalSettingsConnectionLinks(ObjectLinks):
     """The state of each link of a ``ltm/global-settings/connection``."""
@@ -3031,6 +3566,38 @@ class HtmlRuleTagAppendHtml(Object):
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def action(self) -> HtmlRuleTagAppendHtmlAction | None:
+        """action."""
+    @property
+    def match(self) -> HtmlRuleTagAppendHtmlMatch | None:
+        """match."""
+
+class HtmlRuleTagAppendHtmlAction(Object):
+    """ltm/html-rule/tag-append-html/action.
+
+    Kind ``ltm/html-rule/tag-append-html/action``. Access: read.
+    """
+
+    @property
+    def text(self) -> str | None:
+        """text."""
+
+class HtmlRuleTagAppendHtmlMatch(Object):
+    """ltm/html-rule/tag-append-html/match.
+
+    Kind ``ltm/html-rule/tag-append-html/match``. Access: read.
+    """
+
+    @property
+    def attribute_name(self) -> str | None:
+        """attribute-name."""
+    @property
+    def attribute_value(self) -> str | None:
+        """attribute-value."""
+    @property
+    def tag_name(self) -> str | None:
+        """tag-name."""
 
 class HtmlRuleTagPrependHtmlLinks(ObjectLinks):
     """The state of each link of a ``ltm/html-rule/tag-prepend-html``."""
@@ -3060,6 +3627,38 @@ class HtmlRuleTagPrependHtml(Object):
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def action(self) -> HtmlRuleTagPrependHtmlAction | None:
+        """action."""
+    @property
+    def match(self) -> HtmlRuleTagPrependHtmlMatch | None:
+        """match."""
+
+class HtmlRuleTagPrependHtmlAction(Object):
+    """ltm/html-rule/tag-prepend-html/action.
+
+    Kind ``ltm/html-rule/tag-prepend-html/action``. Access: read.
+    """
+
+    @property
+    def text(self) -> str | None:
+        """text."""
+
+class HtmlRuleTagPrependHtmlMatch(Object):
+    """ltm/html-rule/tag-prepend-html/match.
+
+    Kind ``ltm/html-rule/tag-prepend-html/match``. Access: read.
+    """
+
+    @property
+    def attribute_name(self) -> str | None:
+        """attribute-name."""
+    @property
+    def attribute_value(self) -> str | None:
+        """attribute-value."""
+    @property
+    def tag_name(self) -> str | None:
+        """tag-name."""
 
 class HtmlRuleTagRaiseEventLinks(ObjectLinks):
     """The state of each link of a ``ltm/html-rule/tag-raise-event``."""
@@ -3089,6 +3688,25 @@ class HtmlRuleTagRaiseEvent(Object):
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def match(self) -> HtmlRuleTagRaiseEventMatch | None:
+        """match."""
+
+class HtmlRuleTagRaiseEventMatch(Object):
+    """ltm/html-rule/tag-raise-event/match.
+
+    Kind ``ltm/html-rule/tag-raise-event/match``. Access: read.
+    """
+
+    @property
+    def attribute_name(self) -> str | None:
+        """attribute-name."""
+    @property
+    def attribute_value(self) -> str | None:
+        """attribute-value."""
+    @property
+    def tag_name(self) -> str | None:
+        """tag-name."""
 
 class HtmlRuleTagRemoveLinks(ObjectLinks):
     """The state of each link of a ``ltm/html-rule/tag-remove``."""
@@ -3118,6 +3736,9 @@ class HtmlRuleTagRemove(Object):
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def match(self) -> HtmlRuleTagRemoveMatch | None:
+        """match."""
 
 class HtmlRuleTagRemoveAttributeLinks(ObjectLinks):
     """The state of each link of a ``ltm/html-rule/tag-remove-attribute``."""
@@ -3147,6 +3768,54 @@ class HtmlRuleTagRemoveAttribute(Object):
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def action(self) -> HtmlRuleTagRemoveAttributeAction | None:
+        """action."""
+    @property
+    def match(self) -> HtmlRuleTagRemoveAttributeMatch | None:
+        """match."""
+
+class HtmlRuleTagRemoveAttributeAction(Object):
+    """ltm/html-rule/tag-remove-attribute/action.
+
+    Kind ``ltm/html-rule/tag-remove-attribute/action``. Access: read.
+    """
+
+    @property
+    def attribute_name(self) -> str | None:
+        """attribute-name."""
+
+class HtmlRuleTagRemoveAttributeMatch(Object):
+    """ltm/html-rule/tag-remove-attribute/match.
+
+    Kind ``ltm/html-rule/tag-remove-attribute/match``. Access: read.
+    """
+
+    @property
+    def attribute_name(self) -> str | None:
+        """attribute-name."""
+    @property
+    def attribute_value(self) -> str | None:
+        """attribute-value."""
+    @property
+    def tag_name(self) -> str | None:
+        """tag-name."""
+
+class HtmlRuleTagRemoveMatch(Object):
+    """ltm/html-rule/tag-remove/match.
+
+    Kind ``ltm/html-rule/tag-remove/match``. Access: read.
+    """
+
+    @property
+    def attribute_name(self) -> str | None:
+        """attribute-name."""
+    @property
+    def attribute_value(self) -> str | None:
+        """attribute-value."""
+    @property
+    def tag_name(self) -> str | None:
+        """tag-name."""
 
 class IfileLinks(ObjectLinks):
     """The state of each link of a ``ltm/ifile``."""
@@ -3247,6 +3916,118 @@ class LsnLogProfile(Object):
     @property
     def subscriber_id(self) -> bool | None:
         """subscriber-id."""
+    @property
+    def end_inbound_session(self) -> LsnLogProfileEndInboundSession | None:
+        """end-inbound-session."""
+    @property
+    def end_outbound_session(self) -> LsnLogProfileEndOutboundSession | None:
+        """end-outbound-session."""
+    @property
+    def errors(self) -> LsnLogProfileErrors | None:
+        """errors."""
+    @property
+    def quota_exceeded(self) -> LsnLogProfileQuotaExceeded | None:
+        """quota-exceeded."""
+    @property
+    def start_inbound_session(self) -> LsnLogProfileStartInboundSession | None:
+        """start-inbound-session."""
+    @property
+    def start_outbound_session(self) -> LsnLogProfileStartOutboundSession | None:
+        """start-outbound-session."""
+
+class LsnLogProfileEndInboundSessionAction(Word):
+    """The words of ``LsnLogProfileEndInboundSession.action``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+    BACKUP_ALLOCATION_ONLY = "backup-allocation-only"
+
+class LsnLogProfileEndInboundSession(Object):
+    """ltm/lsn-log-profile/end-inbound-session.
+
+    Kind ``ltm/lsn-log-profile/end-inbound-session``. Access: read.
+    """
+
+    @property
+    def action(self) -> LsnLogProfileEndInboundSessionAction | None:
+        """action. Default: ``disabled``."""
+
+class LsnLogProfileEndOutboundSessionAction(Word):
+    """The words of ``LsnLogProfileEndOutboundSession.action``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+    BACKUP_ALLOCATION_ONLY = "backup-allocation-only"
+
+class LsnLogProfileEndOutboundSession(Object):
+    """ltm/lsn-log-profile/end-outbound-session.
+
+    Kind ``ltm/lsn-log-profile/end-outbound-session``. Access: read.
+    """
+
+    @property
+    def action(self) -> LsnLogProfileEndOutboundSessionAction | None:
+        """action. Default: ``disabled``."""
+    @property
+    def elements(self) -> tuple[str, ...] | None:
+        """elements."""
+
+class LsnLogProfileErrors(Object):
+    """ltm/lsn-log-profile/errors.
+
+    Kind ``ltm/lsn-log-profile/errors``. Access: read.
+    """
+
+    @property
+    def action(self) -> bool | None:
+        """action. Default: ``disabled``."""
+
+class LsnLogProfileQuotaExceeded(Object):
+    """ltm/lsn-log-profile/quota-exceeded.
+
+    Kind ``ltm/lsn-log-profile/quota-exceeded``. Access: read.
+    """
+
+    @property
+    def action(self) -> bool | None:
+        """action. Default: ``disabled``."""
+
+class LsnLogProfileStartInboundSessionAction(Word):
+    """The words of ``LsnLogProfileStartInboundSession.action``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+    BACKUP_ALLOCATION_ONLY = "backup-allocation-only"
+
+class LsnLogProfileStartInboundSession(Object):
+    """ltm/lsn-log-profile/start-inbound-session.
+
+    Kind ``ltm/lsn-log-profile/start-inbound-session``. Access: read.
+    """
+
+    @property
+    def action(self) -> LsnLogProfileStartInboundSessionAction | None:
+        """action. Default: ``disabled``."""
+
+class LsnLogProfileStartOutboundSessionAction(Word):
+    """The words of ``LsnLogProfileStartOutboundSession.action``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+    BACKUP_ALLOCATION_ONLY = "backup-allocation-only"
+
+class LsnLogProfileStartOutboundSession(Object):
+    """ltm/lsn-log-profile/start-outbound-session.
+
+    Kind ``ltm/lsn-log-profile/start-outbound-session``. Access: read.
+    """
+
+    @property
+    def action(self) -> LsnLogProfileStartOutboundSessionAction | None:
+        """action. Default: ``disabled``."""
+    @property
+    def elements(self) -> tuple[str, ...] | None:
+        """elements."""
 
 class LsnPoolInboundConnections(Word):
     """The words of ``LsnPool.inbound_connections``."""
@@ -3348,6 +4129,88 @@ class LsnPool(Object):
     @property
     def members(self) -> tuple[addresses.Network | str, ...] | None:
         """members."""
+    @property
+    def pcp(self) -> LsnPoolPcp | None:
+        """pcp."""
+    @property
+    def persistence(self) -> LsnPoolPersistence | None:
+        """persistence."""
+    @property
+    def port_block_allocation(self) -> LsnPoolPortBlockAllocation | None:
+        """port-block-allocation."""
+
+class LsnPoolPcpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/lsn-pool/pcp``."""
+
+    @property
+    def dslite(self) -> Link[_net.TunnelsTunnel]:
+        """dslite."""
+    @property
+    def profile(self) -> Link[ProfilePcp]:
+        """profile."""
+    @property
+    def selfip(self) -> Link[_net.Self]:
+        """selfip."""
+
+class LsnPoolPcp(Object):
+    """ltm/lsn-pool/pcp.
+
+    Kind ``ltm/lsn-pool/pcp``. Access: read.
+    """
+
+    @property
+    def links(self) -> LsnPoolPcpLinks:
+        """Each link of the object with its state."""
+    @property
+    def dslite(self) -> _net.TunnelsTunnel | None:
+        """dslite."""
+    @property
+    def profile(self) -> ProfilePcp | None:
+        """profile."""
+    @property
+    def selfip(self) -> _net.Self | None:
+        """selfip."""
+
+class LsnPoolPersistenceMode(Word):
+    """The words of ``LsnPoolPersistence.mode``."""
+
+    NONE = "none"
+    ADDRESS_PORT = "address-port"
+
+class LsnPoolPersistence(Object):
+    """ltm/lsn-pool/persistence.
+
+    Kind ``ltm/lsn-pool/persistence``. Access: read.
+    """
+
+    @property
+    def mode(self) -> LsnPoolPersistenceMode | None:
+        """mode. Default: ``none``."""
+    @property
+    def timeout(self) -> int | None:
+        """timeout. Default: ``300``."""
+
+class LsnPoolPortBlockAllocation(Object):
+    """ltm/lsn-pool/port-block-allocation.
+
+    Kind ``ltm/lsn-pool/port-block-allocation``. Access: read.
+    """
+
+    @property
+    def block_idle_timeout(self) -> int | None:
+        """block-idle-timeout. Default: ``3600``."""
+    @property
+    def block_lifetime(self) -> int | None:
+        """block-lifetime. Default: ``0``."""
+    @property
+    def block_size(self) -> int | None:
+        """block-size. Default: ``64``."""
+    @property
+    def client_block_limit(self) -> int | None:
+        """client-block-limit. Default: ``1``."""
+    @property
+    def zombie_timeout(self) -> int | None:
+        """zombie-timeout. Default: ``0``."""
 
 class MessageRoutingDiameterPeerConnectionMode(Word):
     """The words of ``MessageRoutingDiameterPeer.connection_mode``."""
@@ -3825,6 +4688,11 @@ class MessageRoutingDiameterTransportConfig(Object):
         self,
     ) -> MessageRoutingDiameterTransportConfigSourcePortMode | None:
         """source-port-mode. Default: ``change``."""
+    @property
+    def source_address_translation(
+        self,
+    ) -> MessageRoutingDiameterTransportConfigSourceAddressTranslation | None:
+        """source-address-translation."""
 
 class MessageRoutingDiameterTransportConfigProfileContext(Word):
     """The words of ``MessageRoutingDiameterTransportConfigProfile.context``."""
@@ -3842,6 +4710,40 @@ class MessageRoutingDiameterTransportConfigProfile(Object):
     @property
     def context(self) -> MessageRoutingDiameterTransportConfigProfileContext | None:
         """context."""
+
+class MessageRoutingDiameterTransportConfigSourceAddressTranslationType(Word):
+    """The words of ``MessageRoutingDiameterTransportConfigSourceAddressTranslation.type``."""
+
+    AUTOMAP = "automap"
+    SNAT = "snat"
+    NONE = "none"
+
+class MessageRoutingDiameterTransportConfigSourceAddressTranslationLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/diameter/transport-config/source-address-translation``."""
+
+    @property
+    def pool(self) -> Link[Snatpool]:
+        """pool."""
+
+class MessageRoutingDiameterTransportConfigSourceAddressTranslation(Object):
+    """ltm/message-routing/diameter/transport-config/source-address-translation.
+
+    Kind ``ltm/message-routing/diameter/transport-config/source-address-translation``. Access: read.
+    """
+
+    @property
+    def links(
+        self,
+    ) -> MessageRoutingDiameterTransportConfigSourceAddressTranslationLinks:
+        """Each link of the object with its state."""
+    @property
+    def pool(self) -> Snatpool | None:
+        """pool."""
+    @property
+    def type(
+        self,
+    ) -> MessageRoutingDiameterTransportConfigSourceAddressTranslationType | None:
+        """type."""
 
 class MessageRoutingGenericPeerConnectionMode(Word):
     """The words of ``MessageRoutingGenericPeer.connection_mode``."""
@@ -4134,6 +5036,11 @@ class MessageRoutingGenericTransportConfig(Object):
         self,
     ) -> MessageRoutingGenericTransportConfigSourcePortMode | None:
         """source-port-mode. Default: ``change``."""
+    @property
+    def source_address_translation(
+        self,
+    ) -> MessageRoutingGenericTransportConfigSourceAddressTranslation | None:
+        """source-address-translation."""
 
 class MessageRoutingGenericTransportConfigProfileContext(Word):
     """The words of ``MessageRoutingGenericTransportConfigProfile.context``."""
@@ -4151,6 +5058,40 @@ class MessageRoutingGenericTransportConfigProfile(Object):
     @property
     def context(self) -> MessageRoutingGenericTransportConfigProfileContext | None:
         """context."""
+
+class MessageRoutingGenericTransportConfigSourceAddressTranslationType(Word):
+    """The words of ``MessageRoutingGenericTransportConfigSourceAddressTranslation.type``."""
+
+    AUTOMAP = "automap"
+    SNAT = "snat"
+    NONE = "none"
+
+class MessageRoutingGenericTransportConfigSourceAddressTranslationLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/generic/transport-config/source-address-translation``."""
+
+    @property
+    def pool(self) -> Link[Snatpool]:
+        """pool."""
+
+class MessageRoutingGenericTransportConfigSourceAddressTranslation(Object):
+    """ltm/message-routing/generic/transport-config/source-address-translation.
+
+    Kind ``ltm/message-routing/generic/transport-config/source-address-translation``. Access: read.
+    """
+
+    @property
+    def links(
+        self,
+    ) -> MessageRoutingGenericTransportConfigSourceAddressTranslationLinks:
+        """Each link of the object with its state."""
+    @property
+    def pool(self) -> Snatpool | None:
+        """pool."""
+    @property
+    def type(
+        self,
+    ) -> MessageRoutingGenericTransportConfigSourceAddressTranslationType | None:
+        """type."""
 
 class MessageRoutingMqttPeerLinks(ObjectLinks):
     """The state of each link of a ``ltm/message-routing/mqtt/peer``."""
@@ -4386,6 +5327,11 @@ class MessageRoutingMqttTransportConfig(Object):
         self,
     ) -> MessageRoutingMqttTransportConfigSourcePortMode | None:
         """source-port-mode. Default: ``change``."""
+    @property
+    def source_address_translation(
+        self,
+    ) -> MessageRoutingMqttTransportConfigSourceAddressTranslation | None:
+        """source-address-translation."""
 
 class MessageRoutingMqttTransportConfigProfileContext(Word):
     """The words of ``MessageRoutingMqttTransportConfigProfile.context``."""
@@ -4403,6 +5349,38 @@ class MessageRoutingMqttTransportConfigProfile(Object):
     @property
     def context(self) -> MessageRoutingMqttTransportConfigProfileContext | None:
         """context."""
+
+class MessageRoutingMqttTransportConfigSourceAddressTranslationType(Word):
+    """The words of ``MessageRoutingMqttTransportConfigSourceAddressTranslation.type``."""
+
+    AUTOMAP = "automap"
+    SNAT = "snat"
+    NONE = "none"
+
+class MessageRoutingMqttTransportConfigSourceAddressTranslationLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/mqtt/transport-config/source-address-translation``."""
+
+    @property
+    def pool(self) -> Link[Snatpool]:
+        """pool."""
+
+class MessageRoutingMqttTransportConfigSourceAddressTranslation(Object):
+    """ltm/message-routing/mqtt/transport-config/source-address-translation.
+
+    Kind ``ltm/message-routing/mqtt/transport-config/source-address-translation``. Access: read.
+    """
+
+    @property
+    def links(self) -> MessageRoutingMqttTransportConfigSourceAddressTranslationLinks:
+        """Each link of the object with its state."""
+    @property
+    def pool(self) -> Snatpool | None:
+        """pool."""
+    @property
+    def type(
+        self,
+    ) -> MessageRoutingMqttTransportConfigSourceAddressTranslationType | None:
+        """type."""
 
 class MessageRoutingSipPeerConnectionMode(Word):
     """The words of ``MessageRoutingSipPeer.connection_mode``."""
@@ -4590,6 +5568,38 @@ class MessageRoutingSipProfileRouter(Object):
     @property
     def use_local_connection(self) -> bool | None:
         """use-local-connection."""
+    @property
+    def media_proxy(self) -> MessageRoutingSipProfileRouterMediaProxy | None:
+        """media-proxy."""
+    @property
+    def session(self) -> MessageRoutingSipProfileRouterSession | None:
+        """session."""
+
+class MessageRoutingSipProfileRouterMediaProxy(Object):
+    """ltm/message-routing/sip/profile/router/media-proxy.
+
+    Kind ``ltm/message-routing/sip/profile/router/media-proxy``. Access: read.
+    """
+
+    @property
+    def max_media_sessions(self) -> int | None:
+        """max-media-sessions."""
+    @property
+    def media_inactivity_timeout(self) -> int | None:
+        """media-inactivity-timeout."""
+
+class MessageRoutingSipProfileRouterSession(Object):
+    """ltm/message-routing/sip/profile/router/session.
+
+    Kind ``ltm/message-routing/sip/profile/router/session``. Access: read.
+    """
+
+    @property
+    def max_session_timeout(self) -> int | None:
+        """max-session-timeout."""
+    @property
+    def transaction_timeout(self) -> int | None:
+        """transaction-timeout."""
 
 class MessageRoutingSipProfileSessionHonorRouteMode(Word):
     """The words of ``MessageRoutingSipProfileSession.honor_route_mode``."""
@@ -4701,6 +5711,42 @@ class MessageRoutingSipProfileSession(Object):
     @property
     def service_port(self) -> int | None:
         """service-port."""
+    @property
+    def persistence(self) -> MessageRoutingSipProfileSessionPersistence | None:
+        """persistence."""
+
+class MessageRoutingSipProfileSessionPersistencePersistKey(Word):
+    """The words of ``MessageRoutingSipProfileSessionPersistence.persist_key``."""
+
+    CALL_ID = "Call-ID"
+    CUSTOM = "Custom"
+    SRC_ADDR = "Src-Addr"
+
+class MessageRoutingSipProfileSessionPersistencePersistType(Word):
+    """The words of ``MessageRoutingSipProfileSessionPersistence.persist_type``."""
+
+    SESSION = "session"
+    NONE = "none"
+
+class MessageRoutingSipProfileSessionPersistence(Object):
+    """ltm/message-routing/sip/profile/session/persistence.
+
+    Kind ``ltm/message-routing/sip/profile/session/persistence``. Access: read.
+    """
+
+    @property
+    def persist_key(
+        self,
+    ) -> MessageRoutingSipProfileSessionPersistencePersistKey | None:
+        """persist-key."""
+    @property
+    def persist_timeout(self) -> int | None:
+        """persist-timeout."""
+    @property
+    def persist_type(
+        self,
+    ) -> MessageRoutingSipProfileSessionPersistencePersistType | None:
+        """persist-type."""
 
 class MessageRoutingSipRoutePeerSelectionMode(Word):
     """The words of ``MessageRoutingSipRoute.peer_selection_mode``."""
@@ -4796,6 +5842,11 @@ class MessageRoutingSipTransportConfig(Object):
     @property
     def source_port_mode(self) -> MessageRoutingSipTransportConfigSourcePortMode | None:
         """source-port-mode. Default: ``change``."""
+    @property
+    def source_address_translation(
+        self,
+    ) -> MessageRoutingSipTransportConfigSourceAddressTranslation | None:
+        """source-address-translation."""
 
 class MessageRoutingSipTransportConfigProfileContext(Word):
     """The words of ``MessageRoutingSipTransportConfigProfile.context``."""
@@ -4813,6 +5864,38 @@ class MessageRoutingSipTransportConfigProfile(Object):
     @property
     def context(self) -> MessageRoutingSipTransportConfigProfileContext | None:
         """context."""
+
+class MessageRoutingSipTransportConfigSourceAddressTranslationType(Word):
+    """The words of ``MessageRoutingSipTransportConfigSourceAddressTranslation.type``."""
+
+    AUTOMAP = "automap"
+    SNAT = "snat"
+    NONE = "none"
+
+class MessageRoutingSipTransportConfigSourceAddressTranslationLinks(ObjectLinks):
+    """The state of each link of a ``ltm/message-routing/sip/transport-config/source-address-translation``."""
+
+    @property
+    def pool(self) -> Link[Snatpool]:
+        """pool."""
+
+class MessageRoutingSipTransportConfigSourceAddressTranslation(Object):
+    """ltm/message-routing/sip/transport-config/source-address-translation.
+
+    Kind ``ltm/message-routing/sip/transport-config/source-address-translation``. Access: read.
+    """
+
+    @property
+    def links(self) -> MessageRoutingSipTransportConfigSourceAddressTranslationLinks:
+        """Each link of the object with its state."""
+    @property
+    def pool(self) -> Snatpool | None:
+        """pool."""
+    @property
+    def type(
+        self,
+    ) -> MessageRoutingSipTransportConfigSourceAddressTranslationType | None:
+        """type."""
 
 class MonitorArpAdaptiveDivergenceType(Word):
     """The words of ``MonitorArp.adaptive_divergence_type``."""
@@ -8264,6 +9347,9 @@ class Node(Object):
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
+    def metadata(self) -> Mapping[str, NodeMetadata]:
+        """metadata."""
+    @property
     def fqdn(self) -> str | None:
         """fqdn. Default: ``none``. Only a replacement of the object changes it."""
     @property
@@ -8393,6 +9479,32 @@ class NodeEdit(Edit):
     @fqdn_interval.setter
     def fqdn_interval(self, value: str) -> None: ...
     def clear_fqdn_interval(self) -> None: ...
+
+class NodeMetadataLinks(ObjectLinks):
+    """The state of each link of a ``ltm/node/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class NodeMetadata(Object):
+    """ltm/node/metadata.
+
+    Kind ``ltm/node/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> NodeMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class PersistenceCookieCookieEncryption(Word):
     """The words of ``PersistenceCookie.cookie_encryption``."""
@@ -9229,6 +10341,9 @@ class Policy(Object):
     @property
     def rules(self) -> Mapping[str, PolicyRule]:
         """rules."""
+    @property
+    def references(self) -> PolicyReferences | None:
+        """references."""
 
 class PolicyStrategyStrategy(Word):
     """The words of ``PolicyStrategy.strategy``."""
@@ -9507,6 +10622,74 @@ class PolicyStrategyOperand(Object):
     @property
     def websocket(self) -> bool | None:
         """websocket."""
+
+class PolicyReferences(Object):
+    """ltm/policy/references.
+
+    Kind ``ltm/policy/references``. Access: read.
+    """
+
+    @property
+    def ce_profiles(self) -> PolicyReferencesCeProfiles | None:
+        """ce-profiles."""
+    @property
+    def virtual_servers(self) -> PolicyReferencesVirtualServers | None:
+        """virtual-servers."""
+
+class PolicyReferencesCeProfilesLinks(ObjectLinks):
+    """The state of each link of a ``ltm/policy/references/ce-profiles``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PolicyReferencesCeProfiles(Object):
+    """ltm/policy/references/ce-profiles.
+
+    Kind ``ltm/policy/references/ce-profiles``. Access: read.
+    """
+
+    @property
+    def links(self) -> PolicyReferencesCeProfilesLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def unsupported_controls(self) -> str | None:
+        """unsupported-controls."""
+    @property
+    def unsupported_requires(self) -> str | None:
+        """unsupported-requires."""
+
+class PolicyReferencesVirtualServersLinks(ObjectLinks):
+    """The state of each link of a ``ltm/policy/references/virtual-servers``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PolicyReferencesVirtualServers(Object):
+    """ltm/policy/references/virtual-servers.
+
+    Kind ``ltm/policy/references/virtual-servers``. Access: read.
+    """
+
+    @property
+    def links(self) -> PolicyReferencesVirtualServersLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def missing_controls(self) -> str | None:
+        """missing-controls."""
+    @property
+    def missing_requires(self) -> str | None:
+        """missing-requires."""
+    @property
+    def redundant_controls(self) -> str | None:
+        """redundant-controls."""
 
 class PolicyRuleLinks(ObjectLinks):
     """The state of each link of a ``ltm/policy/rules``."""
@@ -10399,6 +11582,9 @@ class Pool(Object):
     @property
     def profiles(self) -> Links[Object]:
         """profiles."""
+    @property
+    def metadata(self) -> Mapping[str, PoolMetadata]:
+        """metadata."""
     def _edit(self) -> PoolEdit: ...
 
 class PoolEdit(Edit):
@@ -10669,6 +11855,9 @@ class PoolMember(Object):
     def delay_timeout(self) -> int | None:
         """delay-timeout."""
     @property
+    def metadata(self) -> Mapping[str, PoolMemberMetadata]:
+        """metadata."""
+    @property
     def fqdn(self) -> str | None:
         """fqdn. Default: ``none``. Only a replacement of the object changes it."""
     @property
@@ -10791,6 +11980,58 @@ class PoolMemberEdit(Edit):
     @fqdn_autopopulate.setter
     def fqdn_autopopulate(self, value: bool) -> None: ...
     def clear_fqdn_autopopulate(self) -> None: ...
+
+class PoolMemberMetadataLinks(ObjectLinks):
+    """The state of each link of a ``ltm/pool/members/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PoolMemberMetadata(Object):
+    """ltm/pool/members/metadata.
+
+    Kind ``ltm/pool/members/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> PoolMemberMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> str | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
+
+class PoolMetadataLinks(ObjectLinks):
+    """The state of each link of a ``ltm/pool/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class PoolMetadata(Object):
+    """ltm/pool/metadata.
+
+    Kind ``ltm/pool/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> PoolMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class ProfileAimcpLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/aimcp``."""
@@ -10973,6 +12214,9 @@ class ProfileAnalytics(Object):
     @property
     def urls_for_stat_collection(self) -> tuple[str, ...] | None:
         """urls-for-stat-collection."""
+    @property
+    def subnet_masks(self) -> Mapping[str, ProfileAnalyticsSubnetMask]:
+        """subnet-masks."""
 
 class ProfileAnalyticsAlertGranularity(Word):
     """The words of ``ProfileAnalyticsAlert.granularity``."""
@@ -11035,6 +12279,29 @@ class ProfileAnalyticsAlert(Object):
     @property
     def threshold_relation(self) -> ProfileAnalyticsAlertThresholdRelation | None:
         """threshold-relation."""
+
+class ProfileAnalyticsSubnetMaskLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/analytics/subnet-masks``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class ProfileAnalyticsSubnetMask(Object):
+    """ltm/profile/analytics/subnet-masks.
+
+    Kind ``ltm/profile/analytics/subnet-masks``. Access: read.
+    """
+
+    @property
+    def links(self) -> ProfileAnalyticsSubnetMaskLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def subnet(self) -> str | None:
+        """subnet."""
 
 class ProfileAnalyticsTrafficCaptureCapturedProtocols(Word):
     """The words of ``ProfileAnalyticsTrafficCapture.captured_protocols``."""
@@ -11154,6 +12421,60 @@ class ProfileAnalyticsTrafficCapture(Object):
     @property
     def virtual_servers(self) -> tuple[str, ...] | None:
         """virtual-servers."""
+    @property
+    def methods(self) -> ProfileAnalyticsTrafficCaptureMethods | None:
+        """methods."""
+    @property
+    def response_codes(self) -> ProfileAnalyticsTrafficCaptureResponseCodes | None:
+        """response-codes."""
+    @property
+    def url_path_prefixes(self) -> ProfileAnalyticsTrafficCaptureUrlPathPrefixes | None:
+        """url-path-prefixes."""
+    @property
+    def user_agent_substrings(
+        self,
+    ) -> ProfileAnalyticsTrafficCaptureUserAgentSubstrings | None:
+        """user-agent-substrings."""
+
+class ProfileAnalyticsTrafficCaptureMethods(Object):
+    """ltm/profile/analytics/traffic-capture/methods.
+
+    Kind ``ltm/profile/analytics/traffic-capture/methods``. Access: read.
+    """
+
+    @property
+    def method(self) -> str | None:
+        """method."""
+
+class ProfileAnalyticsTrafficCaptureResponseCodes(Object):
+    """ltm/profile/analytics/traffic-capture/response-codes.
+
+    Kind ``ltm/profile/analytics/traffic-capture/response-codes``. Access: read.
+    """
+
+    @property
+    def response_code(self) -> int | None:
+        """response-code."""
+
+class ProfileAnalyticsTrafficCaptureUrlPathPrefixes(Object):
+    """ltm/profile/analytics/traffic-capture/url-path-prefixes.
+
+    Kind ``ltm/profile/analytics/traffic-capture/url-path-prefixes``. Access: read.
+    """
+
+    @property
+    def url_path_prefix(self) -> str | None:
+        """url-path-prefix."""
+
+class ProfileAnalyticsTrafficCaptureUserAgentSubstrings(Object):
+    """ltm/profile/analytics/traffic-capture/user-agent-substrings.
+
+    Kind ``ltm/profile/analytics/traffic-capture/user-agent-substrings``. Access: read.
+    """
+
+    @property
+    def user_agent_substring(self) -> str | None:
+        """user-agent-substring."""
 
 class ProfileCertificateAuthorityLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/certificate-authority``."""
@@ -12574,6 +13895,178 @@ class ProfileDhcpv4(Object):
     @property
     def lease_query_only(self) -> bool | None:
         """lease-query-only."""
+    @property
+    def authentication(self) -> ProfileDhcpv4Authentication | None:
+        """authentication."""
+    @property
+    def relay_agent_id(self) -> ProfileDhcpv4RelayAgentId | None:
+        """relay-agent-id."""
+    @property
+    def subscriber_discovery(self) -> ProfileDhcpv4SubscriberDiscovery | None:
+        """subscriber-discovery."""
+
+class ProfileDhcpv4AuthenticationLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/dhcpv4/authentication``."""
+
+    @property
+    def virtual(self) -> Link[Virtual]:
+        """virtual."""
+
+class ProfileDhcpv4Authentication(Object):
+    """ltm/profile/dhcpv4/authentication.
+
+    Kind ``ltm/profile/dhcpv4/authentication``. Access: read.
+    """
+
+    @property
+    def links(self) -> ProfileDhcpv4AuthenticationLinks:
+        """Each link of the object with its state."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``false``."""
+    @property
+    def virtual(self) -> Virtual | None:
+        """virtual."""
+    @property
+    def user_name(self) -> ProfileDhcpv4AuthenticationUserName | None:
+        """user-name."""
+
+class ProfileDhcpv4AuthenticationUserNameFormat(Word):
+    """The words of ``ProfileDhcpv4AuthenticationUserName.format``."""
+
+    MAC_ADDRESS = "mac-address"
+    MAC_AND_RELAY_OPTION = "mac-and-relay-option"
+    RELAY_OPTION = "relay-option"
+    TCL_SNIPPET = "tcl-snippet"
+
+class ProfileDhcpv4AuthenticationUserName(Object):
+    """ltm/profile/dhcpv4/authentication/user-name.
+
+    Kind ``ltm/profile/dhcpv4/authentication/user-name``. Access: read.
+    """
+
+    @property
+    def format(self) -> ProfileDhcpv4AuthenticationUserNameFormat | None:
+        """format. Default: ``mac-address``."""
+    @property
+    def separator1(self) -> str | None:
+        """separator1. Default: ``@``."""
+    @property
+    def separator2(self) -> str | None:
+        """separator2. Default: ``@``."""
+    @property
+    def suboption_id1(self) -> int | None:
+        """suboption-id1. Default: ``1``."""
+    @property
+    def suboption_id2(self) -> int | None:
+        """suboption-id2. Default: ``2``."""
+    @property
+    def tcl(self) -> str | None:
+        """tcl."""
+
+class ProfileDhcpv4RelayAgentId(Object):
+    """ltm/profile/dhcpv4/relay-agent-id.
+
+    Kind ``ltm/profile/dhcpv4/relay-agent-id``. Access: read.
+    """
+
+    @property
+    def add(self) -> bool | None:
+        """add. Default: ``false``."""
+    @property
+    def remove(self) -> bool | None:
+        """remove. Default: ``false``."""
+    @property
+    def suboptions(self) -> ProfileDhcpv4RelayAgentIdSuboptions | None:
+        """suboptions."""
+    @property
+    def suboption(self) -> ProfileDhcpv4RelayAgentIdSuboption | None:
+        """suboption."""
+
+class ProfileDhcpv4RelayAgentIdSuboption(Object):
+    """ltm/profile/dhcpv4/relay-agent-id/suboption.
+
+    Kind ``ltm/profile/dhcpv4/relay-agent-id/suboption``. Access: read.
+    """
+
+    @property
+    def id1(self) -> int | None:
+        """id1."""
+    @property
+    def id2(self) -> int | None:
+        """id2."""
+    @property
+    def value1(self) -> str | None:
+        """value1."""
+    @property
+    def value2(self) -> str | None:
+        """value2."""
+
+class ProfileDhcpv4RelayAgentIdSuboptions(Object):
+    """ltm/profile/dhcpv4/relay-agent-id/suboptions.
+
+    Kind ``ltm/profile/dhcpv4/relay-agent-id/suboptions``. Access: read.
+    """
+
+    @property
+    def id1(self) -> int | None:
+        """id1. Default: ``1``."""
+    @property
+    def id2(self) -> int | None:
+        """id2."""
+    @property
+    def value1(self) -> str | None:
+        """value1. Default: ``2``."""
+    @property
+    def value2(self) -> str | None:
+        """value2."""
+
+class ProfileDhcpv4SubscriberDiscovery(Object):
+    """ltm/profile/dhcpv4/subscriber-discovery.
+
+    Kind ``ltm/profile/dhcpv4/subscriber-discovery``. Access: read.
+    """
+
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``false``."""
+    @property
+    def subscriber_id(self) -> ProfileDhcpv4SubscriberDiscoverySubscriberId | None:
+        """subscriber-id."""
+
+class ProfileDhcpv4SubscriberDiscoverySubscriberIdFormat(Word):
+    """The words of ``ProfileDhcpv4SubscriberDiscoverySubscriberId.format``."""
+
+    MAC_ADDRESS = "mac-address"
+    MAC_AND_RELAY_ID = "mac-and-relay-id"
+    TCL_SNIPPET = "tcl-snippet"
+    MAC_AND_RELAY_OPTION = "mac-and-relay-option"
+    RELAY_OPTION = "relay-option"
+
+class ProfileDhcpv4SubscriberDiscoverySubscriberId(Object):
+    """ltm/profile/dhcpv4/subscriber-discovery/subscriber-id.
+
+    Kind ``ltm/profile/dhcpv4/subscriber-discovery/subscriber-id``. Access: read.
+    """
+
+    @property
+    def format(self) -> ProfileDhcpv4SubscriberDiscoverySubscriberIdFormat | None:
+        """format. Default: ``mac-address``."""
+    @property
+    def separator1(self) -> str | None:
+        """separator1. Default: ``@``."""
+    @property
+    def separator2(self) -> str | None:
+        """separator2. Default: ``@``."""
+    @property
+    def suboption_id1(self) -> int | None:
+        """suboption-id1. Default: ``1``."""
+    @property
+    def suboption_id2(self) -> int | None:
+        """suboption-id2. Default: ``2``."""
+    @property
+    def tcl(self) -> str | None:
+        """tcl."""
 
 class ProfileDhcpv6Mode(Word):
     """The words of ``ProfileDhcpv6.mode``."""
@@ -12633,6 +14126,154 @@ class ProfileDhcpv6(Object):
     @property
     def lease_query_only(self) -> bool | None:
         """lease-query-only."""
+    @property
+    def authentication(self) -> ProfileDhcpv6Authentication | None:
+        """authentication."""
+    @property
+    def remote_id_option(self) -> ProfileDhcpv6RemoteIdOption | None:
+        """remote-id-option."""
+    @property
+    def subscriber_discovery(self) -> ProfileDhcpv6SubscriberDiscovery | None:
+        """subscriber-discovery."""
+    @property
+    def subscriber_id_option(self) -> ProfileDhcpv6SubscriberIdOption | None:
+        """subscriber-id-option."""
+
+class ProfileDhcpv6AuthenticationLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/dhcpv6/authentication``."""
+
+    @property
+    def virtual(self) -> Link[Virtual]:
+        """virtual."""
+
+class ProfileDhcpv6Authentication(Object):
+    """ltm/profile/dhcpv6/authentication.
+
+    Kind ``ltm/profile/dhcpv6/authentication``. Access: read.
+    """
+
+    @property
+    def links(self) -> ProfileDhcpv6AuthenticationLinks:
+        """Each link of the object with its state."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``false``."""
+    @property
+    def virtual(self) -> Virtual | None:
+        """virtual."""
+    @property
+    def user_name(self) -> ProfileDhcpv6AuthenticationUserName | None:
+        """user-name."""
+
+class ProfileDhcpv6AuthenticationUserNameFormat(Word):
+    """The words of ``ProfileDhcpv6AuthenticationUserName.format``."""
+
+    MAC_ADDRESS = "mac-address"
+    OPTION37 = "option37"
+    MAC_AND_OPTION37 = "mac-and-option37"
+    OPTION38 = "option38"
+    MAC_AND_OPTION38 = "mac-and-option38"
+    OPTION37_AND_OPTION38 = "option37-and-option38"
+    MAC_AND_OPTION37_AND_OPTION38 = "mac-and-option37-and-option38"
+    TCL_SNIPPET = "tcl-snippet"
+
+class ProfileDhcpv6AuthenticationUserName(Object):
+    """ltm/profile/dhcpv6/authentication/user-name.
+
+    Kind ``ltm/profile/dhcpv6/authentication/user-name``. Access: read.
+    """
+
+    @property
+    def format(self) -> ProfileDhcpv6AuthenticationUserNameFormat | None:
+        """format. Default: ``mac-address``."""
+    @property
+    def separator1(self) -> str | None:
+        """separator1. Default: ``@``."""
+    @property
+    def separator2(self) -> str | None:
+        """separator2. Default: ``@``."""
+    @property
+    def tcl(self) -> str | None:
+        """tcl."""
+
+class ProfileDhcpv6RemoteIdOption(Object):
+    """ltm/profile/dhcpv6/remote-id-option.
+
+    Kind ``ltm/profile/dhcpv6/remote-id-option``. Access: read.
+    """
+
+    @property
+    def add(self) -> bool | None:
+        """add. Default: ``false``."""
+    @property
+    def enterprise_number(self) -> int | None:
+        """enterprise-number."""
+    @property
+    def remove(self) -> bool | None:
+        """remove. Default: ``false``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
+
+class ProfileDhcpv6SubscriberDiscovery(Object):
+    """ltm/profile/dhcpv6/subscriber-discovery.
+
+    Kind ``ltm/profile/dhcpv6/subscriber-discovery``. Access: read.
+    """
+
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``false``."""
+    @property
+    def subscriber_id(self) -> ProfileDhcpv6SubscriberDiscoverySubscriberId | None:
+        """subscriber-id."""
+
+class ProfileDhcpv6SubscriberDiscoverySubscriberIdFormat(Word):
+    """The words of ``ProfileDhcpv6SubscriberDiscoverySubscriberId.format``."""
+
+    MAC_ADDRESS = "mac-address"
+    OPTION37 = "option37"
+    MAC_AND_OPTION37 = "mac-and-option37"
+    OPTION38 = "option38"
+    MAC_AND_OPTION38 = "mac-and-option38"
+    OPTION37_AND_OPTION38 = "option37-and-option38"
+    MAC_AND_OPTION37_AND_OPTION38 = "mac-and-option37-and-option38"
+    TCL_SNIPPET = "tcl-snippet"
+
+class ProfileDhcpv6SubscriberDiscoverySubscriberId(Object):
+    """ltm/profile/dhcpv6/subscriber-discovery/subscriber-id.
+
+    Kind ``ltm/profile/dhcpv6/subscriber-discovery/subscriber-id``. Access: read.
+    """
+
+    @property
+    def format(self) -> ProfileDhcpv6SubscriberDiscoverySubscriberIdFormat | None:
+        """format. Default: ``mac-address``."""
+    @property
+    def separator1(self) -> str | None:
+        """separator1. Default: ``@``."""
+    @property
+    def separator2(self) -> str | None:
+        """separator2. Default: ``@``."""
+    @property
+    def tcl(self) -> str | None:
+        """tcl."""
+
+class ProfileDhcpv6SubscriberIdOption(Object):
+    """ltm/profile/dhcpv6/subscriber-id-option.
+
+    Kind ``ltm/profile/dhcpv6/subscriber-id-option``. Access: read.
+    """
+
+    @property
+    def add(self) -> bool | None:
+        """add. Default: ``false``."""
+    @property
+    def remove(self) -> bool | None:
+        """remove. Default: ``false``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class ProfileDiameterLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/diameter``."""
@@ -14274,6 +15915,18 @@ class ProfileHttp(Object):
     @property
     def oneconnect_status_reuse(self) -> str | None:
         """oneconnect-status-reuse."""
+    @property
+    def enforcement(self) -> ProfileHttpEnforcement | None:
+        """enforcement."""
+    @property
+    def explicit_proxy(self) -> ProfileHttpExplicitProxy | None:
+        """explicit-proxy."""
+    @property
+    def hsts(self) -> ProfileHttpHsts | None:
+        """hsts."""
+    @property
+    def sflow(self) -> ProfileHttpSflow | None:
+        """sflow."""
     def _edit(self) -> ProfileHttpEdit: ...
 
 class ProfileHttpEdit(Edit):
@@ -14737,6 +16390,171 @@ class ProfileHttpProxyConnect(Object):
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class ProfileHttpEnforcementPipeline(Word):
+    """The words of ``ProfileHttpEnforcement.pipeline``."""
+
+    ALLOW = "allow"
+    PASS_THROUGH = "pass-through"
+    REJECT = "reject"
+
+class ProfileHttpEnforcementUnknownMethod(Word):
+    """The words of ``ProfileHttpEnforcement.unknown_method``."""
+
+    ALLOW = "allow"
+    PASS_THROUGH = "pass-through"
+    REJECT = "reject"
+
+class ProfileHttpEnforcement(Object):
+    """ltm/profile/http/enforcement.
+
+    Kind ``ltm/profile/http/enforcement``. Access: read.
+    """
+
+    @property
+    def excess_client_headers(self) -> str | None:
+        """excess-client-headers. Default: ``reject``."""
+    @property
+    def excess_server_headers(self) -> str | None:
+        """excess-server-headers. Default: ``reject``."""
+    @property
+    def known_methods(self) -> tuple[str, ...] | None:
+        """known-methods. Default: ``CONNECT DELETE GET HEAD LOCK OPTIONS POST PROPFIND PUT TRACE UNLOCK``."""
+    @property
+    def max_header_count(self) -> int | None:
+        """max-header-count. Default: ``64``."""
+    @property
+    def max_header_size(self) -> int | None:
+        """max-header-size. Default: ``32768``."""
+    @property
+    def max_requests(self) -> int | None:
+        """max-requests."""
+    @property
+    def oversize_client_headers(self) -> str | None:
+        """oversize-client-headers. Default: ``reject``."""
+    @property
+    def oversize_server_headers(self) -> str | None:
+        """oversize-server-headers. Default: ``reject``."""
+    @property
+    def pipeline(self) -> ProfileHttpEnforcementPipeline | None:
+        """pipeline. Default: ``allow``."""
+    @property
+    def truncated_redirects(self) -> bool | None:
+        """truncated-redirects. Default: ``disabled``."""
+    @property
+    def unknown_method(self) -> ProfileHttpEnforcementUnknownMethod | None:
+        """unknown-method. Default: ``allow``."""
+    @property
+    def allow_ws_header_name(self) -> bool | None:
+        """allow-ws-header-name."""
+    @property
+    def rfc_compliance(self) -> bool | None:
+        """rfc-compliance."""
+
+class ProfileHttpExplicitProxyDefaultConnectHandling(Word):
+    """The words of ``ProfileHttpExplicitProxy.default_connect_handling``."""
+
+    DENY = "deny"
+    ALLOW = "allow"
+
+class ProfileHttpExplicitProxyLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/http/explicit-proxy``."""
+
+    @property
+    def dns_resolver(self) -> Link[_net.DnsResolver]:
+        """dns-resolver."""
+    @property
+    def route_domain(self) -> Link[_net.RouteDomain]:
+        """route-domain."""
+    @property
+    def tunnel_name(self) -> Link[_net.TunnelsTunnel]:
+        """tunnel-name."""
+
+class ProfileHttpExplicitProxy(Object):
+    """ltm/profile/http/explicit-proxy.
+
+    Kind ``ltm/profile/http/explicit-proxy``. Access: read.
+    """
+
+    @property
+    def links(self) -> ProfileHttpExplicitProxyLinks:
+        """Each link of the object with its state."""
+    @property
+    def bad_request_message(self) -> str | None:
+        """bad-request-message."""
+    @property
+    def bad_response_message(self) -> str | None:
+        """bad-response-message."""
+    @property
+    def connect_error_message(self) -> str | None:
+        """connect-error-message."""
+    @property
+    def default_connect_handling(
+        self,
+    ) -> ProfileHttpExplicitProxyDefaultConnectHandling | None:
+        """default-connect-handling. Default: ``deny``."""
+    @property
+    def dns_error_message(self) -> str | None:
+        """dns-error-message."""
+    @property
+    def dns_resolver(self) -> _net.DnsResolver | None:
+        """dns-resolver."""
+    @property
+    def host_names(self) -> tuple[str, ...] | None:
+        """host-names."""
+    @property
+    def route_domain(self) -> _net.RouteDomain | None:
+        """route-domain."""
+    @property
+    def tunnel_name(self) -> _net.TunnelsTunnel | None:
+        """tunnel-name."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled."""
+    @property
+    def ipv6(self) -> bool | None:
+        """ipv6."""
+    @property
+    def tunnel_on_any_request(self) -> bool | None:
+        """tunnel-on-any-request."""
+
+class ProfileHttpHsts(Object):
+    """ltm/profile/http/hsts.
+
+    Kind ``ltm/profile/http/hsts``. Access: read.
+    """
+
+    @property
+    def include_subdomains(self) -> bool | None:
+        """include-subdomains. Default: ``enabled``."""
+    @property
+    def maximum_age(self) -> int | None:
+        """maximum-age. Default: ``16070400``."""
+    @property
+    def mode(self) -> bool | None:
+        """mode. Default: ``disabled``."""
+    @property
+    def preload(self) -> bool | None:
+        """preload. Default: ``disabled``."""
+
+class ProfileHttpSflow(Object):
+    """ltm/profile/http/sflow.
+
+    Kind ``ltm/profile/http/sflow``. Access: read.
+    """
+
+    @property
+    def poll_interval(self) -> int | None:
+        """poll-interval. Default: ``0``."""
+    @property
+    def poll_interval_global(self) -> bool | None:
+        """poll-interval-global. Default: ``yes``."""
+    @property
+    def sampling_rate(self) -> int | None:
+        """sampling-rate. Default: ``0``."""
+    @property
+    def sampling_rate_global(self) -> bool | None:
+        """sampling-rate-global. Default: ``yes``."""
 
 class ProfileHttp2ActivationModes(Word):
     """The words of ``ProfileHttp2.activation_modes``."""
@@ -15496,6 +17314,12 @@ class ProfileMrRatelimit(Object):
     @property
     def ingress_msg_rate_threshold_per_conn(self) -> int | None:
         """ingress-msg-rate-threshold-per-conn."""
+    @property
+    def action_egress(self) -> ProfileMrRatelimitActionEgress | None:
+        """action-egress."""
+    @property
+    def action_ingress(self) -> ProfileMrRatelimitActionIngress | None:
+        """action-ingress."""
 
 class ProfileMrRatelimitActionPriority1(Word):
     """The words of ``ProfileMrRatelimitAction.priority_1``."""
@@ -15586,6 +17410,644 @@ class ProfileMrRatelimitAction(Object):
         """priority-3."""
     @property
     def priority_4(self) -> ProfileMrRatelimitActionPriority4 | None:
+        """priority-4."""
+
+class ProfileMrRatelimitActionEgress(Object):
+    """ltm/profile/mr-ratelimit/action-egress.
+
+    Kind ``ltm/profile/mr-ratelimit/action-egress``. Access: read.
+    """
+
+    @property
+    def limit_100(self) -> ProfileMrRatelimitActionEgressLimit100 | None:
+        """limit-100."""
+    @property
+    def limit_50(self) -> ProfileMrRatelimitActionEgressLimit50 | None:
+        """limit-50."""
+    @property
+    def limit_75(self) -> ProfileMrRatelimitActionEgressLimit75 | None:
+        """limit-75."""
+    @property
+    def limit_90(self) -> ProfileMrRatelimitActionEgressLimit90 | None:
+        """limit-90."""
+
+class ProfileMrRatelimitActionEgressLimit100Priority1(Word):
+    """The words of ``ProfileMrRatelimitActionEgressLimit100.priority_1``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionEgressLimit100Priority2(Word):
+    """The words of ``ProfileMrRatelimitActionEgressLimit100.priority_2``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionEgressLimit100Priority3(Word):
+    """The words of ``ProfileMrRatelimitActionEgressLimit100.priority_3``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionEgressLimit100Priority4(Word):
+    """The words of ``ProfileMrRatelimitActionEgressLimit100.priority_4``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionEgressLimit100(Object):
+    """ltm/profile/mr-ratelimit/action-egress/limit-100.
+
+    Kind ``ltm/profile/mr-ratelimit/action-egress/limit-100``. Access: read.
+    """
+
+    @property
+    def priority_1(self) -> ProfileMrRatelimitActionEgressLimit100Priority1 | None:
+        """priority-1."""
+    @property
+    def priority_2(self) -> ProfileMrRatelimitActionEgressLimit100Priority2 | None:
+        """priority-2."""
+    @property
+    def priority_3(self) -> ProfileMrRatelimitActionEgressLimit100Priority3 | None:
+        """priority-3."""
+    @property
+    def priority_4(self) -> ProfileMrRatelimitActionEgressLimit100Priority4 | None:
+        """priority-4."""
+
+class ProfileMrRatelimitActionEgressLimit50Priority1(Word):
+    """The words of ``ProfileMrRatelimitActionEgressLimit50.priority_1``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionEgressLimit50Priority2(Word):
+    """The words of ``ProfileMrRatelimitActionEgressLimit50.priority_2``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionEgressLimit50Priority3(Word):
+    """The words of ``ProfileMrRatelimitActionEgressLimit50.priority_3``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionEgressLimit50Priority4(Word):
+    """The words of ``ProfileMrRatelimitActionEgressLimit50.priority_4``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionEgressLimit50(Object):
+    """ltm/profile/mr-ratelimit/action-egress/limit-50.
+
+    Kind ``ltm/profile/mr-ratelimit/action-egress/limit-50``. Access: read.
+    """
+
+    @property
+    def priority_1(self) -> ProfileMrRatelimitActionEgressLimit50Priority1 | None:
+        """priority-1."""
+    @property
+    def priority_2(self) -> ProfileMrRatelimitActionEgressLimit50Priority2 | None:
+        """priority-2."""
+    @property
+    def priority_3(self) -> ProfileMrRatelimitActionEgressLimit50Priority3 | None:
+        """priority-3."""
+    @property
+    def priority_4(self) -> ProfileMrRatelimitActionEgressLimit50Priority4 | None:
+        """priority-4."""
+
+class ProfileMrRatelimitActionEgressLimit75Priority1(Word):
+    """The words of ``ProfileMrRatelimitActionEgressLimit75.priority_1``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionEgressLimit75Priority2(Word):
+    """The words of ``ProfileMrRatelimitActionEgressLimit75.priority_2``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionEgressLimit75Priority3(Word):
+    """The words of ``ProfileMrRatelimitActionEgressLimit75.priority_3``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionEgressLimit75Priority4(Word):
+    """The words of ``ProfileMrRatelimitActionEgressLimit75.priority_4``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionEgressLimit75(Object):
+    """ltm/profile/mr-ratelimit/action-egress/limit-75.
+
+    Kind ``ltm/profile/mr-ratelimit/action-egress/limit-75``. Access: read.
+    """
+
+    @property
+    def priority_1(self) -> ProfileMrRatelimitActionEgressLimit75Priority1 | None:
+        """priority-1."""
+    @property
+    def priority_2(self) -> ProfileMrRatelimitActionEgressLimit75Priority2 | None:
+        """priority-2."""
+    @property
+    def priority_3(self) -> ProfileMrRatelimitActionEgressLimit75Priority3 | None:
+        """priority-3."""
+    @property
+    def priority_4(self) -> ProfileMrRatelimitActionEgressLimit75Priority4 | None:
+        """priority-4."""
+
+class ProfileMrRatelimitActionEgressLimit90Priority1(Word):
+    """The words of ``ProfileMrRatelimitActionEgressLimit90.priority_1``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionEgressLimit90Priority2(Word):
+    """The words of ``ProfileMrRatelimitActionEgressLimit90.priority_2``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionEgressLimit90Priority3(Word):
+    """The words of ``ProfileMrRatelimitActionEgressLimit90.priority_3``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionEgressLimit90Priority4(Word):
+    """The words of ``ProfileMrRatelimitActionEgressLimit90.priority_4``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionEgressLimit90(Object):
+    """ltm/profile/mr-ratelimit/action-egress/limit-90.
+
+    Kind ``ltm/profile/mr-ratelimit/action-egress/limit-90``. Access: read.
+    """
+
+    @property
+    def priority_1(self) -> ProfileMrRatelimitActionEgressLimit90Priority1 | None:
+        """priority-1."""
+    @property
+    def priority_2(self) -> ProfileMrRatelimitActionEgressLimit90Priority2 | None:
+        """priority-2."""
+    @property
+    def priority_3(self) -> ProfileMrRatelimitActionEgressLimit90Priority3 | None:
+        """priority-3."""
+    @property
+    def priority_4(self) -> ProfileMrRatelimitActionEgressLimit90Priority4 | None:
+        """priority-4."""
+
+class ProfileMrRatelimitActionIngress(Object):
+    """ltm/profile/mr-ratelimit/action-ingress.
+
+    Kind ``ltm/profile/mr-ratelimit/action-ingress``. Access: read.
+    """
+
+    @property
+    def limit_100(self) -> ProfileMrRatelimitActionIngressLimit100 | None:
+        """limit-100."""
+    @property
+    def limit_50(self) -> ProfileMrRatelimitActionIngressLimit50 | None:
+        """limit-50."""
+    @property
+    def limit_75(self) -> ProfileMrRatelimitActionIngressLimit75 | None:
+        """limit-75."""
+    @property
+    def limit_90(self) -> ProfileMrRatelimitActionIngressLimit90 | None:
+        """limit-90."""
+
+class ProfileMrRatelimitActionIngressLimit100Priority1(Word):
+    """The words of ``ProfileMrRatelimitActionIngressLimit100.priority_1``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionIngressLimit100Priority2(Word):
+    """The words of ``ProfileMrRatelimitActionIngressLimit100.priority_2``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionIngressLimit100Priority3(Word):
+    """The words of ``ProfileMrRatelimitActionIngressLimit100.priority_3``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionIngressLimit100Priority4(Word):
+    """The words of ``ProfileMrRatelimitActionIngressLimit100.priority_4``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionIngressLimit100(Object):
+    """ltm/profile/mr-ratelimit/action-ingress/limit-100.
+
+    Kind ``ltm/profile/mr-ratelimit/action-ingress/limit-100``. Access: read.
+    """
+
+    @property
+    def priority_1(self) -> ProfileMrRatelimitActionIngressLimit100Priority1 | None:
+        """priority-1."""
+    @property
+    def priority_2(self) -> ProfileMrRatelimitActionIngressLimit100Priority2 | None:
+        """priority-2."""
+    @property
+    def priority_3(self) -> ProfileMrRatelimitActionIngressLimit100Priority3 | None:
+        """priority-3."""
+    @property
+    def priority_4(self) -> ProfileMrRatelimitActionIngressLimit100Priority4 | None:
+        """priority-4."""
+
+class ProfileMrRatelimitActionIngressLimit50Priority1(Word):
+    """The words of ``ProfileMrRatelimitActionIngressLimit50.priority_1``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionIngressLimit50Priority2(Word):
+    """The words of ``ProfileMrRatelimitActionIngressLimit50.priority_2``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionIngressLimit50Priority3(Word):
+    """The words of ``ProfileMrRatelimitActionIngressLimit50.priority_3``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionIngressLimit50Priority4(Word):
+    """The words of ``ProfileMrRatelimitActionIngressLimit50.priority_4``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionIngressLimit50(Object):
+    """ltm/profile/mr-ratelimit/action-ingress/limit-50.
+
+    Kind ``ltm/profile/mr-ratelimit/action-ingress/limit-50``. Access: read.
+    """
+
+    @property
+    def priority_1(self) -> ProfileMrRatelimitActionIngressLimit50Priority1 | None:
+        """priority-1."""
+    @property
+    def priority_2(self) -> ProfileMrRatelimitActionIngressLimit50Priority2 | None:
+        """priority-2."""
+    @property
+    def priority_3(self) -> ProfileMrRatelimitActionIngressLimit50Priority3 | None:
+        """priority-3."""
+    @property
+    def priority_4(self) -> ProfileMrRatelimitActionIngressLimit50Priority4 | None:
+        """priority-4."""
+
+class ProfileMrRatelimitActionIngressLimit75Priority1(Word):
+    """The words of ``ProfileMrRatelimitActionIngressLimit75.priority_1``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionIngressLimit75Priority2(Word):
+    """The words of ``ProfileMrRatelimitActionIngressLimit75.priority_2``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionIngressLimit75Priority3(Word):
+    """The words of ``ProfileMrRatelimitActionIngressLimit75.priority_3``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionIngressLimit75Priority4(Word):
+    """The words of ``ProfileMrRatelimitActionIngressLimit75.priority_4``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionIngressLimit75(Object):
+    """ltm/profile/mr-ratelimit/action-ingress/limit-75.
+
+    Kind ``ltm/profile/mr-ratelimit/action-ingress/limit-75``. Access: read.
+    """
+
+    @property
+    def priority_1(self) -> ProfileMrRatelimitActionIngressLimit75Priority1 | None:
+        """priority-1."""
+    @property
+    def priority_2(self) -> ProfileMrRatelimitActionIngressLimit75Priority2 | None:
+        """priority-2."""
+    @property
+    def priority_3(self) -> ProfileMrRatelimitActionIngressLimit75Priority3 | None:
+        """priority-3."""
+    @property
+    def priority_4(self) -> ProfileMrRatelimitActionIngressLimit75Priority4 | None:
+        """priority-4."""
+
+class ProfileMrRatelimitActionIngressLimit90Priority1(Word):
+    """The words of ``ProfileMrRatelimitActionIngressLimit90.priority_1``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionIngressLimit90Priority2(Word):
+    """The words of ``ProfileMrRatelimitActionIngressLimit90.priority_2``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionIngressLimit90Priority3(Word):
+    """The words of ``ProfileMrRatelimitActionIngressLimit90.priority_3``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionIngressLimit90Priority4(Word):
+    """The words of ``ProfileMrRatelimitActionIngressLimit90.priority_4``."""
+
+    NONE = "none"
+    DELAY_25 = "delay-25"
+    DELAY_50 = "delay-50"
+    DELAY_100 = "delay-100"
+    RETURN_25 = "return-25"
+    RETURN_50 = "return-50"
+    RETURN_100 = "return-100"
+    DROP_25 = "drop-25"
+    DROP_50 = "drop-50"
+    DROP_100 = "drop-100"
+
+class ProfileMrRatelimitActionIngressLimit90(Object):
+    """ltm/profile/mr-ratelimit/action-ingress/limit-90.
+
+    Kind ``ltm/profile/mr-ratelimit/action-ingress/limit-90``. Access: read.
+    """
+
+    @property
+    def priority_1(self) -> ProfileMrRatelimitActionIngressLimit90Priority1 | None:
+        """priority-1."""
+    @property
+    def priority_2(self) -> ProfileMrRatelimitActionIngressLimit90Priority2 | None:
+        """priority-2."""
+    @property
+    def priority_3(self) -> ProfileMrRatelimitActionIngressLimit90Priority3 | None:
+        """priority-3."""
+    @property
+    def priority_4(self) -> ProfileMrRatelimitActionIngressLimit90Priority4 | None:
         """priority-4."""
 
 class ProfileMssqlLinks(ObjectLinks):
@@ -16715,6 +19177,99 @@ class ProfileRewrite(Object):
     @property
     def uri_rules(self) -> Mapping[str, ProfileRewriteUriRule]:
         """uri-rules."""
+    @property
+    def request(self) -> ProfileRewriteRequest | None:
+        """request."""
+    @property
+    def response(self) -> ProfileRewriteResponse | None:
+        """response."""
+    @property
+    def set_cookie_rules(self) -> Mapping[str, ProfileRewriteSetCookieRule]:
+        """set-cookie-rules."""
+
+class ProfileRewriteRequest(Object):
+    """ltm/profile/rewrite/request.
+
+    Kind ``ltm/profile/rewrite/request``. Access: read.
+    """
+
+    @property
+    def insert_xforwarded_for(self) -> bool | None:
+        """insert-xforwarded-for. Default: ``enabled``."""
+    @property
+    def insert_xforwarded_host(self) -> bool | None:
+        """insert-xforwarded-host. Default: ``disabled``."""
+    @property
+    def insert_xforwarded_proto(self) -> bool | None:
+        """insert-xforwarded-proto. Default: ``disabled``."""
+    @property
+    def rewrite_headers(self) -> bool | None:
+        """rewrite-headers. Default: ``enabled``."""
+
+class ProfileRewriteResponse(Object):
+    """ltm/profile/rewrite/response.
+
+    Kind ``ltm/profile/rewrite/response``. Access: read.
+    """
+
+    @property
+    def rewrite_content(self) -> bool | None:
+        """rewrite-content. Default: ``enabled``."""
+    @property
+    def rewrite_headers(self) -> bool | None:
+        """rewrite-headers. Default: ``enabled``."""
+
+class ProfileRewriteSetCookieRuleLinks(ObjectLinks):
+    """The state of each link of a ``ltm/profile/rewrite/set-cookie-rules``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class ProfileRewriteSetCookieRule(Object):
+    """ltm/profile/rewrite/set-cookie-rules.
+
+    Kind ``ltm/profile/rewrite/set-cookie-rules``. Access: read.
+    """
+
+    @property
+    def links(self) -> ProfileRewriteSetCookieRuleLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def client(self) -> ProfileRewriteSetCookieRuleClient | None:
+        """client."""
+    @property
+    def server(self) -> ProfileRewriteSetCookieRuleServer | None:
+        """server."""
+
+class ProfileRewriteSetCookieRuleClient(Object):
+    """ltm/profile/rewrite/set-cookie-rules/client.
+
+    Kind ``ltm/profile/rewrite/set-cookie-rules/client``. Access: read.
+    """
+
+    @property
+    def domain(self) -> str | None:
+        """domain."""
+    @property
+    def path(self) -> str | None:
+        """path."""
+
+class ProfileRewriteSetCookieRuleServer(Object):
+    """ltm/profile/rewrite/set-cookie-rules/server.
+
+    Kind ``ltm/profile/rewrite/set-cookie-rules/server``. Access: read.
+    """
+
+    @property
+    def domain(self) -> str | None:
+        """domain."""
+    @property
+    def path(self) -> str | None:
+        """path."""
 
 class ProfileRewriteUriRuleType(Word):
     """The words of ``ProfileRewriteUriRule.type``."""
@@ -16732,6 +19287,50 @@ class ProfileRewriteUriRule(Object):
     @property
     def type(self) -> ProfileRewriteUriRuleType | None:
         """type."""
+    @property
+    def client(self) -> ProfileRewriteUriRuleClient | None:
+        """client."""
+    @property
+    def server(self) -> ProfileRewriteUriRuleServer | None:
+        """server."""
+
+class ProfileRewriteUriRuleClient(Object):
+    """ltm/profile/rewrite/uri-rules/client.
+
+    Kind ``ltm/profile/rewrite/uri-rules/client``. Access: read.
+    """
+
+    @property
+    def host(self) -> str | None:
+        """host."""
+    @property
+    def path(self) -> str | None:
+        """path."""
+    @property
+    def port(self) -> int | None:
+        """port."""
+    @property
+    def scheme(self) -> str | None:
+        """scheme."""
+
+class ProfileRewriteUriRuleServer(Object):
+    """ltm/profile/rewrite/uri-rules/server.
+
+    Kind ``ltm/profile/rewrite/uri-rules/server``. Access: read.
+    """
+
+    @property
+    def host(self) -> str | None:
+        """host."""
+    @property
+    def path(self) -> str | None:
+        """path."""
+    @property
+    def port(self) -> int | None:
+        """port."""
+    @property
+    def scheme(self) -> str | None:
+        """scheme."""
 
 class ProfileRtspProxy(Word):
     """The words of ``ProfileRtsp.proxy``."""
@@ -19554,6 +22153,122 @@ class ProfileTdrFilter(Object):
     @property
     def traffic_direction(self) -> ProfileTdrFilterTrafficDirection | None:
         """traffic-direction."""
+    @property
+    def condition_pattern_1(self) -> ProfileTdrFilterConditionPattern1 | None:
+        """condition-pattern-1."""
+    @property
+    def condition_pattern_2(self) -> ProfileTdrFilterConditionPattern2 | None:
+        """condition-pattern-2."""
+    @property
+    def condition_pattern_3(self) -> ProfileTdrFilterConditionPattern3 | None:
+        """condition-pattern-3."""
+    @property
+    def condition_pattern_4(self) -> ProfileTdrFilterConditionPattern4 | None:
+        """condition-pattern-4."""
+
+class ProfileTdrFilterConditionPattern1CmpOperator(Word):
+    """The words of ``ProfileTdrFilterConditionPattern1.cmp_operator``."""
+
+    CONTAINS = "contains"
+    ENDS_WITH = "ends-with"
+    EQUAL = "equal"
+    NONE = "none"
+    NOT_EQUAL = "not-equal"
+    STARTS_WITH = "starts-with"
+
+class ProfileTdrFilterConditionPattern1(Object):
+    """ltm/profile/tdr/filters/condition-pattern-1.
+
+    Kind ``ltm/profile/tdr/filters/condition-pattern-1``. Access: read.
+    """
+
+    @property
+    def cmp_operator(self) -> ProfileTdrFilterConditionPattern1CmpOperator | None:
+        """cmp-operator."""
+    @property
+    def field_name(self) -> str | None:
+        """field-name."""
+    @property
+    def field_value(self) -> str | None:
+        """field-value."""
+
+class ProfileTdrFilterConditionPattern2CmpOperator(Word):
+    """The words of ``ProfileTdrFilterConditionPattern2.cmp_operator``."""
+
+    CONTAINS = "contains"
+    ENDS_WITH = "ends-with"
+    EQUAL = "equal"
+    NONE = "none"
+    NOT_EQUAL = "not-equal"
+    STARTS_WITH = "starts-with"
+
+class ProfileTdrFilterConditionPattern2(Object):
+    """ltm/profile/tdr/filters/condition-pattern-2.
+
+    Kind ``ltm/profile/tdr/filters/condition-pattern-2``. Access: read.
+    """
+
+    @property
+    def cmp_operator(self) -> ProfileTdrFilterConditionPattern2CmpOperator | None:
+        """cmp-operator."""
+    @property
+    def field_name(self) -> str | None:
+        """field-name."""
+    @property
+    def field_value(self) -> str | None:
+        """field-value."""
+
+class ProfileTdrFilterConditionPattern3CmpOperator(Word):
+    """The words of ``ProfileTdrFilterConditionPattern3.cmp_operator``."""
+
+    CONTAINS = "contains"
+    ENDS_WITH = "ends-with"
+    EQUAL = "equal"
+    NONE = "none"
+    NOT_EQUAL = "not-equal"
+    STARTS_WITH = "starts-with"
+
+class ProfileTdrFilterConditionPattern3(Object):
+    """ltm/profile/tdr/filters/condition-pattern-3.
+
+    Kind ``ltm/profile/tdr/filters/condition-pattern-3``. Access: read.
+    """
+
+    @property
+    def cmp_operator(self) -> ProfileTdrFilterConditionPattern3CmpOperator | None:
+        """cmp-operator."""
+    @property
+    def field_name(self) -> str | None:
+        """field-name."""
+    @property
+    def field_value(self) -> str | None:
+        """field-value."""
+
+class ProfileTdrFilterConditionPattern4CmpOperator(Word):
+    """The words of ``ProfileTdrFilterConditionPattern4.cmp_operator``."""
+
+    CONTAINS = "contains"
+    ENDS_WITH = "ends-with"
+    EQUAL = "equal"
+    NONE = "none"
+    NOT_EQUAL = "not-equal"
+    STARTS_WITH = "starts-with"
+
+class ProfileTdrFilterConditionPattern4(Object):
+    """ltm/profile/tdr/filters/condition-pattern-4.
+
+    Kind ``ltm/profile/tdr/filters/condition-pattern-4``. Access: read.
+    """
+
+    @property
+    def cmp_operator(self) -> ProfileTdrFilterConditionPattern4CmpOperator | None:
+        """cmp-operator."""
+    @property
+    def field_name(self) -> str | None:
+        """field-name."""
+    @property
+    def field_value(self) -> str | None:
+        """field-value."""
 
 class ProfileTftpLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/tftp``."""
@@ -20289,6 +23004,12 @@ class Rule(Object):
     @property
     def public_cert(self) -> str | None:
         """public-cert."""
+    @property
+    def metadata(self) -> Mapping[str, RuleMetadata]:
+        """metadata."""
+    @property
+    def api_raw_values(self) -> RuleApiRawValues | None:
+        """api-raw-values."""
     def _edit(self) -> RuleEdit: ...
 
 class RuleEdit(Edit):
@@ -20408,6 +23129,42 @@ class RuleProfiler(Object):
     def vs_filter(self) -> tuple[str, ...] | None:
         """vs-filter."""
 
+class RuleApiRawValues(Object):
+    """ltm/rule/api-raw-values.
+
+    Kind ``ltm/rule/api-raw-values``. Access: read.
+    """
+
+    @property
+    def verification_status(self) -> str | None:
+        """verification-status."""
+
+class RuleMetadataLinks(ObjectLinks):
+    """The state of each link of a ``ltm/rule/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RuleMetadata(Object):
+    """ltm/rule/metadata.
+
+    Kind ``ltm/rule/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> RuleMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
+
 class SnatAutoLasthop(Word):
     """The words of ``Snat.auto_lasthop``."""
 
@@ -20494,6 +23251,12 @@ class Snat(Object):
     @property
     def vlans(self) -> Links[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
         """vlans."""
+    @property
+    def metadata(self) -> Mapping[str, SnatMetadata]:
+        """metadata."""
+    @property
+    def origins(self) -> Mapping[str, SnatOrigin]:
+        """origins."""
 
 class SnatTranslationLinks(ObjectLinks):
     """The state of each link of a ``ltm/snat-translation``."""
@@ -20562,6 +23325,55 @@ class SnatTranslation(Object):
     @property
     def unit(self) -> int | None:
         """unit. Default: ``1``."""
+
+class SnatMetadataLinks(ObjectLinks):
+    """The state of each link of a ``ltm/snat/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SnatMetadata(Object):
+    """ltm/snat/metadata.
+
+    Kind ``ltm/snat/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> SnatMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
+
+class SnatOriginLinks(ObjectLinks):
+    """The state of each link of a ``ltm/snat/origins``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SnatOrigin(Object):
+    """ltm/snat/origins.
+
+    Kind ``ltm/snat/origins``. Access: read.
+    """
+
+    @property
+    def links(self) -> SnatOriginLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def listener_syncookie(self) -> bool | None:
+        """listener-syncookie."""
 
 class SnatpoolLinks(ObjectLinks):
     """The state of each link of a ``ltm/snatpool``."""
@@ -21349,6 +24161,24 @@ class Virtual(Object):
     @property
     def parent_name(self) -> str | None:
         """parent-name."""
+    @property
+    def security_nat_policy(self) -> VirtualSecurityNatPolicy | None:
+        """security-nat-policy."""
+    @property
+    def source_address_translation(self) -> VirtualSourceAddressTranslation | None:
+        """source-address-translation."""
+    @property
+    def clone_pools(self) -> Mapping[str, VirtualClonePool]:
+        """clone-pools."""
+    @property
+    def metadata(self) -> Mapping[str, VirtualMetadata]:
+        """metadata."""
+    @property
+    def persist(self) -> Mapping[str, VirtualPersist]:
+        """persist."""
+    @property
+    def virtual_persist(self) -> Mapping[str, VirtualVirtualPersist]:
+        """virtual-persist."""
     def _edit(self) -> VirtualEdit: ...
 
 class VirtualEdit(Edit):
@@ -21916,6 +24746,51 @@ class VirtualAddress(Object):
     @property
     def unit(self) -> int | None:
         """unit. Default: ``1``."""
+    @property
+    def metadata(self) -> Mapping[str, VirtualAddressMetadata]:
+        """metadata."""
+
+class VirtualAddressMetadataLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual-address/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualAddressMetadata(Object):
+    """ltm/virtual-address/metadata.
+
+    Kind ``ltm/virtual-address/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualAddressMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
+
+class VirtualClonePoolContext(Word):
+    """The words of ``VirtualClonePool.context``."""
+
+    CLIENTSIDE = "clientside"
+    SERVERSIDE = "serverside"
+
+class VirtualClonePool(Object):
+    """ltm/virtual/clone-pools.
+
+    Kind ``ltm/virtual/clone-pools``. Access: read.
+    """
+
+    @property
+    def context(self) -> VirtualClonePoolContext | None:
+        """context."""
 
 class VirtualFwActiveLinks(ObjectLinks):
     """The state of each link of a ``ltm/virtual/fw-active``."""
@@ -21990,6 +24865,378 @@ class VirtualFwActive(Object):
     @property
     def virtual_server(self) -> Virtual | None:
         """virtual-server."""
+    @property
+    def destination(self) -> VirtualFwActiveDestination | None:
+        """destination."""
+    @property
+    def source(self) -> VirtualFwActiveSource | None:
+        """source."""
+    @property
+    def icmp(self) -> Mapping[str, VirtualFwActiveIcmp]:
+        """icmp."""
+
+class VirtualFwActiveDestinationLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-active/destination``."""
+
+    @property
+    def address_lists(
+        self,
+    ) -> tuple[Link[_net.AddressList | _security.FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(
+        self,
+    ) -> tuple[Link[_net.PortList | _security.FirewallPortList], ...]:
+        """port-lists."""
+
+class VirtualFwActiveDestination(Object):
+    """ltm/virtual/fw-active/destination.
+
+    Kind ``ltm/virtual/fw-active/destination``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwActiveDestinationLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[_net.AddressList | _security.FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[_net.PortList | _security.FirewallPortList]:
+        """port-lists."""
+    @property
+    def addresses(self) -> Mapping[str, VirtualFwActiveDestinationAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, VirtualFwActiveDestinationFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, VirtualFwActiveDestinationGeo]:
+        """geo."""
+    @property
+    def ports(self) -> Mapping[str, VirtualFwActiveDestinationPort]:
+        """ports."""
+
+class VirtualFwActiveDestinationAddressLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-active/destination/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwActiveDestinationAddress(Object):
+    """ltm/virtual/fw-active/destination/addresses.
+
+    Kind ``ltm/virtual/fw-active/destination/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwActiveDestinationAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwActiveDestinationFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-active/destination/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwActiveDestinationFqdns(Object):
+    """ltm/virtual/fw-active/destination/fqdns.
+
+    Kind ``ltm/virtual/fw-active/destination/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwActiveDestinationFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwActiveDestinationGeoLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-active/destination/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwActiveDestinationGeo(Object):
+    """ltm/virtual/fw-active/destination/geo.
+
+    Kind ``ltm/virtual/fw-active/destination/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwActiveDestinationGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwActiveDestinationPortLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-active/destination/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwActiveDestinationPort(Object):
+    """ltm/virtual/fw-active/destination/ports.
+
+    Kind ``ltm/virtual/fw-active/destination/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwActiveDestinationPortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwActiveIcmpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-active/icmp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwActiveIcmp(Object):
+    """ltm/virtual/fw-active/icmp.
+
+    Kind ``ltm/virtual/fw-active/icmp``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwActiveIcmpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwActiveSourceLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-active/source``."""
+
+    @property
+    def address_lists(
+        self,
+    ) -> tuple[Link[_net.AddressList | _security.FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(
+        self,
+    ) -> tuple[Link[_net.PortList | _security.FirewallPortList], ...]:
+        """port-lists."""
+    @property
+    def vlans(
+        self,
+    ) -> tuple[Link[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup], ...]:
+        """vlans."""
+
+class VirtualFwActiveSource(Object):
+    """ltm/virtual/fw-active/source.
+
+    Kind ``ltm/virtual/fw-active/source``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwActiveSourceLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[_net.AddressList | _security.FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[_net.PortList | _security.FirewallPortList]:
+        """port-lists."""
+    @property
+    def vlans(self) -> Links[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
+        """vlans."""
+    @property
+    def addresses(self) -> Mapping[str, VirtualFwActiveSourceAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, VirtualFwActiveSourceFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, VirtualFwActiveSourceGeo]:
+        """geo."""
+    @property
+    def ports(self) -> Mapping[str, VirtualFwActiveSourcePort]:
+        """ports."""
+    @property
+    def identity(self) -> VirtualFwActiveSourceIdentity | None:
+        """identity."""
+
+class VirtualFwActiveSourceAddressLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-active/source/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwActiveSourceAddress(Object):
+    """ltm/virtual/fw-active/source/addresses.
+
+    Kind ``ltm/virtual/fw-active/source/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwActiveSourceAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwActiveSourceFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-active/source/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwActiveSourceFqdns(Object):
+    """ltm/virtual/fw-active/source/fqdns.
+
+    Kind ``ltm/virtual/fw-active/source/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwActiveSourceFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwActiveSourceGeoLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-active/source/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwActiveSourceGeo(Object):
+    """ltm/virtual/fw-active/source/geo.
+
+    Kind ``ltm/virtual/fw-active/source/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwActiveSourceGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwActiveSourceIdentity(Object):
+    """ltm/virtual/fw-active/source/identity.
+
+    Kind ``ltm/virtual/fw-active/source/identity``. Access: read.
+    """
+
+    @property
+    def subscriber_groups(
+        self,
+    ) -> Mapping[str, VirtualFwActiveSourceIdentitySubscriberGroup]:
+        """subscriber-groups."""
+    @property
+    def subscribers(self) -> Mapping[str, VirtualFwActiveSourceIdentitySubscriber]:
+        """subscribers."""
+    @property
+    def user_groups(self) -> Mapping[str, VirtualFwActiveSourceIdentityUserGroup]:
+        """user-groups."""
+    @property
+    def users(self) -> Mapping[str, VirtualFwActiveSourceIdentityUser]:
+        """users."""
+
+class VirtualFwActiveSourceIdentitySubscriberGroup(Object):
+    """ltm/virtual/fw-active/source/identity/subscriber-groups.
+
+    Kind ``ltm/virtual/fw-active/source/identity/subscriber-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwActiveSourceIdentitySubscriber(Object):
+    """ltm/virtual/fw-active/source/identity/subscribers.
+
+    Kind ``ltm/virtual/fw-active/source/identity/subscribers``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwActiveSourceIdentityUserGroup(Object):
+    """ltm/virtual/fw-active/source/identity/user-groups.
+
+    Kind ``ltm/virtual/fw-active/source/identity/user-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwActiveSourceIdentityUser(Object):
+    """ltm/virtual/fw-active/source/identity/users.
+
+    Kind ``ltm/virtual/fw-active/source/identity/users``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwActiveSourcePortLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-active/source/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwActiveSourcePort(Object):
+    """ltm/virtual/fw-active/source/ports.
+
+    Kind ``ltm/virtual/fw-active/source/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwActiveSourcePortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class VirtualFwEnforcedPolicyRuleLinks(ObjectLinks):
     """The state of each link of a ``ltm/virtual/fw-enforced-policy-rules``."""
@@ -22064,6 +25311,382 @@ class VirtualFwEnforcedPolicyRule(Object):
     @property
     def virtual_server(self) -> Virtual | None:
         """virtual-server."""
+    @property
+    def destination(self) -> VirtualFwEnforcedPolicyRuleDestination | None:
+        """destination."""
+    @property
+    def source(self) -> VirtualFwEnforcedPolicyRuleSource | None:
+        """source."""
+    @property
+    def icmp(self) -> Mapping[str, VirtualFwEnforcedPolicyRuleIcmp]:
+        """icmp."""
+
+class VirtualFwEnforcedPolicyRuleDestinationLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-enforced-policy-rules/destination``."""
+
+    @property
+    def address_lists(
+        self,
+    ) -> tuple[Link[_net.AddressList | _security.FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(
+        self,
+    ) -> tuple[Link[_net.PortList | _security.FirewallPortList], ...]:
+        """port-lists."""
+
+class VirtualFwEnforcedPolicyRuleDestination(Object):
+    """ltm/virtual/fw-enforced-policy-rules/destination.
+
+    Kind ``ltm/virtual/fw-enforced-policy-rules/destination``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwEnforcedPolicyRuleDestinationLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[_net.AddressList | _security.FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[_net.PortList | _security.FirewallPortList]:
+        """port-lists."""
+    @property
+    def addresses(self) -> Mapping[str, VirtualFwEnforcedPolicyRuleDestinationAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, VirtualFwEnforcedPolicyRuleDestinationFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, VirtualFwEnforcedPolicyRuleDestinationGeo]:
+        """geo."""
+    @property
+    def ports(self) -> Mapping[str, VirtualFwEnforcedPolicyRuleDestinationPort]:
+        """ports."""
+
+class VirtualFwEnforcedPolicyRuleDestinationAddressLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-enforced-policy-rules/destination/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwEnforcedPolicyRuleDestinationAddress(Object):
+    """ltm/virtual/fw-enforced-policy-rules/destination/addresses.
+
+    Kind ``ltm/virtual/fw-enforced-policy-rules/destination/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwEnforcedPolicyRuleDestinationAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwEnforcedPolicyRuleDestinationFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-enforced-policy-rules/destination/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwEnforcedPolicyRuleDestinationFqdns(Object):
+    """ltm/virtual/fw-enforced-policy-rules/destination/fqdns.
+
+    Kind ``ltm/virtual/fw-enforced-policy-rules/destination/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwEnforcedPolicyRuleDestinationFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwEnforcedPolicyRuleDestinationGeoLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-enforced-policy-rules/destination/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwEnforcedPolicyRuleDestinationGeo(Object):
+    """ltm/virtual/fw-enforced-policy-rules/destination/geo.
+
+    Kind ``ltm/virtual/fw-enforced-policy-rules/destination/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwEnforcedPolicyRuleDestinationGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwEnforcedPolicyRuleDestinationPortLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-enforced-policy-rules/destination/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwEnforcedPolicyRuleDestinationPort(Object):
+    """ltm/virtual/fw-enforced-policy-rules/destination/ports.
+
+    Kind ``ltm/virtual/fw-enforced-policy-rules/destination/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwEnforcedPolicyRuleDestinationPortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwEnforcedPolicyRuleIcmpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-enforced-policy-rules/icmp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwEnforcedPolicyRuleIcmp(Object):
+    """ltm/virtual/fw-enforced-policy-rules/icmp.
+
+    Kind ``ltm/virtual/fw-enforced-policy-rules/icmp``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwEnforcedPolicyRuleIcmpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwEnforcedPolicyRuleSourceLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-enforced-policy-rules/source``."""
+
+    @property
+    def address_lists(
+        self,
+    ) -> tuple[Link[_net.AddressList | _security.FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(
+        self,
+    ) -> tuple[Link[_net.PortList | _security.FirewallPortList], ...]:
+        """port-lists."""
+    @property
+    def vlans(
+        self,
+    ) -> tuple[Link[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup], ...]:
+        """vlans."""
+
+class VirtualFwEnforcedPolicyRuleSource(Object):
+    """ltm/virtual/fw-enforced-policy-rules/source.
+
+    Kind ``ltm/virtual/fw-enforced-policy-rules/source``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwEnforcedPolicyRuleSourceLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[_net.AddressList | _security.FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[_net.PortList | _security.FirewallPortList]:
+        """port-lists."""
+    @property
+    def vlans(self) -> Links[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
+        """vlans."""
+    @property
+    def addresses(self) -> Mapping[str, VirtualFwEnforcedPolicyRuleSourceAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, VirtualFwEnforcedPolicyRuleSourceFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, VirtualFwEnforcedPolicyRuleSourceGeo]:
+        """geo."""
+    @property
+    def ports(self) -> Mapping[str, VirtualFwEnforcedPolicyRuleSourcePort]:
+        """ports."""
+    @property
+    def identity(self) -> VirtualFwEnforcedPolicyRuleSourceIdentity | None:
+        """identity."""
+
+class VirtualFwEnforcedPolicyRuleSourceAddressLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-enforced-policy-rules/source/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwEnforcedPolicyRuleSourceAddress(Object):
+    """ltm/virtual/fw-enforced-policy-rules/source/addresses.
+
+    Kind ``ltm/virtual/fw-enforced-policy-rules/source/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwEnforcedPolicyRuleSourceAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwEnforcedPolicyRuleSourceFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-enforced-policy-rules/source/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwEnforcedPolicyRuleSourceFqdns(Object):
+    """ltm/virtual/fw-enforced-policy-rules/source/fqdns.
+
+    Kind ``ltm/virtual/fw-enforced-policy-rules/source/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwEnforcedPolicyRuleSourceFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwEnforcedPolicyRuleSourceGeoLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-enforced-policy-rules/source/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwEnforcedPolicyRuleSourceGeo(Object):
+    """ltm/virtual/fw-enforced-policy-rules/source/geo.
+
+    Kind ``ltm/virtual/fw-enforced-policy-rules/source/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwEnforcedPolicyRuleSourceGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwEnforcedPolicyRuleSourceIdentity(Object):
+    """ltm/virtual/fw-enforced-policy-rules/source/identity.
+
+    Kind ``ltm/virtual/fw-enforced-policy-rules/source/identity``. Access: read.
+    """
+
+    @property
+    def subscriber_groups(
+        self,
+    ) -> Mapping[str, VirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup]:
+        """subscriber-groups."""
+    @property
+    def subscribers(
+        self,
+    ) -> Mapping[str, VirtualFwEnforcedPolicyRuleSourceIdentitySubscriber]:
+        """subscribers."""
+    @property
+    def user_groups(
+        self,
+    ) -> Mapping[str, VirtualFwEnforcedPolicyRuleSourceIdentityUserGroup]:
+        """user-groups."""
+    @property
+    def users(self) -> Mapping[str, VirtualFwEnforcedPolicyRuleSourceIdentityUser]:
+        """users."""
+
+class VirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup(Object):
+    """ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups.
+
+    Kind ``ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwEnforcedPolicyRuleSourceIdentitySubscriber(Object):
+    """ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers.
+
+    Kind ``ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwEnforcedPolicyRuleSourceIdentityUserGroup(Object):
+    """ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups.
+
+    Kind ``ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwEnforcedPolicyRuleSourceIdentityUser(Object):
+    """ltm/virtual/fw-enforced-policy-rules/source/identity/users.
+
+    Kind ``ltm/virtual/fw-enforced-policy-rules/source/identity/users``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwEnforcedPolicyRuleSourcePortLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-enforced-policy-rules/source/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwEnforcedPolicyRuleSourcePort(Object):
+    """ltm/virtual/fw-enforced-policy-rules/source/ports.
+
+    Kind ``ltm/virtual/fw-enforced-policy-rules/source/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwEnforcedPolicyRuleSourcePortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class VirtualFwStagedPolicyRuleLinks(ObjectLinks):
     """The state of each link of a ``ltm/virtual/fw-staged-policy-rules``."""
@@ -22138,6 +25761,418 @@ class VirtualFwStagedPolicyRule(Object):
     @property
     def virtual_server(self) -> Virtual | None:
         """virtual-server."""
+    @property
+    def destination(self) -> VirtualFwStagedPolicyRuleDestination | None:
+        """destination."""
+    @property
+    def source(self) -> VirtualFwStagedPolicyRuleSource | None:
+        """source."""
+    @property
+    def icmp(self) -> Mapping[str, VirtualFwStagedPolicyRuleIcmp]:
+        """icmp."""
+
+class VirtualFwStagedPolicyRuleDestinationLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-staged-policy-rules/destination``."""
+
+    @property
+    def address_lists(
+        self,
+    ) -> tuple[Link[_net.AddressList | _security.FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(
+        self,
+    ) -> tuple[Link[_net.PortList | _security.FirewallPortList], ...]:
+        """port-lists."""
+
+class VirtualFwStagedPolicyRuleDestination(Object):
+    """ltm/virtual/fw-staged-policy-rules/destination.
+
+    Kind ``ltm/virtual/fw-staged-policy-rules/destination``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwStagedPolicyRuleDestinationLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[_net.AddressList | _security.FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[_net.PortList | _security.FirewallPortList]:
+        """port-lists."""
+    @property
+    def addresses(self) -> Mapping[str, VirtualFwStagedPolicyRuleDestinationAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, VirtualFwStagedPolicyRuleDestinationFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, VirtualFwStagedPolicyRuleDestinationGeo]:
+        """geo."""
+    @property
+    def ports(self) -> Mapping[str, VirtualFwStagedPolicyRuleDestinationPort]:
+        """ports."""
+
+class VirtualFwStagedPolicyRuleDestinationAddressLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-staged-policy-rules/destination/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwStagedPolicyRuleDestinationAddress(Object):
+    """ltm/virtual/fw-staged-policy-rules/destination/addresses.
+
+    Kind ``ltm/virtual/fw-staged-policy-rules/destination/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwStagedPolicyRuleDestinationAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwStagedPolicyRuleDestinationFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-staged-policy-rules/destination/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwStagedPolicyRuleDestinationFqdns(Object):
+    """ltm/virtual/fw-staged-policy-rules/destination/fqdns.
+
+    Kind ``ltm/virtual/fw-staged-policy-rules/destination/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwStagedPolicyRuleDestinationFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwStagedPolicyRuleDestinationGeoLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-staged-policy-rules/destination/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwStagedPolicyRuleDestinationGeo(Object):
+    """ltm/virtual/fw-staged-policy-rules/destination/geo.
+
+    Kind ``ltm/virtual/fw-staged-policy-rules/destination/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwStagedPolicyRuleDestinationGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwStagedPolicyRuleDestinationPortLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-staged-policy-rules/destination/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwStagedPolicyRuleDestinationPort(Object):
+    """ltm/virtual/fw-staged-policy-rules/destination/ports.
+
+    Kind ``ltm/virtual/fw-staged-policy-rules/destination/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwStagedPolicyRuleDestinationPortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwStagedPolicyRuleIcmpLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-staged-policy-rules/icmp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwStagedPolicyRuleIcmp(Object):
+    """ltm/virtual/fw-staged-policy-rules/icmp.
+
+    Kind ``ltm/virtual/fw-staged-policy-rules/icmp``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwStagedPolicyRuleIcmpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwStagedPolicyRuleSourceLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-staged-policy-rules/source``."""
+
+    @property
+    def address_lists(
+        self,
+    ) -> tuple[Link[_net.AddressList | _security.FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(
+        self,
+    ) -> tuple[Link[_net.PortList | _security.FirewallPortList], ...]:
+        """port-lists."""
+    @property
+    def vlans(
+        self,
+    ) -> tuple[Link[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup], ...]:
+        """vlans."""
+
+class VirtualFwStagedPolicyRuleSource(Object):
+    """ltm/virtual/fw-staged-policy-rules/source.
+
+    Kind ``ltm/virtual/fw-staged-policy-rules/source``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwStagedPolicyRuleSourceLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[_net.AddressList | _security.FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[_net.PortList | _security.FirewallPortList]:
+        """port-lists."""
+    @property
+    def vlans(self) -> Links[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
+        """vlans."""
+    @property
+    def addresses(self) -> Mapping[str, VirtualFwStagedPolicyRuleSourceAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, VirtualFwStagedPolicyRuleSourceFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, VirtualFwStagedPolicyRuleSourceGeo]:
+        """geo."""
+    @property
+    def ports(self) -> Mapping[str, VirtualFwStagedPolicyRuleSourcePort]:
+        """ports."""
+    @property
+    def identity(self) -> VirtualFwStagedPolicyRuleSourceIdentity | None:
+        """identity."""
+
+class VirtualFwStagedPolicyRuleSourceAddressLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-staged-policy-rules/source/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwStagedPolicyRuleSourceAddress(Object):
+    """ltm/virtual/fw-staged-policy-rules/source/addresses.
+
+    Kind ``ltm/virtual/fw-staged-policy-rules/source/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwStagedPolicyRuleSourceAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwStagedPolicyRuleSourceFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-staged-policy-rules/source/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwStagedPolicyRuleSourceFqdns(Object):
+    """ltm/virtual/fw-staged-policy-rules/source/fqdns.
+
+    Kind ``ltm/virtual/fw-staged-policy-rules/source/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwStagedPolicyRuleSourceFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwStagedPolicyRuleSourceGeoLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-staged-policy-rules/source/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwStagedPolicyRuleSourceGeo(Object):
+    """ltm/virtual/fw-staged-policy-rules/source/geo.
+
+    Kind ``ltm/virtual/fw-staged-policy-rules/source/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwStagedPolicyRuleSourceGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwStagedPolicyRuleSourceIdentity(Object):
+    """ltm/virtual/fw-staged-policy-rules/source/identity.
+
+    Kind ``ltm/virtual/fw-staged-policy-rules/source/identity``. Access: read.
+    """
+
+    @property
+    def subscriber_groups(
+        self,
+    ) -> Mapping[str, VirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup]:
+        """subscriber-groups."""
+    @property
+    def subscribers(
+        self,
+    ) -> Mapping[str, VirtualFwStagedPolicyRuleSourceIdentitySubscriber]:
+        """subscribers."""
+    @property
+    def user_groups(
+        self,
+    ) -> Mapping[str, VirtualFwStagedPolicyRuleSourceIdentityUserGroup]:
+        """user-groups."""
+    @property
+    def users(self) -> Mapping[str, VirtualFwStagedPolicyRuleSourceIdentityUser]:
+        """users."""
+
+class VirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup(Object):
+    """ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups.
+
+    Kind ``ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwStagedPolicyRuleSourceIdentitySubscriber(Object):
+    """ltm/virtual/fw-staged-policy-rules/source/identity/subscribers.
+
+    Kind ``ltm/virtual/fw-staged-policy-rules/source/identity/subscribers``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwStagedPolicyRuleSourceIdentityUserGroup(Object):
+    """ltm/virtual/fw-staged-policy-rules/source/identity/user-groups.
+
+    Kind ``ltm/virtual/fw-staged-policy-rules/source/identity/user-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwStagedPolicyRuleSourceIdentityUser(Object):
+    """ltm/virtual/fw-staged-policy-rules/source/identity/users.
+
+    Kind ``ltm/virtual/fw-staged-policy-rules/source/identity/users``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualFwStagedPolicyRuleSourcePortLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/fw-staged-policy-rules/source/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualFwStagedPolicyRuleSourcePort(Object):
+    """ltm/virtual/fw-staged-policy-rules/source/ports.
+
+    Kind ``ltm/virtual/fw-staged-policy-rules/source/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualFwStagedPolicyRuleSourcePortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualMetadataLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/metadata``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualMetadata(Object):
+    """ltm/virtual/metadata.
+
+    Kind ``ltm/virtual/metadata``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualMetadataLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def persist(self) -> bool | None:
+        """persist. Default: ``true``."""
+    @property
+    def value(self) -> str | None:
+        """value."""
+
+class VirtualPersist(Object):
+    """ltm/virtual/persist.
+
+    Kind ``ltm/virtual/persist``. Access: read.
+    """
+
+    @property
+    def default(self) -> bool | None:
+        """default. Default: ``no``."""
 
 class VirtualPolicy(Object):
     """ltm/virtual/policies.
@@ -22203,6 +26238,32 @@ class VirtualProfileEdit(Edit):
     ) -> None: ...
     def clear_context(self) -> None: ...
 
+class VirtualSecurityNatPolicyLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/security-nat-policy``."""
+
+    @property
+    def policy(self) -> Link[_security.NatPolicy]:
+        """policy."""
+
+class VirtualSecurityNatPolicy(Object):
+    """ltm/virtual/security-nat-policy.
+
+    Kind ``ltm/virtual/security-nat-policy``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualSecurityNatPolicyLinks:
+        """Each link of the object with its state."""
+    @property
+    def policy(self) -> _security.NatPolicy | None:
+        """policy."""
+    @property
+    def use_device_policy(self) -> bool | None:
+        """use-device-policy. Default: ``no``."""
+    @property
+    def use_route_domain_policy(self) -> bool | None:
+        """use-route-domain-policy. Default: ``no``."""
+
 class VirtualSecurityNatRuleLinks(ObjectLinks):
     """The state of each link of a ``ltm/virtual/security-nat-rules``."""
 
@@ -22240,10 +26301,270 @@ class VirtualSecurityNatRule(Object):
     @property
     def status(self) -> str | None:
         """status. Default: ``enabled``."""
+    @property
+    def destination(self) -> VirtualSecurityNatRuleDestination | None:
+        """destination."""
+    @property
+    def source(self) -> VirtualSecurityNatRuleSource | None:
+        """source."""
+    @property
+    def translation(self) -> VirtualSecurityNatRuleTranslation | None:
+        """translation."""
+
+class VirtualSecurityNatRuleDestinationLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/security-nat-rules/destination``."""
+
+    @property
+    def address_lists(
+        self,
+    ) -> tuple[Link[_net.AddressList | _security.FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(
+        self,
+    ) -> tuple[Link[_net.PortList | _security.FirewallPortList], ...]:
+        """port-lists."""
+
+class VirtualSecurityNatRuleDestination(Object):
+    """ltm/virtual/security-nat-rules/destination.
+
+    Kind ``ltm/virtual/security-nat-rules/destination``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualSecurityNatRuleDestinationLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[_net.AddressList | _security.FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[_net.PortList | _security.FirewallPortList]:
+        """port-lists."""
+    @property
+    def addresses(self) -> Mapping[str, VirtualSecurityNatRuleDestinationAddress]:
+        """addresses."""
+    @property
+    def ports(self) -> Mapping[str, VirtualSecurityNatRuleDestinationPort]:
+        """ports."""
+
+class VirtualSecurityNatRuleDestinationAddressLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/security-nat-rules/destination/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualSecurityNatRuleDestinationAddress(Object):
+    """ltm/virtual/security-nat-rules/destination/addresses.
+
+    Kind ``ltm/virtual/security-nat-rules/destination/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualSecurityNatRuleDestinationAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualSecurityNatRuleDestinationPortLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/security-nat-rules/destination/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualSecurityNatRuleDestinationPort(Object):
+    """ltm/virtual/security-nat-rules/destination/ports.
+
+    Kind ``ltm/virtual/security-nat-rules/destination/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualSecurityNatRuleDestinationPortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualSecurityNatRuleSourceLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/security-nat-rules/source``."""
+
+    @property
+    def address_lists(
+        self,
+    ) -> tuple[Link[_net.AddressList | _security.FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(
+        self,
+    ) -> tuple[Link[_net.PortList | _security.FirewallPortList], ...]:
+        """port-lists."""
+    @property
+    def vlans(
+        self,
+    ) -> tuple[Link[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup], ...]:
+        """vlans."""
+
+class VirtualSecurityNatRuleSource(Object):
+    """ltm/virtual/security-nat-rules/source.
+
+    Kind ``ltm/virtual/security-nat-rules/source``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualSecurityNatRuleSourceLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[_net.AddressList | _security.FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[_net.PortList | _security.FirewallPortList]:
+        """port-lists."""
+    @property
+    def vlans(self) -> Links[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
+        """vlans."""
+    @property
+    def addresses(self) -> Mapping[str, VirtualSecurityNatRuleSourceAddress]:
+        """addresses."""
+    @property
+    def ports(self) -> Mapping[str, VirtualSecurityNatRuleSourcePort]:
+        """ports."""
+
+class VirtualSecurityNatRuleSourceAddressLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/security-nat-rules/source/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualSecurityNatRuleSourceAddress(Object):
+    """ltm/virtual/security-nat-rules/source/addresses.
+
+    Kind ``ltm/virtual/security-nat-rules/source/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualSecurityNatRuleSourceAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualSecurityNatRuleSourcePortLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/security-nat-rules/source/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualSecurityNatRuleSourcePort(Object):
+    """ltm/virtual/security-nat-rules/source/ports.
+
+    Kind ``ltm/virtual/security-nat-rules/source/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualSecurityNatRuleSourcePortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class VirtualSecurityNatRuleTranslation(Object):
+    """ltm/virtual/security-nat-rules/translation.
+
+    Kind ``ltm/virtual/security-nat-rules/translation``. Access: read.
+    """
+
+    @property
+    def destination(self) -> str | None:
+        """destination."""
+    @property
+    def source(self) -> str | None:
+        """source."""
+
+class VirtualSourceAddressTranslationType(Word):
+    """The words of ``VirtualSourceAddressTranslation.type``."""
+
+    AUTOMAP = "automap"
+    LSN = "lsn"
+    SNAT = "snat"
+    NONE = "none"
+
+class VirtualSourceAddressTranslationLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/source-address-translation``."""
+
+    @property
+    def pool(self) -> Link[LsnPool | Snatpool]:
+        """pool."""
+
+class VirtualSourceAddressTranslation(Object):
+    """ltm/virtual/source-address-translation.
+
+    Kind ``ltm/virtual/source-address-translation``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualSourceAddressTranslationLinks:
+        """Each link of the object with its state."""
+    @property
+    def pool(self) -> LsnPool | Snatpool | None:
+        """pool."""
+    @property
+    def type(self) -> VirtualSourceAddressTranslationType | None:
+        """type. Default: ``none``."""
+
+class VirtualVirtualPersistLinks(ObjectLinks):
+    """The state of each link of a ``ltm/virtual/virtual-persist``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class VirtualVirtualPersist(Object):
+    """ltm/virtual/virtual-persist.
+
+    Kind ``ltm/virtual/virtual-persist``. Access: read.
+    """
+
+    @property
+    def links(self) -> VirtualVirtualPersistLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def mode(self) -> str | None:
+        """mode."""
+    @property
+    def partition(self) -> str | None:
+        """partition. Default: ``Common``."""
 
 __all__ = [
     "AlgLogProfile",
+    "AlgLogProfileEndControlChannel",
+    "AlgLogProfileEndControlChannelAction",
+    "AlgLogProfileEndDataChannel",
+    "AlgLogProfileEndDataChannelAction",
+    "AlgLogProfileInboundTransaction",
     "AlgLogProfileLinks",
+    "AlgLogProfileStartControlChannel",
+    "AlgLogProfileStartControlChannelAction",
+    "AlgLogProfileStartDataChannel",
+    "AlgLogProfileStartDataChannelAction",
     "AuthCrldpServer",
     "AuthCrldpServerLinks",
     "AuthKerberosDelegation",
@@ -22325,6 +26646,8 @@ __all__ = [
     "DataGroupExternal",
     "DataGroupExternalEdit",
     "DataGroupExternalLinks",
+    "DataGroupExternalRecords",
+    "DataGroupExternalRecordsLinks",
     "DataGroupExternalType",
     "DataGroupInternal",
     "DataGroupInternalLinks",
@@ -22342,13 +26665,24 @@ __all__ = [
     "DnsCacheRecordsRrset",
     "DnsCacheRecordsRrsetLinks",
     "DnsCacheResolver",
+    "DnsCacheResolverForwardZone",
     "DnsCacheResolverLinks",
+    "DnsCacheResolverResponsePolicyZone",
+    "DnsCacheResolverResponsePolicyZoneAction",
+    "DnsCacheResolverResponsePolicyZoneLinks",
     "DnsCacheResolverRrsetRotate",
     "DnsCacheTransparent",
     "DnsCacheTransparentLinks",
+    "DnsCacheTransparentResponsePolicyZone",
+    "DnsCacheTransparentResponsePolicyZoneAction",
+    "DnsCacheTransparentResponsePolicyZoneLinks",
     "DnsCacheTransparentRrsetRotate",
     "DnsCacheValidatingResolver",
+    "DnsCacheValidatingResolverForwardZone",
     "DnsCacheValidatingResolverLinks",
+    "DnsCacheValidatingResolverResponsePolicyZone",
+    "DnsCacheValidatingResolverResponsePolicyZoneAction",
+    "DnsCacheValidatingResolverResponsePolicyZoneLinks",
     "DnsCacheValidatingResolverRrsetRotate",
     "DnsDnsExpressDb",
     "DnsDnssecKey",
@@ -22375,6 +26709,23 @@ __all__ = [
     "DnsZoneLinks",
     "EvictionPolicy",
     "EvictionPolicyLinks",
+    "EvictionPolicySlowFlow",
+    "EvictionPolicySlowFlowEvictionType",
+    "EvictionPolicyStrategies",
+    "EvictionPolicyStrategiesBiasBytes",
+    "EvictionPolicyStrategiesBiasFast",
+    "EvictionPolicyStrategiesBiasIdle",
+    "EvictionPolicyStrategiesBiasOldest",
+    "EvictionPolicyStrategiesBiasSlow",
+    "EvictionPolicyStrategiesLowPriorityGeographies",
+    "EvictionPolicyStrategiesLowPriorityPort",
+    "EvictionPolicyStrategiesLowPriorityPortPort",
+    "EvictionPolicyStrategiesLowPriorityPortPortLinks",
+    "EvictionPolicyStrategiesLowPriorityPortPortProtocol",
+    "EvictionPolicyStrategiesLowPriorityRouteDomain",
+    "EvictionPolicyStrategiesLowPriorityRouteDomainLinks",
+    "EvictionPolicyStrategiesLowPriorityVirtualServer",
+    "EvictionPolicyStrategiesLowPriorityVirtualServerLinks",
     "GlobalSettingsConnection",
     "GlobalSettingsConnectionLinks",
     "GlobalSettingsGeneral",
@@ -22386,15 +26737,23 @@ __all__ = [
     "HtmlRuleCommentRemove",
     "HtmlRuleCommentRemoveLinks",
     "HtmlRuleTagAppendHtml",
+    "HtmlRuleTagAppendHtmlAction",
     "HtmlRuleTagAppendHtmlLinks",
+    "HtmlRuleTagAppendHtmlMatch",
     "HtmlRuleTagPrependHtml",
+    "HtmlRuleTagPrependHtmlAction",
     "HtmlRuleTagPrependHtmlLinks",
+    "HtmlRuleTagPrependHtmlMatch",
     "HtmlRuleTagRaiseEvent",
     "HtmlRuleTagRaiseEventLinks",
+    "HtmlRuleTagRaiseEventMatch",
     "HtmlRuleTagRemove",
     "HtmlRuleTagRemoveAttribute",
+    "HtmlRuleTagRemoveAttributeAction",
     "HtmlRuleTagRemoveAttributeLinks",
+    "HtmlRuleTagRemoveAttributeMatch",
     "HtmlRuleTagRemoveLinks",
+    "HtmlRuleTagRemoveMatch",
     "Ifile",
     "IfileLinks",
     "IruleCmd",
@@ -22402,11 +26761,26 @@ __all__ = [
     "IruleManIndex",
     "IruleNs",
     "LsnLogProfile",
+    "LsnLogProfileEndInboundSession",
+    "LsnLogProfileEndInboundSessionAction",
+    "LsnLogProfileEndOutboundSession",
+    "LsnLogProfileEndOutboundSessionAction",
+    "LsnLogProfileErrors",
     "LsnLogProfileLinks",
+    "LsnLogProfileQuotaExceeded",
+    "LsnLogProfileStartInboundSession",
+    "LsnLogProfileStartInboundSessionAction",
+    "LsnLogProfileStartOutboundSession",
+    "LsnLogProfileStartOutboundSessionAction",
     "LsnPool",
     "LsnPoolInboundConnections",
     "LsnPoolLinks",
     "LsnPoolMode",
+    "LsnPoolPcp",
+    "LsnPoolPcpLinks",
+    "LsnPoolPersistence",
+    "LsnPoolPersistenceMode",
+    "LsnPoolPortBlockAllocation",
     "Ltm",
     "MessageRoutingDiameterPeer",
     "MessageRoutingDiameterPeerConnectionMode",
@@ -22428,6 +26802,9 @@ __all__ = [
     "MessageRoutingDiameterTransportConfigLinks",
     "MessageRoutingDiameterTransportConfigProfile",
     "MessageRoutingDiameterTransportConfigProfileContext",
+    "MessageRoutingDiameterTransportConfigSourceAddressTranslation",
+    "MessageRoutingDiameterTransportConfigSourceAddressTranslationLinks",
+    "MessageRoutingDiameterTransportConfigSourceAddressTranslationType",
     "MessageRoutingDiameterTransportConfigSourcePortMode",
     "MessageRoutingGenericPeer",
     "MessageRoutingGenericPeerConnectionMode",
@@ -22445,6 +26822,9 @@ __all__ = [
     "MessageRoutingGenericTransportConfigLinks",
     "MessageRoutingGenericTransportConfigProfile",
     "MessageRoutingGenericTransportConfigProfileContext",
+    "MessageRoutingGenericTransportConfigSourceAddressTranslation",
+    "MessageRoutingGenericTransportConfigSourceAddressTranslationLinks",
+    "MessageRoutingGenericTransportConfigSourceAddressTranslationType",
     "MessageRoutingGenericTransportConfigSourcePortMode",
     "MessageRoutingMqttPeer",
     "MessageRoutingMqttPeerLinks",
@@ -22460,6 +26840,9 @@ __all__ = [
     "MessageRoutingMqttTransportConfigLinks",
     "MessageRoutingMqttTransportConfigProfile",
     "MessageRoutingMqttTransportConfigProfileContext",
+    "MessageRoutingMqttTransportConfigSourceAddressTranslation",
+    "MessageRoutingMqttTransportConfigSourceAddressTranslationLinks",
+    "MessageRoutingMqttTransportConfigSourceAddressTranslationType",
     "MessageRoutingMqttTransportConfigSourcePortMode",
     "MessageRoutingSipPeer",
     "MessageRoutingSipPeerConnectionMode",
@@ -22468,11 +26851,16 @@ __all__ = [
     "MessageRoutingSipPmbrStatsSession",
     "MessageRoutingSipProfileRouter",
     "MessageRoutingSipProfileRouterLinks",
+    "MessageRoutingSipProfileRouterMediaProxy",
     "MessageRoutingSipProfileRouterOperationMode",
+    "MessageRoutingSipProfileRouterSession",
     "MessageRoutingSipProfileSession",
     "MessageRoutingSipProfileSessionHonorRouteMode",
     "MessageRoutingSipProfileSessionLinks",
     "MessageRoutingSipProfileSessionLoopDetectionMode",
+    "MessageRoutingSipProfileSessionPersistence",
+    "MessageRoutingSipProfileSessionPersistencePersistKey",
+    "MessageRoutingSipProfileSessionPersistencePersistType",
     "MessageRoutingSipProfileSessionRecordRouteMode",
     "MessageRoutingSipRoute",
     "MessageRoutingSipRouteLinks",
@@ -22481,6 +26869,9 @@ __all__ = [
     "MessageRoutingSipTransportConfigLinks",
     "MessageRoutingSipTransportConfigProfile",
     "MessageRoutingSipTransportConfigProfileContext",
+    "MessageRoutingSipTransportConfigSourceAddressTranslation",
+    "MessageRoutingSipTransportConfigSourceAddressTranslationLinks",
+    "MessageRoutingSipTransportConfigSourceAddressTranslationType",
     "MessageRoutingSipTransportConfigSourcePortMode",
     "MonitorArp",
     "MonitorArpAdaptiveDivergenceType",
@@ -22599,6 +26990,8 @@ __all__ = [
     "NodeEdit",
     "NodeFqdnAddressFamily",
     "NodeLinks",
+    "NodeMetadata",
+    "NodeMetadataLinks",
     "NodeSession",
     "NodeState",
     "PersistenceCookie",
@@ -22635,6 +27028,11 @@ __all__ = [
     "PersistenceUniversalMethod",
     "Policy",
     "PolicyLinks",
+    "PolicyReferences",
+    "PolicyReferencesCeProfiles",
+    "PolicyReferencesCeProfilesLinks",
+    "PolicyReferencesVirtualServers",
+    "PolicyReferencesVirtualServersLinks",
     "PolicyRule",
     "PolicyRuleAction",
     "PolicyRuleActionLinks",
@@ -22653,8 +27051,12 @@ __all__ = [
     "PoolMember",
     "PoolMemberEdit",
     "PoolMemberLinks",
+    "PoolMemberMetadata",
+    "PoolMemberMetadataLinks",
     "PoolMemberSession",
     "PoolMemberState",
+    "PoolMetadata",
+    "PoolMetadataLinks",
     "PoolMinUpMembersAction",
     "PoolServiceDownAction",
     "ProfileAimcp",
@@ -22667,15 +27069,21 @@ __all__ = [
     "ProfileAnalyticsAlertThresholdRelation",
     "ProfileAnalyticsLinks",
     "ProfileAnalyticsSessionCookieSecurity",
+    "ProfileAnalyticsSubnetMask",
+    "ProfileAnalyticsSubnetMaskLinks",
     "ProfileAnalyticsTrafficCapture",
     "ProfileAnalyticsTrafficCaptureCapturedProtocols",
     "ProfileAnalyticsTrafficCaptureDosActivity",
     "ProfileAnalyticsTrafficCaptureLinks",
+    "ProfileAnalyticsTrafficCaptureMethods",
     "ProfileAnalyticsTrafficCaptureRequestCapturedParts",
     "ProfileAnalyticsTrafficCaptureRequestContentFilterSearchPart",
     "ProfileAnalyticsTrafficCaptureResponseCapturedParts",
+    "ProfileAnalyticsTrafficCaptureResponseCodes",
     "ProfileAnalyticsTrafficCaptureResponseContentFilterSearchPart",
     "ProfileAnalyticsTrafficCaptureUrlFilterType",
+    "ProfileAnalyticsTrafficCaptureUrlPathPrefixes",
+    "ProfileAnalyticsTrafficCaptureUserAgentSubstrings",
     "ProfileCertificateAuthority",
     "ProfileCertificateAuthorityLinks",
     "ProfileClassification",
@@ -22709,12 +27117,31 @@ __all__ = [
     "ProfileConnectorLinks",
     "ProfileConnectorServiceDownAction",
     "ProfileDhcpv4",
+    "ProfileDhcpv4Authentication",
+    "ProfileDhcpv4AuthenticationLinks",
+    "ProfileDhcpv4AuthenticationUserName",
+    "ProfileDhcpv4AuthenticationUserNameFormat",
     "ProfileDhcpv4Links",
     "ProfileDhcpv4Mode",
+    "ProfileDhcpv4RelayAgentId",
+    "ProfileDhcpv4RelayAgentIdSuboption",
+    "ProfileDhcpv4RelayAgentIdSuboptions",
+    "ProfileDhcpv4SubscriberDiscovery",
+    "ProfileDhcpv4SubscriberDiscoverySubscriberId",
+    "ProfileDhcpv4SubscriberDiscoverySubscriberIdFormat",
     "ProfileDhcpv4TtlDecValue",
     "ProfileDhcpv6",
+    "ProfileDhcpv6Authentication",
+    "ProfileDhcpv6AuthenticationLinks",
+    "ProfileDhcpv6AuthenticationUserName",
+    "ProfileDhcpv6AuthenticationUserNameFormat",
     "ProfileDhcpv6Links",
     "ProfileDhcpv6Mode",
+    "ProfileDhcpv6RemoteIdOption",
+    "ProfileDhcpv6SubscriberDiscovery",
+    "ProfileDhcpv6SubscriberDiscoverySubscriberId",
+    "ProfileDhcpv6SubscriberDiscoverySubscriberIdFormat",
+    "ProfileDhcpv6SubscriberIdOption",
     "ProfileDiameter",
     "ProfileDiameterLinks",
     "ProfileDns",
@@ -22773,6 +27200,13 @@ __all__ = [
     "ProfileHttpCompressionLinks",
     "ProfileHttpCompressionMethodPrefer",
     "ProfileHttpEdit",
+    "ProfileHttpEnforcement",
+    "ProfileHttpEnforcementPipeline",
+    "ProfileHttpEnforcementUnknownMethod",
+    "ProfileHttpExplicitProxy",
+    "ProfileHttpExplicitProxyDefaultConnectHandling",
+    "ProfileHttpExplicitProxyLinks",
+    "ProfileHttpHsts",
     "ProfileHttpLinks",
     "ProfileHttpProxyConnect",
     "ProfileHttpProxyConnectLinks",
@@ -22780,6 +27214,7 @@ __all__ = [
     "ProfileHttpRedirectRewrite",
     "ProfileHttpRequestChunking",
     "ProfileHttpResponseChunking",
+    "ProfileHttpSflow",
     "ProfileHttpViaRequest",
     "ProfileHttpViaResponse",
     "ProfileHttprouter",
@@ -22808,6 +27243,48 @@ __all__ = [
     "ProfileMqttLinks",
     "ProfileMrRatelimit",
     "ProfileMrRatelimitAction",
+    "ProfileMrRatelimitActionEgress",
+    "ProfileMrRatelimitActionEgressLimit100",
+    "ProfileMrRatelimitActionEgressLimit100Priority1",
+    "ProfileMrRatelimitActionEgressLimit100Priority2",
+    "ProfileMrRatelimitActionEgressLimit100Priority3",
+    "ProfileMrRatelimitActionEgressLimit100Priority4",
+    "ProfileMrRatelimitActionEgressLimit50",
+    "ProfileMrRatelimitActionEgressLimit50Priority1",
+    "ProfileMrRatelimitActionEgressLimit50Priority2",
+    "ProfileMrRatelimitActionEgressLimit50Priority3",
+    "ProfileMrRatelimitActionEgressLimit50Priority4",
+    "ProfileMrRatelimitActionEgressLimit75",
+    "ProfileMrRatelimitActionEgressLimit75Priority1",
+    "ProfileMrRatelimitActionEgressLimit75Priority2",
+    "ProfileMrRatelimitActionEgressLimit75Priority3",
+    "ProfileMrRatelimitActionEgressLimit75Priority4",
+    "ProfileMrRatelimitActionEgressLimit90",
+    "ProfileMrRatelimitActionEgressLimit90Priority1",
+    "ProfileMrRatelimitActionEgressLimit90Priority2",
+    "ProfileMrRatelimitActionEgressLimit90Priority3",
+    "ProfileMrRatelimitActionEgressLimit90Priority4",
+    "ProfileMrRatelimitActionIngress",
+    "ProfileMrRatelimitActionIngressLimit100",
+    "ProfileMrRatelimitActionIngressLimit100Priority1",
+    "ProfileMrRatelimitActionIngressLimit100Priority2",
+    "ProfileMrRatelimitActionIngressLimit100Priority3",
+    "ProfileMrRatelimitActionIngressLimit100Priority4",
+    "ProfileMrRatelimitActionIngressLimit50",
+    "ProfileMrRatelimitActionIngressLimit50Priority1",
+    "ProfileMrRatelimitActionIngressLimit50Priority2",
+    "ProfileMrRatelimitActionIngressLimit50Priority3",
+    "ProfileMrRatelimitActionIngressLimit50Priority4",
+    "ProfileMrRatelimitActionIngressLimit75",
+    "ProfileMrRatelimitActionIngressLimit75Priority1",
+    "ProfileMrRatelimitActionIngressLimit75Priority2",
+    "ProfileMrRatelimitActionIngressLimit75Priority3",
+    "ProfileMrRatelimitActionIngressLimit75Priority4",
+    "ProfileMrRatelimitActionIngressLimit90",
+    "ProfileMrRatelimitActionIngressLimit90Priority1",
+    "ProfileMrRatelimitActionIngressLimit90Priority2",
+    "ProfileMrRatelimitActionIngressLimit90Priority3",
+    "ProfileMrRatelimitActionIngressLimit90Priority4",
     "ProfileMrRatelimitActionLinks",
     "ProfileMrRatelimitActionPriority1",
     "ProfileMrRatelimitActionPriority2",
@@ -22860,8 +27337,16 @@ __all__ = [
     "ProfileRewrite",
     "ProfileRewriteClientCachingType",
     "ProfileRewriteLinks",
+    "ProfileRewriteRequest",
+    "ProfileRewriteResponse",
     "ProfileRewriteRewriteMode",
+    "ProfileRewriteSetCookieRule",
+    "ProfileRewriteSetCookieRuleClient",
+    "ProfileRewriteSetCookieRuleLinks",
+    "ProfileRewriteSetCookieRuleServer",
     "ProfileRewriteUriRule",
+    "ProfileRewriteUriRuleClient",
+    "ProfileRewriteUriRuleServer",
     "ProfileRewriteUriRuleType",
     "ProfileRtsp",
     "ProfileRtspLinks",
@@ -22929,6 +27414,14 @@ __all__ = [
     "ProfileTcpPushFlag",
     "ProfileTdr",
     "ProfileTdrFilter",
+    "ProfileTdrFilterConditionPattern1",
+    "ProfileTdrFilterConditionPattern1CmpOperator",
+    "ProfileTdrFilterConditionPattern2",
+    "ProfileTdrFilterConditionPattern2CmpOperator",
+    "ProfileTdrFilterConditionPattern3",
+    "ProfileTdrFilterConditionPattern3CmpOperator",
+    "ProfileTdrFilterConditionPattern4",
+    "ProfileTdrFilterConditionPattern4CmpOperator",
     "ProfileTdrFilterLinks",
     "ProfileTdrFilterMessageType",
     "ProfileTdrFilterTrafficDirection",
@@ -22956,14 +27449,21 @@ __all__ = [
     "ProfileXml",
     "ProfileXmlLinks",
     "Rule",
+    "RuleApiRawValues",
     "RuleEdit",
     "RuleLinks",
+    "RuleMetadata",
+    "RuleMetadataLinks",
     "RuleProfiler",
     "RuleProfilerLinks",
     "Snat",
     "SnatAutoLasthop",
     "SnatLinks",
+    "SnatMetadata",
+    "SnatMetadataLinks",
     "SnatMirror",
+    "SnatOrigin",
+    "SnatOriginLinks",
     "SnatSourcePort",
     "SnatTranslation",
     "SnatTranslationLinks",
@@ -22989,20 +27489,108 @@ __all__ = [
     "VirtualAddress",
     "VirtualAddressIcmpEcho",
     "VirtualAddressLinks",
+    "VirtualAddressMetadata",
+    "VirtualAddressMetadataLinks",
     "VirtualAddressRouteAdvertisement",
     "VirtualAddressServerScope",
     "VirtualAutoLasthop",
+    "VirtualClonePool",
+    "VirtualClonePoolContext",
     "VirtualEdit",
     "VirtualFwActive",
+    "VirtualFwActiveDestination",
+    "VirtualFwActiveDestinationAddress",
+    "VirtualFwActiveDestinationAddressLinks",
+    "VirtualFwActiveDestinationFqdns",
+    "VirtualFwActiveDestinationFqdnsLinks",
+    "VirtualFwActiveDestinationGeo",
+    "VirtualFwActiveDestinationGeoLinks",
+    "VirtualFwActiveDestinationLinks",
+    "VirtualFwActiveDestinationPort",
+    "VirtualFwActiveDestinationPortLinks",
+    "VirtualFwActiveIcmp",
+    "VirtualFwActiveIcmpLinks",
     "VirtualFwActiveLinks",
+    "VirtualFwActiveSource",
+    "VirtualFwActiveSourceAddress",
+    "VirtualFwActiveSourceAddressLinks",
+    "VirtualFwActiveSourceFqdns",
+    "VirtualFwActiveSourceFqdnsLinks",
+    "VirtualFwActiveSourceGeo",
+    "VirtualFwActiveSourceGeoLinks",
+    "VirtualFwActiveSourceIdentity",
+    "VirtualFwActiveSourceIdentitySubscriber",
+    "VirtualFwActiveSourceIdentitySubscriberGroup",
+    "VirtualFwActiveSourceIdentityUser",
+    "VirtualFwActiveSourceIdentityUserGroup",
+    "VirtualFwActiveSourceLinks",
+    "VirtualFwActiveSourcePort",
+    "VirtualFwActiveSourcePortLinks",
     "VirtualFwEnforcedPolicyRule",
+    "VirtualFwEnforcedPolicyRuleDestination",
+    "VirtualFwEnforcedPolicyRuleDestinationAddress",
+    "VirtualFwEnforcedPolicyRuleDestinationAddressLinks",
+    "VirtualFwEnforcedPolicyRuleDestinationFqdns",
+    "VirtualFwEnforcedPolicyRuleDestinationFqdnsLinks",
+    "VirtualFwEnforcedPolicyRuleDestinationGeo",
+    "VirtualFwEnforcedPolicyRuleDestinationGeoLinks",
+    "VirtualFwEnforcedPolicyRuleDestinationLinks",
+    "VirtualFwEnforcedPolicyRuleDestinationPort",
+    "VirtualFwEnforcedPolicyRuleDestinationPortLinks",
+    "VirtualFwEnforcedPolicyRuleIcmp",
+    "VirtualFwEnforcedPolicyRuleIcmpLinks",
     "VirtualFwEnforcedPolicyRuleLinks",
+    "VirtualFwEnforcedPolicyRuleSource",
+    "VirtualFwEnforcedPolicyRuleSourceAddress",
+    "VirtualFwEnforcedPolicyRuleSourceAddressLinks",
+    "VirtualFwEnforcedPolicyRuleSourceFqdns",
+    "VirtualFwEnforcedPolicyRuleSourceFqdnsLinks",
+    "VirtualFwEnforcedPolicyRuleSourceGeo",
+    "VirtualFwEnforcedPolicyRuleSourceGeoLinks",
+    "VirtualFwEnforcedPolicyRuleSourceIdentity",
+    "VirtualFwEnforcedPolicyRuleSourceIdentitySubscriber",
+    "VirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup",
+    "VirtualFwEnforcedPolicyRuleSourceIdentityUser",
+    "VirtualFwEnforcedPolicyRuleSourceIdentityUserGroup",
+    "VirtualFwEnforcedPolicyRuleSourceLinks",
+    "VirtualFwEnforcedPolicyRuleSourcePort",
+    "VirtualFwEnforcedPolicyRuleSourcePortLinks",
     "VirtualFwStagedPolicyRule",
+    "VirtualFwStagedPolicyRuleDestination",
+    "VirtualFwStagedPolicyRuleDestinationAddress",
+    "VirtualFwStagedPolicyRuleDestinationAddressLinks",
+    "VirtualFwStagedPolicyRuleDestinationFqdns",
+    "VirtualFwStagedPolicyRuleDestinationFqdnsLinks",
+    "VirtualFwStagedPolicyRuleDestinationGeo",
+    "VirtualFwStagedPolicyRuleDestinationGeoLinks",
+    "VirtualFwStagedPolicyRuleDestinationLinks",
+    "VirtualFwStagedPolicyRuleDestinationPort",
+    "VirtualFwStagedPolicyRuleDestinationPortLinks",
+    "VirtualFwStagedPolicyRuleIcmp",
+    "VirtualFwStagedPolicyRuleIcmpLinks",
     "VirtualFwStagedPolicyRuleLinks",
+    "VirtualFwStagedPolicyRuleSource",
+    "VirtualFwStagedPolicyRuleSourceAddress",
+    "VirtualFwStagedPolicyRuleSourceAddressLinks",
+    "VirtualFwStagedPolicyRuleSourceFqdns",
+    "VirtualFwStagedPolicyRuleSourceFqdnsLinks",
+    "VirtualFwStagedPolicyRuleSourceGeo",
+    "VirtualFwStagedPolicyRuleSourceGeoLinks",
+    "VirtualFwStagedPolicyRuleSourceIdentity",
+    "VirtualFwStagedPolicyRuleSourceIdentitySubscriber",
+    "VirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup",
+    "VirtualFwStagedPolicyRuleSourceIdentityUser",
+    "VirtualFwStagedPolicyRuleSourceIdentityUserGroup",
+    "VirtualFwStagedPolicyRuleSourceLinks",
+    "VirtualFwStagedPolicyRuleSourcePort",
+    "VirtualFwStagedPolicyRuleSourcePortLinks",
     "VirtualIpProtocol",
     "VirtualLinks",
     "VirtualMask",
+    "VirtualMetadata",
+    "VirtualMetadataLinks",
     "VirtualMirror",
+    "VirtualPersist",
     "VirtualPolicy",
     "VirtualPolicyEdit",
     "VirtualProfile",
@@ -23010,8 +27598,28 @@ __all__ = [
     "VirtualProfileEdit",
     "VirtualProfileLinks",
     "VirtualRateLimitMode",
+    "VirtualSecurityNatPolicy",
+    "VirtualSecurityNatPolicyLinks",
     "VirtualSecurityNatRule",
+    "VirtualSecurityNatRuleDestination",
+    "VirtualSecurityNatRuleDestinationAddress",
+    "VirtualSecurityNatRuleDestinationAddressLinks",
+    "VirtualSecurityNatRuleDestinationLinks",
+    "VirtualSecurityNatRuleDestinationPort",
+    "VirtualSecurityNatRuleDestinationPortLinks",
     "VirtualSecurityNatRuleLinks",
+    "VirtualSecurityNatRuleSource",
+    "VirtualSecurityNatRuleSourceAddress",
+    "VirtualSecurityNatRuleSourceAddressLinks",
+    "VirtualSecurityNatRuleSourceLinks",
+    "VirtualSecurityNatRuleSourcePort",
+    "VirtualSecurityNatRuleSourcePortLinks",
+    "VirtualSecurityNatRuleTranslation",
     "VirtualServiceDownImmediateAction",
+    "VirtualSourceAddressTranslation",
+    "VirtualSourceAddressTranslationLinks",
+    "VirtualSourceAddressTranslationType",
     "VirtualSourcePort",
+    "VirtualVirtualPersist",
+    "VirtualVirtualPersistLinks",
 ]

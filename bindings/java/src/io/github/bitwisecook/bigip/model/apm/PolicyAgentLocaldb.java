@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -126,5 +127,16 @@ public final class PolicyAgentLocaldb extends TypedObject implements Named<Polic
      */
     public Optional<String> userName() {
         return readText("user-name");
+    }
+
+    /**
+     * entries.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyAgentLocaldbEntry> entries() {
+        return readParts("entries", PolicyAgentLocaldbEntry.class);
     }
 }

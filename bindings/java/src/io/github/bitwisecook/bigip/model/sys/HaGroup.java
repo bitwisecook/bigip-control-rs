@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -102,5 +103,38 @@ public final class HaGroup extends TypedObject implements Named<HaGroup> {
      */
     public Optional<Boolean> enabled() {
         return readFlag("enabled");
+    }
+
+    /**
+     * clusters.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, HaGroupCluster> clusters() {
+        return readParts("clusters", HaGroupCluster.class);
+    }
+
+    /**
+     * pools.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, HaGroupPool> pools() {
+        return readParts("pools", HaGroupPool.class);
+    }
+
+    /**
+     * trunks.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, HaGroupTrunk> trunks() {
+        return readParts("trunks", HaGroupTrunk.class);
     }
 }

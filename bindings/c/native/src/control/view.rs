@@ -50,6 +50,8 @@ pub struct ObservationHandle {
     revision: Option<u64>,
     fields: Vec<FieldHandle>,
     parts: Vec<(CString, ObservationHandle)>,
+    /// The nested blocks of each field.
+    blocks: Vec<(CString, Vec<ObservationHandle>)>,
     /// The source of each field that another driver gave.
     sources: Vec<(String, CString)>,
 }
@@ -100,6 +102,11 @@ impl ObservationHandle {
                 .parts
                 .iter()
                 .map(|(name, part)| (text(name), Self::new(part)))
+                .collect(),
+            blocks: observation
+                .blocks
+                .iter()
+                .map(|(field, blocks)| (text(field), blocks.iter().map(Self::new).collect()))
                 .collect(),
         }
     }
@@ -433,8 +440,10 @@ pub extern "C" fn bigip_view_get<'a>(
 /// The observations are in the order of their keys. An object has its parts.
 fn find<'v>(objects: &'v [ObservationHandle], key: &ObjectRef) -> Option<&'v ObservationHandle> {
     if let Some(parent) = &key.parent {
-        let mut parts = find(objects, parent)?.parts.iter().map(|(_, part)| part);
-        return parts.find(|part| part.key.key == *key);
+        let owner = find(objects, parent)?;
+        let parts = owner.parts.iter().map(|(_, part)| part);
+        let blocks = owner.blocks.iter().flat_map(|(_, blocks)| blocks);
+        return parts.chain(blocks).find(|part| part.key.key == *key);
     }
     let at = |key: &ObjectRef| {
         objects
@@ -567,6 +576,38 @@ pub unsafe extern "C" fn bigip_observation_field(
         .iter()
         .find(|f| f.name.to_bytes() == name.as_bytes())
         .map(|f| &f.view)
+}
+
+/// The name of a field with nested blocks by index, in name order, or NULL after
+/// the last.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_observation_block_field_at(
+    observation: Option<&ObservationHandle>,
+    index: usize,
+) -> *const c_char {
+    borrowed(
+        observation
+            .and_then(|o| o.blocks.get(index))
+            .map(|(n, _)| n),
+    )
+}
+
+/// A nested block of a field by index, in the order of the source, or NULL after
+/// the last.
+///
+/// # Safety
+/// The field is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_observation_block_at(
+    observation: Option<&ObservationHandle>,
+    field: *const c_char,
+    index: usize,
+) -> Option<&ObservationHandle> {
+    // SAFETY: the caller promises a readable string.
+    let field = unsafe { text_in(field, "field") }.ok()?;
+    let mut blocks = observation?.blocks.iter();
+    let (_, blocks) = blocks.find(|(name, _)| name.to_bytes() == field.as_bytes())?;
+    blocks.get(index)
 }
 
 /// The number of parts, such as the members of a pool.

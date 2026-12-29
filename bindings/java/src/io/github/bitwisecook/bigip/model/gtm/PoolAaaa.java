@@ -474,6 +474,17 @@ public final class PoolAaaa extends TypedObject implements Named<PoolAaaa> {
         return readInteger("require");
     }
 
+    /**
+     * metadata.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PoolAaaaMetadata> metadata() {
+        return readParts("metadata", PoolAaaaMetadata.class);
+    }
+
     /** The words of <code>alternate-mode</code>. */
     public enum AlternateMode implements Word {
         /** <code>drop-packet</code>. */

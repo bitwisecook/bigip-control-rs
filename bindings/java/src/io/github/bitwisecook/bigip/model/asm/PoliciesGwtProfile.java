@@ -124,4 +124,15 @@ public final class PoliciesGwtProfile extends TypedObject implements Named<Polic
     public Optional<List<String>> signatureOverrides() {
         return readList("signature-overrides", text -> text);
     }
+
+    /**
+     * defense-attributes.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PoliciesGwtProfileDefenseAttributes> defenseAttributes() {
+        return readBlock("defense-attributes", PoliciesGwtProfileDefenseAttributes.class);
+    }
 }

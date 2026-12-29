@@ -17,6 +17,7 @@ import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -218,6 +219,28 @@ public final class Snat extends TypedObject implements Named<Snat> {
      */
     public Links<BigipObject> vlans() {
         return readLinks("vlans", null, BigipObject.class);
+    }
+
+    /**
+     * metadata.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, SnatMetadata> metadata() {
+        return readParts("metadata", SnatMetadata.class);
+    }
+
+    /**
+     * origins.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, SnatOrigin> origins() {
+        return readParts("origins", SnatOrigin.class);
     }
 
     /** The words of <code>auto-lasthop</code>. */

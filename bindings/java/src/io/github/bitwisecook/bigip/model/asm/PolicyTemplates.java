@@ -139,6 +139,17 @@ public final class PolicyTemplates extends TypedObject implements Named<PolicyTe
         return readText("title");
     }
 
+    /**
+     * template-defaults.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PolicyTemplatesTemplateDefaults> templateDefaults() {
+        return readBlock("template-defaults", PolicyTemplatesTemplateDefaults.class);
+    }
+
     /** The words of <code>template-type</code>. */
     public enum TemplateType implements Word {
         /** <code>application-ready</code>. */

@@ -14,6 +14,7 @@ import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -237,6 +238,17 @@ public final class SsoKerberos extends TypedObject implements Named<SsoKerberos>
      */
     public Optional<Boolean> upnSupport() {
         return readFlag("upn-support");
+    }
+
+    /**
+     * headers.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, SsoKerberosHeader> headers() {
+        return readParts("headers", SsoKerberosHeader.class);
     }
 
     /** The words of <code>send-authorization</code>. */

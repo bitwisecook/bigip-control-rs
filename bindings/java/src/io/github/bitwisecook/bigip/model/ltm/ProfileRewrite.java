@@ -295,6 +295,39 @@ public final class ProfileRewrite extends TypedObject implements Named<ProfileRe
         return readParts("uri-rules", ProfileRewriteUriRule.class);
     }
 
+    /**
+     * request.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileRewriteRequest> request() {
+        return readBlock("request", ProfileRewriteRequest.class);
+    }
+
+    /**
+     * response.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileRewriteResponse> response() {
+        return readBlock("response", ProfileRewriteResponse.class);
+    }
+
+    /**
+     * set-cookie-rules.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ProfileRewriteSetCookieRule> setCookieRules() {
+        return readParts("set-cookie-rules", ProfileRewriteSetCookieRule.class);
+    }
+
     /** The words of <code>client-caching-type</code>. */
     public enum ClientCachingType implements Word {
         /** <code>cache-all</code>. */

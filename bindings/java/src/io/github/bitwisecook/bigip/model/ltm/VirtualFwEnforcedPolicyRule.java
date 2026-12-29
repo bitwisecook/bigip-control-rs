@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -264,5 +265,38 @@ public final class VirtualFwEnforcedPolicyRule extends TypedObject
      */
     public Optional<Link<Virtual>> virtualServerLink() {
         return readLink("virtual-server", Virtual.class);
+    }
+
+    /**
+     * destination.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<VirtualFwEnforcedPolicyRuleDestination> destination() {
+        return readBlock("destination", VirtualFwEnforcedPolicyRuleDestination.class);
+    }
+
+    /**
+     * source.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<VirtualFwEnforcedPolicyRuleSource> source() {
+        return readBlock("source", VirtualFwEnforcedPolicyRuleSource.class);
+    }
+
+    /**
+     * icmp.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, VirtualFwEnforcedPolicyRuleIcmp> icmp() {
+        return readParts("icmp", VirtualFwEnforcedPolicyRuleIcmp.class);
     }
 }

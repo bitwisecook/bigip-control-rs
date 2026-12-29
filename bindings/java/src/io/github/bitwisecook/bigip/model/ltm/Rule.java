@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -213,5 +214,27 @@ public final class Rule extends TypedObject implements Named<Rule> {
      */
     public Optional<String> publicCert() {
         return readText("public-cert");
+    }
+
+    /**
+     * metadata.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, RuleMetadata> metadata() {
+        return readParts("metadata", RuleMetadata.class);
+    }
+
+    /**
+     * api-raw-values.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RuleApiRawValues> apiRawValues() {
+        return readBlock("api-raw-values", RuleApiRawValues.class);
     }
 }

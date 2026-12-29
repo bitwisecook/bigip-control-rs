@@ -14,6 +14,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -342,6 +343,17 @@ public final class Application extends TypedObject implements Named<Application>
      */
     public Optional<SendMetadata> sendMetadata() {
         return readWord("send-metadata", SendMetadata.values());
+    }
+
+    /**
+     * hosts.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ApplicationHost> hosts() {
+        return readParts("hosts", ApplicationHost.class);
     }
 
     /** The words of <code>info-header</code>. */

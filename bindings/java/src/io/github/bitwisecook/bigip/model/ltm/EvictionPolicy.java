@@ -116,4 +116,26 @@ public final class EvictionPolicy extends TypedObject implements Named<EvictionP
     public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
         return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
+
+    /**
+     * slow-flow.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<EvictionPolicySlowFlow> slowFlow() {
+        return readBlock("slow-flow", EvictionPolicySlowFlow.class);
+    }
+
+    /**
+     * strategies.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<EvictionPolicyStrategies> strategies() {
+        return readBlock("strategies", EvictionPolicyStrategies.class);
+    }
 }

@@ -24,18 +24,26 @@ import io.github.bitwisecook.bigip.model.Named
 import io.github.bitwisecook.bigip.model.NumberOrWord
 import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.gtm.Datacenter
+import io.github.bitwisecook.bigip.model.gtm.DatacenterMetadata
 import io.github.bitwisecook.bigip.model.gtm.DistributedApp
+import io.github.bitwisecook.bigip.model.gtm.DistributedAppDisabledContext
+import io.github.bitwisecook.bigip.model.gtm.DistributedAppWideip
 import io.github.bitwisecook.bigip.model.gtm.GlobalSettingsGeneral
 import io.github.bitwisecook.bigip.model.gtm.GlobalSettingsLoadBalancing
 import io.github.bitwisecook.bigip.model.gtm.GlobalSettingsMetrics
 import io.github.bitwisecook.bigip.model.gtm.GlobalSettingsMetricsExclusions
 import io.github.bitwisecook.bigip.model.gtm.LinkObject
+import io.github.bitwisecook.bigip.model.gtm.LinkRouterAddress
 import io.github.bitwisecook.bigip.model.gtm.Listener
 import io.github.bitwisecook.bigip.model.gtm.ListenerDohProxy
 import io.github.bitwisecook.bigip.model.gtm.ListenerDohProxyProfile
+import io.github.bitwisecook.bigip.model.gtm.ListenerDohProxySourceAddressTranslation
 import io.github.bitwisecook.bigip.model.gtm.ListenerDohServer
 import io.github.bitwisecook.bigip.model.gtm.ListenerDohServerProfile
+import io.github.bitwisecook.bigip.model.gtm.ListenerDohServerSourceAddressTranslation
+import io.github.bitwisecook.bigip.model.gtm.ListenerPersist
 import io.github.bitwisecook.bigip.model.gtm.ListenerProfile
+import io.github.bitwisecook.bigip.model.gtm.ListenerSourceAddressTranslation
 import io.github.bitwisecook.bigip.model.gtm.MonitorBigip
 import io.github.bitwisecook.bigip.model.gtm.MonitorBigipLink
 import io.github.bitwisecook.bigip.model.gtm.MonitorExternal
@@ -71,44 +79,70 @@ import io.github.bitwisecook.bigip.model.gtm.MonitorWmi
 import io.github.bitwisecook.bigip.model.gtm.Persist
 import io.github.bitwisecook.bigip.model.gtm.PoolA
 import io.github.bitwisecook.bigip.model.gtm.PoolAMember
+import io.github.bitwisecook.bigip.model.gtm.PoolAMetadata
 import io.github.bitwisecook.bigip.model.gtm.PoolAaaa
 import io.github.bitwisecook.bigip.model.gtm.PoolAaaaMember
+import io.github.bitwisecook.bigip.model.gtm.PoolAaaaMetadata
 import io.github.bitwisecook.bigip.model.gtm.PoolCname
 import io.github.bitwisecook.bigip.model.gtm.PoolCnameMember
+import io.github.bitwisecook.bigip.model.gtm.PoolCnameMetadata
 import io.github.bitwisecook.bigip.model.gtm.PoolHttps
 import io.github.bitwisecook.bigip.model.gtm.PoolHttpsMember
+import io.github.bitwisecook.bigip.model.gtm.PoolHttpsMetadata
 import io.github.bitwisecook.bigip.model.gtm.PoolMx
 import io.github.bitwisecook.bigip.model.gtm.PoolMxMember
+import io.github.bitwisecook.bigip.model.gtm.PoolMxMetadata
 import io.github.bitwisecook.bigip.model.gtm.PoolNaptr
 import io.github.bitwisecook.bigip.model.gtm.PoolNaptrMember
+import io.github.bitwisecook.bigip.model.gtm.PoolNaptrMetadata
 import io.github.bitwisecook.bigip.model.gtm.PoolSrv
 import io.github.bitwisecook.bigip.model.gtm.PoolSrvMember
+import io.github.bitwisecook.bigip.model.gtm.PoolSrvMetadata
 import io.github.bitwisecook.bigip.model.gtm.PoolSvcb
 import io.github.bitwisecook.bigip.model.gtm.PoolSvcbMember
+import io.github.bitwisecook.bigip.model.gtm.PoolSvcbMetadata
 import io.github.bitwisecook.bigip.model.gtm.ProberPool
 import io.github.bitwisecook.bigip.model.gtm.ProberPoolMember
 import io.github.bitwisecook.bigip.model.gtm.Region
+import io.github.bitwisecook.bigip.model.gtm.RegionRegionMembers
 import io.github.bitwisecook.bigip.model.gtm.Rule
 import io.github.bitwisecook.bigip.model.gtm.RuleEdit
+import io.github.bitwisecook.bigip.model.gtm.RuleMetadata
 import io.github.bitwisecook.bigip.model.gtm.Server
+import io.github.bitwisecook.bigip.model.gtm.ServerAddresses
 import io.github.bitwisecook.bigip.model.gtm.ServerDevice
+import io.github.bitwisecook.bigip.model.gtm.ServerMetadata
 import io.github.bitwisecook.bigip.model.gtm.ServerVirtualServer
+import io.github.bitwisecook.bigip.model.gtm.ServerVirtualServerDependsOn
 import io.github.bitwisecook.bigip.model.gtm.Topology
 import io.github.bitwisecook.bigip.model.gtm.WideipA
+import io.github.bitwisecook.bigip.model.gtm.WideipAMetadata
 import io.github.bitwisecook.bigip.model.gtm.WideipAPool
+import io.github.bitwisecook.bigip.model.gtm.WideipAPoolsCname
 import io.github.bitwisecook.bigip.model.gtm.WideipAaaa
+import io.github.bitwisecook.bigip.model.gtm.WideipAaaaMetadata
 import io.github.bitwisecook.bigip.model.gtm.WideipAaaaPool
+import io.github.bitwisecook.bigip.model.gtm.WideipAaaaPoolsCname
 import io.github.bitwisecook.bigip.model.gtm.WideipCname
+import io.github.bitwisecook.bigip.model.gtm.WideipCnameMetadata
 import io.github.bitwisecook.bigip.model.gtm.WideipCnamePool
 import io.github.bitwisecook.bigip.model.gtm.WideipHttps
+import io.github.bitwisecook.bigip.model.gtm.WideipHttpsMetadata
 import io.github.bitwisecook.bigip.model.gtm.WideipHttpsPool
 import io.github.bitwisecook.bigip.model.gtm.WideipMx
+import io.github.bitwisecook.bigip.model.gtm.WideipMxMetadata
 import io.github.bitwisecook.bigip.model.gtm.WideipMxPool
+import io.github.bitwisecook.bigip.model.gtm.WideipMxPoolsCname
 import io.github.bitwisecook.bigip.model.gtm.WideipNaptr
+import io.github.bitwisecook.bigip.model.gtm.WideipNaptrMetadata
 import io.github.bitwisecook.bigip.model.gtm.WideipNaptrPool
+import io.github.bitwisecook.bigip.model.gtm.WideipNaptrPoolsCname
 import io.github.bitwisecook.bigip.model.gtm.WideipSrv
+import io.github.bitwisecook.bigip.model.gtm.WideipSrvMetadata
 import io.github.bitwisecook.bigip.model.gtm.WideipSrvPool
+import io.github.bitwisecook.bigip.model.gtm.WideipSrvPoolsCname
 import io.github.bitwisecook.bigip.model.gtm.WideipSvcb
+import io.github.bitwisecook.bigip.model.gtm.WideipSvcbMetadata
 import io.github.bitwisecook.bigip.model.gtm.WideipSvcbPool
 
 /** app-service. */
@@ -155,6 +189,27 @@ val Datacenter.proberPoolLink: Link<ProberPool>?
 val Datacenter.proberPreference: Datacenter.ProberPreference?
     get() = proberPreference().orElse(null)
 
+/** metadata. */
+val Datacenter.metadata: Map<String, DatacenterMetadata>
+    get() = metadata()
+
+/** app-service. */
+val DatacenterMetadata.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DatacenterMetadata.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** persist. Default: `true`. */
+val DatacenterMetadata.persist: Boolean?
+    get() = persist().orElse(null)
+
+/** value. */
+val DatacenterMetadata.value: String?
+    get() = value().orElse(null)
+
 /** app-service. */
 val DistributedApp.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
@@ -194,6 +249,33 @@ val DistributedApp.persistence: Boolean?
 /** ttl-persistence. Default: `3600`. */
 val DistributedApp.ttlPersistence: Long?
     get() = ttlPersistence().orNull()
+
+/** disabled-contexts. */
+val DistributedApp.disabledContexts: Map<String, DistributedAppDisabledContext>
+    get() = disabledContexts()
+
+/** wideips. */
+val DistributedApp.wideips: Map<String, DistributedAppWideip>
+    get() = wideips()
+
+/** app-service. */
+val DistributedAppDisabledContext.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DistributedAppDisabledContext.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** app-service. */
+val DistributedAppWideip.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DistributedAppWideip.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** auto-discovery. Default: `yes`. */
 val GlobalSettingsGeneral.autoDiscovery: Boolean?
@@ -567,6 +649,31 @@ val LinkObject.min: Long?
 val LinkObject.of: List<String>?
     get() = of().orElse(null)
 
+/** router-addresses. */
+val LinkObject.routerAddresses: Map<String, LinkRouterAddress>
+    get() = routerAddresses()
+
+/** app-service. */
+val LinkRouterAddress.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val LinkRouterAddress.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** description. */
+val LinkRouterAddress.description: String?
+    get() = description().orElse(null)
+
+/** device-name. */
+val LinkRouterAddress.deviceName: String?
+    get() = deviceName().orElse(null)
+
+/** translation. */
+val LinkRouterAddress.translation: Boolean?
+    get() = translation().orElse(null)
+
 /** address. */
 val Listener.address: Address?
     get() = address().orElse(null)
@@ -675,6 +782,14 @@ val Listener.rules: Links<io.github.bitwisecook.bigip.model.ltm.Rule>
 val Listener.vlans: Links<BigipObject>
     get() = vlans()
 
+/** source-address-translation. */
+val Listener.sourceAddressTranslation: ListenerSourceAddressTranslation?
+    get() = sourceAddressTranslation().orElse(null)
+
+/** persist. */
+val Listener.persist: Map<String, ListenerPersist>
+    get() = persist()
+
 /** address. */
 val ListenerDohProxy.address: Address?
     get() = address().orElse(null)
@@ -759,9 +874,26 @@ val ListenerDohProxy.translatePort: Boolean?
 val ListenerDohProxy.vlans: Links<BigipObject>
     get() = vlans()
 
+/** source-address-translation. */
+val ListenerDohProxy.sourceAddressTranslation: ListenerDohProxySourceAddressTranslation?
+    get() = sourceAddressTranslation().orElse(null)
+
 /** context. */
 val ListenerDohProxyProfile.context: ListenerDohProxyProfile.Context?
     get() = context().orElse(null)
+
+/** pool. */
+val ListenerDohProxySourceAddressTranslation.pool: io.github.bitwisecook.bigip.model.ltm.Snatpool?
+    get() = pool().orElse(null)
+
+/** The link of [pool], with the name of its target. It does not follow the link. */
+val ListenerDohProxySourceAddressTranslation.poolLink:
+    Link<io.github.bitwisecook.bigip.model.ltm.Snatpool>?
+    get() = poolLink().orElse(null)
+
+/** type. */
+val ListenerDohProxySourceAddressTranslation.type: ListenerDohProxySourceAddressTranslation.Type?
+    get() = type().orElse(null)
 
 /** address. */
 val ListenerDohServer.address: Address?
@@ -848,13 +980,46 @@ val ListenerDohServer.translatePort: Boolean?
 val ListenerDohServer.vlans: Links<BigipObject>
     get() = vlans()
 
+/** source-address-translation. */
+val ListenerDohServer.sourceAddressTranslation: ListenerDohServerSourceAddressTranslation?
+    get() = sourceAddressTranslation().orElse(null)
+
 /** context. */
 val ListenerDohServerProfile.context: ListenerDohServerProfile.Context?
     get() = context().orElse(null)
 
+/** pool. */
+val ListenerDohServerSourceAddressTranslation.pool: io.github.bitwisecook.bigip.model.ltm.Snatpool?
+    get() = pool().orElse(null)
+
+/** The link of [pool], with the name of its target. It does not follow the link. */
+val ListenerDohServerSourceAddressTranslation.poolLink:
+    Link<io.github.bitwisecook.bigip.model.ltm.Snatpool>?
+    get() = poolLink().orElse(null)
+
+/** type. */
+val ListenerDohServerSourceAddressTranslation.type: ListenerDohServerSourceAddressTranslation.Type?
+    get() = type().orElse(null)
+
+/** default. Default: `no`. */
+val ListenerPersist.default: Boolean?
+    get() = default_().orElse(null)
+
 /** context. Default: `all`. */
 val ListenerProfile.context: ListenerProfile.Context?
     get() = context().orElse(null)
+
+/** pool. */
+val ListenerSourceAddressTranslation.pool: io.github.bitwisecook.bigip.model.ltm.Snatpool?
+    get() = pool().orElse(null)
+
+/** The link of [pool], with the name of its target. It does not follow the link. */
+val ListenerSourceAddressTranslation.poolLink: Link<io.github.bitwisecook.bigip.model.ltm.Snatpool>?
+    get() = poolLink().orElse(null)
+
+/** type. Default: `none`. */
+val ListenerSourceAddressTranslation.type: ListenerSourceAddressTranslation.Type?
+    get() = type().orElse(null)
 
 /** aggregate-dynamic-ratios. Default: `none`. */
 val MonitorBigip.aggregateDynamicRatios: MonitorBigip.AggregateDynamicRatios?
@@ -3341,6 +3506,10 @@ val PoolA.ratio: Boolean?
 val PoolA.require: Long?
     get() = require().orNull()
 
+/** metadata. */
+val PoolA.metadata: Map<String, PoolAMetadata>
+    get() = metadata()
+
 /** member-order. */
 val PoolAMember.memberOrder: Long?
     get() = memberOrder().orNull()
@@ -3360,6 +3529,22 @@ val PoolAMember.description: String?
 /** monitor. Default: `default`. */
 val PoolAMember.monitor: String?
     get() = monitor().orElse(null)
+
+/** app-service. */
+val PoolAMetadata.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PoolAMetadata.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** persist. Default: `true`. */
+val PoolAMetadata.persist: Boolean?
+    get() = persist().orElse(null)
+
+/** value. */
+val PoolAMetadata.value: String?
+    get() = value().orElse(null)
 
 /** alternate-mode. Default: `round-robin`. */
 val PoolAaaa.alternateMode: PoolAaaa.AlternateMode?
@@ -3517,6 +3702,10 @@ val PoolAaaa.ratio: Boolean?
 val PoolAaaa.require: Long?
     get() = require().orNull()
 
+/** metadata. */
+val PoolAaaa.metadata: Map<String, PoolAaaaMetadata>
+    get() = metadata()
+
 /** member-order. */
 val PoolAaaaMember.memberOrder: Long?
     get() = memberOrder().orNull()
@@ -3536,6 +3725,22 @@ val PoolAaaaMember.description: String?
 /** monitor. Default: `default`. */
 val PoolAaaaMember.monitor: String?
     get() = monitor().orElse(null)
+
+/** app-service. */
+val PoolAaaaMetadata.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PoolAaaaMetadata.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** persist. Default: `true`. */
+val PoolAaaaMetadata.persist: Boolean?
+    get() = persist().orElse(null)
+
+/** value. */
+val PoolAaaaMetadata.value: String?
+    get() = value().orElse(null)
 
 /** alternate-mode. Default: `round-robin`. */
 val PoolCname.alternateMode: ValueOrText<PoolCname.AlternateMode>?
@@ -3641,6 +3846,10 @@ val PoolCname.members: Map<String, PoolCnameMember>
 val PoolCname.ratio: Boolean?
     get() = ratio().orElse(null)
 
+/** metadata. */
+val PoolCname.metadata: Map<String, PoolCnameMetadata>
+    get() = metadata()
+
 /** member-order. */
 val PoolCnameMember.memberOrder: Long?
     get() = memberOrder().orNull()
@@ -3656,6 +3865,23 @@ val PoolCnameMember.enabled: Boolean?
 /** description. */
 val PoolCnameMember.description: String?
     get() = description().orElse(null)
+
+/** app-service. */
+val PoolCnameMetadata.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PoolCnameMetadata.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** persist. Default: `true`. */
+val PoolCnameMetadata.persist: Boolean?
+    get() = persist().orElse(null)
+
+/** value. */
+val PoolCnameMetadata.value: String?
+    get() = value().orElse(null)
 
 /** alternate-mode. */
 val PoolHttps.alternateMode: PoolHttps.AlternateMode?
@@ -3745,6 +3971,10 @@ val PoolHttps.verifyMemberAvailability: Boolean?
 val PoolHttps.members: Map<String, PoolHttpsMember>
     get() = members()
 
+/** metadata. */
+val PoolHttps.metadata: Map<String, PoolHttpsMetadata>
+    get() = metadata()
+
 /** member-order. */
 val PoolHttpsMember.memberOrder: Long?
     get() = memberOrder().orNull()
@@ -3760,6 +3990,23 @@ val PoolHttpsMember.enabled: Boolean?
 /** description. */
 val PoolHttpsMember.description: String?
     get() = description().orElse(null)
+
+/** app-service. */
+val PoolHttpsMetadata.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PoolHttpsMetadata.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** persist. */
+val PoolHttpsMetadata.persist: Boolean?
+    get() = persist().orElse(null)
+
+/** value. */
+val PoolHttpsMetadata.value: String?
+    get() = value().orElse(null)
 
 /** alternate-mode. Default: `round-robin`. */
 val PoolMx.alternateMode: ValueOrText<PoolMx.AlternateMode>?
@@ -3869,6 +4116,10 @@ val PoolMx.members: Map<String, PoolMxMember>
 val PoolMx.ratio: Boolean?
     get() = ratio().orElse(null)
 
+/** metadata. */
+val PoolMx.metadata: Map<String, PoolMxMetadata>
+    get() = metadata()
+
 /** member-order. */
 val PoolMxMember.memberOrder: Long?
     get() = memberOrder().orNull()
@@ -3884,6 +4135,22 @@ val PoolMxMember.enabled: Boolean?
 /** description. */
 val PoolMxMember.description: String?
     get() = description().orElse(null)
+
+/** app-service. */
+val PoolMxMetadata.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PoolMxMetadata.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** persist. Default: `true`. */
+val PoolMxMetadata.persist: Boolean?
+    get() = persist().orElse(null)
+
+/** value. */
+val PoolMxMetadata.value: String?
+    get() = value().orElse(null)
 
 /** alternate-mode. Default: `round-robin`. */
 val PoolNaptr.alternateMode: ValueOrText<PoolNaptr.AlternateMode>?
@@ -3993,6 +4260,10 @@ val PoolNaptr.members: Map<String, PoolNaptrMember>
 val PoolNaptr.ratio: Boolean?
     get() = ratio().orElse(null)
 
+/** metadata. */
+val PoolNaptr.metadata: Map<String, PoolNaptrMetadata>
+    get() = metadata()
+
 /** member-order. */
 val PoolNaptrMember.memberOrder: Long?
     get() = memberOrder().orNull()
@@ -4008,6 +4279,23 @@ val PoolNaptrMember.enabled: Boolean?
 /** description. */
 val PoolNaptrMember.description: String?
     get() = description().orElse(null)
+
+/** app-service. */
+val PoolNaptrMetadata.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PoolNaptrMetadata.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** persist. Default: `true`. */
+val PoolNaptrMetadata.persist: Boolean?
+    get() = persist().orElse(null)
+
+/** value. */
+val PoolNaptrMetadata.value: String?
+    get() = value().orElse(null)
 
 /** alternate-mode. Default: `round-robin`. */
 val PoolSrv.alternateMode: ValueOrText<PoolSrv.AlternateMode>?
@@ -4117,6 +4405,10 @@ val PoolSrv.members: Map<String, PoolSrvMember>
 val PoolSrv.ratio: Boolean?
     get() = ratio().orElse(null)
 
+/** metadata. */
+val PoolSrv.metadata: Map<String, PoolSrvMetadata>
+    get() = metadata()
+
 /** member-order. */
 val PoolSrvMember.memberOrder: Long?
     get() = memberOrder().orNull()
@@ -4132,6 +4424,22 @@ val PoolSrvMember.enabled: Boolean?
 /** description. */
 val PoolSrvMember.description: String?
     get() = description().orElse(null)
+
+/** app-service. */
+val PoolSrvMetadata.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PoolSrvMetadata.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** persist. Default: `true`. */
+val PoolSrvMetadata.persist: Boolean?
+    get() = persist().orElse(null)
+
+/** value. */
+val PoolSrvMetadata.value: String?
+    get() = value().orElse(null)
 
 /** alternate-mode. */
 val PoolSvcb.alternateMode: PoolSvcb.AlternateMode?
@@ -4221,6 +4529,10 @@ val PoolSvcb.verifyMemberAvailability: Boolean?
 val PoolSvcb.members: Map<String, PoolSvcbMember>
     get() = members()
 
+/** metadata. */
+val PoolSvcb.metadata: Map<String, PoolSvcbMetadata>
+    get() = metadata()
+
 /** member-order. */
 val PoolSvcbMember.memberOrder: Long?
     get() = memberOrder().orNull()
@@ -4236,6 +4548,22 @@ val PoolSvcbMember.enabled: Boolean?
 /** description. */
 val PoolSvcbMember.description: String?
     get() = description().orElse(null)
+
+/** app-service. */
+val PoolSvcbMetadata.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PoolSvcbMetadata.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** persist. */
+val PoolSvcbMetadata.persist: Boolean?
+    get() = persist().orElse(null)
+
+/** value. */
+val PoolSvcbMetadata.value: String?
+    get() = value().orElse(null)
 
 /** app-service. */
 val ProberPool.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -4353,6 +4681,19 @@ val Region.regionNameLink: Link<Region>?
 val Region.state: String?
     get() = state().orElse(null)
 
+/** region-members. */
+val Region.regionMembers: RegionRegionMembers?
+    get() = regionMembers().orElse(null)
+
+/** app-service. */
+val RegionRegionMembers.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val RegionRegionMembers.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** Definition. */
 val Rule.definition: String?
     get() = definition().orElse(null)
@@ -4380,6 +4721,10 @@ val Rule.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>
 /** when. */
 val Rule.when_: String?
     get() = `when`().orElse(null)
+
+/** metadata. */
+val Rule.metadata: Map<String, RuleMetadata>
+    get() = metadata()
 
 /** Edits a `gtm/rule` in this transaction, in a block or with the edit that it returns. No I/O. */
 fun Transaction.edit(target: Named<Rule>, block: RuleEdit.() -> Unit = {}): RuleEdit =
@@ -4419,6 +4764,22 @@ var RuleEdit.when_: String
     set(value) {
         setWhen(value)
     }
+
+/** app-service. */
+val RuleMetadata.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val RuleMetadata.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** persist. Default: `true`. */
+val RuleMetadata.persist: Boolean?
+    get() = persist().orElse(null)
+
+/** value. */
+val RuleMetadata.value: String?
+    get() = value().orElse(null)
 
 /** app-service. */
 val Server.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -4569,12 +4930,60 @@ val Server.require: Long?
     get() = require().orNull()
 
 /** addresses. */
+val Server.addresses: ServerAddresses?
+    get() = addresses().orElse(null)
+
+/** metadata. */
+val Server.metadata: Map<String, ServerMetadata>
+    get() = metadata()
+
+/** app-service. */
+val ServerAddresses.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ServerAddresses.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** description. */
+val ServerAddresses.description: String?
+    get() = description().orElse(null)
+
+/** device-name. */
+val ServerAddresses.deviceName: String?
+    get() = deviceName().orElse(null)
+
+/** explicit-link-name. */
+val ServerAddresses.explicitLinkName: String?
+    get() = explicitLinkName().orElse(null)
+
+/** translation. */
+val ServerAddresses.translation: String?
+    get() = translation().orElse(null)
+
+/** addresses. */
 val ServerDevice.addresses: String?
     get() = addresses().orElse(null)
 
 /** description. */
 val ServerDevice.description: String?
     get() = description().orElse(null)
+
+/** app-service. */
+val ServerMetadata.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ServerMetadata.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** persist. Default: `true`. */
+val ServerMetadata.persist: Boolean?
+    get() = persist().orElse(null)
+
+/** value. */
+val ServerMetadata.value: String?
+    get() = value().orElse(null)
 
 /** app-service. */
 val ServerVirtualServer.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -4649,6 +5058,10 @@ val ServerVirtualServer.translationAddress: Address?
 val ServerVirtualServer.translationPort: Long?
     get() = translationPort().orNull()
 
+/** depends-on. */
+val ServerVirtualServer.dependsOn: Map<String, ServerVirtualServerDependsOn>
+    get() = dependsOn()
+
 /** from. */
 val ServerVirtualServer.from: List<String>?
     get() = from().orElse(null)
@@ -4664,6 +5077,16 @@ val ServerVirtualServer.of: List<String>?
 /** require. */
 val ServerVirtualServer.require: Long?
     get() = require().orNull()
+
+/** app-service. */
+val ServerVirtualServerDependsOn.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ServerVirtualServerDependsOn.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** app-service. */
 val Topology.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -4777,9 +5200,33 @@ val WideipA.aliases: String?
 val WideipA.topologyPreferEdns0ClientSubnet: Boolean?
     get() = topologyPreferEdns0ClientSubnet().orElse(null)
 
+/** metadata. */
+val WideipA.metadata: Map<String, WideipAMetadata>
+    get() = metadata()
+
+/** pools-cname. */
+val WideipA.poolsCname: Map<String, WideipAPoolsCname>
+    get() = poolsCname()
+
 /** pools. */
 val WideipA.pools: Map<String, WideipAPool>
     get() = pools()
+
+/** app-service. */
+val WideipAMetadata.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val WideipAMetadata.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** persist. Default: `true`. */
+val WideipAMetadata.persist: Boolean?
+    get() = persist().orElse(null)
+
+/** value. */
+val WideipAMetadata.value: String?
+    get() = value().orElse(null)
 
 /** order. */
 val WideipAPool.order: Long?
@@ -4788,6 +5235,27 @@ val WideipAPool.order: Long?
 /** ratio. */
 val WideipAPool.ratio: Long?
     get() = ratio().orNull()
+
+/** app-service. */
+val WideipAPoolsCname.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val WideipAPoolsCname.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** order. */
+val WideipAPoolsCname.order: Long?
+    get() = order().orNull()
+
+/** ratio. Default: `1`. */
+val WideipAPoolsCname.ratio: Long?
+    get() = ratio().orNull()
+
+/** type. */
+val WideipAPoolsCname.type: String?
+    get() = type().orElse(null)
 
 /** app-service. */
 val WideipAaaa.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -4881,9 +5349,34 @@ val WideipAaaa.aliases: String?
 val WideipAaaa.topologyPreferEdns0ClientSubnet: Boolean?
     get() = topologyPreferEdns0ClientSubnet().orElse(null)
 
+/** metadata. */
+val WideipAaaa.metadata: Map<String, WideipAaaaMetadata>
+    get() = metadata()
+
+/** pools-cname. */
+val WideipAaaa.poolsCname: Map<String, WideipAaaaPoolsCname>
+    get() = poolsCname()
+
 /** pools. */
 val WideipAaaa.pools: Map<String, WideipAaaaPool>
     get() = pools()
+
+/** app-service. */
+val WideipAaaaMetadata.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val WideipAaaaMetadata.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** persist. Default: `true`. */
+val WideipAaaaMetadata.persist: Boolean?
+    get() = persist().orElse(null)
+
+/** value. */
+val WideipAaaaMetadata.value: String?
+    get() = value().orElse(null)
 
 /** order. */
 val WideipAaaaPool.order: Long?
@@ -4892,6 +5385,27 @@ val WideipAaaaPool.order: Long?
 /** ratio. */
 val WideipAaaaPool.ratio: Long?
     get() = ratio().orNull()
+
+/** app-service. */
+val WideipAaaaPoolsCname.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val WideipAaaaPoolsCname.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** order. */
+val WideipAaaaPoolsCname.order: Long?
+    get() = order().orNull()
+
+/** ratio. Default: `1`. */
+val WideipAaaaPoolsCname.ratio: Long?
+    get() = ratio().orNull()
+
+/** type. */
+val WideipAaaaPoolsCname.type: String?
+    get() = type().orElse(null)
 
 /** app-service. */
 val WideipCname.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -4985,9 +5499,30 @@ val WideipCname.aliases: String?
 val WideipCname.topologyPreferEdns0ClientSubnet: Boolean?
     get() = topologyPreferEdns0ClientSubnet().orElse(null)
 
+/** metadata. */
+val WideipCname.metadata: Map<String, WideipCnameMetadata>
+    get() = metadata()
+
 /** pools. */
 val WideipCname.pools: Map<String, WideipCnamePool>
     get() = pools()
+
+/** app-service. */
+val WideipCnameMetadata.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val WideipCnameMetadata.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** persist. Default: `true`. */
+val WideipCnameMetadata.persist: Boolean?
+    get() = persist().orElse(null)
+
+/** value. */
+val WideipCnameMetadata.value: String?
+    get() = value().orElse(null)
 
 /** order. */
 val WideipCnamePool.order: Long?
@@ -5066,9 +5601,21 @@ val WideipHttps.topologyPreferEdns0ClientSubnet: Boolean?
 val WideipHttps.ttlPersistence: Long?
     get() = ttlPersistence().orNull()
 
+/** metadata. */
+val WideipHttps.metadata: Map<String, WideipHttpsMetadata>
+    get() = metadata()
+
 /** pools. */
 val WideipHttps.pools: Map<String, WideipHttpsPool>
     get() = pools()
+
+/** persist. */
+val WideipHttpsMetadata.persist: Boolean?
+    get() = persist().orElse(null)
+
+/** value. */
+val WideipHttpsMetadata.value: String?
+    get() = value().orElse(null)
 
 /** order. */
 val WideipHttpsPool.order: Long?
@@ -5170,9 +5717,33 @@ val WideipMx.aliases: String?
 val WideipMx.topologyPreferEdns0ClientSubnet: Boolean?
     get() = topologyPreferEdns0ClientSubnet().orElse(null)
 
+/** metadata. */
+val WideipMx.metadata: Map<String, WideipMxMetadata>
+    get() = metadata()
+
+/** pools-cname. */
+val WideipMx.poolsCname: Map<String, WideipMxPoolsCname>
+    get() = poolsCname()
+
 /** pools. */
 val WideipMx.pools: Map<String, WideipMxPool>
     get() = pools()
+
+/** app-service. */
+val WideipMxMetadata.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val WideipMxMetadata.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** persist. Default: `true`. */
+val WideipMxMetadata.persist: Boolean?
+    get() = persist().orElse(null)
+
+/** value. */
+val WideipMxMetadata.value: String?
+    get() = value().orElse(null)
 
 /** order. */
 val WideipMxPool.order: Long?
@@ -5181,6 +5752,27 @@ val WideipMxPool.order: Long?
 /** ratio. */
 val WideipMxPool.ratio: Long?
     get() = ratio().orNull()
+
+/** app-service. */
+val WideipMxPoolsCname.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val WideipMxPoolsCname.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** order. */
+val WideipMxPoolsCname.order: Long?
+    get() = order().orNull()
+
+/** ratio. Default: `1`. */
+val WideipMxPoolsCname.ratio: Long?
+    get() = ratio().orNull()
+
+/** type. */
+val WideipMxPoolsCname.type: String?
+    get() = type().orElse(null)
 
 /** app-service. */
 val WideipNaptr.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -5274,9 +5866,34 @@ val WideipNaptr.aliases: String?
 val WideipNaptr.topologyPreferEdns0ClientSubnet: Boolean?
     get() = topologyPreferEdns0ClientSubnet().orElse(null)
 
+/** metadata. */
+val WideipNaptr.metadata: Map<String, WideipNaptrMetadata>
+    get() = metadata()
+
+/** pools-cname. */
+val WideipNaptr.poolsCname: Map<String, WideipNaptrPoolsCname>
+    get() = poolsCname()
+
 /** pools. */
 val WideipNaptr.pools: Map<String, WideipNaptrPool>
     get() = pools()
+
+/** app-service. */
+val WideipNaptrMetadata.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val WideipNaptrMetadata.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** persist. Default: `true`. */
+val WideipNaptrMetadata.persist: Boolean?
+    get() = persist().orElse(null)
+
+/** value. */
+val WideipNaptrMetadata.value: String?
+    get() = value().orElse(null)
 
 /** order. */
 val WideipNaptrPool.order: Long?
@@ -5285,6 +5902,27 @@ val WideipNaptrPool.order: Long?
 /** ratio. */
 val WideipNaptrPool.ratio: Long?
     get() = ratio().orNull()
+
+/** app-service. */
+val WideipNaptrPoolsCname.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val WideipNaptrPoolsCname.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** order. */
+val WideipNaptrPoolsCname.order: Long?
+    get() = order().orNull()
+
+/** ratio. Default: `1`. */
+val WideipNaptrPoolsCname.ratio: Long?
+    get() = ratio().orNull()
+
+/** type. */
+val WideipNaptrPoolsCname.type: String?
+    get() = type().orElse(null)
 
 /** app-service. */
 val WideipSrv.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -5378,9 +6016,34 @@ val WideipSrv.aliases: String?
 val WideipSrv.topologyPreferEdns0ClientSubnet: Boolean?
     get() = topologyPreferEdns0ClientSubnet().orElse(null)
 
+/** metadata. */
+val WideipSrv.metadata: Map<String, WideipSrvMetadata>
+    get() = metadata()
+
+/** pools-cname. */
+val WideipSrv.poolsCname: Map<String, WideipSrvPoolsCname>
+    get() = poolsCname()
+
 /** pools. */
 val WideipSrv.pools: Map<String, WideipSrvPool>
     get() = pools()
+
+/** app-service. */
+val WideipSrvMetadata.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val WideipSrvMetadata.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** persist. Default: `true`. */
+val WideipSrvMetadata.persist: Boolean?
+    get() = persist().orElse(null)
+
+/** value. */
+val WideipSrvMetadata.value: String?
+    get() = value().orElse(null)
 
 /** order. */
 val WideipSrvPool.order: Long?
@@ -5389,6 +6052,27 @@ val WideipSrvPool.order: Long?
 /** ratio. */
 val WideipSrvPool.ratio: Long?
     get() = ratio().orNull()
+
+/** app-service. */
+val WideipSrvPoolsCname.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val WideipSrvPoolsCname.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** order. */
+val WideipSrvPoolsCname.order: Long?
+    get() = order().orNull()
+
+/** ratio. Default: `1`. */
+val WideipSrvPoolsCname.ratio: Long?
+    get() = ratio().orNull()
+
+/** type. */
+val WideipSrvPoolsCname.type: String?
+    get() = type().orElse(null)
 
 /** aliases. */
 val WideipSvcb.aliases: String?
@@ -5459,9 +6143,21 @@ val WideipSvcb.topologyPreferEdns0ClientSubnet: Boolean?
 val WideipSvcb.ttlPersistence: Long?
     get() = ttlPersistence().orNull()
 
+/** metadata. */
+val WideipSvcb.metadata: Map<String, WideipSvcbMetadata>
+    get() = metadata()
+
 /** pools. */
 val WideipSvcb.pools: Map<String, WideipSvcbPool>
     get() = pools()
+
+/** persist. */
+val WideipSvcbMetadata.persist: Boolean?
+    get() = persist().orElse(null)
+
+/** value. */
+val WideipSvcbMetadata.value: String?
+    get() = value().orElse(null)
 
 /** order. */
 val WideipSvcbPool.order: Long?

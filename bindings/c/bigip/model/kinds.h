@@ -546,6 +546,36 @@ static inline bigip_got bigip_model_part(bigip_object object, const char *field,
     }
 }
 
+/** The next nested block of a field from a cursor. */
+static inline bigip_got bigip_model_next_block(bigip_object object, const char *field, const char *kind,
+                                               size_t *cursor, bigip_object *block, bigip_error **error) {
+    if (*cursor == 0 && bigip_view_check_parts(object.view, bigip_object_ref(object), field, kind, error) !=
+                            BIGIP_SUCCEEDED) {
+        return bigip_model_list_failed(cursor);
+    }
+    if (error) *error = NULL;
+    const bigip_observation *found = bigip_observation_block_at(object.observation, field, *cursor);
+    if (!found) return BIGIP_GOT_EMPTY;
+    block->view = object.view;
+    block->observation = found;
+    ++*cursor;
+    return BIGIP_GOT_VALUE;
+}
+
+/** The nested block of a name, or the first block for NULL. */
+static inline bigip_got bigip_model_block(bigip_object object, const char *field, const char *kind,
+                                          const char *name, bigip_object *block, bigip_error **error) {
+    bigip_object found = {NULL, NULL};
+    for (size_t cursor = 0;;) {
+        const bigip_got got = bigip_model_next_block(object, field, kind, &cursor, &found, error);
+        if (got != BIGIP_GOT_VALUE) return got;
+        if (!name || strcmp(bigip_object_name(found), name) == 0) {
+            *block = found;
+            return got;
+        }
+    }
+}
+
 /** An item of a list of integers. An item that is not an integer gives its word. */
 static inline bigip_number_or_word bigip_numbers_at(bigip_numbers list, size_t index) {
     const char *text = bigip_texts_at(list.texts, index);

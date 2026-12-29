@@ -262,6 +262,17 @@ public final class SignatureSets extends TypedObject implements Named<SignatureS
         return readList("type-enums", text -> text);
     }
 
+    /**
+     * filter.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<SignatureSetsFilter> filter() {
+        return readBlock("filter", SignatureSetsFilter.class);
+    }
+
     /** The words of <code>type</code>. */
     public enum Type implements Word {
         /** <code>filter-based</code>. */

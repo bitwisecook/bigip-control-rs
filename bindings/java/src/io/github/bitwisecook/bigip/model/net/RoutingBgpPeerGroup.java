@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -246,6 +247,50 @@ public final class RoutingBgpPeerGroup extends TypedObject implements Named<Rout
      */
     public OptionalLong version() {
         return readInteger("version");
+    }
+
+    /**
+     * address-family.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, RoutingBgpPeerGroupAddressFamily> addressFamily() {
+        return readParts("address-family", RoutingBgpPeerGroupAddressFamily.class);
+    }
+
+    /**
+     * capability.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RoutingBgpPeerGroupCapability> capability() {
+        return readBlock("capability", RoutingBgpPeerGroupCapability.class);
+    }
+
+    /**
+     * capability-negotiate.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RoutingBgpPeerGroupCapabilityNegotiate> capabilityNegotiate() {
+        return readBlock("capability-negotiate", RoutingBgpPeerGroupCapabilityNegotiate.class);
+    }
+
+    /**
+     * graceful-shutdown.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RoutingBgpPeerGroupGracefulShutdown> gracefulShutdown() {
+        return readBlock("graceful-shutdown", RoutingBgpPeerGroupGracefulShutdown.class);
     }
 
     /** The words of <code>fall-over</code>. */

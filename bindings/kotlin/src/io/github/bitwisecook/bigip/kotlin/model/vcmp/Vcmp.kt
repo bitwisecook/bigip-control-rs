@@ -16,6 +16,7 @@ import io.github.bitwisecook.bigip.model.Link
 import io.github.bitwisecook.bigip.model.Links
 import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.vcmp.Guest
+import io.github.bitwisecook.bigip.model.vcmp.GuestCapability
 import io.github.bitwisecook.bigip.model.vcmp.TrafficProfile
 import io.github.bitwisecook.bigip.model.vcmp.VirtualDisk
 import io.github.bitwisecook.bigip.model.vcmp.VirtualDiskTemplate
@@ -111,6 +112,14 @@ val Guest.virtualDiskLink: Link<VirtualDisk>?
 /** vlans. */
 val Guest.vlans: Links<io.github.bitwisecook.bigip.model.net.Vlan>
     get() = vlans()
+
+/** capabilities. */
+val Guest.capabilities: Map<String, GuestCapability>
+    get() = capabilities()
+
+/** value. */
+val GuestCapability.value: Long?
+    get() = value().orNull()
 
 /** app-service. */
 val TrafficProfile.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?

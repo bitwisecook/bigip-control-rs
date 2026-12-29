@@ -14,37 +14,49 @@ public enum Net {
     static let kinds: [any BigipModel.TypedObject.Type] = [
         Net.self,
         AddressList.self,
+        AddressListAddressList.self,
+        AddressListAddress.self,
+        AddressListGeo.self,
         Arp.self,
         BwcPolicy.self,
+        BwcPolicyCategory.self,
         BwcPriorityGroup.self,
         BwcPriorityGroupPriorityClass.self,
         BwcProbe.self,
         BwcTrafficGroup.self,
+        BwcTrafficGroupPriorityClass.self,
         CloneStats.self,
         Cmetrics.self,
+        CmetricsApiRawValues.self,
         CosGlobalSettings.self,
         CosMap8021p.self,
         CosMapDscp.self,
         CosTrafficPriority.self,
         DagGlobals.self,
         DnsResolver.self,
+        DnsResolverForwardZone.self,
+        DnsResolverForwardZoneNameserver.self,
         DnsValidatingResolver.self,
         F5optics.self,
         FdbTunnel.self,
         FdbTunnelRecord.self,
         FdbVlan.self,
+        FdbVlanRecord.self,
         IkeEvtStat.self,
         IkeMsgStat.self,
         Interface.self,
         InterfaceCos.self,
         InterfaceDdm.self,
+        InterfaceSflow.self,
         IpsecStat.self,
         IpsecAccessIpsec.self,
         IpsecIkeDaemon.self,
         IpsecIkePeer.self,
         IpsecIkeSa.self,
+        IpsecIkeSaApiRawValues.self,
         IpsecIpsecPolicy.self,
         IpsecIpsecSa.self,
+        IpsecIpsecSaApiRawValues.self,
         IpsecManualSecurityAssociation.self,
         IpsecTrafficSelector.self,
         Ipv6SubscriberPrefix.self,
@@ -59,6 +71,8 @@ public enum Net {
         PacketFilterTrusted.self,
         PacketTesterSecurity.self,
         PortList.self,
+        PortListPortList.self,
+        PortListPort.self,
         PortMirror.self,
         RateShapingClass.self,
         RateShapingColorPolicer.self,
@@ -68,9 +82,64 @@ public enum Net {
         Route.self,
         RouteDomain.self,
         RouteDomainFwActive.self,
+        RouteDomainFwActiveDestination.self,
+        RouteDomainFwActiveDestinationAddress.self,
+        RouteDomainFwActiveDestinationFqdns.self,
+        RouteDomainFwActiveDestinationGeo.self,
+        RouteDomainFwActiveDestinationPort.self,
+        RouteDomainFwActiveIcmp.self,
+        RouteDomainFwActiveSource.self,
+        RouteDomainFwActiveSourceAddress.self,
+        RouteDomainFwActiveSourceFqdns.self,
+        RouteDomainFwActiveSourceGeo.self,
+        RouteDomainFwActiveSourceIdentity.self,
+        RouteDomainFwActiveSourceIdentitySubscriberGroup.self,
+        RouteDomainFwActiveSourceIdentitySubscriber.self,
+        RouteDomainFwActiveSourceIdentityUserGroup.self,
+        RouteDomainFwActiveSourceIdentityUser.self,
+        RouteDomainFwActiveSourcePort.self,
         RouteDomainFwEnforcedPolicyRule.self,
+        RouteDomainFwEnforcedPolicyRuleDestination.self,
+        RouteDomainFwEnforcedPolicyRuleDestinationAddress.self,
+        RouteDomainFwEnforcedPolicyRuleDestinationFqdns.self,
+        RouteDomainFwEnforcedPolicyRuleDestinationGeo.self,
+        RouteDomainFwEnforcedPolicyRuleDestinationPort.self,
+        RouteDomainFwEnforcedPolicyRuleIcmp.self,
+        RouteDomainFwEnforcedPolicyRuleSource.self,
+        RouteDomainFwEnforcedPolicyRuleSourceAddress.self,
+        RouteDomainFwEnforcedPolicyRuleSourceFqdns.self,
+        RouteDomainFwEnforcedPolicyRuleSourceGeo.self,
+        RouteDomainFwEnforcedPolicyRuleSourceIdentity.self,
+        RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup.self,
+        RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber.self,
+        RouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup.self,
+        RouteDomainFwEnforcedPolicyRuleSourceIdentityUser.self,
+        RouteDomainFwEnforcedPolicyRuleSourcePort.self,
         RouteDomainFwStagedPolicyRule.self,
+        RouteDomainFwStagedPolicyRuleDestination.self,
+        RouteDomainFwStagedPolicyRuleDestinationAddress.self,
+        RouteDomainFwStagedPolicyRuleDestinationFqdns.self,
+        RouteDomainFwStagedPolicyRuleDestinationGeo.self,
+        RouteDomainFwStagedPolicyRuleDestinationPort.self,
+        RouteDomainFwStagedPolicyRuleIcmp.self,
+        RouteDomainFwStagedPolicyRuleSource.self,
+        RouteDomainFwStagedPolicyRuleSourceAddress.self,
+        RouteDomainFwStagedPolicyRuleSourceFqdns.self,
+        RouteDomainFwStagedPolicyRuleSourceGeo.self,
+        RouteDomainFwStagedPolicyRuleSourceIdentity.self,
+        RouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup.self,
+        RouteDomainFwStagedPolicyRuleSourceIdentitySubscriber.self,
+        RouteDomainFwStagedPolicyRuleSourceIdentityUserGroup.self,
+        RouteDomainFwStagedPolicyRuleSourceIdentityUser.self,
+        RouteDomainFwStagedPolicyRuleSourcePort.self,
         RouteDomainSecurityNatRule.self,
+        RouteDomainSecurityNatRuleDestination.self,
+        RouteDomainSecurityNatRuleDestinationAddress.self,
+        RouteDomainSecurityNatRuleDestinationPort.self,
+        RouteDomainSecurityNatRuleSource.self,
+        RouteDomainSecurityNatRuleSourceAddress.self,
+        RouteDomainSecurityNatRuleSourcePort.self,
+        RouteDomainSecurityNatRuleTranslation.self,
         RouterAdvertisement.self,
         RouterAdvertisementPrefix.self,
         RoutingAccessList.self,
@@ -81,10 +150,46 @@ public enum Net {
         RoutingBfdMultihopPeer.self,
         RoutingBfdVlan.self,
         RoutingBgp.self,
+        RoutingBgpAddressFamily.self,
+        RoutingBgpAddressFamilyAggregateAddress.self,
+        RoutingBgpAddressFamilyDistance.self,
+        RoutingBgpAddressFamilyRedistribute.self,
+        RoutingBgpBestpath.self,
+        RoutingBgpBestpathMed.self,
+        RoutingBgpConfederation.self,
+        RoutingBgpDampening.self,
         RoutingBgpDistance.self,
+        RoutingBgpGracefulRestart.self,
+        RoutingBgpGracefulShutdown.self,
         RoutingBgpNeighbor.self,
+        RoutingBgpNeighborAddressFamily.self,
+        RoutingBgpNeighborAddressFamilyAttributeUnchanged.self,
+        RoutingBgpNeighborAddressFamilyCapability.self,
+        RoutingBgpNeighborAddressFamilyCapabilityOrf.self,
+        RoutingBgpNeighborAddressFamilyDefaultOriginate.self,
+        RoutingBgpNeighborAddressFamilyDistributeList.self,
+        RoutingBgpNeighborAddressFamilyFilterList.self,
+        RoutingBgpNeighborAddressFamilyMaximumPrefix.self,
+        RoutingBgpNeighborAddressFamilyPrefixList.self,
+        RoutingBgpNeighborAddressFamilyRouteMap.self,
+        RoutingBgpNeighborCapability.self,
+        RoutingBgpNeighborCapabilityNegotiate.self,
+        RoutingBgpNeighborGracefulShutdown.self,
         RoutingBgpNetwork.self,
         RoutingBgpPeerGroup.self,
+        RoutingBgpPeerGroupAddressFamily.self,
+        RoutingBgpPeerGroupAddressFamilyAttributeUnchanged.self,
+        RoutingBgpPeerGroupAddressFamilyCapability.self,
+        RoutingBgpPeerGroupAddressFamilyCapabilityOrf.self,
+        RoutingBgpPeerGroupAddressFamilyDefaultOriginate.self,
+        RoutingBgpPeerGroupAddressFamilyDistributeList.self,
+        RoutingBgpPeerGroupAddressFamilyFilterList.self,
+        RoutingBgpPeerGroupAddressFamilyMaximumPrefix.self,
+        RoutingBgpPeerGroupAddressFamilyPrefixList.self,
+        RoutingBgpPeerGroupAddressFamilyRouteMap.self,
+        RoutingBgpPeerGroupCapability.self,
+        RoutingBgpPeerGroupCapabilityNegotiate.self,
+        RoutingBgpPeerGroupGracefulShutdown.self,
         RoutingCommunityList.self,
         RoutingCommunityListEntry.self,
         RoutingDebug.self,
@@ -93,14 +198,86 @@ public enum Net {
         RoutingPrefixList.self,
         RoutingPrefixListEntry.self,
         RoutingProfileBgp.self,
+        RoutingProfileBgpMaxPaths.self,
+        RoutingProfileBgpNexthopTrigger.self,
+        RoutingProfileBgpRfc1771.self,
         RoutingRouteMap.self,
         RoutingRouteMapEntry.self,
+        RoutingRouteMapEntryMatch.self,
+        RoutingRouteMapEntryMatchCommunity.self,
+        RoutingRouteMapEntryMatchExtcommunity.self,
+        RoutingRouteMapEntryMatchIpv4.self,
+        RoutingRouteMapEntryMatchIpv4Address.self,
+        RoutingRouteMapEntryMatchIpv4NextHop.self,
+        RoutingRouteMapEntryMatchIpv4Peer.self,
+        RoutingRouteMapEntryMatchIpv6.self,
+        RoutingRouteMapEntryMatchIpv6Address.self,
+        RoutingRouteMapEntryMatchIpv6NextHop.self,
+        RoutingRouteMapEntryMatchIpv6Peer.self,
+        RoutingRouteMapEntrySet.self,
+        RoutingRouteMapEntrySetAggregator.self,
+        RoutingRouteMapEntrySetCommunity.self,
+        RoutingRouteMapEntrySetDampening.self,
+        RoutingRouteMapEntrySetExtcommunity.self,
+        RoutingRouteMapEntrySetIp.self,
+        RoutingRouteMapEntrySetIpNextHop.self,
+        RoutingRouteMapEntrySetIpv6.self,
+        RoutingRouteMapEntrySetIpv6NextHop.self,
+        RoutingRouteMapEntrySetMetric.self,
         RstCause.self,
         SelfObject.self,
         SelfAllow.self,
         SelfFwActive.self,
+        SelfFwActiveDestination.self,
+        SelfFwActiveDestinationAddress.self,
+        SelfFwActiveDestinationFqdns.self,
+        SelfFwActiveDestinationGeo.self,
+        SelfFwActiveDestinationPort.self,
+        SelfFwActiveIcmp.self,
+        SelfFwActiveSource.self,
+        SelfFwActiveSourceAddress.self,
+        SelfFwActiveSourceFqdns.self,
+        SelfFwActiveSourceGeo.self,
+        SelfFwActiveSourceIdentity.self,
+        SelfFwActiveSourceIdentitySubscriberGroup.self,
+        SelfFwActiveSourceIdentitySubscriber.self,
+        SelfFwActiveSourceIdentityUserGroup.self,
+        SelfFwActiveSourceIdentityUser.self,
+        SelfFwActiveSourcePort.self,
         SelfFwEnforcedPolicyRule.self,
+        SelfFwEnforcedPolicyRuleDestination.self,
+        SelfFwEnforcedPolicyRuleDestinationAddress.self,
+        SelfFwEnforcedPolicyRuleDestinationFqdns.self,
+        SelfFwEnforcedPolicyRuleDestinationGeo.self,
+        SelfFwEnforcedPolicyRuleDestinationPort.self,
+        SelfFwEnforcedPolicyRuleIcmp.self,
+        SelfFwEnforcedPolicyRuleSource.self,
+        SelfFwEnforcedPolicyRuleSourceAddress.self,
+        SelfFwEnforcedPolicyRuleSourceFqdns.self,
+        SelfFwEnforcedPolicyRuleSourceGeo.self,
+        SelfFwEnforcedPolicyRuleSourceIdentity.self,
+        SelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup.self,
+        SelfFwEnforcedPolicyRuleSourceIdentitySubscriber.self,
+        SelfFwEnforcedPolicyRuleSourceIdentityUserGroup.self,
+        SelfFwEnforcedPolicyRuleSourceIdentityUser.self,
+        SelfFwEnforcedPolicyRuleSourcePort.self,
         SelfFwStagedPolicyRule.self,
+        SelfFwStagedPolicyRuleDestination.self,
+        SelfFwStagedPolicyRuleDestinationAddress.self,
+        SelfFwStagedPolicyRuleDestinationFqdns.self,
+        SelfFwStagedPolicyRuleDestinationGeo.self,
+        SelfFwStagedPolicyRuleDestinationPort.self,
+        SelfFwStagedPolicyRuleIcmp.self,
+        SelfFwStagedPolicyRuleSource.self,
+        SelfFwStagedPolicyRuleSourceAddress.self,
+        SelfFwStagedPolicyRuleSourceFqdns.self,
+        SelfFwStagedPolicyRuleSourceGeo.self,
+        SelfFwStagedPolicyRuleSourceIdentity.self,
+        SelfFwStagedPolicyRuleSourceIdentitySubscriberGroup.self,
+        SelfFwStagedPolicyRuleSourceIdentitySubscriber.self,
+        SelfFwStagedPolicyRuleSourceIdentityUserGroup.self,
+        SelfFwStagedPolicyRuleSourceIdentityUser.self,
+        SelfFwStagedPolicyRuleSourcePort.self,
         ServicePolicy.self,
         SfcStats.self,
         SfcChain.self,
@@ -109,7 +286,11 @@ public enum Net {
         SfcSf.self,
         Stp.self,
         StpGlobals.self,
+        StpInterface.self,
+        StpTrunk.self,
         TimerPolicy.self,
+        TimerPolicyRule.self,
+        TimerPolicyRuleTimer.self,
         Trunk.self,
         TunnelsEndpoint.self,
         TunnelsEtherip.self,
@@ -131,6 +312,7 @@ public enum Net {
         VlanAllowed.self,
         VlanGroup.self,
         VlanInterface.self,
+        VlanSflow.self,
         Wccp.self,
         WccpService.self,
     ]
@@ -186,6 +368,69 @@ extension Net {
         /// fqdns.
         public var fqdns: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("fqdns") }
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Parts<BigipModel.Net.AddressListAddressList> {
+            get throws(BigipErrors.BigipError) { try _parts("address-lists") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Net.AddressListAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// geo.
+        public var geo: BigipModel.Parts<BigipModel.Net.AddressListGeo> {
+            get throws(BigipErrors.BigipError) { try _parts("geo") }
+        }
+    }
+
+    /// net/address-list/address-lists.
+    ///
+    /// Kind `net/address-list/address-lists`. Access: read.
+    public struct AddressListAddressList: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/address-list/address-lists"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+    }
+
+    /// net/address-list/addresses.
+    ///
+    /// Kind `net/address-list/addresses`. Access: read.
+    public struct AddressListAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/address-list/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+    }
+
+    /// net/address-list/geo.
+    ///
+    /// Kind `net/address-list/geo`. Access: read.
+    public struct AddressListGeo: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/address-list/geo"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
         }
     }
 
@@ -333,6 +578,72 @@ extension Net {
         /// traffic-priority-map.
         public var trafficPriorityMap: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("traffic-priority-map") }
+        }
+
+        /// categories.
+        public var categories: BigipModel.Parts<BigipModel.Net.BwcPolicyCategory> {
+            get throws(BigipErrors.BigipError) { try _parts("categories") }
+        }
+    }
+
+    /// net/bwc/policy/categories.
+    ///
+    /// Kind `net/bwc/policy/categories`. Access: read.
+    public struct BwcPolicyCategory: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/bwc/policy/categories"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// ip-tos. Default: `255`.
+        public var ipTos: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("ip-tos") }
+        }
+
+        /// link-qos. Default: `255`.
+        public var linkQos: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("link-qos") }
+        }
+
+        /// max-cat-rate.
+        public var maxCatRate: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-cat-rate") }
+        }
+
+        /// max-cat-rate-percentage.
+        public var maxCatRatePercentage: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-cat-rate-percentage") }
+        }
+
+        /// traffic-priority-map.
+        public var trafficPriorityMap: BigipModel.Net.BwcPriorityGroup? {
+            get throws(BigipErrors.BigipError) { try trafficPriorityMapLink?.target }
+        }
+
+        /// The link of `trafficPriorityMap`, with the name of its target. It does not follow the link.
+        public var trafficPriorityMapLink: BigipModel.Link<BigipModel.Net.BwcPriorityGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("traffic-priority-map") }
         }
     }
 
@@ -483,6 +794,32 @@ extension Net {
         public var dynamic: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("dynamic") }
         }
+
+        /// priority-classes.
+        public var priorityClasses: BigipModel.Parts<BigipModel.Net.BwcTrafficGroupPriorityClass> {
+            get throws(BigipErrors.BigipError) { try _parts("priority-classes") }
+        }
+    }
+
+    /// net/bwc/traffic-group/priority-classes.
+    ///
+    /// Kind `net/bwc/traffic-group/priority-classes`. Access: read.
+    public struct BwcTrafficGroupPriorityClass: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/bwc/traffic-group/priority-classes"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// weight-percentage.
+        public var weightPercentage: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("weight-percentage") }
+        }
     }
 
     /// net/clone-stats.
@@ -554,6 +891,32 @@ extension Net {
         /// tmm.
         public var tmm: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("tmm") }
+        }
+
+        /// api-raw-values.
+        public var apiRawValues: BigipModel.Net.CmetricsApiRawValues? {
+            get throws(BigipErrors.BigipError) { try _blocks("api-raw-values").first }
+        }
+    }
+
+    /// net/cmetrics/api-raw-values.
+    ///
+    /// Kind `net/cmetrics/api-raw-values`. Access: read.
+    public struct CmetricsApiRawValues: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/cmetrics/api-raw-values"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// api-anonymous.
+        public var apiAnonymous: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("api-anonymous") }
         }
     }
 
@@ -1012,6 +1375,11 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _word("qname-minimisation") }
         }
 
+        /// forward-zones.
+        public var forwardZones: BigipModel.Parts<BigipModel.Net.DnsResolverForwardZone> {
+            get throws(BigipErrors.BigipError) { try _parts("forward-zones") }
+        }
+
         /// The words of `qname-minimisation`.
         public enum QnameMinimisation: BigipModel.Word {
             /// `no`
@@ -1040,6 +1408,43 @@ extension Net {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// net/dns-resolver/forward-zones.
+    ///
+    /// Kind `net/dns-resolver/forward-zones`. Access: read.
+    public struct DnsResolverForwardZone: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/dns-resolver/forward-zones"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// nameservers.
+        public var nameservers: BigipModel.Parts<BigipModel.Net.DnsResolverForwardZoneNameserver> {
+            get throws(BigipErrors.BigipError) { try _parts("nameservers") }
+        }
+    }
+
+    /// net/dns-resolver/forward-zones/nameservers.
+    ///
+    /// Kind `net/dns-resolver/forward-zones/nameservers`. Access: read.
+    public struct DnsResolverForwardZoneNameserver: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/dns-resolver/forward-zones/nameservers"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
         }
     }
 
@@ -1581,6 +1986,62 @@ extension Net {
         public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
+
+        /// records.
+        public var records: BigipModel.Parts<BigipModel.Net.FdbVlanRecord> {
+            get throws(BigipErrors.BigipError) { try _parts("records") }
+        }
+    }
+
+    /// net/fdb/vlan/records.
+    ///
+    /// Kind `net/fdb/vlan/records`. Access: read.
+    public struct FdbVlanRecord: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/fdb/vlan/records"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// interface.
+        public var interface: BigipModel.Net.Interface? {
+            get throws(BigipErrors.BigipError) { try interfaceLink?.target }
+        }
+
+        /// The link of `interface`, with the name of its target. It does not follow the link.
+        public var interfaceLink: BigipModel.Link<BigipModel.Net.Interface>? {
+            get throws(BigipErrors.BigipError) { try _link("interface") }
+        }
+
+        /// trunk.
+        public var trunk: BigipModel.Net.Trunk? {
+            get throws(BigipErrors.BigipError) { try trunkLink?.target }
+        }
+
+        /// The link of `trunk`, with the name of its target. It does not follow the link.
+        public var trunkLink: BigipModel.Link<BigipModel.Net.Trunk>? {
+            get throws(BigipErrors.BigipError) { try _link("trunk") }
+        }
     }
 
     /// net/ike-evt-stat.
@@ -1808,6 +2269,11 @@ extension Net {
         /// span-mode.
         public var spanMode: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("span-mode") }
+        }
+
+        /// sflow.
+        public var sflow: BigipModel.Net.InterfaceSflow? {
+            get throws(BigipErrors.BigipError) { try _blocks("sflow").first }
         }
 
         /// The words of `bundle`.
@@ -2180,6 +2646,32 @@ extension Net {
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+    }
+
+    /// net/interface/sflow.
+    ///
+    /// Kind `net/interface/sflow`. Access: read.
+    public struct InterfaceSflow: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/interface/sflow"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// poll-interval. Default: `0`.
+        public var pollInterval: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("poll-interval") }
+        }
+
+        /// poll-interval-global. Default: `yes`.
+        public var pollIntervalGlobal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("poll-interval-global") }
         }
     }
 
@@ -3303,6 +3795,32 @@ extension Net {
         public var trafficSelectorLink: BigipModel.Link<BigipModel.Net.IpsecTrafficSelector>? {
             get throws(BigipErrors.BigipError) { try _link("traffic-selector") }
         }
+
+        /// api-raw-values.
+        public var apiRawValues: BigipModel.Net.IpsecIkeSaApiRawValues? {
+            get throws(BigipErrors.BigipError) { try _blocks("api-raw-values").first }
+        }
+    }
+
+    /// net/ipsec/ike-sa/api-raw-values.
+    ///
+    /// Kind `net/ipsec/ike-sa/api-raw-values`. Access: read.
+    public struct IpsecIkeSaApiRawValues: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/ipsec/ike-sa/api-raw-values"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// api-anonymous.
+        public var apiAnonymous: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("api-anonymous") }
+        }
     }
 
     /// net/ipsec/ipsec-policy.
@@ -3773,6 +4291,32 @@ extension Net {
         /// The link of `trafficSelector`, with the name of its target. It does not follow the link.
         public var trafficSelectorLink: BigipModel.Link<BigipModel.Net.IpsecTrafficSelector>? {
             get throws(BigipErrors.BigipError) { try _link("traffic-selector") }
+        }
+
+        /// api-raw-values.
+        public var apiRawValues: BigipModel.Net.IpsecIpsecSaApiRawValues? {
+            get throws(BigipErrors.BigipError) { try _blocks("api-raw-values").first }
+        }
+    }
+
+    /// net/ipsec/ipsec-sa/api-raw-values.
+    ///
+    /// Kind `net/ipsec/ipsec-sa/api-raw-values`. Access: read.
+    public struct IpsecIpsecSaApiRawValues: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/ipsec/ipsec-sa/api-raw-values"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// api-anonymous.
+        public var apiAnonymous: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("api-anonymous") }
         }
     }
 
@@ -4640,6 +5184,48 @@ extension Net {
         /// description.
         public var description: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Parts<BigipModel.Net.PortListPortList> {
+            get throws(BigipErrors.BigipError) { try _parts("port-lists") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Net.PortListPort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+    }
+
+    /// net/port-list/port-lists.
+    ///
+    /// Kind `net/port-list/port-lists`. Access: read.
+    public struct PortListPortList: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/port-list/port-lists"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+    }
+
+    /// net/port-list/ports.
+    ///
+    /// Kind `net/port-list/ports`. Access: read.
+    public struct PortListPort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/port-list/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
         }
     }
 
@@ -5552,6 +6138,522 @@ extension Net {
         public var virtualServer: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("virtual-server") }
         }
+
+        /// destination.
+        public var destination: BigipModel.Net.RouteDomainFwActiveDestination? {
+            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+        }
+
+        /// source.
+        public var source: BigipModel.Net.RouteDomainFwActiveSource? {
+            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+        }
+
+        /// icmp.
+        public var icmp: BigipModel.Parts<BigipModel.Net.RouteDomainFwActiveIcmp> {
+            get throws(BigipErrors.BigipError) { try _parts("icmp") }
+        }
+    }
+
+    /// net/route-domain/fw-active/destination.
+    ///
+    /// Kind `net/route-domain/fw-active/destination`. Access: read.
+    public struct RouteDomainFwActiveDestination: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-active/destination"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("address-lists") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("port-lists") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Net.RouteDomainFwActiveDestinationAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// fqdns.
+        public var fqdns: BigipModel.Parts<BigipModel.Net.RouteDomainFwActiveDestinationFqdns> {
+            get throws(BigipErrors.BigipError) { try _parts("fqdns") }
+        }
+
+        /// geo.
+        public var geo: BigipModel.Parts<BigipModel.Net.RouteDomainFwActiveDestinationGeo> {
+            get throws(BigipErrors.BigipError) { try _parts("geo") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Net.RouteDomainFwActiveDestinationPort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+    }
+
+    /// net/route-domain/fw-active/destination/addresses.
+    ///
+    /// Kind `net/route-domain/fw-active/destination/addresses`. Access: read.
+    public struct RouteDomainFwActiveDestinationAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-active/destination/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-active/destination/fqdns.
+    ///
+    /// Kind `net/route-domain/fw-active/destination/fqdns`. Access: read.
+    public struct RouteDomainFwActiveDestinationFqdns: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-active/destination/fqdns"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-active/destination/geo.
+    ///
+    /// Kind `net/route-domain/fw-active/destination/geo`. Access: read.
+    public struct RouteDomainFwActiveDestinationGeo: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-active/destination/geo"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-active/destination/ports.
+    ///
+    /// Kind `net/route-domain/fw-active/destination/ports`. Access: read.
+    public struct RouteDomainFwActiveDestinationPort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-active/destination/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-active/icmp.
+    ///
+    /// Kind `net/route-domain/fw-active/icmp`. Access: read.
+    public struct RouteDomainFwActiveIcmp: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-active/icmp"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-active/source.
+    ///
+    /// Kind `net/route-domain/fw-active/source`. Access: read.
+    public struct RouteDomainFwActiveSource: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-active/source"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("address-lists") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("port-lists") }
+        }
+
+        /// vlans.
+        public var vlans: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("vlans") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Net.RouteDomainFwActiveSourceAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// fqdns.
+        public var fqdns: BigipModel.Parts<BigipModel.Net.RouteDomainFwActiveSourceFqdns> {
+            get throws(BigipErrors.BigipError) { try _parts("fqdns") }
+        }
+
+        /// geo.
+        public var geo: BigipModel.Parts<BigipModel.Net.RouteDomainFwActiveSourceGeo> {
+            get throws(BigipErrors.BigipError) { try _parts("geo") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Net.RouteDomainFwActiveSourcePort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+
+        /// identity.
+        public var identity: BigipModel.Net.RouteDomainFwActiveSourceIdentity? {
+            get throws(BigipErrors.BigipError) { try _blocks("identity").first }
+        }
+    }
+
+    /// net/route-domain/fw-active/source/addresses.
+    ///
+    /// Kind `net/route-domain/fw-active/source/addresses`. Access: read.
+    public struct RouteDomainFwActiveSourceAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-active/source/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-active/source/fqdns.
+    ///
+    /// Kind `net/route-domain/fw-active/source/fqdns`. Access: read.
+    public struct RouteDomainFwActiveSourceFqdns: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-active/source/fqdns"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-active/source/geo.
+    ///
+    /// Kind `net/route-domain/fw-active/source/geo`. Access: read.
+    public struct RouteDomainFwActiveSourceGeo: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-active/source/geo"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-active/source/identity.
+    ///
+    /// Kind `net/route-domain/fw-active/source/identity`. Access: read.
+    public struct RouteDomainFwActiveSourceIdentity: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-active/source/identity"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// subscriber-groups.
+        public var subscriberGroups: BigipModel.Parts<BigipModel.Net.RouteDomainFwActiveSourceIdentitySubscriberGroup> {
+            get throws(BigipErrors.BigipError) { try _parts("subscriber-groups") }
+        }
+
+        /// subscribers.
+        public var subscribers: BigipModel.Parts<BigipModel.Net.RouteDomainFwActiveSourceIdentitySubscriber> {
+            get throws(BigipErrors.BigipError) { try _parts("subscribers") }
+        }
+
+        /// user-groups.
+        public var userGroups: BigipModel.Parts<BigipModel.Net.RouteDomainFwActiveSourceIdentityUserGroup> {
+            get throws(BigipErrors.BigipError) { try _parts("user-groups") }
+        }
+
+        /// users.
+        public var users: BigipModel.Parts<BigipModel.Net.RouteDomainFwActiveSourceIdentityUser> {
+            get throws(BigipErrors.BigipError) { try _parts("users") }
+        }
+    }
+
+    /// net/route-domain/fw-active/source/identity/subscriber-groups.
+    ///
+    /// Kind `net/route-domain/fw-active/source/identity/subscriber-groups`. Access: read.
+    public struct RouteDomainFwActiveSourceIdentitySubscriberGroup: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-active/source/identity/subscriber-groups"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-active/source/identity/subscribers.
+    ///
+    /// Kind `net/route-domain/fw-active/source/identity/subscribers`. Access: read.
+    public struct RouteDomainFwActiveSourceIdentitySubscriber: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-active/source/identity/subscribers"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-active/source/identity/user-groups.
+    ///
+    /// Kind `net/route-domain/fw-active/source/identity/user-groups`. Access: read.
+    public struct RouteDomainFwActiveSourceIdentityUserGroup: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-active/source/identity/user-groups"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-active/source/identity/users.
+    ///
+    /// Kind `net/route-domain/fw-active/source/identity/users`. Access: read.
+    public struct RouteDomainFwActiveSourceIdentityUser: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-active/source/identity/users"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-active/source/ports.
+    ///
+    /// Kind `net/route-domain/fw-active/source/ports`. Access: read.
+    public struct RouteDomainFwActiveSourcePort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-active/source/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
     }
 
     /// net/route-domain/fw-enforced-policy-rules.
@@ -5642,6 +6744,525 @@ extension Net {
         /// virtual-server.
         public var virtualServer: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("virtual-server") }
+        }
+
+        /// destination.
+        public var destination: BigipModel.Net.RouteDomainFwEnforcedPolicyRuleDestination? {
+            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+        }
+
+        /// source.
+        public var source: BigipModel.Net.RouteDomainFwEnforcedPolicyRuleSource? {
+            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+        }
+
+        /// icmp.
+        public var icmp: BigipModel.Parts<BigipModel.Net.RouteDomainFwEnforcedPolicyRuleIcmp> {
+            get throws(BigipErrors.BigipError) { try _parts("icmp") }
+        }
+    }
+
+    /// net/route-domain/fw-enforced-policy-rules/destination.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/destination`. Access: read.
+    public struct RouteDomainFwEnforcedPolicyRuleDestination: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-enforced-policy-rules/destination"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("address-lists") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("port-lists") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Net.RouteDomainFwEnforcedPolicyRuleDestinationAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// fqdns.
+        public var fqdns: BigipModel.Parts<BigipModel.Net.RouteDomainFwEnforcedPolicyRuleDestinationFqdns> {
+            get throws(BigipErrors.BigipError) { try _parts("fqdns") }
+        }
+
+        /// geo.
+        public var geo: BigipModel.Parts<BigipModel.Net.RouteDomainFwEnforcedPolicyRuleDestinationGeo> {
+            get throws(BigipErrors.BigipError) { try _parts("geo") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Net.RouteDomainFwEnforcedPolicyRuleDestinationPort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+    }
+
+    /// net/route-domain/fw-enforced-policy-rules/destination/addresses.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/destination/addresses`. Access: read.
+    public struct RouteDomainFwEnforcedPolicyRuleDestinationAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-enforced-policy-rules/destination/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-enforced-policy-rules/destination/fqdns.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/destination/fqdns`. Access: read.
+    public struct RouteDomainFwEnforcedPolicyRuleDestinationFqdns: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-enforced-policy-rules/destination/fqdns"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-enforced-policy-rules/destination/geo.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/destination/geo`. Access: read.
+    public struct RouteDomainFwEnforcedPolicyRuleDestinationGeo: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-enforced-policy-rules/destination/geo"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-enforced-policy-rules/destination/ports.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/destination/ports`. Access: read.
+    public struct RouteDomainFwEnforcedPolicyRuleDestinationPort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-enforced-policy-rules/destination/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-enforced-policy-rules/icmp.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/icmp`. Access: read.
+    public struct RouteDomainFwEnforcedPolicyRuleIcmp: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-enforced-policy-rules/icmp"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-enforced-policy-rules/source.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/source`. Access: read.
+    public struct RouteDomainFwEnforcedPolicyRuleSource: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-enforced-policy-rules/source"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("address-lists") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("port-lists") }
+        }
+
+        /// vlans.
+        public var vlans: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("vlans") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Net.RouteDomainFwEnforcedPolicyRuleSourceAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// fqdns.
+        public var fqdns: BigipModel.Parts<BigipModel.Net.RouteDomainFwEnforcedPolicyRuleSourceFqdns> {
+            get throws(BigipErrors.BigipError) { try _parts("fqdns") }
+        }
+
+        /// geo.
+        public var geo: BigipModel.Parts<BigipModel.Net.RouteDomainFwEnforcedPolicyRuleSourceGeo> {
+            get throws(BigipErrors.BigipError) { try _parts("geo") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Net.RouteDomainFwEnforcedPolicyRuleSourcePort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+
+        /// identity.
+        public var identity: BigipModel.Net.RouteDomainFwEnforcedPolicyRuleSourceIdentity? {
+            get throws(BigipErrors.BigipError) { try _blocks("identity").first }
+        }
+    }
+
+    /// net/route-domain/fw-enforced-policy-rules/source/addresses.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/source/addresses`. Access: read.
+    public struct RouteDomainFwEnforcedPolicyRuleSourceAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-enforced-policy-rules/source/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-enforced-policy-rules/source/fqdns.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/source/fqdns`. Access: read.
+    public struct RouteDomainFwEnforcedPolicyRuleSourceFqdns: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-enforced-policy-rules/source/fqdns"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-enforced-policy-rules/source/geo.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/source/geo`. Access: read.
+    public struct RouteDomainFwEnforcedPolicyRuleSourceGeo: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-enforced-policy-rules/source/geo"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-enforced-policy-rules/source/identity.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/source/identity`. Access: read.
+    public struct RouteDomainFwEnforcedPolicyRuleSourceIdentity: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-enforced-policy-rules/source/identity"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// subscriber-groups.
+        public var subscriberGroups:
+            BigipModel.Parts<BigipModel.Net.RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup>
+        {
+            get throws(BigipErrors.BigipError) { try _parts("subscriber-groups") }
+        }
+
+        /// subscribers.
+        public var subscribers: BigipModel.Parts<BigipModel.Net.RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber>
+        {
+            get throws(BigipErrors.BigipError) { try _parts("subscribers") }
+        }
+
+        /// user-groups.
+        public var userGroups: BigipModel.Parts<BigipModel.Net.RouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup> {
+            get throws(BigipErrors.BigipError) { try _parts("user-groups") }
+        }
+
+        /// users.
+        public var users: BigipModel.Parts<BigipModel.Net.RouteDomainFwEnforcedPolicyRuleSourceIdentityUser> {
+            get throws(BigipErrors.BigipError) { try _parts("users") }
+        }
+    }
+
+    /// net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups`. Access: read.
+    public struct RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-enforced-policy-rules/source/identity/subscribers.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/source/identity/subscribers`. Access: read.
+    public struct RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-enforced-policy-rules/source/identity/subscribers"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-enforced-policy-rules/source/identity/user-groups.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/source/identity/user-groups`. Access: read.
+    public struct RouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-enforced-policy-rules/source/identity/user-groups"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-enforced-policy-rules/source/identity/users.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/source/identity/users`. Access: read.
+    public struct RouteDomainFwEnforcedPolicyRuleSourceIdentityUser: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-enforced-policy-rules/source/identity/users"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-enforced-policy-rules/source/ports.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/source/ports`. Access: read.
+    public struct RouteDomainFwEnforcedPolicyRuleSourcePort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-enforced-policy-rules/source/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
         }
     }
 
@@ -5734,6 +7355,524 @@ extension Net {
         public var virtualServer: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("virtual-server") }
         }
+
+        /// destination.
+        public var destination: BigipModel.Net.RouteDomainFwStagedPolicyRuleDestination? {
+            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+        }
+
+        /// source.
+        public var source: BigipModel.Net.RouteDomainFwStagedPolicyRuleSource? {
+            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+        }
+
+        /// icmp.
+        public var icmp: BigipModel.Parts<BigipModel.Net.RouteDomainFwStagedPolicyRuleIcmp> {
+            get throws(BigipErrors.BigipError) { try _parts("icmp") }
+        }
+    }
+
+    /// net/route-domain/fw-staged-policy-rules/destination.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/destination`. Access: read.
+    public struct RouteDomainFwStagedPolicyRuleDestination: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-staged-policy-rules/destination"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("address-lists") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("port-lists") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Net.RouteDomainFwStagedPolicyRuleDestinationAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// fqdns.
+        public var fqdns: BigipModel.Parts<BigipModel.Net.RouteDomainFwStagedPolicyRuleDestinationFqdns> {
+            get throws(BigipErrors.BigipError) { try _parts("fqdns") }
+        }
+
+        /// geo.
+        public var geo: BigipModel.Parts<BigipModel.Net.RouteDomainFwStagedPolicyRuleDestinationGeo> {
+            get throws(BigipErrors.BigipError) { try _parts("geo") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Net.RouteDomainFwStagedPolicyRuleDestinationPort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+    }
+
+    /// net/route-domain/fw-staged-policy-rules/destination/addresses.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/destination/addresses`. Access: read.
+    public struct RouteDomainFwStagedPolicyRuleDestinationAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-staged-policy-rules/destination/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-staged-policy-rules/destination/fqdns.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/destination/fqdns`. Access: read.
+    public struct RouteDomainFwStagedPolicyRuleDestinationFqdns: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-staged-policy-rules/destination/fqdns"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-staged-policy-rules/destination/geo.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/destination/geo`. Access: read.
+    public struct RouteDomainFwStagedPolicyRuleDestinationGeo: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-staged-policy-rules/destination/geo"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-staged-policy-rules/destination/ports.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/destination/ports`. Access: read.
+    public struct RouteDomainFwStagedPolicyRuleDestinationPort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-staged-policy-rules/destination/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-staged-policy-rules/icmp.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/icmp`. Access: read.
+    public struct RouteDomainFwStagedPolicyRuleIcmp: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-staged-policy-rules/icmp"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-staged-policy-rules/source.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/source`. Access: read.
+    public struct RouteDomainFwStagedPolicyRuleSource: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-staged-policy-rules/source"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("address-lists") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("port-lists") }
+        }
+
+        /// vlans.
+        public var vlans: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("vlans") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Net.RouteDomainFwStagedPolicyRuleSourceAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// fqdns.
+        public var fqdns: BigipModel.Parts<BigipModel.Net.RouteDomainFwStagedPolicyRuleSourceFqdns> {
+            get throws(BigipErrors.BigipError) { try _parts("fqdns") }
+        }
+
+        /// geo.
+        public var geo: BigipModel.Parts<BigipModel.Net.RouteDomainFwStagedPolicyRuleSourceGeo> {
+            get throws(BigipErrors.BigipError) { try _parts("geo") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Net.RouteDomainFwStagedPolicyRuleSourcePort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+
+        /// identity.
+        public var identity: BigipModel.Net.RouteDomainFwStagedPolicyRuleSourceIdentity? {
+            get throws(BigipErrors.BigipError) { try _blocks("identity").first }
+        }
+    }
+
+    /// net/route-domain/fw-staged-policy-rules/source/addresses.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/source/addresses`. Access: read.
+    public struct RouteDomainFwStagedPolicyRuleSourceAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-staged-policy-rules/source/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-staged-policy-rules/source/fqdns.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/source/fqdns`. Access: read.
+    public struct RouteDomainFwStagedPolicyRuleSourceFqdns: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-staged-policy-rules/source/fqdns"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-staged-policy-rules/source/geo.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/source/geo`. Access: read.
+    public struct RouteDomainFwStagedPolicyRuleSourceGeo: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-staged-policy-rules/source/geo"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-staged-policy-rules/source/identity.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/source/identity`. Access: read.
+    public struct RouteDomainFwStagedPolicyRuleSourceIdentity: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-staged-policy-rules/source/identity"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// subscriber-groups.
+        public var subscriberGroups:
+            BigipModel.Parts<BigipModel.Net.RouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup>
+        {
+            get throws(BigipErrors.BigipError) { try _parts("subscriber-groups") }
+        }
+
+        /// subscribers.
+        public var subscribers: BigipModel.Parts<BigipModel.Net.RouteDomainFwStagedPolicyRuleSourceIdentitySubscriber> {
+            get throws(BigipErrors.BigipError) { try _parts("subscribers") }
+        }
+
+        /// user-groups.
+        public var userGroups: BigipModel.Parts<BigipModel.Net.RouteDomainFwStagedPolicyRuleSourceIdentityUserGroup> {
+            get throws(BigipErrors.BigipError) { try _parts("user-groups") }
+        }
+
+        /// users.
+        public var users: BigipModel.Parts<BigipModel.Net.RouteDomainFwStagedPolicyRuleSourceIdentityUser> {
+            get throws(BigipErrors.BigipError) { try _parts("users") }
+        }
+    }
+
+    /// net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups`. Access: read.
+    public struct RouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-staged-policy-rules/source/identity/subscribers.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/source/identity/subscribers`. Access: read.
+    public struct RouteDomainFwStagedPolicyRuleSourceIdentitySubscriber: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-staged-policy-rules/source/identity/subscribers"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-staged-policy-rules/source/identity/user-groups.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/source/identity/user-groups`. Access: read.
+    public struct RouteDomainFwStagedPolicyRuleSourceIdentityUserGroup: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-staged-policy-rules/source/identity/user-groups"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-staged-policy-rules/source/identity/users.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/source/identity/users`. Access: read.
+    public struct RouteDomainFwStagedPolicyRuleSourceIdentityUser: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-staged-policy-rules/source/identity/users"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/fw-staged-policy-rules/source/ports.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/source/ports`. Access: read.
+    public struct RouteDomainFwStagedPolicyRuleSourcePort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/fw-staged-policy-rules/source/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
     }
 
     /// net/route-domain/security-nat-rules.
@@ -5789,6 +7928,248 @@ extension Net {
         /// status. Default: `enabled`.
         public var status: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("status") }
+        }
+
+        /// destination.
+        public var destination: BigipModel.Net.RouteDomainSecurityNatRuleDestination? {
+            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+        }
+
+        /// source.
+        public var source: BigipModel.Net.RouteDomainSecurityNatRuleSource? {
+            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+        }
+
+        /// translation.
+        public var translation: BigipModel.Net.RouteDomainSecurityNatRuleTranslation? {
+            get throws(BigipErrors.BigipError) { try _blocks("translation").first }
+        }
+    }
+
+    /// net/route-domain/security-nat-rules/destination.
+    ///
+    /// Kind `net/route-domain/security-nat-rules/destination`. Access: read.
+    public struct RouteDomainSecurityNatRuleDestination: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/security-nat-rules/destination"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("address-lists") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("port-lists") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Net.RouteDomainSecurityNatRuleDestinationAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Net.RouteDomainSecurityNatRuleDestinationPort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+    }
+
+    /// net/route-domain/security-nat-rules/destination/addresses.
+    ///
+    /// Kind `net/route-domain/security-nat-rules/destination/addresses`. Access: read.
+    public struct RouteDomainSecurityNatRuleDestinationAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/security-nat-rules/destination/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/security-nat-rules/destination/ports.
+    ///
+    /// Kind `net/route-domain/security-nat-rules/destination/ports`. Access: read.
+    public struct RouteDomainSecurityNatRuleDestinationPort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/security-nat-rules/destination/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/security-nat-rules/source.
+    ///
+    /// Kind `net/route-domain/security-nat-rules/source`. Access: read.
+    public struct RouteDomainSecurityNatRuleSource: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/security-nat-rules/source"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("address-lists") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("port-lists") }
+        }
+
+        /// vlans.
+        public var vlans: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("vlans") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Net.RouteDomainSecurityNatRuleSourceAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Net.RouteDomainSecurityNatRuleSourcePort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+    }
+
+    /// net/route-domain/security-nat-rules/source/addresses.
+    ///
+    /// Kind `net/route-domain/security-nat-rules/source/addresses`. Access: read.
+    public struct RouteDomainSecurityNatRuleSourceAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/security-nat-rules/source/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/security-nat-rules/source/ports.
+    ///
+    /// Kind `net/route-domain/security-nat-rules/source/ports`. Access: read.
+    public struct RouteDomainSecurityNatRuleSourcePort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/security-nat-rules/source/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/route-domain/security-nat-rules/translation.
+    ///
+    /// Kind `net/route-domain/security-nat-rules/translation`. Access: read.
+    public struct RouteDomainSecurityNatRuleTranslation: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/route-domain/security-nat-rules/translation"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// destination.
+        public var destination: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("destination") }
+        }
+
+        /// source.
+        public var source: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("source") }
         }
     }
 
@@ -6430,6 +8811,324 @@ extension Net {
         public var viewValue: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("view") }
         }
+
+        /// address-family.
+        public var addressFamily: BigipModel.Parts<BigipModel.Net.RoutingBgpAddressFamily> {
+            get throws(BigipErrors.BigipError) { try _parts("address-family") }
+        }
+
+        /// bestpath.
+        public var bestpath: BigipModel.Net.RoutingBgpBestpath? {
+            get throws(BigipErrors.BigipError) { try _blocks("bestpath").first }
+        }
+
+        /// confederation.
+        public var confederation: BigipModel.Net.RoutingBgpConfederation? {
+            get throws(BigipErrors.BigipError) { try _blocks("confederation").first }
+        }
+
+        /// dampening.
+        public var dampening: BigipModel.Net.RoutingBgpDampening? {
+            get throws(BigipErrors.BigipError) { try _blocks("dampening").first }
+        }
+
+        /// graceful-restart.
+        public var gracefulRestart: BigipModel.Net.RoutingBgpGracefulRestart? {
+            get throws(BigipErrors.BigipError) { try _blocks("graceful-restart").first }
+        }
+
+        /// graceful-shutdown.
+        public var gracefulShutdown: BigipModel.Net.RoutingBgpGracefulShutdown? {
+            get throws(BigipErrors.BigipError) { try _blocks("graceful-shutdown").first }
+        }
+    }
+
+    /// net/routing/bgp/address-family.
+    ///
+    /// Kind `net/routing/bgp/address-family`. Access: read.
+    public struct RoutingBgpAddressFamily: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/address-family"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// auto-summary.
+        public var autoSummary: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("auto-summary") }
+        }
+
+        /// network-synchronization.
+        public var networkSynchronization: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("network-synchronization") }
+        }
+
+        /// aggregate-address.
+        public var aggregateAddress: BigipModel.Parts<BigipModel.Net.RoutingBgpAddressFamilyAggregateAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("aggregate-address") }
+        }
+
+        /// distance.
+        public var distance: BigipModel.Net.RoutingBgpAddressFamilyDistance? {
+            get throws(BigipErrors.BigipError) { try _blocks("distance").first }
+        }
+
+        /// redistribute.
+        public var redistribute: BigipModel.Parts<BigipModel.Net.RoutingBgpAddressFamilyRedistribute> {
+            get throws(BigipErrors.BigipError) { try _parts("redistribute") }
+        }
+    }
+
+    /// net/routing/bgp/address-family/aggregate-address.
+    ///
+    /// Kind `net/routing/bgp/address-family/aggregate-address`. Access: read.
+    public struct RoutingBgpAddressFamilyAggregateAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/address-family/aggregate-address"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// as-set.
+        public var asSet: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("as-set") }
+        }
+
+        /// summary-only.
+        public var summaryOnly: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("summary-only") }
+        }
+    }
+
+    /// net/routing/bgp/address-family/distance.
+    ///
+    /// Kind `net/routing/bgp/address-family/distance`. Access: read.
+    public struct RoutingBgpAddressFamilyDistance: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/address-family/distance"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// external.
+        public var external: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("external") }
+        }
+
+        /// internal.
+        public var internal_: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("internal") }
+        }
+
+        /// local.
+        public var local: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("local") }
+        }
+    }
+
+    /// net/routing/bgp/address-family/redistribute.
+    ///
+    /// Kind `net/routing/bgp/address-family/redistribute`. Access: read.
+    public struct RoutingBgpAddressFamilyRedistribute: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/address-family/redistribute"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// route-map.
+        public var routeMap: BigipModel.Net.RoutingRouteMap? {
+            get throws(BigipErrors.BigipError) { try routeMapLink?.target }
+        }
+
+        /// The link of `routeMap`, with the name of its target. It does not follow the link.
+        public var routeMapLink: BigipModel.Link<BigipModel.Net.RoutingRouteMap>? {
+            get throws(BigipErrors.BigipError) { try _link("route-map") }
+        }
+    }
+
+    /// net/routing/bgp/bestpath.
+    ///
+    /// Kind `net/routing/bgp/bestpath`. Access: read.
+    public struct RoutingBgpBestpath: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/bestpath"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// as-path-ignore.
+        public var asPathIgnore: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("as-path-ignore") }
+        }
+
+        /// compare-confed-aspath.
+        public var compareConfedAspath: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("compare-confed-aspath") }
+        }
+
+        /// compare-originator-id.
+        public var compareOriginatorId: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("compare-originator-id") }
+        }
+
+        /// compare-routerid.
+        public var compareRouterid: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("compare-routerid") }
+        }
+
+        /// tie-break-on-age.
+        public var tieBreakOnAge: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("tie-break-on-age") }
+        }
+
+        /// med.
+        public var med: BigipModel.Net.RoutingBgpBestpathMed? {
+            get throws(BigipErrors.BigipError) { try _blocks("med").first }
+        }
+    }
+
+    /// net/routing/bgp/bestpath/med.
+    ///
+    /// Kind `net/routing/bgp/bestpath/med`. Access: read.
+    public struct RoutingBgpBestpathMed: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/bestpath/med"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// confed.
+        public var confed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("confed") }
+        }
+
+        /// missing-as-worst.
+        public var missingAsWorst: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("missing-as-worst") }
+        }
+
+        /// remove-recv-med.
+        public var removeRecvMed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("remove-recv-med") }
+        }
+
+        /// remove-send-med.
+        public var removeSendMed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("remove-send-med") }
+        }
+    }
+
+    /// net/routing/bgp/confederation.
+    ///
+    /// Kind `net/routing/bgp/confederation`. Access: read.
+    public struct RoutingBgpConfederation: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/confederation"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// identifier.
+        public var identifier: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("identifier") }
+        }
+
+        /// peers.
+        public var peers: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("peers") }
+        }
+    }
+
+    /// net/routing/bgp/dampening.
+    ///
+    /// Kind `net/routing/bgp/dampening`. Access: read.
+    public struct RoutingBgpDampening: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/dampening"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// reachability-half-life.
+        public var reachabilityHalfLife: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("reachability-half-life") }
+        }
+
+        /// reuse.
+        public var reuse: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("reuse") }
+        }
+
+        /// route-map.
+        public var routeMap: BigipModel.Net.RoutingRouteMap? {
+            get throws(BigipErrors.BigipError) { try routeMapLink?.target }
+        }
+
+        /// The link of `routeMap`, with the name of its target. It does not follow the link.
+        public var routeMapLink: BigipModel.Link<BigipModel.Net.RoutingRouteMap>? {
+            get throws(BigipErrors.BigipError) { try _link("route-map") }
+        }
+
+        /// state.
+        public var state: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("state") }
+        }
+
+        /// suppress.
+        public var suppress: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("suppress") }
+        }
+
+        /// suppress-max.
+        public var suppressMax: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("suppress-max") }
+        }
+
+        /// unreachability-half-life.
+        public var unreachabilityHalfLife: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("unreachability-half-life") }
+        }
     }
 
     /// net/routing/bgp/distance.
@@ -6460,6 +9159,68 @@ extension Net {
         /// distance.
         public var distance: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("distance") }
+        }
+    }
+
+    /// net/routing/bgp/graceful-restart.
+    ///
+    /// Kind `net/routing/bgp/graceful-restart`. Access: read.
+    public struct RoutingBgpGracefulRestart: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/graceful-restart"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// graceful-reset.
+        public var gracefulReset: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("graceful-reset") }
+        }
+
+        /// restart-time.
+        public var restartTime: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("restart-time") }
+        }
+
+        /// stalepath-time.
+        public var stalepathTime: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("stalepath-time") }
+        }
+    }
+
+    /// net/routing/bgp/graceful-shutdown.
+    ///
+    /// Kind `net/routing/bgp/graceful-shutdown`. Access: read.
+    public struct RoutingBgpGracefulShutdown: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/graceful-shutdown"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// capable.
+        public var capable: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("capable") }
+        }
+
+        /// local-preference.
+        public var localPreference: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("local-preference") }
+        }
+
+        /// mode.
+        public var mode: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("mode") }
         }
     }
 
@@ -6586,6 +9347,494 @@ extension Net {
         /// The link of `vlan`, with the name of its target. It does not follow the link.
         public var vlanLink: BigipModel.Link<BigipModel.Net.Vlan>? {
             get throws(BigipErrors.BigipError) { try _link("vlan") }
+        }
+
+        /// address-family.
+        public var addressFamily: BigipModel.Parts<BigipModel.Net.RoutingBgpNeighborAddressFamily> {
+            get throws(BigipErrors.BigipError) { try _parts("address-family") }
+        }
+
+        /// capability.
+        public var capability: BigipModel.Net.RoutingBgpNeighborCapability? {
+            get throws(BigipErrors.BigipError) { try _blocks("capability").first }
+        }
+
+        /// capability-negotiate.
+        public var capabilityNegotiate: BigipModel.Net.RoutingBgpNeighborCapabilityNegotiate? {
+            get throws(BigipErrors.BigipError) { try _blocks("capability-negotiate").first }
+        }
+
+        /// graceful-shutdown.
+        public var gracefulShutdown: BigipModel.Net.RoutingBgpNeighborGracefulShutdown? {
+            get throws(BigipErrors.BigipError) { try _blocks("graceful-shutdown").first }
+        }
+    }
+
+    /// net/routing/bgp/neighbor/address-family.
+    ///
+    /// Kind `net/routing/bgp/neighbor/address-family`. Access: read.
+    public struct RoutingBgpNeighborAddressFamily: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/neighbor/address-family"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// activate.
+        public var activate: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("activate") }
+        }
+
+        /// allow-as-in.
+        public var allowAsIn: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("allow-as-in") }
+        }
+
+        /// as-override.
+        public var asOverride: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("as-override") }
+        }
+
+        /// next-hop-self.
+        public var nextHopSelf: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("next-hop-self") }
+        }
+
+        /// remove-private-as.
+        public var removePrivateAs: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("remove-private-as") }
+        }
+
+        /// route-reflector-client.
+        public var routeReflectorClient: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("route-reflector-client") }
+        }
+
+        /// route-server-client.
+        public var routeServerClient: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("route-server-client") }
+        }
+
+        /// soft-reconfiguration-inbound.
+        public var softReconfigurationInbound: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("soft-reconfiguration-inbound") }
+        }
+
+        /// unsuppress-map.
+        public var unsuppressMap: BigipModel.Net.RoutingRouteMap? {
+            get throws(BigipErrors.BigipError) { try unsuppressMapLink?.target }
+        }
+
+        /// The link of `unsuppressMap`, with the name of its target. It does not follow the link.
+        public var unsuppressMapLink: BigipModel.Link<BigipModel.Net.RoutingRouteMap>? {
+            get throws(BigipErrors.BigipError) { try _link("unsuppress-map") }
+        }
+
+        /// weight.
+        public var weight: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("weight") }
+        }
+
+        /// attribute-unchanged.
+        public var attributeUnchanged: BigipModel.Net.RoutingBgpNeighborAddressFamilyAttributeUnchanged? {
+            get throws(BigipErrors.BigipError) { try _blocks("attribute-unchanged").first }
+        }
+
+        /// capability.
+        public var capability: BigipModel.Net.RoutingBgpNeighborAddressFamilyCapability? {
+            get throws(BigipErrors.BigipError) { try _blocks("capability").first }
+        }
+
+        /// default-originate.
+        public var defaultOriginate: BigipModel.Net.RoutingBgpNeighborAddressFamilyDefaultOriginate? {
+            get throws(BigipErrors.BigipError) { try _blocks("default-originate").first }
+        }
+
+        /// distribute-list.
+        public var distributeList: BigipModel.Net.RoutingBgpNeighborAddressFamilyDistributeList? {
+            get throws(BigipErrors.BigipError) { try _blocks("distribute-list").first }
+        }
+
+        /// filter-list.
+        public var filterList: BigipModel.Net.RoutingBgpNeighborAddressFamilyFilterList? {
+            get throws(BigipErrors.BigipError) { try _blocks("filter-list").first }
+        }
+
+        /// maximum-prefix.
+        public var maximumPrefix: BigipModel.Net.RoutingBgpNeighborAddressFamilyMaximumPrefix? {
+            get throws(BigipErrors.BigipError) { try _blocks("maximum-prefix").first }
+        }
+
+        /// prefix-list.
+        public var prefixList: BigipModel.Net.RoutingBgpNeighborAddressFamilyPrefixList? {
+            get throws(BigipErrors.BigipError) { try _blocks("prefix-list").first }
+        }
+
+        /// route-map.
+        public var routeMap: BigipModel.Net.RoutingBgpNeighborAddressFamilyRouteMap? {
+            get throws(BigipErrors.BigipError) { try _blocks("route-map").first }
+        }
+    }
+
+    /// net/routing/bgp/neighbor/address-family/attribute-unchanged.
+    ///
+    /// Kind `net/routing/bgp/neighbor/address-family/attribute-unchanged`. Access: read.
+    public struct RoutingBgpNeighborAddressFamilyAttributeUnchanged: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/neighbor/address-family/attribute-unchanged"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// as-path.
+        public var asPath: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("as-path") }
+        }
+
+        /// med.
+        public var med: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("med") }
+        }
+
+        /// next-hop.
+        public var nextHop: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("next-hop") }
+        }
+    }
+
+    /// net/routing/bgp/neighbor/address-family/capability.
+    ///
+    /// Kind `net/routing/bgp/neighbor/address-family/capability`. Access: read.
+    public struct RoutingBgpNeighborAddressFamilyCapability: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/neighbor/address-family/capability"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// graceful-restart.
+        public var gracefulRestart: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("graceful-restart") }
+        }
+
+        /// orf.
+        public var orf: BigipModel.Net.RoutingBgpNeighborAddressFamilyCapabilityOrf? {
+            get throws(BigipErrors.BigipError) { try _blocks("orf").first }
+        }
+    }
+
+    /// net/routing/bgp/neighbor/address-family/capability/orf.
+    ///
+    /// Kind `net/routing/bgp/neighbor/address-family/capability/orf`. Access: read.
+    public struct RoutingBgpNeighborAddressFamilyCapabilityOrf: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/neighbor/address-family/capability/orf"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// prefix-list.
+        public var prefixList: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("prefix-list") }
+        }
+    }
+
+    /// net/routing/bgp/neighbor/address-family/default-originate.
+    ///
+    /// Kind `net/routing/bgp/neighbor/address-family/default-originate`. Access: read.
+    public struct RoutingBgpNeighborAddressFamilyDefaultOriginate: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/neighbor/address-family/default-originate"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// route-map.
+        public var routeMap: BigipModel.Net.RoutingRouteMap? {
+            get throws(BigipErrors.BigipError) { try routeMapLink?.target }
+        }
+
+        /// The link of `routeMap`, with the name of its target. It does not follow the link.
+        public var routeMapLink: BigipModel.Link<BigipModel.Net.RoutingRouteMap>? {
+            get throws(BigipErrors.BigipError) { try _link("route-map") }
+        }
+
+        /// state.
+        public var state: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("state") }
+        }
+    }
+
+    /// net/routing/bgp/neighbor/address-family/distribute-list.
+    ///
+    /// Kind `net/routing/bgp/neighbor/address-family/distribute-list`. Access: read.
+    public struct RoutingBgpNeighborAddressFamilyDistributeList: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/neighbor/address-family/distribute-list"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// in.
+        public var in_: BigipModel.Net.RoutingAccessList? {
+            get throws(BigipErrors.BigipError) { try inLink?.target }
+        }
+
+        /// The link of `in`, with the name of its target. It does not follow the link.
+        public var inLink: BigipModel.Link<BigipModel.Net.RoutingAccessList>? {
+            get throws(BigipErrors.BigipError) { try _link("in") }
+        }
+
+        /// out.
+        public var out: BigipModel.Net.RoutingAccessList? {
+            get throws(BigipErrors.BigipError) { try outLink?.target }
+        }
+
+        /// The link of `out`, with the name of its target. It does not follow the link.
+        public var outLink: BigipModel.Link<BigipModel.Net.RoutingAccessList>? {
+            get throws(BigipErrors.BigipError) { try _link("out") }
+        }
+    }
+
+    /// net/routing/bgp/neighbor/address-family/filter-list.
+    ///
+    /// Kind `net/routing/bgp/neighbor/address-family/filter-list`. Access: read.
+    public struct RoutingBgpNeighborAddressFamilyFilterList: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/neighbor/address-family/filter-list"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// in.
+        public var in_: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("in") }
+        }
+
+        /// out.
+        public var out: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("out") }
+        }
+    }
+
+    /// net/routing/bgp/neighbor/address-family/maximum-prefix.
+    ///
+    /// Kind `net/routing/bgp/neighbor/address-family/maximum-prefix`. Access: read.
+    public struct RoutingBgpNeighborAddressFamilyMaximumPrefix: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/neighbor/address-family/maximum-prefix"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// threshold.
+        public var threshold: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("threshold") }
+        }
+
+        /// value.
+        public var value: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("value") }
+        }
+
+        /// warning-only.
+        public var warningOnly: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("warning-only") }
+        }
+    }
+
+    /// net/routing/bgp/neighbor/address-family/prefix-list.
+    ///
+    /// Kind `net/routing/bgp/neighbor/address-family/prefix-list`. Access: read.
+    public struct RoutingBgpNeighborAddressFamilyPrefixList: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/neighbor/address-family/prefix-list"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// in.
+        public var in_: BigipModel.Net.RoutingPrefixList? {
+            get throws(BigipErrors.BigipError) { try inLink?.target }
+        }
+
+        /// The link of `in`, with the name of its target. It does not follow the link.
+        public var inLink: BigipModel.Link<BigipModel.Net.RoutingPrefixList>? {
+            get throws(BigipErrors.BigipError) { try _link("in") }
+        }
+
+        /// out.
+        public var out: BigipModel.Net.RoutingPrefixList? {
+            get throws(BigipErrors.BigipError) { try outLink?.target }
+        }
+
+        /// The link of `out`, with the name of its target. It does not follow the link.
+        public var outLink: BigipModel.Link<BigipModel.Net.RoutingPrefixList>? {
+            get throws(BigipErrors.BigipError) { try _link("out") }
+        }
+    }
+
+    /// net/routing/bgp/neighbor/address-family/route-map.
+    ///
+    /// Kind `net/routing/bgp/neighbor/address-family/route-map`. Access: read.
+    public struct RoutingBgpNeighborAddressFamilyRouteMap: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/neighbor/address-family/route-map"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// in.
+        public var in_: BigipModel.Net.RoutingRouteMap? {
+            get throws(BigipErrors.BigipError) { try inLink?.target }
+        }
+
+        /// The link of `in`, with the name of its target. It does not follow the link.
+        public var inLink: BigipModel.Link<BigipModel.Net.RoutingRouteMap>? {
+            get throws(BigipErrors.BigipError) { try _link("in") }
+        }
+
+        /// out.
+        public var out: BigipModel.Net.RoutingRouteMap? {
+            get throws(BigipErrors.BigipError) { try outLink?.target }
+        }
+
+        /// The link of `out`, with the name of its target. It does not follow the link.
+        public var outLink: BigipModel.Link<BigipModel.Net.RoutingRouteMap>? {
+            get throws(BigipErrors.BigipError) { try _link("out") }
+        }
+    }
+
+    /// net/routing/bgp/neighbor/capability.
+    ///
+    /// Kind `net/routing/bgp/neighbor/capability`. Access: read.
+    public struct RoutingBgpNeighborCapability: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/neighbor/capability"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// dynamic.
+        public var dynamic: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("dynamic") }
+        }
+
+        /// route-refresh.
+        public var routeRefresh: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("route-refresh") }
+        }
+    }
+
+    /// net/routing/bgp/neighbor/capability-negotiate.
+    ///
+    /// Kind `net/routing/bgp/neighbor/capability-negotiate`. Access: read.
+    public struct RoutingBgpNeighborCapabilityNegotiate: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/neighbor/capability-negotiate"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// override.
+        public var override: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("override") }
+        }
+
+        /// state.
+        public var state: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("state") }
+        }
+
+        /// strict-match.
+        public var strictMatch: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("strict-match") }
+        }
+    }
+
+    /// net/routing/bgp/neighbor/graceful-shutdown.
+    ///
+    /// Kind `net/routing/bgp/neighbor/graceful-shutdown`. Access: read.
+    public struct RoutingBgpNeighborGracefulShutdown: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/neighbor/graceful-shutdown"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// mode.
+        public var mode: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("mode") }
+        }
+
+        /// timer.
+        public var timer: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("timer") }
         }
     }
 
@@ -6730,6 +9979,26 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _integer("version") }
         }
 
+        /// address-family.
+        public var addressFamily: BigipModel.Parts<BigipModel.Net.RoutingBgpPeerGroupAddressFamily> {
+            get throws(BigipErrors.BigipError) { try _parts("address-family") }
+        }
+
+        /// capability.
+        public var capability: BigipModel.Net.RoutingBgpPeerGroupCapability? {
+            get throws(BigipErrors.BigipError) { try _blocks("capability").first }
+        }
+
+        /// capability-negotiate.
+        public var capabilityNegotiate: BigipModel.Net.RoutingBgpPeerGroupCapabilityNegotiate? {
+            get throws(BigipErrors.BigipError) { try _blocks("capability-negotiate").first }
+        }
+
+        /// graceful-shutdown.
+        public var gracefulShutdown: BigipModel.Net.RoutingBgpPeerGroupGracefulShutdown? {
+            get throws(BigipErrors.BigipError) { try _blocks("graceful-shutdown").first }
+        }
+
         /// The words of `fall-over`.
         public enum FallOver: BigipModel.Word {
             /// `bfd`
@@ -6762,6 +10031,474 @@ extension Net {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// net/routing/bgp/peer-group/address-family.
+    ///
+    /// Kind `net/routing/bgp/peer-group/address-family`. Access: read.
+    public struct RoutingBgpPeerGroupAddressFamily: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/peer-group/address-family"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// activate.
+        public var activate: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("activate") }
+        }
+
+        /// allow-as-in.
+        public var allowAsIn: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("allow-as-in") }
+        }
+
+        /// as-override.
+        public var asOverride: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("as-override") }
+        }
+
+        /// next-hop-self.
+        public var nextHopSelf: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("next-hop-self") }
+        }
+
+        /// remove-private-as.
+        public var removePrivateAs: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("remove-private-as") }
+        }
+
+        /// route-reflector-client.
+        public var routeReflectorClient: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("route-reflector-client") }
+        }
+
+        /// route-server-client.
+        public var routeServerClient: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("route-server-client") }
+        }
+
+        /// soft-reconfiguration-inbound.
+        public var softReconfigurationInbound: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("soft-reconfiguration-inbound") }
+        }
+
+        /// unsuppress-map.
+        public var unsuppressMap: BigipModel.Net.RoutingRouteMap? {
+            get throws(BigipErrors.BigipError) { try unsuppressMapLink?.target }
+        }
+
+        /// The link of `unsuppressMap`, with the name of its target. It does not follow the link.
+        public var unsuppressMapLink: BigipModel.Link<BigipModel.Net.RoutingRouteMap>? {
+            get throws(BigipErrors.BigipError) { try _link("unsuppress-map") }
+        }
+
+        /// weight.
+        public var weight: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("weight") }
+        }
+
+        /// attribute-unchanged.
+        public var attributeUnchanged: BigipModel.Net.RoutingBgpPeerGroupAddressFamilyAttributeUnchanged? {
+            get throws(BigipErrors.BigipError) { try _blocks("attribute-unchanged").first }
+        }
+
+        /// capability.
+        public var capability: BigipModel.Net.RoutingBgpPeerGroupAddressFamilyCapability? {
+            get throws(BigipErrors.BigipError) { try _blocks("capability").first }
+        }
+
+        /// default-originate.
+        public var defaultOriginate: BigipModel.Net.RoutingBgpPeerGroupAddressFamilyDefaultOriginate? {
+            get throws(BigipErrors.BigipError) { try _blocks("default-originate").first }
+        }
+
+        /// distribute-list.
+        public var distributeList: BigipModel.Net.RoutingBgpPeerGroupAddressFamilyDistributeList? {
+            get throws(BigipErrors.BigipError) { try _blocks("distribute-list").first }
+        }
+
+        /// filter-list.
+        public var filterList: BigipModel.Net.RoutingBgpPeerGroupAddressFamilyFilterList? {
+            get throws(BigipErrors.BigipError) { try _blocks("filter-list").first }
+        }
+
+        /// maximum-prefix.
+        public var maximumPrefix: BigipModel.Net.RoutingBgpPeerGroupAddressFamilyMaximumPrefix? {
+            get throws(BigipErrors.BigipError) { try _blocks("maximum-prefix").first }
+        }
+
+        /// prefix-list.
+        public var prefixList: BigipModel.Net.RoutingBgpPeerGroupAddressFamilyPrefixList? {
+            get throws(BigipErrors.BigipError) { try _blocks("prefix-list").first }
+        }
+
+        /// route-map.
+        public var routeMap: BigipModel.Net.RoutingBgpPeerGroupAddressFamilyRouteMap? {
+            get throws(BigipErrors.BigipError) { try _blocks("route-map").first }
+        }
+    }
+
+    /// net/routing/bgp/peer-group/address-family/attribute-unchanged.
+    ///
+    /// Kind `net/routing/bgp/peer-group/address-family/attribute-unchanged`. Access: read.
+    public struct RoutingBgpPeerGroupAddressFamilyAttributeUnchanged: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/peer-group/address-family/attribute-unchanged"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// as-path.
+        public var asPath: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("as-path") }
+        }
+
+        /// med.
+        public var med: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("med") }
+        }
+
+        /// next-hop.
+        public var nextHop: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("next-hop") }
+        }
+    }
+
+    /// net/routing/bgp/peer-group/address-family/capability.
+    ///
+    /// Kind `net/routing/bgp/peer-group/address-family/capability`. Access: read.
+    public struct RoutingBgpPeerGroupAddressFamilyCapability: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/peer-group/address-family/capability"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// graceful-restart.
+        public var gracefulRestart: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("graceful-restart") }
+        }
+
+        /// orf.
+        public var orf: BigipModel.Net.RoutingBgpPeerGroupAddressFamilyCapabilityOrf? {
+            get throws(BigipErrors.BigipError) { try _blocks("orf").first }
+        }
+    }
+
+    /// net/routing/bgp/peer-group/address-family/capability/orf.
+    ///
+    /// Kind `net/routing/bgp/peer-group/address-family/capability/orf`. Access: read.
+    public struct RoutingBgpPeerGroupAddressFamilyCapabilityOrf: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/peer-group/address-family/capability/orf"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// prefix-list.
+        public var prefixList: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("prefix-list") }
+        }
+    }
+
+    /// net/routing/bgp/peer-group/address-family/default-originate.
+    ///
+    /// Kind `net/routing/bgp/peer-group/address-family/default-originate`. Access: read.
+    public struct RoutingBgpPeerGroupAddressFamilyDefaultOriginate: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/peer-group/address-family/default-originate"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// route-map.
+        public var routeMap: BigipModel.Net.RoutingRouteMap? {
+            get throws(BigipErrors.BigipError) { try routeMapLink?.target }
+        }
+
+        /// The link of `routeMap`, with the name of its target. It does not follow the link.
+        public var routeMapLink: BigipModel.Link<BigipModel.Net.RoutingRouteMap>? {
+            get throws(BigipErrors.BigipError) { try _link("route-map") }
+        }
+
+        /// state.
+        public var state: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("state") }
+        }
+    }
+
+    /// net/routing/bgp/peer-group/address-family/distribute-list.
+    ///
+    /// Kind `net/routing/bgp/peer-group/address-family/distribute-list`. Access: read.
+    public struct RoutingBgpPeerGroupAddressFamilyDistributeList: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/peer-group/address-family/distribute-list"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// in.
+        public var in_: BigipModel.Net.RoutingAccessList? {
+            get throws(BigipErrors.BigipError) { try inLink?.target }
+        }
+
+        /// The link of `in`, with the name of its target. It does not follow the link.
+        public var inLink: BigipModel.Link<BigipModel.Net.RoutingAccessList>? {
+            get throws(BigipErrors.BigipError) { try _link("in") }
+        }
+
+        /// out.
+        public var out: BigipModel.Net.RoutingAccessList? {
+            get throws(BigipErrors.BigipError) { try outLink?.target }
+        }
+
+        /// The link of `out`, with the name of its target. It does not follow the link.
+        public var outLink: BigipModel.Link<BigipModel.Net.RoutingAccessList>? {
+            get throws(BigipErrors.BigipError) { try _link("out") }
+        }
+    }
+
+    /// net/routing/bgp/peer-group/address-family/filter-list.
+    ///
+    /// Kind `net/routing/bgp/peer-group/address-family/filter-list`. Access: read.
+    public struct RoutingBgpPeerGroupAddressFamilyFilterList: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/peer-group/address-family/filter-list"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// in.
+        public var in_: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("in") }
+        }
+
+        /// out.
+        public var out: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("out") }
+        }
+    }
+
+    /// net/routing/bgp/peer-group/address-family/maximum-prefix.
+    ///
+    /// Kind `net/routing/bgp/peer-group/address-family/maximum-prefix`. Access: read.
+    public struct RoutingBgpPeerGroupAddressFamilyMaximumPrefix: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/peer-group/address-family/maximum-prefix"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// threshold.
+        public var threshold: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("threshold") }
+        }
+
+        /// value.
+        public var value: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("value") }
+        }
+
+        /// warning-only.
+        public var warningOnly: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("warning-only") }
+        }
+    }
+
+    /// net/routing/bgp/peer-group/address-family/prefix-list.
+    ///
+    /// Kind `net/routing/bgp/peer-group/address-family/prefix-list`. Access: read.
+    public struct RoutingBgpPeerGroupAddressFamilyPrefixList: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/peer-group/address-family/prefix-list"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// in.
+        public var in_: BigipModel.Net.RoutingPrefixList? {
+            get throws(BigipErrors.BigipError) { try inLink?.target }
+        }
+
+        /// The link of `in`, with the name of its target. It does not follow the link.
+        public var inLink: BigipModel.Link<BigipModel.Net.RoutingPrefixList>? {
+            get throws(BigipErrors.BigipError) { try _link("in") }
+        }
+
+        /// out.
+        public var out: BigipModel.Net.RoutingPrefixList? {
+            get throws(BigipErrors.BigipError) { try outLink?.target }
+        }
+
+        /// The link of `out`, with the name of its target. It does not follow the link.
+        public var outLink: BigipModel.Link<BigipModel.Net.RoutingPrefixList>? {
+            get throws(BigipErrors.BigipError) { try _link("out") }
+        }
+    }
+
+    /// net/routing/bgp/peer-group/address-family/route-map.
+    ///
+    /// Kind `net/routing/bgp/peer-group/address-family/route-map`. Access: read.
+    public struct RoutingBgpPeerGroupAddressFamilyRouteMap: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/peer-group/address-family/route-map"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// in.
+        public var in_: BigipModel.Net.RoutingRouteMap? {
+            get throws(BigipErrors.BigipError) { try inLink?.target }
+        }
+
+        /// The link of `in`, with the name of its target. It does not follow the link.
+        public var inLink: BigipModel.Link<BigipModel.Net.RoutingRouteMap>? {
+            get throws(BigipErrors.BigipError) { try _link("in") }
+        }
+
+        /// out.
+        public var out: BigipModel.Net.RoutingRouteMap? {
+            get throws(BigipErrors.BigipError) { try outLink?.target }
+        }
+
+        /// The link of `out`, with the name of its target. It does not follow the link.
+        public var outLink: BigipModel.Link<BigipModel.Net.RoutingRouteMap>? {
+            get throws(BigipErrors.BigipError) { try _link("out") }
+        }
+    }
+
+    /// net/routing/bgp/peer-group/capability.
+    ///
+    /// Kind `net/routing/bgp/peer-group/capability`. Access: read.
+    public struct RoutingBgpPeerGroupCapability: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/peer-group/capability"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// dynamic.
+        public var dynamic: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("dynamic") }
+        }
+
+        /// route-refresh.
+        public var routeRefresh: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("route-refresh") }
+        }
+    }
+
+    /// net/routing/bgp/peer-group/capability-negotiate.
+    ///
+    /// Kind `net/routing/bgp/peer-group/capability-negotiate`. Access: read.
+    public struct RoutingBgpPeerGroupCapabilityNegotiate: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/peer-group/capability-negotiate"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// override.
+        public var override: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("override") }
+        }
+
+        /// state.
+        public var state: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("state") }
+        }
+
+        /// strict-match.
+        public var strictMatch: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("strict-match") }
+        }
+    }
+
+    /// net/routing/bgp/peer-group/graceful-shutdown.
+    ///
+    /// Kind `net/routing/bgp/peer-group/graceful-shutdown`. Access: read.
+    public struct RoutingBgpPeerGroupGracefulShutdown: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/bgp/peer-group/graceful-shutdown"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// mode.
+        public var mode: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("mode") }
+        }
+
+        /// timer.
+        public var timer: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("timer") }
         }
     }
 
@@ -7368,6 +11105,99 @@ extension Net {
         public var routerId: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("router-id") }
         }
+
+        /// max-paths.
+        public var maxPaths: BigipModel.Net.RoutingProfileBgpMaxPaths? {
+            get throws(BigipErrors.BigipError) { try _blocks("max-paths").first }
+        }
+
+        /// nexthop-trigger.
+        public var nexthopTrigger: BigipModel.Net.RoutingProfileBgpNexthopTrigger? {
+            get throws(BigipErrors.BigipError) { try _blocks("nexthop-trigger").first }
+        }
+
+        /// rfc1771.
+        public var rfc1771: BigipModel.Net.RoutingProfileBgpRfc1771? {
+            get throws(BigipErrors.BigipError) { try _blocks("rfc1771").first }
+        }
+    }
+
+    /// net/routing/profile/bgp/max-paths.
+    ///
+    /// Kind `net/routing/profile/bgp/max-paths`. Access: read.
+    public struct RoutingProfileBgpMaxPaths: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/profile/bgp/max-paths"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// ebgp.
+        public var ebgp: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("ebgp") }
+        }
+
+        /// ibgp.
+        public var ibgp: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("ibgp") }
+        }
+    }
+
+    /// net/routing/profile/bgp/nexthop-trigger.
+    ///
+    /// Kind `net/routing/profile/bgp/nexthop-trigger`. Access: read.
+    public struct RoutingProfileBgpNexthopTrigger: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/profile/bgp/nexthop-trigger"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// delay.
+        public var delay: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("delay") }
+        }
+
+        /// state.
+        public var state: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("state") }
+        }
+    }
+
+    /// net/routing/profile/bgp/rfc1771.
+    ///
+    /// Kind `net/routing/profile/bgp/rfc1771`. Access: read.
+    public struct RoutingProfileBgpRfc1771: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/profile/bgp/rfc1771"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// path-select.
+        public var pathSelect: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("path-select") }
+        }
+
+        /// strict.
+        public var strict: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("strict") }
+        }
     }
 
     /// net/routing/route-map.
@@ -7434,6 +11264,932 @@ extension Net {
         /// action.
         public var action: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("action") }
+        }
+
+        /// match.
+        public var match: BigipModel.Net.RoutingRouteMapEntryMatch? {
+            get throws(BigipErrors.BigipError) { try _blocks("match").first }
+        }
+
+        /// set.
+        public var set: BigipModel.Net.RoutingRouteMapEntrySet? {
+            get throws(BigipErrors.BigipError) { try _blocks("set").first }
+        }
+    }
+
+    /// net/routing/route-map/entries/match.
+    ///
+    /// Kind `net/routing/route-map/entries/match`. Access: read.
+    public struct RoutingRouteMapEntryMatch: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/route-map/entries/match"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// as-path.
+        public var asPath: BigipModel.Net.RoutingAsPath? {
+            get throws(BigipErrors.BigipError) { try asPathLink?.target }
+        }
+
+        /// The link of `asPath`, with the name of its target. It does not follow the link.
+        public var asPathLink: BigipModel.Link<BigipModel.Net.RoutingAsPath>? {
+            get throws(BigipErrors.BigipError) { try _link("as-path") }
+        }
+
+        /// metric.
+        public var metric: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("metric") }
+        }
+
+        /// origin.
+        public var origin: Origin? {
+            get throws(BigipErrors.BigipError) { try _word("origin") }
+        }
+
+        /// route-type.
+        public var routeType: RouteType? {
+            get throws(BigipErrors.BigipError) { try _word("route-type") }
+        }
+
+        /// tag.
+        public var tag: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("tag") }
+        }
+
+        /// vlan.
+        public var vlan: (any BigipModel.BigipObject)? {
+            get throws(BigipErrors.BigipError) { try vlanLink?.target }
+        }
+
+        /// The link of `vlan`, with the name of its target. It does not follow the link.
+        public var vlanLink: BigipModel.Link<any BigipModel.BigipObject>? {
+            get throws(BigipErrors.BigipError) { try _link("vlan") }
+        }
+
+        /// community.
+        public var community: BigipModel.Net.RoutingRouteMapEntryMatchCommunity? {
+            get throws(BigipErrors.BigipError) { try _blocks("community").first }
+        }
+
+        /// extcommunity.
+        public var extcommunity: BigipModel.Net.RoutingRouteMapEntryMatchExtcommunity? {
+            get throws(BigipErrors.BigipError) { try _blocks("extcommunity").first }
+        }
+
+        /// ipv4.
+        public var ipv4: BigipModel.Net.RoutingRouteMapEntryMatchIpv4? {
+            get throws(BigipErrors.BigipError) { try _blocks("ipv4").first }
+        }
+
+        /// ipv6.
+        public var ipv6: BigipModel.Net.RoutingRouteMapEntryMatchIpv6? {
+            get throws(BigipErrors.BigipError) { try _blocks("ipv6").first }
+        }
+
+        /// The words of `origin`.
+        public enum Origin: BigipModel.Word {
+            /// `egp`
+            case egp
+            /// `igp`
+            case igp
+            /// `incomplete`
+            case incomplete
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "egp": self = .egp
+                case "igp": self = .igp
+                case "incomplete": self = .incomplete
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .egp: "egp"
+                case .igp: "igp"
+                case .incomplete: "incomplete"
+                case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `route-type`.
+        public enum RouteType: BigipModel.Word {
+            /// `external-type-1`
+            case externalType1
+            /// `external-type-2`
+            case externalType2
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "external-type-1": self = .externalType1
+                case "external-type-2": self = .externalType2
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .externalType1: "external-type-1"
+                case .externalType2: "external-type-2"
+                case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// net/routing/route-map/entries/match/community.
+    ///
+    /// Kind `net/routing/route-map/entries/match/community`. Access: read.
+    public struct RoutingRouteMapEntryMatchCommunity: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/route-map/entries/match/community"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// exact-match.
+        public var exactMatch: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("exact-match") }
+        }
+
+        /// list.
+        public var list: BigipModel.Net.RoutingCommunityList? {
+            get throws(BigipErrors.BigipError) { try listLink?.target }
+        }
+
+        /// The link of `list`, with the name of its target. It does not follow the link.
+        public var listLink: BigipModel.Link<BigipModel.Net.RoutingCommunityList>? {
+            get throws(BigipErrors.BigipError) { try _link("list") }
+        }
+    }
+
+    /// net/routing/route-map/entries/match/extcommunity.
+    ///
+    /// Kind `net/routing/route-map/entries/match/extcommunity`. Access: read.
+    public struct RoutingRouteMapEntryMatchExtcommunity: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/route-map/entries/match/extcommunity"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// exact-match.
+        public var exactMatch: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("exact-match") }
+        }
+
+        /// list.
+        public var list: BigipModel.Net.RoutingExtcommunityList? {
+            get throws(BigipErrors.BigipError) { try listLink?.target }
+        }
+
+        /// The link of `list`, with the name of its target. It does not follow the link.
+        public var listLink: BigipModel.Link<BigipModel.Net.RoutingExtcommunityList>? {
+            get throws(BigipErrors.BigipError) { try _link("list") }
+        }
+    }
+
+    /// net/routing/route-map/entries/match/ipv4.
+    ///
+    /// Kind `net/routing/route-map/entries/match/ipv4`. Access: read.
+    public struct RoutingRouteMapEntryMatchIpv4: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/route-map/entries/match/ipv4"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address.
+        public var address: BigipModel.Net.RoutingRouteMapEntryMatchIpv4Address? {
+            get throws(BigipErrors.BigipError) { try _blocks("address").first }
+        }
+
+        /// next-hop.
+        public var nextHop: BigipModel.Net.RoutingRouteMapEntryMatchIpv4NextHop? {
+            get throws(BigipErrors.BigipError) { try _blocks("next-hop").first }
+        }
+
+        /// peer.
+        public var peer: BigipModel.Net.RoutingRouteMapEntryMatchIpv4Peer? {
+            get throws(BigipErrors.BigipError) { try _blocks("peer").first }
+        }
+    }
+
+    /// net/routing/route-map/entries/match/ipv4/address.
+    ///
+    /// Kind `net/routing/route-map/entries/match/ipv4/address`. Access: read.
+    public struct RoutingRouteMapEntryMatchIpv4Address: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/route-map/entries/match/ipv4/address"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// access-list.
+        public var accessList: BigipModel.Net.RoutingAccessList? {
+            get throws(BigipErrors.BigipError) { try accessListLink?.target }
+        }
+
+        /// The link of `accessList`, with the name of its target. It does not follow the link.
+        public var accessListLink: BigipModel.Link<BigipModel.Net.RoutingAccessList>? {
+            get throws(BigipErrors.BigipError) { try _link("access-list") }
+        }
+
+        /// prefix-list.
+        public var prefixList: BigipModel.Net.RoutingPrefixList? {
+            get throws(BigipErrors.BigipError) { try prefixListLink?.target }
+        }
+
+        /// The link of `prefixList`, with the name of its target. It does not follow the link.
+        public var prefixListLink: BigipModel.Link<BigipModel.Net.RoutingPrefixList>? {
+            get throws(BigipErrors.BigipError) { try _link("prefix-list") }
+        }
+    }
+
+    /// net/routing/route-map/entries/match/ipv4/next-hop.
+    ///
+    /// Kind `net/routing/route-map/entries/match/ipv4/next-hop`. Access: read.
+    public struct RoutingRouteMapEntryMatchIpv4NextHop: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/route-map/entries/match/ipv4/next-hop"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// access-list.
+        public var accessList: BigipModel.Net.RoutingAccessList? {
+            get throws(BigipErrors.BigipError) { try accessListLink?.target }
+        }
+
+        /// The link of `accessList`, with the name of its target. It does not follow the link.
+        public var accessListLink: BigipModel.Link<BigipModel.Net.RoutingAccessList>? {
+            get throws(BigipErrors.BigipError) { try _link("access-list") }
+        }
+
+        /// prefix-list.
+        public var prefixList: BigipModel.Net.RoutingPrefixList? {
+            get throws(BigipErrors.BigipError) { try prefixListLink?.target }
+        }
+
+        /// The link of `prefixList`, with the name of its target. It does not follow the link.
+        public var prefixListLink: BigipModel.Link<BigipModel.Net.RoutingPrefixList>? {
+            get throws(BigipErrors.BigipError) { try _link("prefix-list") }
+        }
+    }
+
+    /// net/routing/route-map/entries/match/ipv4/peer.
+    ///
+    /// Kind `net/routing/route-map/entries/match/ipv4/peer`. Access: read.
+    public struct RoutingRouteMapEntryMatchIpv4Peer: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/route-map/entries/match/ipv4/peer"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// access-list.
+        public var accessList: BigipModel.Net.RoutingAccessList? {
+            get throws(BigipErrors.BigipError) { try accessListLink?.target }
+        }
+
+        /// The link of `accessList`, with the name of its target. It does not follow the link.
+        public var accessListLink: BigipModel.Link<BigipModel.Net.RoutingAccessList>? {
+            get throws(BigipErrors.BigipError) { try _link("access-list") }
+        }
+    }
+
+    /// net/routing/route-map/entries/match/ipv6.
+    ///
+    /// Kind `net/routing/route-map/entries/match/ipv6`. Access: read.
+    public struct RoutingRouteMapEntryMatchIpv6: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/route-map/entries/match/ipv6"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address.
+        public var address: BigipModel.Net.RoutingRouteMapEntryMatchIpv6Address? {
+            get throws(BigipErrors.BigipError) { try _blocks("address").first }
+        }
+
+        /// next-hop.
+        public var nextHop: BigipModel.Net.RoutingRouteMapEntryMatchIpv6NextHop? {
+            get throws(BigipErrors.BigipError) { try _blocks("next-hop").first }
+        }
+
+        /// peer.
+        public var peer: BigipModel.Net.RoutingRouteMapEntryMatchIpv6Peer? {
+            get throws(BigipErrors.BigipError) { try _blocks("peer").first }
+        }
+    }
+
+    /// net/routing/route-map/entries/match/ipv6/address.
+    ///
+    /// Kind `net/routing/route-map/entries/match/ipv6/address`. Access: read.
+    public struct RoutingRouteMapEntryMatchIpv6Address: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/route-map/entries/match/ipv6/address"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// access-list.
+        public var accessList: BigipModel.Net.RoutingAccessList? {
+            get throws(BigipErrors.BigipError) { try accessListLink?.target }
+        }
+
+        /// The link of `accessList`, with the name of its target. It does not follow the link.
+        public var accessListLink: BigipModel.Link<BigipModel.Net.RoutingAccessList>? {
+            get throws(BigipErrors.BigipError) { try _link("access-list") }
+        }
+
+        /// prefix-list.
+        public var prefixList: BigipModel.Net.RoutingPrefixList? {
+            get throws(BigipErrors.BigipError) { try prefixListLink?.target }
+        }
+
+        /// The link of `prefixList`, with the name of its target. It does not follow the link.
+        public var prefixListLink: BigipModel.Link<BigipModel.Net.RoutingPrefixList>? {
+            get throws(BigipErrors.BigipError) { try _link("prefix-list") }
+        }
+    }
+
+    /// net/routing/route-map/entries/match/ipv6/next-hop.
+    ///
+    /// Kind `net/routing/route-map/entries/match/ipv6/next-hop`. Access: read.
+    public struct RoutingRouteMapEntryMatchIpv6NextHop: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/route-map/entries/match/ipv6/next-hop"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// access-list.
+        public var accessList: BigipModel.Net.RoutingAccessList? {
+            get throws(BigipErrors.BigipError) { try accessListLink?.target }
+        }
+
+        /// The link of `accessList`, with the name of its target. It does not follow the link.
+        public var accessListLink: BigipModel.Link<BigipModel.Net.RoutingAccessList>? {
+            get throws(BigipErrors.BigipError) { try _link("access-list") }
+        }
+
+        /// prefix-list.
+        public var prefixList: BigipModel.Net.RoutingPrefixList? {
+            get throws(BigipErrors.BigipError) { try prefixListLink?.target }
+        }
+
+        /// The link of `prefixList`, with the name of its target. It does not follow the link.
+        public var prefixListLink: BigipModel.Link<BigipModel.Net.RoutingPrefixList>? {
+            get throws(BigipErrors.BigipError) { try _link("prefix-list") }
+        }
+    }
+
+    /// net/routing/route-map/entries/match/ipv6/peer.
+    ///
+    /// Kind `net/routing/route-map/entries/match/ipv6/peer`. Access: read.
+    public struct RoutingRouteMapEntryMatchIpv6Peer: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/route-map/entries/match/ipv6/peer"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// access-list.
+        public var accessList: BigipModel.Net.RoutingAccessList? {
+            get throws(BigipErrors.BigipError) { try accessListLink?.target }
+        }
+
+        /// The link of `accessList`, with the name of its target. It does not follow the link.
+        public var accessListLink: BigipModel.Link<BigipModel.Net.RoutingAccessList>? {
+            get throws(BigipErrors.BigipError) { try _link("access-list") }
+        }
+    }
+
+    /// net/routing/route-map/entries/set.
+    ///
+    /// Kind `net/routing/route-map/entries/set`. Access: read.
+    public struct RoutingRouteMapEntrySet: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/route-map/entries/set"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// as-path-prepend.
+        public var asPathPrepend: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("as-path-prepend") }
+        }
+
+        /// atomic-aggregate.
+        public var atomicAggregate: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("atomic-aggregate") }
+        }
+
+        /// level.
+        public var level: Level? {
+            get throws(BigipErrors.BigipError) { try _word("level") }
+        }
+
+        /// local-preference.
+        public var localPreference: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("local-preference") }
+        }
+
+        /// origin.
+        public var origin: Origin? {
+            get throws(BigipErrors.BigipError) { try _word("origin") }
+        }
+
+        /// originator-id.
+        public var originatorId: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("originator-id") }
+        }
+
+        /// tag.
+        public var tag: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("tag") }
+        }
+
+        /// weight.
+        public var weight: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("weight") }
+        }
+
+        /// aggregator.
+        public var aggregator: BigipModel.Net.RoutingRouteMapEntrySetAggregator? {
+            get throws(BigipErrors.BigipError) { try _blocks("aggregator").first }
+        }
+
+        /// community.
+        public var community: BigipModel.Net.RoutingRouteMapEntrySetCommunity? {
+            get throws(BigipErrors.BigipError) { try _blocks("community").first }
+        }
+
+        /// dampening.
+        public var dampening: BigipModel.Net.RoutingRouteMapEntrySetDampening? {
+            get throws(BigipErrors.BigipError) { try _blocks("dampening").first }
+        }
+
+        /// extcommunity.
+        public var extcommunity: BigipModel.Net.RoutingRouteMapEntrySetExtcommunity? {
+            get throws(BigipErrors.BigipError) { try _blocks("extcommunity").first }
+        }
+
+        /// ip.
+        public var ip: BigipModel.Net.RoutingRouteMapEntrySetIp? {
+            get throws(BigipErrors.BigipError) { try _blocks("ip").first }
+        }
+
+        /// ipv6.
+        public var ipv6: BigipModel.Net.RoutingRouteMapEntrySetIpv6? {
+            get throws(BigipErrors.BigipError) { try _blocks("ipv6").first }
+        }
+
+        /// metric.
+        public var metric: BigipModel.Net.RoutingRouteMapEntrySetMetric? {
+            get throws(BigipErrors.BigipError) { try _blocks("metric").first }
+        }
+
+        /// The words of `level`.
+        public enum Level: BigipModel.Word {
+            /// `level-1`
+            case level1
+            /// `level-1-2`
+            case level12
+            /// `level-2`
+            case level2
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "level-1": self = .level1
+                case "level-1-2": self = .level12
+                case "level-2": self = .level2
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .level1: "level-1"
+                case .level12: "level-1-2"
+                case .level2: "level-2"
+                case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `origin`.
+        public enum Origin: BigipModel.Word {
+            /// `egp`
+            case egp
+            /// `igp`
+            case igp
+            /// `incomplete`
+            case incomplete
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "egp": self = .egp
+                case "igp": self = .igp
+                case "incomplete": self = .incomplete
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .egp: "egp"
+                case .igp: "igp"
+                case .incomplete: "incomplete"
+                case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// net/routing/route-map/entries/set/aggregator.
+    ///
+    /// Kind `net/routing/route-map/entries/set/aggregator`. Access: read.
+    public struct RoutingRouteMapEntrySetAggregator: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/route-map/entries/set/aggregator"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address.
+        public var address: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("address") }
+        }
+
+        /// as.
+        public var as_: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("as") }
+        }
+    }
+
+    /// net/routing/route-map/entries/set/community.
+    ///
+    /// Kind `net/routing/route-map/entries/set/community`. Access: read.
+    public struct RoutingRouteMapEntrySetCommunity: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/route-map/entries/set/community"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// additive.
+        public var additive: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("additive") }
+        }
+
+        /// exact-set.
+        public var exactSet: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("exact-set") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+    }
+
+    /// net/routing/route-map/entries/set/dampening.
+    ///
+    /// Kind `net/routing/route-map/entries/set/dampening`. Access: read.
+    public struct RoutingRouteMapEntrySetDampening: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/route-map/entries/set/dampening"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// reachability-half-life.
+        public var reachabilityHalfLife: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("reachability-half-life") }
+        }
+
+        /// reuse.
+        public var reuse: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("reuse") }
+        }
+
+        /// suppress.
+        public var suppress: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("suppress") }
+        }
+
+        /// suppress-max.
+        public var suppressMax: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("suppress-max") }
+        }
+
+        /// unreachability-half-life.
+        public var unreachabilityHalfLife: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("unreachability-half-life") }
+        }
+    }
+
+    /// net/routing/route-map/entries/set/extcommunity.
+    ///
+    /// Kind `net/routing/route-map/entries/set/extcommunity`. Access: read.
+    public struct RoutingRouteMapEntrySetExtcommunity: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/route-map/entries/set/extcommunity"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// rt.
+        public var rt: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("rt") }
+        }
+
+        /// soo.
+        public var soo: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("soo") }
+        }
+    }
+
+    /// net/routing/route-map/entries/set/ip.
+    ///
+    /// Kind `net/routing/route-map/entries/set/ip`. Access: read.
+    public struct RoutingRouteMapEntrySetIp: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/route-map/entries/set/ip"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// next-hop.
+        public var nextHop: BigipModel.Net.RoutingRouteMapEntrySetIpNextHop? {
+            get throws(BigipErrors.BigipError) { try _blocks("next-hop").first }
+        }
+    }
+
+    /// net/routing/route-map/entries/set/ip/next-hop.
+    ///
+    /// Kind `net/routing/route-map/entries/set/ip/next-hop`. Access: read.
+    public struct RoutingRouteMapEntrySetIpNextHop: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/route-map/entries/set/ip/next-hop"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address.
+        public var address: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("address") }
+        }
+    }
+
+    /// net/routing/route-map/entries/set/ipv6.
+    ///
+    /// Kind `net/routing/route-map/entries/set/ipv6`. Access: read.
+    public struct RoutingRouteMapEntrySetIpv6: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/route-map/entries/set/ipv6"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// next-hop.
+        public var nextHop: BigipModel.Net.RoutingRouteMapEntrySetIpv6NextHop? {
+            get throws(BigipErrors.BigipError) { try _blocks("next-hop").first }
+        }
+    }
+
+    /// net/routing/route-map/entries/set/ipv6/next-hop.
+    ///
+    /// Kind `net/routing/route-map/entries/set/ipv6/next-hop`. Access: read.
+    public struct RoutingRouteMapEntrySetIpv6NextHop: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/route-map/entries/set/ipv6/next-hop"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address.
+        public var address: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("address") }
+        }
+
+        /// local.
+        public var local: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("local") }
+        }
+    }
+
+    /// net/routing/route-map/entries/set/metric.
+    ///
+    /// Kind `net/routing/route-map/entries/set/metric`. Access: read.
+    public struct RoutingRouteMapEntrySetMetric: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/routing/route-map/entries/set/metric"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// type.
+        public var type: TypeObject? {
+            get throws(BigipErrors.BigipError) { try _word("type") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+
+        /// The words of `type`.
+        public enum TypeObject: BigipModel.Word {
+            /// `external`
+            case external
+            /// `internal`
+            case internal_
+            /// `none`
+            case none_
+            /// `type-1`
+            case type1
+            /// `type-2`
+            case type2
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "external": self = .external
+                case "internal": self = .internal_
+                case "none": self = .none_
+                case "type-1": self = .type1
+                case "type-2": self = .type2
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .external: "external"
+                case .internal_: "internal"
+                case .none_: "none"
+                case .type1: "type-1"
+                case .type2: "type-2"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -7760,6 +12516,522 @@ extension Net {
         public var virtualServer: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("virtual-server") }
         }
+
+        /// destination.
+        public var destination: BigipModel.Net.SelfFwActiveDestination? {
+            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+        }
+
+        /// source.
+        public var source: BigipModel.Net.SelfFwActiveSource? {
+            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+        }
+
+        /// icmp.
+        public var icmp: BigipModel.Parts<BigipModel.Net.SelfFwActiveIcmp> {
+            get throws(BigipErrors.BigipError) { try _parts("icmp") }
+        }
+    }
+
+    /// net/self/fw-active/destination.
+    ///
+    /// Kind `net/self/fw-active/destination`. Access: read.
+    public struct SelfFwActiveDestination: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-active/destination"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("address-lists") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("port-lists") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Net.SelfFwActiveDestinationAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// fqdns.
+        public var fqdns: BigipModel.Parts<BigipModel.Net.SelfFwActiveDestinationFqdns> {
+            get throws(BigipErrors.BigipError) { try _parts("fqdns") }
+        }
+
+        /// geo.
+        public var geo: BigipModel.Parts<BigipModel.Net.SelfFwActiveDestinationGeo> {
+            get throws(BigipErrors.BigipError) { try _parts("geo") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Net.SelfFwActiveDestinationPort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+    }
+
+    /// net/self/fw-active/destination/addresses.
+    ///
+    /// Kind `net/self/fw-active/destination/addresses`. Access: read.
+    public struct SelfFwActiveDestinationAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-active/destination/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-active/destination/fqdns.
+    ///
+    /// Kind `net/self/fw-active/destination/fqdns`. Access: read.
+    public struct SelfFwActiveDestinationFqdns: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-active/destination/fqdns"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-active/destination/geo.
+    ///
+    /// Kind `net/self/fw-active/destination/geo`. Access: read.
+    public struct SelfFwActiveDestinationGeo: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-active/destination/geo"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-active/destination/ports.
+    ///
+    /// Kind `net/self/fw-active/destination/ports`. Access: read.
+    public struct SelfFwActiveDestinationPort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-active/destination/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-active/icmp.
+    ///
+    /// Kind `net/self/fw-active/icmp`. Access: read.
+    public struct SelfFwActiveIcmp: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-active/icmp"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-active/source.
+    ///
+    /// Kind `net/self/fw-active/source`. Access: read.
+    public struct SelfFwActiveSource: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-active/source"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("address-lists") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("port-lists") }
+        }
+
+        /// vlans.
+        public var vlans: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("vlans") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Net.SelfFwActiveSourceAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// fqdns.
+        public var fqdns: BigipModel.Parts<BigipModel.Net.SelfFwActiveSourceFqdns> {
+            get throws(BigipErrors.BigipError) { try _parts("fqdns") }
+        }
+
+        /// geo.
+        public var geo: BigipModel.Parts<BigipModel.Net.SelfFwActiveSourceGeo> {
+            get throws(BigipErrors.BigipError) { try _parts("geo") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Net.SelfFwActiveSourcePort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+
+        /// identity.
+        public var identity: BigipModel.Net.SelfFwActiveSourceIdentity? {
+            get throws(BigipErrors.BigipError) { try _blocks("identity").first }
+        }
+    }
+
+    /// net/self/fw-active/source/addresses.
+    ///
+    /// Kind `net/self/fw-active/source/addresses`. Access: read.
+    public struct SelfFwActiveSourceAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-active/source/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-active/source/fqdns.
+    ///
+    /// Kind `net/self/fw-active/source/fqdns`. Access: read.
+    public struct SelfFwActiveSourceFqdns: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-active/source/fqdns"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-active/source/geo.
+    ///
+    /// Kind `net/self/fw-active/source/geo`. Access: read.
+    public struct SelfFwActiveSourceGeo: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-active/source/geo"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-active/source/identity.
+    ///
+    /// Kind `net/self/fw-active/source/identity`. Access: read.
+    public struct SelfFwActiveSourceIdentity: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-active/source/identity"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// subscriber-groups.
+        public var subscriberGroups: BigipModel.Parts<BigipModel.Net.SelfFwActiveSourceIdentitySubscriberGroup> {
+            get throws(BigipErrors.BigipError) { try _parts("subscriber-groups") }
+        }
+
+        /// subscribers.
+        public var subscribers: BigipModel.Parts<BigipModel.Net.SelfFwActiveSourceIdentitySubscriber> {
+            get throws(BigipErrors.BigipError) { try _parts("subscribers") }
+        }
+
+        /// user-groups.
+        public var userGroups: BigipModel.Parts<BigipModel.Net.SelfFwActiveSourceIdentityUserGroup> {
+            get throws(BigipErrors.BigipError) { try _parts("user-groups") }
+        }
+
+        /// users.
+        public var users: BigipModel.Parts<BigipModel.Net.SelfFwActiveSourceIdentityUser> {
+            get throws(BigipErrors.BigipError) { try _parts("users") }
+        }
+    }
+
+    /// net/self/fw-active/source/identity/subscriber-groups.
+    ///
+    /// Kind `net/self/fw-active/source/identity/subscriber-groups`. Access: read.
+    public struct SelfFwActiveSourceIdentitySubscriberGroup: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-active/source/identity/subscriber-groups"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-active/source/identity/subscribers.
+    ///
+    /// Kind `net/self/fw-active/source/identity/subscribers`. Access: read.
+    public struct SelfFwActiveSourceIdentitySubscriber: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-active/source/identity/subscribers"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-active/source/identity/user-groups.
+    ///
+    /// Kind `net/self/fw-active/source/identity/user-groups`. Access: read.
+    public struct SelfFwActiveSourceIdentityUserGroup: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-active/source/identity/user-groups"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-active/source/identity/users.
+    ///
+    /// Kind `net/self/fw-active/source/identity/users`. Access: read.
+    public struct SelfFwActiveSourceIdentityUser: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-active/source/identity/users"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-active/source/ports.
+    ///
+    /// Kind `net/self/fw-active/source/ports`. Access: read.
+    public struct SelfFwActiveSourcePort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-active/source/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
     }
 
     /// net/self/fw-enforced-policy-rules.
@@ -7851,6 +13123,524 @@ extension Net {
         public var virtualServer: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("virtual-server") }
         }
+
+        /// destination.
+        public var destination: BigipModel.Net.SelfFwEnforcedPolicyRuleDestination? {
+            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+        }
+
+        /// source.
+        public var source: BigipModel.Net.SelfFwEnforcedPolicyRuleSource? {
+            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+        }
+
+        /// icmp.
+        public var icmp: BigipModel.Parts<BigipModel.Net.SelfFwEnforcedPolicyRuleIcmp> {
+            get throws(BigipErrors.BigipError) { try _parts("icmp") }
+        }
+    }
+
+    /// net/self/fw-enforced-policy-rules/destination.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/destination`. Access: read.
+    public struct SelfFwEnforcedPolicyRuleDestination: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-enforced-policy-rules/destination"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("address-lists") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("port-lists") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Net.SelfFwEnforcedPolicyRuleDestinationAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// fqdns.
+        public var fqdns: BigipModel.Parts<BigipModel.Net.SelfFwEnforcedPolicyRuleDestinationFqdns> {
+            get throws(BigipErrors.BigipError) { try _parts("fqdns") }
+        }
+
+        /// geo.
+        public var geo: BigipModel.Parts<BigipModel.Net.SelfFwEnforcedPolicyRuleDestinationGeo> {
+            get throws(BigipErrors.BigipError) { try _parts("geo") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Net.SelfFwEnforcedPolicyRuleDestinationPort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+    }
+
+    /// net/self/fw-enforced-policy-rules/destination/addresses.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/destination/addresses`. Access: read.
+    public struct SelfFwEnforcedPolicyRuleDestinationAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-enforced-policy-rules/destination/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-enforced-policy-rules/destination/fqdns.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/destination/fqdns`. Access: read.
+    public struct SelfFwEnforcedPolicyRuleDestinationFqdns: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-enforced-policy-rules/destination/fqdns"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-enforced-policy-rules/destination/geo.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/destination/geo`. Access: read.
+    public struct SelfFwEnforcedPolicyRuleDestinationGeo: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-enforced-policy-rules/destination/geo"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-enforced-policy-rules/destination/ports.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/destination/ports`. Access: read.
+    public struct SelfFwEnforcedPolicyRuleDestinationPort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-enforced-policy-rules/destination/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-enforced-policy-rules/icmp.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/icmp`. Access: read.
+    public struct SelfFwEnforcedPolicyRuleIcmp: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-enforced-policy-rules/icmp"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-enforced-policy-rules/source.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/source`. Access: read.
+    public struct SelfFwEnforcedPolicyRuleSource: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-enforced-policy-rules/source"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("address-lists") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("port-lists") }
+        }
+
+        /// vlans.
+        public var vlans: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("vlans") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Net.SelfFwEnforcedPolicyRuleSourceAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// fqdns.
+        public var fqdns: BigipModel.Parts<BigipModel.Net.SelfFwEnforcedPolicyRuleSourceFqdns> {
+            get throws(BigipErrors.BigipError) { try _parts("fqdns") }
+        }
+
+        /// geo.
+        public var geo: BigipModel.Parts<BigipModel.Net.SelfFwEnforcedPolicyRuleSourceGeo> {
+            get throws(BigipErrors.BigipError) { try _parts("geo") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Net.SelfFwEnforcedPolicyRuleSourcePort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+
+        /// identity.
+        public var identity: BigipModel.Net.SelfFwEnforcedPolicyRuleSourceIdentity? {
+            get throws(BigipErrors.BigipError) { try _blocks("identity").first }
+        }
+    }
+
+    /// net/self/fw-enforced-policy-rules/source/addresses.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/source/addresses`. Access: read.
+    public struct SelfFwEnforcedPolicyRuleSourceAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-enforced-policy-rules/source/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-enforced-policy-rules/source/fqdns.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/source/fqdns`. Access: read.
+    public struct SelfFwEnforcedPolicyRuleSourceFqdns: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-enforced-policy-rules/source/fqdns"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-enforced-policy-rules/source/geo.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/source/geo`. Access: read.
+    public struct SelfFwEnforcedPolicyRuleSourceGeo: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-enforced-policy-rules/source/geo"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-enforced-policy-rules/source/identity.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/source/identity`. Access: read.
+    public struct SelfFwEnforcedPolicyRuleSourceIdentity: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-enforced-policy-rules/source/identity"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// subscriber-groups.
+        public var subscriberGroups:
+            BigipModel.Parts<BigipModel.Net.SelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup>
+        {
+            get throws(BigipErrors.BigipError) { try _parts("subscriber-groups") }
+        }
+
+        /// subscribers.
+        public var subscribers: BigipModel.Parts<BigipModel.Net.SelfFwEnforcedPolicyRuleSourceIdentitySubscriber> {
+            get throws(BigipErrors.BigipError) { try _parts("subscribers") }
+        }
+
+        /// user-groups.
+        public var userGroups: BigipModel.Parts<BigipModel.Net.SelfFwEnforcedPolicyRuleSourceIdentityUserGroup> {
+            get throws(BigipErrors.BigipError) { try _parts("user-groups") }
+        }
+
+        /// users.
+        public var users: BigipModel.Parts<BigipModel.Net.SelfFwEnforcedPolicyRuleSourceIdentityUser> {
+            get throws(BigipErrors.BigipError) { try _parts("users") }
+        }
+    }
+
+    /// net/self/fw-enforced-policy-rules/source/identity/subscriber-groups.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/source/identity/subscriber-groups`. Access: read.
+    public struct SelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-enforced-policy-rules/source/identity/subscriber-groups"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-enforced-policy-rules/source/identity/subscribers.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/source/identity/subscribers`. Access: read.
+    public struct SelfFwEnforcedPolicyRuleSourceIdentitySubscriber: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-enforced-policy-rules/source/identity/subscribers"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-enforced-policy-rules/source/identity/user-groups.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/source/identity/user-groups`. Access: read.
+    public struct SelfFwEnforcedPolicyRuleSourceIdentityUserGroup: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-enforced-policy-rules/source/identity/user-groups"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-enforced-policy-rules/source/identity/users.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/source/identity/users`. Access: read.
+    public struct SelfFwEnforcedPolicyRuleSourceIdentityUser: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-enforced-policy-rules/source/identity/users"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-enforced-policy-rules/source/ports.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/source/ports`. Access: read.
+    public struct SelfFwEnforcedPolicyRuleSourcePort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-enforced-policy-rules/source/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
     }
 
     /// net/self/fw-staged-policy-rules.
@@ -7941,6 +13731,524 @@ extension Net {
         /// virtual-server.
         public var virtualServer: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("virtual-server") }
+        }
+
+        /// destination.
+        public var destination: BigipModel.Net.SelfFwStagedPolicyRuleDestination? {
+            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+        }
+
+        /// source.
+        public var source: BigipModel.Net.SelfFwStagedPolicyRuleSource? {
+            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+        }
+
+        /// icmp.
+        public var icmp: BigipModel.Parts<BigipModel.Net.SelfFwStagedPolicyRuleIcmp> {
+            get throws(BigipErrors.BigipError) { try _parts("icmp") }
+        }
+    }
+
+    /// net/self/fw-staged-policy-rules/destination.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/destination`. Access: read.
+    public struct SelfFwStagedPolicyRuleDestination: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-staged-policy-rules/destination"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("address-lists") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("port-lists") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Net.SelfFwStagedPolicyRuleDestinationAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// fqdns.
+        public var fqdns: BigipModel.Parts<BigipModel.Net.SelfFwStagedPolicyRuleDestinationFqdns> {
+            get throws(BigipErrors.BigipError) { try _parts("fqdns") }
+        }
+
+        /// geo.
+        public var geo: BigipModel.Parts<BigipModel.Net.SelfFwStagedPolicyRuleDestinationGeo> {
+            get throws(BigipErrors.BigipError) { try _parts("geo") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Net.SelfFwStagedPolicyRuleDestinationPort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+    }
+
+    /// net/self/fw-staged-policy-rules/destination/addresses.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/destination/addresses`. Access: read.
+    public struct SelfFwStagedPolicyRuleDestinationAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-staged-policy-rules/destination/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-staged-policy-rules/destination/fqdns.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/destination/fqdns`. Access: read.
+    public struct SelfFwStagedPolicyRuleDestinationFqdns: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-staged-policy-rules/destination/fqdns"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-staged-policy-rules/destination/geo.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/destination/geo`. Access: read.
+    public struct SelfFwStagedPolicyRuleDestinationGeo: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-staged-policy-rules/destination/geo"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-staged-policy-rules/destination/ports.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/destination/ports`. Access: read.
+    public struct SelfFwStagedPolicyRuleDestinationPort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-staged-policy-rules/destination/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-staged-policy-rules/icmp.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/icmp`. Access: read.
+    public struct SelfFwStagedPolicyRuleIcmp: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-staged-policy-rules/icmp"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-staged-policy-rules/source.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/source`. Access: read.
+    public struct SelfFwStagedPolicyRuleSource: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-staged-policy-rules/source"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// address-lists.
+        public var addressLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("address-lists") }
+        }
+
+        /// port-lists.
+        public var portLists: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("port-lists") }
+        }
+
+        /// vlans.
+        public var vlans: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("vlans") }
+        }
+
+        /// addresses.
+        public var addresses: BigipModel.Parts<BigipModel.Net.SelfFwStagedPolicyRuleSourceAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("addresses") }
+        }
+
+        /// fqdns.
+        public var fqdns: BigipModel.Parts<BigipModel.Net.SelfFwStagedPolicyRuleSourceFqdns> {
+            get throws(BigipErrors.BigipError) { try _parts("fqdns") }
+        }
+
+        /// geo.
+        public var geo: BigipModel.Parts<BigipModel.Net.SelfFwStagedPolicyRuleSourceGeo> {
+            get throws(BigipErrors.BigipError) { try _parts("geo") }
+        }
+
+        /// ports.
+        public var ports: BigipModel.Parts<BigipModel.Net.SelfFwStagedPolicyRuleSourcePort> {
+            get throws(BigipErrors.BigipError) { try _parts("ports") }
+        }
+
+        /// identity.
+        public var identity: BigipModel.Net.SelfFwStagedPolicyRuleSourceIdentity? {
+            get throws(BigipErrors.BigipError) { try _blocks("identity").first }
+        }
+    }
+
+    /// net/self/fw-staged-policy-rules/source/addresses.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/source/addresses`. Access: read.
+    public struct SelfFwStagedPolicyRuleSourceAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-staged-policy-rules/source/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-staged-policy-rules/source/fqdns.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/source/fqdns`. Access: read.
+    public struct SelfFwStagedPolicyRuleSourceFqdns: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-staged-policy-rules/source/fqdns"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-staged-policy-rules/source/geo.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/source/geo`. Access: read.
+    public struct SelfFwStagedPolicyRuleSourceGeo: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-staged-policy-rules/source/geo"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-staged-policy-rules/source/identity.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/source/identity`. Access: read.
+    public struct SelfFwStagedPolicyRuleSourceIdentity: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-staged-policy-rules/source/identity"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// subscriber-groups.
+        public var subscriberGroups:
+            BigipModel.Parts<BigipModel.Net.SelfFwStagedPolicyRuleSourceIdentitySubscriberGroup>
+        {
+            get throws(BigipErrors.BigipError) { try _parts("subscriber-groups") }
+        }
+
+        /// subscribers.
+        public var subscribers: BigipModel.Parts<BigipModel.Net.SelfFwStagedPolicyRuleSourceIdentitySubscriber> {
+            get throws(BigipErrors.BigipError) { try _parts("subscribers") }
+        }
+
+        /// user-groups.
+        public var userGroups: BigipModel.Parts<BigipModel.Net.SelfFwStagedPolicyRuleSourceIdentityUserGroup> {
+            get throws(BigipErrors.BigipError) { try _parts("user-groups") }
+        }
+
+        /// users.
+        public var users: BigipModel.Parts<BigipModel.Net.SelfFwStagedPolicyRuleSourceIdentityUser> {
+            get throws(BigipErrors.BigipError) { try _parts("users") }
+        }
+    }
+
+    /// net/self/fw-staged-policy-rules/source/identity/subscriber-groups.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/source/identity/subscriber-groups`. Access: read.
+    public struct SelfFwStagedPolicyRuleSourceIdentitySubscriberGroup: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-staged-policy-rules/source/identity/subscriber-groups"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-staged-policy-rules/source/identity/subscribers.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/source/identity/subscribers`. Access: read.
+    public struct SelfFwStagedPolicyRuleSourceIdentitySubscriber: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-staged-policy-rules/source/identity/subscribers"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-staged-policy-rules/source/identity/user-groups.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/source/identity/user-groups`. Access: read.
+    public struct SelfFwStagedPolicyRuleSourceIdentityUserGroup: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-staged-policy-rules/source/identity/user-groups"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-staged-policy-rules/source/identity/users.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/source/identity/users`. Access: read.
+    public struct SelfFwStagedPolicyRuleSourceIdentityUser: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-staged-policy-rules/source/identity/users"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// net/self/fw-staged-policy-rules/source/ports.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/source/ports`. Access: read.
+    public struct SelfFwStagedPolicyRuleSourcePort: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/self/fw-staged-policy-rules/source/ports"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
         }
     }
 
@@ -8404,6 +14712,16 @@ extension Net {
         public var vlans: BigipModel.Links<BigipModel.Net.Vlan> {
             get throws(BigipErrors.BigipError) { try _links("vlans") }
         }
+
+        /// interfaces.
+        public var interfaces: BigipModel.Parts<BigipModel.Net.StpInterface> {
+            get throws(BigipErrors.BigipError) { try _parts("interfaces") }
+        }
+
+        /// trunks.
+        public var trunks: BigipModel.Parts<BigipModel.Net.StpTrunk> {
+            get throws(BigipErrors.BigipError) { try _parts("trunks") }
+        }
     }
 
     /// net/stp-globals.
@@ -8509,6 +14827,98 @@ extension Net {
         }
     }
 
+    /// net/stp/interfaces.
+    ///
+    /// Kind `net/stp/interfaces`. Access: read.
+    public struct StpInterface: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/stp/interfaces"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// external-path-cost. Default: `0`.
+        public var externalPathCost: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("external-path-cost") }
+        }
+
+        /// internal-path-cost. Default: `0`.
+        public var internalPathCost: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("internal-path-cost") }
+        }
+
+        /// priority. Default: `128`.
+        public var priority: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("priority") }
+        }
+
+        /// type. Default: `interface`.
+        public var type: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("type") }
+        }
+    }
+
+    /// net/stp/trunks.
+    ///
+    /// Kind `net/stp/trunks`. Access: read.
+    public struct StpTrunk: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/stp/trunks"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// external-path-cost. Default: `0`.
+        public var externalPathCost: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("external-path-cost") }
+        }
+
+        /// internal-path-cost. Default: `0`.
+        public var internalPathCost: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("internal-path-cost") }
+        }
+
+        /// priority. Default: `128`.
+        public var priority: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("priority") }
+        }
+
+        /// type. Default: `interface`.
+        public var type: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("type") }
+        }
+    }
+
     /// net/timer-policy.
     ///
     /// Kind `net/timer-policy`. Access: read.
@@ -8547,6 +14957,68 @@ extension Net {
         /// The link of `tmPartition`, with the name of its target. It does not follow the link.
         public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
+        }
+
+        /// rules.
+        public var rules: BigipModel.Parts<BigipModel.Net.TimerPolicyRule> {
+            get throws(BigipErrors.BigipError) { try _parts("rules") }
+        }
+    }
+
+    /// net/timer-policy/rules.
+    ///
+    /// Kind `net/timer-policy/rules`. Access: read.
+    public struct TimerPolicyRule: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/timer-policy/rules"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// ip-protocol. Default: `0`.
+        public var ipProtocol: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("ip-protocol") }
+        }
+
+        /// destination-ports.
+        public var destinationPorts: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("destination-ports") }
+        }
+
+        /// timers.
+        public var timers: BigipModel.Parts<BigipModel.Net.TimerPolicyRuleTimer> {
+            get throws(BigipErrors.BigipError) { try _parts("timers") }
+        }
+    }
+
+    /// net/timer-policy/rules/timers.
+    ///
+    /// Kind `net/timer-policy/rules/timers`. Access: read.
+    public struct TimerPolicyRuleTimer: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/timer-policy/rules/timers"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
         }
     }
 
@@ -10480,6 +16952,11 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _integer("nti") }
         }
 
+        /// sflow.
+        public var sflow: BigipModel.Net.VlanSflow? {
+            get throws(BigipErrors.BigipError) { try _blocks("sflow").first }
+        }
+
         /// The words of `auto-lasthop`.
         public enum AutoLasthop: BigipModel.Word {
             /// `default`
@@ -11017,6 +17494,42 @@ extension Net {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// net/vlan/sflow.
+    ///
+    /// Kind `net/vlan/sflow`. Access: read.
+    public struct VlanSflow: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "net/vlan/sflow"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// poll-interval. Default: `0`.
+        public var pollInterval: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("poll-interval") }
+        }
+
+        /// poll-interval-global. Default: `yes`.
+        public var pollIntervalGlobal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("poll-interval-global") }
+        }
+
+        /// sampling-rate. Default: `0`.
+        public var samplingRate: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("sampling-rate") }
+        }
+
+        /// sampling-rate-global. Default: `yes`.
+        public var samplingRateGlobal: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("sampling-rate-global") }
         }
     }
 

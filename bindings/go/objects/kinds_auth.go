@@ -1195,3 +1195,29 @@ func (o AuthUser) SessionLimit() (int64, error) { return integer(o.node, "sessio
 
 // Where returns where. where.
 func (o AuthUser) Where() (string, error) { return text(o.node, "where") }
+
+// PartitionAccess returns the parts partition-access. partition-access.
+func (o AuthUser) PartitionAccess() (Parts[AuthUserPartitionAccess], error) {
+	return partsOf[AuthUserPartitionAccess](o.node, "partition-access")
+}
+
+// AuthUserPartitionAccess is an object of the kind auth/user/partition-access.
+//
+// auth/user/partition-access.
+//
+// Kind auth/user/partition-access. Access: read.
+type AuthUserPartitionAccess struct{ node }
+
+// KindAuthUserPartitionAccess is the kind of [AuthUserPartitionAccess], for a load.
+const KindAuthUserPartitionAccess = "auth/user/partition-access"
+
+// Kind returns auth/user/partition-access.
+func (AuthUserPartitionAccess) Kind() string { return KindAuthUserPartitionAccess }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o AuthUserPartitionAccess) Ref() Ref[AuthUserPartitionAccess] {
+	return Ref[AuthUserPartitionAccess]{o.NativeKey()}
+}
+
+// Role returns role. role. Default: admin.
+func (o AuthUserPartitionAccess) Role() (string, error) { return text(o.node, "role") }

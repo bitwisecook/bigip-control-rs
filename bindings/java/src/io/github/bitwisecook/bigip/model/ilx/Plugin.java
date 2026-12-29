@@ -229,4 +229,26 @@ public final class Plugin extends TypedObject implements Named<Plugin> {
     public Map<String, PluginExtension> extensions() {
         return readParts("extensions", PluginExtension.class);
     }
+
+    /**
+     * directories.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PluginDirectories> directories() {
+        return readBlock("directories", PluginDirectories.class);
+    }
+
+    /**
+     * files.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PluginFiles> files() {
+        return readBlock("files", PluginFiles.class);
+    }
 }

@@ -150,4 +150,16 @@ public final class ApmApiProtectionScheduledReport extends TypedObject
     public Optional<String> smtpConfig() {
         return readText("smtp-config");
     }
+
+    /**
+     * multi-leveled-report.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ApmApiProtectionScheduledReportMultiLeveledReport> multiLeveledReport() {
+        return readBlock(
+                "multi-leveled-report", ApmApiProtectionScheduledReportMultiLeveledReport.class);
+    }
 }

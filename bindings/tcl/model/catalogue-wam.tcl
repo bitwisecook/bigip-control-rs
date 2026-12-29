@@ -14,6 +14,12 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
+        ads {ads block-map 0 wam/ad-policy/ads {} 0 {}}
+    }}
+    AdPolicyAd {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        preroll {preroll switch 1 {} {yes no} 1 {}}
+        url {url text 1 {} {} 0 {}}
     }}
     Application {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -39,6 +45,14 @@
         roi_report_next_time {roi-report-next-time text 1 {} {} 0 {}}
         roi_report_smtp_config {roi-report-smtp-config link 1 sys/smtp-server {} 0 {}}
         send_metadata {send-metadata words 1 {} {never always uncompressed} 1 {}}
+        hosts {hosts block-map 0 wam/application/hosts {} 0 {}}
+    }}
+    ApplicationHost {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        code {code text 1 {} {} 0 {}}
+        subdomain_number_of_http {subdomain-number-of-http text 1 {} {} 0 {}}
+        subdomain_number_of_https {subdomain-number-of-https text 1 {} {} 0 {}}
+        subdomain_prefix {subdomain-prefix text 1 {} {} 0 {}}
     }}
     DomainList {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -54,6 +68,14 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined {predefined text 1 {} {} 0 {}}
         symmetric_compression {symmetric-compression switch 1 {} {enabled disabled} 1 {}}
+        extensions {extensions block-map 0 wam/object-type/extensions {} 0 {}}
+        mime_types {mime-types block-map 0 wam/object-type/mime-types {} 0 {}}
+    }}
+    ObjectTypeExtension {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+    }}
+    ObjectTypeMimeType {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
     }}
     Policy {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -166,6 +188,7 @@
         viewstate_cache_size {viewstate-cache-size integer 1 {} {} 0 {}}
         viewstate_tag {viewstate-tag text 1 {} {} 0 {}}
         webp_quality {webp-quality integer 1 {} {} 0 {}}
+        values {values block-map 0 wam/policy/nodes/values {} 0 {}}
     }}
     PolicyNodesInvalidations {read {
         active {active switch 1 {} {yes no} 1 {}}
@@ -188,6 +211,13 @@
         request_data_ordinal {request-data-ordinal integer 1 {} {} 0 {}}
         request_data_type {request-data-type text 1 {} {host path extension method query-param unnamed-query-param path-segment cookie user-agent referrer protocol header client-ip} 0 {}}
         value_case_sensitive {value-case-sensitive switch 1 {} {yes no} 1 {}}
+        values {values block-map 0 wam/policy/nodes/invalidations/cache-content/values {} 0 {}}
+    }}
+    PolicyNodesInvalidationsCacheContentValue {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        can_be_empty {can-be-empty switch 1 {} {yes no} 1 {}}
+        can_be_missing {can-be-missing switch 1 {} {yes no} 1 {}}
+        invert_match {invert-match switch 1 {} {yes no} 1 {}}
     }}
     PolicyNodesInvalidationsRequest {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -197,6 +227,13 @@
         arg_ordinal {arg-ordinal integer 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
         value_case_sensitive {value-case-sensitive text 1 {} {} 0 {}}
+        values {values block 0 wam/policy/nodes/invalidations/request/values {} 0 {}}
+    }}
+    PolicyNodesInvalidationsRequestValues {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        can_be_empty {can-be-empty text 1 {} {} 0 {}}
+        can_be_missing {can-be-missing text 1 {} {} 0 {}}
+        invert_match {invert-match text 1 {} {} 0 {}}
     }}
     PolicyNodesMatching {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -206,6 +243,13 @@
         arg_ordinal {arg-ordinal integer 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
         value_case_sensitive {value-case-sensitive switch 1 {} {yes no} 1 {}}
+        values {values block-map 0 wam/policy/nodes/matching/values {} 0 {}}
+    }}
+    PolicyNodesMatchingValue {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        can_be_empty {can-be-empty switch 1 {} {yes no} 1 {}}
+        can_be_missing {can-be-missing switch 1 {} {yes no} 1 {}}
+        invert_match {invert-match switch 1 {} {yes no} 1 {}}
     }}
     PolicyNodesProxy {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -215,6 +259,7 @@
         arg_ordinal {arg-ordinal integer 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
         value_case_sensitive {value-case-sensitive text 1 {} {} 0 {}}
+        values {values block 0 wam/policy/nodes/proxy/values {} 0 {}}
     }}
     PolicyNodesProxyOverride {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -224,6 +269,19 @@
         arg_ordinal {arg-ordinal integer 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
         value_case_sensitive {value-case-sensitive text 1 {} {} 0 {}}
+        values {values block 0 wam/policy/nodes/proxy-override/values {} 0 {}}
+    }}
+    PolicyNodesProxyOverrideValues {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        can_be_empty {can-be-empty text 1 {} {} 0 {}}
+        can_be_missing {can-be-missing text 1 {} {} 0 {}}
+        invert_match {invert-match text 1 {} {} 0 {}}
+    }}
+    PolicyNodesProxyValues {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        can_be_empty {can-be-empty text 1 {} {} 0 {}}
+        can_be_missing {can-be-missing text 1 {} {} 0 {}}
+        invert_match {invert-match text 1 {} {} 0 {}}
     }}
     PolicyNodesSubstitutions {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -241,6 +299,12 @@
         src_type {src-type words 1 {} {randomizer request-url query-param unnamed-query-param path-segment} 1 {}}
         src_url {src-url words 1 {} {absolute relative} 1 {}}
     }}
+    PolicyNodesValue {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        can_be_empty {can-be-empty switch 1 {} {yes no} 1 {}}
+        can_be_missing {can-be-missing switch 1 {} {yes no} 1 {}}
+        invert_match {invert-match switch 1 {} {yes no} 1 {}}
+    }}
     PolicyNodesVariation {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         arg_alias {arg-alias text 1 {} {} 0 {}}
@@ -251,6 +315,15 @@
         arg_ordinal {arg-ordinal integer 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
         value_case_sensitive {value-case-sensitive switch 1 {} {yes no} 1 {}}
+        values {values block-map 0 wam/policy/nodes/variation/values {} 0 {}}
+    }}
+    PolicyNodesVariationValue {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        cache_as {cache-as words 1 {} {same different} 1 {}}
+        can_be_empty {can-be-empty switch 1 {} {yes no} 1 {}}
+        can_be_missing {can-be-missing switch 1 {} {yes no} 1 {}}
+        match_all {match-all switch 1 {} {yes no} 1 {}}
+        invert_match {invert-match switch 1 {} {yes no} 1 {}}
     }}
     ResourceConcatSet {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}

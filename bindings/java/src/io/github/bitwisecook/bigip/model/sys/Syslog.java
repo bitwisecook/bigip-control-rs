@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -288,6 +289,17 @@ public final class Syslog extends TypedObject implements Named<Syslog> {
      */
     public Optional<Boolean> clusteredHostName() {
         return readFlag("clustered-host-name");
+    }
+
+    /**
+     * remote-servers.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, SyslogRemoteServer> remoteServers() {
+        return readParts("remote-servers", SyslogRemoteServer.class);
     }
 
     /** The words of <code>auth-priv-from</code>. */

@@ -505,6 +505,37 @@ bigip_apm_aaa_oauth_request_type_from(const char *text) {
         text, bigip_apm_aaa_oauth_request_type_words, 2);
 }
 
+/** The words of `type` of `apm/aaa/oauth-request/parameters`. */
+typedef enum bigip_apm_aaa_oauth_request_parameter_type {
+    BIGIP_APM_AAA_OAUTH_REQUEST_PARAMETER_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_AAA_OAUTH_REQUEST_PARAMETER_TYPE_CUSTOM,                 /**< `custom` */
+    BIGIP_APM_AAA_OAUTH_REQUEST_PARAMETER_TYPE_CLIENT_SECRET,          /**< `client-secret` */
+    BIGIP_APM_AAA_OAUTH_REQUEST_PARAMETER_TYPE_GRANT_TYPE,             /**< `grant-type` */
+    BIGIP_APM_AAA_OAUTH_REQUEST_PARAMETER_TYPE_NONCE,                  /**< `nonce` */
+    BIGIP_APM_AAA_OAUTH_REQUEST_PARAMETER_TYPE_RESOURCE_SERVER_SECRET, /**< `resource-server-secret`
+                                                                        */
+    BIGIP_APM_AAA_OAUTH_REQUEST_PARAMETER_TYPE_VENDOR_SPECIFIC,        /**< `vendor-specific` */
+} bigip_apm_aaa_oauth_request_parameter_type;
+
+static const char *const bigip_apm_aaa_oauth_request_parameter_type_words[] = {
+    "custom", "client-secret", "grant-type", "nonce", "resource-server-secret", "vendor-specific"};
+
+/** The word of a value, or NULL for BIGIP_APM_AAA_OAUTH_REQUEST_PARAMETER_TYPE_UNRECOGNISED. */
+static inline const char *
+bigip_apm_aaa_oauth_request_parameter_type_text(bigip_apm_aaa_oauth_request_parameter_type value) {
+    return (int)value > 0 && (int)value <= 6
+               ? bigip_apm_aaa_oauth_request_parameter_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_AAA_OAUTH_REQUEST_PARAMETER_TYPE_UNRECOGNISED. */
+static inline bigip_apm_aaa_oauth_request_parameter_type
+bigip_apm_aaa_oauth_request_parameter_type_from(const char *text) {
+    return (bigip_apm_aaa_oauth_request_parameter_type)bigip_model_word(
+        text, bigip_apm_aaa_oauth_request_parameter_type_words, 6);
+}
+
 /** The words of `mode` of `apm/aaa/oauth-server`. */
 typedef enum bigip_apm_aaa_oauth_server_mode {
     BIGIP_APM_AAA_OAUTH_SERVER_MODE_UNRECOGNISED =
@@ -1060,6 +1091,38 @@ bigip_apm_application_default_action_from(const char *text) {
         text, bigip_apm_application_default_action_words, 2);
 }
 
+/** The words of `disconnected-vpn-traffic-option` of `apm/client-packaging/win-ec`. */
+typedef enum bigip_apm_client_packaging_win_ec_disconnected_vpn_traffic_option {
+    BIGIP_APM_CLIENT_PACKAGING_WIN_EC_DISCONNECTED_VPN_TRAFFIC_OPTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_CLIENT_PACKAGING_WIN_EC_DISCONNECTED_VPN_TRAFFIC_OPTION_BLOCK, /**< `block` */
+    BIGIP_APM_CLIENT_PACKAGING_WIN_EC_DISCONNECTED_VPN_TRAFFIC_OPTION_ALLOW, /**< `allow` */
+    BIGIP_APM_CLIENT_PACKAGING_WIN_EC_DISCONNECTED_VPN_TRAFFIC_OPTION_ALLOW_IN_ENTERPRISE_LAN, /**<
+                                                                                                  `allow-in-enterprise-lan`
+                                                                                                */
+} bigip_apm_client_packaging_win_ec_disconnected_vpn_traffic_option;
+
+static const char *const bigip_apm_client_packaging_win_ec_disconnected_vpn_traffic_option_words[] =
+    {"block", "allow", "allow-in-enterprise-lan"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_CLIENT_PACKAGING_WIN_EC_DISCONNECTED_VPN_TRAFFIC_OPTION_UNRECOGNISED. */
+static inline const char *bigip_apm_client_packaging_win_ec_disconnected_vpn_traffic_option_text(
+    bigip_apm_client_packaging_win_ec_disconnected_vpn_traffic_option value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_apm_client_packaging_win_ec_disconnected_vpn_traffic_option_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_CLIENT_PACKAGING_WIN_EC_DISCONNECTED_VPN_TRAFFIC_OPTION_UNRECOGNISED. */
+static inline bigip_apm_client_packaging_win_ec_disconnected_vpn_traffic_option
+bigip_apm_client_packaging_win_ec_disconnected_vpn_traffic_option_from(const char *text) {
+    return (bigip_apm_client_packaging_win_ec_disconnected_vpn_traffic_option)bigip_model_word(
+        text, bigip_apm_client_packaging_win_ec_disconnected_vpn_traffic_option_words, 3);
+}
+
 /** The words of `captcha-data-size` of `apm/configuration/captcha`. */
 typedef enum bigip_apm_configuration_captcha_captcha_data_size {
     BIGIP_APM_CONFIGURATION_CAPTCHA_CAPTCHA_DATA_SIZE_UNRECOGNISED =
@@ -1198,6 +1261,408 @@ static inline bigip_apm_ephemeral_auth_radius_auth_client_vendor_name
 bigip_apm_ephemeral_auth_radius_auth_client_vendor_name_from(const char *text) {
     return (bigip_apm_ephemeral_auth_radius_auth_client_vendor_name)bigip_model_word(
         text, bigip_apm_ephemeral_auth_radius_auth_client_vendor_name_words, 5);
+}
+
+/** The words of `cipher-name` of `apm/ephemeral-auth/ssh-security-config/ciphers`. */
+typedef enum bigip_apm_ephemeral_auth_ssh_security_config_cipher_cipher_name {
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_CIPHER_CIPHER_NAME_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_CIPHER_CIPHER_NAME_N3DES_CBC,  /**< `3des-cbc` */
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_CIPHER_CIPHER_NAME_AES128_CBC, /**< `aes128-cbc` */
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_CIPHER_CIPHER_NAME_AES192_CBC, /**< `aes192-cbc` */
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_CIPHER_CIPHER_NAME_AES256_CBC, /**< `aes256-cbc` */
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_CIPHER_CIPHER_NAME_ARCFOUR,    /**< `arcfour` */
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_CIPHER_CIPHER_NAME_ARCFOUR128, /**< `arcfour128` */
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_CIPHER_CIPHER_NAME_BLOWFISH_CBC, /**<
+                                                                                     `blowfish-cbc`
+                                                                                   */
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_CIPHER_CIPHER_NAME_CAST128_CBC,  /**< `cast128-cbc`
+                                                                                   */
+} bigip_apm_ephemeral_auth_ssh_security_config_cipher_cipher_name;
+
+static const char *const bigip_apm_ephemeral_auth_ssh_security_config_cipher_cipher_name_words[] = {
+    "3des-cbc", "aes128-cbc", "aes192-cbc",   "aes256-cbc",
+    "arcfour",  "arcfour128", "blowfish-cbc", "cast128-cbc"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_CIPHER_CIPHER_NAME_UNRECOGNISED. */
+static inline const char *bigip_apm_ephemeral_auth_ssh_security_config_cipher_cipher_name_text(
+    bigip_apm_ephemeral_auth_ssh_security_config_cipher_cipher_name value) {
+    return (int)value > 0 && (int)value <= 8
+               ? bigip_apm_ephemeral_auth_ssh_security_config_cipher_cipher_name_words[(int)value -
+                                                                                       1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_CIPHER_CIPHER_NAME_UNRECOGNISED. */
+static inline bigip_apm_ephemeral_auth_ssh_security_config_cipher_cipher_name
+bigip_apm_ephemeral_auth_ssh_security_config_cipher_cipher_name_from(const char *text) {
+    return (bigip_apm_ephemeral_auth_ssh_security_config_cipher_cipher_name)bigip_model_word(
+        text, bigip_apm_ephemeral_auth_ssh_security_config_cipher_cipher_name_words, 8);
+}
+
+/** The words of `compression-name` of `apm/ephemeral-auth/ssh-security-config/compressions`. */
+typedef enum bigip_apm_ephemeral_auth_ssh_security_config_compression_compression_name {
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_COMPRESSION_COMPRESSION_NAME_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_COMPRESSION_COMPRESSION_NAME_ZLIB, /**< `zlib` */
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_COMPRESSION_COMPRESSION_NAME_ZLIB_OPENSSH, /**<
+                                                                                               `zlib-openssh`
+                                                                                             */
+} bigip_apm_ephemeral_auth_ssh_security_config_compression_compression_name;
+
+static const char *const
+    bigip_apm_ephemeral_auth_ssh_security_config_compression_compression_name_words[] = {
+        "zlib", "zlib-openssh"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_COMPRESSION_COMPRESSION_NAME_UNRECOGNISED. */
+static inline const char *
+bigip_apm_ephemeral_auth_ssh_security_config_compression_compression_name_text(
+    bigip_apm_ephemeral_auth_ssh_security_config_compression_compression_name value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_ephemeral_auth_ssh_security_config_compression_compression_name_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_COMPRESSION_COMPRESSION_NAME_UNRECOGNISED. */
+static inline bigip_apm_ephemeral_auth_ssh_security_config_compression_compression_name
+bigip_apm_ephemeral_auth_ssh_security_config_compression_compression_name_from(const char *text) {
+    return (bigip_apm_ephemeral_auth_ssh_security_config_compression_compression_name)
+        bigip_model_word(
+            text, bigip_apm_ephemeral_auth_ssh_security_config_compression_compression_name_words,
+            2);
+}
+
+/** The words of `hmac-name` of `apm/ephemeral-auth/ssh-security-config/hmacs`. */
+typedef enum bigip_apm_ephemeral_auth_ssh_security_config_hmac_hmac_name {
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_HMAC_HMAC_NAME_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_HMAC_HMAC_NAME_HMAC_MD5,    /**< `hmac-md5` */
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_HMAC_HMAC_NAME_HMAC_MD5_96, /**< `hmac-md5-96` */
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_HMAC_HMAC_NAME_HMAC_RIPEMD160, /**<
+                                                                                   `hmac-ripemd160`
+                                                                                 */
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_HMAC_HMAC_NAME_HMAC_SHA1,      /**< `hmac-sha1` */
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_HMAC_HMAC_NAME_HMAC_SHA1_96, /**< `hmac-sha1-96` */
+} bigip_apm_ephemeral_auth_ssh_security_config_hmac_hmac_name;
+
+static const char *const bigip_apm_ephemeral_auth_ssh_security_config_hmac_hmac_name_words[] = {
+    "hmac-md5", "hmac-md5-96", "hmac-ripemd160", "hmac-sha1", "hmac-sha1-96"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_HMAC_HMAC_NAME_UNRECOGNISED. */
+static inline const char *bigip_apm_ephemeral_auth_ssh_security_config_hmac_hmac_name_text(
+    bigip_apm_ephemeral_auth_ssh_security_config_hmac_hmac_name value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_apm_ephemeral_auth_ssh_security_config_hmac_hmac_name_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_HMAC_HMAC_NAME_UNRECOGNISED. */
+static inline bigip_apm_ephemeral_auth_ssh_security_config_hmac_hmac_name
+bigip_apm_ephemeral_auth_ssh_security_config_hmac_hmac_name_from(const char *text) {
+    return (bigip_apm_ephemeral_auth_ssh_security_config_hmac_hmac_name)bigip_model_word(
+        text, bigip_apm_ephemeral_auth_ssh_security_config_hmac_hmac_name_words, 5);
+}
+
+/** The words of `kex-method-name` of `apm/ephemeral-auth/ssh-security-config/kex-methods`. */
+typedef enum bigip_apm_ephemeral_auth_ssh_security_config_kex_method_kex_method_name {
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_KEX_METHOD_KEX_METHOD_NAME_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_KEX_METHOD_KEX_METHOD_NAME_DIFFIE_HELLMAN_GROUP_EXCHANGE_SHA1, /**< `diffie-hellman-group-exchange-sha1` */
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_KEX_METHOD_KEX_METHOD_NAME_DIFFIE_HELLMAN_GROUP_EXCHANGE_SHA256, /**< `diffie-hellman-group-exchange-sha256` */
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_KEX_METHOD_KEX_METHOD_NAME_DIFFIE_HELLMAN_GROUP1_SHA1, /**< `diffie-hellman-group1-sha1` */
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_KEX_METHOD_KEX_METHOD_NAME_DIFFIE_HELLMAN_GROUP14_SHA1, /**< `diffie-hellman-group14-sha1` */
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_KEX_METHOD_KEX_METHOD_NAME_ECDH_SHA2_NISTP384, /**<
+                                                                                                   `ecdh-sha2-nistp384` */
+    BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_KEX_METHOD_KEX_METHOD_NAME_ECDH_SHA2_NISTP521, /**<
+                                                                                                   `ecdh-sha2-nistp521` */
+} bigip_apm_ephemeral_auth_ssh_security_config_kex_method_kex_method_name;
+
+static const char *const
+    bigip_apm_ephemeral_auth_ssh_security_config_kex_method_kex_method_name_words[] = {
+        "diffie-hellman-group-exchange-sha1",
+        "diffie-hellman-group-exchange-sha256",
+        "diffie-hellman-group1-sha1",
+        "diffie-hellman-group14-sha1",
+        "ecdh-sha2-nistp384",
+        "ecdh-sha2-nistp521"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_KEX_METHOD_KEX_METHOD_NAME_UNRECOGNISED. */
+static inline const char *
+bigip_apm_ephemeral_auth_ssh_security_config_kex_method_kex_method_name_text(
+    bigip_apm_ephemeral_auth_ssh_security_config_kex_method_kex_method_name value) {
+    return (int)value > 0 && (int)value <= 6
+               ? bigip_apm_ephemeral_auth_ssh_security_config_kex_method_kex_method_name_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_KEX_METHOD_KEX_METHOD_NAME_UNRECOGNISED. */
+static inline bigip_apm_ephemeral_auth_ssh_security_config_kex_method_kex_method_name
+bigip_apm_ephemeral_auth_ssh_security_config_kex_method_kex_method_name_from(const char *text) {
+    return (bigip_apm_ephemeral_auth_ssh_security_config_kex_method_kex_method_name)
+        bigip_model_word(
+            text, bigip_apm_ephemeral_auth_ssh_security_config_kex_method_kex_method_name_words, 6);
+}
+
+/** The words of `type` of `apm/log-setting/access`. */
+typedef enum bigip_apm_log_setting_access_type {
+    BIGIP_APM_LOG_SETTING_ACCESS_TYPE_UNRECOGNISED =
+        0,                                    /**< A word that this version does not know. */
+    BIGIP_APM_LOG_SETTING_ACCESS_TYPE_ACCESS, /**< `access` */
+    BIGIP_APM_LOG_SETTING_ACCESS_TYPE_SSL_ORCHESTRATOR, /**< `ssl-orchestrator` */
+} bigip_apm_log_setting_access_type;
+
+static const char *const bigip_apm_log_setting_access_type_words[] = {"access", "ssl-orchestrator"};
+
+/** The word of a value, or NULL for BIGIP_APM_LOG_SETTING_ACCESS_TYPE_UNRECOGNISED. */
+static inline const char *
+bigip_apm_log_setting_access_type_text(bigip_apm_log_setting_access_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_log_setting_access_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_LOG_SETTING_ACCESS_TYPE_UNRECOGNISED. */
+static inline bigip_apm_log_setting_access_type
+bigip_apm_log_setting_access_type_from(const char *text) {
+    return (bigip_apm_log_setting_access_type)bigip_model_word(
+        text, bigip_apm_log_setting_access_type_words, 2);
+}
+
+/** The words of `access-control` of `apm/log-setting/access/log-level`. */
+typedef enum bigip_apm_log_setting_access_log_level_access_control {
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS_CONTROL_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS_CONTROL_EMERG,  /**< `emerg` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS_CONTROL_ALERT,  /**< `alert` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS_CONTROL_CRIT,   /**< `crit` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS_CONTROL_ERR,    /**< `err` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS_CONTROL_WARN,   /**< `warn` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS_CONTROL_NOTICE, /**< `notice` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS_CONTROL_INFO,   /**< `info` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS_CONTROL_DEBUG,  /**< `debug` */
+} bigip_apm_log_setting_access_log_level_access_control;
+
+static const char *const bigip_apm_log_setting_access_log_level_access_control_words[] = {
+    "emerg", "alert", "crit", "err", "warn", "notice", "info", "debug"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS_CONTROL_UNRECOGNISED. */
+static inline const char *bigip_apm_log_setting_access_log_level_access_control_text(
+    bigip_apm_log_setting_access_log_level_access_control value) {
+    return (int)value > 0 && (int)value <= 8
+               ? bigip_apm_log_setting_access_log_level_access_control_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS_CONTROL_UNRECOGNISED. */
+static inline bigip_apm_log_setting_access_log_level_access_control
+bigip_apm_log_setting_access_log_level_access_control_from(const char *text) {
+    return (bigip_apm_log_setting_access_log_level_access_control)bigip_model_word(
+        text, bigip_apm_log_setting_access_log_level_access_control_words, 8);
+}
+
+/** The words of `access-per-request` of `apm/log-setting/access/log-level`. */
+typedef enum bigip_apm_log_setting_access_log_level_access_per_request {
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS_PER_REQUEST_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS_PER_REQUEST_EMERG,  /**< `emerg` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS_PER_REQUEST_ALERT,  /**< `alert` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS_PER_REQUEST_CRIT,   /**< `crit` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS_PER_REQUEST_ERR,    /**< `err` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS_PER_REQUEST_WARN,   /**< `warn` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS_PER_REQUEST_NOTICE, /**< `notice` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS_PER_REQUEST_INFO,   /**< `info` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS_PER_REQUEST_DEBUG,  /**< `debug` */
+} bigip_apm_log_setting_access_log_level_access_per_request;
+
+static const char *const bigip_apm_log_setting_access_log_level_access_per_request_words[] = {
+    "emerg", "alert", "crit", "err", "warn", "notice", "info", "debug"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS_PER_REQUEST_UNRECOGNISED. */
+static inline const char *bigip_apm_log_setting_access_log_level_access_per_request_text(
+    bigip_apm_log_setting_access_log_level_access_per_request value) {
+    return (int)value > 0 && (int)value <= 8
+               ? bigip_apm_log_setting_access_log_level_access_per_request_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS_PER_REQUEST_UNRECOGNISED.
+ */
+static inline bigip_apm_log_setting_access_log_level_access_per_request
+bigip_apm_log_setting_access_log_level_access_per_request_from(const char *text) {
+    return (bigip_apm_log_setting_access_log_level_access_per_request)bigip_model_word(
+        text, bigip_apm_log_setting_access_log_level_access_per_request_words, 8);
+}
+
+/** The words of `apm-acl` of `apm/log-setting/access/log-level`. */
+typedef enum bigip_apm_log_setting_access_log_level_apm_acl {
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_APM_ACL_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_APM_ACL_EMERG,  /**< `emerg` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_APM_ACL_ALERT,  /**< `alert` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_APM_ACL_CRIT,   /**< `crit` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_APM_ACL_ERR,    /**< `err` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_APM_ACL_WARN,   /**< `warn` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_APM_ACL_NOTICE, /**< `notice` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_APM_ACL_INFO,   /**< `info` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_APM_ACL_DEBUG,  /**< `debug` */
+} bigip_apm_log_setting_access_log_level_apm_acl;
+
+static const char *const bigip_apm_log_setting_access_log_level_apm_acl_words[] = {
+    "emerg", "alert", "crit", "err", "warn", "notice", "info", "debug"};
+
+/** The word of a value, or NULL for BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_APM_ACL_UNRECOGNISED. */
+static inline const char *bigip_apm_log_setting_access_log_level_apm_acl_text(
+    bigip_apm_log_setting_access_log_level_apm_acl value) {
+    return (int)value > 0 && (int)value <= 8
+               ? bigip_apm_log_setting_access_log_level_apm_acl_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_APM_ACL_UNRECOGNISED. */
+static inline bigip_apm_log_setting_access_log_level_apm_acl
+bigip_apm_log_setting_access_log_level_apm_acl_from(const char *text) {
+    return (bigip_apm_log_setting_access_log_level_apm_acl)bigip_model_word(
+        text, bigip_apm_log_setting_access_log_level_apm_acl_words, 8);
+}
+
+/** The words of `eca` of `apm/log-setting/access/log-level`. */
+typedef enum bigip_apm_log_setting_access_log_level_eca {
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ECA_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ECA_EMERG,  /**< `emerg` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ECA_ALERT,  /**< `alert` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ECA_CRIT,   /**< `crit` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ECA_ERR,    /**< `err` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ECA_WARN,   /**< `warn` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ECA_NOTICE, /**< `notice` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ECA_INFO,   /**< `info` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ECA_DEBUG,  /**< `debug` */
+} bigip_apm_log_setting_access_log_level_eca;
+
+static const char *const bigip_apm_log_setting_access_log_level_eca_words[] = {
+    "emerg", "alert", "crit", "err", "warn", "notice", "info", "debug"};
+
+/** The word of a value, or NULL for BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ECA_UNRECOGNISED. */
+static inline const char *
+bigip_apm_log_setting_access_log_level_eca_text(bigip_apm_log_setting_access_log_level_eca value) {
+    return (int)value > 0 && (int)value <= 8
+               ? bigip_apm_log_setting_access_log_level_eca_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ECA_UNRECOGNISED. */
+static inline bigip_apm_log_setting_access_log_level_eca
+bigip_apm_log_setting_access_log_level_eca_from(const char *text) {
+    return (bigip_apm_log_setting_access_log_level_eca)bigip_model_word(
+        text, bigip_apm_log_setting_access_log_level_eca_words, 8);
+}
+
+/** The words of `paa` of `apm/log-setting/access/log-level`. */
+typedef enum bigip_apm_log_setting_access_log_level_paa {
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_PAA_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_PAA_EMERG,  /**< `emerg` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_PAA_ALERT,  /**< `alert` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_PAA_CRIT,   /**< `crit` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_PAA_ERR,    /**< `err` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_PAA_WARN,   /**< `warn` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_PAA_NOTICE, /**< `notice` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_PAA_INFO,   /**< `info` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_PAA_DEBUG,  /**< `debug` */
+} bigip_apm_log_setting_access_log_level_paa;
+
+static const char *const bigip_apm_log_setting_access_log_level_paa_words[] = {
+    "emerg", "alert", "crit", "err", "warn", "notice", "info", "debug"};
+
+/** The word of a value, or NULL for BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_PAA_UNRECOGNISED. */
+static inline const char *
+bigip_apm_log_setting_access_log_level_paa_text(bigip_apm_log_setting_access_log_level_paa value) {
+    return (int)value > 0 && (int)value <= 8
+               ? bigip_apm_log_setting_access_log_level_paa_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_PAA_UNRECOGNISED. */
+static inline bigip_apm_log_setting_access_log_level_paa
+bigip_apm_log_setting_access_log_level_paa_from(const char *text) {
+    return (bigip_apm_log_setting_access_log_level_paa)bigip_model_word(
+        text, bigip_apm_log_setting_access_log_level_paa_words, 8);
+}
+
+/** The words of `sso` of `apm/log-setting/access/log-level`. */
+typedef enum bigip_apm_log_setting_access_log_level_sso {
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_SSO_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_SSO_EMERG,  /**< `emerg` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_SSO_ALERT,  /**< `alert` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_SSO_CRIT,   /**< `crit` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_SSO_ERR,    /**< `err` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_SSO_WARN,   /**< `warn` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_SSO_NOTICE, /**< `notice` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_SSO_INFO,   /**< `info` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_SSO_DEBUG,  /**< `debug` */
+} bigip_apm_log_setting_access_log_level_sso;
+
+static const char *const bigip_apm_log_setting_access_log_level_sso_words[] = {
+    "emerg", "alert", "crit", "err", "warn", "notice", "info", "debug"};
+
+/** The word of a value, or NULL for BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_SSO_UNRECOGNISED. */
+static inline const char *
+bigip_apm_log_setting_access_log_level_sso_text(bigip_apm_log_setting_access_log_level_sso value) {
+    return (int)value > 0 && (int)value <= 8
+               ? bigip_apm_log_setting_access_log_level_sso_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_SSO_UNRECOGNISED. */
+static inline bigip_apm_log_setting_access_log_level_sso
+bigip_apm_log_setting_access_log_level_sso_from(const char *text) {
+    return (bigip_apm_log_setting_access_log_level_sso)bigip_model_word(
+        text, bigip_apm_log_setting_access_log_level_sso_words, 8);
+}
+
+/** The words of `swg` of `apm/log-setting/access/log-level`. */
+typedef enum bigip_apm_log_setting_access_log_level_swg {
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_SWG_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_SWG_EMERG,  /**< `emerg` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_SWG_ALERT,  /**< `alert` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_SWG_CRIT,   /**< `crit` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_SWG_ERR,    /**< `err` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_SWG_WARN,   /**< `warn` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_SWG_NOTICE, /**< `notice` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_SWG_INFO,   /**< `info` */
+    BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_SWG_DEBUG,  /**< `debug` */
+} bigip_apm_log_setting_access_log_level_swg;
+
+static const char *const bigip_apm_log_setting_access_log_level_swg_words[] = {
+    "emerg", "alert", "crit", "err", "warn", "notice", "info", "debug"};
+
+/** The word of a value, or NULL for BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_SWG_UNRECOGNISED. */
+static inline const char *
+bigip_apm_log_setting_access_log_level_swg_text(bigip_apm_log_setting_access_log_level_swg value) {
+    return (int)value > 0 && (int)value <= 8
+               ? bigip_apm_log_setting_access_log_level_swg_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_SWG_UNRECOGNISED. */
+static inline bigip_apm_log_setting_access_log_level_swg
+bigip_apm_log_setting_access_log_level_swg_from(const char *text) {
+    return (bigip_apm_log_setting_access_log_level_swg)bigip_model_word(
+        text, bigip_apm_log_setting_access_log_level_swg_words, 8);
 }
 
 /** The words of `purge-frequency` of `apm/oauth/db-instance`. */
@@ -1719,6 +2184,39 @@ bigip_apm_policy_access_policy_type_from(const char *text) {
 typedef struct bigip_apm_policy_access_policy_edit {
     bigip_edit edit; /**< Where the changes go. */
 } bigip_apm_policy_access_policy_edit;
+
+/** The words of `incomplete-action` of `apm/policy/access-policy/per-req-policy-properties`. */
+typedef enum bigip_apm_policy_access_policy_per_req_policy_property_incomplete_action {
+    BIGIP_APM_POLICY_ACCESS_POLICY_PER_REQ_POLICY_PROPERTY_INCOMPLETE_ACTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_POLICY_ACCESS_POLICY_PER_REQ_POLICY_PROPERTY_INCOMPLETE_ACTION_ALLOW, /**< `allow` */
+    BIGIP_APM_POLICY_ACCESS_POLICY_PER_REQ_POLICY_PROPERTY_INCOMPLETE_ACTION_DENY,  /**< `deny` */
+} bigip_apm_policy_access_policy_per_req_policy_property_incomplete_action;
+
+static const char *const
+    bigip_apm_policy_access_policy_per_req_policy_property_incomplete_action_words[] = {"allow",
+                                                                                        "deny"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_POLICY_ACCESS_POLICY_PER_REQ_POLICY_PROPERTY_INCOMPLETE_ACTION_UNRECOGNISED. */
+static inline const char *
+bigip_apm_policy_access_policy_per_req_policy_property_incomplete_action_text(
+    bigip_apm_policy_access_policy_per_req_policy_property_incomplete_action value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_policy_access_policy_per_req_policy_property_incomplete_action_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_POLICY_ACCESS_POLICY_PER_REQ_POLICY_PROPERTY_INCOMPLETE_ACTION_UNRECOGNISED. */
+static inline bigip_apm_policy_access_policy_per_req_policy_property_incomplete_action
+bigip_apm_policy_access_policy_per_req_policy_property_incomplete_action_from(const char *text) {
+    return (bigip_apm_policy_access_policy_per_req_policy_property_incomplete_action)
+        bigip_model_word(
+            text, bigip_apm_policy_access_policy_per_req_policy_property_incomplete_action_words,
+            2);
+}
 
 /** The words of `type` of `apm/policy/agent/aaa-active-directory`. */
 typedef enum bigip_apm_policy_agent_aaa_active_directory_type {
@@ -2415,6 +2913,32 @@ bigip_apm_policy_agent_decision_box_type_from(const char *text) {
         text, bigip_apm_policy_agent_decision_box_type_words, 2);
 }
 
+/** The words of `format` of `apm/policy/agent/dynamic-acl/entries`. */
+typedef enum bigip_apm_policy_agent_dynamic_acl_entry_format {
+    BIGIP_APM_POLICY_AGENT_DYNAMIC_ACL_ENTRY_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_POLICY_AGENT_DYNAMIC_ACL_ENTRY_FORMAT_F5,    /**< `f5` */
+    BIGIP_APM_POLICY_AGENT_DYNAMIC_ACL_ENTRY_FORMAT_CISCO, /**< `cisco` */
+} bigip_apm_policy_agent_dynamic_acl_entry_format;
+
+static const char *const bigip_apm_policy_agent_dynamic_acl_entry_format_words[] = {"f5", "cisco"};
+
+/** The word of a value, or NULL for BIGIP_APM_POLICY_AGENT_DYNAMIC_ACL_ENTRY_FORMAT_UNRECOGNISED.
+ */
+static inline const char *bigip_apm_policy_agent_dynamic_acl_entry_format_text(
+    bigip_apm_policy_agent_dynamic_acl_entry_format value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_policy_agent_dynamic_acl_entry_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_POLICY_AGENT_DYNAMIC_ACL_ENTRY_FORMAT_UNRECOGNISED. */
+static inline bigip_apm_policy_agent_dynamic_acl_entry_format
+bigip_apm_policy_agent_dynamic_acl_entry_format_from(const char *text) {
+    return (bigip_apm_policy_agent_dynamic_acl_entry_format)bigip_model_word(
+        text, bigip_apm_policy_agent_dynamic_acl_entry_format_words, 2);
+}
+
 /** The words of `store-location` of `apm/policy/agent/endpoint-check-machine-cert`. */
 typedef enum bigip_apm_policy_agent_endpoint_check_machine_cert_store_location {
     BIGIP_APM_POLICY_AGENT_ENDPOINT_CHECK_MACHINE_CERT_STORE_LOCATION_UNRECOGNISED =
@@ -2613,6 +3137,84 @@ bigip_apm_policy_agent_event_wait_event_name_from(const char *text) {
         text, bigip_apm_policy_agent_event_wait_event_name_words, 2);
 }
 
+/** The words of `cookie-operation` of `apm/policy/agent/http-header-modify/cookie-entries`. */
+typedef enum bigip_apm_policy_agent_http_header_modify_cookie_entry_cookie_operation {
+    BIGIP_APM_POLICY_AGENT_HTTP_HEADER_MODIFY_COOKIE_ENTRY_COOKIE_OPERATION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_POLICY_AGENT_HTTP_HEADER_MODIFY_COOKIE_ENTRY_COOKIE_OPERATION_COOKIE_DELETE, /**<
+                                                                                              `cookie-delete`
+                                                                                            */
+    BIGIP_APM_POLICY_AGENT_HTTP_HEADER_MODIFY_COOKIE_ENTRY_COOKIE_OPERATION_COOKIE_UPDATE, /**<
+                                                                                              `cookie-update`
+                                                                                            */
+} bigip_apm_policy_agent_http_header_modify_cookie_entry_cookie_operation;
+
+static const char *const
+    bigip_apm_policy_agent_http_header_modify_cookie_entry_cookie_operation_words[] = {
+        "cookie-delete", "cookie-update"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_POLICY_AGENT_HTTP_HEADER_MODIFY_COOKIE_ENTRY_COOKIE_OPERATION_UNRECOGNISED. */
+static inline const char *
+bigip_apm_policy_agent_http_header_modify_cookie_entry_cookie_operation_text(
+    bigip_apm_policy_agent_http_header_modify_cookie_entry_cookie_operation value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_policy_agent_http_header_modify_cookie_entry_cookie_operation_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_POLICY_AGENT_HTTP_HEADER_MODIFY_COOKIE_ENTRY_COOKIE_OPERATION_UNRECOGNISED. */
+static inline bigip_apm_policy_agent_http_header_modify_cookie_entry_cookie_operation
+bigip_apm_policy_agent_http_header_modify_cookie_entry_cookie_operation_from(const char *text) {
+    return (bigip_apm_policy_agent_http_header_modify_cookie_entry_cookie_operation)
+        bigip_model_word(
+            text, bigip_apm_policy_agent_http_header_modify_cookie_entry_cookie_operation_words, 2);
+}
+
+/** The words of `header-operation` of `apm/policy/agent/http-header-modify/header-entries`. */
+typedef enum bigip_apm_policy_agent_http_header_modify_header_entry_header_operation {
+    BIGIP_APM_POLICY_AGENT_HTTP_HEADER_MODIFY_HEADER_ENTRY_HEADER_OPERATION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_POLICY_AGENT_HTTP_HEADER_MODIFY_HEADER_ENTRY_HEADER_OPERATION_HEADER_APPEND,  /**<
+                                                                                               `header-append`
+                                                                                             */
+    BIGIP_APM_POLICY_AGENT_HTTP_HEADER_MODIFY_HEADER_ENTRY_HEADER_OPERATION_HEADER_INSERT,  /**<
+                                                                                               `header-insert`
+                                                                                             */
+    BIGIP_APM_POLICY_AGENT_HTTP_HEADER_MODIFY_HEADER_ENTRY_HEADER_OPERATION_HEADER_REMOVE,  /**<
+                                                                                               `header-remove`
+                                                                                             */
+    BIGIP_APM_POLICY_AGENT_HTTP_HEADER_MODIFY_HEADER_ENTRY_HEADER_OPERATION_HEADER_REPLACE, /**<
+                                                                                               `header-replace`
+                                                                                             */
+} bigip_apm_policy_agent_http_header_modify_header_entry_header_operation;
+
+static const char *const
+    bigip_apm_policy_agent_http_header_modify_header_entry_header_operation_words[] = {
+        "header-append", "header-insert", "header-remove", "header-replace"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_POLICY_AGENT_HTTP_HEADER_MODIFY_HEADER_ENTRY_HEADER_OPERATION_UNRECOGNISED. */
+static inline const char *
+bigip_apm_policy_agent_http_header_modify_header_entry_header_operation_text(
+    bigip_apm_policy_agent_http_header_modify_header_entry_header_operation value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_apm_policy_agent_http_header_modify_header_entry_header_operation_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_POLICY_AGENT_HTTP_HEADER_MODIFY_HEADER_ENTRY_HEADER_OPERATION_UNRECOGNISED. */
+static inline bigip_apm_policy_agent_http_header_modify_header_entry_header_operation
+bigip_apm_policy_agent_http_header_modify_header_entry_header_operation_from(const char *text) {
+    return (bigip_apm_policy_agent_http_header_modify_header_entry_header_operation)
+        bigip_model_word(
+            text, bigip_apm_policy_agent_http_header_modify_header_entry_header_operation_words, 4);
+}
+
 /** The words of `input` of `apm/policy/agent/ip-geolocation-lookup`. */
 typedef enum bigip_apm_policy_agent_ip_geolocation_lookup_input {
     BIGIP_APM_POLICY_AGENT_IP_GEOLOCATION_LOOKUP_INPUT_UNRECOGNISED =
@@ -2749,6 +3351,61 @@ static inline bigip_apm_policy_agent_irule_event_expect_data
 bigip_apm_policy_agent_irule_event_expect_data_from(const char *text) {
     return (bigip_apm_policy_agent_irule_event_expect_data)bigip_model_word(
         text, bigip_apm_policy_agent_irule_event_expect_data_words, 4);
+}
+
+/** The words of `action-type` of `apm/policy/agent/localdb/entries`. */
+typedef enum bigip_apm_policy_agent_localdb_entry_action_type {
+    BIGIP_APM_POLICY_AGENT_LOCALDB_ENTRY_ACTION_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_POLICY_AGENT_LOCALDB_ENTRY_ACTION_TYPE_READ,  /**< `read` */
+    BIGIP_APM_POLICY_AGENT_LOCALDB_ENTRY_ACTION_TYPE_WRITE, /**< `write` */
+} bigip_apm_policy_agent_localdb_entry_action_type;
+
+static const char *const bigip_apm_policy_agent_localdb_entry_action_type_words[] = {"read",
+                                                                                     "write"};
+
+/** The word of a value, or NULL for BIGIP_APM_POLICY_AGENT_LOCALDB_ENTRY_ACTION_TYPE_UNRECOGNISED.
+ */
+static inline const char *bigip_apm_policy_agent_localdb_entry_action_type_text(
+    bigip_apm_policy_agent_localdb_entry_action_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_policy_agent_localdb_entry_action_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_POLICY_AGENT_LOCALDB_ENTRY_ACTION_TYPE_UNRECOGNISED. */
+static inline bigip_apm_policy_agent_localdb_entry_action_type
+bigip_apm_policy_agent_localdb_entry_action_type_from(const char *text) {
+    return (bigip_apm_policy_agent_localdb_entry_action_type)bigip_model_word(
+        text, bigip_apm_policy_agent_localdb_entry_action_type_words, 2);
+}
+
+/** The words of `db-property` of `apm/policy/agent/localdb/entries`. */
+typedef enum bigip_apm_policy_agent_localdb_entry_db_property {
+    BIGIP_APM_POLICY_AGENT_LOCALDB_ENTRY_DB_PROPERTY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_POLICY_AGENT_LOCALDB_ENTRY_DB_PROPERTY_LOGIN_FAILURES, /**< `login-failures` */
+    BIGIP_APM_POLICY_AGENT_LOCALDB_ENTRY_DB_PROPERTY_GROUPS,         /**< `groups` */
+    BIGIP_APM_POLICY_AGENT_LOCALDB_ENTRY_DB_PROPERTY_LOCKED_OUT,     /**< `locked-out` */
+} bigip_apm_policy_agent_localdb_entry_db_property;
+
+static const char *const bigip_apm_policy_agent_localdb_entry_db_property_words[] = {
+    "login-failures", "groups", "locked-out"};
+
+/** The word of a value, or NULL for BIGIP_APM_POLICY_AGENT_LOCALDB_ENTRY_DB_PROPERTY_UNRECOGNISED.
+ */
+static inline const char *bigip_apm_policy_agent_localdb_entry_db_property_text(
+    bigip_apm_policy_agent_localdb_entry_db_property value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_apm_policy_agent_localdb_entry_db_property_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_POLICY_AGENT_LOCALDB_ENTRY_DB_PROPERTY_UNRECOGNISED. */
+static inline bigip_apm_policy_agent_localdb_entry_db_property
+bigip_apm_policy_agent_localdb_entry_db_property_from(const char *text) {
+    return (bigip_apm_policy_agent_localdb_entry_db_property)bigip_model_word(
+        text, bigip_apm_policy_agent_localdb_entry_db_property_words, 3);
 }
 
 /** The words of `citrix-client-auth-type` of `apm/policy/agent/logon-page`. */
@@ -3716,6 +4373,609 @@ static inline bigip_apm_profile_connectivity_apm_clients_log_level
 bigip_apm_profile_connectivity_apm_clients_log_level_from(const char *text) {
     return (bigip_apm_profile_connectivity_apm_clients_log_level)bigip_model_word(
         text, bigip_apm_profile_connectivity_apm_clients_log_level_words, 4);
+}
+
+/** The words of `device-lock-complexity` of `apm/profile/connectivity/client-policy/android-ec`. */
+typedef enum bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_complexity {
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_DEVICE_LOCK_COMPLEXITY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_DEVICE_LOCK_COMPLEXITY_NONE, /**< `none`
+                                                                                          */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_DEVICE_LOCK_COMPLEXITY_LOW,  /**< `low`
+                                                                                          */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_DEVICE_LOCK_COMPLEXITY_MEDIUM, /**<
+                                                                                              `medium`
+                                                                                            */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_DEVICE_LOCK_COMPLEXITY_HIGH, /**< `high`
+                                                                                          */
+} bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_complexity;
+
+static const char *const
+    bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_complexity_words[] = {
+        "none", "low", "medium", "high"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_DEVICE_LOCK_COMPLEXITY_UNRECOGNISED. */
+static inline const char *
+bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_complexity_text(
+    bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_complexity value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_complexity_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_DEVICE_LOCK_COMPLEXITY_UNRECOGNISED. */
+static inline bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_complexity
+bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_complexity_from(
+    const char *text) {
+    return (bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_complexity)
+        bigip_model_word(
+            text,
+            bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_complexity_words,
+            4);
+}
+
+/** The words of `device-lock-method` of `apm/profile/connectivity/client-policy/android-ec`. */
+typedef enum bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_method {
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_DEVICE_LOCK_METHOD_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_DEVICE_LOCK_METHOD_ALPHABETIC,   /**<
+                                                                                                `alphabetic`
+                                                                                              */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_DEVICE_LOCK_METHOD_ALPHANUMERIC, /**<
+                                                                                                `alphanumeric`
+                                                                                              */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_DEVICE_LOCK_METHOD_ANY, /**< `any` */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_DEVICE_LOCK_METHOD_NUMERIC, /**<
+                                                                                           `numeric`
+                                                                                         */
+} bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_method;
+
+static const char *const
+    bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_method_words[] = {
+        "alphabetic", "alphanumeric", "any", "numeric"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_DEVICE_LOCK_METHOD_UNRECOGNISED. */
+static inline const char *
+bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_method_text(
+    bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_method value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_method_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_DEVICE_LOCK_METHOD_UNRECOGNISED. */
+static inline bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_method
+bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_method_from(const char *text) {
+    return (bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_method)
+        bigip_model_word(
+            text, bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_method_words,
+            4);
+}
+
+/** The words of `logon-mode` of `apm/profile/connectivity/client-policy/android-ec`. */
+typedef enum bigip_apm_profile_connectivity_client_policy_android_ec_logon_mode {
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_LOGON_MODE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_LOGON_MODE_NATIVE, /**< `native` */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_LOGON_MODE_WEB,    /**< `web` */
+} bigip_apm_profile_connectivity_client_policy_android_ec_logon_mode;
+
+static const char *const
+    bigip_apm_profile_connectivity_client_policy_android_ec_logon_mode_words[] = {"native", "web"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_LOGON_MODE_UNRECOGNISED. */
+static inline const char *bigip_apm_profile_connectivity_client_policy_android_ec_logon_mode_text(
+    bigip_apm_profile_connectivity_client_policy_android_ec_logon_mode value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_profile_connectivity_client_policy_android_ec_logon_mode_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_LOGON_MODE_UNRECOGNISED. */
+static inline bigip_apm_profile_connectivity_client_policy_android_ec_logon_mode
+bigip_apm_profile_connectivity_client_policy_android_ec_logon_mode_from(const char *text) {
+    return (bigip_apm_profile_connectivity_client_policy_android_ec_logon_mode)bigip_model_word(
+        text, bigip_apm_profile_connectivity_client_policy_android_ec_logon_mode_words, 2);
+}
+
+/** The words of `save-password-method` of `apm/profile/connectivity/client-policy/android-ec`. */
+typedef enum bigip_apm_profile_connectivity_client_policy_android_ec_save_password_method {
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_SAVE_PASSWORD_METHOD_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_SAVE_PASSWORD_METHOD_DISK,   /**< `disk`
+                                                                                          */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_SAVE_PASSWORD_METHOD_MEMORY, /**<
+                                                                                            `memory`
+                                                                                          */
+} bigip_apm_profile_connectivity_client_policy_android_ec_save_password_method;
+
+static const char *const
+    bigip_apm_profile_connectivity_client_policy_android_ec_save_password_method_words[] = {
+        "disk", "memory"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_SAVE_PASSWORD_METHOD_UNRECOGNISED. */
+static inline const char *
+bigip_apm_profile_connectivity_client_policy_android_ec_save_password_method_text(
+    bigip_apm_profile_connectivity_client_policy_android_ec_save_password_method value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_profile_connectivity_client_policy_android_ec_save_password_method_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_SAVE_PASSWORD_METHOD_UNRECOGNISED. */
+static inline bigip_apm_profile_connectivity_client_policy_android_ec_save_password_method
+bigip_apm_profile_connectivity_client_policy_android_ec_save_password_method_from(
+    const char *text) {
+    return (bigip_apm_profile_connectivity_client_policy_android_ec_save_password_method)
+        bigip_model_word(
+            text,
+            bigip_apm_profile_connectivity_client_policy_android_ec_save_password_method_words, 2);
+}
+
+/** The words of `device-lock-method` of `apm/profile/connectivity/client-policy/android-ep`. */
+typedef enum bigip_apm_profile_connectivity_client_policy_android_ep_device_lock_method {
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EP_DEVICE_LOCK_METHOD_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EP_DEVICE_LOCK_METHOD_ALPHABETIC,   /**<
+                                                                                                `alphabetic`
+                                                                                              */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EP_DEVICE_LOCK_METHOD_ALPHANUMERIC, /**<
+                                                                                                `alphanumeric`
+                                                                                              */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EP_DEVICE_LOCK_METHOD_ANY, /**< `any` */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EP_DEVICE_LOCK_METHOD_NUMERIC, /**<
+                                                                                           `numeric`
+                                                                                         */
+} bigip_apm_profile_connectivity_client_policy_android_ep_device_lock_method;
+
+static const char *const
+    bigip_apm_profile_connectivity_client_policy_android_ep_device_lock_method_words[] = {
+        "alphabetic", "alphanumeric", "any", "numeric"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EP_DEVICE_LOCK_METHOD_UNRECOGNISED. */
+static inline const char *
+bigip_apm_profile_connectivity_client_policy_android_ep_device_lock_method_text(
+    bigip_apm_profile_connectivity_client_policy_android_ep_device_lock_method value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_apm_profile_connectivity_client_policy_android_ep_device_lock_method_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EP_DEVICE_LOCK_METHOD_UNRECOGNISED. */
+static inline bigip_apm_profile_connectivity_client_policy_android_ep_device_lock_method
+bigip_apm_profile_connectivity_client_policy_android_ep_device_lock_method_from(const char *text) {
+    return (bigip_apm_profile_connectivity_client_policy_android_ep_device_lock_method)
+        bigip_model_word(
+            text, bigip_apm_profile_connectivity_client_policy_android_ep_device_lock_method_words,
+            4);
+}
+
+/** The words of `logon-mode` of `apm/profile/connectivity/client-policy/android-ep`. */
+typedef enum bigip_apm_profile_connectivity_client_policy_android_ep_logon_mode {
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EP_LOGON_MODE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EP_LOGON_MODE_NATIVE, /**< `native` */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EP_LOGON_MODE_WEB,    /**< `web` */
+} bigip_apm_profile_connectivity_client_policy_android_ep_logon_mode;
+
+static const char *const
+    bigip_apm_profile_connectivity_client_policy_android_ep_logon_mode_words[] = {"native", "web"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EP_LOGON_MODE_UNRECOGNISED. */
+static inline const char *bigip_apm_profile_connectivity_client_policy_android_ep_logon_mode_text(
+    bigip_apm_profile_connectivity_client_policy_android_ep_logon_mode value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_profile_connectivity_client_policy_android_ep_logon_mode_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EP_LOGON_MODE_UNRECOGNISED. */
+static inline bigip_apm_profile_connectivity_client_policy_android_ep_logon_mode
+bigip_apm_profile_connectivity_client_policy_android_ep_logon_mode_from(const char *text) {
+    return (bigip_apm_profile_connectivity_client_policy_android_ep_logon_mode)bigip_model_word(
+        text, bigip_apm_profile_connectivity_client_policy_android_ep_logon_mode_words, 2);
+}
+
+/** The words of `save-password-method` of `apm/profile/connectivity/client-policy/android-ep`. */
+typedef enum bigip_apm_profile_connectivity_client_policy_android_ep_save_password_method {
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EP_SAVE_PASSWORD_METHOD_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EP_SAVE_PASSWORD_METHOD_DISK,   /**< `disk`
+                                                                                          */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EP_SAVE_PASSWORD_METHOD_MEMORY, /**<
+                                                                                            `memory`
+                                                                                          */
+} bigip_apm_profile_connectivity_client_policy_android_ep_save_password_method;
+
+static const char *const
+    bigip_apm_profile_connectivity_client_policy_android_ep_save_password_method_words[] = {
+        "disk", "memory"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EP_SAVE_PASSWORD_METHOD_UNRECOGNISED. */
+static inline const char *
+bigip_apm_profile_connectivity_client_policy_android_ep_save_password_method_text(
+    bigip_apm_profile_connectivity_client_policy_android_ep_save_password_method value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_profile_connectivity_client_policy_android_ep_save_password_method_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EP_SAVE_PASSWORD_METHOD_UNRECOGNISED. */
+static inline bigip_apm_profile_connectivity_client_policy_android_ep_save_password_method
+bigip_apm_profile_connectivity_client_policy_android_ep_save_password_method_from(
+    const char *text) {
+    return (bigip_apm_profile_connectivity_client_policy_android_ep_save_password_method)
+        bigip_model_word(
+            text,
+            bigip_apm_profile_connectivity_client_policy_android_ep_save_password_method_words, 2);
+}
+
+/** The words of `logon-mode` of `apm/profile/connectivity/client-policy/chromeos-ec`. */
+typedef enum bigip_apm_profile_connectivity_client_policy_chromeos_ec_logon_mode {
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_CHROMEOS_EC_LOGON_MODE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_CHROMEOS_EC_LOGON_MODE_NATIVE, /**< `native` */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_CHROMEOS_EC_LOGON_MODE_WEB,    /**< `web` */
+} bigip_apm_profile_connectivity_client_policy_chromeos_ec_logon_mode;
+
+static const char *const
+    bigip_apm_profile_connectivity_client_policy_chromeos_ec_logon_mode_words[] = {"native", "web"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_CHROMEOS_EC_LOGON_MODE_UNRECOGNISED. */
+static inline const char *bigip_apm_profile_connectivity_client_policy_chromeos_ec_logon_mode_text(
+    bigip_apm_profile_connectivity_client_policy_chromeos_ec_logon_mode value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_profile_connectivity_client_policy_chromeos_ec_logon_mode_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_CHROMEOS_EC_LOGON_MODE_UNRECOGNISED. */
+static inline bigip_apm_profile_connectivity_client_policy_chromeos_ec_logon_mode
+bigip_apm_profile_connectivity_client_policy_chromeos_ec_logon_mode_from(const char *text) {
+    return (bigip_apm_profile_connectivity_client_policy_chromeos_ec_logon_mode)bigip_model_word(
+        text, bigip_apm_profile_connectivity_client_policy_chromeos_ec_logon_mode_words, 2);
+}
+
+/** The words of `save-password-method` of `apm/profile/connectivity/client-policy/chromeos-ec`. */
+typedef enum bigip_apm_profile_connectivity_client_policy_chromeos_ec_save_password_method {
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_CHROMEOS_EC_SAVE_PASSWORD_METHOD_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_CHROMEOS_EC_SAVE_PASSWORD_METHOD_DISK, /**< `disk`
+                                                                                         */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_CHROMEOS_EC_SAVE_PASSWORD_METHOD_MEMORY, /**<
+                                                                                             `memory`
+                                                                                           */
+} bigip_apm_profile_connectivity_client_policy_chromeos_ec_save_password_method;
+
+static const char *const
+    bigip_apm_profile_connectivity_client_policy_chromeos_ec_save_password_method_words[] = {
+        "disk", "memory"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_CHROMEOS_EC_SAVE_PASSWORD_METHOD_UNRECOGNISED. */
+static inline const char *
+bigip_apm_profile_connectivity_client_policy_chromeos_ec_save_password_method_text(
+    bigip_apm_profile_connectivity_client_policy_chromeos_ec_save_password_method value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_profile_connectivity_client_policy_chromeos_ec_save_password_method_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_CHROMEOS_EC_SAVE_PASSWORD_METHOD_UNRECOGNISED. */
+static inline bigip_apm_profile_connectivity_client_policy_chromeos_ec_save_password_method
+bigip_apm_profile_connectivity_client_policy_chromeos_ec_save_password_method_from(
+    const char *text) {
+    return (bigip_apm_profile_connectivity_client_policy_chromeos_ec_save_password_method)
+        bigip_model_word(
+            text,
+            bigip_apm_profile_connectivity_client_policy_chromeos_ec_save_password_method_words, 2);
+}
+
+/** The words of `component-update` of `apm/profile/connectivity/client-policy/ec`. */
+typedef enum bigip_apm_profile_connectivity_client_policy_ec_component_update {
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_EC_COMPONENT_UPDATE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_EC_COMPONENT_UPDATE_YES,    /**< `yes` */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_EC_COMPONENT_UPDATE_PROMPT, /**< `prompt` */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_EC_COMPONENT_UPDATE_NO,     /**< `no` */
+} bigip_apm_profile_connectivity_client_policy_ec_component_update;
+
+static const char *const bigip_apm_profile_connectivity_client_policy_ec_component_update_words[] =
+    {"yes", "prompt", "no"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_EC_COMPONENT_UPDATE_UNRECOGNISED. */
+static inline const char *bigip_apm_profile_connectivity_client_policy_ec_component_update_text(
+    bigip_apm_profile_connectivity_client_policy_ec_component_update value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_apm_profile_connectivity_client_policy_ec_component_update_words[(int)value -
+                                                                                        1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_EC_COMPONENT_UPDATE_UNRECOGNISED. */
+static inline bigip_apm_profile_connectivity_client_policy_ec_component_update
+bigip_apm_profile_connectivity_client_policy_ec_component_update_from(const char *text) {
+    return (bigip_apm_profile_connectivity_client_policy_ec_component_update)bigip_model_word(
+        text, bigip_apm_profile_connectivity_client_policy_ec_component_update_words, 3);
+}
+
+/** The words of `save-password-method` of `apm/profile/connectivity/client-policy/ec`. */
+typedef enum bigip_apm_profile_connectivity_client_policy_ec_save_password_method {
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_EC_SAVE_PASSWORD_METHOD_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_EC_SAVE_PASSWORD_METHOD_DISK,   /**< `disk` */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_EC_SAVE_PASSWORD_METHOD_MEMORY, /**< `memory` */
+} bigip_apm_profile_connectivity_client_policy_ec_save_password_method;
+
+static const char *const
+    bigip_apm_profile_connectivity_client_policy_ec_save_password_method_words[] = {"disk",
+                                                                                    "memory"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_EC_SAVE_PASSWORD_METHOD_UNRECOGNISED. */
+static inline const char *bigip_apm_profile_connectivity_client_policy_ec_save_password_method_text(
+    bigip_apm_profile_connectivity_client_policy_ec_save_password_method value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_profile_connectivity_client_policy_ec_save_password_method_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_EC_SAVE_PASSWORD_METHOD_UNRECOGNISED. */
+static inline bigip_apm_profile_connectivity_client_policy_ec_save_password_method
+bigip_apm_profile_connectivity_client_policy_ec_save_password_method_from(const char *text) {
+    return (bigip_apm_profile_connectivity_client_policy_ec_save_password_method)bigip_model_word(
+        text, bigip_apm_profile_connectivity_client_policy_ec_save_password_method_words, 2);
+}
+
+/** The words of `logon-mode` of `apm/profile/connectivity/client-policy/ios-ec`. */
+typedef enum bigip_apm_profile_connectivity_client_policy_ios_ec_logon_mode {
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EC_LOGON_MODE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EC_LOGON_MODE_NATIVE, /**< `native` */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EC_LOGON_MODE_WEB,    /**< `web` */
+} bigip_apm_profile_connectivity_client_policy_ios_ec_logon_mode;
+
+static const char *const bigip_apm_profile_connectivity_client_policy_ios_ec_logon_mode_words[] = {
+    "native", "web"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EC_LOGON_MODE_UNRECOGNISED. */
+static inline const char *bigip_apm_profile_connectivity_client_policy_ios_ec_logon_mode_text(
+    bigip_apm_profile_connectivity_client_policy_ios_ec_logon_mode value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_profile_connectivity_client_policy_ios_ec_logon_mode_words[(int)value -
+                                                                                      1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EC_LOGON_MODE_UNRECOGNISED. */
+static inline bigip_apm_profile_connectivity_client_policy_ios_ec_logon_mode
+bigip_apm_profile_connectivity_client_policy_ios_ec_logon_mode_from(const char *text) {
+    return (bigip_apm_profile_connectivity_client_policy_ios_ec_logon_mode)bigip_model_word(
+        text, bigip_apm_profile_connectivity_client_policy_ios_ec_logon_mode_words, 2);
+}
+
+/** The words of `save-password-method` of `apm/profile/connectivity/client-policy/ios-ec`. */
+typedef enum bigip_apm_profile_connectivity_client_policy_ios_ec_save_password_method {
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EC_SAVE_PASSWORD_METHOD_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EC_SAVE_PASSWORD_METHOD_DISK,   /**< `disk` */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EC_SAVE_PASSWORD_METHOD_MEMORY, /**< `memory`
+                                                                                      */
+} bigip_apm_profile_connectivity_client_policy_ios_ec_save_password_method;
+
+static const char *const
+    bigip_apm_profile_connectivity_client_policy_ios_ec_save_password_method_words[] = {"disk",
+                                                                                        "memory"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EC_SAVE_PASSWORD_METHOD_UNRECOGNISED. */
+static inline const char *
+bigip_apm_profile_connectivity_client_policy_ios_ec_save_password_method_text(
+    bigip_apm_profile_connectivity_client_policy_ios_ec_save_password_method value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_profile_connectivity_client_policy_ios_ec_save_password_method_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EC_SAVE_PASSWORD_METHOD_UNRECOGNISED. */
+static inline bigip_apm_profile_connectivity_client_policy_ios_ec_save_password_method
+bigip_apm_profile_connectivity_client_policy_ios_ec_save_password_method_from(const char *text) {
+    return (bigip_apm_profile_connectivity_client_policy_ios_ec_save_password_method)
+        bigip_model_word(
+            text, bigip_apm_profile_connectivity_client_policy_ios_ec_save_password_method_words,
+            2);
+}
+
+/** The words of `logon-mode` of `apm/profile/connectivity/client-policy/ios-ep`. */
+typedef enum bigip_apm_profile_connectivity_client_policy_ios_ep_logon_mode {
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EP_LOGON_MODE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EP_LOGON_MODE_NATIVE, /**< `native` */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EP_LOGON_MODE_WEB,    /**< `web` */
+} bigip_apm_profile_connectivity_client_policy_ios_ep_logon_mode;
+
+static const char *const bigip_apm_profile_connectivity_client_policy_ios_ep_logon_mode_words[] = {
+    "native", "web"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EP_LOGON_MODE_UNRECOGNISED. */
+static inline const char *bigip_apm_profile_connectivity_client_policy_ios_ep_logon_mode_text(
+    bigip_apm_profile_connectivity_client_policy_ios_ep_logon_mode value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_profile_connectivity_client_policy_ios_ep_logon_mode_words[(int)value -
+                                                                                      1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EP_LOGON_MODE_UNRECOGNISED. */
+static inline bigip_apm_profile_connectivity_client_policy_ios_ep_logon_mode
+bigip_apm_profile_connectivity_client_policy_ios_ep_logon_mode_from(const char *text) {
+    return (bigip_apm_profile_connectivity_client_policy_ios_ep_logon_mode)bigip_model_word(
+        text, bigip_apm_profile_connectivity_client_policy_ios_ep_logon_mode_words, 2);
+}
+
+/** The words of `save-password-method` of `apm/profile/connectivity/client-policy/ios-ep`. */
+typedef enum bigip_apm_profile_connectivity_client_policy_ios_ep_save_password_method {
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EP_SAVE_PASSWORD_METHOD_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EP_SAVE_PASSWORD_METHOD_DISK,   /**< `disk` */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EP_SAVE_PASSWORD_METHOD_MEMORY, /**< `memory`
+                                                                                      */
+} bigip_apm_profile_connectivity_client_policy_ios_ep_save_password_method;
+
+static const char *const
+    bigip_apm_profile_connectivity_client_policy_ios_ep_save_password_method_words[] = {"disk",
+                                                                                        "memory"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EP_SAVE_PASSWORD_METHOD_UNRECOGNISED. */
+static inline const char *
+bigip_apm_profile_connectivity_client_policy_ios_ep_save_password_method_text(
+    bigip_apm_profile_connectivity_client_policy_ios_ep_save_password_method value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_profile_connectivity_client_policy_ios_ep_save_password_method_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EP_SAVE_PASSWORD_METHOD_UNRECOGNISED. */
+static inline bigip_apm_profile_connectivity_client_policy_ios_ep_save_password_method
+bigip_apm_profile_connectivity_client_policy_ios_ep_save_password_method_from(const char *text) {
+    return (bigip_apm_profile_connectivity_client_policy_ios_ep_save_password_method)
+        bigip_model_word(
+            text, bigip_apm_profile_connectivity_client_policy_ios_ep_save_password_method_words,
+            2);
+}
+
+/** The words of `component-update` of `apm/profile/connectivity/client-policy/macos-ec`. */
+typedef enum bigip_apm_profile_connectivity_client_policy_macos_ec_component_update {
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_MACOS_EC_COMPONENT_UPDATE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_MACOS_EC_COMPONENT_UPDATE_YES,    /**< `yes` */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_MACOS_EC_COMPONENT_UPDATE_PROMPT, /**< `prompt` */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_MACOS_EC_COMPONENT_UPDATE_NO,     /**< `no` */
+} bigip_apm_profile_connectivity_client_policy_macos_ec_component_update;
+
+static const char *const
+    bigip_apm_profile_connectivity_client_policy_macos_ec_component_update_words[] = {
+        "yes", "prompt", "no"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_MACOS_EC_COMPONENT_UPDATE_UNRECOGNISED. */
+static inline const char *
+bigip_apm_profile_connectivity_client_policy_macos_ec_component_update_text(
+    bigip_apm_profile_connectivity_client_policy_macos_ec_component_update value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_apm_profile_connectivity_client_policy_macos_ec_component_update_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_MACOS_EC_COMPONENT_UPDATE_UNRECOGNISED. */
+static inline bigip_apm_profile_connectivity_client_policy_macos_ec_component_update
+bigip_apm_profile_connectivity_client_policy_macos_ec_component_update_from(const char *text) {
+    return (bigip_apm_profile_connectivity_client_policy_macos_ec_component_update)bigip_model_word(
+        text, bigip_apm_profile_connectivity_client_policy_macos_ec_component_update_words, 3);
+}
+
+/** The words of `logon-mode` of `apm/profile/connectivity/client-policy/macos-ec`. */
+typedef enum bigip_apm_profile_connectivity_client_policy_macos_ec_logon_mode {
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_MACOS_EC_LOGON_MODE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_MACOS_EC_LOGON_MODE_NATIVE, /**< `native` */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_MACOS_EC_LOGON_MODE_WEB,    /**< `web` */
+} bigip_apm_profile_connectivity_client_policy_macos_ec_logon_mode;
+
+static const char *const bigip_apm_profile_connectivity_client_policy_macos_ec_logon_mode_words[] =
+    {"native", "web"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_MACOS_EC_LOGON_MODE_UNRECOGNISED. */
+static inline const char *bigip_apm_profile_connectivity_client_policy_macos_ec_logon_mode_text(
+    bigip_apm_profile_connectivity_client_policy_macos_ec_logon_mode value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_profile_connectivity_client_policy_macos_ec_logon_mode_words[(int)value -
+                                                                                        1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_MACOS_EC_LOGON_MODE_UNRECOGNISED. */
+static inline bigip_apm_profile_connectivity_client_policy_macos_ec_logon_mode
+bigip_apm_profile_connectivity_client_policy_macos_ec_logon_mode_from(const char *text) {
+    return (bigip_apm_profile_connectivity_client_policy_macos_ec_logon_mode)bigip_model_word(
+        text, bigip_apm_profile_connectivity_client_policy_macos_ec_logon_mode_words, 2);
+}
+
+/** The words of `save-password-method` of `apm/profile/connectivity/client-policy/macos-ec`. */
+typedef enum bigip_apm_profile_connectivity_client_policy_macos_ec_save_password_method {
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_MACOS_EC_SAVE_PASSWORD_METHOD_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_MACOS_EC_SAVE_PASSWORD_METHOD_DISK, /**< `disk` */
+    BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_MACOS_EC_SAVE_PASSWORD_METHOD_MEMORY, /**< `memory`
+                                                                                        */
+} bigip_apm_profile_connectivity_client_policy_macos_ec_save_password_method;
+
+static const char *const
+    bigip_apm_profile_connectivity_client_policy_macos_ec_save_password_method_words[] = {"disk",
+                                                                                          "memory"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_MACOS_EC_SAVE_PASSWORD_METHOD_UNRECOGNISED. */
+static inline const char *
+bigip_apm_profile_connectivity_client_policy_macos_ec_save_password_method_text(
+    bigip_apm_profile_connectivity_client_policy_macos_ec_save_password_method value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_profile_connectivity_client_policy_macos_ec_save_password_method_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_MACOS_EC_SAVE_PASSWORD_METHOD_UNRECOGNISED. */
+static inline bigip_apm_profile_connectivity_client_policy_macos_ec_save_password_method
+bigip_apm_profile_connectivity_client_policy_macos_ec_save_password_method_from(const char *text) {
+    return (bigip_apm_profile_connectivity_client_policy_macos_ec_save_password_method)
+        bigip_model_word(
+            text, bigip_apm_profile_connectivity_client_policy_macos_ec_save_password_method_words,
+            2);
 }
 
 /** The words of `active-sync-auth-type` of `apm/profile/exchange`. */
@@ -5201,6 +6461,43 @@ bigip_apm_resource_webtop_section_sort_resources_from(const char *text) {
         text, bigip_apm_resource_webtop_section_sort_resources_words, 2);
 }
 
+/** The words of `resource-type` of `apm/resource/webtop-section/resources`. */
+typedef enum bigip_apm_resource_webtop_section_resource_resource_type {
+    BIGIP_APM_RESOURCE_WEBTOP_SECTION_RESOURCE_RESOURCE_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_RESOURCE_WEBTOP_SECTION_RESOURCE_RESOURCE_TYPE_PORTAL_ACCESS,  /**< `portal-access` */
+    BIGIP_APM_RESOURCE_WEBTOP_SECTION_RESOURCE_RESOURCE_TYPE_APP_TUNNEL,     /**< `app-tunnel` */
+    BIGIP_APM_RESOURCE_WEBTOP_SECTION_RESOURCE_RESOURCE_TYPE_NETWORK_ACCESS, /**< `network-access`
+                                                                              */
+    BIGIP_APM_RESOURCE_WEBTOP_SECTION_RESOURCE_RESOURCE_TYPE_REMOTE_DESKTOP, /**< `remote-desktop`
+                                                                              */
+    BIGIP_APM_RESOURCE_WEBTOP_SECTION_RESOURCE_RESOURCE_TYPE_SAML_RESOURCE,  /**< `saml-resource` */
+    BIGIP_APM_RESOURCE_WEBTOP_SECTION_RESOURCE_RESOURCE_TYPE_WEBSSH_RESOURCE, /**< `webssh-resource`
+                                                                               */
+    BIGIP_APM_RESOURCE_WEBTOP_SECTION_RESOURCE_RESOURCE_TYPE_WEBTOP_LINK,     /**< `webtop-link` */
+} bigip_apm_resource_webtop_section_resource_resource_type;
+
+static const char *const bigip_apm_resource_webtop_section_resource_resource_type_words[] = {
+    "portal-access", "app-tunnel",      "network-access", "remote-desktop",
+    "saml-resource", "webssh-resource", "webtop-link"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_RESOURCE_WEBTOP_SECTION_RESOURCE_RESOURCE_TYPE_UNRECOGNISED. */
+static inline const char *bigip_apm_resource_webtop_section_resource_resource_type_text(
+    bigip_apm_resource_webtop_section_resource_resource_type value) {
+    return (int)value > 0 && (int)value <= 7
+               ? bigip_apm_resource_webtop_section_resource_resource_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_RESOURCE_WEBTOP_SECTION_RESOURCE_RESOURCE_TYPE_UNRECOGNISED.
+ */
+static inline bigip_apm_resource_webtop_section_resource_resource_type
+bigip_apm_resource_webtop_section_resource_resource_type_from(const char *text) {
+    return (bigip_apm_resource_webtop_section_resource_resource_type)bigip_model_word(
+        text, bigip_apm_resource_webtop_section_resource_resource_type_words, 7);
+}
+
 /** The words of `artifact-send-method` of `apm/saml/artifact-resolution-service`. */
 typedef enum bigip_apm_saml_artifact_resolution_service_artifact_send_method {
     BIGIP_APM_SAML_ARTIFACT_RESOLUTION_SERVICE_ARTIFACT_SEND_METHOD_UNRECOGNISED =
@@ -6462,6 +7759,23 @@ bigip_apm_aaa_active_directory_get_service_name(bigip_apm_aaa_active_directory o
                                                 const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "service-name", value, error);
 }
+/** domain-controllers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_aaa_active_directory_get_domain_controllers(
+    bigip_apm_aaa_active_directory object, const char *name,
+    bigip_apm_aaa_active_directory_domain_controller *block, bigip_error **error) {
+    return bigip_model_block(object.object, "domain-controllers",
+                             "apm/aaa/active-directory/domain-controllers", name, &block->object,
+                             error);
+}
+/** domain-controllers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_apm_aaa_active_directory_next_domain_controllers(
+    bigip_apm_aaa_active_directory object, size_t *cursor,
+    bigip_apm_aaa_active_directory_domain_controller *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "domain-controllers",
+                                  "apm/aaa/active-directory/domain-controllers", cursor,
+                                  &block->object, error);
+}
 
 // apm/aaa/active-directory-trusted-domains
 
@@ -6541,6 +7855,38 @@ static inline bigip_got bigip_apm_aaa_active_directory_trusted_domains_next_trus
     bigip_apm_aaa_active_directory *target, bigip_error **error) {
     return bigip_model_next_link(object.object, "trusted-domains", NULL, NULL, cursor,
                                  &target->object, error);
+}
+
+// apm/aaa/active-directory/domain-controllers
+
+/** The kind `apm/aaa/active-directory/domain-controllers`. */
+#define BIGIP_APM_AAA_ACTIVE_DIRECTORY_DOMAIN_CONTROLLER_KIND                                      \
+    "apm/aaa/active-directory/domain-controllers"
+/** The access to `apm/aaa/active-directory/domain-controllers`: `read`. */
+#define BIGIP_APM_AAA_ACTIVE_DIRECTORY_DOMAIN_CONTROLLER_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/aaa/active-directory/domain-controllers`.
+ */
+static inline bool bigip_apm_aaa_active_directory_domain_controller_of(
+    bigip_object any, bigip_apm_aaa_active_directory_domain_controller *object) {
+    return bigip_model_of(any, "apm/aaa/active-directory/domain-controllers", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_aaa_active_directory_domain_controller_get_app_service(
+    bigip_apm_aaa_active_directory_domain_controller object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_apm_aaa_active_directory_domain_controller_get_app_service_name(
+    bigip_apm_aaa_active_directory_domain_controller object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** ip. */
+static inline bigip_got bigip_apm_aaa_active_directory_domain_controller_get_ip(
+    bigip_apm_aaa_active_directory_domain_controller object, const bigip_endpoint **value,
+    bigip_error **error) {
+    return bigip_model_address(object.object, "ip", value, error);
 }
 
 // apm/aaa/crldp
@@ -6878,6 +8224,106 @@ static inline bigip_got bigip_apm_aaa_endpoint_management_system_get_tenant_id(
     bigip_apm_aaa_endpoint_management_system object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "tenant-id", value, error);
 }
+/** sync-state. */
+static inline bigip_got bigip_apm_aaa_endpoint_management_system_get_sync_state(
+    bigip_apm_aaa_endpoint_management_system object,
+    bigip_apm_aaa_endpoint_management_system_sync_state *block, bigip_error **error) {
+    return bigip_model_block(object.object, "sync-state",
+                             "apm/aaa/endpoint-management-system/sync-state", NULL, &block->object,
+                             error);
+}
+
+// apm/aaa/endpoint-management-system/sync-state
+
+/** The kind `apm/aaa/endpoint-management-system/sync-state`. */
+#define BIGIP_APM_AAA_ENDPOINT_MANAGEMENT_SYSTEM_SYNC_STATE_KIND                                   \
+    "apm/aaa/endpoint-management-system/sync-state"
+/** The access to `apm/aaa/endpoint-management-system/sync-state`: `read`. */
+#define BIGIP_APM_AAA_ENDPOINT_MANAGEMENT_SYSTEM_SYNC_STATE_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/aaa/endpoint-management-system/sync-state`.
+ */
+static inline bool bigip_apm_aaa_endpoint_management_system_sync_state_of(
+    bigip_object any, bigip_apm_aaa_endpoint_management_system_sync_state *object) {
+    return bigip_model_of(any, "apm/aaa/endpoint-management-system/sync-state", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_aaa_endpoint_management_system_sync_state_get_app_service(
+    bigip_apm_aaa_endpoint_management_system_sync_state object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_apm_aaa_endpoint_management_system_sync_state_get_app_service_name(
+    bigip_apm_aaa_endpoint_management_system_sync_state object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** attempt. */
+static inline bigip_got bigip_apm_aaa_endpoint_management_system_sync_state_get_attempt(
+    bigip_apm_aaa_endpoint_management_system_sync_state object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "attempt", value, error);
+}
+/** connector-name. */
+static inline bigip_got bigip_apm_aaa_endpoint_management_system_sync_state_get_connector_name(
+    bigip_apm_aaa_endpoint_management_system_sync_state object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "connector-name", value, error);
+}
+/** current-page. */
+static inline bigip_got bigip_apm_aaa_endpoint_management_system_sync_state_get_current_page(
+    bigip_apm_aaa_endpoint_management_system_sync_state object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "current-page", value, error);
+}
+/** devices-hidden. */
+static inline bigip_got bigip_apm_aaa_endpoint_management_system_sync_state_get_devices_hidden(
+    bigip_apm_aaa_endpoint_management_system_sync_state object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "devices-hidden", value, error);
+}
+/** devices-total. */
+static inline bigip_got bigip_apm_aaa_endpoint_management_system_sync_state_get_devices_total(
+    bigip_apm_aaa_endpoint_management_system_sync_state object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "devices-total", value, error);
+}
+/** devices-updated. */
+static inline bigip_got bigip_apm_aaa_endpoint_management_system_sync_state_get_devices_updated(
+    bigip_apm_aaa_endpoint_management_system_sync_state object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "devices-updated", value, error);
+}
+/** last-sync-time. */
+static inline bigip_got bigip_apm_aaa_endpoint_management_system_sync_state_get_last_sync_time(
+    bigip_apm_aaa_endpoint_management_system_sync_state object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "last-sync-time", value, error);
+}
+/** next-sync-time. */
+static inline bigip_got bigip_apm_aaa_endpoint_management_system_sync_state_get_next_sync_time(
+    bigip_apm_aaa_endpoint_management_system_sync_state object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "next-sync-time", value, error);
+}
+/** progress. */
+static inline bigip_got bigip_apm_aaa_endpoint_management_system_sync_state_get_progress(
+    bigip_apm_aaa_endpoint_management_system_sync_state object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "progress", value, error);
+}
+/** start-sync-time. */
+static inline bigip_got bigip_apm_aaa_endpoint_management_system_sync_state_get_start_sync_time(
+    bigip_apm_aaa_endpoint_management_system_sync_state object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "start-sync-time", value, error);
+}
+/** status. Default: `synchronized`. */
+static inline bigip_got bigip_apm_aaa_endpoint_management_system_sync_state_get_status(
+    bigip_apm_aaa_endpoint_management_system_sync_state object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "status", value, error);
+}
 
 // apm/aaa/f5-mfa-configuration
 
@@ -7213,6 +8659,20 @@ static inline bigip_got bigip_apm_aaa_http_get_request_timeout(bigip_apm_aaa_htt
                                                                bigip_error **error) {
     return bigip_model_integer(object.object, "request-timeout", value, error);
 }
+/** headers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_aaa_http_get_headers(bigip_apm_aaa_http object, const char *name,
+                                                       bigip_apm_aaa_http_header *block,
+                                                       bigip_error **error) {
+    return bigip_model_block(object.object, "headers", "apm/aaa/http/headers", name, &block->object,
+                             error);
+}
+/** headers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_apm_aaa_http_next_headers(bigip_apm_aaa_http object, size_t *cursor,
+                                                        bigip_apm_aaa_http_header *block,
+                                                        bigip_error **error) {
+    return bigip_model_next_block(object.object, "headers", "apm/aaa/http/headers", cursor,
+                                  &block->object, error);
+}
 
 // apm/aaa/http-connector-request
 
@@ -7422,6 +8882,47 @@ static inline bigip_got
 bigip_apm_aaa_http_connector_transport_get_timeout(bigip_apm_aaa_http_connector_transport object,
                                                    int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "timeout", value, error);
+}
+
+// apm/aaa/http/headers
+
+/** The kind `apm/aaa/http/headers`. */
+#define BIGIP_APM_AAA_HTTP_HEADER_KIND "apm/aaa/http/headers"
+/** The access to `apm/aaa/http/headers`: `read`. */
+#define BIGIP_APM_AAA_HTTP_HEADER_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/aaa/http/headers`. */
+static inline bool bigip_apm_aaa_http_header_of(bigip_object any,
+                                                bigip_apm_aaa_http_header *object) {
+    return bigip_model_of(any, "apm/aaa/http/headers", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_aaa_http_header_get_app_service(
+    bigip_apm_aaa_http_header object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_apm_aaa_http_header_get_app_service_name(bigip_apm_aaa_http_header object, const char **value,
+                                               bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** value. */
+static inline bigip_got bigip_apm_aaa_http_header_get_value(bigip_apm_aaa_http_header object,
+                                                            const char **value,
+                                                            bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
+}
+/** hname. */
+static inline bigip_got bigip_apm_aaa_http_header_get_hname(bigip_apm_aaa_http_header object,
+                                                            const char **value,
+                                                            bigip_error **error) {
+    return bigip_model_text(object.object, "hname", value, error);
+}
+/** hvalue. */
+static inline bigip_got bigip_apm_aaa_http_header_get_hvalue(bigip_apm_aaa_http_header object,
+                                                             const char **value,
+                                                             bigip_error **error) {
+    return bigip_model_text(object.object, "hvalue", value, error);
 }
 
 // apm/aaa/kerberos
@@ -7810,6 +9311,61 @@ static inline bigip_got bigip_apm_aaa_ldap_get_timeout(bigip_apm_aaa_ldap object
 static inline bigip_got bigip_apm_aaa_ldap_get_use_pool(bigip_apm_aaa_ldap object, bool *value,
                                                         bigip_error **error) {
     return bigip_model_flag(object.object, "use-pool", value, error);
+}
+/** schema-attr. */
+static inline bigip_got bigip_apm_aaa_ldap_get_schema_attr(bigip_apm_aaa_ldap object,
+                                                           bigip_apm_aaa_ldap_schema_attr *block,
+                                                           bigip_error **error) {
+    return bigip_model_block(object.object, "schema-attr", "apm/aaa/ldap/schema-attr", NULL,
+                             &block->object, error);
+}
+
+// apm/aaa/ldap/schema-attr
+
+/** The kind `apm/aaa/ldap/schema-attr`. */
+#define BIGIP_APM_AAA_LDAP_SCHEMA_ATTR_KIND "apm/aaa/ldap/schema-attr"
+/** The access to `apm/aaa/ldap/schema-attr`: `read`. */
+#define BIGIP_APM_AAA_LDAP_SCHEMA_ATTR_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/aaa/ldap/schema-attr`. */
+static inline bool bigip_apm_aaa_ldap_schema_attr_of(bigip_object any,
+                                                     bigip_apm_aaa_ldap_schema_attr *object) {
+    return bigip_model_of(any, "apm/aaa/ldap/schema-attr", &object->object);
+}
+/** group-member. Default: `member`. */
+static inline bigip_got
+bigip_apm_aaa_ldap_schema_attr_get_group_member(bigip_apm_aaa_ldap_schema_attr object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "group-member", value, error);
+}
+/** group-member-value. Default: `dn`. */
+static inline bigip_got
+bigip_apm_aaa_ldap_schema_attr_get_group_member_value(bigip_apm_aaa_ldap_schema_attr object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "group-member-value", value, error);
+}
+/** group-memberof. Default: `memberOf`. */
+static inline bigip_got
+bigip_apm_aaa_ldap_schema_attr_get_group_memberof(bigip_apm_aaa_ldap_schema_attr object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "group-memberof", value, error);
+}
+/** group-object-class. Default: `group`. */
+static inline bigip_got
+bigip_apm_aaa_ldap_schema_attr_get_group_object_class(bigip_apm_aaa_ldap_schema_attr object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "group-object-class", value, error);
+}
+/** user-memberof. Default: `memberOf`. */
+static inline bigip_got
+bigip_apm_aaa_ldap_schema_attr_get_user_memberof(bigip_apm_aaa_ldap_schema_attr object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "user-memberof", value, error);
+}
+/** user-object-class. Default: `user`. */
+static inline bigip_got
+bigip_apm_aaa_ldap_schema_attr_get_user_object_class(bigip_apm_aaa_ldap_schema_attr object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "user-object-class", value, error);
 }
 
 // apm/aaa/localdb
@@ -8358,6 +9914,119 @@ static inline bigip_got bigip_apm_aaa_oauth_request_get_uri(bigip_apm_aaa_oauth_
                                                             const char **value,
                                                             bigip_error **error) {
     return bigip_model_text(object.object, "uri", value, error);
+}
+/** headers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_apm_aaa_oauth_request_get_headers(bigip_apm_aaa_oauth_request object, const char *name,
+                                        bigip_apm_aaa_oauth_request_header *block,
+                                        bigip_error **error) {
+    return bigip_model_block(object.object, "headers", "apm/aaa/oauth-request/headers", name,
+                             &block->object, error);
+}
+/** headers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_apm_aaa_oauth_request_next_headers(bigip_apm_aaa_oauth_request object, size_t *cursor,
+                                         bigip_apm_aaa_oauth_request_header *block,
+                                         bigip_error **error) {
+    return bigip_model_next_block(object.object, "headers", "apm/aaa/oauth-request/headers", cursor,
+                                  &block->object, error);
+}
+/** parameters. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_apm_aaa_oauth_request_get_parameters(bigip_apm_aaa_oauth_request object, const char *name,
+                                           bigip_apm_aaa_oauth_request_parameter *block,
+                                           bigip_error **error) {
+    return bigip_model_block(object.object, "parameters", "apm/aaa/oauth-request/parameters", name,
+                             &block->object, error);
+}
+/** parameters. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_apm_aaa_oauth_request_next_parameters(bigip_apm_aaa_oauth_request object, size_t *cursor,
+                                            bigip_apm_aaa_oauth_request_parameter *block,
+                                            bigip_error **error) {
+    return bigip_model_next_block(object.object, "parameters", "apm/aaa/oauth-request/parameters",
+                                  cursor, &block->object, error);
+}
+
+// apm/aaa/oauth-request/headers
+
+/** The kind `apm/aaa/oauth-request/headers`. */
+#define BIGIP_APM_AAA_OAUTH_REQUEST_HEADER_KIND "apm/aaa/oauth-request/headers"
+/** The access to `apm/aaa/oauth-request/headers`: `read`. */
+#define BIGIP_APM_AAA_OAUTH_REQUEST_HEADER_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/aaa/oauth-request/headers`. */
+static inline bool
+bigip_apm_aaa_oauth_request_header_of(bigip_object any,
+                                      bigip_apm_aaa_oauth_request_header *object) {
+    return bigip_model_of(any, "apm/aaa/oauth-request/headers", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_aaa_oauth_request_header_get_app_service(bigip_apm_aaa_oauth_request_header object,
+                                                   bigip_sys_application_service *target,
+                                                   bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_apm_aaa_oauth_request_header_get_app_service_name(bigip_apm_aaa_oauth_request_header object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** value. */
+static inline bigip_got
+bigip_apm_aaa_oauth_request_header_get_value(bigip_apm_aaa_oauth_request_header object,
+                                             const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
+}
+
+// apm/aaa/oauth-request/parameters
+
+/** The kind `apm/aaa/oauth-request/parameters`. */
+#define BIGIP_APM_AAA_OAUTH_REQUEST_PARAMETER_KIND "apm/aaa/oauth-request/parameters"
+/** The access to `apm/aaa/oauth-request/parameters`: `read`. */
+#define BIGIP_APM_AAA_OAUTH_REQUEST_PARAMETER_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/aaa/oauth-request/parameters`. */
+static inline bool
+bigip_apm_aaa_oauth_request_parameter_of(bigip_object any,
+                                         bigip_apm_aaa_oauth_request_parameter *object) {
+    return bigip_model_of(any, "apm/aaa/oauth-request/parameters", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_aaa_oauth_request_parameter_get_app_service(bigip_apm_aaa_oauth_request_parameter object,
+                                                      bigip_sys_application_service *target,
+                                                      bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_apm_aaa_oauth_request_parameter_get_app_service_name(
+    bigip_apm_aaa_oauth_request_parameter object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** The word of `type`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_aaa_oauth_request_parameter_get_type_text(bigip_apm_aaa_oauth_request_parameter object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
+/** type. Default: `custom`. */
+static inline bigip_got
+bigip_apm_aaa_oauth_request_parameter_get_type(bigip_apm_aaa_oauth_request_parameter object,
+                                               bigip_apm_aaa_oauth_request_parameter_type *value,
+                                               bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_apm_aaa_oauth_request_parameter_get_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_aaa_oauth_request_parameter_type_from(text);
+    return got;
+}
+/** value. */
+static inline bigip_got
+bigip_apm_aaa_oauth_request_parameter_get_value(bigip_apm_aaa_oauth_request_parameter object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // apm/aaa/oauth-server
@@ -9520,6 +11189,41 @@ static inline bigip_got bigip_apm_aaa_saml_get_provider_name(bigip_apm_aaa_saml 
                                                              bigip_error **error) {
     return bigip_model_text(object.object, "provider-name", value, error);
 }
+/** idp-connectors. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_apm_aaa_saml_get_idp_connectors(bigip_apm_aaa_saml object, const char *name,
+                                      bigip_apm_aaa_saml_idp_connector_entry *block,
+                                      bigip_error **error) {
+    return bigip_model_block(object.object, "idp-connectors", "apm/aaa/saml/idp-connectors", name,
+                             &block->object, error);
+}
+/** idp-connectors. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_apm_aaa_saml_next_idp_connectors(bigip_apm_aaa_saml object, size_t *cursor,
+                                       bigip_apm_aaa_saml_idp_connector_entry *block,
+                                       bigip_error **error) {
+    return bigip_model_next_block(object.object, "idp-connectors", "apm/aaa/saml/idp-connectors",
+                                  cursor, &block->object, error);
+}
+/** attribute-consuming-services. This gives the block of a name, or BIGIP_GOT_EMPTY if there is
+ * none. */
+static inline bigip_got bigip_apm_aaa_saml_get_attribute_consuming_services(
+    bigip_apm_aaa_saml object, const char *name,
+    bigip_apm_aaa_saml_attribute_consuming_service *block, bigip_error **error) {
+    return bigip_model_block(object.object, "attribute-consuming-services",
+                             "apm/aaa/saml/attribute-consuming-services", name, &block->object,
+                             error);
+}
+/** attribute-consuming-services. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_apm_aaa_saml_next_attribute_consuming_services(
+    bigip_apm_aaa_saml object, size_t *cursor,
+    bigip_apm_aaa_saml_attribute_consuming_service *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "attribute-consuming-services",
+                                  "apm/aaa/saml/attribute-consuming-services", cursor,
+                                  &block->object, error);
+}
 
 // apm/aaa/saml-idp-automation
 
@@ -9616,6 +11320,77 @@ static inline bigip_got
 bigip_apm_aaa_saml_idp_automation_get_tm_partition_name(bigip_apm_aaa_saml_idp_automation object,
                                                         const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
+}
+/** connection-properties. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_aaa_saml_idp_automation_get_connection_properties(
+    bigip_apm_aaa_saml_idp_automation object, const char *name,
+    bigip_apm_aaa_saml_idp_automation_connection_property *block, bigip_error **error) {
+    return bigip_model_block(object.object, "connection-properties",
+                             "apm/aaa/saml-idp-automation/connection-properties", name,
+                             &block->object, error);
+}
+/** connection-properties. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_apm_aaa_saml_idp_automation_next_connection_properties(
+    bigip_apm_aaa_saml_idp_automation object, size_t *cursor,
+    bigip_apm_aaa_saml_idp_automation_connection_property *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "connection-properties",
+                                  "apm/aaa/saml-idp-automation/connection-properties", cursor,
+                                  &block->object, error);
+}
+
+// apm/aaa/saml-idp-automation/connection-properties
+
+/** The kind `apm/aaa/saml-idp-automation/connection-properties`. */
+#define BIGIP_APM_AAA_SAML_IDP_AUTOMATION_CONNECTION_PROPERTY_KIND                                 \
+    "apm/aaa/saml-idp-automation/connection-properties"
+/** The access to `apm/aaa/saml-idp-automation/connection-properties`: `read`. */
+#define BIGIP_APM_AAA_SAML_IDP_AUTOMATION_CONNECTION_PROPERTY_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `apm/aaa/saml-idp-automation/connection-properties`. */
+static inline bool bigip_apm_aaa_saml_idp_automation_connection_property_of(
+    bigip_object any, bigip_apm_aaa_saml_idp_automation_connection_property *object) {
+    return bigip_model_of(any, "apm/aaa/saml-idp-automation/connection-properties",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_aaa_saml_idp_automation_connection_property_get_app_service(
+    bigip_apm_aaa_saml_idp_automation_connection_property object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_apm_aaa_saml_idp_automation_connection_property_get_app_service_name(
+    bigip_apm_aaa_saml_idp_automation_connection_property object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** dns-resolver-name. */
+static inline bigip_got bigip_apm_aaa_saml_idp_automation_connection_property_get_dns_resolver_name(
+    bigip_apm_aaa_saml_idp_automation_connection_property object, bigip_net_dns_resolver *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "dns-resolver-name", &target->object, error);
+}
+/** The full path that `dns-resolver-name` gives. */
+static inline bigip_got
+bigip_apm_aaa_saml_idp_automation_connection_property_get_dns_resolver_name_name(
+    bigip_apm_aaa_saml_idp_automation_connection_property object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "dns-resolver-name", value, error);
+}
+/** serverssl-profile-name. */
+static inline bigip_got
+bigip_apm_aaa_saml_idp_automation_connection_property_get_serverssl_profile_name(
+    bigip_apm_aaa_saml_idp_automation_connection_property object,
+    bigip_ltm_profile_server_ssl *target, bigip_error **error) {
+    return bigip_model_link(object.object, "serverssl-profile-name", &target->object, error);
+}
+/** The full path that `serverssl-profile-name` gives. */
+static inline bigip_got
+bigip_apm_aaa_saml_idp_automation_connection_property_get_serverssl_profile_name_name(
+    bigip_apm_aaa_saml_idp_automation_connection_property object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "serverssl-profile-name", value, error);
 }
 
 // apm/aaa/saml-idp-connector
@@ -9872,6 +11647,48 @@ static inline bigip_got
 bigip_apm_aaa_saml_idp_connector_get_name_qualifier(bigip_apm_aaa_saml_idp_connector object,
                                                     const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "name-qualifier", value, error);
+}
+
+// apm/aaa/saml/attribute-consuming-services
+
+/** The kind `apm/aaa/saml/attribute-consuming-services`. */
+#define BIGIP_APM_AAA_SAML_ATTRIBUTE_CONSUMING_SERVICE_KIND                                        \
+    "apm/aaa/saml/attribute-consuming-services"
+/** The access to `apm/aaa/saml/attribute-consuming-services`: `read`. */
+#define BIGIP_APM_AAA_SAML_ATTRIBUTE_CONSUMING_SERVICE_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/aaa/saml/attribute-consuming-services`. */
+static inline bool bigip_apm_aaa_saml_attribute_consuming_service_of(
+    bigip_object any, bigip_apm_aaa_saml_attribute_consuming_service *object) {
+    return bigip_model_of(any, "apm/aaa/saml/attribute-consuming-services", &object->object);
+}
+/** attribute-consuming-service-index. */
+static inline bigip_got
+bigip_apm_aaa_saml_attribute_consuming_service_get_attribute_consuming_service_index(
+    bigip_apm_aaa_saml_attribute_consuming_service object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "attribute-consuming-service-index", value, error);
+}
+
+// apm/aaa/saml/idp-connectors
+
+/** The kind `apm/aaa/saml/idp-connectors`. */
+#define BIGIP_APM_AAA_SAML_IDP_CONNECTOR_ENTRY_KIND "apm/aaa/saml/idp-connectors"
+/** The access to `apm/aaa/saml/idp-connectors`: `read`. */
+#define BIGIP_APM_AAA_SAML_IDP_CONNECTOR_ENTRY_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/aaa/saml/idp-connectors`. */
+static inline bool
+bigip_apm_aaa_saml_idp_connector_entry_of(bigip_object any,
+                                          bigip_apm_aaa_saml_idp_connector_entry *object) {
+    return bigip_model_of(any, "apm/aaa/saml/idp-connectors", &object->object);
+}
+/** idp-matching-source. */
+static inline bigip_got bigip_apm_aaa_saml_idp_connector_entry_get_idp_matching_source(
+    bigip_apm_aaa_saml_idp_connector_entry object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "idp-matching-source", value, error);
+}
+/** idp-matching-value. */
+static inline bigip_got bigip_apm_aaa_saml_idp_connector_entry_get_idp_matching_value(
+    bigip_apm_aaa_saml_idp_connector_entry object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "idp-matching-value", value, error);
 }
 
 // apm/aaa/securid
@@ -10636,6 +12453,278 @@ bigip_apm_client_packaging_get_tm_partition_name(bigip_apm_client_packaging obje
                                                  const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
+/** mac-ec. */
+static inline bigip_got
+bigip_apm_client_packaging_get_mac_ec(bigip_apm_client_packaging object,
+                                      bigip_apm_client_packaging_mac_ec *block,
+                                      bigip_error **error) {
+    return bigip_model_block(object.object, "mac-ec", "apm/client-packaging/mac-ec", NULL,
+                             &block->object, error);
+}
+/** win-dialup. */
+static inline bigip_got
+bigip_apm_client_packaging_get_win_dialup(bigip_apm_client_packaging object,
+                                          bigip_apm_client_packaging_win_dialup *block,
+                                          bigip_error **error) {
+    return bigip_model_block(object.object, "win-dialup", "apm/client-packaging/win-dialup", NULL,
+                             &block->object, error);
+}
+/** win-ec. */
+static inline bigip_got
+bigip_apm_client_packaging_get_win_ec(bigip_apm_client_packaging object,
+                                      bigip_apm_client_packaging_win_ec *block,
+                                      bigip_error **error) {
+    return bigip_model_block(object.object, "win-ec", "apm/client-packaging/win-ec", NULL,
+                             &block->object, error);
+}
+/** win-feature. */
+static inline bigip_got
+bigip_apm_client_packaging_get_win_feature(bigip_apm_client_packaging object,
+                                           bigip_apm_client_packaging_win_feature *block,
+                                           bigip_error **error) {
+    return bigip_model_block(object.object, "win-feature", "apm/client-packaging/win-feature", NULL,
+                             &block->object, error);
+}
+/** wm-ec. */
+static inline bigip_got
+bigip_apm_client_packaging_get_wm_ec(bigip_apm_client_packaging object,
+                                     bigip_apm_client_packaging_wm_ec *block, bigip_error **error) {
+    return bigip_model_block(object.object, "wm-ec", "apm/client-packaging/wm-ec", NULL,
+                             &block->object, error);
+}
+
+// apm/client-packaging/mac-ec
+
+/** The kind `apm/client-packaging/mac-ec`. */
+#define BIGIP_APM_CLIENT_PACKAGING_MAC_EC_KIND "apm/client-packaging/mac-ec"
+/** The access to `apm/client-packaging/mac-ec`: `read`. */
+#define BIGIP_APM_CLIENT_PACKAGING_MAC_EC_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/client-packaging/mac-ec`. */
+static inline bool bigip_apm_client_packaging_mac_ec_of(bigip_object any,
+                                                        bigip_apm_client_packaging_mac_ec *object) {
+    return bigip_model_of(any, "apm/client-packaging/mac-ec", &object->object);
+}
+/** auto-launch. Default: `true`. */
+static inline bigip_got
+bigip_apm_client_packaging_mac_ec_get_auto_launch(bigip_apm_client_packaging_mac_ec object,
+                                                  bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "auto-launch", value, error);
+}
+
+// apm/client-packaging/win-dialup
+
+/** The kind `apm/client-packaging/win-dialup`. */
+#define BIGIP_APM_CLIENT_PACKAGING_WIN_DIALUP_KIND "apm/client-packaging/win-dialup"
+/** The access to `apm/client-packaging/win-dialup`: `read`. */
+#define BIGIP_APM_CLIENT_PACKAGING_WIN_DIALUP_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/client-packaging/win-dialup`. */
+static inline bool
+bigip_apm_client_packaging_win_dialup_of(bigip_object any,
+                                         bigip_apm_client_packaging_win_dialup *object) {
+    return bigip_model_of(any, "apm/client-packaging/win-dialup", &object->object);
+}
+/** enforce-access-policy. Default: `false`. */
+static inline bigip_got bigip_apm_client_packaging_win_dialup_get_enforce_access_policy(
+    bigip_apm_client_packaging_win_dialup object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enforce-access-policy", value, error);
+}
+/** include-logon-domain. Default: `false`. */
+static inline bigip_got bigip_apm_client_packaging_win_dialup_get_include_logon_domain(
+    bigip_apm_client_packaging_win_dialup object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "include-logon-domain", value, error);
+}
+/** phonebook-entry. */
+static inline bigip_got bigip_apm_client_packaging_win_dialup_get_phonebook_entry(
+    bigip_apm_client_packaging_win_dialup object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "phonebook-entry", value, error);
+}
+/** promote-alternate-server. Default: `false`. */
+static inline bigip_got bigip_apm_client_packaging_win_dialup_get_promote_alternate_server(
+    bigip_apm_client_packaging_win_dialup object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "promote-alternate-server", value, error);
+}
+/** prompt-address. Default: `true`. */
+static inline bigip_got bigip_apm_client_packaging_win_dialup_get_prompt_address(
+    bigip_apm_client_packaging_win_dialup object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "prompt-address", value, error);
+}
+/** prompt-user-password. Default: `true`. */
+static inline bigip_got bigip_apm_client_packaging_win_dialup_get_prompt_user_password(
+    bigip_apm_client_packaging_win_dialup object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "prompt-user-password", value, error);
+}
+/** reconnect-attempt. Default: `3`. */
+static inline bigip_got bigip_apm_client_packaging_win_dialup_get_reconnect_attempt(
+    bigip_apm_client_packaging_win_dialup object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "reconnect-attempt", value, error);
+}
+/** reconnect-delay. Default: `60`. */
+static inline bigip_got bigip_apm_client_packaging_win_dialup_get_reconnect_delay(
+    bigip_apm_client_packaging_win_dialup object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "reconnect-delay", value, error);
+}
+/** show-dialing-progress. Default: `true`. */
+static inline bigip_got bigip_apm_client_packaging_win_dialup_get_show_dialing_progress(
+    bigip_apm_client_packaging_win_dialup object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "show-dialing-progress", value, error);
+}
+/** show-taskbar-monitor. Default: `true`. */
+static inline bigip_got bigip_apm_client_packaging_win_dialup_get_show_taskbar_monitor(
+    bigip_apm_client_packaging_win_dialup object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "show-taskbar-monitor", value, error);
+}
+/** use-alternate-server. Default: `true`. */
+static inline bigip_got bigip_apm_client_packaging_win_dialup_get_use_alternate_server(
+    bigip_apm_client_packaging_win_dialup object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "use-alternate-server", value, error);
+}
+
+// apm/client-packaging/win-ec
+
+/** The kind `apm/client-packaging/win-ec`. */
+#define BIGIP_APM_CLIENT_PACKAGING_WIN_EC_KIND "apm/client-packaging/win-ec"
+/** The access to `apm/client-packaging/win-ec`: `read`. */
+#define BIGIP_APM_CLIENT_PACKAGING_WIN_EC_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/client-packaging/win-ec`. */
+static inline bool bigip_apm_client_packaging_win_ec_of(bigip_object any,
+                                                        bigip_apm_client_packaging_win_ec *object) {
+    return bigip_model_of(any, "apm/client-packaging/win-ec", &object->object);
+}
+/** add-virtuals-to-trusted. Default: `true`. */
+static inline bigip_got bigip_apm_client_packaging_win_ec_get_add_virtuals_to_trusted(
+    bigip_apm_client_packaging_win_ec object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "add-virtuals-to-trusted", value, error);
+}
+/** always-connected-mode-exclusions. */
+static inline bigip_got bigip_apm_client_packaging_win_ec_get_always_connected_mode_exclusions(
+    bigip_apm_client_packaging_win_ec object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "always-connected-mode-exclusions", value, error);
+}
+/** auto-launch. Default: `true`. */
+static inline bigip_got
+bigip_apm_client_packaging_win_ec_get_auto_launch(bigip_apm_client_packaging_win_ec object,
+                                                  bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "auto-launch", value, error);
+}
+/** The word of `disconnected-vpn-traffic-option`, also one that this version does not know. */
+static inline bigip_got bigip_apm_client_packaging_win_ec_get_disconnected_vpn_traffic_option_text(
+    bigip_apm_client_packaging_win_ec object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "disconnected-vpn-traffic-option", value, error);
+}
+/** disconnected-vpn-traffic-option. Default: `block`. */
+static inline bigip_got bigip_apm_client_packaging_win_ec_get_disconnected_vpn_traffic_option(
+    bigip_apm_client_packaging_win_ec object,
+    bigip_apm_client_packaging_win_ec_disconnected_vpn_traffic_option *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_client_packaging_win_ec_get_disconnected_vpn_traffic_option_text(object, &text,
+                                                                                   error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_client_packaging_win_ec_disconnected_vpn_traffic_option_from(text);
+    return got;
+}
+/** enable-always-connected-mode. Default: `false`. */
+static inline bigip_got bigip_apm_client_packaging_win_ec_get_enable_always_connected_mode(
+    bigip_apm_client_packaging_win_ec object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enable-always-connected-mode", value, error);
+}
+
+// apm/client-packaging/win-feature
+
+/** The kind `apm/client-packaging/win-feature`. */
+#define BIGIP_APM_CLIENT_PACKAGING_WIN_FEATURE_KIND "apm/client-packaging/win-feature"
+/** The access to `apm/client-packaging/win-feature`: `read`. */
+#define BIGIP_APM_CLIENT_PACKAGING_WIN_FEATURE_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/client-packaging/win-feature`. */
+static inline bool
+bigip_apm_client_packaging_win_feature_of(bigip_object any,
+                                          bigip_apm_client_packaging_win_feature *object) {
+    return bigip_model_of(any, "apm/client-packaging/win-feature", &object->object);
+}
+/** client-api. Default: `true`. */
+static inline bigip_got
+bigip_apm_client_packaging_win_feature_get_client_api(bigip_apm_client_packaging_win_feature object,
+                                                      bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "client-api", value, error);
+}
+/** dialup-entry. Default: `true`. */
+static inline bigip_got bigip_apm_client_packaging_win_feature_get_dialup_entry(
+    bigip_apm_client_packaging_win_feature object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "dialup-entry", value, error);
+}
+/** dns-relay-service. Default: `true`. */
+static inline bigip_got bigip_apm_client_packaging_win_feature_get_dns_relay_service(
+    bigip_apm_client_packaging_win_feature object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "dns-relay-service", value, error);
+}
+/** endpoint-security. Default: `true`. */
+static inline bigip_got bigip_apm_client_packaging_win_feature_get_endpoint_security(
+    bigip_apm_client_packaging_win_feature object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "endpoint-security", value, error);
+}
+/** installer-service. Default: `true`. */
+static inline bigip_got bigip_apm_client_packaging_win_feature_get_installer_service(
+    bigip_apm_client_packaging_win_feature object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "installer-service", value, error);
+}
+/** logon-credentials-service. Default: `false`. */
+static inline bigip_got bigip_apm_client_packaging_win_feature_get_logon_credentials_service(
+    bigip_apm_client_packaging_win_feature object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "logon-credentials-service", value, error);
+}
+/** standalone-client. Default: `true`. */
+static inline bigip_got bigip_apm_client_packaging_win_feature_get_standalone_client(
+    bigip_apm_client_packaging_win_feature object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "standalone-client", value, error);
+}
+/** traffic-control-service. Default: `true`. */
+static inline bigip_got bigip_apm_client_packaging_win_feature_get_traffic_control_service(
+    bigip_apm_client_packaging_win_feature object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "traffic-control-service", value, error);
+}
+/** web-client-controls. Default: `true`. */
+static inline bigip_got bigip_apm_client_packaging_win_feature_get_web_client_controls(
+    bigip_apm_client_packaging_win_feature object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "web-client-controls", value, error);
+}
+/** inspection-host-service. */
+static inline bigip_got bigip_apm_client_packaging_win_feature_get_inspection_host_service(
+    bigip_apm_client_packaging_win_feature object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "inspection-host-service", value, error);
+}
+/** machine-cert-service. */
+static inline bigip_got bigip_apm_client_packaging_win_feature_get_machine_cert_service(
+    bigip_apm_client_packaging_win_feature object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "machine-cert-service", value, error);
+}
+/** machine-tunnel-service. */
+static inline bigip_got bigip_apm_client_packaging_win_feature_get_machine_tunnel_service(
+    bigip_apm_client_packaging_win_feature object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "machine-tunnel-service", value, error);
+}
+
+// apm/client-packaging/wm-ec
+
+/** The kind `apm/client-packaging/wm-ec`. */
+#define BIGIP_APM_CLIENT_PACKAGING_WM_EC_KIND "apm/client-packaging/wm-ec"
+/** The access to `apm/client-packaging/wm-ec`: `read`. */
+#define BIGIP_APM_CLIENT_PACKAGING_WM_EC_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/client-packaging/wm-ec`. */
+static inline bool bigip_apm_client_packaging_wm_ec_of(bigip_object any,
+                                                       bigip_apm_client_packaging_wm_ec *object) {
+    return bigip_model_of(any, "apm/client-packaging/wm-ec", &object->object);
+}
+/** server. */
+static inline bigip_got
+bigip_apm_client_packaging_wm_ec_get_server(bigip_apm_client_packaging_wm_ec object,
+                                            const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "server", value, error);
+}
+/** work-url-exception-list. */
+static inline bigip_got bigip_apm_client_packaging_wm_ec_get_work_url_exception_list(
+    bigip_apm_client_packaging_wm_ec object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "work-url-exception-list", value, error);
+}
 
 // apm/client/image
 
@@ -11371,6 +13460,205 @@ static inline bigip_got bigip_apm_ephemeral_auth_ssh_security_config_get_descrip
     bigip_apm_ephemeral_auth_ssh_security_config object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
+/** ciphers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_ephemeral_auth_ssh_security_config_get_ciphers(
+    bigip_apm_ephemeral_auth_ssh_security_config object, const char *name,
+    bigip_apm_ephemeral_auth_ssh_security_config_cipher *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ciphers",
+                             "apm/ephemeral-auth/ssh-security-config/ciphers", name, &block->object,
+                             error);
+}
+/** ciphers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_apm_ephemeral_auth_ssh_security_config_next_ciphers(
+    bigip_apm_ephemeral_auth_ssh_security_config object, size_t *cursor,
+    bigip_apm_ephemeral_auth_ssh_security_config_cipher *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ciphers",
+                                  "apm/ephemeral-auth/ssh-security-config/ciphers", cursor,
+                                  &block->object, error);
+}
+/** compressions. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_ephemeral_auth_ssh_security_config_get_compressions(
+    bigip_apm_ephemeral_auth_ssh_security_config object, const char *name,
+    bigip_apm_ephemeral_auth_ssh_security_config_compression *block, bigip_error **error) {
+    return bigip_model_block(object.object, "compressions",
+                             "apm/ephemeral-auth/ssh-security-config/compressions", name,
+                             &block->object, error);
+}
+/** compressions. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_apm_ephemeral_auth_ssh_security_config_next_compressions(
+    bigip_apm_ephemeral_auth_ssh_security_config object, size_t *cursor,
+    bigip_apm_ephemeral_auth_ssh_security_config_compression *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "compressions",
+                                  "apm/ephemeral-auth/ssh-security-config/compressions", cursor,
+                                  &block->object, error);
+}
+/** hmacs. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_ephemeral_auth_ssh_security_config_get_hmacs(
+    bigip_apm_ephemeral_auth_ssh_security_config object, const char *name,
+    bigip_apm_ephemeral_auth_ssh_security_config_hmac *block, bigip_error **error) {
+    return bigip_model_block(object.object, "hmacs", "apm/ephemeral-auth/ssh-security-config/hmacs",
+                             name, &block->object, error);
+}
+/** hmacs. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_apm_ephemeral_auth_ssh_security_config_next_hmacs(
+    bigip_apm_ephemeral_auth_ssh_security_config object, size_t *cursor,
+    bigip_apm_ephemeral_auth_ssh_security_config_hmac *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "hmacs",
+                                  "apm/ephemeral-auth/ssh-security-config/hmacs", cursor,
+                                  &block->object, error);
+}
+/** kex-methods. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_ephemeral_auth_ssh_security_config_get_kex_methods(
+    bigip_apm_ephemeral_auth_ssh_security_config object, const char *name,
+    bigip_apm_ephemeral_auth_ssh_security_config_kex_method *block, bigip_error **error) {
+    return bigip_model_block(object.object, "kex-methods",
+                             "apm/ephemeral-auth/ssh-security-config/kex-methods", name,
+                             &block->object, error);
+}
+/** kex-methods. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_apm_ephemeral_auth_ssh_security_config_next_kex_methods(
+    bigip_apm_ephemeral_auth_ssh_security_config object, size_t *cursor,
+    bigip_apm_ephemeral_auth_ssh_security_config_kex_method *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "kex-methods",
+                                  "apm/ephemeral-auth/ssh-security-config/kex-methods", cursor,
+                                  &block->object, error);
+}
+
+// apm/ephemeral-auth/ssh-security-config/ciphers
+
+/** The kind `apm/ephemeral-auth/ssh-security-config/ciphers`. */
+#define BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_CIPHER_KIND                                   \
+    "apm/ephemeral-auth/ssh-security-config/ciphers"
+/** The access to `apm/ephemeral-auth/ssh-security-config/ciphers`: `read`. */
+#define BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_CIPHER_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `apm/ephemeral-auth/ssh-security-config/ciphers`. */
+static inline bool bigip_apm_ephemeral_auth_ssh_security_config_cipher_of(
+    bigip_object any, bigip_apm_ephemeral_auth_ssh_security_config_cipher *object) {
+    return bigip_model_of(any, "apm/ephemeral-auth/ssh-security-config/ciphers", &object->object);
+}
+/** The word of `cipher-name`, also one that this version does not know. */
+static inline bigip_got bigip_apm_ephemeral_auth_ssh_security_config_cipher_get_cipher_name_text(
+    bigip_apm_ephemeral_auth_ssh_security_config_cipher object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "cipher-name", value, error);
+}
+/** cipher-name. */
+static inline bigip_got bigip_apm_ephemeral_auth_ssh_security_config_cipher_get_cipher_name(
+    bigip_apm_ephemeral_auth_ssh_security_config_cipher object,
+    bigip_apm_ephemeral_auth_ssh_security_config_cipher_cipher_name *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_apm_ephemeral_auth_ssh_security_config_cipher_get_cipher_name_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_ephemeral_auth_ssh_security_config_cipher_cipher_name_from(text);
+    return got;
+}
+
+// apm/ephemeral-auth/ssh-security-config/compressions
+
+/** The kind `apm/ephemeral-auth/ssh-security-config/compressions`. */
+#define BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_COMPRESSION_KIND                              \
+    "apm/ephemeral-auth/ssh-security-config/compressions"
+/** The access to `apm/ephemeral-auth/ssh-security-config/compressions`: `read`. */
+#define BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_COMPRESSION_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `apm/ephemeral-auth/ssh-security-config/compressions`. */
+static inline bool bigip_apm_ephemeral_auth_ssh_security_config_compression_of(
+    bigip_object any, bigip_apm_ephemeral_auth_ssh_security_config_compression *object) {
+    return bigip_model_of(any, "apm/ephemeral-auth/ssh-security-config/compressions",
+                          &object->object);
+}
+/** The word of `compression-name`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_ephemeral_auth_ssh_security_config_compression_get_compression_name_text(
+    bigip_apm_ephemeral_auth_ssh_security_config_compression object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "compression-name", value, error);
+}
+/** compression-name. */
+static inline bigip_got
+bigip_apm_ephemeral_auth_ssh_security_config_compression_get_compression_name(
+    bigip_apm_ephemeral_auth_ssh_security_config_compression object,
+    bigip_apm_ephemeral_auth_ssh_security_config_compression_compression_name *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_ephemeral_auth_ssh_security_config_compression_get_compression_name_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_apm_ephemeral_auth_ssh_security_config_compression_compression_name_from(text);
+    return got;
+}
+
+// apm/ephemeral-auth/ssh-security-config/hmacs
+
+/** The kind `apm/ephemeral-auth/ssh-security-config/hmacs`. */
+#define BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_HMAC_KIND                                     \
+    "apm/ephemeral-auth/ssh-security-config/hmacs"
+/** The access to `apm/ephemeral-auth/ssh-security-config/hmacs`: `read`. */
+#define BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_HMAC_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/ephemeral-auth/ssh-security-config/hmacs`.
+ */
+static inline bool bigip_apm_ephemeral_auth_ssh_security_config_hmac_of(
+    bigip_object any, bigip_apm_ephemeral_auth_ssh_security_config_hmac *object) {
+    return bigip_model_of(any, "apm/ephemeral-auth/ssh-security-config/hmacs", &object->object);
+}
+/** The word of `hmac-name`, also one that this version does not know. */
+static inline bigip_got bigip_apm_ephemeral_auth_ssh_security_config_hmac_get_hmac_name_text(
+    bigip_apm_ephemeral_auth_ssh_security_config_hmac object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "hmac-name", value, error);
+}
+/** hmac-name. */
+static inline bigip_got bigip_apm_ephemeral_auth_ssh_security_config_hmac_get_hmac_name(
+    bigip_apm_ephemeral_auth_ssh_security_config_hmac object,
+    bigip_apm_ephemeral_auth_ssh_security_config_hmac_hmac_name *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_ephemeral_auth_ssh_security_config_hmac_get_hmac_name_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_ephemeral_auth_ssh_security_config_hmac_hmac_name_from(text);
+    return got;
+}
+
+// apm/ephemeral-auth/ssh-security-config/kex-methods
+
+/** The kind `apm/ephemeral-auth/ssh-security-config/kex-methods`. */
+#define BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_KEX_METHOD_KIND                               \
+    "apm/ephemeral-auth/ssh-security-config/kex-methods"
+/** The access to `apm/ephemeral-auth/ssh-security-config/kex-methods`: `read`. */
+#define BIGIP_APM_EPHEMERAL_AUTH_SSH_SECURITY_CONFIG_KEX_METHOD_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `apm/ephemeral-auth/ssh-security-config/kex-methods`. */
+static inline bool bigip_apm_ephemeral_auth_ssh_security_config_kex_method_of(
+    bigip_object any, bigip_apm_ephemeral_auth_ssh_security_config_kex_method *object) {
+    return bigip_model_of(any, "apm/ephemeral-auth/ssh-security-config/kex-methods",
+                          &object->object);
+}
+/** The word of `kex-method-name`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_ephemeral_auth_ssh_security_config_kex_method_get_kex_method_name_text(
+    bigip_apm_ephemeral_auth_ssh_security_config_kex_method object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "kex-method-name", value, error);
+}
+/** kex-method-name. */
+static inline bigip_got bigip_apm_ephemeral_auth_ssh_security_config_kex_method_get_kex_method_name(
+    bigip_apm_ephemeral_auth_ssh_security_config_kex_method object,
+    bigip_apm_ephemeral_auth_ssh_security_config_kex_method_kex_method_name *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_ephemeral_auth_ssh_security_config_kex_method_get_kex_method_name_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_ephemeral_auth_ssh_security_config_kex_method_kex_method_name_from(text);
+    return got;
+}
 
 // apm/epsec/epsec-package
 
@@ -11713,6 +14001,385 @@ static inline bigip_got bigip_apm_log_setting_get_tm_partition_name(bigip_apm_lo
                                                                     const char **value,
                                                                     bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
+}
+/** access. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_log_setting_get_access(bigip_apm_log_setting object,
+                                                         const char *name,
+                                                         bigip_apm_log_setting_access *block,
+                                                         bigip_error **error) {
+    return bigip_model_block(object.object, "access", "apm/log-setting/access", name,
+                             &block->object, error);
+}
+/** access. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_apm_log_setting_next_access(bigip_apm_log_setting object,
+                                                          size_t *cursor,
+                                                          bigip_apm_log_setting_access *block,
+                                                          bigip_error **error) {
+    return bigip_model_next_block(object.object, "access", "apm/log-setting/access", cursor,
+                                  &block->object, error);
+}
+/** url-filters. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_apm_log_setting_get_url_filters(bigip_apm_log_setting object, const char *name,
+                                      bigip_apm_log_setting_url_filter *block,
+                                      bigip_error **error) {
+    return bigip_model_block(object.object, "url-filters", "apm/log-setting/url-filters", name,
+                             &block->object, error);
+}
+/** url-filters. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_apm_log_setting_next_url_filters(bigip_apm_log_setting object, size_t *cursor,
+                                       bigip_apm_log_setting_url_filter *block,
+                                       bigip_error **error) {
+    return bigip_model_next_block(object.object, "url-filters", "apm/log-setting/url-filters",
+                                  cursor, &block->object, error);
+}
+
+// apm/log-setting/access
+
+/** The kind `apm/log-setting/access`. */
+#define BIGIP_APM_LOG_SETTING_ACCESS_KIND "apm/log-setting/access"
+/** The access to `apm/log-setting/access`: `read`. */
+#define BIGIP_APM_LOG_SETTING_ACCESS_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/log-setting/access`. */
+static inline bool bigip_apm_log_setting_access_of(bigip_object any,
+                                                   bigip_apm_log_setting_access *object) {
+    return bigip_model_of(any, "apm/log-setting/access", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_log_setting_access_get_app_service(bigip_apm_log_setting_access object,
+                                             bigip_sys_application_service *target,
+                                             bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_apm_log_setting_access_get_app_service_name(bigip_apm_log_setting_access object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** enabled. Default: `true`. */
+static inline bigip_got
+bigip_apm_log_setting_access_get_enabled(bigip_apm_log_setting_access object, bool *value,
+                                         bigip_error **error) {
+    return bigip_model_flag(object.object, "enabled", value, error);
+}
+/** publisher. */
+static inline bigip_got
+bigip_apm_log_setting_access_get_publisher(bigip_apm_log_setting_access object,
+                                           bigip_sys_log_config_publisher *target,
+                                           bigip_error **error) {
+    return bigip_model_link(object.object, "publisher", &target->object, error);
+}
+/** The full path that `publisher` gives. */
+static inline bigip_got
+bigip_apm_log_setting_access_get_publisher_name(bigip_apm_log_setting_access object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "publisher", value, error);
+}
+/** The word of `type`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_log_setting_access_get_type_text(bigip_apm_log_setting_access object, const char **value,
+                                           bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
+/** type. */
+static inline bigip_got
+bigip_apm_log_setting_access_get_type(bigip_apm_log_setting_access object,
+                                      bigip_apm_log_setting_access_type *value,
+                                      bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_apm_log_setting_access_get_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_log_setting_access_type_from(text);
+    return got;
+}
+/** log-level. */
+static inline bigip_got
+bigip_apm_log_setting_access_get_log_level(bigip_apm_log_setting_access object,
+                                           bigip_apm_log_setting_access_log_level *block,
+                                           bigip_error **error) {
+    return bigip_model_block(object.object, "log-level", "apm/log-setting/access/log-level", NULL,
+                             &block->object, error);
+}
+
+// apm/log-setting/access/log-level
+
+/** The kind `apm/log-setting/access/log-level`. */
+#define BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_KIND "apm/log-setting/access/log-level"
+/** The access to `apm/log-setting/access/log-level`: `read`. */
+#define BIGIP_APM_LOG_SETTING_ACCESS_LOG_LEVEL_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/log-setting/access/log-level`. */
+static inline bool
+bigip_apm_log_setting_access_log_level_of(bigip_object any,
+                                          bigip_apm_log_setting_access_log_level *object) {
+    return bigip_model_of(any, "apm/log-setting/access/log-level", &object->object);
+}
+/** The word of `access-control`, also one that this version does not know. */
+static inline bigip_got bigip_apm_log_setting_access_log_level_get_access_control_text(
+    bigip_apm_log_setting_access_log_level object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "access-control", value, error);
+}
+/** access-control. */
+static inline bigip_got bigip_apm_log_setting_access_log_level_get_access_control(
+    bigip_apm_log_setting_access_log_level object,
+    bigip_apm_log_setting_access_log_level_access_control *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_log_setting_access_log_level_get_access_control_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_log_setting_access_log_level_access_control_from(text);
+    return got;
+}
+/** The word of `access-per-request`, also one that this version does not know. */
+static inline bigip_got bigip_apm_log_setting_access_log_level_get_access_per_request_text(
+    bigip_apm_log_setting_access_log_level object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "access-per-request", value, error);
+}
+/** access-per-request. */
+static inline bigip_got bigip_apm_log_setting_access_log_level_get_access_per_request(
+    bigip_apm_log_setting_access_log_level object,
+    bigip_apm_log_setting_access_log_level_access_per_request *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_log_setting_access_log_level_get_access_per_request_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_log_setting_access_log_level_access_per_request_from(text);
+    return got;
+}
+/** adfs-proxy. */
+static inline bigip_got
+bigip_apm_log_setting_access_log_level_get_adfs_proxy(bigip_apm_log_setting_access_log_level object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "adfs-proxy", value, error);
+}
+/** api-protection. */
+static inline bigip_got bigip_apm_log_setting_access_log_level_get_api_protection(
+    bigip_apm_log_setting_access_log_level object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "api-protection", value, error);
+}
+/** The word of `apm-acl`, also one that this version does not know. */
+static inline bigip_got bigip_apm_log_setting_access_log_level_get_apm_acl_text(
+    bigip_apm_log_setting_access_log_level object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "apm-acl", value, error);
+}
+/** apm-acl. */
+static inline bigip_got bigip_apm_log_setting_access_log_level_get_apm_acl(
+    bigip_apm_log_setting_access_log_level object,
+    bigip_apm_log_setting_access_log_level_apm_acl *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_log_setting_access_log_level_get_apm_acl_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_log_setting_access_log_level_apm_acl_from(text);
+    return got;
+}
+/** The word of `eca`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_log_setting_access_log_level_get_eca_text(bigip_apm_log_setting_access_log_level object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "eca", value, error);
+}
+/** eca. */
+static inline bigip_got
+bigip_apm_log_setting_access_log_level_get_eca(bigip_apm_log_setting_access_log_level object,
+                                               bigip_apm_log_setting_access_log_level_eca *value,
+                                               bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_apm_log_setting_access_log_level_get_eca_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_log_setting_access_log_level_eca_from(text);
+    return got;
+}
+/** endpoint-management-system. */
+static inline bigip_got bigip_apm_log_setting_access_log_level_get_endpoint_management_system(
+    bigip_apm_log_setting_access_log_level object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "endpoint-management-system", value, error);
+}
+/** ftp. */
+static inline bigip_got
+bigip_apm_log_setting_access_log_level_get_ftp(bigip_apm_log_setting_access_log_level object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "ftp", value, error);
+}
+/** htconnector. */
+static inline bigip_got bigip_apm_log_setting_access_log_level_get_htconnector(
+    bigip_apm_log_setting_access_log_level object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "htconnector", value, error);
+}
+/** imap. */
+static inline bigip_got
+bigip_apm_log_setting_access_log_level_get_imap(bigip_apm_log_setting_access_log_level object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "imap", value, error);
+}
+/** oauth. */
+static inline bigip_got
+bigip_apm_log_setting_access_log_level_get_oauth(bigip_apm_log_setting_access_log_level object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "oauth", value, error);
+}
+/** The word of `paa`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_log_setting_access_log_level_get_paa_text(bigip_apm_log_setting_access_log_level object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "paa", value, error);
+}
+/** paa. */
+static inline bigip_got
+bigip_apm_log_setting_access_log_level_get_paa(bigip_apm_log_setting_access_log_level object,
+                                               bigip_apm_log_setting_access_log_level_paa *value,
+                                               bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_apm_log_setting_access_log_level_get_paa_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_log_setting_access_log_level_paa_from(text);
+    return got;
+}
+/** pop3. */
+static inline bigip_got
+bigip_apm_log_setting_access_log_level_get_pop3(bigip_apm_log_setting_access_log_level object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "pop3", value, error);
+}
+/** smtps. */
+static inline bigip_got
+bigip_apm_log_setting_access_log_level_get_smtps(bigip_apm_log_setting_access_log_level object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "smtps", value, error);
+}
+/** ssl-orchestrator. */
+static inline bigip_got bigip_apm_log_setting_access_log_level_get_ssl_orchestrator(
+    bigip_apm_log_setting_access_log_level object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "ssl-orchestrator", value, error);
+}
+/** The word of `sso`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_log_setting_access_log_level_get_sso_text(bigip_apm_log_setting_access_log_level object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "sso", value, error);
+}
+/** sso. */
+static inline bigip_got
+bigip_apm_log_setting_access_log_level_get_sso(bigip_apm_log_setting_access_log_level object,
+                                               bigip_apm_log_setting_access_log_level_sso *value,
+                                               bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_apm_log_setting_access_log_level_get_sso_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_log_setting_access_log_level_sso_from(text);
+    return got;
+}
+/** The word of `swg`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_log_setting_access_log_level_get_swg_text(bigip_apm_log_setting_access_log_level object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "swg", value, error);
+}
+/** swg. */
+static inline bigip_got
+bigip_apm_log_setting_access_log_level_get_swg(bigip_apm_log_setting_access_log_level object,
+                                               bigip_apm_log_setting_access_log_level_swg *value,
+                                               bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_apm_log_setting_access_log_level_get_swg_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_log_setting_access_log_level_swg_from(text);
+    return got;
+}
+/** vdi. */
+static inline bigip_got
+bigip_apm_log_setting_access_log_level_get_vdi(bigip_apm_log_setting_access_log_level object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "vdi", value, error);
+}
+/** webssh. */
+static inline bigip_got
+bigip_apm_log_setting_access_log_level_get_webssh(bigip_apm_log_setting_access_log_level object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "webssh", value, error);
+}
+
+// apm/log-setting/url-filters
+
+/** The kind `apm/log-setting/url-filters`. */
+#define BIGIP_APM_LOG_SETTING_URL_FILTER_KIND "apm/log-setting/url-filters"
+/** The access to `apm/log-setting/url-filters`: `read`. */
+#define BIGIP_APM_LOG_SETTING_URL_FILTER_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/log-setting/url-filters`. */
+static inline bool bigip_apm_log_setting_url_filter_of(bigip_object any,
+                                                       bigip_apm_log_setting_url_filter *object) {
+    return bigip_model_of(any, "apm/log-setting/url-filters", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_log_setting_url_filter_get_app_service(bigip_apm_log_setting_url_filter object,
+                                                 bigip_sys_application_service *target,
+                                                 bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_apm_log_setting_url_filter_get_app_service_name(bigip_apm_log_setting_url_filter object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** enabled. Default: `true`. */
+static inline bigip_got
+bigip_apm_log_setting_url_filter_get_enabled(bigip_apm_log_setting_url_filter object, bool *value,
+                                             bigip_error **error) {
+    return bigip_model_flag(object.object, "enabled", value, error);
+}
+/** publisher. */
+static inline bigip_got
+bigip_apm_log_setting_url_filter_get_publisher(bigip_apm_log_setting_url_filter object,
+                                               bigip_sys_log_config_publisher *target,
+                                               bigip_error **error) {
+    return bigip_model_link(object.object, "publisher", &target->object, error);
+}
+/** The full path that `publisher` gives. */
+static inline bigip_got
+bigip_apm_log_setting_url_filter_get_publisher_name(bigip_apm_log_setting_url_filter object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "publisher", value, error);
+}
+/** filter. */
+static inline bigip_got
+bigip_apm_log_setting_url_filter_get_filter(bigip_apm_log_setting_url_filter object,
+                                            bigip_apm_log_setting_url_filter_filter *block,
+                                            bigip_error **error) {
+    return bigip_model_block(object.object, "filter", "apm/log-setting/url-filters/filter", NULL,
+                             &block->object, error);
+}
+
+// apm/log-setting/url-filters/filter
+
+/** The kind `apm/log-setting/url-filters/filter`. */
+#define BIGIP_APM_LOG_SETTING_URL_FILTER_FILTER_KIND "apm/log-setting/url-filters/filter"
+/** The access to `apm/log-setting/url-filters/filter`: `read`. */
+#define BIGIP_APM_LOG_SETTING_URL_FILTER_FILTER_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/log-setting/url-filters/filter`. */
+static inline bool
+bigip_apm_log_setting_url_filter_filter_of(bigip_object any,
+                                           bigip_apm_log_setting_url_filter_filter *object) {
+    return bigip_model_of(any, "apm/log-setting/url-filters/filter", &object->object);
+}
+/** log-allowed-url. */
+static inline bigip_got bigip_apm_log_setting_url_filter_filter_get_log_allowed_url(
+    bigip_apm_log_setting_url_filter_filter object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "log-allowed-url", value, error);
+}
+/** log-blocked-url. */
+static inline bigip_got bigip_apm_log_setting_url_filter_filter_get_log_blocked_url(
+    bigip_apm_log_setting_url_filter_filter object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "log-blocked-url", value, error);
+}
+/** log-confimed-url. */
+static inline bigip_got bigip_apm_log_setting_url_filter_filter_get_log_confimed_url(
+    bigip_apm_log_setting_url_filter_filter object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "log-confimed-url", value, error);
 }
 
 // apm/ntlm/machine-account
@@ -12374,6 +15041,23 @@ static inline bigip_got bigip_apm_oauth_jwt_config_get_use_jwt_provider_list_set
         *value = bigip_apm_oauth_jwt_config_use_jwt_provider_list_settings_from(text);
     return got;
 }
+/** blacklist-access-tokens. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_oauth_jwt_config_get_blacklist_access_tokens(
+    bigip_apm_oauth_jwt_config object, const char *name,
+    bigip_apm_oauth_jwt_config_blacklist_access_token *block, bigip_error **error) {
+    return bigip_model_block(object.object, "blacklist-access-tokens",
+                             "apm/oauth/jwt-config/blacklist-access-tokens", name, &block->object,
+                             error);
+}
+/** blacklist-access-tokens. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_apm_oauth_jwt_config_next_blacklist_access_tokens(
+    bigip_apm_oauth_jwt_config object, size_t *cursor,
+    bigip_apm_oauth_jwt_config_blacklist_access_token *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "blacklist-access-tokens",
+                                  "apm/oauth/jwt-config/blacklist-access-tokens", cursor,
+                                  &block->object, error);
+}
 
 // apm/oauth/jwt-config/allowed-keys
 
@@ -12386,6 +15070,61 @@ static inline bool
 bigip_apm_oauth_jwt_config_allowed_key_of(bigip_object any,
                                           bigip_apm_oauth_jwt_config_allowed_key *object) {
     return bigip_model_of(any, "apm/oauth/jwt-config/allowed-keys", &object->object);
+}
+
+// apm/oauth/jwt-config/blacklist-access-tokens
+
+/** The kind `apm/oauth/jwt-config/blacklist-access-tokens`. */
+#define BIGIP_APM_OAUTH_JWT_CONFIG_BLACKLIST_ACCESS_TOKEN_KIND                                     \
+    "apm/oauth/jwt-config/blacklist-access-tokens"
+/** The access to `apm/oauth/jwt-config/blacklist-access-tokens`: `read`. */
+#define BIGIP_APM_OAUTH_JWT_CONFIG_BLACKLIST_ACCESS_TOKEN_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/oauth/jwt-config/blacklist-access-tokens`.
+ */
+static inline bool bigip_apm_oauth_jwt_config_blacklist_access_token_of(
+    bigip_object any, bigip_apm_oauth_jwt_config_blacklist_access_token *object) {
+    return bigip_model_of(any, "apm/oauth/jwt-config/blacklist-access-tokens", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_oauth_jwt_config_blacklist_access_token_get_app_service(
+    bigip_apm_oauth_jwt_config_blacklist_access_token object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_apm_oauth_jwt_config_blacklist_access_token_get_app_service_name(
+    bigip_apm_oauth_jwt_config_blacklist_access_token object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** value-list. */
+static inline bigip_got bigip_apm_oauth_jwt_config_blacklist_access_token_get_value_list(
+    bigip_apm_oauth_jwt_config_blacklist_access_token object,
+    bigip_apm_oauth_jwt_config_blacklist_access_token_value_list *block, bigip_error **error) {
+    return bigip_model_block(object.object, "value-list",
+                             "apm/oauth/jwt-config/blacklist-access-tokens/value-list", NULL,
+                             &block->object, error);
+}
+
+// apm/oauth/jwt-config/blacklist-access-tokens/value-list
+
+/** The kind `apm/oauth/jwt-config/blacklist-access-tokens/value-list`. */
+#define BIGIP_APM_OAUTH_JWT_CONFIG_BLACKLIST_ACCESS_TOKEN_VALUE_LIST_KIND                          \
+    "apm/oauth/jwt-config/blacklist-access-tokens/value-list"
+/** The access to `apm/oauth/jwt-config/blacklist-access-tokens/value-list`: `read`. */
+#define BIGIP_APM_OAUTH_JWT_CONFIG_BLACKLIST_ACCESS_TOKEN_VALUE_LIST_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `apm/oauth/jwt-config/blacklist-access-tokens/value-list`. */
+static inline bool bigip_apm_oauth_jwt_config_blacklist_access_token_value_list_of(
+    bigip_object any, bigip_apm_oauth_jwt_config_blacklist_access_token_value_list *object) {
+    return bigip_model_of(any, "apm/oauth/jwt-config/blacklist-access-tokens/value-list",
+                          &object->object);
+}
+/** name. */
+static inline bigip_got bigip_apm_oauth_jwt_config_blacklist_access_token_value_list_get_name(
+    bigip_apm_oauth_jwt_config_blacklist_access_token_value_list object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "name", value, error);
 }
 
 // apm/oauth/jwt-config/blocked-keys
@@ -13448,6 +16187,41 @@ bigip_apm_policy_access_policy_get_oneshot_macro(bigip_apm_policy_access_policy 
                                                  bigip_error **error) {
     return bigip_model_flag(object.object, "oneshot-macro", value, error);
 }
+/** subroutine-properties. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_policy_access_policy_get_subroutine_properties(
+    bigip_apm_policy_access_policy object, const char *name,
+    bigip_apm_policy_access_policy_subroutine_property *block, bigip_error **error) {
+    return bigip_model_block(object.object, "subroutine-properties",
+                             "apm/policy/access-policy/subroutine-properties", name, &block->object,
+                             error);
+}
+/** subroutine-properties. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_apm_policy_access_policy_next_subroutine_properties(
+    bigip_apm_policy_access_policy object, size_t *cursor,
+    bigip_apm_policy_access_policy_subroutine_property *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "subroutine-properties",
+                                  "apm/policy/access-policy/subroutine-properties", cursor,
+                                  &block->object, error);
+}
+/** per-req-policy-properties. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none.
+ */
+static inline bigip_got bigip_apm_policy_access_policy_get_per_req_policy_properties(
+    bigip_apm_policy_access_policy object, const char *name,
+    bigip_apm_policy_access_policy_per_req_policy_property *block, bigip_error **error) {
+    return bigip_model_block(object.object, "per-req-policy-properties",
+                             "apm/policy/access-policy/per-req-policy-properties", name,
+                             &block->object, error);
+}
+/** per-req-policy-properties. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_apm_policy_access_policy_next_per_req_policy_properties(
+    bigip_apm_policy_access_policy object, size_t *cursor,
+    bigip_apm_policy_access_policy_per_req_policy_property *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "per-req-policy-properties",
+                                  "apm/policy/access-policy/per-req-policy-properties", cursor,
+                                  &block->object, error);
+}
 
 /** True, and the edit, if the key has the kind `apm/policy/access-policy`. The edit borrows the
  * transaction and the key. */
@@ -13573,6 +16347,94 @@ static inline bigip_result
 bigip_apm_policy_access_policy_clear_type(bigip_apm_policy_access_policy_edit edit,
                                           bigip_error **error) {
     return bigip_model_clear(&edit.edit, "type", error);
+}
+
+// apm/policy/access-policy/per-req-policy-properties
+
+/** The kind `apm/policy/access-policy/per-req-policy-properties`. */
+#define BIGIP_APM_POLICY_ACCESS_POLICY_PER_REQ_POLICY_PROPERTY_KIND                                \
+    "apm/policy/access-policy/per-req-policy-properties"
+/** The access to `apm/policy/access-policy/per-req-policy-properties`: `read`. */
+#define BIGIP_APM_POLICY_ACCESS_POLICY_PER_REQ_POLICY_PROPERTY_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `apm/policy/access-policy/per-req-policy-properties`. */
+static inline bool bigip_apm_policy_access_policy_per_req_policy_property_of(
+    bigip_object any, bigip_apm_policy_access_policy_per_req_policy_property *object) {
+    return bigip_model_of(any, "apm/policy/access-policy/per-req-policy-properties",
+                          &object->object);
+}
+/** The word of `incomplete-action`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_policy_access_policy_per_req_policy_property_get_incomplete_action_text(
+    bigip_apm_policy_access_policy_per_req_policy_property object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "incomplete-action", value, error);
+}
+/** incomplete-action. */
+static inline bigip_got
+bigip_apm_policy_access_policy_per_req_policy_property_get_incomplete_action(
+    bigip_apm_policy_access_policy_per_req_policy_property object,
+    bigip_apm_policy_access_policy_per_req_policy_property_incomplete_action *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_policy_access_policy_per_req_policy_property_get_incomplete_action_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_apm_policy_access_policy_per_req_policy_property_incomplete_action_from(text);
+    return got;
+}
+
+// apm/policy/access-policy/subroutine-properties
+
+/** The kind `apm/policy/access-policy/subroutine-properties`. */
+#define BIGIP_APM_POLICY_ACCESS_POLICY_SUBROUTINE_PROPERTY_KIND                                    \
+    "apm/policy/access-policy/subroutine-properties"
+/** The access to `apm/policy/access-policy/subroutine-properties`: `read`. */
+#define BIGIP_APM_POLICY_ACCESS_POLICY_SUBROUTINE_PROPERTY_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `apm/policy/access-policy/subroutine-properties`. */
+static inline bool bigip_apm_policy_access_policy_subroutine_property_of(
+    bigip_object any, bigip_apm_policy_access_policy_subroutine_property *object) {
+    return bigip_model_of(any, "apm/policy/access-policy/subroutine-properties", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_policy_access_policy_subroutine_property_get_app_service(
+    bigip_apm_policy_access_policy_subroutine_property object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_apm_policy_access_policy_subroutine_property_get_app_service_name(
+    bigip_apm_policy_access_policy_subroutine_property object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** gating-criteria. */
+static inline bigip_got bigip_apm_policy_access_policy_subroutine_property_get_gating_criteria(
+    bigip_apm_policy_access_policy_subroutine_property object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "gating-criteria", value, error);
+}
+/** inactivity-timeout. Default: `300`. */
+static inline bigip_got bigip_apm_policy_access_policy_subroutine_property_get_inactivity_timeout(
+    bigip_apm_policy_access_policy_subroutine_property object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "inactivity-timeout", value, error);
+}
+/** max-subsession-lifetime. Default: `900`. */
+static inline bigip_got
+bigip_apm_policy_access_policy_subroutine_property_get_max_subsession_lifetime(
+    bigip_apm_policy_access_policy_subroutine_property object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "max-subsession-lifetime", value, error);
+}
+/** subroutine-timeout. Default: `120`. */
+static inline bigip_got bigip_apm_policy_access_policy_subroutine_property_get_subroutine_timeout(
+    bigip_apm_policy_access_policy_subroutine_property object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "subroutine-timeout", value, error);
 }
 
 // apm/policy/agent/aaa-active-directory
@@ -14282,6 +17144,61 @@ bigip_apm_policy_agent_aaa_ldap_get_user_dn(bigip_apm_policy_agent_aaa_ldap obje
                                             const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "user-dn", value, error);
 }
+/** ldapmod-attributes. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_policy_agent_aaa_ldap_get_ldapmod_attributes(
+    bigip_apm_policy_agent_aaa_ldap object, const char *name,
+    bigip_apm_policy_agent_aaa_ldap_ldapmod_attribute *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ldapmod-attributes",
+                             "apm/policy/agent/aaa-ldap/ldapmod-attributes", name, &block->object,
+                             error);
+}
+/** ldapmod-attributes. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_apm_policy_agent_aaa_ldap_next_ldapmod_attributes(
+    bigip_apm_policy_agent_aaa_ldap object, size_t *cursor,
+    bigip_apm_policy_agent_aaa_ldap_ldapmod_attribute *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ldapmod-attributes",
+                                  "apm/policy/agent/aaa-ldap/ldapmod-attributes", cursor,
+                                  &block->object, error);
+}
+
+// apm/policy/agent/aaa-ldap/ldapmod-attributes
+
+/** The kind `apm/policy/agent/aaa-ldap/ldapmod-attributes`. */
+#define BIGIP_APM_POLICY_AGENT_AAA_LDAP_LDAPMOD_ATTRIBUTE_KIND                                     \
+    "apm/policy/agent/aaa-ldap/ldapmod-attributes"
+/** The access to `apm/policy/agent/aaa-ldap/ldapmod-attributes`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_AAA_LDAP_LDAPMOD_ATTRIBUTE_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/policy/agent/aaa-ldap/ldapmod-attributes`.
+ */
+static inline bool bigip_apm_policy_agent_aaa_ldap_ldapmod_attribute_of(
+    bigip_object any, bigip_apm_policy_agent_aaa_ldap_ldapmod_attribute *object) {
+    return bigip_model_of(any, "apm/policy/agent/aaa-ldap/ldapmod-attributes", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_policy_agent_aaa_ldap_ldapmod_attribute_get_app_service(
+    bigip_apm_policy_agent_aaa_ldap_ldapmod_attribute object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_apm_policy_agent_aaa_ldap_ldapmod_attribute_get_app_service_name(
+    bigip_apm_policy_agent_aaa_ldap_ldapmod_attribute object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** mod-op. Default: `add`. */
+static inline bigip_got bigip_apm_policy_agent_aaa_ldap_ldapmod_attribute_get_mod_op(
+    bigip_apm_policy_agent_aaa_ldap_ldapmod_attribute object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "mod-op", value, error);
+}
+/** mod-values. */
+static inline bigip_got bigip_apm_policy_agent_aaa_ldap_ldapmod_attribute_get_mod_values(
+    bigip_apm_policy_agent_aaa_ldap_ldapmod_attribute object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "mod-values", value, error);
+}
 
 // apm/policy/agent/aaa-localdb
 
@@ -14869,6 +17786,55 @@ static inline bigip_got
 bigip_apm_policy_agent_aaa_oauth_get_using_dynamic_server(bigip_apm_policy_agent_aaa_oauth object,
                                                           bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "using-dynamic-server", value, error);
+}
+/** scope-data-request. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_policy_agent_aaa_oauth_get_scope_data_request(
+    bigip_apm_policy_agent_aaa_oauth object, const char *name,
+    bigip_apm_policy_agent_aaa_oauth_scope_data_request *block, bigip_error **error) {
+    return bigip_model_block(object.object, "scope-data-request",
+                             "apm/policy/agent/aaa-oauth/scope-data-request", name, &block->object,
+                             error);
+}
+/** scope-data-request. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_apm_policy_agent_aaa_oauth_next_scope_data_request(
+    bigip_apm_policy_agent_aaa_oauth object, size_t *cursor,
+    bigip_apm_policy_agent_aaa_oauth_scope_data_request *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "scope-data-request",
+                                  "apm/policy/agent/aaa-oauth/scope-data-request", cursor,
+                                  &block->object, error);
+}
+
+// apm/policy/agent/aaa-oauth/scope-data-request
+
+/** The kind `apm/policy/agent/aaa-oauth/scope-data-request`. */
+#define BIGIP_APM_POLICY_AGENT_AAA_OAUTH_SCOPE_DATA_REQUEST_KIND                                   \
+    "apm/policy/agent/aaa-oauth/scope-data-request"
+/** The access to `apm/policy/agent/aaa-oauth/scope-data-request`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_AAA_OAUTH_SCOPE_DATA_REQUEST_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/policy/agent/aaa-oauth/scope-data-request`.
+ */
+static inline bool bigip_apm_policy_agent_aaa_oauth_scope_data_request_of(
+    bigip_object any, bigip_apm_policy_agent_aaa_oauth_scope_data_request *object) {
+    return bigip_model_of(any, "apm/policy/agent/aaa-oauth/scope-data-request", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_policy_agent_aaa_oauth_scope_data_request_get_app_service(
+    bigip_apm_policy_agent_aaa_oauth_scope_data_request object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_apm_policy_agent_aaa_oauth_scope_data_request_get_app_service_name(
+    bigip_apm_policy_agent_aaa_oauth_scope_data_request object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** request. */
+static inline bigip_got bigip_apm_policy_agent_aaa_oauth_scope_data_request_get_request(
+    bigip_apm_policy_agent_aaa_oauth_scope_data_request object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "request", value, error);
 }
 
 // apm/policy/agent/aaa-ocsp
@@ -15688,6 +18654,52 @@ static inline bigip_got bigip_apm_policy_agent_api_rate_limiting_get_response(
     bigip_apm_policy_agent_api_rate_limiting object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "response", value, error);
 }
+/** rate-limiting-configs. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_policy_agent_api_rate_limiting_get_rate_limiting_configs(
+    bigip_apm_policy_agent_api_rate_limiting object, const char *name,
+    bigip_apm_policy_agent_api_rate_limiting_rate_limiting_config *block, bigip_error **error) {
+    return bigip_model_block(object.object, "rate-limiting-configs",
+                             "apm/policy/agent/api-rate-limiting/rate-limiting-configs", name,
+                             &block->object, error);
+}
+/** rate-limiting-configs. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_apm_policy_agent_api_rate_limiting_next_rate_limiting_configs(
+    bigip_apm_policy_agent_api_rate_limiting object, size_t *cursor,
+    bigip_apm_policy_agent_api_rate_limiting_rate_limiting_config *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "rate-limiting-configs",
+                                  "apm/policy/agent/api-rate-limiting/rate-limiting-configs",
+                                  cursor, &block->object, error);
+}
+
+// apm/policy/agent/api-rate-limiting/rate-limiting-configs
+
+/** The kind `apm/policy/agent/api-rate-limiting/rate-limiting-configs`. */
+#define BIGIP_APM_POLICY_AGENT_API_RATE_LIMITING_RATE_LIMITING_CONFIG_KIND                         \
+    "apm/policy/agent/api-rate-limiting/rate-limiting-configs"
+/** The access to `apm/policy/agent/api-rate-limiting/rate-limiting-configs`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_API_RATE_LIMITING_RATE_LIMITING_CONFIG_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `apm/policy/agent/api-rate-limiting/rate-limiting-configs`. */
+static inline bool bigip_apm_policy_agent_api_rate_limiting_rate_limiting_config_of(
+    bigip_object any, bigip_apm_policy_agent_api_rate_limiting_rate_limiting_config *object) {
+    return bigip_model_of(any, "apm/policy/agent/api-rate-limiting/rate-limiting-configs",
+                          &object->object);
+}
+/** rate-limiting-config. */
+static inline bigip_got
+bigip_apm_policy_agent_api_rate_limiting_rate_limiting_config_get_rate_limiting_config(
+    bigip_apm_policy_agent_api_rate_limiting_rate_limiting_config object,
+    bigip_api_protection_rate_limiting_config *target, bigip_error **error) {
+    return bigip_model_link(object.object, "rate-limiting-config", &target->object, error);
+}
+/** The full path that `rate-limiting-config` gives. */
+static inline bigip_got
+bigip_apm_policy_agent_api_rate_limiting_rate_limiting_config_get_rate_limiting_config_name(
+    bigip_apm_policy_agent_api_rate_limiting_rate_limiting_config object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "rate-limiting-config", value, error);
+}
 
 // apm/policy/agent/api-server-selection
 
@@ -16197,6 +19209,72 @@ static inline bigip_got
 bigip_apm_policy_agent_dynamic_acl_get_tm_partition_name(bigip_apm_policy_agent_dynamic_acl object,
                                                          const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
+}
+/** entries. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_policy_agent_dynamic_acl_get_entries(
+    bigip_apm_policy_agent_dynamic_acl object, const char *name,
+    bigip_apm_policy_agent_dynamic_acl_entry *block, bigip_error **error) {
+    return bigip_model_block(object.object, "entries", "apm/policy/agent/dynamic-acl/entries", name,
+                             &block->object, error);
+}
+/** entries. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_apm_policy_agent_dynamic_acl_next_entries(
+    bigip_apm_policy_agent_dynamic_acl object, size_t *cursor,
+    bigip_apm_policy_agent_dynamic_acl_entry *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "entries", "apm/policy/agent/dynamic-acl/entries",
+                                  cursor, &block->object, error);
+}
+
+// apm/policy/agent/dynamic-acl/entries
+
+/** The kind `apm/policy/agent/dynamic-acl/entries`. */
+#define BIGIP_APM_POLICY_AGENT_DYNAMIC_ACL_ENTRY_KIND "apm/policy/agent/dynamic-acl/entries"
+/** The access to `apm/policy/agent/dynamic-acl/entries`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_DYNAMIC_ACL_ENTRY_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/policy/agent/dynamic-acl/entries`. */
+static inline bool
+bigip_apm_policy_agent_dynamic_acl_entry_of(bigip_object any,
+                                            bigip_apm_policy_agent_dynamic_acl_entry *object) {
+    return bigip_model_of(any, "apm/policy/agent/dynamic-acl/entries", &object->object);
+}
+/** acl. */
+static inline bigip_got
+bigip_apm_policy_agent_dynamic_acl_entry_get_acl(bigip_apm_policy_agent_dynamic_acl_entry object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "acl", value, error);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_policy_agent_dynamic_acl_entry_get_app_service(
+    bigip_apm_policy_agent_dynamic_acl_entry object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_apm_policy_agent_dynamic_acl_entry_get_app_service_name(
+    bigip_apm_policy_agent_dynamic_acl_entry object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_apm_policy_agent_dynamic_acl_entry_get_format_text(
+    bigip_apm_policy_agent_dynamic_acl_entry object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `f5`. */
+static inline bigip_got bigip_apm_policy_agent_dynamic_acl_entry_get_format(
+    bigip_apm_policy_agent_dynamic_acl_entry object,
+    bigip_apm_policy_agent_dynamic_acl_entry_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_policy_agent_dynamic_acl_entry_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_policy_agent_dynamic_acl_entry_format_from(text);
+    return got;
+}
+/** source. */
+static inline bigip_got
+bigip_apm_policy_agent_dynamic_acl_entry_get_source(bigip_apm_policy_agent_dynamic_acl_entry object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "source", value, error);
 }
 
 // apm/policy/agent/email
@@ -17985,6 +21063,164 @@ static inline bigip_got bigip_apm_policy_agent_http_header_modify_get_tm_partiti
     bigip_apm_policy_agent_http_header_modify object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
+/** cookie-entries. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_policy_agent_http_header_modify_get_cookie_entries(
+    bigip_apm_policy_agent_http_header_modify object, const char *name,
+    bigip_apm_policy_agent_http_header_modify_cookie_entry *block, bigip_error **error) {
+    return bigip_model_block(object.object, "cookie-entries",
+                             "apm/policy/agent/http-header-modify/cookie-entries", name,
+                             &block->object, error);
+}
+/** cookie-entries. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_apm_policy_agent_http_header_modify_next_cookie_entries(
+    bigip_apm_policy_agent_http_header_modify object, size_t *cursor,
+    bigip_apm_policy_agent_http_header_modify_cookie_entry *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "cookie-entries",
+                                  "apm/policy/agent/http-header-modify/cookie-entries", cursor,
+                                  &block->object, error);
+}
+/** header-entries. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_policy_agent_http_header_modify_get_header_entries(
+    bigip_apm_policy_agent_http_header_modify object, const char *name,
+    bigip_apm_policy_agent_http_header_modify_header_entry *block, bigip_error **error) {
+    return bigip_model_block(object.object, "header-entries",
+                             "apm/policy/agent/http-header-modify/header-entries", name,
+                             &block->object, error);
+}
+/** header-entries. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_apm_policy_agent_http_header_modify_next_header_entries(
+    bigip_apm_policy_agent_http_header_modify object, size_t *cursor,
+    bigip_apm_policy_agent_http_header_modify_header_entry *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "header-entries",
+                                  "apm/policy/agent/http-header-modify/header-entries", cursor,
+                                  &block->object, error);
+}
+
+// apm/policy/agent/http-header-modify/cookie-entries
+
+/** The kind `apm/policy/agent/http-header-modify/cookie-entries`. */
+#define BIGIP_APM_POLICY_AGENT_HTTP_HEADER_MODIFY_COOKIE_ENTRY_KIND                                \
+    "apm/policy/agent/http-header-modify/cookie-entries"
+/** The access to `apm/policy/agent/http-header-modify/cookie-entries`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_HTTP_HEADER_MODIFY_COOKIE_ENTRY_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `apm/policy/agent/http-header-modify/cookie-entries`. */
+static inline bool bigip_apm_policy_agent_http_header_modify_cookie_entry_of(
+    bigip_object any, bigip_apm_policy_agent_http_header_modify_cookie_entry *object) {
+    return bigip_model_of(any, "apm/policy/agent/http-header-modify/cookie-entries",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_policy_agent_http_header_modify_cookie_entry_get_app_service(
+    bigip_apm_policy_agent_http_header_modify_cookie_entry object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_apm_policy_agent_http_header_modify_cookie_entry_get_app_service_name(
+    bigip_apm_policy_agent_http_header_modify_cookie_entry object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** cookie-name. */
+static inline bigip_got bigip_apm_policy_agent_http_header_modify_cookie_entry_get_cookie_name(
+    bigip_apm_policy_agent_http_header_modify_cookie_entry object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "cookie-name", value, error);
+}
+/** The word of `cookie-operation`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_policy_agent_http_header_modify_cookie_entry_get_cookie_operation_text(
+    bigip_apm_policy_agent_http_header_modify_cookie_entry object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "cookie-operation", value, error);
+}
+/** cookie-operation. Default: `cookie-update`. */
+static inline bigip_got bigip_apm_policy_agent_http_header_modify_cookie_entry_get_cookie_operation(
+    bigip_apm_policy_agent_http_header_modify_cookie_entry object,
+    bigip_apm_policy_agent_http_header_modify_cookie_entry_cookie_operation *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_policy_agent_http_header_modify_cookie_entry_get_cookie_operation_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_policy_agent_http_header_modify_cookie_entry_cookie_operation_from(text);
+    return got;
+}
+/** cookie-value. */
+static inline bigip_got bigip_apm_policy_agent_http_header_modify_cookie_entry_get_cookie_value(
+    bigip_apm_policy_agent_http_header_modify_cookie_entry object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "cookie-value", value, error);
+}
+
+// apm/policy/agent/http-header-modify/header-entries
+
+/** The kind `apm/policy/agent/http-header-modify/header-entries`. */
+#define BIGIP_APM_POLICY_AGENT_HTTP_HEADER_MODIFY_HEADER_ENTRY_KIND                                \
+    "apm/policy/agent/http-header-modify/header-entries"
+/** The access to `apm/policy/agent/http-header-modify/header-entries`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_HTTP_HEADER_MODIFY_HEADER_ENTRY_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `apm/policy/agent/http-header-modify/header-entries`. */
+static inline bool bigip_apm_policy_agent_http_header_modify_header_entry_of(
+    bigip_object any, bigip_apm_policy_agent_http_header_modify_header_entry *object) {
+    return bigip_model_of(any, "apm/policy/agent/http-header-modify/header-entries",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_policy_agent_http_header_modify_header_entry_get_app_service(
+    bigip_apm_policy_agent_http_header_modify_header_entry object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_apm_policy_agent_http_header_modify_header_entry_get_app_service_name(
+    bigip_apm_policy_agent_http_header_modify_header_entry object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** header-delimiter. */
+static inline bigip_got bigip_apm_policy_agent_http_header_modify_header_entry_get_header_delimiter(
+    bigip_apm_policy_agent_http_header_modify_header_entry object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "header-delimiter", value, error);
+}
+/** header-name. */
+static inline bigip_got bigip_apm_policy_agent_http_header_modify_header_entry_get_header_name(
+    bigip_apm_policy_agent_http_header_modify_header_entry object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "header-name", value, error);
+}
+/** The word of `header-operation`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_policy_agent_http_header_modify_header_entry_get_header_operation_text(
+    bigip_apm_policy_agent_http_header_modify_header_entry object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "header-operation", value, error);
+}
+/** header-operation. Default: `header-insert`. */
+static inline bigip_got bigip_apm_policy_agent_http_header_modify_header_entry_get_header_operation(
+    bigip_apm_policy_agent_http_header_modify_header_entry object,
+    bigip_apm_policy_agent_http_header_modify_header_entry_header_operation *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_policy_agent_http_header_modify_header_entry_get_header_operation_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_policy_agent_http_header_modify_header_entry_header_operation_from(text);
+    return got;
+}
+/** header-value. */
+static inline bigip_got bigip_apm_policy_agent_http_header_modify_header_entry_get_header_value(
+    bigip_apm_policy_agent_http_header_modify_header_entry object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "header-value", value, error);
+}
 
 // apm/policy/agent/ip-geolocation-lookup
 
@@ -18405,6 +21641,85 @@ static inline bigip_got
 bigip_apm_policy_agent_localdb_get_user_name(bigip_apm_policy_agent_localdb object,
                                              const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "user-name", value, error);
+}
+/** entries. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_apm_policy_agent_localdb_get_entries(bigip_apm_policy_agent_localdb object, const char *name,
+                                           bigip_apm_policy_agent_localdb_entry *block,
+                                           bigip_error **error) {
+    return bigip_model_block(object.object, "entries", "apm/policy/agent/localdb/entries", name,
+                             &block->object, error);
+}
+/** entries. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_apm_policy_agent_localdb_next_entries(bigip_apm_policy_agent_localdb object, size_t *cursor,
+                                            bigip_apm_policy_agent_localdb_entry *block,
+                                            bigip_error **error) {
+    return bigip_model_next_block(object.object, "entries", "apm/policy/agent/localdb/entries",
+                                  cursor, &block->object, error);
+}
+
+// apm/policy/agent/localdb/entries
+
+/** The kind `apm/policy/agent/localdb/entries`. */
+#define BIGIP_APM_POLICY_AGENT_LOCALDB_ENTRY_KIND "apm/policy/agent/localdb/entries"
+/** The access to `apm/policy/agent/localdb/entries`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_LOCALDB_ENTRY_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/policy/agent/localdb/entries`. */
+static inline bool
+bigip_apm_policy_agent_localdb_entry_of(bigip_object any,
+                                        bigip_apm_policy_agent_localdb_entry *object) {
+    return bigip_model_of(any, "apm/policy/agent/localdb/entries", &object->object);
+}
+/** The word of `action-type`, also one that this version does not know. */
+static inline bigip_got bigip_apm_policy_agent_localdb_entry_get_action_type_text(
+    bigip_apm_policy_agent_localdb_entry object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "action-type", value, error);
+}
+/** action-type. Default: `read`. */
+static inline bigip_got bigip_apm_policy_agent_localdb_entry_get_action_type(
+    bigip_apm_policy_agent_localdb_entry object,
+    bigip_apm_policy_agent_localdb_entry_action_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_policy_agent_localdb_entry_get_action_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_policy_agent_localdb_entry_action_type_from(text);
+    return got;
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_policy_agent_localdb_entry_get_app_service(bigip_apm_policy_agent_localdb_entry object,
+                                                     bigip_sys_application_service *target,
+                                                     bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_apm_policy_agent_localdb_entry_get_app_service_name(
+    bigip_apm_policy_agent_localdb_entry object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** The word of `db-property`, also one that this version does not know. */
+static inline bigip_got bigip_apm_policy_agent_localdb_entry_get_db_property_text(
+    bigip_apm_policy_agent_localdb_entry object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "db-property", value, error);
+}
+/** db-property. Default: `login-failures`. */
+static inline bigip_got bigip_apm_policy_agent_localdb_entry_get_db_property(
+    bigip_apm_policy_agent_localdb_entry object,
+    bigip_apm_policy_agent_localdb_entry_db_property *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_policy_agent_localdb_entry_get_db_property_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_policy_agent_localdb_entry_db_property_from(text);
+    return got;
+}
+/** session-var. */
+static inline bigip_got
+bigip_apm_policy_agent_localdb_entry_get_session_var(bigip_apm_policy_agent_localdb_entry object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "session-var", value, error);
 }
 
 // apm/policy/agent/logging
@@ -19131,6 +22446,319 @@ static inline bigip_got
 bigip_apm_policy_agent_oauth_authz_get_subject(bigip_apm_policy_agent_oauth_authz object,
                                                const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "subject", value, error);
+}
+/** entries. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_policy_agent_oauth_authz_get_entries(
+    bigip_apm_policy_agent_oauth_authz object, const char *name,
+    bigip_apm_policy_agent_oauth_authz_entry *block, bigip_error **error) {
+    return bigip_model_block(object.object, "entries", "apm/policy/agent/oauth-authz/entries", name,
+                             &block->object, error);
+}
+/** entries. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_apm_policy_agent_oauth_authz_next_entries(
+    bigip_apm_policy_agent_oauth_authz object, size_t *cursor,
+    bigip_apm_policy_agent_oauth_authz_entry *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "entries", "apm/policy/agent/oauth-authz/entries",
+                                  cursor, &block->object, error);
+}
+
+// apm/policy/agent/oauth-authz/entries
+
+/** The kind `apm/policy/agent/oauth-authz/entries`. */
+#define BIGIP_APM_POLICY_AGENT_OAUTH_AUTHZ_ENTRY_KIND "apm/policy/agent/oauth-authz/entries"
+/** The access to `apm/policy/agent/oauth-authz/entries`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_OAUTH_AUTHZ_ENTRY_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/policy/agent/oauth-authz/entries`. */
+static inline bool
+bigip_apm_policy_agent_oauth_authz_entry_of(bigip_object any,
+                                            bigip_apm_policy_agent_oauth_authz_entry *object) {
+    return bigip_model_of(any, "apm/policy/agent/oauth-authz/entries", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_policy_agent_oauth_authz_entry_get_app_service(
+    bigip_apm_policy_agent_oauth_authz_entry object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_apm_policy_agent_oauth_authz_entry_get_app_service_name(
+    bigip_apm_policy_agent_oauth_authz_entry object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** expression. */
+static inline bigip_got bigip_apm_policy_agent_oauth_authz_entry_get_expression(
+    bigip_apm_policy_agent_oauth_authz_entry object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "expression", value, error);
+}
+/** id-token-claim-entries. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_policy_agent_oauth_authz_entry_get_id_token_claim_entries(
+    bigip_apm_policy_agent_oauth_authz_entry object, const char *name,
+    bigip_apm_policy_agent_oauth_authz_entry_id_token_claim_entry *block, bigip_error **error) {
+    return bigip_model_block(object.object, "id-token-claim-entries",
+                             "apm/policy/agent/oauth-authz/entries/id-token-claim-entries", name,
+                             &block->object, error);
+}
+/** id-token-claim-entries. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_apm_policy_agent_oauth_authz_entry_next_id_token_claim_entries(
+    bigip_apm_policy_agent_oauth_authz_entry object, size_t *cursor,
+    bigip_apm_policy_agent_oauth_authz_entry_id_token_claim_entry *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "id-token-claim-entries",
+                                  "apm/policy/agent/oauth-authz/entries/id-token-claim-entries",
+                                  cursor, &block->object, error);
+}
+/** jwt-access-token-claim-entries. This gives the block of a name, or BIGIP_GOT_EMPTY if there is
+ * none. */
+static inline bigip_got bigip_apm_policy_agent_oauth_authz_entry_get_jwt_access_token_claim_entries(
+    bigip_apm_policy_agent_oauth_authz_entry object, const char *name,
+    bigip_apm_policy_agent_oauth_authz_entry_jwt_access_token_claim_entry *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "jwt-access-token-claim-entries",
+                             "apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries",
+                             name, &block->object, error);
+}
+/** jwt-access-token-claim-entries. The next block, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_apm_policy_agent_oauth_authz_entry_next_jwt_access_token_claim_entries(
+    bigip_apm_policy_agent_oauth_authz_entry object, size_t *cursor,
+    bigip_apm_policy_agent_oauth_authz_entry_jwt_access_token_claim_entry *block,
+    bigip_error **error) {
+    return bigip_model_next_block(
+        object.object, "jwt-access-token-claim-entries",
+        "apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries", cursor,
+        &block->object, error);
+}
+/** scope-entries. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_policy_agent_oauth_authz_entry_get_scope_entries(
+    bigip_apm_policy_agent_oauth_authz_entry object, const char *name,
+    bigip_apm_policy_agent_oauth_authz_entry_scope_entry *block, bigip_error **error) {
+    return bigip_model_block(object.object, "scope-entries",
+                             "apm/policy/agent/oauth-authz/entries/scope-entries", name,
+                             &block->object, error);
+}
+/** scope-entries. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_apm_policy_agent_oauth_authz_entry_next_scope_entries(
+    bigip_apm_policy_agent_oauth_authz_entry object, size_t *cursor,
+    bigip_apm_policy_agent_oauth_authz_entry_scope_entry *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "scope-entries",
+                                  "apm/policy/agent/oauth-authz/entries/scope-entries", cursor,
+                                  &block->object, error);
+}
+/** userinfo-claim-entries. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_policy_agent_oauth_authz_entry_get_userinfo_claim_entries(
+    bigip_apm_policy_agent_oauth_authz_entry object, const char *name,
+    bigip_apm_policy_agent_oauth_authz_entry_userinfo_claim_entry *block, bigip_error **error) {
+    return bigip_model_block(object.object, "userinfo-claim-entries",
+                             "apm/policy/agent/oauth-authz/entries/userinfo-claim-entries", name,
+                             &block->object, error);
+}
+/** userinfo-claim-entries. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_apm_policy_agent_oauth_authz_entry_next_userinfo_claim_entries(
+    bigip_apm_policy_agent_oauth_authz_entry object, size_t *cursor,
+    bigip_apm_policy_agent_oauth_authz_entry_userinfo_claim_entry *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "userinfo-claim-entries",
+                                  "apm/policy/agent/oauth-authz/entries/userinfo-claim-entries",
+                                  cursor, &block->object, error);
+}
+
+// apm/policy/agent/oauth-authz/entries/id-token-claim-entries
+
+/** The kind `apm/policy/agent/oauth-authz/entries/id-token-claim-entries`. */
+#define BIGIP_APM_POLICY_AGENT_OAUTH_AUTHZ_ENTRY_ID_TOKEN_CLAIM_ENTRY_KIND                         \
+    "apm/policy/agent/oauth-authz/entries/id-token-claim-entries"
+/** The access to `apm/policy/agent/oauth-authz/entries/id-token-claim-entries`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_OAUTH_AUTHZ_ENTRY_ID_TOKEN_CLAIM_ENTRY_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `apm/policy/agent/oauth-authz/entries/id-token-claim-entries`. */
+static inline bool bigip_apm_policy_agent_oauth_authz_entry_id_token_claim_entry_of(
+    bigip_object any, bigip_apm_policy_agent_oauth_authz_entry_id_token_claim_entry *object) {
+    return bigip_model_of(any, "apm/policy/agent/oauth-authz/entries/id-token-claim-entries",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_policy_agent_oauth_authz_entry_id_token_claim_entry_get_app_service(
+    bigip_apm_policy_agent_oauth_authz_entry_id_token_claim_entry object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_apm_policy_agent_oauth_authz_entry_id_token_claim_entry_get_app_service_name(
+    bigip_apm_policy_agent_oauth_authz_entry_id_token_claim_entry object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** claim-name. */
+static inline bigip_got
+bigip_apm_policy_agent_oauth_authz_entry_id_token_claim_entry_get_claim_name(
+    bigip_apm_policy_agent_oauth_authz_entry_id_token_claim_entry object,
+    bigip_apm_oauth_oauth_claim *target, bigip_error **error) {
+    return bigip_model_link(object.object, "claim-name", &target->object, error);
+}
+/** The full path that `claim-name` gives. */
+static inline bigip_got
+bigip_apm_policy_agent_oauth_authz_entry_id_token_claim_entry_get_claim_name_name(
+    bigip_apm_policy_agent_oauth_authz_entry_id_token_claim_entry object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "claim-name", value, error);
+}
+/** claim-value. */
+static inline bigip_got
+bigip_apm_policy_agent_oauth_authz_entry_id_token_claim_entry_get_claim_value(
+    bigip_apm_policy_agent_oauth_authz_entry_id_token_claim_entry object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "claim-value", value, error);
+}
+
+// apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries
+
+/** The kind `apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries`. */
+#define BIGIP_APM_POLICY_AGENT_OAUTH_AUTHZ_ENTRY_JWT_ACCESS_TOKEN_CLAIM_ENTRY_KIND                 \
+    "apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries"
+/** The access to `apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_OAUTH_AUTHZ_ENTRY_JWT_ACCESS_TOKEN_CLAIM_ENTRY_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries`. */
+static inline bool bigip_apm_policy_agent_oauth_authz_entry_jwt_access_token_claim_entry_of(
+    bigip_object any,
+    bigip_apm_policy_agent_oauth_authz_entry_jwt_access_token_claim_entry *object) {
+    return bigip_model_of(any,
+                          "apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_policy_agent_oauth_authz_entry_jwt_access_token_claim_entry_get_app_service(
+    bigip_apm_policy_agent_oauth_authz_entry_jwt_access_token_claim_entry object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_apm_policy_agent_oauth_authz_entry_jwt_access_token_claim_entry_get_app_service_name(
+    bigip_apm_policy_agent_oauth_authz_entry_jwt_access_token_claim_entry object,
+    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** claim-name. */
+static inline bigip_got
+bigip_apm_policy_agent_oauth_authz_entry_jwt_access_token_claim_entry_get_claim_name(
+    bigip_apm_policy_agent_oauth_authz_entry_jwt_access_token_claim_entry object,
+    bigip_apm_oauth_oauth_claim *target, bigip_error **error) {
+    return bigip_model_link(object.object, "claim-name", &target->object, error);
+}
+/** The full path that `claim-name` gives. */
+static inline bigip_got
+bigip_apm_policy_agent_oauth_authz_entry_jwt_access_token_claim_entry_get_claim_name_name(
+    bigip_apm_policy_agent_oauth_authz_entry_jwt_access_token_claim_entry object,
+    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "claim-name", value, error);
+}
+/** claim-value. */
+static inline bigip_got
+bigip_apm_policy_agent_oauth_authz_entry_jwt_access_token_claim_entry_get_claim_value(
+    bigip_apm_policy_agent_oauth_authz_entry_jwt_access_token_claim_entry object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "claim-value", value, error);
+}
+
+// apm/policy/agent/oauth-authz/entries/scope-entries
+
+/** The kind `apm/policy/agent/oauth-authz/entries/scope-entries`. */
+#define BIGIP_APM_POLICY_AGENT_OAUTH_AUTHZ_ENTRY_SCOPE_ENTRY_KIND                                  \
+    "apm/policy/agent/oauth-authz/entries/scope-entries"
+/** The access to `apm/policy/agent/oauth-authz/entries/scope-entries`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_OAUTH_AUTHZ_ENTRY_SCOPE_ENTRY_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `apm/policy/agent/oauth-authz/entries/scope-entries`. */
+static inline bool bigip_apm_policy_agent_oauth_authz_entry_scope_entry_of(
+    bigip_object any, bigip_apm_policy_agent_oauth_authz_entry_scope_entry *object) {
+    return bigip_model_of(any, "apm/policy/agent/oauth-authz/entries/scope-entries",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_policy_agent_oauth_authz_entry_scope_entry_get_app_service(
+    bigip_apm_policy_agent_oauth_authz_entry_scope_entry object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_apm_policy_agent_oauth_authz_entry_scope_entry_get_app_service_name(
+    bigip_apm_policy_agent_oauth_authz_entry_scope_entry object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** scope-name. */
+static inline bigip_got bigip_apm_policy_agent_oauth_authz_entry_scope_entry_get_scope_name(
+    bigip_apm_policy_agent_oauth_authz_entry_scope_entry object,
+    bigip_apm_oauth_oauth_scope *target, bigip_error **error) {
+    return bigip_model_link(object.object, "scope-name", &target->object, error);
+}
+/** The full path that `scope-name` gives. */
+static inline bigip_got bigip_apm_policy_agent_oauth_authz_entry_scope_entry_get_scope_name_name(
+    bigip_apm_policy_agent_oauth_authz_entry_scope_entry object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "scope-name", value, error);
+}
+/** scope-value. */
+static inline bigip_got bigip_apm_policy_agent_oauth_authz_entry_scope_entry_get_scope_value(
+    bigip_apm_policy_agent_oauth_authz_entry_scope_entry object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "scope-value", value, error);
+}
+
+// apm/policy/agent/oauth-authz/entries/userinfo-claim-entries
+
+/** The kind `apm/policy/agent/oauth-authz/entries/userinfo-claim-entries`. */
+#define BIGIP_APM_POLICY_AGENT_OAUTH_AUTHZ_ENTRY_USERINFO_CLAIM_ENTRY_KIND                         \
+    "apm/policy/agent/oauth-authz/entries/userinfo-claim-entries"
+/** The access to `apm/policy/agent/oauth-authz/entries/userinfo-claim-entries`: `read`. */
+#define BIGIP_APM_POLICY_AGENT_OAUTH_AUTHZ_ENTRY_USERINFO_CLAIM_ENTRY_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `apm/policy/agent/oauth-authz/entries/userinfo-claim-entries`. */
+static inline bool bigip_apm_policy_agent_oauth_authz_entry_userinfo_claim_entry_of(
+    bigip_object any, bigip_apm_policy_agent_oauth_authz_entry_userinfo_claim_entry *object) {
+    return bigip_model_of(any, "apm/policy/agent/oauth-authz/entries/userinfo-claim-entries",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_policy_agent_oauth_authz_entry_userinfo_claim_entry_get_app_service(
+    bigip_apm_policy_agent_oauth_authz_entry_userinfo_claim_entry object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_apm_policy_agent_oauth_authz_entry_userinfo_claim_entry_get_app_service_name(
+    bigip_apm_policy_agent_oauth_authz_entry_userinfo_claim_entry object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** claim-name. */
+static inline bigip_got
+bigip_apm_policy_agent_oauth_authz_entry_userinfo_claim_entry_get_claim_name(
+    bigip_apm_policy_agent_oauth_authz_entry_userinfo_claim_entry object,
+    bigip_apm_oauth_oauth_claim *target, bigip_error **error) {
+    return bigip_model_link(object.object, "claim-name", &target->object, error);
+}
+/** The full path that `claim-name` gives. */
+static inline bigip_got
+bigip_apm_policy_agent_oauth_authz_entry_userinfo_claim_entry_get_claim_name_name(
+    bigip_apm_policy_agent_oauth_authz_entry_userinfo_claim_entry object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "claim-name", value, error);
+}
+/** claim-value. */
+static inline bigip_got
+bigip_apm_policy_agent_oauth_authz_entry_userinfo_claim_entry_get_claim_value(
+    bigip_apm_policy_agent_oauth_authz_entry_userinfo_claim_entry object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "claim-value", value, error);
 }
 
 // apm/policy/agent/okta-mfa
@@ -20646,6 +24274,20 @@ bigip_apm_policy_customization_group_get_source_name(bigip_apm_policy_customizat
                                                      const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "source", value, error);
 }
+/** images. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_policy_customization_group_get_images(
+    bigip_apm_policy_customization_group object, const char *name,
+    bigip_apm_policy_customization_group_image *block, bigip_error **error) {
+    return bigip_model_block(object.object, "images", "apm/policy/customization-group/images", name,
+                             &block->object, error);
+}
+/** images. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_apm_policy_customization_group_next_images(
+    bigip_apm_policy_customization_group object, size_t *cursor,
+    bigip_apm_policy_customization_group_image *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "images", "apm/policy/customization-group/images",
+                                  cursor, &block->object, error);
+}
 
 // apm/policy/customization-group-set
 
@@ -20733,6 +24375,29 @@ static inline bigip_got bigip_apm_policy_customization_group_set_get_framework_i
 static inline bigip_got bigip_apm_policy_customization_group_set_get_general_ui_group(
     bigip_apm_policy_customization_group_set object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "general-ui-group", value, error);
+}
+
+// apm/policy/customization-group/images
+
+/** The kind `apm/policy/customization-group/images`. */
+#define BIGIP_APM_POLICY_CUSTOMIZATION_GROUP_IMAGE_KIND "apm/policy/customization-group/images"
+/** The access to `apm/policy/customization-group/images`: `read`. */
+#define BIGIP_APM_POLICY_CUSTOMIZATION_GROUP_IMAGE_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/policy/customization-group/images`. */
+static inline bool
+bigip_apm_policy_customization_group_image_of(bigip_object any,
+                                              bigip_apm_policy_customization_group_image *object) {
+    return bigip_model_of(any, "apm/policy/customization-group/images", &object->object);
+}
+/** locale. */
+static inline bigip_got bigip_apm_policy_customization_group_image_get_locale(
+    bigip_apm_policy_customization_group_image object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "locale", value, error);
+}
+/** property. */
+static inline bigip_got bigip_apm_policy_customization_group_image_get_property(
+    bigip_apm_policy_customization_group_image object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "property", value, error);
 }
 
 // apm/policy/customization-group/templates
@@ -21080,11 +24745,13 @@ bigip_apm_policy_policy_item_get_tm_partition_name(bigip_apm_policy_policy_item 
                                                    const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** rules. */
-static inline bigip_got bigip_apm_policy_policy_item_get_rules(bigip_apm_policy_policy_item object,
-                                                               const char **value,
-                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "rules", value, error);
+/** rules. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_apm_policy_policy_item_next_rules(bigip_apm_policy_policy_item object, size_t *cursor,
+                                        bigip_apm_policy_policy_item_rule *block,
+                                        bigip_error **error) {
+    return bigip_model_next_block(object.object, "rules", "apm/policy/policy-item/rules", cursor,
+                                  &block->object, error);
 }
 
 /** True, and the edit, if the key has the kind `apm/policy/policy-item`. The edit borrows the
@@ -21199,17 +24866,42 @@ bigip_apm_policy_policy_item_clear_tm_partition(bigip_apm_policy_policy_item_edi
                                                 bigip_error **error) {
     return bigip_model_clear(&edit.edit, "tm-partition", error);
 }
-/** Sets `rules`. */
-static inline bigip_result
-bigip_apm_policy_policy_item_set_rules(bigip_apm_policy_policy_item_edit edit, const char *value,
-                                       bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "rules", value, error);
+
+// apm/policy/policy-item/rules
+
+/** The kind `apm/policy/policy-item/rules`. */
+#define BIGIP_APM_POLICY_POLICY_ITEM_RULE_KIND "apm/policy/policy-item/rules"
+/** The access to `apm/policy/policy-item/rules`: `read`. */
+#define BIGIP_APM_POLICY_POLICY_ITEM_RULE_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/policy/policy-item/rules`. */
+static inline bool bigip_apm_policy_policy_item_rule_of(bigip_object any,
+                                                        bigip_apm_policy_policy_item_rule *object) {
+    return bigip_model_of(any, "apm/policy/policy-item/rules", &object->object);
 }
-/** Gives `rules` back its default. */
-static inline bigip_result
-bigip_apm_policy_policy_item_clear_rules(bigip_apm_policy_policy_item_edit edit,
-                                         bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "rules", error);
+/** caption. */
+static inline bigip_got
+bigip_apm_policy_policy_item_rule_get_caption(bigip_apm_policy_policy_item_rule object,
+                                              const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "caption", value, error);
+}
+/** expression. */
+static inline bigip_got
+bigip_apm_policy_policy_item_rule_get_expression(bigip_apm_policy_policy_item_rule object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "expression", value, error);
+}
+/** next-item. */
+static inline bigip_got
+bigip_apm_policy_policy_item_rule_get_next_item(bigip_apm_policy_policy_item_rule object,
+                                                bigip_apm_policy_policy_item *target,
+                                                bigip_error **error) {
+    return bigip_model_link(object.object, "next-item", &target->object, error);
+}
+/** The full path that `next-item` gives. */
+static inline bigip_got
+bigip_apm_policy_policy_item_rule_get_next_item_name(bigip_apm_policy_policy_item_rule object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "next-item", value, error);
 }
 
 // apm/policy/psync-data
@@ -22237,6 +25929,22 @@ bigip_apm_profile_access_get_webtop_redirect_on_root_uri(bigip_apm_profile_acces
                                                          bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "webtop-redirect-on-root-uri", value, error);
 }
+/** sandboxes. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_apm_profile_access_get_sandboxes(bigip_apm_profile_access object, const char *name,
+                                       bigip_apm_profile_access_sandbox *block,
+                                       bigip_error **error) {
+    return bigip_model_block(object.object, "sandboxes", "apm/profile/access/sandboxes", name,
+                             &block->object, error);
+}
+/** sandboxes. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_apm_profile_access_next_sandboxes(bigip_apm_profile_access object, size_t *cursor,
+                                        bigip_apm_profile_access_sandbox *block,
+                                        bigip_error **error) {
+    return bigip_model_next_block(object.object, "sandboxes", "apm/profile/access/sandboxes",
+                                  cursor, &block->object, error);
+}
 
 /** True, and the edit, if the key has the kind `apm/profile/access`. The edit borrows the
  * transaction and the key. */
@@ -22806,6 +26514,24 @@ static inline bigip_got bigip_apm_profile_access_domain_group_get_secure_cookie(
     return bigip_model_flag(object.object, "secure-cookie", value, error);
 }
 
+// apm/profile/access/sandboxes
+
+/** The kind `apm/profile/access/sandboxes`. */
+#define BIGIP_APM_PROFILE_ACCESS_SANDBOX_KIND "apm/profile/access/sandboxes"
+/** The access to `apm/profile/access/sandboxes`: `read`. */
+#define BIGIP_APM_PROFILE_ACCESS_SANDBOX_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/profile/access/sandboxes`. */
+static inline bool bigip_apm_profile_access_sandbox_of(bigip_object any,
+                                                       bigip_apm_profile_access_sandbox *object) {
+    return bigip_model_of(any, "apm/profile/access/sandboxes", &object->object);
+}
+/** retain-public-access. Default: `false`. */
+static inline bigip_got
+bigip_apm_profile_access_sandbox_get_retain_public_access(bigip_apm_profile_access_sandbox object,
+                                                          bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "retain-public-access", value, error);
+}
+
 // apm/profile/connectivity
 
 /** The kind `apm/profile/connectivity`. */
@@ -23082,6 +26808,906 @@ static inline bool bigip_apm_profile_connectivity_client_policy_of(
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_get_location_specific(
     bigip_apm_profile_connectivity_client_policy object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "location-specific", value, error);
+}
+/** android-ec. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_get_android_ec(
+    bigip_apm_profile_connectivity_client_policy object,
+    bigip_apm_profile_connectivity_client_policy_android_ec *block, bigip_error **error) {
+    return bigip_model_block(object.object, "android-ec",
+                             "apm/profile/connectivity/client-policy/android-ec", NULL,
+                             &block->object, error);
+}
+/** android-ep. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_get_android_ep(
+    bigip_apm_profile_connectivity_client_policy object,
+    bigip_apm_profile_connectivity_client_policy_android_ep *block, bigip_error **error) {
+    return bigip_model_block(object.object, "android-ep",
+                             "apm/profile/connectivity/client-policy/android-ep", NULL,
+                             &block->object, error);
+}
+/** chromeos-ec. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_get_chromeos_ec(
+    bigip_apm_profile_connectivity_client_policy object,
+    bigip_apm_profile_connectivity_client_policy_chromeos_ec *block, bigip_error **error) {
+    return bigip_model_block(object.object, "chromeos-ec",
+                             "apm/profile/connectivity/client-policy/chromeos-ec", NULL,
+                             &block->object, error);
+}
+/** ec. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_get_ec(
+    bigip_apm_profile_connectivity_client_policy object,
+    bigip_apm_profile_connectivity_client_policy_ec *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ec", "apm/profile/connectivity/client-policy/ec", NULL,
+                             &block->object, error);
+}
+/** ios-ec. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_get_ios_ec(
+    bigip_apm_profile_connectivity_client_policy object,
+    bigip_apm_profile_connectivity_client_policy_ios_ec *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ios-ec",
+                             "apm/profile/connectivity/client-policy/ios-ec", NULL, &block->object,
+                             error);
+}
+/** ios-ep. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_get_ios_ep(
+    bigip_apm_profile_connectivity_client_policy object,
+    bigip_apm_profile_connectivity_client_policy_ios_ep *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ios-ep",
+                             "apm/profile/connectivity/client-policy/ios-ep", NULL, &block->object,
+                             error);
+}
+/** macos-ec. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_get_macos_ec(
+    bigip_apm_profile_connectivity_client_policy object,
+    bigip_apm_profile_connectivity_client_policy_macos_ec *block, bigip_error **error) {
+    return bigip_model_block(object.object, "macos-ec",
+                             "apm/profile/connectivity/client-policy/macos-ec", NULL,
+                             &block->object, error);
+}
+/** oauth. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_get_oauth(
+    bigip_apm_profile_connectivity_client_policy object,
+    bigip_apm_profile_connectivity_client_policy_oauth *block, bigip_error **error) {
+    return bigip_model_block(object.object, "oauth", "apm/profile/connectivity/client-policy/oauth",
+                             NULL, &block->object, error);
+}
+/** servers. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_get_servers(
+    bigip_apm_profile_connectivity_client_policy object,
+    bigip_apm_profile_connectivity_client_policy_servers *block, bigip_error **error) {
+    return bigip_model_block(object.object, "servers",
+                             "apm/profile/connectivity/client-policy/servers", NULL, &block->object,
+                             error);
+}
+
+// apm/profile/connectivity/client-policy/android-ec
+
+/** The kind `apm/profile/connectivity/client-policy/android-ec`. */
+#define BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_KIND                               \
+    "apm/profile/connectivity/client-policy/android-ec"
+/** The access to `apm/profile/connectivity/client-policy/android-ec`: `read`. */
+#define BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EC_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `apm/profile/connectivity/client-policy/android-ec`. */
+static inline bool bigip_apm_profile_connectivity_client_policy_android_ec_of(
+    bigip_object any, bigip_apm_profile_connectivity_client_policy_android_ec *object) {
+    return bigip_model_of(any, "apm/profile/connectivity/client-policy/android-ec",
+                          &object->object);
+}
+/** The word of `device-lock-complexity`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ec_get_device_lock_complexity_text(
+    bigip_apm_profile_connectivity_client_policy_android_ec object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "device-lock-complexity", value, error);
+}
+/** device-lock-complexity. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ec_get_device_lock_complexity(
+    bigip_apm_profile_connectivity_client_policy_android_ec object,
+    bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_complexity *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_profile_connectivity_client_policy_android_ec_get_device_lock_complexity_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_complexity_from(
+                text);
+    return got;
+}
+/** The word of `device-lock-method`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ec_get_device_lock_method_text(
+    bigip_apm_profile_connectivity_client_policy_android_ec object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "device-lock-method", value, error);
+}
+/** device-lock-method. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ec_get_device_lock_method(
+    bigip_apm_profile_connectivity_client_policy_android_ec object,
+    bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_method *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_profile_connectivity_client_policy_android_ec_get_device_lock_method_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_method_from(text);
+    return got;
+}
+/** enable-mobilesafe. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ec_get_enable_mobilesafe(
+    bigip_apm_profile_connectivity_client_policy_android_ec object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "enable-mobilesafe", value, error);
+}
+/** enforce-device-lock. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ec_get_enforce_device_lock(
+    bigip_apm_profile_connectivity_client_policy_android_ec object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "enforce-device-lock", value, error);
+}
+/** enforce-logon-mode. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ec_get_enforce_logon_mode(
+    bigip_apm_profile_connectivity_client_policy_android_ec object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "enforce-logon-mode", value, error);
+}
+/** The word of `logon-mode`, also one that this version does not know. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_android_ec_get_logon_mode_text(
+    bigip_apm_profile_connectivity_client_policy_android_ec object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "logon-mode", value, error);
+}
+/** logon-mode. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_android_ec_get_logon_mode(
+    bigip_apm_profile_connectivity_client_policy_android_ec object,
+    bigip_apm_profile_connectivity_client_policy_android_ec_logon_mode *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_profile_connectivity_client_policy_android_ec_get_logon_mode_text(object, &text,
+                                                                                    error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_profile_connectivity_client_policy_android_ec_logon_mode_from(text);
+    return got;
+}
+/** max-inactivity-time. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ec_get_max_inactivity_time(
+    bigip_apm_profile_connectivity_client_policy_android_ec object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "max-inactivity-time", value, error);
+}
+/** min-passcode-length. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ec_get_min_passcode_length(
+    bigip_apm_profile_connectivity_client_policy_android_ec object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "min-passcode-length", value, error);
+}
+/** mobilesafe-server. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ec_get_mobilesafe_server(
+    bigip_apm_profile_connectivity_client_policy_android_ec object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "mobilesafe-server", value, error);
+}
+/** require-device-auth. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ec_get_require_device_auth(
+    bigip_apm_profile_connectivity_client_policy_android_ec object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "require-device-auth", value, error);
+}
+/** save-password. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_android_ec_get_save_password(
+    bigip_apm_profile_connectivity_client_policy_android_ec object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "save-password", value, error);
+}
+/** The word of `save-password-method`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ec_get_save_password_method_text(
+    bigip_apm_profile_connectivity_client_policy_android_ec object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "save-password-method", value, error);
+}
+/** save-password-method. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ec_get_save_password_method(
+    bigip_apm_profile_connectivity_client_policy_android_ec object,
+    bigip_apm_profile_connectivity_client_policy_android_ec_save_password_method *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_profile_connectivity_client_policy_android_ec_get_save_password_method_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_apm_profile_connectivity_client_policy_android_ec_save_password_method_from(text);
+    return got;
+}
+/** save-password-timeout. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ec_get_save_password_timeout(
+    bigip_apm_profile_connectivity_client_policy_android_ec object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "save-password-timeout", value, error);
+}
+
+// apm/profile/connectivity/client-policy/android-ep
+
+/** The kind `apm/profile/connectivity/client-policy/android-ep`. */
+#define BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EP_KIND                               \
+    "apm/profile/connectivity/client-policy/android-ep"
+/** The access to `apm/profile/connectivity/client-policy/android-ep`: `read`. */
+#define BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_ANDROID_EP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `apm/profile/connectivity/client-policy/android-ep`. */
+static inline bool bigip_apm_profile_connectivity_client_policy_android_ep_of(
+    bigip_object any, bigip_apm_profile_connectivity_client_policy_android_ep *object) {
+    return bigip_model_of(any, "apm/profile/connectivity/client-policy/android-ep",
+                          &object->object);
+}
+/** The word of `device-lock-method`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ep_get_device_lock_method_text(
+    bigip_apm_profile_connectivity_client_policy_android_ep object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "device-lock-method", value, error);
+}
+/** device-lock-method. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ep_get_device_lock_method(
+    bigip_apm_profile_connectivity_client_policy_android_ep object,
+    bigip_apm_profile_connectivity_client_policy_android_ep_device_lock_method *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_profile_connectivity_client_policy_android_ep_get_device_lock_method_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_apm_profile_connectivity_client_policy_android_ep_device_lock_method_from(text);
+    return got;
+}
+/** enable-mobilesafe. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ep_get_enable_mobilesafe(
+    bigip_apm_profile_connectivity_client_policy_android_ep object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "enable-mobilesafe", value, error);
+}
+/** enforce-device-lock. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ep_get_enforce_device_lock(
+    bigip_apm_profile_connectivity_client_policy_android_ep object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "enforce-device-lock", value, error);
+}
+/** enforce-logon-mode. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ep_get_enforce_logon_mode(
+    bigip_apm_profile_connectivity_client_policy_android_ep object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "enforce-logon-mode", value, error);
+}
+/** The word of `logon-mode`, also one that this version does not know. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_android_ep_get_logon_mode_text(
+    bigip_apm_profile_connectivity_client_policy_android_ep object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "logon-mode", value, error);
+}
+/** logon-mode. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_android_ep_get_logon_mode(
+    bigip_apm_profile_connectivity_client_policy_android_ep object,
+    bigip_apm_profile_connectivity_client_policy_android_ep_logon_mode *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_profile_connectivity_client_policy_android_ep_get_logon_mode_text(object, &text,
+                                                                                    error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_profile_connectivity_client_policy_android_ep_logon_mode_from(text);
+    return got;
+}
+/** max-inactivity-time. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ep_get_max_inactivity_time(
+    bigip_apm_profile_connectivity_client_policy_android_ep object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "max-inactivity-time", value, error);
+}
+/** min-passcode-length. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ep_get_min_passcode_length(
+    bigip_apm_profile_connectivity_client_policy_android_ep object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "min-passcode-length", value, error);
+}
+/** mobilesafe-server. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ep_get_mobilesafe_server(
+    bigip_apm_profile_connectivity_client_policy_android_ep object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "mobilesafe-server", value, error);
+}
+/** save-password. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_android_ep_get_save_password(
+    bigip_apm_profile_connectivity_client_policy_android_ep object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "save-password", value, error);
+}
+/** The word of `save-password-method`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ep_get_save_password_method_text(
+    bigip_apm_profile_connectivity_client_policy_android_ep object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "save-password-method", value, error);
+}
+/** save-password-method. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ep_get_save_password_method(
+    bigip_apm_profile_connectivity_client_policy_android_ep object,
+    bigip_apm_profile_connectivity_client_policy_android_ep_save_password_method *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_profile_connectivity_client_policy_android_ep_get_save_password_method_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_apm_profile_connectivity_client_policy_android_ep_save_password_method_from(text);
+    return got;
+}
+/** save-password-timeout. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_android_ep_get_save_password_timeout(
+    bigip_apm_profile_connectivity_client_policy_android_ep object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "save-password-timeout", value, error);
+}
+
+// apm/profile/connectivity/client-policy/chromeos-ec
+
+/** The kind `apm/profile/connectivity/client-policy/chromeos-ec`. */
+#define BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_CHROMEOS_EC_KIND                              \
+    "apm/profile/connectivity/client-policy/chromeos-ec"
+/** The access to `apm/profile/connectivity/client-policy/chromeos-ec`: `read`. */
+#define BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_CHROMEOS_EC_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `apm/profile/connectivity/client-policy/chromeos-ec`. */
+static inline bool bigip_apm_profile_connectivity_client_policy_chromeos_ec_of(
+    bigip_object any, bigip_apm_profile_connectivity_client_policy_chromeos_ec *object) {
+    return bigip_model_of(any, "apm/profile/connectivity/client-policy/chromeos-ec",
+                          &object->object);
+}
+/** enforce-logon-mode. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_chromeos_ec_get_enforce_logon_mode(
+    bigip_apm_profile_connectivity_client_policy_chromeos_ec object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "enforce-logon-mode", value, error);
+}
+/** The word of `logon-mode`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_chromeos_ec_get_logon_mode_text(
+    bigip_apm_profile_connectivity_client_policy_chromeos_ec object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "logon-mode", value, error);
+}
+/** logon-mode. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_chromeos_ec_get_logon_mode(
+    bigip_apm_profile_connectivity_client_policy_chromeos_ec object,
+    bigip_apm_profile_connectivity_client_policy_chromeos_ec_logon_mode *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_profile_connectivity_client_policy_chromeos_ec_get_logon_mode_text(object, &text,
+                                                                                     error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_profile_connectivity_client_policy_chromeos_ec_logon_mode_from(text);
+    return got;
+}
+/** save-password. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_chromeos_ec_get_save_password(
+    bigip_apm_profile_connectivity_client_policy_chromeos_ec object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "save-password", value, error);
+}
+/** The word of `save-password-method`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_chromeos_ec_get_save_password_method_text(
+    bigip_apm_profile_connectivity_client_policy_chromeos_ec object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "save-password-method", value, error);
+}
+/** save-password-method. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_chromeos_ec_get_save_password_method(
+    bigip_apm_profile_connectivity_client_policy_chromeos_ec object,
+    bigip_apm_profile_connectivity_client_policy_chromeos_ec_save_password_method *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_profile_connectivity_client_policy_chromeos_ec_get_save_password_method_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_profile_connectivity_client_policy_chromeos_ec_save_password_method_from(
+            text);
+    return got;
+}
+/** save-password-timeout. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_chromeos_ec_get_save_password_timeout(
+    bigip_apm_profile_connectivity_client_policy_chromeos_ec object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "save-password-timeout", value, error);
+}
+
+// apm/profile/connectivity/client-policy/ec
+
+/** The kind `apm/profile/connectivity/client-policy/ec`. */
+#define BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_EC_KIND                                       \
+    "apm/profile/connectivity/client-policy/ec"
+/** The access to `apm/profile/connectivity/client-policy/ec`: `read`. */
+#define BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_EC_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/profile/connectivity/client-policy/ec`. */
+static inline bool bigip_apm_profile_connectivity_client_policy_ec_of(
+    bigip_object any, bigip_apm_profile_connectivity_client_policy_ec *object) {
+    return bigip_model_of(any, "apm/profile/connectivity/client-policy/ec", &object->object);
+}
+/** The word of `component-update`, also one that this version does not know. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ec_get_component_update_text(
+    bigip_apm_profile_connectivity_client_policy_ec object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "component-update", value, error);
+}
+/** component-update. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ec_get_component_update(
+    bigip_apm_profile_connectivity_client_policy_ec object,
+    bigip_apm_profile_connectivity_client_policy_ec_component_update *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_apm_profile_connectivity_client_policy_ec_get_component_update_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_profile_connectivity_client_policy_ec_component_update_from(text);
+    return got;
+}
+/** enable-system-browser. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ec_get_enable_system_browser(
+    bigip_apm_profile_connectivity_client_policy_ec object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enable-system-browser", value, error);
+}
+/** location-dns. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ec_get_location_dns(
+    bigip_apm_profile_connectivity_client_policy_ec object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "location-dns", value, error);
+}
+/** reuse-winlogon-creds. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ec_get_reuse_winlogon_creds(
+    bigip_apm_profile_connectivity_client_policy_ec object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "reuse-winlogon-creds", value, error);
+}
+/** reuse-winlogon-session. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ec_get_reuse_winlogon_session(
+    bigip_apm_profile_connectivity_client_policy_ec object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "reuse-winlogon-session", value, error);
+}
+/** run-logoff-script. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ec_get_run_logoff_script(
+    bigip_apm_profile_connectivity_client_policy_ec object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "run-logoff-script", value, error);
+}
+/** save-password. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ec_get_save_password(
+    bigip_apm_profile_connectivity_client_policy_ec object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "save-password", value, error);
+}
+/** The word of `save-password-method`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_ec_get_save_password_method_text(
+    bigip_apm_profile_connectivity_client_policy_ec object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "save-password-method", value, error);
+}
+/** save-password-method. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ec_get_save_password_method(
+    bigip_apm_profile_connectivity_client_policy_ec object,
+    bigip_apm_profile_connectivity_client_policy_ec_save_password_method *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_profile_connectivity_client_policy_ec_get_save_password_method_text(object, &text,
+                                                                                      error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_profile_connectivity_client_policy_ec_save_password_method_from(text);
+    return got;
+}
+/** save-password-timeout. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ec_get_save_password_timeout(
+    bigip_apm_profile_connectivity_client_policy_ec object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "save-password-timeout", value, error);
+}
+/** save-servers-on-exit. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ec_get_save_servers_on_exit(
+    bigip_apm_profile_connectivity_client_policy_ec object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "save-servers-on-exit", value, error);
+}
+/** warn-before-script-launch. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_ec_get_warn_before_script_launch(
+    bigip_apm_profile_connectivity_client_policy_ec object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "warn-before-script-launch", value, error);
+}
+
+// apm/profile/connectivity/client-policy/ios-ec
+
+/** The kind `apm/profile/connectivity/client-policy/ios-ec`. */
+#define BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EC_KIND                                   \
+    "apm/profile/connectivity/client-policy/ios-ec"
+/** The access to `apm/profile/connectivity/client-policy/ios-ec`: `read`. */
+#define BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EC_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/profile/connectivity/client-policy/ios-ec`.
+ */
+static inline bool bigip_apm_profile_connectivity_client_policy_ios_ec_of(
+    bigip_object any, bigip_apm_profile_connectivity_client_policy_ios_ec *object) {
+    return bigip_model_of(any, "apm/profile/connectivity/client-policy/ios-ec", &object->object);
+}
+/** enable-mobilesafe. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ec_get_enable_mobilesafe(
+    bigip_apm_profile_connectivity_client_policy_ios_ec object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enable-mobilesafe", value, error);
+}
+/** enforce-logon-mode. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ec_get_enforce_logon_mode(
+    bigip_apm_profile_connectivity_client_policy_ios_ec object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enforce-logon-mode", value, error);
+}
+/** The word of `logon-mode`, also one that this version does not know. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ec_get_logon_mode_text(
+    bigip_apm_profile_connectivity_client_policy_ios_ec object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "logon-mode", value, error);
+}
+/** logon-mode. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ec_get_logon_mode(
+    bigip_apm_profile_connectivity_client_policy_ios_ec object,
+    bigip_apm_profile_connectivity_client_policy_ios_ec_logon_mode *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_apm_profile_connectivity_client_policy_ios_ec_get_logon_mode_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_profile_connectivity_client_policy_ios_ec_logon_mode_from(text);
+    return got;
+}
+/** mobilesafe-server. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ec_get_mobilesafe_server(
+    bigip_apm_profile_connectivity_client_policy_ios_ec object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "mobilesafe-server", value, error);
+}
+/** require-device-auth. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ec_get_require_device_auth(
+    bigip_apm_profile_connectivity_client_policy_ios_ec object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "require-device-auth", value, error);
+}
+/** save-password. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ec_get_save_password(
+    bigip_apm_profile_connectivity_client_policy_ios_ec object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "save-password", value, error);
+}
+/** The word of `save-password-method`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_ios_ec_get_save_password_method_text(
+    bigip_apm_profile_connectivity_client_policy_ios_ec object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "save-password-method", value, error);
+}
+/** save-password-method. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_ios_ec_get_save_password_method(
+    bigip_apm_profile_connectivity_client_policy_ios_ec object,
+    bigip_apm_profile_connectivity_client_policy_ios_ec_save_password_method *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_profile_connectivity_client_policy_ios_ec_get_save_password_method_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_apm_profile_connectivity_client_policy_ios_ec_save_password_method_from(text);
+    return got;
+}
+/** save-password-timeout. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_ios_ec_get_save_password_timeout(
+    bigip_apm_profile_connectivity_client_policy_ios_ec object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "save-password-timeout", value, error);
+}
+/** vod-disconnect-timeout. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_ios_ec_get_vod_disconnect_timeout(
+    bigip_apm_profile_connectivity_client_policy_ios_ec object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "vod-disconnect-timeout", value, error);
+}
+
+// apm/profile/connectivity/client-policy/ios-ep
+
+/** The kind `apm/profile/connectivity/client-policy/ios-ep`. */
+#define BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EP_KIND                                   \
+    "apm/profile/connectivity/client-policy/ios-ep"
+/** The access to `apm/profile/connectivity/client-policy/ios-ep`: `read`. */
+#define BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_IOS_EP_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/profile/connectivity/client-policy/ios-ep`.
+ */
+static inline bool bigip_apm_profile_connectivity_client_policy_ios_ep_of(
+    bigip_object any, bigip_apm_profile_connectivity_client_policy_ios_ep *object) {
+    return bigip_model_of(any, "apm/profile/connectivity/client-policy/ios-ep", &object->object);
+}
+/** enable-mobilesafe. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ep_get_enable_mobilesafe(
+    bigip_apm_profile_connectivity_client_policy_ios_ep object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enable-mobilesafe", value, error);
+}
+/** enforce-logon-mode. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ep_get_enforce_logon_mode(
+    bigip_apm_profile_connectivity_client_policy_ios_ep object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enforce-logon-mode", value, error);
+}
+/** enforce-pin-lock. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ep_get_enforce_pin_lock(
+    bigip_apm_profile_connectivity_client_policy_ios_ep object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enforce-pin-lock", value, error);
+}
+/** The word of `logon-mode`, also one that this version does not know. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ep_get_logon_mode_text(
+    bigip_apm_profile_connectivity_client_policy_ios_ep object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "logon-mode", value, error);
+}
+/** logon-mode. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ep_get_logon_mode(
+    bigip_apm_profile_connectivity_client_policy_ios_ep object,
+    bigip_apm_profile_connectivity_client_policy_ios_ep_logon_mode *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_apm_profile_connectivity_client_policy_ios_ep_get_logon_mode_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_profile_connectivity_client_policy_ios_ep_logon_mode_from(text);
+    return got;
+}
+/** max-grace-period. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ep_get_max_grace_period(
+    bigip_apm_profile_connectivity_client_policy_ios_ep object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "max-grace-period", value, error);
+}
+/** mobilesafe-server. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ep_get_mobilesafe_server(
+    bigip_apm_profile_connectivity_client_policy_ios_ep object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "mobilesafe-server", value, error);
+}
+/** save-password. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ep_get_save_password(
+    bigip_apm_profile_connectivity_client_policy_ios_ep object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "save-password", value, error);
+}
+/** The word of `save-password-method`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_ios_ep_get_save_password_method_text(
+    bigip_apm_profile_connectivity_client_policy_ios_ep object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "save-password-method", value, error);
+}
+/** save-password-method. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_ios_ep_get_save_password_method(
+    bigip_apm_profile_connectivity_client_policy_ios_ep object,
+    bigip_apm_profile_connectivity_client_policy_ios_ep_save_password_method *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_profile_connectivity_client_policy_ios_ep_get_save_password_method_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_apm_profile_connectivity_client_policy_ios_ep_save_password_method_from(text);
+    return got;
+}
+/** save-password-timeout. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_ios_ep_get_save_password_timeout(
+    bigip_apm_profile_connectivity_client_policy_ios_ep object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "save-password-timeout", value, error);
+}
+
+// apm/profile/connectivity/client-policy/macos-ec
+
+/** The kind `apm/profile/connectivity/client-policy/macos-ec`. */
+#define BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_MACOS_EC_KIND                                 \
+    "apm/profile/connectivity/client-policy/macos-ec"
+/** The access to `apm/profile/connectivity/client-policy/macos-ec`: `read`. */
+#define BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_MACOS_EC_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `apm/profile/connectivity/client-policy/macos-ec`. */
+static inline bool bigip_apm_profile_connectivity_client_policy_macos_ec_of(
+    bigip_object any, bigip_apm_profile_connectivity_client_policy_macos_ec *object) {
+    return bigip_model_of(any, "apm/profile/connectivity/client-policy/macos-ec", &object->object);
+}
+/** The word of `component-update`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_macos_ec_get_component_update_text(
+    bigip_apm_profile_connectivity_client_policy_macos_ec object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "component-update", value, error);
+}
+/** component-update. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_macos_ec_get_component_update(
+    bigip_apm_profile_connectivity_client_policy_macos_ec object,
+    bigip_apm_profile_connectivity_client_policy_macos_ec_component_update *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_profile_connectivity_client_policy_macos_ec_get_component_update_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_profile_connectivity_client_policy_macos_ec_component_update_from(text);
+    return got;
+}
+/** enforce-logon-mode. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_macos_ec_get_enforce_logon_mode(
+    bigip_apm_profile_connectivity_client_policy_macos_ec object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "enforce-logon-mode", value, error);
+}
+/** location-dns. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_macos_ec_get_location_dns(
+    bigip_apm_profile_connectivity_client_policy_macos_ec object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "location-dns", value, error);
+}
+/** The word of `logon-mode`, also one that this version does not know. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_macos_ec_get_logon_mode_text(
+    bigip_apm_profile_connectivity_client_policy_macos_ec object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "logon-mode", value, error);
+}
+/** logon-mode. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_macos_ec_get_logon_mode(
+    bigip_apm_profile_connectivity_client_policy_macos_ec object,
+    bigip_apm_profile_connectivity_client_policy_macos_ec_logon_mode *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_apm_profile_connectivity_client_policy_macos_ec_get_logon_mode_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_profile_connectivity_client_policy_macos_ec_logon_mode_from(text);
+    return got;
+}
+/** save-password. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_macos_ec_get_save_password(
+    bigip_apm_profile_connectivity_client_policy_macos_ec object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "save-password", value, error);
+}
+/** The word of `save-password-method`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_macos_ec_get_save_password_method_text(
+    bigip_apm_profile_connectivity_client_policy_macos_ec object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "save-password-method", value, error);
+}
+/** save-password-method. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_macos_ec_get_save_password_method(
+    bigip_apm_profile_connectivity_client_policy_macos_ec object,
+    bigip_apm_profile_connectivity_client_policy_macos_ec_save_password_method *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_profile_connectivity_client_policy_macos_ec_get_save_password_method_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_apm_profile_connectivity_client_policy_macos_ec_save_password_method_from(text);
+    return got;
+}
+/** save-password-timeout. */
+static inline bigip_got
+bigip_apm_profile_connectivity_client_policy_macos_ec_get_save_password_timeout(
+    bigip_apm_profile_connectivity_client_policy_macos_ec object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "save-password-timeout", value, error);
+}
+
+// apm/profile/connectivity/client-policy/oauth
+
+/** The kind `apm/profile/connectivity/client-policy/oauth`. */
+#define BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_OAUTH_KIND                                    \
+    "apm/profile/connectivity/client-policy/oauth"
+/** The access to `apm/profile/connectivity/client-policy/oauth`: `read`. */
+#define BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_OAUTH_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/profile/connectivity/client-policy/oauth`.
+ */
+static inline bool bigip_apm_profile_connectivity_client_policy_oauth_of(
+    bigip_object any, bigip_apm_profile_connectivity_client_policy_oauth *object) {
+    return bigip_model_of(any, "apm/profile/connectivity/client-policy/oauth", &object->object);
+}
+/** client-id. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_oauth_get_client_id(
+    bigip_apm_profile_connectivity_client_policy_oauth object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "client-id", value, error);
+}
+/** done-uri. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_oauth_get_done_uri(
+    bigip_apm_profile_connectivity_client_policy_oauth object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "done-uri", value, error);
+}
+/** provider-name. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_oauth_get_provider_name(
+    bigip_apm_profile_connectivity_client_policy_oauth object, bigip_apm_aaa_oauth_provider *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "provider-name", &target->object, error);
+}
+/** The full path that `provider-name` gives. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_oauth_get_provider_name_name(
+    bigip_apm_profile_connectivity_client_policy_oauth object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "provider-name", value, error);
+}
+/** scopes. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_oauth_get_scopes(
+    bigip_apm_profile_connectivity_client_policy_oauth object, bigip_apm_oauth_oauth_scope *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "scopes", &target->object, error);
+}
+/** The full path that `scopes` gives. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_oauth_get_scopes_name(
+    bigip_apm_profile_connectivity_client_policy_oauth object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "scopes", value, error);
+}
+
+// apm/profile/connectivity/client-policy/servers
+
+/** The kind `apm/profile/connectivity/client-policy/servers`. */
+#define BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_SERVERS_KIND                                  \
+    "apm/profile/connectivity/client-policy/servers"
+/** The access to `apm/profile/connectivity/client-policy/servers`: `read`. */
+#define BIGIP_APM_PROFILE_CONNECTIVITY_CLIENT_POLICY_SERVERS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `apm/profile/connectivity/client-policy/servers`. */
+static inline bool bigip_apm_profile_connectivity_client_policy_servers_of(
+    bigip_object any, bigip_apm_profile_connectivity_client_policy_servers *object) {
+    return bigip_model_of(any, "apm/profile/connectivity/client-policy/servers", &object->object);
+}
+/** alias. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_servers_get_alias(
+    bigip_apm_profile_connectivity_client_policy_servers object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "alias", value, error);
+}
+/** host. */
+static inline bigip_got bigip_apm_profile_connectivity_client_policy_servers_get_host(
+    bigip_apm_profile_connectivity_client_policy_servers object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "host", value, error);
 }
 
 // apm/profile/eca
@@ -25461,6 +30087,44 @@ bigip_apm_resource_ipv6_leasepool_get_tm_partition_name(bigip_apm_resource_ipv6_
                                                         const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
+/** members. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_resource_ipv6_leasepool_get_members(
+    bigip_apm_resource_ipv6_leasepool object, const char *name,
+    bigip_apm_resource_ipv6_leasepool_member *block, bigip_error **error) {
+    return bigip_model_block(object.object, "members", "apm/resource/ipv6-leasepool/members", name,
+                             &block->object, error);
+}
+/** members. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_apm_resource_ipv6_leasepool_next_members(
+    bigip_apm_resource_ipv6_leasepool object, size_t *cursor,
+    bigip_apm_resource_ipv6_leasepool_member *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "members", "apm/resource/ipv6-leasepool/members",
+                                  cursor, &block->object, error);
+}
+
+// apm/resource/ipv6-leasepool/members
+
+/** The kind `apm/resource/ipv6-leasepool/members`. */
+#define BIGIP_APM_RESOURCE_IPV6_LEASEPOOL_MEMBER_KIND "apm/resource/ipv6-leasepool/members"
+/** The access to `apm/resource/ipv6-leasepool/members`: `read`. */
+#define BIGIP_APM_RESOURCE_IPV6_LEASEPOOL_MEMBER_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/resource/ipv6-leasepool/members`. */
+static inline bool
+bigip_apm_resource_ipv6_leasepool_member_of(bigip_object any,
+                                            bigip_apm_resource_ipv6_leasepool_member *object) {
+    return bigip_model_of(any, "apm/resource/ipv6-leasepool/members", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_resource_ipv6_leasepool_member_get_app_service(
+    bigip_apm_resource_ipv6_leasepool_member object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_apm_resource_ipv6_leasepool_member_get_app_service_name(
+    bigip_apm_resource_ipv6_leasepool_member object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
 
 // apm/resource/leasepool
 
@@ -25523,6 +30187,48 @@ static inline bigip_got
 bigip_apm_resource_leasepool_get_tm_partition_name(bigip_apm_resource_leasepool object,
                                                    const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
+}
+/** members. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_apm_resource_leasepool_get_members(bigip_apm_resource_leasepool object, const char *name,
+                                         bigip_apm_resource_leasepool_member *block,
+                                         bigip_error **error) {
+    return bigip_model_block(object.object, "members", "apm/resource/leasepool/members", name,
+                             &block->object, error);
+}
+/** members. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_apm_resource_leasepool_next_members(bigip_apm_resource_leasepool object, size_t *cursor,
+                                          bigip_apm_resource_leasepool_member *block,
+                                          bigip_error **error) {
+    return bigip_model_next_block(object.object, "members", "apm/resource/leasepool/members",
+                                  cursor, &block->object, error);
+}
+
+// apm/resource/leasepool/members
+
+/** The kind `apm/resource/leasepool/members`. */
+#define BIGIP_APM_RESOURCE_LEASEPOOL_MEMBER_KIND "apm/resource/leasepool/members"
+/** The access to `apm/resource/leasepool/members`: `read`. */
+#define BIGIP_APM_RESOURCE_LEASEPOOL_MEMBER_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/resource/leasepool/members`. */
+static inline bool
+bigip_apm_resource_leasepool_member_of(bigip_object any,
+                                       bigip_apm_resource_leasepool_member *object) {
+    return bigip_model_of(any, "apm/resource/leasepool/members", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_resource_leasepool_member_get_app_service(bigip_apm_resource_leasepool_member object,
+                                                    bigip_sys_application_service *target,
+                                                    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_apm_resource_leasepool_member_get_app_service_name(bigip_apm_resource_leasepool_member object,
+                                                         const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 
 // apm/resource/network-access
@@ -27022,6 +31728,51 @@ static inline bigip_got bigip_apm_resource_remote_desktop_quest_get_username_sou
         *value = bigip_apm_resource_remote_desktop_quest_username_source_from(text);
     return got;
 }
+/** customization-group. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_resource_remote_desktop_quest_get_customization_group(
+    bigip_apm_resource_remote_desktop_quest object, const char *name,
+    bigip_apm_resource_remote_desktop_quest_customization_group *block, bigip_error **error) {
+    return bigip_model_block(object.object, "customization-group",
+                             "apm/resource/remote-desktop/quest/customization-group", name,
+                             &block->object, error);
+}
+/** customization-group. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_apm_resource_remote_desktop_quest_next_customization_group(
+    bigip_apm_resource_remote_desktop_quest object, size_t *cursor,
+    bigip_apm_resource_remote_desktop_quest_customization_group *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "customization-group",
+                                  "apm/resource/remote-desktop/quest/customization-group", cursor,
+                                  &block->object, error);
+}
+
+// apm/resource/remote-desktop/quest/customization-group
+
+/** The kind `apm/resource/remote-desktop/quest/customization-group`. */
+#define BIGIP_APM_RESOURCE_REMOTE_DESKTOP_QUEST_CUSTOMIZATION_GROUP_KIND                           \
+    "apm/resource/remote-desktop/quest/customization-group"
+/** The access to `apm/resource/remote-desktop/quest/customization-group`: `read`. */
+#define BIGIP_APM_RESOURCE_REMOTE_DESKTOP_QUEST_CUSTOMIZATION_GROUP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `apm/resource/remote-desktop/quest/customization-group`. */
+static inline bool bigip_apm_resource_remote_desktop_quest_customization_group_of(
+    bigip_object any, bigip_apm_resource_remote_desktop_quest_customization_group *object) {
+    return bigip_model_of(any, "apm/resource/remote-desktop/quest/customization-group",
+                          &object->object);
+}
+/** caption. */
+static inline bigip_got bigip_apm_resource_remote_desktop_quest_customization_group_get_caption(
+    bigip_apm_resource_remote_desktop_quest_customization_group object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "caption", value, error);
+}
+/** detailed-description. */
+static inline bigip_got
+bigip_apm_resource_remote_desktop_quest_customization_group_get_detailed_description(
+    bigip_apm_resource_remote_desktop_quest_customization_group object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "detailed-description", value, error);
+}
 
 // apm/resource/remote-desktop/rdp
 
@@ -28186,6 +32937,71 @@ static inline bigip_got bigip_apm_resource_webtop_section_get_sort_resources(
         *value = bigip_apm_resource_webtop_section_sort_resources_from(text);
     return got;
 }
+/** resources. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_resource_webtop_section_get_resources(
+    bigip_apm_resource_webtop_section object, const char *name,
+    bigip_apm_resource_webtop_section_resource *block, bigip_error **error) {
+    return bigip_model_block(object.object, "resources", "apm/resource/webtop-section/resources",
+                             name, &block->object, error);
+}
+/** resources. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_apm_resource_webtop_section_next_resources(
+    bigip_apm_resource_webtop_section object, size_t *cursor,
+    bigip_apm_resource_webtop_section_resource *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "resources",
+                                  "apm/resource/webtop-section/resources", cursor, &block->object,
+                                  error);
+}
+
+// apm/resource/webtop-section/resources
+
+/** The kind `apm/resource/webtop-section/resources`. */
+#define BIGIP_APM_RESOURCE_WEBTOP_SECTION_RESOURCE_KIND "apm/resource/webtop-section/resources"
+/** The access to `apm/resource/webtop-section/resources`: `read`. */
+#define BIGIP_APM_RESOURCE_WEBTOP_SECTION_RESOURCE_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/resource/webtop-section/resources`. */
+static inline bool
+bigip_apm_resource_webtop_section_resource_of(bigip_object any,
+                                              bigip_apm_resource_webtop_section_resource *object) {
+    return bigip_model_of(any, "apm/resource/webtop-section/resources", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_resource_webtop_section_resource_get_app_service(
+    bigip_apm_resource_webtop_section_resource object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_apm_resource_webtop_section_resource_get_app_service_name(
+    bigip_apm_resource_webtop_section_resource object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** priority. Default: `0`. */
+static inline bigip_got bigip_apm_resource_webtop_section_resource_get_priority(
+    bigip_apm_resource_webtop_section_resource object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "priority", value, error);
+}
+/** resource-name. */
+static inline bigip_got bigip_apm_resource_webtop_section_resource_get_resource_name(
+    bigip_apm_resource_webtop_section_resource object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "resource-name", value, error);
+}
+/** The word of `resource-type`, also one that this version does not know. */
+static inline bigip_got bigip_apm_resource_webtop_section_resource_get_resource_type_text(
+    bigip_apm_resource_webtop_section_resource object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "resource-type", value, error);
+}
+/** resource-type. Default: `portal-access`. */
+static inline bigip_got bigip_apm_resource_webtop_section_resource_get_resource_type(
+    bigip_apm_resource_webtop_section_resource object,
+    bigip_apm_resource_webtop_section_resource_resource_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_resource_webtop_section_resource_get_resource_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_resource_webtop_section_resource_resource_type_from(text);
+    return got;
+}
 
 // apm/risk-class
 
@@ -28551,6 +33367,54 @@ static inline bigip_got bigip_apm_saml_auth_context_class_list_get_tm_partition_
     bigip_apm_saml_auth_context_class_list object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
+/** classes. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_saml_auth_context_class_list_get_classes(
+    bigip_apm_saml_auth_context_class_list object, const char *name,
+    bigip_apm_saml_auth_context_class_list_class *block, bigip_error **error) {
+    return bigip_model_block(object.object, "classes", "apm/saml/auth-context-class-list/classes",
+                             name, &block->object, error);
+}
+/** classes. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_apm_saml_auth_context_class_list_next_classes(
+    bigip_apm_saml_auth_context_class_list object, size_t *cursor,
+    bigip_apm_saml_auth_context_class_list_class *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "classes",
+                                  "apm/saml/auth-context-class-list/classes", cursor,
+                                  &block->object, error);
+}
+
+// apm/saml/auth-context-class-list/classes
+
+/** The kind `apm/saml/auth-context-class-list/classes`. */
+#define BIGIP_APM_SAML_AUTH_CONTEXT_CLASS_LIST_CLASS_KIND "apm/saml/auth-context-class-list/classes"
+/** The access to `apm/saml/auth-context-class-list/classes`: `read`. */
+#define BIGIP_APM_SAML_AUTH_CONTEXT_CLASS_LIST_CLASS_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/saml/auth-context-class-list/classes`. */
+static inline bool bigip_apm_saml_auth_context_class_list_class_of(
+    bigip_object any, bigip_apm_saml_auth_context_class_list_class *object) {
+    return bigip_model_of(any, "apm/saml/auth-context-class-list/classes", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_saml_auth_context_class_list_class_get_app_service(
+    bigip_apm_saml_auth_context_class_list_class object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_apm_saml_auth_context_class_list_class_get_app_service_name(
+    bigip_apm_saml_auth_context_class_list_class object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** order. */
+static inline bigip_got bigip_apm_saml_auth_context_class_list_class_get_order(
+    bigip_apm_saml_auth_context_class_list_class object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "order", value, error);
+}
+/** value. */
+static inline bigip_got bigip_apm_saml_auth_context_class_list_class_get_value(
+    bigip_apm_saml_auth_context_class_list_class object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
+}
 
 // apm/session
 
@@ -28714,6 +33578,62 @@ static inline bigip_got
 bigip_apm_sso_basic_get_ephemeral_auth_auth_config(bigip_apm_sso_basic object, const char **value,
                                                    bigip_error **error) {
     return bigip_model_text(object.object, "ephemeral-auth-auth-config", value, error);
+}
+/** headers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_sso_basic_get_headers(bigip_apm_sso_basic object,
+                                                        const char *name,
+                                                        bigip_apm_sso_basic_header *block,
+                                                        bigip_error **error) {
+    return bigip_model_block(object.object, "headers", "apm/sso/basic/headers", name,
+                             &block->object, error);
+}
+/** headers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_apm_sso_basic_next_headers(bigip_apm_sso_basic object, size_t *cursor,
+                                                         bigip_apm_sso_basic_header *block,
+                                                         bigip_error **error) {
+    return bigip_model_next_block(object.object, "headers", "apm/sso/basic/headers", cursor,
+                                  &block->object, error);
+}
+
+// apm/sso/basic/headers
+
+/** The kind `apm/sso/basic/headers`. */
+#define BIGIP_APM_SSO_BASIC_HEADER_KIND "apm/sso/basic/headers"
+/** The access to `apm/sso/basic/headers`: `read`. */
+#define BIGIP_APM_SSO_BASIC_HEADER_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/sso/basic/headers`. */
+static inline bool bigip_apm_sso_basic_header_of(bigip_object any,
+                                                 bigip_apm_sso_basic_header *object) {
+    return bigip_model_of(any, "apm/sso/basic/headers", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_sso_basic_header_get_app_service(
+    bigip_apm_sso_basic_header object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_apm_sso_basic_header_get_app_service_name(bigip_apm_sso_basic_header object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** hname. */
+static inline bigip_got bigip_apm_sso_basic_header_get_hname(bigip_apm_sso_basic_header object,
+                                                             const char **value,
+                                                             bigip_error **error) {
+    return bigip_model_text(object.object, "hname", value, error);
+}
+/** hvalue. */
+static inline bigip_got bigip_apm_sso_basic_header_get_hvalue(bigip_apm_sso_basic_header object,
+                                                              const char **value,
+                                                              bigip_error **error) {
+    return bigip_model_text(object.object, "hvalue", value, error);
+}
+/** location-specific. */
+static inline bigip_got
+bigip_apm_sso_basic_header_get_location_specific(bigip_apm_sso_basic_header object, bool *value,
+                                                 bigip_error **error) {
+    return bigip_model_flag(object.object, "location-specific", value, error);
 }
 
 // apm/sso/form-based
@@ -28925,6 +33845,58 @@ static inline bigip_got bigip_apm_sso_form_based_get_external_access_management(
         *value = bigip_apm_sso_form_based_external_access_management_from(text);
     return got;
 }
+/** headers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_sso_form_based_get_headers(bigip_apm_sso_form_based object,
+                                                             const char *name,
+                                                             bigip_apm_sso_form_based_header *block,
+                                                             bigip_error **error) {
+    return bigip_model_block(object.object, "headers", "apm/sso/form-based/headers", name,
+                             &block->object, error);
+}
+/** headers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_apm_sso_form_based_next_headers(bigip_apm_sso_form_based object, size_t *cursor,
+                                      bigip_apm_sso_form_based_header *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "headers", "apm/sso/form-based/headers", cursor,
+                                  &block->object, error);
+}
+
+// apm/sso/form-based/headers
+
+/** The kind `apm/sso/form-based/headers`. */
+#define BIGIP_APM_SSO_FORM_BASED_HEADER_KIND "apm/sso/form-based/headers"
+/** The access to `apm/sso/form-based/headers`: `read`. */
+#define BIGIP_APM_SSO_FORM_BASED_HEADER_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/sso/form-based/headers`. */
+static inline bool bigip_apm_sso_form_based_header_of(bigip_object any,
+                                                      bigip_apm_sso_form_based_header *object) {
+    return bigip_model_of(any, "apm/sso/form-based/headers", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_sso_form_based_header_get_app_service(bigip_apm_sso_form_based_header object,
+                                                bigip_sys_application_service *target,
+                                                bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_apm_sso_form_based_header_get_app_service_name(bigip_apm_sso_form_based_header object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** hname. */
+static inline bigip_got
+bigip_apm_sso_form_based_header_get_hname(bigip_apm_sso_form_based_header object,
+                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "hname", value, error);
+}
+/** hvalue. */
+static inline bigip_got
+bigip_apm_sso_form_based_header_get_hvalue(bigip_apm_sso_form_based_header object,
+                                           const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "hvalue", value, error);
+}
 
 // apm/sso/form-basedv2
 
@@ -29030,6 +34002,22 @@ static inline bigip_got bigip_apm_sso_form_basedv2_next_forms(bigip_apm_sso_form
                                                               bigip_error **error) {
     return bigip_model_next_part(object.object, "forms", "apm/sso/form-basedv2/forms", cursor,
                                  &part->object, error);
+}
+/** headers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_apm_sso_form_basedv2_get_headers(bigip_apm_sso_form_basedv2 object, const char *name,
+                                       bigip_apm_sso_form_basedv2_header *block,
+                                       bigip_error **error) {
+    return bigip_model_block(object.object, "headers", "apm/sso/form-basedv2/headers", name,
+                             &block->object, error);
+}
+/** headers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_apm_sso_form_basedv2_next_headers(bigip_apm_sso_form_basedv2 object, size_t *cursor,
+                                        bigip_apm_sso_form_basedv2_header *block,
+                                        bigip_error **error) {
+    return bigip_model_next_block(object.object, "headers", "apm/sso/form-basedv2/headers", cursor,
+                                  &block->object, error);
 }
 
 // apm/sso/form-basedv2/forms
@@ -29197,6 +34185,82 @@ static inline bigip_got bigip_apm_sso_form_basedv2_form_get_success_match_type(
         *value = bigip_apm_sso_form_basedv2_form_success_match_type_from(text);
     return got;
 }
+/** controls. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_sso_form_basedv2_form_get_controls(
+    bigip_apm_sso_form_basedv2_form object, const char *name,
+    bigip_apm_sso_form_basedv2_form_control *block, bigip_error **error) {
+    return bigip_model_block(object.object, "controls", "apm/sso/form-basedv2/forms/controls", name,
+                             &block->object, error);
+}
+/** controls. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_apm_sso_form_basedv2_form_next_controls(
+    bigip_apm_sso_form_basedv2_form object, size_t *cursor,
+    bigip_apm_sso_form_basedv2_form_control *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "controls", "apm/sso/form-basedv2/forms/controls",
+                                  cursor, &block->object, error);
+}
+
+// apm/sso/form-basedv2/forms/controls
+
+/** The kind `apm/sso/form-basedv2/forms/controls`. */
+#define BIGIP_APM_SSO_FORM_BASEDV2_FORM_CONTROL_KIND "apm/sso/form-basedv2/forms/controls"
+/** The access to `apm/sso/form-basedv2/forms/controls`: `read`. */
+#define BIGIP_APM_SSO_FORM_BASEDV2_FORM_CONTROL_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/sso/form-basedv2/forms/controls`. */
+static inline bool
+bigip_apm_sso_form_basedv2_form_control_of(bigip_object any,
+                                           bigip_apm_sso_form_basedv2_form_control *object) {
+    return bigip_model_of(any, "apm/sso/form-basedv2/forms/controls", &object->object);
+}
+/** secure. */
+static inline bigip_got
+bigip_apm_sso_form_basedv2_form_control_get_secure(bigip_apm_sso_form_basedv2_form_control object,
+                                                   bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "secure", value, error);
+}
+/** value. */
+static inline bigip_got
+bigip_apm_sso_form_basedv2_form_control_get_value(bigip_apm_sso_form_basedv2_form_control object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
+}
+
+// apm/sso/form-basedv2/headers
+
+/** The kind `apm/sso/form-basedv2/headers`. */
+#define BIGIP_APM_SSO_FORM_BASEDV2_HEADER_KIND "apm/sso/form-basedv2/headers"
+/** The access to `apm/sso/form-basedv2/headers`: `read`. */
+#define BIGIP_APM_SSO_FORM_BASEDV2_HEADER_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/sso/form-basedv2/headers`. */
+static inline bool bigip_apm_sso_form_basedv2_header_of(bigip_object any,
+                                                        bigip_apm_sso_form_basedv2_header *object) {
+    return bigip_model_of(any, "apm/sso/form-basedv2/headers", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_sso_form_basedv2_header_get_app_service(bigip_apm_sso_form_basedv2_header object,
+                                                  bigip_sys_application_service *target,
+                                                  bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_apm_sso_form_basedv2_header_get_app_service_name(bigip_apm_sso_form_basedv2_header object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_apm_sso_form_basedv2_header_get_description(bigip_apm_sso_form_basedv2_header object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** value. */
+static inline bigip_got
+bigip_apm_sso_form_basedv2_header_get_value(bigip_apm_sso_form_basedv2_header object,
+                                            const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
+}
 
 // apm/sso/kerberos
 
@@ -29336,6 +34400,59 @@ static inline bigip_got bigip_apm_sso_kerberos_get_username_source(bigip_apm_sso
 static inline bigip_got bigip_apm_sso_kerberos_get_upn_support(bigip_apm_sso_kerberos object,
                                                                bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "upn-support", value, error);
+}
+/** headers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_sso_kerberos_get_headers(bigip_apm_sso_kerberos object,
+                                                           const char *name,
+                                                           bigip_apm_sso_kerberos_header *block,
+                                                           bigip_error **error) {
+    return bigip_model_block(object.object, "headers", "apm/sso/kerberos/headers", name,
+                             &block->object, error);
+}
+/** headers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_apm_sso_kerberos_next_headers(bigip_apm_sso_kerberos object,
+                                                            size_t *cursor,
+                                                            bigip_apm_sso_kerberos_header *block,
+                                                            bigip_error **error) {
+    return bigip_model_next_block(object.object, "headers", "apm/sso/kerberos/headers", cursor,
+                                  &block->object, error);
+}
+
+// apm/sso/kerberos/headers
+
+/** The kind `apm/sso/kerberos/headers`. */
+#define BIGIP_APM_SSO_KERBEROS_HEADER_KIND "apm/sso/kerberos/headers"
+/** The access to `apm/sso/kerberos/headers`: `read`. */
+#define BIGIP_APM_SSO_KERBEROS_HEADER_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/sso/kerberos/headers`. */
+static inline bool bigip_apm_sso_kerberos_header_of(bigip_object any,
+                                                    bigip_apm_sso_kerberos_header *object) {
+    return bigip_model_of(any, "apm/sso/kerberos/headers", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_sso_kerberos_header_get_app_service(bigip_apm_sso_kerberos_header object,
+                                              bigip_sys_application_service *target,
+                                              bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_apm_sso_kerberos_header_get_app_service_name(bigip_apm_sso_kerberos_header object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** hname. */
+static inline bigip_got
+bigip_apm_sso_kerberos_header_get_hname(bigip_apm_sso_kerberos_header object, const char **value,
+                                        bigip_error **error) {
+    return bigip_model_text(object.object, "hname", value, error);
+}
+/** hvalue. */
+static inline bigip_got
+bigip_apm_sso_kerberos_header_get_hvalue(bigip_apm_sso_kerberos_header object, const char **value,
+                                         bigip_error **error) {
+    return bigip_model_text(object.object, "hvalue", value, error);
 }
 
 // apm/sso/ntlmv1
@@ -29495,6 +34612,59 @@ static inline bigip_got bigip_apm_sso_ntlmv1_get_username_source(
         *value = bigip_apm_sso_ntlmv1_username_source_from(text);
     return got;
 }
+/** headers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_sso_ntlmv1_get_headers(bigip_apm_sso_ntlmv1 object,
+                                                         const char *name,
+                                                         bigip_apm_sso_ntlmv1_header *block,
+                                                         bigip_error **error) {
+    return bigip_model_block(object.object, "headers", "apm/sso/ntlmv1/headers", name,
+                             &block->object, error);
+}
+/** headers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_apm_sso_ntlmv1_next_headers(bigip_apm_sso_ntlmv1 object,
+                                                          size_t *cursor,
+                                                          bigip_apm_sso_ntlmv1_header *block,
+                                                          bigip_error **error) {
+    return bigip_model_next_block(object.object, "headers", "apm/sso/ntlmv1/headers", cursor,
+                                  &block->object, error);
+}
+
+// apm/sso/ntlmv1/headers
+
+/** The kind `apm/sso/ntlmv1/headers`. */
+#define BIGIP_APM_SSO_NTLMV1_HEADER_KIND "apm/sso/ntlmv1/headers"
+/** The access to `apm/sso/ntlmv1/headers`: `read`. */
+#define BIGIP_APM_SSO_NTLMV1_HEADER_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/sso/ntlmv1/headers`. */
+static inline bool bigip_apm_sso_ntlmv1_header_of(bigip_object any,
+                                                  bigip_apm_sso_ntlmv1_header *object) {
+    return bigip_model_of(any, "apm/sso/ntlmv1/headers", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_sso_ntlmv1_header_get_app_service(bigip_apm_sso_ntlmv1_header object,
+                                            bigip_sys_application_service *target,
+                                            bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_apm_sso_ntlmv1_header_get_app_service_name(bigip_apm_sso_ntlmv1_header object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** hname. */
+static inline bigip_got bigip_apm_sso_ntlmv1_header_get_hname(bigip_apm_sso_ntlmv1_header object,
+                                                              const char **value,
+                                                              bigip_error **error) {
+    return bigip_model_text(object.object, "hname", value, error);
+}
+/** hvalue. */
+static inline bigip_got bigip_apm_sso_ntlmv1_header_get_hvalue(bigip_apm_sso_ntlmv1_header object,
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_text(object.object, "hvalue", value, error);
+}
 
 // apm/sso/ntlmv2
 
@@ -29652,6 +34822,59 @@ static inline bigip_got bigip_apm_sso_ntlmv2_get_username_source(
     if (got == BIGIP_GOT_VALUE)
         *value = bigip_apm_sso_ntlmv2_username_source_from(text);
     return got;
+}
+/** headers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_apm_sso_ntlmv2_get_headers(bigip_apm_sso_ntlmv2 object,
+                                                         const char *name,
+                                                         bigip_apm_sso_ntlmv2_header *block,
+                                                         bigip_error **error) {
+    return bigip_model_block(object.object, "headers", "apm/sso/ntlmv2/headers", name,
+                             &block->object, error);
+}
+/** headers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_apm_sso_ntlmv2_next_headers(bigip_apm_sso_ntlmv2 object,
+                                                          size_t *cursor,
+                                                          bigip_apm_sso_ntlmv2_header *block,
+                                                          bigip_error **error) {
+    return bigip_model_next_block(object.object, "headers", "apm/sso/ntlmv2/headers", cursor,
+                                  &block->object, error);
+}
+
+// apm/sso/ntlmv2/headers
+
+/** The kind `apm/sso/ntlmv2/headers`. */
+#define BIGIP_APM_SSO_NTLMV2_HEADER_KIND "apm/sso/ntlmv2/headers"
+/** The access to `apm/sso/ntlmv2/headers`: `read`. */
+#define BIGIP_APM_SSO_NTLMV2_HEADER_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/sso/ntlmv2/headers`. */
+static inline bool bigip_apm_sso_ntlmv2_header_of(bigip_object any,
+                                                  bigip_apm_sso_ntlmv2_header *object) {
+    return bigip_model_of(any, "apm/sso/ntlmv2/headers", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_sso_ntlmv2_header_get_app_service(bigip_apm_sso_ntlmv2_header object,
+                                            bigip_sys_application_service *target,
+                                            bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_apm_sso_ntlmv2_header_get_app_service_name(bigip_apm_sso_ntlmv2_header object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** hname. */
+static inline bigip_got bigip_apm_sso_ntlmv2_header_get_hname(bigip_apm_sso_ntlmv2_header object,
+                                                              const char **value,
+                                                              bigip_error **error) {
+    return bigip_model_text(object.object, "hname", value, error);
+}
+/** hvalue. */
+static inline bigip_got bigip_apm_sso_ntlmv2_header_get_hvalue(bigip_apm_sso_ntlmv2_header object,
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_text(object.object, "hvalue", value, error);
 }
 
 // apm/sso/oauth-bearer
@@ -29870,6 +35093,65 @@ static inline bigip_got bigip_apm_sso_oauth_bearer_get_token_validation_mode(
     if (got == BIGIP_GOT_VALUE)
         *value = bigip_apm_sso_oauth_bearer_token_validation_mode_from(text);
     return got;
+}
+/** headers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_apm_sso_oauth_bearer_get_headers(bigip_apm_sso_oauth_bearer object, const char *name,
+                                       bigip_apm_sso_oauth_bearer_header *block,
+                                       bigip_error **error) {
+    return bigip_model_block(object.object, "headers", "apm/sso/oauth-bearer/headers", name,
+                             &block->object, error);
+}
+/** headers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_apm_sso_oauth_bearer_next_headers(bigip_apm_sso_oauth_bearer object, size_t *cursor,
+                                        bigip_apm_sso_oauth_bearer_header *block,
+                                        bigip_error **error) {
+    return bigip_model_next_block(object.object, "headers", "apm/sso/oauth-bearer/headers", cursor,
+                                  &block->object, error);
+}
+
+// apm/sso/oauth-bearer/headers
+
+/** The kind `apm/sso/oauth-bearer/headers`. */
+#define BIGIP_APM_SSO_OAUTH_BEARER_HEADER_KIND "apm/sso/oauth-bearer/headers"
+/** The access to `apm/sso/oauth-bearer/headers`: `read`. */
+#define BIGIP_APM_SSO_OAUTH_BEARER_HEADER_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/sso/oauth-bearer/headers`. */
+static inline bool bigip_apm_sso_oauth_bearer_header_of(bigip_object any,
+                                                        bigip_apm_sso_oauth_bearer_header *object) {
+    return bigip_model_of(any, "apm/sso/oauth-bearer/headers", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_apm_sso_oauth_bearer_header_get_app_service(bigip_apm_sso_oauth_bearer_header object,
+                                                  bigip_sys_application_service *target,
+                                                  bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_apm_sso_oauth_bearer_header_get_app_service_name(bigip_apm_sso_oauth_bearer_header object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** hname. */
+static inline bigip_got
+bigip_apm_sso_oauth_bearer_header_get_hname(bigip_apm_sso_oauth_bearer_header object,
+                                            const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "hname", value, error);
+}
+/** hvalue. */
+static inline bigip_got
+bigip_apm_sso_oauth_bearer_header_get_hvalue(bigip_apm_sso_oauth_bearer_header object,
+                                             const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "hvalue", value, error);
+}
+/** location-specific. */
+static inline bigip_got
+bigip_apm_sso_oauth_bearer_header_get_location_specific(bigip_apm_sso_oauth_bearer_header object,
+                                                        bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "location-specific", value, error);
 }
 
 // apm/sso/oauth-bearer/jwt-access-token-claims

@@ -15,106 +15,168 @@ import io.github.bitwisecook.bigip.model.Link
 import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.analytics.AfmSweeperReport
 import io.github.bitwisecook.bigip.model.analytics.AfmSweeperScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.AfmSweeperScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.ApmApiProtectionScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.ApmApiProtectionScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.ApplicationSecurityAnomaliesReport
 import io.github.bitwisecook.bigip.model.analytics.ApplicationSecurityAnomaliesScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.ApplicationSecurityIncidentsReport
 import io.github.bitwisecook.bigip.model.analytics.ApplicationSecurityNetworkReport
 import io.github.bitwisecook.bigip.model.analytics.ApplicationSecurityNetworkScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.ApplicationSecurityNetworkScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.ApplicationSecurityReport
 import io.github.bitwisecook.bigip.model.analytics.ApplicationSecurityScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.ApplicationSecurityScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.AsmBypassReport
 import io.github.bitwisecook.bigip.model.analytics.AsmBypassScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.AsmBypassScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.AsmCpuReport
 import io.github.bitwisecook.bigip.model.analytics.AsmCpuScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.AsmCpuScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.AsmEnforcedEntitiesReport
 import io.github.bitwisecook.bigip.model.analytics.AsmLearningSuggestionsReport
 import io.github.bitwisecook.bigip.model.analytics.AsmMemoryReport
 import io.github.bitwisecook.bigip.model.analytics.AsmMemoryScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.AsmMemoryScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.AsmPolicyChangesReport
 import io.github.bitwisecook.bigip.model.analytics.AsmViolationReport
+import io.github.bitwisecook.bigip.model.analytics.AsmViolationReportDrilldown
+import io.github.bitwisecook.bigip.model.analytics.AsmViolationReportOrderBy
 import io.github.bitwisecook.bigip.model.analytics.AsmViolationScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.AsmViolationScheduledReportEmailAddress
+import io.github.bitwisecook.bigip.model.analytics.AsmViolationScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.BotDefenseEventReport
+import io.github.bitwisecook.bigip.model.analytics.BotDefenseEventReportDrilldown
+import io.github.bitwisecook.bigip.model.analytics.BotDefenseEventReportOrderBy
 import io.github.bitwisecook.bigip.model.analytics.CpuPerVipReport
+import io.github.bitwisecook.bigip.model.analytics.CpuPerVipReportDrilldown
+import io.github.bitwisecook.bigip.model.analytics.CpuPerVipReportOrderBy
 import io.github.bitwisecook.bigip.model.analytics.CpuReport
 import io.github.bitwisecook.bigip.model.analytics.CpuScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.CpuScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.DeviceTrafficReport
+import io.github.bitwisecook.bigip.model.analytics.DeviceTrafficReportDrilldown
+import io.github.bitwisecook.bigip.model.analytics.DeviceTrafficReportOrderBy
 import io.github.bitwisecook.bigip.model.analytics.DeviceTrafficScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.DeviceTrafficScheduledReportEmailAddresses
+import io.github.bitwisecook.bigip.model.analytics.DeviceTrafficScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.DiskInfoReport
 import io.github.bitwisecook.bigip.model.analytics.DiskInfoScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.DiskInfoScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.DnsCacheResolverReport
 import io.github.bitwisecook.bigip.model.analytics.DnsDosReport
 import io.github.bitwisecook.bigip.model.analytics.DnsProfileReport
 import io.github.bitwisecook.bigip.model.analytics.DnsProtocolReport
 import io.github.bitwisecook.bigip.model.analytics.DnsProtocolScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.DnsProtocolScheduledReportEmailAddresses
+import io.github.bitwisecook.bigip.model.analytics.DnsProtocolScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.DnsReport
 import io.github.bitwisecook.bigip.model.analytics.DnsRpzReport
+import io.github.bitwisecook.bigip.model.analytics.DnsRpzReportDrilldown
+import io.github.bitwisecook.bigip.model.analytics.DnsRpzReportOrderBy
 import io.github.bitwisecook.bigip.model.analytics.DnsScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.DnsScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.DosL3Report
 import io.github.bitwisecook.bigip.model.analytics.DosL3ScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.DosL3ScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.DosL7Report
 import io.github.bitwisecook.bigip.model.analytics.DosVisAttacksReport
 import io.github.bitwisecook.bigip.model.analytics.DosVisCommonReport
 import io.github.bitwisecook.bigip.model.analytics.DosVisVipsReport
 import io.github.bitwisecook.bigip.model.analytics.FwNatReport
+import io.github.bitwisecook.bigip.model.analytics.FwNatReportDrilldown
+import io.github.bitwisecook.bigip.model.analytics.FwNatReportOrderBy
 import io.github.bitwisecook.bigip.model.analytics.FwNatScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.FwNatScheduledReportEmailAddresses
+import io.github.bitwisecook.bigip.model.analytics.FwNatScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.GlobalSettings
 import io.github.bitwisecook.bigip.model.analytics.GtmWideipReport
 import io.github.bitwisecook.bigip.model.analytics.GuiWidget
 import io.github.bitwisecook.bigip.model.analytics.HttpReport
 import io.github.bitwisecook.bigip.model.analytics.HttpScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.HttpScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.IpIntelligenceReport
 import io.github.bitwisecook.bigip.model.analytics.IpIntelligenceScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.IpIntelligenceScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.IpLayerReport
 import io.github.bitwisecook.bigip.model.analytics.IpLayerScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.IpLayerScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.LsnPoolReport
 import io.github.bitwisecook.bigip.model.analytics.LsnPoolScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.LsnPoolScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.MemoryPerProcessReport
+import io.github.bitwisecook.bigip.model.analytics.MemoryPerProcessReportDrilldown
+import io.github.bitwisecook.bigip.model.analytics.MemoryPerProcessReportOrderBy
 import io.github.bitwisecook.bigip.model.analytics.MemoryReport
 import io.github.bitwisecook.bigip.model.analytics.MemoryScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.MemoryScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.NetworkReport
 import io.github.bitwisecook.bigip.model.analytics.NetworkScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.NetworkScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.NetworkStaleRules
 import io.github.bitwisecook.bigip.model.analytics.PemReport
 import io.github.bitwisecook.bigip.model.analytics.PemScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.PemScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.PoolTrafficReport
 import io.github.bitwisecook.bigip.model.analytics.PoolTrafficScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.PoolTrafficScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.PredefinedReport
 import io.github.bitwisecook.bigip.model.analytics.ProcCpuReport
 import io.github.bitwisecook.bigip.model.analytics.ProcCpuScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.ProcCpuScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.ProtocolInspectionReport
+import io.github.bitwisecook.bigip.model.analytics.ProtocolInspectionReportDrilldown
+import io.github.bitwisecook.bigip.model.analytics.ProtocolInspectionReportOrderBy
 import io.github.bitwisecook.bigip.model.analytics.ProtocolSecurityHttpReport
 import io.github.bitwisecook.bigip.model.analytics.ProtocolSecurityHttpScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.ProtocolSecurityHttpScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.ProtocolSecurityReport
 import io.github.bitwisecook.bigip.model.analytics.ProtocolSecurityScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.ProtocolSecurityScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.Report
 import io.github.bitwisecook.bigip.model.analytics.SipDosReport
 import io.github.bitwisecook.bigip.model.analytics.SipDosScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.SipDosScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.SipReport
 import io.github.bitwisecook.bigip.model.analytics.SipScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.SipScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.SslOrchestratorReport
 import io.github.bitwisecook.bigip.model.analytics.SslOrchestratorScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.SslOrchestratorScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.SslOrchestratorServiceVirtualReport
+import io.github.bitwisecook.bigip.model.analytics.SslOrchestratorServiceVirtualReportDrilldown
+import io.github.bitwisecook.bigip.model.analytics.SslOrchestratorServiceVirtualReportOrderBy
 import io.github.bitwisecook.bigip.model.analytics.SslOrchestratorServiceVirtualScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.SslOrchestratorServiceVirtualScheduledReportEmailAddresses
+import io.github.bitwisecook.bigip.model.analytics.SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.SwgBlockedReport
 import io.github.bitwisecook.bigip.model.analytics.SwgBlockedScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.SwgBlockedScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.SwgReport
 import io.github.bitwisecook.bigip.model.analytics.SwgScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.SwgScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.SystemMonitorReport
 import io.github.bitwisecook.bigip.model.analytics.TcpAnalyticsReport
 import io.github.bitwisecook.bigip.model.analytics.TcpAnalyticsScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.TcpAnalyticsScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.TcpReport
 import io.github.bitwisecook.bigip.model.analytics.TcpScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.TcpScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.TmmDnsZoneReport
 import io.github.bitwisecook.bigip.model.analytics.TrafficClassificationReport
 import io.github.bitwisecook.bigip.model.analytics.TrafficClassificationScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.TrafficClassificationScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.UdpReport
 import io.github.bitwisecook.bigip.model.analytics.UdpScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.UdpScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.UriType
 import io.github.bitwisecook.bigip.model.analytics.VcmpReport
 import io.github.bitwisecook.bigip.model.analytics.VcmpScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.VcmpScheduledReportMultiLeveledReport
 import io.github.bitwisecook.bigip.model.analytics.VirtualReport
 import io.github.bitwisecook.bigip.model.analytics.VirtualScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.VirtualScheduledReportMultiLeveledReport
 import kotlin.time.Instant
 
 /** device. */
@@ -261,6 +323,30 @@ val AfmSweeperScheduledReport.deviceGroupLink:
     Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** multi-leveled-report. */
+val AfmSweeperScheduledReport.multiLeveledReport: AfmSweeperScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val AfmSweeperScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val AfmSweeperScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val AfmSweeperScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val AfmSweeperScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val AfmSweeperScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** app-service. */
 val ApmApiProtectionScheduledReport.appService:
     io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -303,6 +389,31 @@ val ApmApiProtectionScheduledReport.predefinedReportName: String?
 /** smtp-config. */
 val ApmApiProtectionScheduledReport.smtpConfig: String?
     get() = smtpConfig().orElse(null)
+
+/** multi-leveled-report. */
+val ApmApiProtectionScheduledReport.multiLeveledReport:
+    ApmApiProtectionScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val ApmApiProtectionScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. */
+val ApmApiProtectionScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val ApmApiProtectionScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. */
+val ApmApiProtectionScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val ApmApiProtectionScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
 val ApplicationSecurityAnomaliesReport.device: String?
@@ -455,6 +566,31 @@ val ApplicationSecurityAnomaliesScheduledReport.deviceGroup:
 val ApplicationSecurityAnomaliesScheduledReport.deviceGroupLink:
     Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
+
+/** multi-leveled-report. */
+val ApplicationSecurityAnomaliesScheduledReport.multiLeveledReport:
+    ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
 val ApplicationSecurityIncidentsReport.device: String?
@@ -671,6 +807,31 @@ val ApplicationSecurityNetworkScheduledReport.deviceGroupLink:
     Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** multi-leveled-report. */
+val ApplicationSecurityNetworkScheduledReport.multiLeveledReport:
+    ApplicationSecurityNetworkScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val ApplicationSecurityNetworkScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val ApplicationSecurityNetworkScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val ApplicationSecurityNetworkScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val ApplicationSecurityNetworkScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val ApplicationSecurityNetworkScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** device. */
 val ApplicationSecurityReport.device: String?
     get() = device().orElse(null)
@@ -819,6 +980,31 @@ val ApplicationSecurityScheduledReport.deviceGroupLink:
     Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** multi-leveled-report. */
+val ApplicationSecurityScheduledReport.multiLeveledReport:
+    ApplicationSecurityScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val ApplicationSecurityScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val ApplicationSecurityScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val ApplicationSecurityScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val ApplicationSecurityScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val ApplicationSecurityScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** device. */
 val AsmBypassReport.device: String?
     get() = device().orElse(null)
@@ -962,6 +1148,30 @@ val AsmBypassScheduledReport.deviceGroupLink:
     Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** multi-leveled-report. */
+val AsmBypassScheduledReport.multiLeveledReport: AsmBypassScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val AsmBypassScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val AsmBypassScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val AsmBypassScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val AsmBypassScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val AsmBypassScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** device. */
 val AsmCpuReport.device: String?
     get() = device().orElse(null)
@@ -1102,6 +1312,30 @@ val AsmCpuScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.Devi
 /** The link of [deviceGroup], with the name of its target. It does not follow the link. */
 val AsmCpuScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
+
+/** multi-leveled-report. */
+val AsmCpuScheduledReport.multiLeveledReport: AsmCpuScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val AsmCpuScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val AsmCpuScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val AsmCpuScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val AsmCpuScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val AsmCpuScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
 val AsmEnforcedEntitiesReport.device: String?
@@ -1369,6 +1603,30 @@ val AsmMemoryScheduledReport.deviceGroupLink:
     Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** multi-leveled-report. */
+val AsmMemoryScheduledReport.multiLeveledReport: AsmMemoryScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val AsmMemoryScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val AsmMemoryScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val AsmMemoryScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val AsmMemoryScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val AsmMemoryScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** device. */
 val AsmPolicyChangesReport.device: String?
     get() = device().orElse(null)
@@ -1483,6 +1741,30 @@ val AsmViolationReport.smtpConfigOverrideLink:
 val AsmViolationReport.viewBy: AsmViolationReport.ViewBy?
     get() = viewBy().orElse(null)
 
+/** drilldown. */
+val AsmViolationReport.drilldown: Map<String, AsmViolationReportDrilldown>
+    get() = drilldown()
+
+/** order-by. */
+val AsmViolationReport.orderBy: Map<String, AsmViolationReportOrderBy>
+    get() = orderBy()
+
+/** entity. */
+val AsmViolationReportDrilldown.entity: AsmViolationReportDrilldown.Entity?
+    get() = entity().orElse(null)
+
+/** values. */
+val AsmViolationReportDrilldown.values: List<String>?
+    get() = values().orElse(null)
+
+/** measure. */
+val AsmViolationReportOrderBy.measure: ValueOrText<AsmViolationReportOrderBy.Measure>?
+    get() = measure().orElse(null)
+
+/** sort-type. */
+val AsmViolationReportOrderBy.sortType: AsmViolationReportOrderBy.SortType?
+    get() = sortType().orElse(null)
+
 /** app-service. */
 val AsmViolationScheduledReport.appService:
     io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -1526,6 +1808,39 @@ val AsmViolationScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sy
 val AsmViolationScheduledReport.smtpConfigLink:
     Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
     get() = smtpConfigLink().orElse(null)
+
+/** email-addresses. */
+val AsmViolationScheduledReport.emailAddresses: Map<String, AsmViolationScheduledReportEmailAddress>
+    get() = emailAddresses()
+
+/** multi-leveled-report. */
+val AsmViolationScheduledReport.multiLeveledReport: AsmViolationScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** email-address. */
+val AsmViolationScheduledReportEmailAddress.emailAddress: String?
+    get() = emailAddress().orElse(null)
+
+/** chart-path. */
+val AsmViolationScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. */
+val AsmViolationScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val AsmViolationScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. */
+val AsmViolationScheduledReportMultiLeveledReport.timeDiff:
+    ValueOrText<AsmViolationScheduledReportMultiLeveledReport.TimeDiff>?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val AsmViolationScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
 val BotDefenseEventReport.device: String?
@@ -1580,6 +1895,30 @@ val BotDefenseEventReport.smtpConfigOverrideLink:
 val BotDefenseEventReport.viewBy: BotDefenseEventReport.ViewBy?
     get() = viewBy().orElse(null)
 
+/** drilldown. */
+val BotDefenseEventReport.drilldown: Map<String, BotDefenseEventReportDrilldown>
+    get() = drilldown()
+
+/** order-by. */
+val BotDefenseEventReport.orderBy: Map<String, BotDefenseEventReportOrderBy>
+    get() = orderBy()
+
+/** entity. */
+val BotDefenseEventReportDrilldown.entity: BotDefenseEventReportDrilldown.Entity?
+    get() = entity().orElse(null)
+
+/** values. */
+val BotDefenseEventReportDrilldown.values: List<String>?
+    get() = values().orElse(null)
+
+/** measure. */
+val BotDefenseEventReportOrderBy.measure: String?
+    get() = measure().orElse(null)
+
+/** sort-type. */
+val BotDefenseEventReportOrderBy.sortType: BotDefenseEventReportOrderBy.SortType?
+    get() = sortType().orElse(null)
+
 /** email-addresses. */
 val CpuPerVipReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
@@ -1611,6 +1950,30 @@ val CpuPerVipReport.smtpConfigOverride: String?
 /** view-by. */
 val CpuPerVipReport.viewBy: CpuPerVipReport.ViewBy?
     get() = viewBy().orElse(null)
+
+/** drilldown. */
+val CpuPerVipReport.drilldown: Map<String, CpuPerVipReportDrilldown>
+    get() = drilldown()
+
+/** order-by. */
+val CpuPerVipReport.orderBy: Map<String, CpuPerVipReportOrderBy>
+    get() = orderBy()
+
+/** entity. */
+val CpuPerVipReportDrilldown.entity: CpuPerVipReportDrilldown.Entity?
+    get() = entity().orElse(null)
+
+/** values. */
+val CpuPerVipReportDrilldown.values: List<String>?
+    get() = values().orElse(null)
+
+/** measure. */
+val CpuPerVipReportOrderBy.measure: ValueOrText<CpuPerVipReportOrderBy.Measure>?
+    get() = measure().orElse(null)
+
+/** sort-type. */
+val CpuPerVipReportOrderBy.sortType: CpuPerVipReportOrderBy.SortType?
+    get() = sortType().orElse(null)
 
 /** device. */
 val CpuReport.device: String?
@@ -1753,6 +2116,30 @@ val CpuScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceG
 val CpuScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** multi-leveled-report. */
+val CpuScheduledReport.multiLeveledReport: CpuScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val CpuScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val CpuScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val CpuScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val CpuScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val CpuScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** email-addresses. */
 val DeviceTrafficReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
@@ -1784,6 +2171,30 @@ val DeviceTrafficReport.smtpConfigOverride: String?
 /** view-by. */
 val DeviceTrafficReport.viewBy: DeviceTrafficReport.ViewBy?
     get() = viewBy().orElse(null)
+
+/** drilldown. */
+val DeviceTrafficReport.drilldown: Map<String, DeviceTrafficReportDrilldown>
+    get() = drilldown()
+
+/** order-by. */
+val DeviceTrafficReport.orderBy: Map<String, DeviceTrafficReportOrderBy>
+    get() = orderBy()
+
+/** entity. */
+val DeviceTrafficReportDrilldown.entity: DeviceTrafficReportDrilldown.Entity?
+    get() = entity().orElse(null)
+
+/** values. */
+val DeviceTrafficReportDrilldown.values: List<String>?
+    get() = values().orElse(null)
+
+/** measure. */
+val DeviceTrafficReportOrderBy.measure: ValueOrText<DeviceTrafficReportOrderBy.Measure>?
+    get() = measure().orElse(null)
+
+/** sort-type. */
+val DeviceTrafficReportOrderBy.sortType: DeviceTrafficReportOrderBy.SortType?
+    get() = sortType().orElse(null)
 
 /** device-group. */
 val DeviceTrafficScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
@@ -1818,6 +2229,39 @@ val DeviceTrafficScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.s
 val DeviceTrafficScheduledReport.smtpConfigLink:
     Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
     get() = smtpConfigLink().orElse(null)
+
+/** email-addresses. */
+val DeviceTrafficScheduledReport.emailAddresses: DeviceTrafficScheduledReportEmailAddresses?
+    get() = emailAddresses().orElse(null)
+
+/** multi-leveled-report. */
+val DeviceTrafficScheduledReport.multiLeveledReport: DeviceTrafficScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** email-address. */
+val DeviceTrafficScheduledReportEmailAddresses.emailAddress: String?
+    get() = emailAddress().orElse(null)
+
+/** chart-path. */
+val DeviceTrafficScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. */
+val DeviceTrafficScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val DeviceTrafficScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. */
+val DeviceTrafficScheduledReportMultiLeveledReport.timeDiff:
+    ValueOrText<DeviceTrafficScheduledReportMultiLeveledReport.TimeDiff>?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val DeviceTrafficScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
 val DiskInfoReport.device: String?
@@ -1959,6 +2403,30 @@ val DiskInfoScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.De
 /** The link of [deviceGroup], with the name of its target. It does not follow the link. */
 val DiskInfoScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
+
+/** multi-leveled-report. */
+val DiskInfoScheduledReport.multiLeveledReport: DiskInfoScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val DiskInfoScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val DiskInfoScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val DiskInfoScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val DiskInfoScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val DiskInfoScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
 val DnsCacheResolverReport.device: String?
@@ -2237,6 +2705,39 @@ val DnsProtocolScheduledReport.smtpConfigLink:
     get() = smtpConfigLink().orElse(null)
 
 /** email-addresses. */
+val DnsProtocolScheduledReport.emailAddresses: DnsProtocolScheduledReportEmailAddresses?
+    get() = emailAddresses().orElse(null)
+
+/** multi-leveled-report. */
+val DnsProtocolScheduledReport.multiLeveledReport: DnsProtocolScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** email-address. */
+val DnsProtocolScheduledReportEmailAddresses.emailAddress: String?
+    get() = emailAddress().orElse(null)
+
+/** chart-path. */
+val DnsProtocolScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. */
+val DnsProtocolScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val DnsProtocolScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. */
+val DnsProtocolScheduledReportMultiLeveledReport.timeDiff:
+    ValueOrText<DnsProtocolScheduledReportMultiLeveledReport.TimeDiff>?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val DnsProtocolScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
+/** email-addresses. */
 val DnsRpzReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
@@ -2267,6 +2768,30 @@ val DnsRpzReport.smtpConfigOverride: String?
 /** view-by. */
 val DnsRpzReport.viewBy: String?
     get() = viewBy().orElse(null)
+
+/** drilldown. */
+val DnsRpzReport.drilldown: Map<String, DnsRpzReportDrilldown>
+    get() = drilldown()
+
+/** order-by. */
+val DnsRpzReport.orderBy: Map<String, DnsRpzReportOrderBy>
+    get() = orderBy()
+
+/** entity. */
+val DnsRpzReportDrilldown.entity: String?
+    get() = entity().orElse(null)
+
+/** values. */
+val DnsRpzReportDrilldown.values: List<String>?
+    get() = values().orElse(null)
+
+/** measure. */
+val DnsRpzReportOrderBy.measure: ValueOrText<DnsRpzReportOrderBy.Measure>?
+    get() = measure().orElse(null)
+
+/** sort-type. */
+val DnsRpzReportOrderBy.sortType: DnsRpzReportOrderBy.SortType?
+    get() = sortType().orElse(null)
 
 /** device. */
 val DnsReport.device: String?
@@ -2409,6 +2934,30 @@ val DnsScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceG
 val DnsScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** multi-leveled-report. */
+val DnsScheduledReport.multiLeveledReport: DnsScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val DnsScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val DnsScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val DnsScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val DnsScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val DnsScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** device. */
 val DosL3Report.device: String?
     get() = device().orElse(null)
@@ -2549,6 +3098,30 @@ val DosL3ScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.Devic
 /** The link of [deviceGroup], with the name of its target. It does not follow the link. */
 val DosL3ScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
+
+/** multi-leveled-report. */
+val DosL3ScheduledReport.multiLeveledReport: DosL3ScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val DosL3ScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val DosL3ScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val DosL3ScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val DosL3ScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val DosL3ScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
 val DosL7Report.device: String?
@@ -2824,6 +3397,30 @@ val FwNatReport.smtpConfigOverride: String?
 val FwNatReport.viewBy: String?
     get() = viewBy().orElse(null)
 
+/** drilldown. */
+val FwNatReport.drilldown: Map<String, FwNatReportDrilldown>
+    get() = drilldown()
+
+/** order-by. */
+val FwNatReport.orderBy: Map<String, FwNatReportOrderBy>
+    get() = orderBy()
+
+/** entity. */
+val FwNatReportDrilldown.entity: String?
+    get() = entity().orElse(null)
+
+/** values. */
+val FwNatReportDrilldown.values: List<String>?
+    get() = values().orElse(null)
+
+/** measure. */
+val FwNatReportOrderBy.measure: ValueOrText<FwNatReportOrderBy.Measure>?
+    get() = measure().orElse(null)
+
+/** sort-type. */
+val FwNatReportOrderBy.sortType: FwNatReportOrderBy.SortType?
+    get() = sortType().orElse(null)
+
 /** device-group. */
 val FwNatScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
@@ -2855,6 +3452,39 @@ val FwNatScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpS
 /** The link of [smtpConfig], with the name of its target. It does not follow the link. */
 val FwNatScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
     get() = smtpConfigLink().orElse(null)
+
+/** email-addresses. */
+val FwNatScheduledReport.emailAddresses: FwNatScheduledReportEmailAddresses?
+    get() = emailAddresses().orElse(null)
+
+/** multi-leveled-report. */
+val FwNatScheduledReport.multiLeveledReport: FwNatScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** email-address. */
+val FwNatScheduledReportEmailAddresses.emailAddress: String?
+    get() = emailAddress().orElse(null)
+
+/** chart-path. */
+val FwNatScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. */
+val FwNatScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val FwNatScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. */
+val FwNatScheduledReportMultiLeveledReport.timeDiff:
+    ValueOrText<FwNatScheduledReportMultiLeveledReport.TimeDiff>?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val FwNatScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** avrd-debug-mode. Default: `disabled`. */
 val GlobalSettings.avrdDebugMode: String?
@@ -3193,6 +3823,30 @@ val HttpScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.Device
 val HttpScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** multi-leveled-report. */
+val HttpScheduledReport.multiLeveledReport: HttpScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val HttpScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val HttpScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val HttpScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val HttpScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val HttpScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** device. */
 val IpIntelligenceReport.device: String?
     get() = device().orElse(null)
@@ -3339,6 +3993,31 @@ val IpIntelligenceScheduledReport.deviceGroupLink:
     Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** multi-leveled-report. */
+val IpIntelligenceScheduledReport.multiLeveledReport:
+    IpIntelligenceScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val IpIntelligenceScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val IpIntelligenceScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val IpIntelligenceScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val IpIntelligenceScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val IpIntelligenceScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** device. */
 val IpLayerReport.device: String?
     get() = device().orElse(null)
@@ -3479,6 +4158,30 @@ val IpLayerScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.Dev
 /** The link of [deviceGroup], with the name of its target. It does not follow the link. */
 val IpLayerScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
+
+/** multi-leveled-report. */
+val IpLayerScheduledReport.multiLeveledReport: IpLayerScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val IpLayerScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val IpLayerScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val IpLayerScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val IpLayerScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val IpLayerScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
 val LsnPoolReport.device: String?
@@ -3621,6 +4324,30 @@ val LsnPoolScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.Dev
 val LsnPoolScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** multi-leveled-report. */
+val LsnPoolScheduledReport.multiLeveledReport: LsnPoolScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val LsnPoolScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val LsnPoolScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val LsnPoolScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val LsnPoolScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val LsnPoolScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** email-addresses. */
 val MemoryPerProcessReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
@@ -3652,6 +4379,30 @@ val MemoryPerProcessReport.smtpConfigOverride: String?
 /** view-by. */
 val MemoryPerProcessReport.viewBy: MemoryPerProcessReport.ViewBy?
     get() = viewBy().orElse(null)
+
+/** drilldown. */
+val MemoryPerProcessReport.drilldown: Map<String, MemoryPerProcessReportDrilldown>
+    get() = drilldown()
+
+/** order-by. */
+val MemoryPerProcessReport.orderBy: Map<String, MemoryPerProcessReportOrderBy>
+    get() = orderBy()
+
+/** entity. */
+val MemoryPerProcessReportDrilldown.entity: MemoryPerProcessReportDrilldown.Entity?
+    get() = entity().orElse(null)
+
+/** values. */
+val MemoryPerProcessReportDrilldown.values: List<String>?
+    get() = values().orElse(null)
+
+/** measure. */
+val MemoryPerProcessReportOrderBy.measure: ValueOrText<MemoryPerProcessReportOrderBy.Measure>?
+    get() = measure().orElse(null)
+
+/** sort-type. */
+val MemoryPerProcessReportOrderBy.sortType: MemoryPerProcessReportOrderBy.SortType?
+    get() = sortType().orElse(null)
 
 /** device. */
 val MemoryReport.device: String?
@@ -3794,6 +4545,30 @@ val MemoryScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.Devi
 val MemoryScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** multi-leveled-report. */
+val MemoryScheduledReport.multiLeveledReport: MemoryScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val MemoryScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val MemoryScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val MemoryScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val MemoryScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val MemoryScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** device. */
 val NetworkReport.device: String?
     get() = device().orElse(null)
@@ -3934,6 +4709,30 @@ val NetworkScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.Dev
 /** The link of [deviceGroup], with the name of its target. It does not follow the link. */
 val NetworkScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
+
+/** multi-leveled-report. */
+val NetworkScheduledReport.multiLeveledReport: NetworkScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val NetworkScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val NetworkScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val NetworkScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val NetworkScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val NetworkScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** drilldown. */
 val NetworkStaleRules.drilldown: String?
@@ -4096,6 +4895,30 @@ val PemScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceG
 val PemScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** multi-leveled-report. */
+val PemScheduledReport.multiLeveledReport: PemScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val PemScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val PemScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val PemScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val PemScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val PemScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** device. */
 val PoolTrafficReport.device: String?
     get() = device().orElse(null)
@@ -4240,6 +5063,30 @@ val PoolTrafficScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm
 val PoolTrafficScheduledReport.deviceGroupLink:
     Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
+
+/** multi-leveled-report. */
+val PoolTrafficScheduledReport.multiLeveledReport: PoolTrafficScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val PoolTrafficScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val PoolTrafficScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val PoolTrafficScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val PoolTrafficScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val PoolTrafficScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** absolute-time-range. */
 val PredefinedReport.absoluteTimeRange: String?
@@ -4458,6 +5305,30 @@ val ProcCpuScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.Dev
 val ProcCpuScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** multi-leveled-report. */
+val ProcCpuScheduledReport.multiLeveledReport: ProcCpuScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val ProcCpuScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val ProcCpuScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val ProcCpuScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val ProcCpuScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val ProcCpuScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** email-addresses. */
 val ProtocolInspectionReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
@@ -4489,6 +5360,30 @@ val ProtocolInspectionReport.smtpConfigOverride: String?
 /** view-by. */
 val ProtocolInspectionReport.viewBy: ProtocolInspectionReport.ViewBy?
     get() = viewBy().orElse(null)
+
+/** drilldown. */
+val ProtocolInspectionReport.drilldown: Map<String, ProtocolInspectionReportDrilldown>
+    get() = drilldown()
+
+/** order-by. */
+val ProtocolInspectionReport.orderBy: Map<String, ProtocolInspectionReportOrderBy>
+    get() = orderBy()
+
+/** entity. */
+val ProtocolInspectionReportDrilldown.entity: ProtocolInspectionReportDrilldown.Entity?
+    get() = entity().orElse(null)
+
+/** values. */
+val ProtocolInspectionReportDrilldown.values: List<String>?
+    get() = values().orElse(null)
+
+/** measure. */
+val ProtocolInspectionReportOrderBy.measure: ValueOrText<ProtocolInspectionReportOrderBy.Measure>?
+    get() = measure().orElse(null)
+
+/** sort-type. */
+val ProtocolInspectionReportOrderBy.sortType: ProtocolInspectionReportOrderBy.SortType?
+    get() = sortType().orElse(null)
 
 /** device. */
 val ProtocolSecurityHttpReport.device: String?
@@ -4639,6 +5534,31 @@ val ProtocolSecurityHttpScheduledReport.deviceGroupLink:
     Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** multi-leveled-report. */
+val ProtocolSecurityHttpScheduledReport.multiLeveledReport:
+    ProtocolSecurityHttpScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val ProtocolSecurityHttpScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val ProtocolSecurityHttpScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val ProtocolSecurityHttpScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val ProtocolSecurityHttpScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val ProtocolSecurityHttpScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** device. */
 val ProtocolSecurityReport.device: String?
     get() = device().orElse(null)
@@ -4784,6 +5704,31 @@ val ProtocolSecurityScheduledReport.deviceGroup: io.github.bitwisecook.bigip.mod
 val ProtocolSecurityScheduledReport.deviceGroupLink:
     Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
+
+/** multi-leveled-report. */
+val ProtocolSecurityScheduledReport.multiLeveledReport:
+    ProtocolSecurityScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val ProtocolSecurityScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val ProtocolSecurityScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val ProtocolSecurityScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val ProtocolSecurityScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val ProtocolSecurityScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
 val Report.device: String?
@@ -4986,6 +5931,30 @@ val SipDosScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.Devi
 val SipDosScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** multi-leveled-report. */
+val SipDosScheduledReport.multiLeveledReport: SipDosScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val SipDosScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val SipDosScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val SipDosScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val SipDosScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val SipDosScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** device. */
 val SipReport.device: String?
     get() = device().orElse(null)
@@ -5127,6 +6096,30 @@ val SipScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceG
 val SipScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** multi-leveled-report. */
+val SipScheduledReport.multiLeveledReport: SipScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val SipScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val SipScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val SipScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val SipScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val SipScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** email-addresses. */
 val SslOrchestratorServiceVirtualReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
@@ -5159,6 +6152,34 @@ val SslOrchestratorServiceVirtualReport.smtpConfigOverride: String?
 /** view-by. */
 val SslOrchestratorServiceVirtualReport.viewBy: String?
     get() = viewBy().orElse(null)
+
+/** drilldown. */
+val SslOrchestratorServiceVirtualReport.drilldown:
+    Map<String, SslOrchestratorServiceVirtualReportDrilldown>
+    get() = drilldown()
+
+/** order-by. */
+val SslOrchestratorServiceVirtualReport.orderBy:
+    Map<String, SslOrchestratorServiceVirtualReportOrderBy>
+    get() = orderBy()
+
+/** entity. */
+val SslOrchestratorServiceVirtualReportDrilldown.entity: String?
+    get() = entity().orElse(null)
+
+/** values. */
+val SslOrchestratorServiceVirtualReportDrilldown.values: List<String>?
+    get() = values().orElse(null)
+
+/** measure. */
+val SslOrchestratorServiceVirtualReportOrderBy.measure:
+    ValueOrText<SslOrchestratorServiceVirtualReportOrderBy.Measure>?
+    get() = measure().orElse(null)
+
+/** sort-type. */
+val SslOrchestratorServiceVirtualReportOrderBy.sortType:
+    SslOrchestratorServiceVirtualReportOrderBy.SortType?
+    get() = sortType().orElse(null)
 
 /** device-group. */
 val SslOrchestratorServiceVirtualScheduledReport.deviceGroup:
@@ -5196,6 +6217,41 @@ val SslOrchestratorServiceVirtualScheduledReport.smtpConfig:
 val SslOrchestratorServiceVirtualScheduledReport.smtpConfigLink:
     Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
     get() = smtpConfigLink().orElse(null)
+
+/** email-addresses. */
+val SslOrchestratorServiceVirtualScheduledReport.emailAddresses:
+    SslOrchestratorServiceVirtualScheduledReportEmailAddresses?
+    get() = emailAddresses().orElse(null)
+
+/** multi-leveled-report. */
+val SslOrchestratorServiceVirtualScheduledReport.multiLeveledReport:
+    SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** email-address. */
+val SslOrchestratorServiceVirtualScheduledReportEmailAddresses.emailAddress: String?
+    get() = emailAddress().orElse(null)
+
+/** chart-path. */
+val SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. */
+val SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. */
+val SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport.timeDiff:
+    ValueOrText<SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport.TimeDiff>?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
 val SslOrchestratorReport.device: String?
@@ -5343,6 +6399,31 @@ val SslOrchestratorScheduledReport.deviceGroupLink:
     Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** multi-leveled-report. */
+val SslOrchestratorScheduledReport.multiLeveledReport:
+    SslOrchestratorScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val SslOrchestratorScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val SslOrchestratorScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val SslOrchestratorScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val SslOrchestratorScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val SslOrchestratorScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** device. */
 val SwgBlockedReport.device: String?
     get() = device().orElse(null)
@@ -5487,6 +6568,30 @@ val SwgBlockedScheduledReport.deviceGroupLink:
     Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** multi-leveled-report. */
+val SwgBlockedScheduledReport.multiLeveledReport: SwgBlockedScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val SwgBlockedScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val SwgBlockedScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val SwgBlockedScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val SwgBlockedScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val SwgBlockedScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** device. */
 val SwgReport.device: String?
     get() = device().orElse(null)
@@ -5627,6 +6732,30 @@ val SwgScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceG
 /** The link of [deviceGroup], with the name of its target. It does not follow the link. */
 val SwgScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
+
+/** multi-leveled-report. */
+val SwgScheduledReport.multiLeveledReport: SwgScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val SwgScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val SwgScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val SwgScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val SwgScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val SwgScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
 val SystemMonitorReport.device: String?
@@ -5835,6 +6964,30 @@ val TcpAnalyticsScheduledReport.deviceGroupLink:
     Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** multi-leveled-report. */
+val TcpAnalyticsScheduledReport.multiLeveledReport: TcpAnalyticsScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val TcpAnalyticsScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val TcpAnalyticsScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val TcpAnalyticsScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val TcpAnalyticsScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val TcpAnalyticsScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** device. */
 val TcpReport.device: String?
     get() = device().orElse(null)
@@ -5975,6 +7128,30 @@ val TcpScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceG
 /** The link of [deviceGroup], with the name of its target. It does not follow the link. */
 val TcpScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
+
+/** multi-leveled-report. */
+val TcpScheduledReport.multiLeveledReport: TcpScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val TcpScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val TcpScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val TcpScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val TcpScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val TcpScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** device. */
 val TmmDnsZoneReport.device: String?
@@ -6186,6 +7363,31 @@ val TrafficClassificationScheduledReport.deviceGroupLink:
     Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** multi-leveled-report. */
+val TrafficClassificationScheduledReport.multiLeveledReport:
+    TrafficClassificationScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val TrafficClassificationScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val TrafficClassificationScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val TrafficClassificationScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val TrafficClassificationScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val TrafficClassificationScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** device. */
 val UdpReport.device: String?
     get() = device().orElse(null)
@@ -6326,6 +7528,30 @@ val UdpScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceG
 /** The link of [deviceGroup], with the name of its target. It does not follow the link. */
 val UdpScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
+
+/** multi-leveled-report. */
+val UdpScheduledReport.multiLeveledReport: UdpScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val UdpScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val UdpScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val UdpScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val UdpScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val UdpScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
 
 /** app-service. */
 val UriType.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -6480,6 +7706,30 @@ val VcmpScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.Device
 val VcmpScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
 
+/** multi-leveled-report. */
+val VcmpScheduledReport.multiLeveledReport: VcmpScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val VcmpScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val VcmpScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val VcmpScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val VcmpScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val VcmpScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
 /** device. */
 val VirtualReport.device: String?
     get() = device().orElse(null)
@@ -6620,3 +7870,27 @@ val VirtualScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.Dev
 /** The link of [deviceGroup], with the name of its target. It does not follow the link. */
 val VirtualScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
     get() = deviceGroupLink().orElse(null)
+
+/** multi-leveled-report. */
+val VirtualScheduledReport.multiLeveledReport: VirtualScheduledReportMultiLeveledReport?
+    get() = multiLeveledReport().orElse(null)
+
+/** chart-path. */
+val VirtualScheduledReportMultiLeveledReport.chartPath: List<String>?
+    get() = chartPath().orElse(null)
+
+/** limit. Default: `10`. */
+val VirtualScheduledReportMultiLeveledReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val VirtualScheduledReportMultiLeveledReport.measures: List<String>?
+    get() = measures().orElse(null)
+
+/** time-diff. Default: `0`. */
+val VirtualScheduledReportMultiLeveledReport.timeDiff: String?
+    get() = timeDiff().orElse(null)
+
+/** view-by. */
+val VirtualScheduledReportMultiLeveledReport.viewBy: String?
+    get() = viewBy().orElse(null)

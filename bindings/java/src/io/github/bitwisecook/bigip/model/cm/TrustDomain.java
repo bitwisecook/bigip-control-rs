@@ -329,6 +329,17 @@ public final class TrustDomain extends TypedObject implements Named<TrustDomain>
         return readList("delete", text -> text);
     }
 
+    /**
+     * add-device.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<TrustDomainAddDevice> addDevice() {
+        return readBlock("add-device", TrustDomainAddDevice.class);
+    }
+
     /** The words of <code>status</code>. */
     public enum Status implements Word {
         /** <code>initialized</code>. */

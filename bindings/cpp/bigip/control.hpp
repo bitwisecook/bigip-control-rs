@@ -953,6 +953,14 @@ public:
         }
         return std::nullopt;
     }
+    /** The nested blocks of a field, such as `explicit-proxy` of an HTTP profile, in the order of the device. */
+    std::vector<Observation> blocks(const char *field) const {
+        std::vector<Observation> blocks;
+        while (const auto *block = bigip_observation_block_at(observation_, field, blocks.size())) {
+            blocks.push_back(Observation(block, view_));
+        }
+        return blocks;
+    }
 
 private:
     friend class View;
@@ -1105,21 +1113,9 @@ struct Handles {
     static View view(std::shared_ptr<const bigip_view> view) { return View(std::move(view)); }
     /** The observation of an object or a part. */
     static Observation at(const View &view, const bigip_key *key) {
-        const auto *found = find(view.view_.get(), key);
+        const auto *found = bigip_view_get(view.view_.get(), key);
         if (!found) throw_argument("The view has no object " + std::string(bigip_key_name(key)));
         return Observation(found, view.view_.get());
-    }
-
-private:
-    static const bigip_observation *find(const bigip_view *view, const bigip_key *key) {
-        const auto *parent = bigip_key_parent(key);
-        if (!parent) return bigip_view_get(view, key);
-        const auto *owner = find(view, parent);
-        for (std::size_t i = 0; owner && i < bigip_observation_part_count(owner); ++i) {
-            const auto *part = bigip_observation_part_at(owner, i);
-            if (KeyView(bigip_observation_key(part)) == KeyView(key)) return part;
-        }
-        return nullptr;
     }
 };
 }

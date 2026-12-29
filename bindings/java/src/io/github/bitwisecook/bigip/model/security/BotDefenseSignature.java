@@ -141,6 +141,28 @@ public final class BotDefenseSignature extends TypedObject implements Named<BotD
         return readText("user-defined");
     }
 
+    /**
+     * url.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BotDefenseSignatureUrl> url() {
+        return readBlock("url", BotDefenseSignatureUrl.class);
+    }
+
+    /**
+     * user-agent.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BotDefenseSignatureUserAgent> userAgent() {
+        return readBlock("user-agent", BotDefenseSignatureUserAgent.class);
+    }
+
     /** The words of <code>risk</code>. */
     public enum Risk implements Word {
         /** <code>high</code>. */

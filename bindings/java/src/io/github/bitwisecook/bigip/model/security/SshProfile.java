@@ -141,6 +141,17 @@ public final class SshProfile extends TypedObject implements Named<SshProfile> {
         return readWord("lang-env-tolerance", LangEnvTolerance.values());
     }
 
+    /**
+     * actions.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, SshProfileAction> actions() {
+        return readParts("actions", SshProfileAction.class);
+    }
+
     /** The words of <code>lang-env-tolerance</code>. */
     public enum LangEnvTolerance implements Word {
         /** <code>any</code>. */

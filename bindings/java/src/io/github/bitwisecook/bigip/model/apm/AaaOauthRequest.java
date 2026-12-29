@@ -14,6 +14,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -127,6 +128,28 @@ public final class AaaOauthRequest extends TypedObject implements Named<AaaOauth
      */
     public Optional<String> uri() {
         return readText("uri");
+    }
+
+    /**
+     * headers.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, AaaOauthRequestHeader> headers() {
+        return readParts("headers", AaaOauthRequestHeader.class);
+    }
+
+    /**
+     * parameters.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, AaaOauthRequestParameter> parameters() {
+        return readParts("parameters", AaaOauthRequestParameter.class);
     }
 
     /** The words of <code>method</code>. */

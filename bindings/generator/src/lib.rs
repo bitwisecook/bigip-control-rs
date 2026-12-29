@@ -93,6 +93,13 @@ pub enum Form {
     Monitors,
     /// The parts of the object, such as the members of a pool.
     Parts,
+    /// One nested block, such as the `explicit-proxy` of an HTTP profile.
+    Block,
+    /// A list of nested blocks.
+    Blocks {
+        /// Each block has a name. A block without one is known by its position.
+        named: bool,
+    },
     /// Source code, such as an iRule.
     Code,
     /// A structure that the model keeps as text.
@@ -120,6 +127,12 @@ impl Form {
         })
     }
 
+    /// The value has fields of its own, which the class of its kind reads.
+    #[must_use]
+    pub const fn is_nested(self) -> bool {
+        matches!(self, Self::Parts | Self::Block | Self::Blocks { .. })
+    }
+
     /// The name in the catalogue.
     #[must_use]
     pub const fn as_str(self) -> &'static str {
@@ -136,6 +149,8 @@ impl Form {
             Self::List => "list",
             Self::Monitors => "monitors",
             Self::Parts => "parts",
+            Self::Block => "block",
+            Self::Blocks { .. } => "blocks",
             Self::Code => "code",
             Self::Structure => "structure",
         }
@@ -251,7 +266,7 @@ impl Field {
     }
 
     /// A field that only the schema of the core has.
-    fn planned(field: &bigip_object::Field, kinds: &BTreeSet<&str>) -> Option<Self> {
+    fn planned(field: &bigip_object::Field, kinds: &Kinds) -> Option<Self> {
         let (form, to): (_, &[bigip_object::Kind]) = match &field.form {
             Planned::Text => (Form::Text, &[]),
             Planned::Integer | Planned::Time => (Form::Integer, &[]),
@@ -265,8 +280,13 @@ impl Field {
             Planned::List(_) => (Form::List, &[]),
             Planned::Monitors(to) => (Form::Monitors, to),
             Planned::Parts(to) => (Form::Parts, std::slice::from_ref(to)),
-            // No binding has a class for a nested block yet.
-            Planned::Block(_) | Planned::Blocks(_) => return None,
+            Planned::Block(_) | Planned::Blocks(_) if !kinds.blocks => return None,
+            Planned::Block(to) => (Form::Block, std::slice::from_ref(to)),
+            Planned::Blocks(to) => {
+                let known = bigip_adaptor::schema().get(to);
+                let named = known.is_some_and(|known| known.key.is_some());
+                (Form::Blocks { named }, std::slice::from_ref(to))
+            }
         };
         let to: Vec<Box<str>> = to.iter().map(|kind| kind.path().into()).collect();
         let known = distinct(field.keywords.iter().map(|word| (**word).into()));
@@ -282,14 +302,15 @@ impl Field {
             },
             default: field.omitted.as_deref().map(Into::into),
             device: field.device,
-            unproven_write: field.unproven_write,
+            // The library cannot change a nested block yet.
+            unproven_write: field.unproven_write || field.form.block().is_some(),
             replace_only: field.fixed,
             unit: (field.form == Planned::Time).then(|| shape::SINCE_1970.into()),
             ..Self::new(&field.name, form)
         })
     }
 
-    fn of(kind: &str, entry: &FieldEntry, kinds: &BTreeSet<&str>) -> Option<Self> {
+    fn of(kind: &str, entry: &FieldEntry, kinds: &Kinds) -> Option<Self> {
         if entry.name.starts_with('/') || *entry.name == *NAMELESS {
             return None;
         }
@@ -400,7 +421,7 @@ pub struct Kind {
 }
 
 impl Kind {
-    fn of(entry: &KindEntry, kinds: &BTreeSet<&str>) -> Self {
+    fn of(entry: &KindEntry, kinds: &Kinds) -> Self {
         let mut fields: Vec<Field> = entry
             .fields
             .iter()
@@ -439,10 +460,12 @@ impl Kind {
     }
 
     /// The kind of an entry that only the core knows.
-    fn part(id: &str, managed: bool, kinds: &BTreeSet<&str>) -> Self {
+    fn part(id: &str, managed: bool, kinds: &Kinds) -> Self {
         let mut fields = vec![];
         if let Some(schema) = bigip_adaptor::schema().get(&bigip_object::Kind::new(id)) {
             add_planned(&mut fields, schema, kinds);
+            // The name of a block is the word that its key gives.
+            fields.retain(|field| *field.id != *"name" || schema.key.as_deref() != Some("name"));
         }
         Self {
             id: id.into(),
@@ -508,7 +531,20 @@ fn one_of(id: &str, parts: &BTreeSet<Box<str>>) -> Box<str> {
 /// Adds the fields that the core reads and the catalogue does not have, and the
 /// links that the catalogue has only as text, such as the address translation of
 /// a virtual server.
-fn add_planned(fields: &mut Vec<Field>, schema: &KindSchema, kinds: &BTreeSet<&str>) {
+/// The kinds that have a class.
+struct Kinds<'k> {
+    ids: BTreeSet<&'k str>,
+    /// The nested blocks have a class too.
+    blocks: bool,
+}
+
+impl Kinds<'_> {
+    fn contains(&self, id: &str) -> bool {
+        self.ids.contains(id)
+    }
+}
+
+fn add_planned(fields: &mut Vec<Field>, schema: &KindSchema, kinds: &Kinds) {
     for planned in schema.fields.iter().filter(|f| *f.name != *NAMELESS) {
         let Some(planned) = Field::planned(planned, kinds) else {
             continue;
@@ -516,10 +552,11 @@ fn add_planned(fields: &mut Vec<Field>, schema: &KindSchema, kinds: &BTreeSet<&s
         let link = matches!(planned.form, Form::Link | Form::Links);
         match fields.iter_mut().find(|field| field.id == planned.id) {
             None => fields.push(planned),
-            Some(field) if link && field.form == Form::Text => {
+            Some(field) if (link || planned.form.is_nested()) && field.form == Form::Text => {
                 field.form = planned.form;
                 field.to = planned.to;
                 field.words = planned.words;
+                field.unproven_write |= planned.unproven_write;
             }
             Some(_) => {}
         }
@@ -528,11 +565,11 @@ fn add_planned(fields: &mut Vec<Field>, schema: &KindSchema, kinds: &BTreeSet<&s
 
 /// Makes parts of the entries that the catalogue does not have, or has only as
 /// text, such as the profiles of a virtual server.
-fn add_entries(fields: &mut Vec<Field>, kind: &str, kinds: &BTreeSet<&str>) {
+fn add_entries(fields: &mut Vec<Field>, kind: &str, kinds: &Kinds) {
     let kind = bigip_object::Kind::new(kind);
     for (name, part) in text_entries(&kind).chain(read_entries(&kind)) {
         let part: Box<str> = part.path().into();
-        if !kinds.contains(&*part) {
+        if !kinds.contains(&part) {
             continue;
         }
         let mut parts = Field::new(name, Form::Parts);
@@ -552,6 +589,28 @@ fn add_entries(fields: &mut Vec<Field>, kind: &str, kinds: &BTreeSet<&str>) {
     }
 }
 
+/// The kinds of the nested blocks in some kinds, at each depth. The second set
+/// has the kinds whose field holds one block, not a list.
+fn blocks_in(mut open: Vec<Box<str>>) -> (BTreeSet<Box<str>>, BTreeSet<Box<str>>) {
+    let (mut all, mut single) = (BTreeSet::new(), BTreeSet::new());
+    while let Some(owner) = open.pop() {
+        let known = bigip_adaptor::schema().get(&bigip_object::Kind::new(&owner));
+        for field in known.into_iter().flat_map(|known| &known.fields) {
+            let Some(block) = field.form.block() else {
+                continue;
+            };
+            let block: Box<str> = block.path().into();
+            if matches!(field.form, Planned::Block(_)) {
+                single.insert(block.clone());
+            }
+            if all.insert(block.clone()) {
+                open.push(block);
+            }
+        }
+    }
+    (all, single)
+}
+
 /// The name that a field has in every language. The end of the validity of a
 /// certificate has the X.509 name, as its start has.
 fn label<'n>(kind: &str, name: &'n str) -> &'n str {
@@ -562,11 +621,11 @@ fn label<'n>(kind: &str, name: &'n str) -> &'n str {
 }
 
 /// Each kind that a list of kinds and families names, once and in order.
-fn family(to: &[Box<str>], kinds: &BTreeSet<&str>) -> Vec<Box<str>> {
+fn family(to: &[Box<str>], kinds: &Kinds) -> Vec<Box<str>> {
     let mut out: Vec<Box<str>> = vec![];
     for name in to {
         let prefix = name.strip_suffix('*');
-        let named = kinds.iter().filter(|kind| match prefix {
+        let named = kinds.ids.iter().filter(|kind| match prefix {
             Some(prefix) => kind.strip_prefix(prefix).is_some_and(|k| !k.contains('/')),
             None => **kind == &**name,
         });
@@ -685,6 +744,14 @@ fn vlan_group_member_projections(kind: &mut Kind) {
 }
 
 impl Interface {
+    /// The interface for a program that has no class for a nested block. A field
+    /// with a block is then the text of the source, if the catalogue has it.
+    /// [`Interface::built`] checks its names.
+    #[must_use]
+    pub fn without_blocks() -> Self {
+        Self::unchecked(bigip_adaptor::catalogue(), false)
+    }
+
     /// The interface of the catalogue that this library was built with,
     /// checked in every language.
     ///
@@ -701,7 +768,7 @@ impl Interface {
     /// # Errors
     /// Two items with the same name in the language.
     pub fn built_for(language: Language) -> Result<Self, Conflict> {
-        let interface = Self::unchecked(bigip_adaptor::catalogue());
+        let interface = Self::unchecked(bigip_adaptor::catalogue(), true);
         interface.check(language)?;
         Ok(interface)
     }
@@ -711,14 +778,14 @@ impl Interface {
     /// # Errors
     /// Two items with the same name in a language.
     pub fn new(catalogue: &Catalogue) -> Result<Self, Conflict> {
-        let interface = Self::unchecked(catalogue);
+        let interface = Self::unchecked(catalogue, true);
         for language in Language::ALL {
             interface.check(language)?;
         }
         Ok(interface)
     }
 
-    fn unchecked(catalogue: &Catalogue) -> Self {
+    fn unchecked(catalogue: &Catalogue, nested: bool) -> Self {
         let entries = catalogue.kinds();
         // An alias names the objects of another kind, so it has no class.
         let aliases: BTreeSet<&str> = entries
@@ -728,19 +795,30 @@ impl Interface {
         let listed = entries
             .iter()
             .filter(|entry| !entry.id.ends_with('*') && !aliases.contains(&*entry.id));
-        // The core has the kinds of a few entries that the catalogue lacks.
-        let parts: BTreeMap<Box<str>, bool> = listed
+        // The core has the kinds of a few entries that the catalogue lacks, and
+        // of the nested blocks.
+        let mut parts: BTreeMap<Box<str>, bool> = listed
             .clone()
             .flat_map(|entry| {
                 text_entries(&bigip_object::Kind::new(&entry.id))
                     .map(|(_, part)| (part.path().into(), entry.reviewed))
             })
             .collect();
-        let kinds: BTreeSet<&str> = listed
-            .clone()
-            .map(|entry| &*entry.id)
-            .chain(parts.keys().map(AsRef::as_ref))
-            .collect();
+        let owners = listed.clone().map(|entry| entry.id.clone());
+        let owners: Vec<Box<str>> = owners.chain(parts.keys().cloned()).collect();
+        let (blocks, single) = if nested {
+            blocks_in(owners)
+        } else {
+            Default::default()
+        };
+        for block in &blocks {
+            parts.entry(block.clone()).or_insert(false);
+        }
+        let ids = listed.clone().map(|entry| &*entry.id);
+        let kinds = Kinds {
+            ids: ids.chain(parts.keys().map(AsRef::as_ref)).collect(),
+            blocks: nested,
+        };
         let mut modules: BTreeMap<Box<str>, Vec<Kind>> = BTreeMap::new();
         for entry in listed {
             let mut kind = Kind::of(entry, &kinds);
@@ -760,11 +838,21 @@ impl Interface {
         let owned: BTreeSet<Box<str>> = modules
             .values()
             .flatten()
-            .filter(|kind| kind.part_of.is_some())
+            .filter(|kind| kind.part_of.is_some() && !single.contains(&kind.id))
             .map(|kind| kind.id.clone())
             .collect();
         for kind in modules.values_mut().flatten() {
             kind.one = one_of(&kind.id, &owned);
+        }
+        // An object keeps its name if a nested block has the same one.
+        let same = |id: &str| fold(&id.replace('/', ""));
+        let of_objects = modules.values().flatten();
+        let of_objects = of_objects.filter(|kind| !blocks.contains(&kind.id));
+        let mut taken: BTreeSet<String> = of_objects.map(|kind| same(&kind.one)).collect();
+        for kind in modules.values_mut().flatten() {
+            if blocks.contains(&kind.id) && !taken.insert(same(&kind.one)) {
+                kind.one = format!("{}/entry", kind.one).into();
+            }
         }
         Self {
             digest: format!("sha256:{}", catalogue.digest()),
@@ -846,7 +934,7 @@ impl Interface {
                 if kind.access == Access::Manage {
                     // The edit class has a method that clears each field.
                     for field in kind.fields.iter().filter(|f| f.editable()) {
-                        if field.form != Form::Parts {
+                        if !field.form.is_nested() {
                             let clear = format!("clear of {}", field.id);
                             fields.add(&clear, field.clear_name(language))?;
                         }

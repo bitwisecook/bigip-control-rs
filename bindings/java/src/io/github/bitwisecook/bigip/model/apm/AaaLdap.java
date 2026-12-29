@@ -263,4 +263,15 @@ public final class AaaLdap extends TypedObject implements Named<AaaLdap> {
     public Optional<Boolean> usePool() {
         return readFlag("use-pool");
     }
+
+    /**
+     * schema-attr.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AaaLdapSchemaAttr> schemaAttr() {
+        return readBlock("schema-attr", AaaLdapSchemaAttr.class);
+    }
 }

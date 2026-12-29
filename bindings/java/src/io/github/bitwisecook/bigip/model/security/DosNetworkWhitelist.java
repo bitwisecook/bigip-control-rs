@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -69,5 +70,27 @@ public final class DosNetworkWhitelist extends TypedObject implements Named<DosN
      */
     public Optional<String> description() {
         return readText("description");
+    }
+
+    /**
+     * entries.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, DosNetworkWhitelistEntry> entries() {
+        return readParts("entries", DosNetworkWhitelistEntry.class);
+    }
+
+    /**
+     * extended-entries.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, DosNetworkWhitelistExtendedEntry> extendedEntries() {
+        return readParts("extended-entries", DosNetworkWhitelistExtendedEntry.class);
     }
 }

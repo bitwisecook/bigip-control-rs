@@ -138,4 +138,15 @@ public final class ProfileSubscriberMgmt extends TypedObject
     public Optional<Boolean> sessCreationFromServerSide() {
         return readFlag("sess-creation-from-server-side");
     }
+
+    /**
+     * dhcp-lease-query.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileSubscriberMgmtDhcpLeaseQuery> dhcpLeaseQuery() {
+        return readBlock("dhcp-lease-query", ProfileSubscriberMgmtDhcpLeaseQuery.class);
+    }
 }

@@ -285,6 +285,17 @@ public final class PoolHttps extends TypedObject implements Named<PoolHttps> {
         return readParts("members", PoolHttpsMember.class);
     }
 
+    /**
+     * metadata.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PoolHttpsMetadata> metadata() {
+        return readParts("metadata", PoolHttpsMetadata.class);
+    }
+
     /** The words of <code>alternate-mode</code>. */
     public enum AlternateMode implements Word {
         /** <code>drop-packet</code>. */

@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -111,5 +112,17 @@ public final class ServerTechnologies extends TypedObject implements Named<Serve
      */
     public Optional<String> serverTechnologyName() {
         return readText("server-technology-name");
+    }
+
+    /**
+     * server-technology-references.
+     *
+     * @return each block, in the order of the device
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public List<ServerTechnologiesServerTechnologyReference> serverTechnologyReferences() {
+        return readBlocks(
+                "server-technology-references", ServerTechnologiesServerTechnologyReference.class);
     }
 }

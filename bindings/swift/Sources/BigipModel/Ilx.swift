@@ -16,8 +16,13 @@ public enum Ilx {
         GlobalSettings.self,
         NodeVersion.self,
         Plugin.self,
+        PluginDirectories.self,
         PluginExtension.self,
+        PluginFiles.self,
         Workspace.self,
+        WorkspaceExtensions.self,
+        WorkspaceFiles.self,
+        WorkspaceRules.self,
     ]
 }
 
@@ -184,6 +189,52 @@ extension Ilx {
         public var extensions: BigipModel.Parts<BigipModel.Ilx.PluginExtension> {
             get throws(BigipErrors.BigipError) { try _parts("extensions") }
         }
+
+        /// directories.
+        public var directories: BigipModel.Ilx.PluginDirectories? {
+            get throws(BigipErrors.BigipError) { try _blocks("directories").first }
+        }
+
+        /// files.
+        public var files: BigipModel.Ilx.PluginFiles? {
+            get throws(BigipErrors.BigipError) { try _blocks("files").first }
+        }
+    }
+
+    /// ilx/plugin/directories.
+    ///
+    /// Kind `ilx/plugin/directories`. Access: read.
+    public struct PluginDirectories: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ilx/plugin/directories"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// directory-names. The device sets it.
+        public var directoryNames: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("directory-names") }
+        }
+
+        /// file-names. The device sets it.
+        public var fileNames: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file-names") }
+        }
     }
 
     /// ilx/plugin/extensions.
@@ -332,6 +383,42 @@ extension Ilx {
         }
     }
 
+    /// ilx/plugin/files.
+    ///
+    /// Kind `ilx/plugin/files`. Access: read.
+    public struct PluginFiles: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ilx/plugin/files"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// directory-names. The device sets it.
+        public var directoryNames: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("directory-names") }
+        }
+
+        /// file-names. The device sets it.
+        public var fileNames: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("file-names") }
+        }
+    }
+
     /// ilx/workspace.
     ///
     /// Kind `ilx/workspace`. Access: read.
@@ -435,6 +522,99 @@ extension Ilx {
         /// rule.
         public var rule: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("rule") }
+        }
+
+        /// extensions.
+        public var extensions: BigipModel.Ilx.WorkspaceExtensions? {
+            get throws(BigipErrors.BigipError) { try _blocks("extensions").first }
+        }
+
+        /// files.
+        public var files: BigipModel.Ilx.WorkspaceFiles? {
+            get throws(BigipErrors.BigipError) { try _blocks("files").first }
+        }
+
+        /// rules.
+        public var rules: BigipModel.Ilx.WorkspaceRules? {
+            get throws(BigipErrors.BigipError) { try _blocks("rules").first }
+        }
+    }
+
+    /// ilx/workspace/extensions.
+    ///
+    /// Kind `ilx/workspace/extensions`. Access: read.
+    public struct WorkspaceExtensions: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ilx/workspace/extensions"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+    }
+
+    /// ilx/workspace/files.
+    ///
+    /// Kind `ilx/workspace/files`. Access: read.
+    public struct WorkspaceFiles: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ilx/workspace/files"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+    }
+
+    /// ilx/workspace/rules.
+    ///
+    /// Kind `ilx/workspace/rules`. Access: read.
+    public struct WorkspaceRules: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ilx/workspace/rules"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
     }
 }

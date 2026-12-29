@@ -15,6 +15,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -261,6 +262,17 @@ public final class VirtualAddress extends TypedObject implements Named<VirtualAd
      */
     public OptionalLong unit() {
         return readInteger("unit");
+    }
+
+    /**
+     * metadata.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, VirtualAddressMetadata> metadata() {
+        return readParts("metadata", VirtualAddressMetadata.class);
     }
 
     /** The words of <code>icmp-echo</code>. */

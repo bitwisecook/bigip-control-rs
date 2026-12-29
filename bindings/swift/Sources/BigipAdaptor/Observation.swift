@@ -69,6 +69,9 @@ public struct Observation: Sendable, Hashable {
     public let fields: [Field]
     /// Parts in order.
     public let parts: [Part]
+    /// The nested blocks of each field, in the order of the source, such as the `explicit-proxy` of an
+    /// HTTP profile. A field with one block has at most one.
+    public let blocks: [String: [Observation]]
     /// The driver of each field that another driver of the device gave, because the driver of
     /// `source` does not give it.
     public let sources: [String: String]
@@ -123,6 +126,17 @@ public struct Observation: Sendable, Hashable {
                 name: text(bigip_observation_part_name(observation, index)) ?? "",
                 observation: Observation(borrowing: part, differences: differences))
         }
+        var blocks: [String: [Observation]] = [:]
+        var index = 0
+        while let field = text(bigip_observation_block_field_at(observation, index)) {
+            var found: [Observation] = []
+            while let block = bigip_observation_block_at(observation, field, found.count) {
+                found.append(Observation(borrowing: block, differences: differences))
+            }
+            blocks[field] = found
+            index += 1
+        }
+        self.blocks = blocks
     }
 }
 

@@ -30,8 +30,13 @@ class Ilx;
 class GlobalSettings;
 class NodeVersion;
 class Plugin;
+class PluginDirectories;
 class PluginExtension;
+class PluginFiles;
 class Workspace;
+class WorkspaceExtensions;
+class WorkspaceFiles;
+class WorkspaceRules;
 
 /**
  * ilx.
@@ -137,6 +142,38 @@ class Plugin : public ::bigip::model::Typed<Plugin> {
     ::bigip::model::Parts<::bigip::model::ilx::PluginExtension> extensions() const {
         return parts_<::bigip::model::ilx::PluginExtension>("extensions", "ilx/plugin/extensions");
     }
+    /** directories. */
+    ::bigip::model::Block<::bigip::model::ilx::PluginDirectories> directories() const {
+        return block_<::bigip::model::ilx::PluginDirectories>("directories", "ilx/plugin/directories");
+    }
+    /** files. */
+    ::bigip::model::Block<::bigip::model::ilx::PluginFiles> files() const {
+        return block_<::bigip::model::ilx::PluginFiles>("files", "ilx/plugin/files");
+    }
+};
+
+/**
+ * ilx/plugin/directories.
+ *
+ * Kind `ilx/plugin/directories`. Access: read.
+ */
+class PluginDirectories : public ::bigip::model::Typed<PluginDirectories> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ilx/plugin/directories";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PluginDirectories(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PluginDirectories>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** directory-names. The device sets it. */
+    ::std::optional<::std::string> directory_names() const { return text_("directory-names"); }
+    /** file-names. The device sets it. */
+    ::std::optional<::std::string> file_names() const { return text_("file-names"); }
 };
 
 /** The words of `concurrency-mode` of `ilx/plugin/extensions`. A field gives them as a bigip::model::Word. */
@@ -209,6 +246,30 @@ class PluginExtension : public ::bigip::model::Typed<PluginExtension> {
 };
 
 /**
+ * ilx/plugin/files.
+ *
+ * Kind `ilx/plugin/files`. Access: read.
+ */
+class PluginFiles : public ::bigip::model::Typed<PluginFiles> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ilx/plugin/files";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PluginFiles(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PluginFiles>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** directory-names. The device sets it. */
+    ::std::optional<::std::string> directory_names() const { return text_("directory-names"); }
+    /** file-names. The device sets it. */
+    ::std::optional<::std::string> file_names() const { return text_("file-names"); }
+};
+
+/**
  * ilx/workspace.
  *
  * Kind `ilx/workspace`. Access: read.
@@ -258,6 +319,78 @@ class Workspace : public ::bigip::model::Typed<Workspace> {
     ::std::optional<::std::string> node_version() const { return text_("node-version"); }
     /** rule. */
     ::std::optional<::std::string> rule() const { return text_("rule"); }
+    /** extensions. */
+    ::bigip::model::Block<::bigip::model::ilx::WorkspaceExtensions> extensions() const {
+        return block_<::bigip::model::ilx::WorkspaceExtensions>("extensions", "ilx/workspace/extensions");
+    }
+    /** files. */
+    ::bigip::model::Block<::bigip::model::ilx::WorkspaceFiles> files() const {
+        return block_<::bigip::model::ilx::WorkspaceFiles>("files", "ilx/workspace/files");
+    }
+    /** rules. */
+    ::bigip::model::Block<::bigip::model::ilx::WorkspaceRules> rules() const {
+        return block_<::bigip::model::ilx::WorkspaceRules>("rules", "ilx/workspace/rules");
+    }
+};
+
+/**
+ * ilx/workspace/extensions.
+ *
+ * Kind `ilx/workspace/extensions`. Access: read.
+ */
+class WorkspaceExtensions : public ::bigip::model::Typed<WorkspaceExtensions> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ilx/workspace/extensions";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WorkspaceExtensions(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WorkspaceExtensions>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+};
+
+/**
+ * ilx/workspace/files.
+ *
+ * Kind `ilx/workspace/files`. Access: read.
+ */
+class WorkspaceFiles : public ::bigip::model::Typed<WorkspaceFiles> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ilx/workspace/files";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WorkspaceFiles(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WorkspaceFiles>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+};
+
+/**
+ * ilx/workspace/rules.
+ *
+ * Kind `ilx/workspace/rules`. Access: read.
+ */
+class WorkspaceRules : public ::bigip::model::Typed<WorkspaceRules> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ilx/workspace/rules";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WorkspaceRules(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WorkspaceRules>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
 };
 
 } // namespace bigip::model::ilx

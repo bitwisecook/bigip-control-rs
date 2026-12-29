@@ -47,11 +47,25 @@ static jobject sources_tree(const jni_context *c, const bigip_observation *obser
     return keep(c, tree);
 }
 
+/* Object[]{field, Object[] observations} of a field with nested blocks. */
+static jobject block_tree(const jni_context *c, const bigip_observation *observation, const char *field) {
+    if (!frame(c)) return NULL;
+    size_t count = 0;
+    while (bigip_observation_block_at(observation, field, count) != NULL) ++count;
+    jobjectArray blocks = objects(c, count);
+    for (size_t i = 0; i < count && !failed(c); ++i)
+        put(c, blocks, i, observation_tree(c, bigip_observation_block_at(observation, field, i)));
+    jobjectArray tree = objects(c, 2);
+    put(c, tree, 0, text(c, field));
+    put(c, tree, 1, blocks);
+    return keep(c, tree);
+}
+
 /* Object[]{key, source, Long presence, Long revision or null, Object[] fields, Object[] parts,
- * Object[] sources}. */
+ * Object[] sources, Object[] blocks}. */
 jobject observation_tree(const jni_context *c, const bigip_observation *observation) {
     if (observation == NULL || !frame(c)) return NULL;
-    jobjectArray tree = objects(c, 7);
+    jobjectArray tree = objects(c, 8);
     put(c, tree, 0, key_tree(c, bigip_observation_key(observation)));
     put(c, tree, 1, text(c, bigip_observation_source(observation)));
     put(c, tree, 2, box(c, bigip_observation_presence(observation)));
@@ -69,6 +83,12 @@ jobject observation_tree(const jni_context *c, const bigip_observation *observat
     for (size_t i = 0; i < part_count && !failed(c); ++i) put(c, parts, i, part_tree(c, observation, i));
     put(c, tree, 5, parts);
     put(c, tree, 6, sources_tree(c, observation));
+    size_t field = 0;
+    while (bigip_observation_block_field_at(observation, field) != NULL) ++field;
+    jobjectArray blocks = objects(c, field);
+    for (size_t i = 0; i < field && !failed(c); ++i)
+        put(c, blocks, i, block_tree(c, observation, bigip_observation_block_field_at(observation, i)));
+    put(c, tree, 7, blocks);
     return keep(c, tree);
 }
 

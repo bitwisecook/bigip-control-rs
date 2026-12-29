@@ -155,4 +155,15 @@ public final class FlowspecRouteInjectorProfile extends TypedObject
                 "security-log-profile",
                 io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
     }
+
+    /**
+     * peer-group.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FlowspecRouteInjectorProfilePeerGroup> peerGroup() {
+        return readBlock("peer-group", FlowspecRouteInjectorProfilePeerGroup.class);
+    }
 }

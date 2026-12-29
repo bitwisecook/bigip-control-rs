@@ -104,4 +104,15 @@ public final class IpsecIpsecSa extends TypedObject implements Named<IpsecIpsecS
     public Optional<Link<IpsecTrafficSelector>> trafficSelectorLink() {
         return readLink("traffic-selector", IpsecTrafficSelector.class);
     }
+
+    /**
+     * api-raw-values.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<IpsecIpsecSaApiRawValues> apiRawValues() {
+        return readBlock("api-raw-values", IpsecIpsecSaApiRawValues.class);
+    }
 }

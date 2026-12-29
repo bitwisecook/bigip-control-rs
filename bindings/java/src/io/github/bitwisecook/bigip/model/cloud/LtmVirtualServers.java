@@ -137,4 +137,15 @@ public final class LtmVirtualServers extends TypedObject implements Named<LtmVir
     public OptionalLong port() {
         return readInteger("port");
     }
+
+    /**
+     * stats-context.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LtmVirtualServersStatsContext> statsContext() {
+        return readBlock("stats-context", LtmVirtualServersStatsContext.class);
+    }
 }

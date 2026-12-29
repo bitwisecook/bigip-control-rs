@@ -117,4 +117,15 @@ public final class DosProfileProtocolSip extends TypedObject
     public OptionalLong multiplierMitigationPercentage() {
         return readInteger("multiplier-mitigation-percentage");
     }
+
+    /**
+     * sip-attack-vector.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DosProfileProtocolSipSipAttackVector> sipAttackVector() {
+        return readBlock("sip-attack-vector", DosProfileProtocolSipSipAttackVector.class);
+    }
 }

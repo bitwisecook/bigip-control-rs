@@ -153,6 +153,7 @@ Thus each type must obey these rules:
 | Part | Native behaviour |
 |---|---|
 | Collections | Python `Mapping` and `Sequence`, Ruby `Enumerable`, JavaScript iterables, Rust iterators, Go `iter.Seq2`, Java `SequencedMap` and streams, C++ ranges, Tcl `foreach` and `dict for` |
+| Nested blocks | A class for each block, such as `ProfileHttpExplicitProxy`. A field gives one block, a list, or a map by name, with typed fields and links at each depth. A block belongs to its object, so `used_by` of a target gives the object and the path `explicit-proxy.tunnel-name`. The library only reads blocks. If a source leaves out a block, the block is there and its fields are errors of the type "not provided" |
 | Selection by kind | Python `match`, Rust `match`, Java `switch`, Ruby `case`, Go type switches |
 | Sessions | Python `with`, Java `try` with resources, Ruby blocks, Go `Close`, destructors in Rust and C++ |
 | Errors | The [error types](shared-catalogue.md#when-a-link-cannot-be-followed) of each language |
