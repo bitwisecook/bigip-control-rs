@@ -31,10 +31,10 @@ static bool key_arg(napi_env env, const handle *device, napi_value value, arena 
     return true;
 }
 
-/* Keys are the texts of key_arg. Only deviceLoadKept supplies an age after whole. */
+/* Keys are the texts of key_arg. For a kept load the age precedes the optional partial flag. */
 static napi_value load_device(napi_env env, napi_callback_info info, bool kept) {
-    size_t count = 8;
-    napi_value args[8];
+    size_t count = 9;
+    napi_value args[9];
     bool sync, ok, array = false;
     wait_call *call;
     uint32_t length = 0;
@@ -46,6 +46,11 @@ static napi_value load_device(napi_env env, napi_callback_info info, bool kept) 
     if (self == NULL) return NULL;
     self->call = wait_call_retain(call);
     if (kept && !count_arg(env, args[7], &self->max_age_ms, "expected a non-negative maximum age in milliseconds")) {
+        job_free(env, self);
+        return NULL;
+    }
+    const size_t partial = kept ? 8u : 7u;
+    if (count > partial && napi_get_value_bool(env, args[partial], &self->load.partial) != napi_ok) {
         job_free(env, self);
         return NULL;
     }

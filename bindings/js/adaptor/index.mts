@@ -5,6 +5,11 @@ import "./native.mjs";
 
 export { Adaptor } from "./adaptor.mjs";
 export type { AdaptorOptions } from "./adaptor.mjs";
+export { certificateExpiryInventory } from "./certificate-expiry.mjs";
+export type {
+  CertificateExpiryInventory, CertificateExpiryState, CertificateFileExpiry, CertificateInventoryRefusal,
+  CertificateUnreadReason,
+} from "./certificate-expiry.mjs";
 export { Claim } from "./claim.mjs";
 export type { AdoptOptions, RelinquishOptions } from "./claim.mjs";
 export { Device } from "./device.mjs";

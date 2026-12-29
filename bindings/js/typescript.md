@@ -599,3 +599,23 @@ member, build, version and capture time. An object generation is a
 `bigint`. The sync entry exposes the same projection with a blocking wait.
 Use the result for discovery and load fresh adaptor evidence before a
 checked change.
+
+## Read configured certificate expiry
+
+Load the certificate-file kind into a view and project the file metadata
+without making another device request.
+
+```javascript
+import { certificateExpiryInventory } from "bigip-control";
+
+const view = await device.load({ kind: "sys/file/ssl-cert", whole: true, partial: true });
+const inventory = certificateExpiryInventory(view);
+for (const file of inventory.files) {
+  if (file.state === "expires") console.log(file.key.name, file.expiresUnixNs);
+}
+```
+
+Check the inventory's coverage before interpreting an empty report as absence.
+A refused kind is retained when the load uses the partial option. Each file
+has either an exact signed Unix nanosecond value or a typed unavailable state.
+The sync entry exposes the same projection after a synchronous load.

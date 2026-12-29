@@ -71,6 +71,22 @@ export interface RawVariableRange {
   readonly text: string;
 }
 
+export type RawCertificateTimestamp = readonly [seconds: bigint, nanoseconds: number];
+
+export interface RawCertificateExpiry {
+  readonly authority: string;
+  readonly readAt: RawCertificateTimestamp | null;
+  readonly complete: boolean;
+  readonly refusal: { readonly class: string; readonly code: string; readonly message: string } | null;
+  readonly files: readonly {
+    readonly key: RawKey;
+    readonly expires: RawCertificateTimestamp | null;
+    readonly state: number;
+    readonly reason: number;
+    readonly detail: string | null;
+  }[];
+}
+
 export interface RawView {
   readonly handle?: ViewHandle;
   readonly authority: string;
@@ -168,9 +184,9 @@ export interface Native {
   driversInvoke: Io<[drivers: readonly (readonly [string, RawLeafDriver])[], ...DriverSettingsRaw], string>;
   deviceKey(device: DeviceHandle, key: readonly [kind: string, path: string]): Result<RawKey>;
   deviceLoad: Io<[DeviceHandle, kind: string | null, keys: readonly KeyTexts[], follow: readonly string[],
-    whole: boolean], RawView>;
+    whole: boolean, partial: boolean], RawView>;
   deviceLoadKept: Io<[DeviceHandle, kind: string | null, keys: readonly KeyTexts[], follow: readonly string[],
-    whole: boolean, maxAgeMilliseconds: number], RawView>;
+    whole: boolean, maxAgeMilliseconds: number, partial: boolean], RawView>;
   deviceStatistics: Io<[DeviceHandle, ViewHandle, kind: string], string>;
   deviceTransaction(device: DeviceHandle, requestId: string | null): Result<RawDraft>;
   deviceDraft(device: DeviceHandle, name: string, texts: readonly string[], generation: number | bigint | null,
@@ -242,6 +258,7 @@ export interface Native {
   viewUsers(view: ViewHandle, at: ObjectIndex): Result<RawLinks>;
   viewCheckField(view: ViewHandle, at: ObjectIndex, field: string): Result<null>;
   viewCheckParts(view: ViewHandle, at: ObjectIndex, field: string, kind: string): Result<null>;
+  viewCertificateExpiry(view: ViewHandle): Result<RawCertificateExpiry>;
   viewCheckKind(view: ViewHandle, kind: string): Result<null>;
   viewVariable(view: ViewHandle, at: ObjectIndex, isDefault: boolean): Result<RawVariable>;
   viewVariableRange(view: ViewHandle, at: ObjectIndex): Result<RawVariableRange>;

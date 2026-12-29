@@ -5666,6 +5666,18 @@ source = "bindings/go/adaptor/native/tls.go"
 fixture = "bindings/go/adaptor/native/tls_test.go"
 manual = "bindings/go/docs/reference/adaptor/index.md#read-configured-certificate-expiry"
 
+[parity_contract.bindings.typescript]
+symbol = "certificateExpiryInventory"
+source = "bindings/js/adaptor/certificate-expiry.mts"
+fixture = "bindings/js/test/adaptor/certificate-expiry.test.mjs"
+manual = "bindings/js/typescript.md#read-configured-certificate-expiry"
+
+[parity_contract.bindings.javascript]
+symbol = "certificateExpiryInventory"
+source = "bindings/js/adaptor/certificate-expiry.mts"
+fixture = "bindings/js/test/adaptor/certificate-expiry.test.mjs"
+manual = "bindings/js/README.md#read-configured-certificate-expiry"
+
 [[parity_contract]]
 id = "execution.preview"
 layer = "Execution"
