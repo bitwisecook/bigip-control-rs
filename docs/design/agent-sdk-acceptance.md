@@ -59,6 +59,19 @@ SDK probe and installed bindings, including what was checked, and verify
 lab3 again when its issuer is available.
 [Physical management probe evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/bdfb27b1a2a2cbc85fecf85bff771532ff3d9e4f/docs/probe-certificate-reasons-evidence.json)
 
+The published Support Tool job was exercised after exact appliance IP search
+on both the isolated K3s deployment and the live management ingress. The
+staged probe matched the management leaf pins on lab1 and lab2 and reported
+the missing issuer on lab3. Chrome verified the result with its request ID,
+vantage and observation time on desktop and at 430 px. The authenticated
+browser channel refused unpublished jobs and direct requests to service-only
+routes. In the SDK replay, return the outcome with its exact request scope,
+trust checks, observation time and vantage. Exercise both refusals without
+dispatching either job and preserve independent inventory and traffic reads
+from the same session.
+[Packaged named probe evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/91249c88ce12f55fd12dd431e309848f818d8ba5/docs/browser-probe-lab-evidence.json)
+· [Management ingress evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/91249c88ce12f55fd12dd431e309848f818d8ba5/docs/management-live-probes-evidence.json)
+
 On lab3, each backend returned HTTP 200 on direct reads from both VLANs. The
 pool virtual accepted TCP and reset before delivering HTTP headers. Connection
 table evidence identified the translated source and selected backend. Scoped
@@ -68,6 +81,16 @@ connected SDK replay, attribute every tuple to its collection source and time,
 retain the requested vantage and capture scope, and represent a backend
 selection independently from observed packet traversal.
 [HTTP reset and translation evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/fc7c9913980392b7ce38a7418f5f558d7d558b04/docs/lab-validation.md#lab3-http-reset-from-both-vlans)
+
+The staged lab3 railroad added two inferred local virtual links. Each
+requires a unique exact device, partition, route domain, address and port
+match. The repeat server-VLAN probe again reached both backends directly,
+while the front VIP reset before headers. The connection table identified
+the selected member and SNAT tuple. Preserve inferred configuration links
+as such, leave ambiguous candidates unlinked, and keep direct results,
+observed translations and packet capture independently attributable. The
+internal reset cause remains unproved.
+[Lab3 local endpoint and repeat evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/91249c88ce12f55fd12dd431e309848f818d8ba5/docs/lab3-local-endpoint-evidence.json)
 
 ## Encrypted UCS recovery across worker restarts
 
