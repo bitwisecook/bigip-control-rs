@@ -50,6 +50,24 @@ In this fixture the east archive supplies the listener, pool and profile. Expect
 reports those failed reads and blocks the steps that need them. Read
 `preview.diagnostics()` before you use the steps to make a decision.
 
+## Review an AS3 tenant
+
+`Device.as3Workload` drafts one tenant from ADC JSON without contacting the
+device. Give the tenant an explicit workload owner. AS3 owns the whole tenant
+partition and can delete objects omitted from the declaration.
+
+```kotlin
+device.as3Workload(declaration, tenant = "Shop", owner = "payments").use { draft ->
+    draft.compare()
+    val proposal = draft.preview()
+    // Review the planned changes and blockers before qualification or submission.
+}
+```
+
+`compare()` suspends the caller while AS3 compares the declaration and the SDK
+loads the baseline. The account needs write permission because AS3 can create
+temporary objects and record the comparison.
+
 ## Run both fixtures
 
 Use JDK 21 or newer, `kotlinc`, `jq`, and the matching Java and Kotlin SDK JARs and
