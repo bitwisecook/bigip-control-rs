@@ -105,6 +105,7 @@ public:
 private:
     friend class Driver;
     friend class InventorySnapshot;
+    friend class InventorySet;
     std::unique_ptr<const bigip_rest_inventory, decltype(&bigip_rest_inventory_free)> inventory_;
 
     explicit RestInventory(decltype(inventory_) inventory) : inventory_(std::move(inventory)) {}
@@ -244,6 +245,7 @@ public:
     }
 
 private:
+    friend class InventorySet;
     std::shared_ptr<const bigip_inventory_snapshot> snapshot_;
 
     explicit InventorySnapshot(
@@ -251,11 +253,74 @@ private:
         : snapshot_(std::move(snapshot)) {}
 };
 
+/** One exact collection in an inventory plan. */
+struct InventoryScope {
+    std::string_view kind;
+    std::string_view partition;
+};
+
+/** Owns a fixed inventory plan and the REST connection used to capture it. */
+class InventorySet {
+public:
+    /** Refreshes the selected scopes, keeping the previous revision on failure. */
+    void refresh(const std::vector<InventoryScope> &scopes, const Call &call = Call::none()) {
+        detail::NativeValues values;
+        std::vector<bigip_inventory_scope> inputs;
+        inputs.reserve(scopes.size());
+        for (const auto &scope : scopes) {
+            inputs.push_back({values.text(scope.kind), values.text(scope.partition)});
+        }
+        detail::control_call([&](auto **error) {
+            return bigip_inventory_set_refresh(set_.get(), inputs.data(), inputs.size(), call.native(), error);
+        });
+    }
+
+    /** Returns the current immutable view for scans and links without device I/O. */
+    InventorySnapshot snapshot(const Call &call = Call::none()) const {
+        return InventorySnapshot(detail::Raw::get<bigip_inventory_snapshot, bigip_inventory_snapshot_free>(
+            {}, [&](auto *, auto *, auto **result, auto **error) {
+                return bigip_inventory_set_snapshot(set_.get(), call.native(), result, error);
+            }));
+    }
+
+    /** Returns the captured rows and source timestamp for a single collection. */
+    RestInventory projection(const InventoryScope &scope) const {
+        detail::NativeValues values;
+        const bigip_inventory_scope input{values.text(scope.kind), values.text(scope.partition)};
+        return RestInventory(detail::Raw::get<bigip_rest_inventory, bigip_rest_inventory_free>(
+            {}, [&](auto *, auto *, auto **result, auto **error) {
+                return bigip_inventory_set_projection(set_.get(), &input, result, error);
+            }));
+    }
+
+private:
+    friend class Driver;
+    std::unique_ptr<const bigip_inventory_set, decltype(&bigip_inventory_set_free)> set_;
+    explicit InventorySet(decltype(set_) set) : set_(std::move(set)) {}
+};
+
+namespace detail {
+inline bigip_rest_inventory_request inventory_input(NativeValues &values, const InventoryRequest &request) {
+    return {values.text(request.authority), values.text(request.kind), values.text(request.partition),
+            values.texts(request.fields), request.fields.size(), request.page_size, request.max_rows};
+}
+}
+
+inline InventorySet Driver::inventory_set(const std::vector<InventoryRequest> &requests,
+                                          const RequestOptions &options) const {
+    detail::NativeValues values;
+    std::vector<bigip_rest_inventory_request> inputs;
+    inputs.reserve(requests.size());
+    for (const auto &request : requests) inputs.push_back(detail::inventory_input(values, request));
+    return InventorySet(detail::Raw::get<bigip_inventory_set, bigip_inventory_set_free>(
+        options, [&](auto *providers, auto *call, auto **result, auto **error) {
+            return bigip_driver_inventory_set(driver_.get(), providers, inputs.data(), inputs.size(), call, result, error);
+        }));
+}
+
 inline RestInventory Driver::inventory(const InventoryRequest &request, const RequestOptions &options) const {
     detail::NativeValues values;
-    const bigip_rest_inventory_request input{values.text(request.authority), values.text(request.kind),
-        values.text(request.partition), values.texts(request.fields), request.fields.size(),
-        request.page_size, request.max_rows};
+    const auto input = detail::inventory_input(values, request);
     return RestInventory(detail::Raw::get<bigip_rest_inventory, bigip_rest_inventory_free>(
         options, [&](auto *providers, auto *call, auto **result, auto **error) {
             return bigip_driver_inventory_rest(driver_.get(), providers, &input, call, result, error);

@@ -5,21 +5,27 @@
 
 use std::ffi::{CString, c_char};
 use std::num::NonZeroUsize;
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, TryLockError};
 use std::time::SystemTime;
 
 use bigip_control::{
-    Kind,
-    inventory::{Continuation, Inventory, LinkReason, ProjectedSnapshot, Query},
-    managed::{InventoryRequest, ProjectedInventory},
+    Class, Kind, Problem,
+    blocking::Providers,
+    inventory::{
+        Continuation, Inventory, InventoryScope, LinkReason, ProjectedInventorySet,
+        ProjectedSnapshot, Query,
+    },
+    managed::{InventoryRequest, ManagedReads, ProjectedInventory},
+    transport::Connection,
 };
-use bigip_control_protocol::adaptor::session::Session;
+use bigip_control_protocol::{ConnectedDriver, adaptor::session::Session};
 
 use crate::ffi::{Out, array};
 
-use super::call::with_call_budget;
-use super::error::{borrowed, done, invalid, status, text};
+use super::call::{wait_for_request, with_call_budget};
+use super::error::{Outcome, borrowed, done, invalid, status, text};
 use super::key::KeyHandle;
-use super::raw::On;
+use super::raw::{On, connected};
 use super::value::{optional, text_in, texts_in};
 use super::view::{ObservationHandle, ViewHandle, bigip_view_get};
 use super::{CallHandle, DriverHandle, ErrorOut, ProvidersHandle};
@@ -93,24 +99,30 @@ pub unsafe extern "C" fn bigip_driver_inventory_rest(
         || {
             let request = request.ok_or_else(|| invalid("missing inventory request"))?;
             // SAFETY: the caller supplies readable text and a valid counted array.
-            let request = unsafe {
-                InventoryRequest {
-                    authority: text_in(request.authority, "inventory authority")?.into(),
-                    kind: Kind::new(text_in(request.kind, "inventory kind")?),
-                    partition: text_in(request.partition, "inventory partition")?.into(),
-                    fields: texts_in(request.fields, request.field_count)?
-                        .into_iter()
-                        .collect(),
-                    page_size: NonZeroUsize::new(request.page_size)
-                        .ok_or_else(|| invalid("inventory page size must be positive"))?,
-                    max_rows: NonZeroUsize::new(request.max_rows)
-                        .ok_or_else(|| invalid("inventory row budget must be positive"))?,
-                }
-            };
+            let request = unsafe { inventory_request(request)? };
             Ok(move |session: &Session| Ok(session.rest_inventory(&request)?))
         },
         InventoryHandle::from,
     )
+}
+
+// The request strings and counted fields must be readable for this call.
+unsafe fn inventory_request(request: &CInventoryRequest) -> Outcome<InventoryRequest> {
+    // SAFETY: the caller supplies readable text and a valid counted array.
+    unsafe {
+        Ok(InventoryRequest {
+            authority: text_in(request.authority, "inventory authority")?.into(),
+            kind: Kind::new(text_in(request.kind, "inventory kind")?),
+            partition: text_in(request.partition, "inventory partition")?.into(),
+            fields: texts_in(request.fields, request.field_count)?
+                .into_iter()
+                .collect(),
+            page_size: NonZeroUsize::new(request.page_size)
+                .ok_or_else(|| invalid("inventory page size must be positive"))?,
+            max_rows: NonZeroUsize::new(request.max_rows)
+                .ok_or_else(|| invalid("inventory row budget must be positive"))?,
+        })
+    }
 }
 
 #[unsafe(no_mangle)]
@@ -162,8 +174,189 @@ pub extern "C" fn bigip_rest_inventory_at(
 
 /// One immutable view assembled from independent projected captures.
 pub struct InventorySnapshotHandle {
-    projected: ProjectedSnapshot,
-    view: ViewHandle,
+    projected: Arc<ProjectedSnapshot>,
+    view: OnceLock<ViewHandle>,
+}
+
+impl InventorySnapshotHandle {
+    fn new(projected: Arc<ProjectedSnapshot>) -> Self {
+        Self {
+            projected,
+            view: OnceLock::new(),
+        }
+    }
+
+    fn view(&self) -> &ViewHandle {
+        self.view
+            .get_or_init(|| ViewHandle::new(self.projected.snapshot().view()))
+    }
+}
+
+/// A fixed capture plan and the REST connection that opened it.
+pub struct InventorySetHandle {
+    connection: Connection,
+    set: Mutex<ProjectedInventorySet>,
+}
+
+#[repr(C)]
+pub struct CInventoryScope {
+    kind: *const c_char,
+    partition: *const c_char,
+}
+
+impl CInventoryScope {
+    // The kind and partition must be readable strings.
+    unsafe fn owned(&self) -> Outcome<InventoryScope> {
+        // SAFETY: the caller supplies readable text.
+        unsafe {
+            Ok(InventoryScope {
+                kind: Kind::new(text_in(self.kind, "inventory kind")?),
+                partition: text_in(self.partition, "inventory partition")?.into(),
+            })
+        }
+    }
+}
+
+impl InventorySetHandle {
+    fn lock(set: Option<&Self>) -> Outcome<MutexGuard<'_, ProjectedInventorySet>> {
+        let set = set.ok_or_else(|| invalid("missing inventory set"))?;
+        set.set.try_lock().map_err(|error| {
+            let (class, code, message) = match error {
+                TryLockError::WouldBlock => (
+                    Class::Exhausted,
+                    "bigip.inventory.busy",
+                    "inventory refresh is in progress",
+                ),
+                TryLockError::Poisoned(_) => (
+                    Class::Internal,
+                    "bigip.inventory.lock",
+                    "inventory set is unavailable",
+                ),
+            };
+            Problem::new(class, code, message).into()
+        })
+    }
+}
+
+/// Captures a fixed plan on a native REST connection.
+/// # Safety
+/// The counted requests and all of their strings and field arrays must be readable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_driver_inventory_set(
+    driver: Option<&DriverHandle>,
+    providers: Option<&ProvidersHandle>,
+    requests: *const CInventoryRequest,
+    count: usize,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<InventorySetHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let ConnectedDriver::Rest(connection) =
+            connected(driver.ok_or_else(|| invalid("missing driver"))?)?
+        else {
+            return Err(invalid("inventory set requires a REST driver"));
+        };
+        // SAFETY: the caller supplies a readable counted array and valid strings.
+        let requests = unsafe {
+            array(requests, count, "invalid inventory request list")
+                .map_err(|error| invalid(error.to_string()))?
+                .iter()
+                .map(|request| inventory_request(request))
+                .collect::<Outcome<Vec<_>>>()?
+        };
+        let providers =
+            providers.map_or_else(Providers::in_memory, |providers| providers.0.clone());
+        wait_for_request(call, move |gate| {
+            providers.configure_connection(&connection);
+            let budget = gate.call();
+            let reader = ManagedReads::connect(budget, connection.clone())?;
+            let set = ProjectedInventorySet::capture(budget, &reader, requests)?;
+            Ok(InventorySetHandle {
+                connection,
+                set: Mutex::new(set),
+            })
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_inventory_set_free(_: Option<Box<InventorySetHandle>>) {}
+
+/// Replaces selected collections only after the caller receives a successful result.
+/// # Safety
+/// The counted scopes and all of their strings must be readable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_inventory_set_refresh(
+    set: Option<&InventorySetHandle>,
+    scopes: *const CInventoryScope,
+    count: usize,
+    call: Option<&CallHandle>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    done(error, || {
+        let set = set.ok_or_else(|| invalid("missing inventory set"))?;
+        let mut current = InventorySetHandle::lock(Some(set))?;
+        // SAFETY: the caller supplies a readable counted array and valid strings.
+        let scopes = unsafe {
+            array(scopes, count, "invalid inventory scope list")
+                .map_err(|error| invalid(error.to_string()))?
+                .iter()
+                .map(|scope| scope.owned())
+                .collect::<Outcome<Vec<_>>>()?
+        };
+        let connection = set.connection.clone();
+        let mut candidate = current.clone();
+        // The worker never mutates the owned set. A stopped waiter can leave a
+        // read in flight without publishing a revision after it returns.
+        *current = wait_for_request(call, move |gate| {
+            let reader = ManagedReads::pinned(connection, candidate.identity().clone());
+            candidate.refresh(gate.call(), &reader, &scopes)?;
+            Ok(candidate)
+        })?;
+        Ok(())
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_inventory_set_snapshot(
+    set: Option<&InventorySetHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<InventorySnapshotHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        with_call_budget(call, "inventory set snapshot", |call| {
+            let set = InventorySetHandle::lock(set)?;
+            Ok(InventorySnapshotHandle::new(set.snapshot(call)?))
+        })
+    })
+}
+
+/// Copies one retained collection and its original observation time.
+/// # Safety
+/// The strings in the scope must be readable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_inventory_set_projection(
+    set: Option<&InventorySetHandle>,
+    scope: Option<&CInventoryScope>,
+    out: Out<'_, Option<Box<InventoryHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let scope = scope.ok_or_else(|| invalid("missing inventory scope"))?;
+        // SAFETY: the caller supplies readable scope strings.
+        let scope = unsafe { scope.owned()? };
+        let set = InventorySetHandle::lock(set)?;
+        let projection = set.projection(&scope).ok_or_else(|| {
+            Problem::new(
+                Class::NotFound,
+                "bigip.inventory.scope",
+                "inventory scope was not captured",
+            )
+        })?;
+        Ok(InventoryHandle::from(projection.clone()))
+    })
 }
 
 /// Assembles projected captures without making device requests.
@@ -192,9 +385,10 @@ pub unsafe extern "C" fn bigip_inventory_snapshot_new(
                 })
                 .collect::<super::error::Outcome<Vec<_>>>()?;
             let projected = ProjectedSnapshot::new(call, captures)?;
-            let view = ViewHandle::new(projected.snapshot().view());
+            let snapshot = InventorySnapshotHandle::new(Arc::new(projected));
+            snapshot.view();
             call.check()?;
-            Ok(InventorySnapshotHandle { projected, view })
+            Ok(snapshot)
         })
     })
 }
@@ -206,7 +400,7 @@ pub extern "C" fn bigip_inventory_snapshot_free(_: Option<Box<InventorySnapshotH
 pub extern "C" fn bigip_inventory_snapshot_view(
     snapshot: Option<&InventorySnapshotHandle>,
 ) -> Option<&ViewHandle> {
-    snapshot.map(|snapshot| &snapshot.view)
+    snapshot.map(InventorySnapshotHandle::view)
 }
 
 /// The outcome of a link lookup in a pinned view.
@@ -241,7 +435,7 @@ pub unsafe extern "C" fn bigip_inventory_snapshot_link<'a>(
         link = match snapshot.projected.snapshot().link(&source.key, field) {
             Ok(object) => {
                 let key = KeyHandle::new(object.reference().clone());
-                observation = bigip_view_get(Some(&snapshot.view), Some(&key));
+                observation = bigip_view_get(Some(snapshot.view()), Some(&key));
                 if observation.is_none() {
                     return Err(invalid("inventory link target has no observation"));
                 }

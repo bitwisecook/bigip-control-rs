@@ -168,6 +168,27 @@ int main() {
     }
     assert(duplicate);
 
+    const auto refresh_views = [&] {
+        auto set = [&] {
+            const auto driver = bigip::Driver::rest(Connection::exchange(device));
+            return driver.inventory_set({{"site", "ltm/monitor/http", "Common", {"interval"}, 2, 2}});
+        }();
+        const bigip::InventoryScope monitors{"ltm/monitor/http", "Common"};
+        const auto projection = set.projection(monitors);
+        assert(projection.size() == 2 && projection.member() == "machineId:lab");
+        auto before = set.snapshot();
+        set.refresh({});
+        const bigip::InventoryQuery query{"ltm/monitor/http", "Common"};
+        assert(before.scan(query).shares_revision(set.snapshot().scan(query)));
+        set.refresh({monitors});
+        return std::make_pair(std::move(before), set.snapshot());
+    }();
+    const bigip::InventoryQuery refresh_query{"ltm/monitor/http", "Common"};
+    const auto before_refresh = refresh_views.first.scan(refresh_query);
+    const auto after_refresh = refresh_views.second.scan(refresh_query);
+    assert(!before_refresh.shares_revision(after_refresh));
+    assert(before_refresh.page(2).size() == 2 && after_refresh.page(2).size() == 2);
+
     assert(device.use_count() == 1); // the library released the driver
     bool refused = false;
     try {

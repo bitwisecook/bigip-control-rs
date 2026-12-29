@@ -5948,8 +5948,6 @@ scope = "Replace selected projected collections from a pinned member and publish
 owner = "SDK observation integration"
 
 [parity_contract.open]
-c = "Expose the scoped inventory refresh handle through the native ABI."
-cpp = "Expose retained collection refresh through the C++ adaptor."
 go = "Expose retained collection refresh through the Go adaptor."
 python = "Expose retained collection refresh through PyO3."
 ruby = "Expose retained collection refresh through the Ruby extension."
@@ -5966,3 +5964,15 @@ symbol = "ProjectedInventorySet::refresh"
 source = "crates/adaptor/src/inventory/refresh.rs"
 fixture = "crates/adaptor/tests/managed_rest.rs"
 manual = "docs/design/api/adaptor.html#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.c]
+symbol = "bigip_inventory_set_refresh"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/transport/driver_test.c"
+manual = "bindings/c/docs/index.md#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.cpp]
+symbol = "InventorySet::refresh"
+source = "bindings/cpp/bigip/driver.hpp"
+fixture = "bindings/cpp/tests/transport/driver_test.cpp"
+manual = "bindings/cpp/docs/read-a-snapshot.md#refresh-selected-inventory-collections"

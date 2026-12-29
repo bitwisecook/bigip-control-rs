@@ -134,3 +134,24 @@ released. Use it with its original scan. The page owns its observations.
 `InventoryScan::has_coverage` reports source coverage separately from page
 exhaustion. A projected REST snapshot can exhaust its pages with unknown
 collection coverage.
+
+## Refresh selected inventory collections
+
+Capture a fixed plan using `driver.inventory_set(requests)`. The returned
+`InventorySet` owns the connection and verifies the original member and build
+on subsequent reads. Pass the affected collection scopes to `refresh`. Use
+`projection` when you need the observation time for one collection.
+
+```cpp
+auto inventory = driver.inventory_set({
+    {"east-a", "ltm/pool", "Common", {"description"}},
+    {"east-a", "ltm/virtual", "Common", {"default-pool"}},
+});
+auto before = inventory.snapshot();
+inventory.refresh({{"ltm/pool", "Common"}});
+auto after = inventory.snapshot();
+```
+
+`before` and any scan opened from it retain their original revision. The
+virtual-server collection keeps its original observation time. If refresh
+throws, the set still exposes its previous revision.

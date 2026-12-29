@@ -46,10 +46,10 @@ struct Collection {
 /// inventory read replaces observations. The owner groups related scopes,
 /// such as the two partitions of a move, in one refresh. Untouched collections
 /// keep their original capture time and field evidence.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct ProjectedInventorySet {
     identity: DeviceIdentity,
-    collections: BTreeMap<InventoryScope, Collection>,
+    collections: BTreeMap<InventoryScope, Arc<Collection>>,
     revision: Revision,
     view: OnceLock<Arc<ProjectedSnapshot>>,
 }
@@ -93,7 +93,7 @@ impl ProjectedInventorySet {
         for (scope, request) in plan {
             call.check()?;
             let capture = reader.inventory(call, &request)?;
-            collections.insert(scope, Collection { request, capture });
+            collections.insert(scope, Arc::new(Collection { request, capture }));
         }
         call.check()?;
         Ok(Self {
@@ -166,10 +166,10 @@ impl ProjectedInventorySet {
             let capture = reader.inventory(call, request)?;
             replacements.push((
                 scope.clone(),
-                Collection {
+                Arc::new(Collection {
                     request: request.clone(),
                     capture,
-                },
+                }),
             ));
         }
         call.check()?;

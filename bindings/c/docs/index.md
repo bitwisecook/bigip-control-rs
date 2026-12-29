@@ -588,6 +588,20 @@ Page exhaustion and collection coverage are separate. Check
 `bigip_inventory_scan_has_coverage` before interpreting a missing row as
 absence. Projected REST snapshots give no such coverage.
 
+### Refresh selected inventory collections
+
+Pass a fixed array of distinct requests to `bigip_driver_inventory_set`. The
+set retains the REST connection, member and running build. Use
+`bigip_inventory_set_refresh` with the exact kinds and partitions affected by
+an audit hint. The set publishes a new revision after all selected reads
+succeed. A failed or cancelled refresh retains the previous revision.
+
+Use `bigip_inventory_set_snapshot` for local scans and links, or
+`bigip_inventory_set_projection` for one collection's rows and capture time.
+Free each returned handle with its matching free function. Previously
+returned snapshots and projections remain usable after refresh and after
+`bigip_inventory_set_free`. A continuation still belongs to its original scan.
+
 ## Sample a connection table
 
 A REST driver reads the connections to a listener port. The sample contains the

@@ -444,6 +444,38 @@ size_t bigip_rest_inventory_count(const bigip_rest_inventory *inventory);
 const bigip_observation *bigip_rest_inventory_at(const bigip_rest_inventory *inventory, size_t index);
 /** An immutable discovery snapshot assembled from projected REST captures. */
 typedef struct bigip_inventory_snapshot bigip_inventory_snapshot;
+typedef struct bigip_inventory_set bigip_inventory_set;
+
+/** An exact collection in the set's original plan. */
+typedef struct {
+    const char *kind;
+    const char *partition;
+} bigip_inventory_scope;
+
+/** Captures distinct collections from one REST member and retains the connection.
+ * The driver and providers can be freed once this call returns. Free the set with
+ * bigip_inventory_set_free(). Existing snapshots and projections own their evidence.
+ */
+bigip_result bigip_driver_inventory_set(const bigip_driver *driver, const bigip_providers *providers,
+                                        const bigip_rest_inventory_request *requests, size_t count,
+                                        const bigip_call *call, bigip_inventory_set **set, bigip_error **error);
+void bigip_inventory_set_free(const bigip_inventory_set *set);
+
+/** Refreshes exactly the named scopes. Repeated scopes are read once.
+ * An empty input does no I/O. Failed or cancelled refreshes leave the prior revision
+ * intact. Overlapping calls on a busy set fail. Keep the set alive during every call.
+ */
+bigip_result bigip_inventory_set_refresh(const bigip_inventory_set *set, const bigip_inventory_scope *scopes,
+                                         size_t count, const bigip_call *call, bigip_error **error);
+
+/** Returns an owned immutable snapshot of the current revision without device I/O. */
+bigip_result bigip_inventory_set_snapshot(const bigip_inventory_set *set, const bigip_call *call,
+                                          bigip_inventory_snapshot **snapshot, bigip_error **error);
+
+/** Returns an owned copy of one retained collection without device I/O. */
+bigip_result bigip_inventory_set_projection(const bigip_inventory_set *set, const bigip_inventory_scope *scope,
+                                            bigip_rest_inventory **inventory, bigip_error **error);
+
 
 /** Assemble captures from one authority and one physical member/build, without I/O.
  * Captures keep their ownership. The snapshot can outlive every input.
