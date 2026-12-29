@@ -5763,6 +5763,12 @@ source = "bindings/js/adaptor/tls-rollout.mts"
 fixture = "bindings/js/test/adaptor/tls-rollout.test.mjs"
 manual = "bindings/js/README.md#verify-a-fleet-tls-rollout"
 
+[parity_contract.bindings.ruby]
+symbol = "BigIP::TLSRollout.verify"
+source = "bindings/ruby/lib/bigip/adaptor/tls_rollout.rb"
+fixture = "bindings/ruby/test/adaptor/tls_rollout_test.rb"
+manual = "bindings/ruby/docs/adaptor.md#verify-a-fleet-tls-rollout"
+
 [[parity_contract]]
 id = "execution.preview"
 layer = "Execution"

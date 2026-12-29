@@ -83,6 +83,20 @@ server through its client SSL profile to the certificate and the key, with no mo
 A link to an object that is not in the view raises BigIP::NotLoadedError. To see each link
 without an error, use the method +links+ of an object.
 
+== Verify a fleet TLS rollout
+
+Use {BigIP::TLSRollout.verify}[rdoc-ref:BigIP::TLSRollout.verify] with an approved
+request, a configuration inventory and independent handshake evidence. Each
+path identifies the member, qualified listener and selector. Give a default
+profile path no server name, and still supply its reviewed verification name.
+
+  report = BigIP::TLSRollout.verify(request, inventory: inventory, handshakes: proofs, now: Time.now.to_i)
+  held_paths = report.selections.reject { |selection| selection.status == :verified }
+
+A rollout can be held when a selector serves a fallback despite correct
+configuration. Check +report.complete?+ and inspect fleet-wide +scope_holds+
+and each path's +status+. The verifier makes no device requests.
+
 == Parse BIG-IP endpoints
 
 This example parses endpoint strings from a configuration. An IP address is an

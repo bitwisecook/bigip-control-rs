@@ -365,3 +365,25 @@ Check `complete?` before treating an empty inventory as absence. A refused kind
 has a source diagnostic when kept in a partial view. Each file has an exact
 UTC `Time` or a typed unavailable reason. The report describes the configured
 file and any file-level expiry for a bundle.
+
+## Verify a fleet TLS rollout
+
+Use `BigIP::TLSRollout.verify` with the approved request, observed configuration
+inventory and independent handshakes. Each path names the physical member,
+qualified listener and selection route. For a default-profile path without
+SNI, set `selector: :default_profile` and omit `server_name`. Supply the
+reviewed verification name for each path, including a default-profile path.
+Use whole Unix seconds as integers for observation times and evaluation.
+
+```ruby
+require "bigip"
+
+report = BigIP::TLSRollout.verify(request, inventory: inventory, handshakes: proofs, now: Time.now.to_i)
+held_paths = report.selections.reject { |selection| selection.status == :verified }
+```
+
+A matching configured leaf can still produce `:wrong_served_leaf` when the
+listener serves a fallback. Check `report.complete?` before completing the
+rollout. `scope_holds` contains fleet-wide reasons to hold and `selections`
+reports each path in request order. Verification uses the supplied evidence
+in the native SDK and makes no device requests.
