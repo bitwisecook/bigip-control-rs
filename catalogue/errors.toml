@@ -1497,6 +1497,12 @@ facts = { class = "internal", advice = "operator-action", template = "a fault in
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.python.tls-rollout.argument"
+facts = { class = "invalid", advice = "never", template = "invalid TLS rollout argument" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.qualify.capability"
 facts = { class = "unsupported", advice = "never", template = "" }
 
