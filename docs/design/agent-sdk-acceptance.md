@@ -150,6 +150,18 @@ from Support Tool were verified. Repeat the connected SDK checks on one
 immutable deployment that includes the current staged components.
 [RC7 live image and execution evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/63c4d5ce7fee980ca4d76dc5378cbdff8afee5c0/docs/rc7-live-lab-evidence.json)
 
+The RC8 archive passed packaged Helm and Chrome checks in an isolated
+K3s namespace. A separate live promotion matched ten RC8 image bases and
+retained the staged overlays. Management checks passed on lab1–3. One
+approved lab1 write reached verified state and advanced the Iggy consumer
+from offset 9 to 10. The isolated packaged static origin ran as the
+expected non-root identity, returned the browser Wasm asset on GET and
+HEAD, and returned 404 for hidden and missing paths. The hosted static
+origin job was queued at promotion. Keep the static-serving check, the
+browser SDK runtime replay and live device-carrier acceptance distinct.
+[RC8 packaged fixture](https://github.com/bitwisecook/bigip-estate-reference/blob/d0c9cffade08ae6500fc0547cb0a1ec68be45f0d/docs/rc8-k3s-evidence.json)
+· [RC8 live regression and static-origin receipt](https://github.com/bitwisecook/bigip-estate-reference/blob/d0c9cffade08ae6500fc0547cb0a1ec68be45f0d/docs/rc8-live-lab-evidence.json)
+
 ## Published Rust traffic reads
 
 The reference consumer at SDK main `c5441fcc24562ef65e1d46fbd0d0144195c9f8d665abba4e05fe13bda4436987`
@@ -276,9 +288,8 @@ settlement. Qualify the current staged overlays in an immutable release.
 On lab2, AS3 3.56.0 returned HTTP 422 after an authenticated HTTPS request
 and again after the documented management service restart. The declaration
 and realised member digests were unchanged. A read of the exact tenant's
-historical task classified the internal AS3 authentication denial. A
-supported AS3 update and successful live membership change and cleanup
-remain open.
+historical task classified the internal AS3 authentication denial. In-place membership update and provider-native deletion remain open for
+this path.
 [Lab2 task and restart evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/7fab0057ec6c937ca8d817addd1cfba269b29801/docs/lab2-as3-provider-receipt-evidence.json)
 
 An isolated K3s fixture, running the candidate worker with the RC6
@@ -296,9 +307,11 @@ a late HTTP 422 and recovery after independent readback. The direct API and
 browser access to worker routes were refused. Chrome separately replayed
 lab2's historical, identity-checked receipt in an isolated ledger. A fresh
 current-tenant dry-run on lab2 repeated the denial and preserved the
-original declaration and realised membership. A supported AS3 package
-and checksum, a successful physical update, independent observation and
-cleanup remain open.
+original declaration and realised membership. In a later replacement
+drill, TMOS refused a listener outside the AS3 pool partition and the
+old ingress stayed active. Scoped AS3 deletion again returned 422.
+The corrected listener then passed a dry run inside its declaration.
+[Listener and provider-native deletion evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/d0c9cffade08ae6500fc0547cb0a1ec68be45f0d/docs/lab2-as3-wave-evidence.json)
 [Browser and lab2 receipt evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/63c4d5ce7fee980ca4d76dc5378cbdff8afee5c0/docs/membership-browser-evidence.json)
 
 For the published SDK replay, bind each task observation to the exact
@@ -320,8 +333,22 @@ The original response completed through lab2. The worker verified entry
 only after a fresh zero count, then released the window. Scratch cleanup
 was verified. The public SDK replay should preserve the exact upstream and
 member identity and distinguish unavailable counts from observed zero.
-The physical replacement admission wave remains a separate requirement.
-[Held-drain device and worker evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/e9bfa2004e0d4060e9758a9efe29b5ec405487ea/docs/lab123-held-drain-evidence.json)
+[Held-drain device and worker evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/d0c9cffade08ae6500fc0547cb0a1ec68be45f0d/docs/lab123-held-drain-evidence.json)
+
+Separate physical replacement waves used lab1 upstream, lab3 as the
+source and lab2 as the replacement. Both native and AS3 waves held the
+existing path while lab2 was offline. Each verified replacement readiness
+before disabling the old ingress, then verified HTTP 200, the replacement
+member counter and drain before maintenance entry. The AS3 listener
+belonged to the approved declaration. Its scratch tenant was retired by
+checkpoint restore with matching saved configuration and pre-existing
+AS3 declaration digests, and positive absence of the scratch declaration,
+pool and virtual. Provider-native deletion still needs qualification.
+Replay both engines through the public SDK and exercise failure-domain
+independence, interrupted failover, ConfigSync and independent owner
+readback on the affected traffic groups.
+[Native replacement and drain](https://github.com/bitwisecook/bigip-estate-reference/blob/d0c9cffade08ae6500fc0547cb0a1ec68be45f0d/docs/lab123-replacement-evidence.json)
+· [AS3 replacement and checkpoint cleanup](https://github.com/bitwisecook/bigip-estate-reference/blob/d0c9cffade08ae6500fc0547cb0a1ec68be45f0d/docs/lab123-as3-replacement-evidence.json)
 
 A single recovered Pebble DNS-01 order supplied the new leaf for four SNI
 and reviewed iRule selectors across lab1 and lab2. Both devices reported
