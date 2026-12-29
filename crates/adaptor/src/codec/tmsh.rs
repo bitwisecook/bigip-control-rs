@@ -33,6 +33,7 @@ use crate::port::{
 };
 use crate::{Batch, DeviceIdentity, Native, ReadPlan, Source};
 
+pub(crate) mod connections;
 mod counters;
 mod device_groups;
 pub(crate) mod device_step;

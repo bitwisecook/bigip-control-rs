@@ -425,6 +425,36 @@ or selector evidence is ambiguous. The one-shot probe still closes its
 connection before returning. The [binding coverage manifest](../../bindings/coverage.toml)
 tracks the scoped Rust transport entry point separately as `transport.tls-inspection`.
 
+### Match an exact client-side TCP tuple
+
+Use `bigip_control::stats::tmsh::TmshSamples` with the enrolled physical
+member and running build. From a verified live TLS connection, pass the
+two socket addresses and the reviewed BIG-IP route domain to
+`TcpTuple::from_sockets`. Pass the remaining inspection budget to the
+management read.
+
+```rust,ignore
+let sampler = TmshSamples::pinned(tmsh_connection, enrolled_member);
+let query = TcpTuple::from_sockets(live.local_addr(), live.peer_addr(), route_domain)?;
+let sample = sampler.exact_tcp_connection(&Call::within(live.remaining()?), query)?;
+```
+
+All four client-side fields and the TCP protocol are sent as appliance-side
+filters. The SDK reads the self-device base MAC and running build before and
+after the query. A zero-record footer establishes absence for this query.
+A unique row preserves the source after translation and the backend when
+tmsh supplies them. A multi-row result is ambiguous. Missing footers,
+unexpected rows, and replies outside the 64 KiB decoding limit return an
+integrity error. The parser accepts the brief table's client and server
+columns and record count. [F5 tmsh connection reference](https://clouddocs.f5.com/cli/tmsh-reference/v16/modules/sys/sys_connection.html)
+· [F5 brief connection-table example](https://clouddocs.f5.com/ipsec-tsg/main/general_config.html)
+
+Check traffic-group ownership before and after the sample independently.
+Mirrored connections can appear in the table. The user of the sample must
+also account for address translation ahead of BIG-IP when comparing the live
+socket tuple. The SDK loopback fixture exercises the exact native read path
+with a recorded carrier. A repeat on the live BIG-IP carriers remains open.
+
 ### Read configured expiry
 
 Use `bigip_control::tls::certificate_expiry_inventory` on each member's

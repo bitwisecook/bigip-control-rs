@@ -1,0 +1,318 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+use std::{
+    collections::VecDeque,
+    io::{self, Read, Write},
+    net::TcpListener,
+    sync::{Arc, Mutex, mpsc},
+    time::Duration,
+};
+
+use bigip_control::{
+    Call, Class, DeviceIdentity, Problem,
+    stats::tmsh::{TcpMatch, TcpTuple, TmshSamples},
+    transport::{TmshCarrier, TmshReply, TmshRequest},
+};
+
+const MEMBERS: &str = "list /cm device recursive self-device base-mac";
+const VERSION: &str = "show sys version";
+const MAC: &str = "02:00:00:00:00:01";
+const PEER_MAC: &str = "02:00:00:00:00:02";
+const QUERY: &str = "show sys connection cs-client-addr 192.0.2.1%0 cs-client-port 51000 cs-server-addr 192.0.2.2%0 cs-server-port 443 protocol tcp";
+const QUERY_V6: &str = "show sys connection cs-client-addr 2001:db8::1%12 cs-client-port 51000 cs-server-addr 2001:db8::2%12 cs-server-port 443 protocol tcp";
+const EMPTY: &str = "Sys::Connections\nTotal records returned: 0\n";
+const ROW: &str =
+    "192.0.2.1:51000 192.0.2.2:443 198.51.100.10:62000 198.51.100.20:8443 tcp 6 (tmm: 1) none";
+const NO_BACKEND: &str =
+    "192.0.2.1:51000 192.0.2.2%0:443 any6.any any6.any tcp 0 (slot/tmm: 1/2) none none";
+
+#[derive(Clone, Default)]
+struct Recorded(Arc<Mutex<VecDeque<(String, TmshReply)>>>);
+
+impl Recorded {
+    fn push(&self, command: &str, body: impl Into<String>) {
+        self.0.lock().unwrap().push_back((
+            command.into(),
+            TmshReply {
+                stdout: body.into(),
+                stderr: String::new(),
+                exit: Some(0),
+            },
+        ));
+    }
+
+    fn member(&self, mac: &str, build: &str) {
+        self.push(
+            MEMBERS,
+            format!("cm device /Common/local {{\n    base-mac {mac}\n    self-device true\n}}\n"),
+        );
+        self.push(
+            VERSION,
+            format!("Sys::Version\nMain Package\n  Version  21.1.0.4\n  Build    {build}\n"),
+        );
+    }
+
+    fn done(&self) {
+        assert_eq!(self.0.lock().unwrap().len(), 0, "required read was skipped");
+    }
+}
+
+impl TmshCarrier for Recorded {
+    fn run(&self, _: &Call, _: &TmshRequest) -> Result<TmshReply, Problem> {
+        panic!("exact connection evidence must use the read carrier");
+    }
+
+    fn run_read(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        let (command, reply) = self
+            .0
+            .lock()
+            .unwrap()
+            .pop_front()
+            .expect("unexpected native read");
+        assert_eq!(request.command.as_deref(), Some(command.as_str()));
+        assert!(request.input.is_none() && !request.secret);
+        Ok(reply)
+    }
+}
+
+fn expected() -> DeviceIdentity {
+    DeviceIdentity {
+        member: format!("baseMac:{MAC}"),
+        version: "21.1.0.4".into(),
+        build: "0.0.3".into(),
+    }
+}
+
+fn tuple() -> TcpTuple {
+    TcpTuple::from_sockets(
+        "192.0.2.1:51000".parse().unwrap(),
+        "192.0.2.2:443".parse().unwrap(),
+        0,
+    )
+    .unwrap()
+}
+
+fn reply(rows: &[&str]) -> String {
+    format!(
+        "Sys::Connections\n{}\nTotal records returned: {}\n",
+        rows.join("\n"),
+        rows.len()
+    )
+}
+
+#[test]
+fn the_exact_ipv4_lookup_preserves_both_legs_and_brackets_member_identity() {
+    let carrier = Recorded::default();
+    carrier.member(MAC, "0.0.3");
+    carrier.push(QUERY, reply(&[ROW]));
+    carrier.member(MAC, "0.0.3");
+    let sample = TmshSamples::pinned(carrier.clone(), expected())
+        .exact_tcp_connection(&Call::new(), tuple())
+        .unwrap();
+    assert_eq!(sample.device, expected());
+    assert_eq!(sample.query, tuple());
+    let TcpMatch::Unique(row) = sample.result else {
+        panic!("expected exactly one row")
+    };
+    assert_eq!(row.client_side.client, "192.0.2.1:51000".parse().unwrap());
+    assert_eq!(row.client_side.listener, "192.0.2.2:443".parse().unwrap());
+    assert_eq!(
+        row.translated_source,
+        Some("198.51.100.10:62000".parse().unwrap())
+    );
+    assert_eq!(row.origin, Some("198.51.100.20:8443".parse().unwrap()));
+    carrier.done();
+}
+
+#[test]
+fn the_exact_ipv6_lookup_preserves_the_explicit_route_domain() {
+    let carrier = Recorded::default();
+    carrier.member(MAC, "0.0.3");
+    carrier.push(QUERY_V6, reply(&[
+        "2001:db8::1%12.51000 2001:db8::2%12.443 2001:db8:1::1%25.51000 2001:db8:1::2%25.8443 tcp 5 (slot/tmm: 1/3) none",
+    ]));
+    carrier.member(MAC, "0.0.3");
+    let query = TcpTuple::from_sockets(
+        "[2001:db8::1]:51000".parse().unwrap(),
+        "[2001:db8::2]:443".parse().unwrap(),
+        12,
+    )
+    .unwrap();
+    let result = TmshSamples::pinned(carrier.clone(), expected())
+        .exact_tcp_connection(&Call::new(), query)
+        .unwrap()
+        .result;
+    let TcpMatch::Unique(row) = result else {
+        panic!("expected one IPv6 row")
+    };
+    assert_eq!(row.client_side, query);
+    assert_eq!(row.origin.unwrap().address.route_domain, Some(25));
+    carrier.done();
+}
+
+#[test]
+fn zero_rows_and_ambiguous_rows_are_distinct_from_an_undecided_server_leg() {
+    for (response, expected_match) in [
+        (EMPTY.to_owned(), TcpMatch::Absent),
+        (reply(&[ROW, ROW]), TcpMatch::Ambiguous { count: 2 }),
+        (
+            reply(&[NO_BACKEND]),
+            TcpMatch::Unique(bigip_control::stats::tmsh::TcpConnection {
+                client_side: TcpTuple {
+                    client: "192.0.2.1:51000".parse().unwrap(),
+                    listener: "192.0.2.2%0:443".parse().unwrap(),
+                },
+                translated_source: None,
+                origin: None,
+            }),
+        ),
+    ] {
+        let carrier = Recorded::default();
+        carrier.member(MAC, "0.0.3");
+        carrier.push(QUERY, response);
+        carrier.member(MAC, "0.0.3");
+        let sample = TmshSamples::pinned(carrier.clone(), expected())
+            .exact_tcp_connection(&Call::new(), tuple())
+            .unwrap();
+        assert_eq!(sample.result, expected_match);
+        carrier.done();
+    }
+}
+
+#[test]
+fn incomplete_malformed_broadened_and_excessive_replies_hold() {
+    for response in [
+        format!("Sys::Connections\n{ROW}\n"),
+        format!("Sys::Connections\n{ROW}\nTotal records returned: 0\n"),
+        format!("Sys::Connections\n{ROW}\nTotal records returned: 2\n"),
+        format!("{EMPTY}read truncated\n"),
+        EMPTY.replace("Sys::Connections", "Sys::Persistent Connections"),
+        reply(&[&ROW.replace(":51000", ":51001")]),
+        reply(&[&ROW.replace("192.0.2.2:443", "192.0.2.3:443")]),
+        reply(&[&ROW.replace("192.0.2.1:51000", "192.0.2.1%12:51000")]),
+        reply(&[&ROW.replace("192.0.2.2:443", "192.0.2.2:8443")]),
+        reply(&[&ROW.replace("192.0.2.1:51000", "192.0.2.4:51000")]),
+        reply(&[&ROW.replace(" tcp ", " udp ")]),
+        reply(&[&ROW.replace("1) none", "1")]),
+        reply(&[&ROW.replace("198.51.100.20:8443", "/other/198.51.100.20:8443")]),
+        format!("{}{EMPTY}", " ".repeat(65_536)),
+    ] {
+        let carrier = Recorded::default();
+        carrier.member(MAC, "0.0.3");
+        carrier.push(QUERY, response);
+        let problem = TmshSamples::pinned(carrier.clone(), expected())
+            .exact_tcp_connection(&Call::new(), tuple())
+            .unwrap_err();
+        assert_eq!(problem.code, "bigip.stats.connection-reply");
+        assert_eq!(problem.class, Class::Integrity);
+        carrier.done();
+    }
+}
+
+#[test]
+fn changed_identity_and_unscoped_requests_hold_before_a_sample_is_released() {
+    for (before, after) in [
+        (Some(PEER_MAC), None),
+        (None, Some((PEER_MAC, "0.0.3"))),
+        (None, Some((MAC, "0.0.4"))),
+    ] {
+        let carrier = Recorded::default();
+        carrier.member(before.unwrap_or(MAC), "0.0.3");
+        if let Some((mac, build)) = after {
+            carrier.push(QUERY, EMPTY);
+            carrier.member(mac, build);
+        }
+        let problem = TmshSamples::pinned(carrier.clone(), expected())
+            .exact_tcp_connection(&Call::new(), tuple())
+            .unwrap_err();
+        assert_eq!(problem.code, "bigip.device.identity-changed");
+        carrier.done();
+    }
+    let carrier = Recorded::default();
+    let sampler = TmshSamples::pinned(carrier.clone(), expected());
+    for candidate in ["0.0.0.0%0:51000", "192.0.2.1%0:0", "192.0.2.1:51000"] {
+        let query = TcpTuple {
+            client: candidate.parse().unwrap(),
+            ..tuple()
+        };
+        let problem = sampler
+            .exact_tcp_connection(&Call::new(), query)
+            .unwrap_err();
+        assert_eq!(problem.class, Class::Invalid);
+    }
+    assert!(
+        TcpTuple::from_sockets(
+            "[fe80::1%2]:51000".parse().unwrap(),
+            "[fe80::2%2]:443".parse().unwrap(),
+            12
+        )
+        .is_err()
+    );
+    carrier.done();
+}
+
+#[test]
+fn a_live_verified_socket_drives_the_member_pinned_query() {
+    use bigip_control::transport::https::{CaCertificates, handshake};
+    use rustls::pki_types::PrivateKeyDer;
+
+    let leaf = rcgen::generate_simple_self_signed(vec!["localhost".into()]).unwrap();
+    let roots = CaCertificates::from_pem(leaf.cert.pem()).unwrap();
+    let config = Arc::new(
+        rustls::ServerConfig::builder()
+            .with_no_client_auth()
+            .with_single_cert(
+                vec![leaf.cert.der().clone()],
+                PrivateKeyDer::Pkcs8(leaf.signing_key.serialize_der().into()),
+            )
+            .unwrap(),
+    );
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let destination = listener.local_addr().unwrap();
+    let (observed, server_tuple) = mpsc::channel();
+    let server = std::thread::spawn(move || {
+        let (tcp, client) = listener.accept().unwrap();
+        tcp.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
+        tcp.set_write_timeout(Some(Duration::from_secs(3))).unwrap();
+        observed.send((client, destination)).unwrap();
+        let mut tls = rustls::StreamOwned::new(rustls::ServerConnection::new(config).unwrap(), tcp);
+        let mut confirmed = [0];
+        tls.read_exact(&mut confirmed).unwrap();
+        assert_eq!(confirmed, [b'Y']);
+    });
+
+    let (_, sample) = handshake::with_verified_connection(
+        destination,
+        "localhost",
+        handshake::Sni::Send,
+        &roots,
+        Duration::from_secs(3),
+        |live| -> io::Result<_> {
+            let (client, listener) = server_tuple.recv_timeout(live.remaining()?).unwrap();
+            let query = TcpTuple::from_sockets(live.local_addr(), live.peer_addr(), 0).unwrap();
+            let carrier = Recorded::default();
+            carrier.member(MAC, "0.0.3");
+            carrier.push(
+                &format!(
+                    "show sys connection cs-client-addr {}%0 cs-client-port {} cs-server-addr {}%0 cs-server-port {} protocol tcp",
+                    client.ip(), client.port(), listener.ip(), listener.port(),
+                ),
+                reply(&[&format!("{client} {listener} any6.any any6.any tcp 0 (tmm: 1) none")]),
+            );
+            carrier.member(MAC, "0.0.3");
+            let sample = TmshSamples::pinned(carrier.clone(), expected())
+                .exact_tcp_connection(&Call::within(live.remaining()?), query)
+                .unwrap();
+            assert!(matches!(sample.result, TcpMatch::Unique(_)));
+            carrier.done();
+            // The same protected session is still usable after the appliance read.
+            live.write_all(b"Y")?;
+            live.flush()?;
+            Ok(sample)
+        },
+    )
+    .unwrap();
+    assert_eq!(sample.device, expected());
+    server.join().unwrap();
+}

@@ -5647,6 +5647,33 @@ tcl = "Expose the scoped verified connection and inspection callback."
 wasm = "Native socket access required. The browser evaluates evidence supplied by an approved vantage."
 
 [[parity_contract]]
+id = "adaptor.exact-tcp-connection"
+layer = "Adaptor"
+rust = "rust:stats::tmsh::TmshSamples::exact_tcp_connection"
+scope = "Read the exact client-side TCP tuple with physical member verification, complete reply and separate absent, unique and ambiguous outcomes."
+owner = "SDK transport integration"
+
+[parity_contract.bindings.rust]
+symbol = "stats::tmsh::TmshSamples::exact_tcp_connection"
+source = "crates/adaptor/src/codec/tmsh/connections.rs"
+fixture = "crates/control/tests/exact_connection.rs"
+manual = "docs/design/agent-sdk-acceptance.md#match-an-exact-client-side-tcp-tuple"
+
+[parity_contract.open]
+c = "Expose the exact member-pinned connection tuple read."
+cpp = "Expose the exact member-pinned connection tuple read."
+go = "Expose the exact member-pinned connection tuple read."
+python = "Expose the exact member-pinned connection tuple read."
+javascript = "Expose the exact member-pinned connection tuple read."
+typescript = "Expose the exact member-pinned connection tuple read."
+ruby = "Expose the exact member-pinned connection tuple read."
+swift = "Expose the exact member-pinned connection tuple read."
+java = "Expose the exact member-pinned connection tuple read."
+kotlin = "Expose the exact member-pinned connection tuple read."
+tcl = "Expose the exact member-pinned connection tuple read."
+wasm = "Native tmsh read requires a trusted host carrier."
+
+[[parity_contract]]
 id = "transport.tmsh-over-bash"
 layer = "Transport"
 rust = "rust:transport::Connection::tmsh_over_bash"

@@ -6,7 +6,7 @@
 # Each module of the catalogue, and its classes with their kinds. model/kinds.tcl reads it.
 
 namespace eval ::bigip::model {
-    variable catalogue sha256:e2ec71719a8cf4d2c53ad91dd349d15b8aa5ebfad90d76ed0a2f449b9937b2b7
+    variable catalogue sha256:1517525b5ba4fd1069fd6e17f604ec733c651c4520443be28155fa0e8de97588
     variable modules {
         access {
             AddressspaceDiscover access/addressspace/discover

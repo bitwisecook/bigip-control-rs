@@ -1743,6 +1743,12 @@ facts = { class = "any", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.stats.connection-reply"
+facts = { class = "integrity", advice = "operator-action", template = "the connection reply is incomplete, exceeds the limit, or disagrees with the exact query" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.stats.merge"
 facts = { class = "integrity", advice = "operator-action", template = "" }
 
