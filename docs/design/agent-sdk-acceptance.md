@@ -360,8 +360,16 @@ coverage and the observation's freshness distinct in the public SDK replay.
 Missing or mismatched selector evidence must hold completion and preserve
 the original order for recovery. Separate read-only inventory returned
 configured expiry on all three devices and did not perform handshakes.
-[Renewal and wrong-leaf hold evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/e9bfa2004e0d4060e9758a9efe29b5ec405487ea/docs/fleet-renewal-evidence.json)
-· [Configured expiry evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/e9bfa2004e0d4060e9758a9efe29b5ec405487ea/docs/lab123-expiry-evidence.json)
+[Renewal and wrong-leaf hold evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/f2bad985985006f4276c95e129e649d274f69ae3/docs/fleet-renewal-evidence.json)
+· [Configured expiry evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/f2bad985985006f4276c95e129e649d274f69ae3/docs/lab123-expiry-evidence.json)
+
+Use `bigip_control::tls::certificate_expiry_inventory` on each member's
+certificate-file view. The Rust projection preserves the view authority, the
+certificate inventory's coverage, and a typed expiry result per file. For a
+bundle it reports the expiry on the file object. Per-certificate detail
+remains available through `tls::certificates`. Require expiry for each file
+under review independently of inventory coverage. Verify the served leaf
+separately before completing a rollout.
 
 ## Ownership and evidence
 

@@ -5630,6 +5630,19 @@ fixture = "bindings/kotlin/examples/adaptor/BigipCertificatePath.kt"
 manual = "bindings/kotlin/docs/getting-started.html#follow-the-listeners-tls-configuration"
 
 [[parity_contract]]
+id = "adaptor.certificate-expiry-inventory"
+layer = "Adaptor"
+rust = "rust:tls::certificate_expiry_inventory"
+scope = "Project configured certificate file expiry from one view with authority, observation time, inventory coverage and typed per-file evidence."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.rust]
+symbol = "tls::certificate_expiry_inventory"
+source = "crates/adaptor/src/tls.rs"
+fixture = "crates/adaptor/tests/tls.rs"
+manual = "docs/design/agent-sdk-acceptance.md"
+
+[[parity_contract]]
 id = "execution.preview"
 layer = "Execution"
 rust = "rust:blocking::Transaction::preview"
