@@ -91,7 +91,7 @@ typedef int Subcommand(Tcl_Interp *, State *, Tcl_Obj *const[]);
 typedef enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_STOP, OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
-    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_BASH_CAPABILITIES, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SCAN, OP_INVENTORY_PAGE
+    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_BASH_CAPABILITIES, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SCAN, OP_INVENTORY_SEARCH, OP_INVENTORY_PAGE
 } Operation;
 
 typedef struct {
@@ -182,7 +182,7 @@ int unsigned_in(Tcl_Interp *interp, Tcl_Obj *value, uint64_t *number, const char
 int wait_for(Tcl_Interp *interp, State *state, Wait *wait, uint32_t limit);
 int providers_in(Tcl_Interp *interp, State *state, Tcl_Obj *value, bigip_providers **out);
 Subcommand cmd_inventory_snapshot, cmd_inventory_identity, cmd_inventory_observation, cmd_inventory_link,
-           cmd_inventory_scan, cmd_inventory_coverage, cmd_inventory_revision, cmd_inventory_page;
+           cmd_inventory_scan, cmd_inventory_search, cmd_inventory_coverage, cmd_inventory_revision, cmd_inventory_page;
 int busy(Tcl_Interp *interp, State *state);
 int handle_wait(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[], Type from, Operation op, Type to);
 

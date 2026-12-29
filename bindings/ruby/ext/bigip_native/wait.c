@@ -97,6 +97,10 @@ wait_body(void *data)
         self->result = bigip_inventory_snapshot_scan(self->a, self->b, call,
                                                      (bigip_inventory_scan **)&self->out, &self->error);
         break;
+    case OP_INVENTORY_SEARCH:
+        self->result = bigip_inventory_snapshot_search_json(self->a, self->b, call,
+                                                            (bigip_inventory_scan **)&self->out, &self->error);
+        break;
     case OP_INVENTORY_PAGE: {
         const inventory_page_input *input = self->b;
         self->result = bigip_inventory_scan_page(self->a, input->limit, input->after, call,
@@ -126,7 +130,7 @@ free_output(int op, void *out)
     case OP_OPEN: bigip_adaptor_free(out); break;
     case OP_LOAD: bigip_view_free(out); break;
     case OP_INVENTORY_SNAPSHOT: bigip_inventory_snapshot_free(out); break;
-    case OP_INVENTORY_SCAN: bigip_inventory_scan_free(out); break;
+    case OP_INVENTORY_SCAN: case OP_INVENTORY_SEARCH: bigip_inventory_scan_free(out); break;
     case OP_INVENTORY_PAGE: bigip_inventory_page_free(out); break;
     case OP_STATISTICS: case OP_IDENTITY: case OP_ACCESS: case OP_INVOKE: case OP_INVOKE_DRIVERS:
         bigip_text_free(out); break;

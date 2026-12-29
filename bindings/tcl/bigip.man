@@ -615,6 +615,24 @@ with [const rows] and [const next]. An empty next cursor marks exhaustion.
 Check [method coverage] on the scan separately. A continuation command resumes
 only its original scan. Paging sends no device requests. Destroy each cursor
 command after use.
+[section {Search a captured inventory}]
+Use [method search] on a snapshot with criteria built by [cmd ::bigip::inventory_name],
+[cmd ::bigip::inventory_field] and [cmd ::bigip::inventory_address].
+All criteria must match. Exact field equality takes a value from
+[cmd ::bigip::inventory_value]. A route-domain number matches an explicitly
+written domain. Use [const unqualified] for addresses without a written domain.
+[example {
+set criteria [list [::bigip::inventory_name chekout -max_edits 1] \
+    [::bigip::inventory_address 192.0.2.1 -field destination -route_domain 42]]
+set scan [$snapshot search $criteria -kind ltm/virtual]
+set page [$scan page 100]
+set cursor [dict get $page next]
+if {$cursor ne {}} {$cursor destroy}
+$scan destroy
+}]
+[para]
+Search reads the pinned evidence without contacting the source. It uses the
+same page, coverage and continuation rules as an inventory scan.
 [section {Sample a connection table}]
 Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Then pass the listener
 port to the script. [method sample_connections] on a [uri RestDriver.html RestDriver]

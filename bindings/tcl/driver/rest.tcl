@@ -80,6 +80,39 @@ oo::define ::bigip::RestDriver method inventory_snapshot {projections args} {
     return [::bigip::InventorySnapshot new $handle]
 }
 
+# Typed criteria for local inventory search.
+proc ::bigip::inventory_name {text args} {
+    set options [::bigip::_options $args {-max_edits 0}]
+    return [list name $text [dict get $options -max_edits]]
+}
+
+proc ::bigip::inventory_field {field comparison args} {
+    set comparisons {equals text-contains opaque-contains null unset}
+    if {$comparison ni $comparisons || [llength $args] != ($comparison ni {null unset})} {
+        ::bigip::_invalid "invalid inventory field comparison"
+    }
+    return [list $comparison $field {*}$args]
+}
+
+proc ::bigip::inventory_address {ip args} {
+    set options [::bigip::_options $args {-field {} -route_domain any}]
+    return [list address $ip [dict get $options -field] [dict get $options -route_domain]]
+}
+
+# A value for an exact comparison. Lists contain other typed inventory values.
+proc ::bigip::inventory_value {type value} {
+    if {$type ni {text integer flag address endpoint list}} {
+        ::bigip::_invalid "invalid inventory comparison value type"
+    }
+    if {$type eq "integer"} {
+        if {![string is entier -strict $value] || $value < -9223372036854775808 || $value > 9223372036854775807} {
+            ::bigip::_invalid "expected a signed 64-bit inventory integer"
+        }
+        set value [expr {0 + $value}]
+    }
+    return [list $type $value]
+}
+
 oo::class create ::bigip::InventorySnapshot {
     superclass ::bigip::adaptor::Handle
 
@@ -91,6 +124,15 @@ oo::class create ::bigip::InventorySnapshot {
     method scan {kind args} {
         set options [::bigip::_options $args {-partition {} -fields {} -timeout 0}]
         set handle [my Native inventory_scan $kind [dict get $options -partition] [dict exists $args -fields] \
+            [dict get $options -fields] [dict get $options -timeout]]
+        return [::bigip::InventoryScan new $handle]
+    }
+
+    # All criteria must match. The result uses the current revision and makes no device request.
+    method search {criteria args} {
+        set options [::bigip::_options $args {-kind {} -partition {} -fields {} -timeout 0}]
+        set handle [my Native inventory_search $criteria [dict get $options -kind] \
+            [dict get $options -partition] [dict exists $args -fields] \
             [dict get $options -fields] [dict get $options -timeout]]
         return [::bigip::InventoryScan new $handle]
     }

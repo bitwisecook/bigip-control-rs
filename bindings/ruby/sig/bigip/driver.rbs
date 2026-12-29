@@ -41,6 +41,19 @@ module BigIP
                      ?page_size: Integer, ?max_rows: Integer) -> void
   end
 
+  type inventory_search_value = String | Integer | bool | Address | Endpoint | Array[inventory_search_value]
+  type inventory_search_criterion = Hash[Symbol, untyped]
+
+  module InventorySearch
+    def self.name: (String text, ?max_edits: Integer) -> inventory_search_criterion
+    def self.equals: (String field, inventory_search_value value) -> inventory_search_criterion
+    def self.text: (String field, String value) -> inventory_search_criterion
+    def self.opaque: (String field, String value) -> inventory_search_criterion
+    def self.null: (String field) -> inventory_search_criterion
+    def self.unset: (String field) -> inventory_search_criterion
+    def self.address: (String | IPAddr ip, ?field: String?, ?route_domain: :any | :unqualified | Integer) -> inventory_search_criterion
+  end
+
   class InventorySnapshot
     def authority: () -> String
     def member: () -> String
@@ -51,6 +64,8 @@ module BigIP
                    | (String kind, String name) -> Observation?
     def link: (Key key, String field) -> InventoryLink
     def scan: (String kind, ?partition: String?, ?fields: Array[String]?, ?timeout: Numeric?) -> InventoryScan
+    def search: (*inventory_search_criterion criteria, ?kind: String?, ?partition: String?,
+                 ?fields: Array[String]?, ?timeout: Numeric?) -> InventoryScan
   end
 
   class InventoryLink

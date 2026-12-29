@@ -37,6 +37,22 @@ to read saved TLS evidence, check a pool change and rehearse checkout publicatio
 
 * {Inspect saved topology and observation evidence}[link:../bindings/ruby/docs/archive-observation.html].
 
+== Search a pinned inventory
+
+Use <tt>BigIP::InventorySearch</tt> criteria on an existing
+<tt>InventorySnapshot</tt> to find observations without refreshing the source.
+
+  search = BigIP::InventorySearch
+  scan = snapshot.search(search.name("chekout", max_edits: 1),
+                         search.address("192.0.2.1", field: "destination", route_domain: 42),
+                         kind: "ltm/virtual", partition: "Common")
+  page = scan.page(50)
+
+Every criterion must match. A route-domain number matches the explicit value
+written in the observation. <tt>scan.coverage?</tt> reports source completeness
+independently of <tt>page.next_cursor</tt>.
+
+
 == Open an adaptor and change a pool
 
 BigIP::Adaptor is the front door. Give BigIP::Adaptor.open a Hash from each authority to a

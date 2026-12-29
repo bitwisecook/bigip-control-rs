@@ -85,6 +85,20 @@ snapshot_scan(VALUE self, VALUE kind, VALUE partition, VALUE fields, VALUE limit
 }
 
 static VALUE
+snapshot_search(VALUE self, VALUE query, VALUE timeout)
+{
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    wait_call call = {.op = OP_INVENTORY_SEARCH, .a = SNAPSHOT(self),
+                      .b = arena_text(memory, query, "inventory search query"),
+                      .limit = limit_ms(timeout), .cause = Qnil};
+    VALUE result = wrap(cScan, &scan_type, wait_for(&call, Qnil), Qnil, Qnil);
+    RB_GC_GUARD(holder);
+    RB_GC_GUARD(self);
+    return result;
+}
+
+static VALUE
 scan_coverage(VALUE self)
 {
     return bigip_inventory_scan_has_coverage(SCAN(self)) ? Qtrue : Qfalse;
@@ -136,6 +150,7 @@ define_inventory_methods(void)
     rb_define_private_method(cSnapshot, "native_observation", snapshot_observation, 1);
     rb_define_private_method(cSnapshot, "native_link", snapshot_link, 2);
     rb_define_private_method(cSnapshot, "native_scan", snapshot_scan, 4);
+    rb_define_private_method(cSnapshot, "native_search", snapshot_search, 2);
     rb_define_method(cScan, "coverage?", scan_coverage, 0);
     rb_define_method(cScan, "shares_revision?", scan_revision, 1);
     rb_define_private_method(cScan, "native_page", scan_page, 3);

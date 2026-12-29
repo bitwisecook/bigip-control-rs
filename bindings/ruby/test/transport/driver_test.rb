@@ -107,8 +107,16 @@ same(pinned.observation("ltm/monitor/http", "/Common/probe").revision, 9_007_199
 same(pinned.observation("ltm/pool", "/Common/back").revision, 42)
 scan = pinned.scan("ltm/monitor/http", fields: [])
 other = pinned.scan("ltm/monitor/http")
+search = pinned.search(BigIP::InventorySearch.name("prbe", max_edits: 1),
+                       BigIP::InventorySearch.equals("interval", 5),
+                       kind: "ltm/monitor/http", partition: "Common", fields: [])
 pinned = nil
 GC.start
+same(scan.shares_revision?(search), true)
+same(search.coverage?, false)
+matches = search.page(2)
+same(matches.rows.map { |hit| [hit.key.name, hit.fields.empty?] }, [["/Common/probe", true]])
+same(matches.next_cursor, nil)
 same(scan.shares_revision?(other), true)
 same(scan.coverage?, false)
 first = scan.page(1)

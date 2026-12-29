@@ -5980,14 +5980,11 @@ scope = "Find names, typed or opaque properties, and route-domain-scoped address
 owner = "SDK observation integration"
 
 [parity_contract.open]
-cpp = "Expose idiomatic typed pinned search over the native inventory ABI."
 go = "Expose typed pinned search and reuse native paging."
 swift = "Expose typed pinned search and reuse native paging."
 python = "Expose typed pinned search and reuse native paging."
 java = "Expose typed pinned search through JNI."
 kotlin = "Wrap typed JNI pinned search."
-ruby = "Expose typed pinned search through the native extension."
-tcl = "Expose typed pinned search through the native package."
 
 [parity_contract.bindings.rust]
 symbol = "Snapshot::search"
@@ -6013,3 +6010,19 @@ fixture = "bindings/js/test/transport/inventory.types.mts"
 symbol = "NativeProjectedSnapshot::search"
 source = "bindings/wasm/src/front.rs"
 fixture = "bindings/wasm/test/adaptor/projected-inventory.mjs"
+
+
+[parity_contract.bindings.cpp]
+symbol = "InventorySnapshot::search"
+source = "bindings/cpp/bigip/driver.hpp"
+fixture = "bindings/cpp/tests/transport/driver_test.cpp"
+
+[parity_contract.bindings.ruby]
+symbol = "InventorySnapshot#search"
+source = "bindings/ruby/lib/bigip/adaptor/inventory.rb"
+fixture = "bindings/ruby/test/transport/driver_test.rb"
+
+[parity_contract.bindings.tcl]
+symbol = "InventorySnapshot search"
+source = "bindings/tcl/driver/rest.tcl"
+fixture = "bindings/tcl/tests/driver/test-raw.tcl"
