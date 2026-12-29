@@ -6060,13 +6060,13 @@ manual = "bindings/kotlin/docs/core-workflow.html#export-original-rrd-files"
 symbol = "Device#rrd_archive"
 source = "bindings/ruby/lib/bigip/adaptor/device.rb"
 fixture = "bindings/ruby/test/adaptor/rrd_archive_test.rb"
-manual = "bindings/ruby/README.rdoc#label-Export+original+RRD+files"
+manual = "ruby-api/README_rdoc.html#label-Export+original+RRD+files"
 
 [parity_contract.bindings.tcl]
 symbol = "Device.rrd_archive"
 source = "bindings/tcl/adaptor/device.tcl"
 fixture = "bindings/tcl/tests/adaptor/test-rrd-archive.tcl"
-manual = "bindings/tcl/bigip.man#export-original-rrd-files"
+manual = "tcl-api/index.html#section16"
 
 [parity_contract.bindings.wasm]
 symbol = "importRrdArchive / readHostedRrdArchive"
@@ -6151,7 +6151,7 @@ manual = "bindings/kotlin/docs/estate-stages.html#find-workload-associations"
 symbol = "CheckedEstate.workloadAssociations"
 source = "bindings/swift/Sources/BigipEstate/CheckedEstate.swift"
 fixture = "bindings/swift/Tests/BigipEstateTests/WorkloadAssociationTests.swift"
-manual = "bindings/swift/docs/getting-started.html#find-workload-associations"
+manual = "swift-api/documentation/bigipestate/checkedestate/workloadassociations(_:resolver:)/index.html"
 
 [parity_contract.bindings.wasm]
 symbol = "AssociationEstate.workloadAssociations and WorkloadAssociationIndex.workloadAssociations"
