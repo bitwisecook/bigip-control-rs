@@ -5925,10 +5925,6 @@ rust = "rust:inventory::Inventory::page"
 scope = "Page through a local pinned snapshot. Continue the exact scan, preserve the field projection and expose source coverage separately from page exhaustion."
 owner = "SDK observation integration"
 
-[parity_contract.open]
-java = "Expose scan and continuation handles through JNI."
-kotlin = "Wrap the JNI scan and continuation handles in Kotlin."
-
 [parity_contract.bindings.rust]
 symbol = "Inventory::page"
 source = "crates/adaptor/src/inventory.rs"
@@ -5983,6 +5979,16 @@ fixture = "bindings/python/tests/driver/test_rest.py"
 symbol = "InventoryScan"
 source = "bindings/swift/Sources/BigipAdaptor/InventoryScan.swift"
 fixture = "bindings/swift/Tests/BigipAdaptorTests/RestInventoryTests.swift"
+
+[parity_contract.bindings.java]
+symbol = "InventoryScan"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/InventoryScan.java"
+fixture = "bindings/java/test/transport/DriverTest.java"
+
+[parity_contract.bindings.kotlin]
+symbol = "InventoryScan"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Inventory.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
 
 [[parity_contract]]
 id = "adaptor.inventory-search"

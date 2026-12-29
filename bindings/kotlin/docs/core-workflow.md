@@ -116,3 +116,37 @@ The copied rows have typed fields and object generations. The result records
 the physical member, software version, build and capture time. Coroutine
 cancellation ends the native wait. Use the rows for discovery and obtain
 fresh adaptor evidence for checked changes.
+
+## Page a captured inventory
+
+Capture related REST collections with `inventorySnapshot`. Each collection has
+its own row limit. All captures must agree on authority and verified hardware and
+software identity. Duplicate object keys fail. Exact observation and link
+lookups use captured evidence.
+
+```kotlin
+rest.inventorySnapshot(listOf(
+    InventoryRequest("site", "ltm/virtual", "Common", listOf("default-pool")),
+    InventoryRequest("site", "ltm/pool", "Common"),
+)).use { snapshot ->
+    snapshot.scan(InventoryQuery("ltm/virtual", fields = listOf("default-pool"))).use { scan ->
+        scan.page(100).use { first ->
+            first.rows.forEach { println(it.key()) }
+            first.next?.let { cursor ->
+                scan.page(100, cursor).use { next -> println(next.rows.size) }
+            }
+        }
+    }
+}
+```
+
+Import `InventoryQuery` from `io.github.bitwisecook.bigip.kotlin.adaptor`.
+An empty field list projects identity and provenance. A null field list keeps
+all observed fields. The suspend functions propagate coroutine cancellation to
+the native wait.
+
+A scan can outlive its snapshot. The scan, each page and its cursor are local.
+A cursor can resume only its original scan, even if another scan shares the
+same revision. Cancelling a page leaves its input cursor usable. A page owns
+the returned observations and closes its continuation when the page is closed.
+Check source coverage separately from page exhaustion.

@@ -58,3 +58,35 @@ Java copies the observations out of the native result. The inventory includes
 the physical member, software version, build and capture time. The future
 can be cancelled while the operation is waiting. Use the rows for discovery
 and obtain fresh adaptor evidence for checked changes.
+
+## Page a captured inventory
+
+Capture related REST collections with `inventorySnapshot`. Each collection has
+its own row limit. All captures must agree on authority and verified hardware and
+software identity. Duplicate object keys fail. Exact observation and link
+lookups use captured evidence.
+
+```java
+try (var snapshot = rest.inventorySnapshot(List.of(
+        new InventoryRequest("site", "ltm/virtual", "Common", List.of("default-pool"), 100, 1_000),
+        new InventoryRequest("site", "ltm/pool", "Common", List.of(), 100, 1_000))).join();
+     var scan = snapshot.scan(new InventoryScan.Query("ltm/virtual")).join();
+     var first = scan.page(100).join()) {
+    first.rows().forEach(row -> System.out.println(row.key()));
+    if (first.next().isPresent()) {
+        try (var next = scan.page(100, first.next().orElseThrow()).join()) {
+            System.out.println(next.rows().size());
+        }
+    }
+}
+```
+
+Import `InventoryScan` from the adaptor package. `InventoryScan.Query` can
+select an exact partition and a set of fields. An empty field list projects
+identity and provenance. An empty optional keeps all observed fields.
+
+A scan can outlive its snapshot. The scan, each page and its cursor are local.
+A cursor can resume only its original scan, even if another scan shares the
+same revision. Cancelling a page leaves its input cursor usable. A page owns
+the returned observations and closes its continuation when the page is closed.
+Check source coverage separately from page exhaustion.
