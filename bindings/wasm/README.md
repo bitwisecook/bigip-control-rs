@@ -347,3 +347,51 @@ verification checks the host evidence against the selected origin and bytes.
 Appliance authentication and writer coordination are the host's responsibility.
 The helper makes no requests on its own. Aborting discards late captures,
 and the host owns cancellation of any acquisition it has started.
+
+## Find workload associations
+
+Use `AssociationEstate` to look up relationships between workloads and
+authority-qualified BIG-IP objects. Each source supplies its own revision,
+coverage and ambiguous candidates. An empty complete source means it found no
+relationships in its scope. An empty source list means no source supplied evidence.
+Relationships grant no management rights.
+
+Supply the initialized module’s association exports when registering the browser
+helpers. The estate takes an explicit set of authorities; observations from
+outside that set are refused.
+
+```javascript
+import init, { invoke, NativeAssociationIndex, verifyWorkloadAssociations } from "bigip-control-wasm";
+import { AssociationEstate, objectKey, useModule } from "bigip-control-wasm/browser";
+
+await init();
+useModule(invoke, {
+  workloadAssociations: { verify: verifyWorkloadAssociations, NativeAssociationIndex },
+});
+
+const estate = AssociationEstate.open(["east"]);
+const checkout = { provider: "service-registry", name: "checkout" };
+const object = {
+  authority: "east",
+  key: objectKey({ kind: "ltm/virtual", name: "/Common/checkout" }),
+};
+const index = estate.index([{
+  source: "registry-snapshot",
+  revision: "2026-12-27T09:00:00Z",
+  associations: [{ workload: checkout, object }],
+}]);
+try {
+  const report = index.workloadAssociations({ by: "object", object });
+  console.log(report.sources[0].associations[0].workload.name);
+} finally {
+  index.close();
+}
+```
+
+For current evidence, call
+`await estate.workloadAssociations({ by: "workload", workload: checkout }, resolver, signal)`.
+Your resolver receives the exact selector and optional `AbortSignal`. It returns
+only relationships for that endpoint. The SDK validates the answer locally and
+discards answers arriving after cancellation. Your application supplies the
+snapshot or runs the resolver and manages trust in its sources. These helpers
+do not initiate a network connection or derive associations from an archive.

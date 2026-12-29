@@ -3,11 +3,14 @@
 
 //! Offline BIG-IP operations for a browser.
 
+mod association;
 mod front;
 mod rrd_archive;
 
 use bigip_control::Report;
 use wasm_bindgen::prelude::*;
+
+pub use association::{NativeAssociationIndex, verify_workload_associations};
 
 pub use front::{
     NativeAdaptor, NativeDevice, NativeDriver, NativeDrivers, NativeFixture, NativeKey,

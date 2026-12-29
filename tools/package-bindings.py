@@ -676,6 +676,8 @@ console.log(invoke({json.dumps(REQUEST)}));"""
             raise RuntimeError("The Wasm SDK requires Node.js for installed package tests")
         run(Path(node_executable).resolve(), BINDING / "wasm/test/adaptor/rrd-archive.mjs", entry, browser,
             env=dict(env, PATH=""))
+        run(Path(node_executable).resolve(), BINDING / "wasm/test/estate/workload-associations.mjs", entry, browser,
+            env=dict(env, PATH=""))
         run("node", BINDING / "wasm/test/adaptor/commit.mjs", entry, env=env)
         estate_example = installed / "package/estate-example.mjs"
         shutil.copy(BINDING / "wasm/examples/estate/estate.mjs", estate_example)

@@ -3,6 +3,8 @@
 
 // The browser package: what needs no device, over the WebAssembly module.
 
+import { bindWorkloadAssociations } from "./browser-association.mjs";
+import type { WorkloadAssociationBinding } from "./browser-association.mjs";
 import { bindRrdArchiveVerifier } from "./browser-rrd-archive.mjs";
 import type { RrdArchiveVerifier } from "./browser-rrd-archive.mjs";
 import { bindWebAssembly } from "./adaptor/call.mjs";
@@ -16,6 +18,12 @@ import type { Statistics } from "./adaptor/statistics.mjs";
 import { viewOf } from "./adaptor/view.mjs";
 import type { View } from "./adaptor/view.mjs";
 
+export { AssociationEstate } from "./browser-association.mjs";
+export type { WorkloadAssociationBinding, WorkloadAssociationIndex } from "./browser-association.mjs";
+export type {
+  AssociationLookup, AssociationObject, AssociationReport, AssociationResolver,
+  AssociationSource, WorkloadAssociation, WorkloadId,
+} from "./adaptor/association.mjs";
 export { importRrdArchive, readHostedRrdArchive } from "./browser-rrd-archive.mjs";
 export type { HostedRrdArchiveReader, RrdArchiveCapture, RrdArchiveVerifier } from "./browser-rrd-archive.mjs";
 export type { RrdArchive, RrdArchiveConsistency, RrdArchiveOrigin, RrdArchiveReceipt, RrdArchiveRequest }
@@ -78,13 +86,17 @@ export const driverCapabilities = Object.freeze({
  * {@includeCode ../wasm/examples/model/endpoint.mjs}
  */
 export function useModule(
-  invoke: (request: string) => string, options?: { readonly verifyRrdArchive?: RrdArchiveVerifier },
+  invoke: (request: string) => string, options?: {
+    readonly verifyRrdArchive?: RrdArchiveVerifier;
+    readonly workloadAssociations?: WorkloadAssociationBinding;
+  },
 ): void {
   if (typeof invoke !== "function") throw argumentError("expected the invoke export of the WebAssembly module");
   const verify = options?.verifyRrdArchive;
   if (verify !== undefined && typeof verify !== "function") {
     throw argumentError("expected the verifyRrdArchive export of the WebAssembly module");
   }
+  bindWorkloadAssociations(options?.workloadAssociations);
   bindWebAssembly(invoke);
   bindRrdArchiveVerifier(verify);
 }

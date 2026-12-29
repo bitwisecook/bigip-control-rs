@@ -6037,9 +6037,6 @@ rust = "rust:blocking::Estate::workload_associations"
 scope = "Resolve workloads and authority-qualified objects in both directions with per-source revision, coverage and ambiguous candidates. Association evidence grants no write authority."
 owner = "SDK observation integration"
 
-[parity_contract.open]
-wasm = "Expose offline snapshot lookup and explicit host-supplied evidence."
-
 [parity_contract.bindings.rust]
 symbol = "Estate::workload_associations and Estate::workload_associations_async"
 source = "crates/control/src/adaptor/estate.rs"
@@ -6111,3 +6108,9 @@ symbol = "CheckedEstate.workloadAssociations"
 source = "bindings/swift/Sources/BigipEstate/CheckedEstate.swift"
 fixture = "bindings/swift/Tests/BigipEstateTests/WorkloadAssociationTests.swift"
 manual = "bindings/swift/docs/getting-started.md#find-workload-associations"
+
+[parity_contract.bindings.wasm]
+symbol = "AssociationEstate.workloadAssociations and WorkloadAssociationIndex.workloadAssociations"
+source = "bindings/js/browser-association.mts"
+fixture = "bindings/wasm/test/estate/workload-associations.mjs"
+manual = "bindings/wasm/README.md#find-workload-associations"
