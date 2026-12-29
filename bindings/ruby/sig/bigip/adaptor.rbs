@@ -183,6 +183,7 @@ module BigIP
   end
 
   class Adaptor
+    class ConnectedEstate = ::BigIP::ConnectedEstate
     class Device = ::BigIP::Device
     class Key = ::BigIP::Key
     class View = ::BigIP::View
@@ -197,8 +198,51 @@ module BigIP
     # A driver, or an Array of drivers in order, for each authority.
     def self.open: (Hash[String | Symbol, driver | Array[driver]] drivers, ?providers: Providers?) -> Adaptor
     def device: (String | Symbol authority) -> Device
+    def estate: () -> ConnectedEstate
     def run: (String id) -> Run
     def recover: () -> Array[RunStatus]
+  end
+
+  module WorkloadAssociations
+    class WorkloadId < Struct[untyped]
+      attr_accessor provider: String
+      attr_accessor name: String
+      def initialize: (provider: String, name: String) -> void
+    end
+
+    class ObjectId < Struct[untyped]
+      attr_accessor authority: String
+      attr_accessor key: Key
+      def initialize: (authority: String, key: Key) -> void
+    end
+
+    type lookup = WorkloadId | ObjectId
+
+    class Match < Struct[untyped]
+      attr_accessor workload: WorkloadId
+      attr_accessor object: ObjectId
+      attr_accessor ambiguity: String?
+      def initialize: (workload: WorkloadId, object: ObjectId, ?ambiguity: String?) -> void
+    end
+
+    class Source < Struct[untyped]
+      attr_accessor source: String
+      attr_accessor revision: String?
+      attr_accessor matches: Array[Match]
+      attr_accessor partial_reason: String?
+      def initialize: (source: String, matches: Array[Match], ?revision: String?, ?partial_reason: String?) -> void
+    end
+
+    class Report < Struct[untyped]
+      attr_reader lookup: lookup
+      attr_reader sources: Array[Source]
+    end
+  end
+
+  class ConnectedEstate
+    def workload_associations: (WorkloadAssociations::lookup lookup, ?timeout: Numeric?)
+        { (WorkloadAssociations::lookup) -> Array[WorkloadAssociations::Source] }
+        -> WorkloadAssociations::Report
   end
 
   class AccountAccess

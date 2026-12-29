@@ -735,6 +735,7 @@ bigip_adaptor_init(void)
     rb_define_module_function(mAdaptorNative, "native_invoke_drivers", native_invoke_drivers, 4);
     rb_define_private_method(rb_singleton_class(cAdaptor), "native_open", adaptor_open, 2);
     rb_define_private_method(cAdaptor, "native_device", adaptor_device, 1);
+    rb_define_private_method(cAdaptor, "native_workload_associations", adaptor_workload_associations, 3);
     rb_define_private_method(cAdaptor, "native_run", adaptor_run, 1);
     rb_define_private_method(cAdaptor, "native_recover", adaptor_recover, 0);
 

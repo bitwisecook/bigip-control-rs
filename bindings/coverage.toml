@@ -6041,7 +6041,6 @@ owner = "SDK observation integration"
 swift = "Expose the qualified keys and resolver as native Swift types."
 java = "Expose qualified keys and asynchronous resolver through JNI."
 kotlin = "Expose a suspending lookup with attributed matches."
-ruby = "Expose the native resolver and attributed lookup."
 tcl = "Expose a resolver command prefix and typed association dictionaries."
 wasm = "Expose offline snapshot lookup and explicit host-supplied evidence."
 
@@ -6086,3 +6085,9 @@ symbol = "ConnectedEstate.workloadAssociations"
 source = "bindings/js/adaptor/association.mts"
 fixture = "bindings/js/test/adaptor/association.types.mts"
 manual = "bindings/js/typescript.md#find-workload-associations"
+
+[parity_contract.bindings.ruby]
+symbol = "ConnectedEstate#workload_associations"
+source = "bindings/ruby/lib/bigip/adaptor/association.rb"
+fixture = "bindings/ruby/test/adaptor/workload_association_test.rb"
+manual = "bindings/ruby/docs/adaptor.md#find-workload-associations"

@@ -26,7 +26,7 @@ in seconds. `nil` gives no caller wait limit.
   wait with `CancelledError`.
 - The limit or an interrupt ends the wait, never the run. After the admission,
   `tx.run` gives the run, and `run.outcome` waits again.
-- Exchanges, resolvers and credentials functions run in Ruby threads with the name
+- Exchanges, secret resolvers and credentials functions run in Ruby threads with the name
   `bigip-callbacks`, never in the thread that waits. Each call has its own thread, so they must be safe in threads.
   The end of a wait does not stop such a call. A `StandardError` of an
   exchange is the `cause` of the error of the wait. Another exception, or a `throw`, goes on in the thread that waits.
@@ -39,8 +39,38 @@ in seconds. `nil` gives no caller wait limit.
 |---|---|
 | `BigIP::Adaptor.open(drivers, providers: nil)` | An `Adaptor` with one driver per authority. Legacy arrays use the ordered list rule. |
 | `adaptor.device(authority)` | A `Device`. No I/O. |
+| `adaptor.estate` | A `ConnectedEstate` for the adaptor's registered authorities. No I/O. |
 | `adaptor.run(id)` | The `Run` of an ID, from the journal |
 | `adaptor.recover` | An `Array` of `RunStatus`, for each run that the call continued |
+
+## Find workload associations
+
+Use [`adaptor.estate.workload_associations`](../../../ruby-api/BigIP/ConnectedEstate.html#method-i-workload_associations)
+to resolve a workload to device objects or to look up a device object by its
+authority and typed key. Your resolver supplies each source's observed revision,
+matches and coverage. A part key includes the key of its parent.
+
+```ruby
+types = BigIP::WorkloadAssociations
+workload = types::WorkloadId.new(provider: "registry", name: "checkout")
+pool = adaptor.device("east").key("ltm/pool", "/Tenant/checkout")
+object = types::ObjectId.new(authority: "east", key: pool)
+match = types::Match.new(workload: workload, object: object)
+source = types::Source.new(source: "registry", revision: "r7", matches: [match])
+
+report = adaptor.estate.workload_associations(workload, timeout: 1) do |_selected|
+  [source]
+end
+puts report.sources.first.matches.first.object.key.name
+```
+
+For the reverse lookup, pass `object` and return only matches for that object.
+Use `partial_reason:` for an incomplete source and `ambiguity:` for a candidate
+relationship. Return an empty array when you have no source coverage. The SDK
+validates the scopes and freezes the report. Association evidence grants no
+write authority. The block runs on the calling Ruby thread. Bound its I/O
+there. The SDK checks its own deadline before the block and rejects late
+results. A resolver's `StandardError` is available as the SDK error's cause.
 
 ## Connections and drivers
 
