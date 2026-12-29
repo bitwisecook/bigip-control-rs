@@ -41,6 +41,9 @@ public final class Transaction extends Draft {
     /** Reads the baseline of each object that the edits name. */
     public void load() { NativeCall.await(loadOn(NativeCall.DIRECT)); }
 
+    /** Runs AS3 comparison, then loads the baseline. AS3 can record state and requires write permission. */
+    public void compare() { NativeCall.await(compareOn(NativeCall.DIRECT)); }
+
     /** {@return the preview after a new read of the footprint and a check. No effect} */
     public Preview qualify() { return NativeCall.await(qualifyOn(NativeCall.DIRECT)); }
 

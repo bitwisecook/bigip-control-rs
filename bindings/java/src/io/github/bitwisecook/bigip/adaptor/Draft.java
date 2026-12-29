@@ -290,6 +290,13 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
         }));
     }
 
+    BigipFuture<Void> compareOn(Executor executor) {
+        return NativeCall.start(executor, call -> handle.use(tx -> {
+            Native.transactionCompare(tx, call);
+            return null;
+        }));
+    }
+
     BigipFuture<Preview> qualifyOn(Executor executor) {
         return NativeCall.start(executor, call -> FromNative.preview(
             handle.use(tx -> Native.transactionQualify(tx, call))));

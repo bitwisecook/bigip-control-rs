@@ -87,6 +87,15 @@ JNIEXPORT jlong CONNECTION(ssh)(JNIEnv *env, jclass type, jbyteArray authority, 
     return output;
 }
 
+JNIEXPORT jlong CONNECTION(tmshOverBash)(JNIEnv *env, jclass type, jlong ssh) {
+    (void)type;
+    bigip_connection *connection = NULL;
+    bigip_error *error = NULL;
+    return connection_or_throw(env, bigip_connection_tmsh_over_bash(POINTER(const bigip_connection, ssh),
+                                                                     &connection, &error),
+                               &connection, &error);
+}
+
 JNIEXPORT jlong CONNECTION(shellOverRest)(JNIEnv *env, jclass type, jlong https) {
     (void)type;
     bigip_connection *connection = NULL;
