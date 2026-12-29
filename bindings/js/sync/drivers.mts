@@ -19,10 +19,12 @@ import { RouteFacts, inspection, responseOf } from "../driver/rest.mjs";
 import type { Method, Query, RestResponse } from "../driver/rest.mjs";
 import { WriterSteps, tmshQuery } from "../driver/tmsh.mjs";
 import type { TmshCommand, TmshMode, TmshOutput, TmshQuery, WriterOptions } from "../driver/tmsh.mjs";
+import { tcpListenerScope, tcpOwnerScope, tcpRequest, tcpSampleOf } from "../driver/tcp.mjs";
+import type { TCPListenerScope, TCPOwnerScope, TCPSample, TCPTuple } from "../driver/tcp.mjs";
 import { frozen, made, onlyLibrary } from "../internal.mjs";
 import type { ObjectPath } from "../model/index.mjs";
 import { connectionSampleOf, timingSampleOf } from "../profile/profile.mjs";
-import type { ConnectionSample, TimingSample } from "../profile/profile.mjs";
+import type { ConnectionSample, DeviceIdentity, TimingSample } from "../profile/profile.mjs";
 import type { FoundSecret, SecretLookup } from "../secret/index.mjs";
 import { Connection as AnyConnection } from "../transport/connection.mjs";
 import type { RestAnswer, RestRequest } from "../transport/exchange.mjs";
@@ -195,6 +197,21 @@ export class TmshDriver extends ConnectedDriver {
   /** Read any component of tmsh. */
   read(query: TmshQuery, options?: SyncDriverOptions): TmshOutput {
     return raw(this, "tmsh_read", { query: tmshQuery(query) }, options, frozen<TmshOutput>);
+  }
+
+  /** Read an exact tuple and verify the physical member and running build. */
+  exactTCPConnection(expected: DeviceIdentity, query: TCPTuple, options?: SyncDriverOptions): TCPSample {
+    return raw(this, "tmsh_tcp_connection", tcpRequest(expected, query, { kind: "exact" }), options, tcpSampleOf);
+  }
+
+  /** Also verify the reviewed floating group on a protected management carrier. */
+  ownedTCPConnection(expected: DeviceIdentity, query: TCPTuple, scope: TCPOwnerScope, options?: SyncDriverOptions): TCPSample {
+    return raw(this, "tmsh_tcp_connection", tcpRequest(expected, query, tcpOwnerScope(scope)), options, tcpSampleOf);
+  }
+
+  /** Verify the named virtual and address binding and the local-only or floating ownership. */
+  listenerTCPConnection(expected: DeviceIdentity, query: TCPTuple, scope: TCPListenerScope, options?: SyncDriverOptions): TCPSample {
+    return raw(this, "tmsh_tcp_connection", tcpRequest(expected, query, tcpListenerScope(scope)), options, tcpSampleOf);
   }
 
   /** Make a writer that changes the device through tmsh. No I/O. */

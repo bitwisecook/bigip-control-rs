@@ -720,6 +720,11 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         for mode in ("async", "sync"):
             run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py",
                 shutil.which("node"), handshake, mode, cwd=consumer, env=env)
+        tcp = consumer / "tcp-evidence.mjs"
+        shutil.copy(BINDING / "js/test/installed/tcp-evidence.mjs", tcp)
+        for mode in ("async", "sync"):
+            run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py",
+                shutil.which("node"), "--no-warnings", tcp, mode, cwd=consumer, env=env)
         check_old_library(package_dir, "dist/adaptor/native.mjs", "node", "--input-type=module", "--eval",
                           'import { FixtureDevice } from "./dist/adaptor/index.mjs";'
                           'try { FixtureDevice.withPool("/Common/web", []); }'

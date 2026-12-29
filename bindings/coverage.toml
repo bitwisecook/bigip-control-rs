@@ -5683,9 +5683,19 @@ source = "bindings/python/python/bigip_control/adaptor/tcp.py"
 fixture = "bindings/python/tests/adaptor/test_tcp_evidence.py"
 manual = "bindings/python/docs/reference/adaptor/index.md#read-an-exact-tcp-connection"
 
+[parity_contract.bindings.javascript]
+symbol = "TmshDriver.exactTCPConnection"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/installed/tcp-evidence.mjs"
+manual = "bindings/js/README.md#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.typescript]
+symbol = "TmshDriver.exactTCPConnection"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/installed/tcp-evidence.mjs"
+manual = "bindings/js/typescript.md#read-an-exact-tcp-connection"
+
 [parity_contract.open]
-javascript = "Expose the exact member-pinned connection tuple read."
-typescript = "Expose the exact member-pinned connection tuple read."
 ruby = "Expose the exact member-pinned connection tuple read."
 swift = "Expose the exact member-pinned connection tuple read."
 java = "Expose the exact member-pinned connection tuple read."
@@ -5730,9 +5740,19 @@ source = "bindings/python/python/bigip_control/adaptor/tcp.py"
 fixture = "bindings/python/tests/adaptor/test_tcp_evidence.py"
 manual = "bindings/python/docs/reference/adaptor/index.md#read-an-exact-tcp-connection"
 
+[parity_contract.bindings.javascript]
+symbol = "TmshDriver.ownedTCPConnection"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/installed/tcp-evidence.mjs"
+manual = "bindings/js/README.md#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.typescript]
+symbol = "TmshDriver.ownedTCPConnection"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/installed/tcp-evidence.mjs"
+manual = "bindings/js/typescript.md#read-an-exact-tcp-connection"
+
 [parity_contract.open]
-javascript = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
-typescript = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
 ruby = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
 swift = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
 java = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
@@ -5777,9 +5797,19 @@ source = "bindings/python/python/bigip_control/adaptor/tcp.py"
 fixture = "bindings/python/tests/adaptor/test_tcp_evidence.py"
 manual = "bindings/python/docs/reference/adaptor/index.md#read-an-exact-tcp-connection"
 
+[parity_contract.bindings.javascript]
+symbol = "TmshDriver.listenerTCPConnection"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/installed/tcp-evidence.mjs"
+manual = "bindings/js/README.md#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.typescript]
+symbol = "TmshDriver.listenerTCPConnection"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/installed/tcp-evidence.mjs"
+manual = "bindings/js/typescript.md#read-an-exact-tcp-connection"
+
 [parity_contract.open]
-javascript = "Expose the exact virtual and address binding with local-only or floating ownership."
-typescript = "Expose the exact virtual and address binding with local-only or floating ownership."
 ruby = "Expose the exact virtual and address binding with local-only or floating ownership."
 swift = "Expose the exact virtual and address binding with local-only or floating ownership."
 java = "Expose the exact virtual and address binding with local-only or floating ownership."

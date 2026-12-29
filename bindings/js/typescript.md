@@ -641,6 +641,43 @@ leaf can still produce `wrong-served-leaf` when the listener serves an older
 certificate. The function is synchronous in both Node.js entry points and
 verifies the supplied evidence without contacting the appliance.
 
+## Read an exact TCP connection
+
+Use a native `TmshDriver` and the enrolled physical member, TMOS version
+and build. Supply both literal endpoints as `Endpoint` values with ports
+and explicit route domains, including zero.
+
+```ts
+const query = {
+  client: Endpoint.parse("192.0.2.1%0:51000"),
+  listener: Endpoint.parse("192.0.2.2%0:443"),
+};
+const sample = await driver.listenerTCPConnection(enrolled, query, {
+  virtualServer: "/Common/checkout",
+  virtualAddress: "/Common/192.0.2.2",
+}, { credentials, signal });
+if (sample.result.match === "unique") {
+  const { translatedSource, origin } = sample.result.connection;
+  // Either server-side endpoint can be absent.
+}
+```
+
+`exactTCPConnection` verifies the physical member around the read.
+`ownedTCPConnection` also verifies the reviewed floating group.
+`listenerTCPConnection` verifies the named virtual and virtual-address
+binding around the tuple query. Supply `owner` with the full floating
+group path, local CM name and complete peer set. An omitted owner selects
+the system local-only group. Ownership reads require protected management
+replies. Selector evidence is separate when virtuals share an endpoint.
+
+The sample owns its endpoints and includes exact Unix nanoseconds as a
+`bigint`. The async methods accept a signal. Their `bigip-control/sync`
+counterparts return the same values directly and accept a timeout in
+milliseconds. These live reads require the native host package.
+
+[Installed TCP fixture](test/installed/tcp-evidence.mjs) ·
+[Listener binding contract](../../docs/design/agent-sdk-acceptance.md#verify-the-exact-listener-binding)
+
 ## Probe a serving TLS listener
 
 ```ts

@@ -81,3 +81,5 @@ export type {
 } from "../workload/index.mjs";
 
 export type { InventoryRequest, RestInventory } from "../driver/inventory.mjs";
+
+export type { TCPConnection, TCPListenerScope, TCPMatch, TCPOwnerScope, TCPSample, TCPTuple } from "../driver/tcp.mjs";

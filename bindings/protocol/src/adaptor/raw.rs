@@ -54,6 +54,11 @@ impl Gate {
         &self.call
     }
 
+    /// The caller's deadline and cancellation for a read without admission.
+    pub(crate) fn read_call(&self) -> &Call {
+        &self.caller
+    }
+
     /// True if a change possibly went to the device.
     #[must_use]
     pub fn sent(&self) -> bool {

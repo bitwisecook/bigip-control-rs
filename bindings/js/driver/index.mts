@@ -20,3 +20,5 @@ export type {
 } from "./declared.mjs";
 
 export type { InventoryRequest, RestInventory } from "./inventory.mjs";
+
+export type { TCPConnection, TCPListenerScope, TCPMatch, TCPOwnerScope, TCPSample, TCPTuple } from "./tcp.mjs";
