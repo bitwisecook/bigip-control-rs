@@ -72,7 +72,7 @@ let package = Package(
             name: "BigipEstateTests",
             dependencies: ["BigipApplication", "BigipEstate", "BigipAdaptor", "BigipDriver", "BigipErrors", "BigipTransport", "CBigip"]
         ),
-        .target(name: "BigipModel", dependencies: ["CBigip", "BigipErrors", "BigipSecret", "BigipAdaptor"]),
+        .target(name: "BigipModel", dependencies: ["CBigip", "BigipErrors", "BigipSecret", "BigipAdaptor", "BigipTransport"]),
         .testTarget(name: "BigipErrorsTests", dependencies: ["BigipErrors"]),
         .testTarget(
             name: "BigipAdaptorTests",

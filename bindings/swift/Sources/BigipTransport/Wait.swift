@@ -53,8 +53,8 @@ final class NativeCall: @unchecked Sendable {
     // The library makes a call safe to share between threads.
     let pointer: OpaquePointer
 
-    init() throws(BigipError) {
-        guard let pointer = bigip_call_new(0) else {
+    init(timeoutMilliseconds: UInt32) throws(BigipError) {
+        guard let pointer = bigip_call_new(timeoutMilliseconds) else {
             throw BigipError.internal(ErrorDetail(
                 code: "bigip.swift.no-handle", errorClass: "internal", message: "the library gave no call"))
         }
@@ -86,8 +86,10 @@ let waitStackSize = 8 << 20
 /// gets the C call of the wait. A cancellation of the task cancels the C call, so the wait
 /// ends at once and throws `CancellationError`. Before the admission, the request ends, and
 /// nothing is sent. After the admission, the run continues, and `Transaction.run` has it.
-package func offThePool<T: Sendable>(_ work: @escaping @Sendable (OpaquePointer) throws -> T) async throws -> T {
-    let call = try NativeCall()
+package func offThePool<T: Sendable>(
+    timeoutMilliseconds: UInt32 = 0, _ work: @escaping @Sendable (OpaquePointer) throws -> T
+) async throws -> T {
+    let call = try NativeCall(timeoutMilliseconds: timeoutMilliseconds)
     return try await onWaitThread({ try work(call.pointer) }, onCancel: { call.cancel() })
 }
 

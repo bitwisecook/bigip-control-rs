@@ -57,6 +57,35 @@ leaf can still produce `.wrongServedLeaf` when the listener serves a fallback.
 Inspect `scopeHolds` for fleet-wide reasons and `selections` for evidence status
 in approved path order. The verifier uses the supplied evidence without I/O.
 
+## Read an exact TCP connection
+
+Import `BigipDriver` and `BigipTransport` with `BigipAdaptor`. Use a native
+`TmshDriver` over the management connection to the physical member. Pass an
+enrolled ``TCPEvidence/Identity`` and two literal endpoints with both ports and
+explicit route domains.
+
+```swift
+let query = TCPEvidence.Tuple(
+    client: Endpoint("192.0.2.1%0:51000")!,
+    listener: Endpoint("192.0.2.2%0:443")!)
+let sample = try await tmsh.tcpConnection(
+    query, expected: enrolledMember,
+    scope: .localListener(virtualServer: "/Common/web", virtualAddress: "/Common/192.0.2.2"),
+    providers: providers, timeout: .seconds(5))
+if case let .unique(row) = sample.match {
+    print(row.origin as Any)
+}
+```
+
+``TCPEvidence/Scope`` also supports an exact tuple by itself, the reviewed
+floating traffic group, or the named floating listener. The floating modes
+require the complete approved peer set and confirm local ownership before and
+after the read. The match distinguishes absence, a unique row and ambiguity.
+The sample keeps exact Unix seconds and nanoseconds. A failed binding or
+ownership check throws a typed error and withholds the sample. Continue to
+verify the serving TLS selector separately when listening virtuals share an
+endpoint.
+
 ## Run a checked change
 
 From the same directory, run the pool example.

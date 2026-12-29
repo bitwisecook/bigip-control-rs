@@ -589,6 +589,9 @@ def swift_package(package, scratch, env):
     run("swift", "build", "--product", "TLSProbe", cwd=consumer, env=swift_env)
     run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py",
         swift_executable(consumer, "TLSProbe"), env=swift_env)
+    run("swift", "build", "--product", "TCPEvidenceProbe", cwd=consumer, env=swift_env)
+    run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py",
+        swift_executable(consumer, "TCPEvidenceProbe"), env=swift_env)
     fixtures = ROOT / "fixtures/estate"
     estate = run("swift", "run", "-q", "EstatePlanning",
                  fixtures / "checkout-two-site-release.json",

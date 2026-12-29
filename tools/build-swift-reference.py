@@ -34,6 +34,7 @@ def build(destination, hosting_base):
             subprocess.run(
                 ["swift", "build", "--package-path", str(package),
                  "--scratch-path", str(work / "build"), "--target", target,
+                 "-Xswiftc", "-emit-extension-block-symbols",
                  "-Xswiftc", "-emit-symbol-graph", "-Xswiftc", "-emit-symbol-graph-dir",
                  "-Xswiftc", str(symbols), "-Xswiftc", "-symbol-graph-minimum-access-level",
                  "-Xswiftc", "public"],

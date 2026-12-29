@@ -30,6 +30,12 @@ let package = Package(
             .product(name: "BigipErrors", package: "BigipControl"),
             .product(name: "BigipTransport", package: "BigipControl"),
         ]),
+        .executableTarget(name: "TCPEvidenceProbe", dependencies: [
+            .product(name: "BigipAdaptor", package: "BigipControl"),
+            .product(name: "BigipDriver", package: "BigipControl"),
+            .product(name: "BigipErrors", package: "BigipControl"),
+            .product(name: "BigipTransport", package: "BigipControl"),
+        ]),
         .executableTarget(name: "EstatePlanning", dependencies: [
             .product(name: "BigipApplication", package: "BigipControl"),
             .product(name: "BigipDriver", package: "BigipControl"),
