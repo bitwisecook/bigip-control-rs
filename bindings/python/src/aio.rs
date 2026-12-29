@@ -256,7 +256,7 @@ impl AsyncDevice {
         spawn(
             py,
             move |call| device.rrd_archive_with(call, &expected, request, &provider),
-            rrd_archive::result,
+            |py, archive| rrd_archive::result(py, &archive),
         )
     }
 

@@ -248,7 +248,7 @@ impl PyDevice {
             || None,
             move |call| device.rrd_archive_with(call, &expected, request, &provider),
         )?;
-        rrd_archive::result(py, archive)
+        rrd_archive::result(py, &archive)
     }
 
     /// What the account of the first connection can see, or `None` for a device

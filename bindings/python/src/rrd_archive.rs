@@ -196,7 +196,7 @@ fn dataset_value<'py>(
     types.call_method1("RRDDataset", (name,))
 }
 
-pub(crate) fn result(py: Python<'_>, archive: Archive) -> PyResult<Py<PyAny>> {
+pub(crate) fn result(py: Python<'_>, archive: &Archive) -> PyResult<Py<PyAny>> {
     let types = py.import(MODULE)?;
     let receipt = archive.receipt();
     let consistency = match receipt.consistency {
