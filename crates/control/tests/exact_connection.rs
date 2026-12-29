@@ -336,11 +336,16 @@ fn scope() -> TcpOwnerScope {
 }
 
 fn ownership(carrier: &Recorded, members: &[(&str, &str)]) {
-    let body: String = members.iter().map(|(name, state)| {
-        format!(
-            "cm traffic-group {GROUP}:{name} {{\n device-name {name}\n failover-state {state}\n traffic-group {GROUP}\n}}\n"
+    use std::fmt::Write as _;
+
+    let mut body = String::new();
+    for (name, state) in members {
+        writeln!(
+            body,
+            "cm traffic-group {GROUP}:{name} {{\n device-name {name}\n failover-state {state}\n traffic-group {GROUP}\n}}"
         )
-    }).collect();
+        .unwrap();
+    }
     carrier.push(
         &format!(
             "cd / ; show cm traffic-group {} field-fmt",
