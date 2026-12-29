@@ -618,3 +618,25 @@ whether the read covered all certificate files. An empty complete inventory
 means the view established absence. A limited or refused read retains its
 coverage separately from each file’s expiry. A key, bundle detail, or TLS
 handshake is outside this projection. The expiry describes the configured file.
+
+## Verify a fleet TLS rollout
+
+Pass the approved `Rollout`, `ConfiguredInventory` and independent
+`HandshakeProof` values to `bigip::tls::rollout::verify_rollout()` from
+`bigip/tls_rollout.hpp`. The library verifies the supplied evidence in
+memory and returns an owned `Verification` with typed fleet holds and
+per-selection results.
+
+```cpp
+auto result = bigip::tls::rollout::verify_rollout(approval, inventory, proofs, now_unix_seconds);
+if (result.complete) {
+    // Every approved physical serving path has matching evidence.
+}
+```
+
+A held rollout returns a normal verification value. Malformed input throws
+the binding’s typed error. Keep the approved order and supplied evidence in
+the caller’s workflow state.
+
+[Runnable C++ test](../tests/adaptor/tls_rollout_test.cpp) ·
+[Fleet evidence contract](../../../docs/design/agent-sdk-acceptance.md#reconcile-the-fleet-tls-rollout)

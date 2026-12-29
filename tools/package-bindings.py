@@ -265,6 +265,11 @@ def c_package(package, scratch, env):
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-lcurl", *native_links, "-o", binary)
         run(sys.executable, ROOT / "bindings/tests" / check, "--", binary, env=env)
+    for compiler, language, standard, suffix in (("cc", "c", "c11", "c"), ("c++", "cpp", "c++17", "cpp")):
+        rollout_test = BINDING / language / "tests/adaptor" / f"tls_rollout_test.{suffix}"
+        run(compiler, f"-std={standard}", "-I", native / "include", rollout_test,
+            library, *native_links, "-o", binary)
+        run(binary, env=offline_env)
     check_c_abi(native / "include", library)
     client = BINDING / "cpp/tests/adaptor/abi_test.cpp"
     check_old_library(native / "include", "c/bigip/call.h", "sh", "-c", 'c++ -std=c++17 -I. "$@" -o client && ./client',

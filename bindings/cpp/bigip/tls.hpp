@@ -5,6 +5,7 @@
 #define BIGIP_BINDING_TLS_HPP
 
 #include "control.hpp"
+#include "tls_rollout.hpp"
 #include "../../c/bigip/tls.h"
 
 #include <cstddef>

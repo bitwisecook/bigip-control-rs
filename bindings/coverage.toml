@@ -5727,6 +5727,18 @@ source = "crates/adaptor/src/tls/rollout.rs"
 fixture = "crates/control/tests/tls_rollout.rs"
 manual = "docs/design/agent-sdk-acceptance.md#reconcile-the-fleet-tls-rollout"
 
+[parity_contract.bindings.c]
+symbol = "bigip_tls_verify_rollout"
+source = "bindings/c/bigip/tls_rollout.h"
+fixture = "bindings/c/tests/adaptor/tls_rollout_test.c"
+manual = "bindings/c/docs/index.md#verify-a-fleet-tls-rollout"
+
+[parity_contract.bindings.cpp]
+symbol = "bigip::tls::rollout::verify_rollout"
+source = "bindings/cpp/bigip/tls_rollout.hpp"
+fixture = "bindings/cpp/tests/adaptor/tls_rollout_test.cpp"
+manual = "bindings/cpp/docs/index.md#verify-a-fleet-tls-rollout"
+
 [[parity_contract]]
 id = "execution.preview"
 layer = "Execution"

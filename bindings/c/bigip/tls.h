@@ -5,6 +5,7 @@
 #define BIGIP_BINDING_TLS_H
 
 #include "control.h"
+#include "tls_rollout.h"
 
 #ifdef __cplusplus
 extern "C" {

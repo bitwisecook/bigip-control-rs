@@ -791,3 +791,19 @@ whether the read covered all certificate files. An empty complete inventory
 means the view established absence. A limited or refused read retains its
 coverage separately from each file’s expiry. A key, bundle detail, or TLS
 handshake is outside this projection. The expiry describes the configured file.
+
+## Verify a fleet TLS rollout
+
+Use `bigip_tls_verify_rollout()` from `bigip/tls_rollout.h` with the approved
+rollout, configuration inventory and independent TLS receipts. Use exact
+physical member identities, qualified listener paths and SHA-256 digests.
+Times are whole Unix seconds. For a default-profile test, omit the SNI and
+still supply the name that the probe must verify.
+
+The evaluation runs in memory. A successful call can return a held
+rollout. Read `complete` from `bigip_tls_rollout_get_summary()` and inspect
+the fleet holds and per-selection results for details. Inputs are borrowed
+for the call. The report owns its data until `bigip_tls_rollout_free()`.
+
+[Runnable C test](../tests/adaptor/tls_rollout_test.c) ·
+[Fleet evidence contract](../../../docs/design/agent-sdk-acceptance.md#reconcile-the-fleet-tls-rollout)
