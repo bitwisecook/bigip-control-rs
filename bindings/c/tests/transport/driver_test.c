@@ -14,6 +14,9 @@ static const char VERSION[] =
 static const char MACHINE[] = "{\"items\":[{\"selfDevice\":true,\"machineId\":\"lab\"}]}";
 static const char MONITOR[] =
     "{\"kind\":\"tm:ltm:monitor:http:httpstate\",\"name\":\"probe\",\"fullPath\":\"/Common/probe\"";
+static const char INVENTORY[] = "/mgmt/tm/ltm/monitor/http?"
+    "%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition"
+    "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0";
 
 typedef enum { ANSWERS, GIVES_NO_STATUS, IS_OFFLINE } behaviour;
 
@@ -58,6 +61,12 @@ static bool send_request(void *context, const bigip_rest_message *request, bigip
         ++lab->lookups;
         assert(strcmp(request->method, "GET") == 0 && request->body.length == 0);
         return add_text(answer, lab->wrong_origin ? CONNECTION_LOOKUP_REPLY("8444") : CONNECTION_LOOKUP_REPLY("8443"));
+    }
+    if (strcmp(request->target, INVENTORY) == 0) {
+        assert(strcmp(request->method, "GET") == 0 && request->body.length == 0);
+        return add_text(answer, "{\"kind\":\"tm:ltm:monitor:http:httpcollectionstate\","
+                        "\"totalItems\":1,\"items\":[{\"name\":\"probe\",\"partition\":\"Common\","
+                        "\"fullPath\":\"/Common/probe\",\"generation\":12,\"interval\":5}]}");
     }
     assert(strcmp(request->target, "/mgmt/tm/ltm/monitor/http/~Common~probe") == 0);
     assert(strcmp(request->method, "GET") == 0 && request->body.length == 0);
@@ -105,6 +114,25 @@ static void check_driver(void) {
     }
     assert(cookies == 2);
     bigip_rest_response_free(response);
+
+    const char *fields[] = {"interval"};
+    const bigip_rest_inventory_request scan = {"site", "ltm/monitor/http", "Common", fields, 1, 2, 2};
+    bigip_rest_inventory *inventory = NULL;
+    assert(bigip_driver_inventory_rest(driver, NULL, &scan, NULL, &inventory, &error) == BIGIP_SUCCEEDED);
+    assert(inventory && !error && bigip_rest_inventory_count(inventory) == 1);
+    assert(strcmp(bigip_rest_inventory_authority(inventory), "site") == 0);
+    assert(strcmp(bigip_rest_inventory_member(inventory), "machineId:lab") == 0);
+    assert(strcmp(bigip_rest_inventory_version(inventory), "21.1.0.1") == 0);
+    assert(strcmp(bigip_rest_inventory_build(inventory), "0.0.26") == 0);
+    assert(bigip_rest_inventory_read_at_ms(inventory) > 0);
+    const bigip_observation *row = bigip_rest_inventory_at(inventory, 0);
+    assert(row && bigip_rest_inventory_at(inventory, 1) == NULL);
+    uint64_t generation = 0;
+    assert(bigip_observation_revision(row, &generation) && generation == 12);
+    assert(bigip_observation_field_count(row) == 1);
+    const bigip_field *interval = bigip_observation_field(row, "interval");
+    assert(interval && interval->state == BIGIP_FIELD_KNOWN && interval->value.integer == 5);
+    bigip_rest_inventory_free(inventory);
 
     lab.behaviour = IS_OFFLINE;
     assert(bigip_driver_inspect_rest(driver, NULL, &request, NULL, &response, &error) == BIGIP_FAILED);

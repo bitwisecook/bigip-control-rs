@@ -13,6 +13,7 @@ use bigip_control::{
         tmsh::query::{Output, Query},
     },
     estate::{ObservationSource, lifecycle::Observation},
+    managed::{InventoryRequest, ProjectedInventory},
     transport::{Connection, HttpExchange, shell_over_rest::ShellOverRest},
 };
 use serde_json::Value;
@@ -125,6 +126,20 @@ impl Session {
                 driver: "the native REST driver",
             }),
         }
+    }
+
+    /// Projects a bounded inventory through the retained REST carrier.
+    ///
+    /// # Errors
+    /// The carrier is incompatible, the appliance changed, or the inventory read failed.
+    pub fn rest_inventory(
+        &self,
+        request: &InventoryRequest,
+    ) -> Result<ProjectedInventory, ReadError> {
+        self.rest("REST inventory")?
+            .read(&request.authority, |wire, identity, call| {
+                ManagedReads::pinned(wire, identity.clone()).inventory(call, request)
+            })
     }
 
     /// Runs a typed read over the retained tmsh carrier.

@@ -3,6 +3,9 @@
 
 package io.github.bitwisecook.bigip.kotlin.driver
 
+import io.github.bitwisecook.bigip.adaptor.RestInventory
+import io.github.bitwisecook.bigip.driver.InventoryRequest as JavaInventoryRequest
+import io.github.bitwisecook.bigip.kotlin.adaptor.Providers
 import io.github.bitwisecook.bigip.driver.ArchiveDriver as JavaArchiveDriver
 import io.github.bitwisecook.bigip.driver.ArchiveFormat
 import io.github.bitwisecook.bigip.driver.Driver as JavaDriver
@@ -20,6 +23,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runInterruptible
 import kotlin.time.Duration
 import kotlin.time.toJavaDuration
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.future.await
 
 /**
  * A driver of the adaptor. Create a leaf over a [Connection] or use [ordered]
@@ -81,6 +86,18 @@ class ComposedDriver internal constructor(override val java: JavaDriver.Composed
     override fun close() = java.close()
 }
 
+/** One exact partition and catalogue kind with field projection and explicit row limits. */
+data class InventoryRequest(
+    val authority: String,
+    val kind: String,
+    val partition: String,
+    val fields: List<String> = emptyList(),
+    val pageSize: Int = 100,
+    val maxRows: Int = 1000,
+) {
+    internal fun java() = JavaInventoryRequest(authority, kind, partition, fields, pageSize, maxRows)
+}
+
 /** The iControl REST driver, for reads and writes, with the [tmui] driver of the same device as an option. */
 class RestDriver(override val connection: Connection, val tmui: TmuiDriver? = null) : Driver() {
     override val java: JavaRestDriver = JavaRestDriver(connection.java).let { rest ->
@@ -101,6 +118,10 @@ class RestDriver(override val connection: Connection, val tmui: TmuiDriver? = nu
             ConnectionLookupSample(java.lookupConnections(nativeQuery, credentials))
         }
     }
+
+    /** Reads selected running fields for discovery. Cancellation ends the native wait. */
+    suspend fun inventory(request: InventoryRequest, providers: Providers = Providers.inMemory()): RestInventory =
+        coroutineScope { java.inventory(request.java(), providers.java(this)).await() }
 }
 
 /**
