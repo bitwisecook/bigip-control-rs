@@ -12,7 +12,7 @@ public enum TLSHandshake {
         case send
         case omit
 
-        fileprivate var native: UInt32 {
+        var native: UInt32 {
             switch self {
             case .send: BIGIP_TLS_SNI_SEND.rawValue
             case .omit: BIGIP_TLS_SNI_OMIT.rawValue
@@ -50,21 +50,28 @@ public enum TLSHandshake {
     public static func probe(
         _ endpoint: String, verificationName: String, sni: SNI, caPEM: Data, timeout: Duration
     ) async throws -> Observation {
+        let milliseconds = try validatedTimeout(endpoint, verificationName: verificationName, timeout: timeout)
+        return try await offThePool {
+            try perform(endpoint, verificationName: verificationName, sni: sni, caPEM: caPEM, timeout: milliseconds)
+        }
+    }
+
+    static func validatedTimeout(
+        _ endpoint: String, verificationName: String, timeout: Duration
+    ) throws(BigipError) -> UInt64 {
         guard !endpoint.utf8.contains(0), !verificationName.utf8.contains(0) else {
             throw BigipError.argument("the TLS endpoint and verification name cannot contain NUL")
         }
         let (seconds, attoseconds) = timeout.components
         guard seconds >= 0, attoseconds >= 0 else {
-            throw BigipError.argument("the TLS probe timeout must be at least one millisecond")
+            throw BigipError.argument("the TLS timeout must be at least one millisecond")
         }
         let (whole, overflow) = UInt64(seconds).multipliedReportingOverflow(by: 1000)
         let (milliseconds, fractionOverflow) = whole.addingReportingOverflow(UInt64(attoseconds) / 1_000_000_000_000_000)
         guard !overflow, !fractionOverflow, milliseconds > 0 else {
-            throw BigipError.argument("the TLS probe timeout is out of range")
+            throw BigipError.argument("the TLS timeout is out of range")
         }
-        return try await offThePool {
-            try perform(endpoint, verificationName: verificationName, sni: sni, caPEM: caPEM, timeout: milliseconds)
-        }
+        return milliseconds
     }
 
     private static func perform(
@@ -81,18 +88,28 @@ public enum TLSHandshake {
         defer { bigip_tls_handshake_free(handle) }
 
         var observed = bigip_tls_handshake_summary()
-        guard bigip_tls_handshake_get_summary(handle, &observed),
-              let address = text(observed.endpoint), let name = text(observed.verified_name),
+        guard bigip_tls_handshake_get_summary(handle, &observed) else {
+            throw missingEvidence()
+        }
+        return try copy(observed, sni: sni)
+    }
+
+    static func copy(_ observed: bigip_tls_handshake_summary, sni: SNI) throws(BigipError) -> Observation {
+        guard let address = text(observed.endpoint), let name = text(observed.verified_name),
               observed.sni == sni.native,
               observed.trust_roots_sha256.length == 32, let digest = observed.trust_roots_sha256.data,
               observed.leaf_der.length > 0, let leaf = observed.leaf_der.data else {
-            throw .internal(ErrorDetail(code: "bigip.swift.tls-handshake", errorClass: "internal",
-                                        message: "the native probe did not supply the expected evidence"))
+            throw missingEvidence()
         }
         return Observation(endpoint: address, verifiedName: name, sni: sni,
                            startedAt: StartTime(unixSeconds: observed.started_at.seconds,
                                                 nanoseconds: observed.started_at.nanoseconds),
                            trustRootsSHA256: Data(bytes: digest, count: observed.trust_roots_sha256.length),
                            leafDER: Data(bytes: leaf, count: observed.leaf_der.length))
+    }
+
+    static func missingEvidence() -> BigipError {
+        .internal(ErrorDetail(code: "bigip.swift.tls-handshake", errorClass: "internal",
+                              message: "the native handshake did not supply the expected evidence"))
     }
 }

@@ -5674,8 +5674,13 @@ source = "bindings/ruby/lib/bigip/transport/tls.rb"
 fixture = "bindings/ruby/test/transport/tls_inspection_fixture.rb"
 manual = "bindings/ruby/docs/adaptor.html#inspect-a-verified-tls-connection"
 
+[parity_contract.bindings.swift]
+symbol = "TLSHandshake.inspect"
+source = "bindings/swift/Sources/BigipTransport/TLSInspection.swift"
+fixture = "bindings/swift/Examples/Consumer/Sources/TLSInspectionProbe/main.swift"
+manual = "swift-api/documentation/bigiptransport/inspecttls/index.html"
+
 [parity_contract.open]
-swift = "Expose the scoped verified connection and inspection callback."
 java = "Expose the scoped verified connection and inspection callback."
 kotlin = "Expose the scoped verified connection and inspection callback."
 tcl = "Expose the scoped verified connection and inspection callback."

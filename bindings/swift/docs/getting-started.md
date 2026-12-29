@@ -242,3 +242,41 @@ completes or its deadline expires. Attribute the physical serving member
 independently when the endpoint is shared.
 
 [Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Inspect a verified TLS connection
+
+`TLSHandshake.inspect` lets you await a BIG-IP TCP lookup while the native
+TLS socket that supplied the verified leaf is still open.
+
+```swift
+import BigipAdaptor
+import BigipDriver
+import BigipErrors
+import BigipTransport
+
+let inspection = try await TLSHandshake.inspect(
+    endpoint, verificationName: "checkout.example", sni: .send, caPEM: caPEM, timeout: .seconds(5)
+) { socket in
+    func withDomain(_ address: TLSHandshake.SocketAddress) throws -> Endpoint {
+        let host = "\(address.ip)%\(routeDomain)"
+        let literal = address.ip.contains(":") ? "[\(host)]:\(address.port)" : "\(host):\(address.port)"
+        guard let endpoint = Endpoint(literal) else {
+            throw BigipError.invalidArgument("the socket address could not be converted to a BIG-IP endpoint")
+        }
+        return endpoint
+    }
+    let tuple = try TCPEvidence.Tuple(client: withDomain(socket.local), listener: withDomain(socket.peer))
+    let budget = try await socket.remaining()
+    return try await driver.tcpConnection(tuple, expected: member, providers: providers, timeout: budget)
+}
+```
+
+Supply the physical member identity and the configured BIG-IP route domain
+independently. The client-side tuple must agree with the device's view. Check
+`inspection.result.match` before attributing the flow. The returned handshake
+owns the leaf, fingerprint and connection-start evidence.
+
+The [native Swift inspection guide](../../../swift-api/documentation/bigiptransport/inspecttls/index.html)
+describes socket I/O and cancellation.
+
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
