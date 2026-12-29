@@ -206,6 +206,14 @@ module BigIP
       ConnectionSample.new(raw("connection_sample", { listener_port: listener_port }, providers, timeout))
     end
 
+    # Reads one bounded RrdQuery and returns a RrdSample. The device account needs
+    # access to the REST shell utility. A member or build change invalidates the sample.
+    def rrd_history(query, providers: nil, timeout: nil)
+      raise TypeError, "query must be a BigIP::RrdQuery" unless query.is_a?(RrdQuery)
+
+      RrdSample.new(raw("rrd_history", query.to_h, providers, timeout), query)
+    end
+
     # Reads the path of each application of the Declarative API into DeclaredApplications.
     def declared_applications(providers: nil, timeout: nil)
       DeclaredApplications.new(raw("declared_applications", {}, providers, timeout))

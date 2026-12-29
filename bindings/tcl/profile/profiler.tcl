@@ -28,3 +28,14 @@ oo::define ::bigip::RestDriver method sample_connections {listenerPort args} {
     return [my own ::bigip::ConnectionSample \
         [my Invoke connection_sample connection_sample [dict create listener_port $listenerPort] $args]]
 }
+
+# Reads a bounded absolute interval and verifies the appliance before and after the read.
+oo::define ::bigip::RestDriver method rrd_history {dataset start end resolution args} {
+    set input [dict create dataset $dataset start $start end $end resolution $resolution]
+    return [my own ::bigip::RrdSample [my Invoke rrd_history rrd_history $input $args]]
+}
+
+# Unknown values use an empty element, as in other optional Tcl fields.
+oo::define ::bigip::RrdRow method values {} {
+    return [lmap value [my read values -] {expr {$value eq "null" ? {} : $value}}]
+}

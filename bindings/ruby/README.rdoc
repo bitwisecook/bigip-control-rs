@@ -230,6 +230,18 @@ if the device changes during the read, the call raises BigIP::BindingError.
 
   :include: profile/sample_connections.rb
 
+=== Read RRD history
+
+Pass a BigIP::RrdQuery with +dataset:+, +start:+, +finish:+ and
++resolution_seconds:+ to BigIP::RestDriver#rrd_history. The four datasets are
++:cpu+, +:memory+, +:throughput+ and +:connections+. Use whole-second Time
+values. Start is exclusive and finish is inclusive. The login needs access to
+the REST shell utility.
+
+BigIP::RrdSample records the verified appliance identity and UTC start of
+the read. Its frozen rows use +nil+ for unknown readings, and
++observed_step_seconds+ gives the archive cadence when it can be determined.
+
 == Plan a declared application
 
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in one

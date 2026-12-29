@@ -31,3 +31,14 @@ This script reads one object. Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASS
 The examples open the connection with this script:
 
 <!-- example: source bindings/tcl/examples/connect.tcl -->
+
+## Read RRD history
+
+Call rrd_history with a dataset (cpu, memory, throughput or connections),
+an exclusive start and inclusive end in Unix seconds, and a positive
+resolution in seconds. The login needs access to the REST shell utility.
+
+The driver owns the RrdSample and verifies its device before and after the
+read. The history contains ordered columns, an optional observed cadence in
+seconds, and timestamped rows. Within each values list, an empty element
+represents an unknown reading and zero is a measured value.

@@ -226,6 +226,10 @@ foreach {name fields} {
     WeightedTarget {target ObjectId basis_points -}
     DeviceIdentity {member - version - build -}
     ConnectionSample {device DeviceIdentity table ConnectionTable}
+    RrdSample {device DeviceIdentity read_started_at_ms counter history RrdHistory}
+    RrdHistory {query RrdQuery columns - observed_step_seconds counter rows {list RrdRow}}
+    RrdQuery {dataset - start counter end counter resolution counter}
+    RrdRow {unix_seconds counter values -}
     ConnectionTable {query ConnectionQuery connections {list SampledConnection} warning ?}
     ConnectionQuery {listener_port -}
     SampledConnection {client ConnectionEndpoint listener ConnectionEndpoint appliance ConnectionEndpoint

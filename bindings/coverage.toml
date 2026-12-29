@@ -5869,9 +5869,19 @@ owner = "SDK observation integration"
 
 [parity_contract.open]
 go = "Expose history with a context-aware wait and typed timestamped rows."
-ruby = "Expose typed native history and its member attribution."
-tcl = "Expose bounded device history through the native Tcl package."
 wasm = "Qualify history through an explicit trusted carrier and keep browser portability separate from the appliance shell."
+
+[parity_contract.bindings.ruby]
+symbol = "rrd_history"
+source = "bindings/ruby/lib/bigip/driver/drivers.rb"
+fixture = "bindings/ruby/test/transport/driver_test.rb"
+manual = "bindings/ruby/docs/drivers.md#read-rrd-history"
+
+[parity_contract.bindings.tcl]
+symbol = "RestDriver rrd_history"
+source = "bindings/tcl/profile/profiler.tcl"
+fixture = "bindings/tcl/tests/driver/test-raw.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/rest.md#read-rrd-history"
 
 [parity_contract.bindings.javascript]
 symbol = "RestDriver.rrdHistory"

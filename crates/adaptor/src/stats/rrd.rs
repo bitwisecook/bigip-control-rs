@@ -7,13 +7,13 @@ use std::{collections::BTreeSet, num::NonZeroU32, time::SystemTime};
 
 use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem};
 use bigip_transport::{ShellCarrier, ShellRequest};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 const MAX_BYTES: usize = 32 * 1024;
 const MAX_ROWS: usize = 512;
 
 /// The BIG-IP RRD datasets exercised by the appliance observer.
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Dataset {
     /// CPU ratio and idle time.

@@ -605,6 +605,18 @@ which can be larger than a signed 64-bit integer.
 [para]
 A denied read, an unauthenticated read or a device change causes a BIGIP error.
 [comment {example profile/sample_connections.tcl}]
+[section {Read RRD history}]
+Call [method rrd_history] [arg dataset] [arg start] [arg end] [arg resolution]
+on a [uri RestDriver.html RestDriver]. The start and end are positive Unix
+seconds. Start is exclusive and end is inclusive. Resolution is a positive
+number of seconds. Choose [const cpu], [const memory], [const throughput] or
+[const connections]. The login must be able to run the REST shell utility.
+[para]
+The driver owns the returned [uri RrdSample.html RrdSample]. It verifies
+[method device] before and after the read. The [method history] contains
+[method columns], the optional [method observed_step_seconds], and timestamped
+[method rows]. Each [method values] list uses an empty element for an unknown
+reading. A zero is a measured value.
 [section {Plan a declared application}]
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in
 one declaration. Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Then pass the

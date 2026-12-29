@@ -1,6 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+use std::time::SystemTime;
+
 use crate::ReadError;
 use bigip_control::{
     Call,
@@ -12,7 +14,7 @@ use bigip_control::{
 };
 use bigip_transport::HttpExchange;
 use serde::Deserialize;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::{
     Failure,
@@ -53,6 +55,40 @@ pub(crate) fn connections(input: Value, transport: impl HttpExchange) -> Result<
             .connections(&call, ConnectionQuery { listener_port })
             .map_err(rest_read_failure)?,
     )?)
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RrdInput {
+    dataset: rrd::Dataset,
+    start: u64,
+    end: u64,
+    resolution: u32,
+}
+
+pub(crate) fn rrd_history(
+    input: Value,
+    transport: impl HttpExchange + 'static,
+) -> Result<Value, Failure> {
+    let RrdInput {
+        dataset,
+        start,
+        end,
+        resolution,
+    } = serde_json::from_value(input)?;
+    let query = rrd::Query::new(dataset, start, end, resolution)?;
+    let sample = Session::over(transport)
+        .and_then(|session| sample_rrd_history(&session, query))
+        .map_err(|error| rest_read_failure(error.into()))?;
+    let millis = sample
+        .read_started_at
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .map_or(0, |time| time.as_millis());
+    Ok(json!({
+        "device": sample.device,
+        "read_started_at_ms": millis,
+        "history": sample.history,
+    }))
 }
 
 /// Samples iRule timing on the original connection of a native binding.

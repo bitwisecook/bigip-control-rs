@@ -14,6 +14,7 @@ require_relative "bigip/estate/deployment"
 require_relative "bigip/secret/secrets"
 require_relative "bigip/profile/timing"
 require_relative "bigip/profile/connections"
+require_relative "bigip/profile/rrd"
 
 # Reads BIG-IP configurations, and plans and makes changes, in this process.
 module BigIP

@@ -120,6 +120,7 @@ module BigIP
                     ?page_size: Integer, ?max_rows: Integer, ?providers: Providers?, ?timeout: Numeric?) -> RestInventory
     def sample_rule_timing: (String | ObjectPath path, ?providers: Providers?, ?timeout: Numeric?) -> TimingSample
     def sample_connections: (Integer listener_port, ?providers: Providers?, ?timeout: Numeric?) -> ConnectionSample
+    def rrd_history: (RrdQuery query, ?providers: Providers?, ?timeout: Numeric?) -> RrdSample
     def declared_applications: (?providers: Providers?, ?timeout: Numeric?) -> DeclaredApplications
     def declared_application: (String | ObjectPath application, ?providers: Providers?, ?timeout: Numeric?) -> DeclaredApplicationRead
     def check_declared: (DeclaredPlan plan, ?providers: Providers?, ?timeout: Numeric?) -> DeclaredCheck
