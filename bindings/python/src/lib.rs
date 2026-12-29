@@ -27,9 +27,10 @@ mod run;
 mod secret;
 mod source;
 mod statistics;
+mod tls;
+mod tls_rollout;
 mod transaction;
 mod value;
-mod tls;
 mod view;
 
 /// The version of the interface between the package and this module, which
@@ -94,6 +95,7 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<run::PyCommitOutcome>()?;
     aio::register(module)?;
     estate::register(module)?;
+    tls_rollout::register(module)?;
     Ok(())
 }
 

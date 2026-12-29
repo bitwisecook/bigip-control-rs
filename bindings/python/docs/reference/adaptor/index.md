@@ -223,3 +223,27 @@ refusal. Check `complete` before interpreting an empty report as absence.
 A configured file may have no usable expiry even when the kind was read in full.
 Timestamps are signed Unix nanoseconds. The projection uses file-level
 metadata, including any expiry reported for a bundle.
+
+## Verify a fleet TLS rollout
+
+Use `bigip_control.tls_rollout.verify_rollout` with the reviewed issuance,
+fresh configuration readback and independent TLS receipts. Paths identify
+physical members and qualified virtual servers. The default profile can
+be tested without SNI while the handshake still verifies the expected
+name and trust policy.
+
+```python
+from bigip_control.tls_rollout import verify_rollout
+
+report = verify_rollout(approval, inventory, proofs, now_unix_seconds)
+if report.complete:
+    # Every approved path has matching configuration and handshake evidence.
+    record_verified_rollout(report)
+```
+
+The function runs in the native extension and makes no requests. Holds are
+returned in `scope_holds` and `selections`. Malformed native input raises
+`InvalidError`. Observation times are whole Unix seconds, and all report
+data is owned by immutable Python values.
+
+[Fleet evidence contract](../../../../../docs/design/agent-sdk-acceptance.md#reconcile-the-fleet-tls-rollout)

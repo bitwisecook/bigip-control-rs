@@ -4,10 +4,12 @@
 # The calls that the package itself uses. A program uses the names of
 # `bigip_control`, whose types are in `__init__.pyi`.
 
+from collections.abc import Sequence
 from typing import Any, Literal, NotRequired, TypedDict
 
 from bigip_control import FieldState, Key, Observation, View
 from bigip_control.errors import BigipError
+from bigip_control.tls_rollout import ConfiguredInventory, HandshakeProof, Rollout
 
 def __getattr__(name: str) -> Any: ...
 
@@ -94,3 +96,9 @@ def document_natives(
 ) -> tuple[View, dict[str, list[Key[Any] | BigipError]]]: ...
 def view_named(view: View, kinds: list[str], path: str) -> Any: ...
 def member_name(pool: Key[Any], name: str) -> str: ...
+
+_TLSServingPath = tuple[str, str, str, str | None, str | None]
+
+def verify_tls_rollout(
+    request: Rollout, inventory: ConfiguredInventory, proofs: Sequence[HandshakeProof], now: int,
+) -> tuple[str, str, str, int, bool, list[str], list[tuple[_TLSServingPath, str]]]: ...

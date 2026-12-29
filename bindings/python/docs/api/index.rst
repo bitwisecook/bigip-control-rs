@@ -693,6 +693,31 @@ The report separates an inventory refusal from unavailable expiry on one file.
    bigip_control.tls.UnreadReason
    bigip_control.tls.InventoryRefusal
 
+Fleet TLS rollout verification
+------------------------------
+
+Use :func:`bigip_control.tls_rollout.verify_rollout` to reconcile independent
+configuration and handshake evidence for the approved fleet scope. It runs
+locally and returns the fleet holds and per-selection outcomes.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.tls_rollout.verify_rollout
+   bigip_control.tls_rollout.Rollout
+   bigip_control.tls_rollout.ServingPath
+   bigip_control.tls_rollout.Selector
+   bigip_control.tls_rollout.LeafIdentity
+   bigip_control.tls_rollout.RequiredSelection
+   bigip_control.tls_rollout.ConfiguredSelection
+   bigip_control.tls_rollout.ConfiguredInventory
+   bigip_control.tls_rollout.HandshakeProof
+   bigip_control.tls_rollout.RolloutVerification
+   bigip_control.tls_rollout.SelectionVerification
+   bigip_control.tls_rollout.ScopeHold
+   bigip_control.tls_rollout.SelectionStatus
+
 Connection table
 ~~~~~~~~~~~~~~~~
 
