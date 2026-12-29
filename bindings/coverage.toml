@@ -5914,7 +5914,6 @@ scope = "Page through a local pinned snapshot. Continue the exact scan, preserve
 owner = "SDK observation integration"
 
 [parity_contract.open]
-go = "Expose native scan ownership, coverage and continuations."
 swift = "Expose native scan ownership, coverage and continuations."
 python = "Expose native scan ownership, coverage and continuations."
 java = "Expose scan and continuation handles through JNI."
@@ -5939,6 +5938,11 @@ fixture = "bindings/c/tests/transport/driver_test.c"
 symbol = "InventoryScan::page"
 source = "bindings/cpp/bigip/driver.hpp"
 fixture = "bindings/cpp/tests/transport/driver_test.cpp"
+
+[parity_contract.bindings.go]
+symbol = "InventoryScan"
+source = "bindings/go/adaptor/native/inventory.go"
+fixture = "bindings/go/adaptor/native/raw_test.go"
 
 [[parity_contract]]
 id = "adaptor.scoped-inventory-refresh"

@@ -419,7 +419,62 @@ func TestProjectedInventorySnapshot(t *testing.T) {
 			t.Fatalf("unseen evidence yielded %v, %q, %v", target, reason, err)
 		}
 	}
+	scan, err := got.Scan(ctx, native.InventoryQuery{
+		Kind: "ltm/virtual", Partition: "Common", Fields: []string{},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer scan.Close()
+	sibling, err := got.Scan(ctx, native.InventoryQuery{Kind: "ltm/virtual"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer sibling.Close()
+	if shares, err := scan.SharesRevision(sibling); err != nil || !shares {
+		t.Fatalf("scan revision: %t, %v", shares, err)
+	}
+	if covered, err := scan.HasCoverage(); err != nil || covered {
+		t.Fatalf("projection unexpectedly proves source coverage: %t, %v", covered, err)
+	}
+	projected, err := sibling.Page(ctx, 2, nil)
+	if err != nil || len(projected.Rows) != 2 || projected.Next != nil {
+		t.Fatalf("all-fields page: %+v, %v", projected, err)
+	}
+	if field, ok := projected.Rows[0].Field("default-pool"); !ok || field.State != native.Known {
+		t.Fatalf("missing observed field: %+v", field)
+	}
 	got.Close()
+	first, err := scan.Page(ctx, 1, nil)
+	if err != nil || len(first.Rows) != 1 || first.Next == nil || first.Rows[0].Key() != front {
+		t.Fatalf("first page: %+v, %v", first, err)
+	}
+	defer first.Next.Close()
+	if field, ok := first.Rows[0].Field("default-pool"); ok {
+		t.Fatalf("identity-only page included a field: %+v", field)
+	}
+	if _, err := sibling.Page(ctx, 1, first.Next); err == nil {
+		t.Fatal("accepted a cursor from another scan")
+	} else {
+		expectCode(t, err, "bigip.inventory.continuation")
+	}
+	if _, err := scan.Page(cancelled, 1, first.Next); !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancelled page returned %v", err)
+	}
+	second, err := scan.Page(ctx, 1, first.Next)
+	if err != nil || len(second.Rows) != 1 || second.Next != nil || second.Rows[0].Key() != pending {
+		t.Fatalf("second page after cancellation: %+v, %v", second, err)
+	}
+	first.Next.Close()
+	if _, err := scan.Page(ctx, 1, first.Next); err == nil {
+		t.Fatal("accepted a closed cursor")
+	} else {
+		expectCode(t, err, "bigip.go.closed")
+	}
+	scan.Close()
+	if second.Rows[0].Key() != pending {
+		t.Fatal("copied page rows expired on close")
+	}
 	if row, ok := got.Get(backend); !ok || row != expected {
 		t.Fatal("copied observations expired on close")
 	}
