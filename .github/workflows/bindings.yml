@@ -684,10 +684,11 @@ jobs:
         with:
           distribution: zulu
           java-version: '21'
-      - name: Check the Java binding on the supported minimum
+      - name: Check the JVM bindings on the supported minimum
         env:
           BIGIP_REST_HTTPS_REPORT: ${{ runner.temp }}/rest-https/java-21.json
-        run: bash bindings/tests/test-bindings.sh java
+          BIGIP_KOTLIN_REST_HTTPS_REPORT: ${{ runner.temp }}/rest-https/kotlin-21.json
+        run: bash bindings/tests/test-bindings.sh java kotlin
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: zulu
@@ -695,6 +696,7 @@ jobs:
       - name: Check binding protocol parity
         env:
           BIGIP_REST_HTTPS_REPORT: ${{ runner.temp }}/rest-https/java-27.json
+          BIGIP_KOTLIN_REST_HTTPS_REPORT: ${{ runner.temp }}/rest-https/kotlin-27.json
         run: bash bindings/tests/test-bindings.sh
       - name: Verify the REST HTTPS runtime report matrix
         run: |

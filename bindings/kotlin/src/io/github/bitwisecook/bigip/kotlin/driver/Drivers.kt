@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.driver.ArchiveDriver as JavaArchiveDriver
 import io.github.bitwisecook.bigip.driver.ArchiveFormat
 import io.github.bitwisecook.bigip.driver.Driver as JavaDriver
 import io.github.bitwisecook.bigip.driver.RestDriver as JavaRestDriver
+import io.github.bitwisecook.bigip.driver.RestMethod
 import io.github.bitwisecook.bigip.driver.TmctlDriver as JavaTmctlDriver
 import io.github.bitwisecook.bigip.driver.TmshDriver as JavaTmshDriver
 import io.github.bitwisecook.bigip.driver.TmuiDriver as JavaTmuiDriver
@@ -20,12 +21,12 @@ import io.github.bitwisecook.bigip.kotlin.profile.ConnectionLookup
 import io.github.bitwisecook.bigip.kotlin.profile.ConnectionLookupSample
 import io.github.bitwisecook.bigip.kotlin.transport.Connection
 import io.github.bitwisecook.bigip.secret.SecretToken
+import io.github.bitwisecook.bigip.transport.RestResponse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runInterruptible
 import kotlin.time.Duration
 import kotlin.time.toJavaDuration
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.future.await
 
@@ -120,6 +121,21 @@ class RestDriver(override val connection: Connection, val tmui: TmuiDriver? = nu
         runInterruptible(Dispatchers.IO) {
             ConnectionLookupSample(java.lookupConnections(nativeQuery, credentials))
         }
+    }
+
+    /**
+     * Inspects a read-only REST catalogue route. Returns the response even for HTTP error
+     * statuses. Supply path parameters in template order and leave path and query values
+     * unencoded. Cancellation ends the native wait.
+     */
+    suspend fun inspect(
+        method: RestMethod,
+        route: String,
+        parameters: List<String> = emptyList(),
+        query: Map<String, String> = emptyMap(),
+        providers: Providers = Providers.inMemory(),
+    ): RestResponse = coroutineScope {
+        java.inspectAsync(method, route, parameters, query, providers.java(this)).await()
     }
 
     /** Reads selected running fields for discovery. Cancellation ends the native wait. */

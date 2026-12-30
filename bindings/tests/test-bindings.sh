@@ -302,9 +302,17 @@ for language in "$@"; do
             python3 tools/java_binding.py "$scratch/java" "$scratch/jni" "$library" >&2
             kotlinc -jvm-target 21 -cp "$scratch/java:$coroutines" -d "$scratch/kotlin" bindings/kotlin/src >&2
             kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-test" \
-                bindings/kotlin/test/adaptor/AdaptorTest.kt >&2
+                bindings/kotlin/test/adaptor/AdaptorTest.kt bindings/kotlin/test/driver/RestCatalogueHttps.kt >&2
+            kotlin_classpath="$scratch/java:$scratch/kotlin:$scratch/kotlin-test:$kotlin_lib/kotlin-stdlib.jar:$coroutines"
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
-                -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-test:$kotlin_lib/kotlin-stdlib.jar:$coroutines" AdaptorTestKt >&2
+                -cp "$kotlin_classpath" AdaptorTestKt >&2
+            report=()
+            if [[ -n ${BIGIP_KOTLIN_REST_HTTPS_REPORT:-} ]]; then
+                report=(--out "$BIGIP_KOTLIN_REST_HTTPS_REPORT")
+            fi
+            python3 bindings/tests/test_rest_catalogue_https.py --jobs 3 --empty-path "${report[@]}" -- \
+                "$(command -v java)" --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea \
+                -Djava.library.path="$scratch/jni" -cp "$kotlin_classpath" RestCatalogueHttpsKt >&2
             kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-kinds" \
                 bindings/kotlin/test/model/KindsTest.kt >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \

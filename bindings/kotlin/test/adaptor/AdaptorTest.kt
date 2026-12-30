@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.adaptor.LoadOptions
 import io.github.bitwisecook.bigip.adaptor.Presence
 import io.github.bitwisecook.bigip.adaptor.Value
 import io.github.bitwisecook.bigip.driver.ArchiveFormat
+import io.github.bitwisecook.bigip.driver.RestMethod
 import io.github.bitwisecook.bigip.errors.BigipException
 import io.github.bitwisecook.bigip.errors.ConflictException
 import io.github.bitwisecook.bigip.errors.NotFoundException
@@ -602,6 +603,28 @@ suspend fun aComposedDriverKeepsEarlierReadsOnlyWhenAsked() {
     }
 }
 
+suspend fun cancellingInspectionStopsTheWait() = coroutineScope {
+    val sent = CompletableDeferred<Unit>()
+    val release = CompletableDeferred<Unit>()
+    val calls = AtomicInteger()
+    val driver = RestDriver(Connection.exchange(Exchange {
+        calls.incrementAndGet()
+        sent.complete(Unit)
+        release.await()
+        RestResponse.of(200, emptyMap(), byteArrayOf())
+    }))
+    val job = launch { driver.inspect(RestMethod.GET, "/mgmt/tm/ltm/pool") }
+    try {
+        withTimeout(5_000) {
+            sent.await()
+            job.cancelAndJoin()
+            check(job.isCancelled && calls.get() == 1)
+        }
+    } finally {
+        release.complete(Unit)
+    }
+}
+
 suspend fun aRestDriverProjectsRunningInventory() {
     val page = "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0"
     val target = "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition" + page
@@ -926,6 +949,7 @@ fun main() = runBlocking {
     provisionedLogsKeepTypedEvidence()
     anAs3DraftIsLocalAndComparisonNeedsAnAs3Route()
     aRestDriverProjectsRunningInventory()
+    cancellingInspectionStopsTheWait()
     aRestDriverReadsRrdHistory()
     tmshOverBashRequiresNativeSsh()
     filteredConnectionsUseNativeRest()

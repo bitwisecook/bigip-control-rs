@@ -94,14 +94,36 @@ public final class RestDriver extends Driver {
      */
     public RestResponse inspect(RestMethod method, String route, List<String> parameters, Map<String, String> query,
                                 Providers providers) {
+        return request(providers, inspection(method, route, parameters, query));
+    }
+
+    /**
+     * Starts a read-only request to a route of the v21 catalogue.
+     * Cancelling the future ends the native wait.
+     *
+     * @param method HTTP method
+     * @param route template of the route
+     * @param parameters values for the template segments, in path order and without URL encoding
+     * @param query query parameters, without URL encoding
+     * @param providers credentials of the account
+     * @return the response, also for an HTTP error status
+     */
+    public CompletableFuture<RestResponse> inspectAsync(RestMethod method, String route, List<String> parameters,
+                                                        Map<String, String> query, Providers providers) {
+        return requestAsync(providers, inspection(method, route, parameters, query));
+    }
+
+    private static Request<RestResponse> inspection(RestMethod method, String route, List<String> parameters,
+                                                    Map<String, String> query) {
         int code = method.code();
         var template = NativeText.encode(route, "route template");
         var keys = keys(parameters);
         var pairs = pairs(query);
-        var parts = request(providers, (driver, provided, call) ->
-            Native.inspect(driver, provided, code, template, keys, pairs, call));
-        var headers = Arrays.copyOfRange(parts, 2, parts.length, byte[][].class);
-        return new RestResponse(((Long) parts[0]).intValue(), headers, (byte[]) parts[1]);
+        return (driver, provided, call) -> {
+            var parts = Native.inspect(driver, provided, code, template, keys, pairs, call);
+            var headers = Arrays.copyOfRange(parts, 2, parts.length, byte[][].class);
+            return new RestResponse(((Long) parts[0]).intValue(), headers, (byte[]) parts[1]);
+        };
     }
 
     /**

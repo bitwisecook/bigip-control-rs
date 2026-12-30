@@ -539,6 +539,8 @@ def kotlin_package(package, scratch, env):
                       loader, runtime, *options, "KindsTestKt", env=env)
     run(*java, "AdaptorTestKt", env=env)
     java_executable = shutil.which("java", path=env["PATH"])
+    run(sys.executable, ROOT / "bindings/tests/test_rest_catalogue_https.py", "--jobs", "3", "--empty-path",
+        "--", Path(java_executable).resolve(), *java[1:], "RestCatalogueHttpsKt", env=env)
     run(java_executable, *java[1:], "RrdArchiveTestKt", env=dict(env, PATH=""))
     run(java_executable, *java[1:], "CertificateExpiryTestKt", env=dict(env, PATH=""))
     run(java_executable, *java[1:], "TlsRolloutTestKt", ROOT / "fixtures", env=dict(env, PATH=""))

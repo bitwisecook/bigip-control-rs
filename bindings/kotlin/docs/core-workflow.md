@@ -211,6 +211,26 @@ the SDK returns owned bytes through a read-only JVM buffer. Choose a provider
 with verified snapshot consistency for the target appliance. Use
 [Read RRD history](#read-rrd-history) for sampled values.
 
+## Inspect a REST catalogue route
+
+Use the suspending `RestDriver.inspect` to read a route directly. Supply
+unencoded path parameters in template order and unencoded query values.
+The response retains its HTTP status, ordered headers and original body bytes,
+including for HTTP error statuses. An SDK or transport failure raises a typed
+`BigipException`.
+
+```kotlin
+import io.github.bitwisecook.bigip.driver.RestMethod
+
+val response = rest.inspect(
+    RestMethod.GET,
+    "/mgmt/tm/ltm/pool",
+    query = mapOf("\$select" to "fullPath,generation"),
+    providers = providers,
+)
+println(response.status())
+```
+
 ## Page a captured inventory
 
 Capture related REST collections with `inventorySnapshot`. Each collection has
