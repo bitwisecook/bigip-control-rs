@@ -21,7 +21,7 @@ test("the browser package gives each request to the WebAssembly module, and has 
     return JSON.stringify({ version: 1, result: { mode: "all_of", monitors: ["/Common/tcp"] } });
   });
   assert.deepEqual(driverCapabilities, {
-    archive: "read-only", rest: "native-host-required", tmsh: "native-host-required",
+    archive: "read-only", rest: "native-host-required", projectedInventory: "host-exchange", tmsh: "native-host-required",
   });
   assert.equal(Object.isFrozen(driverCapabilities), true);
   assert.equal(MonitorPolicy.parse("/Common/tcp").monitors[0].name, "tcp");

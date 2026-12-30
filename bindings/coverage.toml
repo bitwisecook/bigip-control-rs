@@ -5818,11 +5818,8 @@ manual = "bindings/kotlin/docs/application-and-estate.html#review-an-as3-tenant"
 id = "adaptor.projected-inventory"
 layer = "Adaptor"
 rust = "rust:managed::ManagedReads::inventory"
-scope = "Read one partition and kind from a pinned native REST source, with selected fields, bounded pagination and per-object generation."
+scope = "Read one partition and kind from a pinned native REST source, with selected fields, bounded pagination and per-object generation. The browser uses a caller-authorized GET exchange and checks the expected member and build."
 owner = "SDK observation integration"
-
-[parity_contract.open]
-wasm = "Native host required for the live REST carrier. Browser archive observation is covered separately."
 
 [parity_contract.bindings.rust]
 symbol = "ManagedReads::inventory"
@@ -5883,6 +5880,12 @@ fixture = "bindings/ruby/test/transport/driver_test.rb"
 symbol = "RestDriver inventory"
 source = "bindings/tcl/driver/rest.tcl"
 fixture = "bindings/tcl/tests/driver/test-raw.tcl"
+
+[parity_contract.bindings.wasm]
+symbol = "readProjectedInventory"
+source = "bindings/js/driver/browser-inventory.mts"
+fixture = "bindings/wasm/test/driver/inventory.mjs"
+manual = "bindings/wasm/README.html#read-a-running-rest-projection"
 
 [[parity_contract]]
 id = "adaptor.filtered-connections"

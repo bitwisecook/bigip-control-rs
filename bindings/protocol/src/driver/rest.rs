@@ -12,6 +12,8 @@ use bigip_control::driver::rest::routes::{EndpointPath, bind_catalogued};
 
 use crate::{Failure, refused_input};
 
+pub mod inventory_wire;
+
 #[cfg(not(target_family = "wasm"))]
 mod native;
 #[cfg(not(target_family = "wasm"))]

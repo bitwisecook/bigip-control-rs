@@ -667,6 +667,7 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         run("node", BINDING / "wasm/test/driver/rest-target.mjs", entry, browser,
             ROOT / "catalogue/v21-routes.json", env=env)
         run("node", BINDING / "wasm/test/driver/declared.mjs", entry, browser, env=env)
+        run("node", BINDING / "wasm/test/driver/inventory.mjs", entry, browser, env=env)
         secrets_example = installed / "package/secrets-example.mjs"
         shutil.copy(BINDING / "wasm/examples/secret/secrets.mjs", secrets_example)
         run("node", BINDING / "wasm/test/secret/secrets.mjs", entry, browser, secrets_example.as_uri(),

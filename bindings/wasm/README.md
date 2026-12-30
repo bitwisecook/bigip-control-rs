@@ -4,7 +4,7 @@
 
 [API and driver coverage](../coverage.md)
 
-Build the offline API with the Rust Wasm target and the matching wasm-bindgen CLI.
+Build the browser API with the Rust Wasm target and the matching wasm-bindgen CLI.
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -24,8 +24,8 @@ point of your browser bundler.
 <!-- example: source bindings/wasm/examples/model/endpoint.mjs -->
 
 `bigip-control-wasm/browser` parses endpoints and monitor policies, runs estate fixtures,
-plans rollouts and decodes profiling data. It uses only data in memory, so it
-does not use device credentials.
+plans rollouts and decodes profiling data. Those operations use only data
+in memory.
 
 The module uses the [shared operation table](../README.md#requests-and-responses).
 To build the API documentation, run
@@ -62,14 +62,15 @@ answer within a caller-supplied age limit. Both calls run synchronously in the
 browser module. The [driver tree](../../docs/design/api/adaptor.md#driver-composition-diagram)
 shows where the cache and selection rule are used.
 
-`driverCapabilities` shows which drivers the package has. Live projected REST inventory uses the
-native REST driver. The browser package can load saved observations without
-a live connection.
+`driverCapabilities` shows which drivers the package has. A browser can
+[read a projected REST collection](#read-a-running-rest-projection) through a
+GET exchange provided by the host. The fixture and archive drivers load
+saved observations in process.
 
-The archive driver reads the bytes of a saved configuration. These functions
-are possible only from a native host:
+The archive driver reads the bytes of a saved configuration. Use the SDK's
+native drivers for these operations:
 
-- direct iControl REST requests
+- general iControl REST requests
 - remote tmsh commands
 - samples of iRule timing and of the connection table from a device
 - reads, checks and changes of a declared application
@@ -88,6 +89,43 @@ Use this module as the entry point of your browser bundler. It shows the driver
 availability on the page.
 
 <!-- example: source bindings/wasm/examples/transport/drivers.mjs -->
+
+## Read a running REST projection
+
+Use `readProjectedInventory` with an initialized module, the reviewed member
+identity and a GET exchange. This example uses a same-origin relay already
+bound to one authorized BIG-IP.
+
+```javascript
+import init, * as wasm from "bigip-control-wasm";
+import { readProjectedInventory } from "bigip-control-wasm/browser";
+
+await init();
+const inventory = await readProjectedInventory(
+  {
+    authority: "east",
+    kind: "ltm/monitor/http",
+    partition: "Common",
+    fields: ["interval"],
+    pageSize: 100,
+    maxRows: 1000,
+  },
+  {
+    module: wasm,
+    appliance: { member: verifiedMember, version: verifiedVersion, build: verifiedBuild },
+    exchange: (path, signal) =>
+      fetch("/bigip-relay" + path, { method: "GET", redirect: "error", signal }),
+    signal: controller.signal,
+  },
+);
+```
+
+The relay owns appliance authentication and TLS verification. The page may
+also supply an authorized direct browser exchange where the endpoint permits
+that access. The SDK generates relative GET paths and verifies the member,
+version and build before and after paging. It checks row budgets and
+partitions and preserves integer generations as `bigint`. Each reply is
+bounded to 16 MiB. Use the resulting rows for discovery.
 
 ## Preview a REST request target
 

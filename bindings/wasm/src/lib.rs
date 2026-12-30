@@ -4,8 +4,10 @@
 //! Offline BIG-IP operations for a browser.
 
 mod front;
+mod inventory;
 mod logs;
 
+pub use inventory::NativeInventoryScan;
 pub use logs::NativeLogReader;
 
 use bigip_control::Report;

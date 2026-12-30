@@ -19,6 +19,9 @@ import type { View } from "./adaptor/view.mjs";
 export { planRelease } from "./application/application.mjs";
 export { Declaration, DeclaredPlan } from "./driver/declared.mjs";
 export { Route } from "./driver/rest.mjs";
+export { readProjectedInventory } from "./driver/browser-inventory.mjs";
+export type { BrowserInventoryOptions, InventoryAppliance, InventoryExchange, WasmInventoryModule } from "./driver/browser-inventory.mjs";
+export type { InventoryRequest, RestInventory } from "./driver/inventory.mjs";
 export { BigipError, isBigipError } from "./adaptor/errors.mjs";
 export { EstateFixture, EstateObjectId, estateSecrets } from "./estate/estate.mjs";
 export { Endpoint, Folder, MonitorPolicy, ObjectPath } from "./model/_values.mjs";
@@ -36,6 +39,8 @@ export const driverCapabilities = Object.freeze({
   archive: "read-only",
   /** iControl REST connections are possible only from a native host. */
   rest: "native-host-required",
+  /** Reads one scoped REST collection through a caller-supplied browser exchange. */
+  projectedInventory: "host-exchange",
   /** Remote tmsh commands are possible only from a native host. */
   tmsh: "native-host-required",
 } as const);
