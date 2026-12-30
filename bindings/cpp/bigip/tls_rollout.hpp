@@ -12,6 +12,7 @@
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 /**
@@ -167,6 +168,11 @@ inline bigip_tls_serving_path input(const ServingPath &path) {
             optional_input(path.selector_object), optional_input(path.server_name)};
 }
 
+inline ServingPath copy(const bigip_tls_serving_path &path) {
+    return {path.member, path.listener, static_cast<Selector>(path.selector),
+            copy_optional(path.selector_object), copy_optional(path.server_name)};
+}
+
 inline bigip_tls_rollout_leaf input(const LeafIdentity &leaf) {
     return {input(leaf.serial), input(leaf.sha256)};
 }
@@ -176,6 +182,26 @@ inline const bigip_tls_rollout_leaf *input(const std::optional<LeafIdentity> &le
     if (!leaf) return nullptr;
     storage = input(*leaf);
     return &storage;
+}
+
+inline bigip_tls_rollout_request input(const Rollout &request,
+                                      std::vector<bigip_tls_required_selection> &required) {
+    required.reserve(request.required.size());
+    for (const auto &row : request.required) {
+        required.push_back({input(row.path), input(row.selector_digest),
+                            input(row.verification_name), input(row.trust_revision)});
+    }
+    return {input(request.generation), input(request.scope_revision), input(request.expected_leaf),
+            request.evidence_not_before, request.leaf_expires_at, request.max_evidence_age,
+            required.data(), required.size()};
+}
+
+inline HandshakeProof copy(const bigip_tls_handshake_proof &proof) {
+    std::optional<LeafIdentity> leaf;
+    if (proof.leaf) leaf = LeafIdentity{proof.leaf->serial, proof.leaf->sha256};
+    return {proof.generation, proof.scope_revision, copy(proof.path), copy_optional(proof.serving_member),
+            proof.observed_at, proof.fresh_handshake, std::move(leaf), copy_optional(proof.selector_digest),
+            proof.chain_verified, copy_optional(proof.trust_revision), copy_optional(proof.verified_name)};
 }
 
 }
@@ -189,11 +215,7 @@ inline const bigip_tls_rollout_leaf *input(const std::optional<LeafIdentity> &le
 inline Verification verify_rollout(const Rollout &request, const ConfiguredInventory &inventory,
                                    const std::vector<HandshakeProof> &proofs, std::uint64_t now) {
     std::vector<bigip_tls_required_selection> required;
-    required.reserve(request.required.size());
-    for (const auto &row : request.required) {
-        required.push_back({detail::input(row.path), detail::input(row.selector_digest),
-                            detail::input(row.verification_name), detail::input(row.trust_revision)});
-    }
+    const auto approval = detail::input(request, required);
     std::vector<bigip_tls_rollout_leaf> installed_leaves(inventory.selections.size());
     std::vector<bigip_tls_configured_selection> installed;
     installed.reserve(inventory.selections.size());
@@ -212,10 +234,6 @@ inline Verification verify_rollout(const Rollout &request, const ConfiguredInven
                               detail::optional_input(row.selector_digest), row.chain_verified,
                               detail::optional_input(row.trust_revision), detail::optional_input(row.verified_name)});
     }
-    const bigip_tls_rollout_request approval{detail::input(request.generation),
-        detail::input(request.scope_revision), detail::input(request.expected_leaf),
-        request.evidence_not_before, request.leaf_expires_at, request.max_evidence_age,
-        required.data(), required.size()};
     const bigip_tls_configured_inventory observation{detail::input(inventory.scope_revision),
         inventory.complete, installed.data(), installed.size()};
     bigip_tls_rollout_report *raw = nullptr;
@@ -242,10 +260,7 @@ inline Verification verify_rollout(const Rollout &request, const ConfiguredInven
         if (!bigip_tls_rollout_selection_at(raw, i, &row)) {
             throw std::logic_error("Invalid BIG-IP TLS rollout selection index");
         }
-        const auto &path = row.path;
-        result.selections.push_back({{path.member, path.listener, static_cast<Selector>(path.selector),
-                                      detail::copy_optional(path.selector_object), detail::copy_optional(path.server_name)},
-                                     static_cast<SelectionStatus>(row.status)});
+        result.selections.push_back({detail::copy(row.path), static_cast<SelectionStatus>(row.status)});
     }
     return result;
 }

@@ -37,7 +37,7 @@ pub struct PathRecord {
 }
 
 impl PathRecord {
-    unsafe fn read(&self) -> Outcome<ServingPath> {
+    pub(super) unsafe fn read(&self) -> Outcome<ServingPath> {
         // SAFETY: the caller keeps the record's strings readable for verification.
         unsafe {
             let selector = match self.selector {
@@ -63,14 +63,14 @@ fn path_in(value: &str) -> Outcome<ObjectPath> {
     ObjectPath::parse_qualified(value).map_err(|error| invalid(error.to_string()))
 }
 
-fn digest_in(value: &str, field: &str) -> Outcome<Digest> {
+pub(super) fn digest_in(value: &str, field: &str) -> Outcome<Digest> {
     Digest::from_hex(value).map_err(|_| invalid(format!("{field} must be a SHA-256 digest")))
 }
 
 #[repr(C)]
 pub struct LeafRecord {
-    serial: *const c_char,
-    sha256: *const c_char,
+    pub(super) serial: *const c_char,
+    pub(super) sha256: *const c_char,
 }
 
 impl LeafRecord {
@@ -129,7 +129,7 @@ pub struct Request {
 }
 
 impl Request {
-    unsafe fn read(&self) -> Outcome<Rollout> {
+    pub(super) unsafe fn read(&self) -> Outcome<Rollout> {
         // SAFETY: the caller supplies the array, nested records and strings.
         unsafe {
             let required = array(
@@ -216,17 +216,17 @@ impl Inventory {
 
 #[repr(C)]
 pub struct HandshakeRecord {
-    generation: *const c_char,
-    scope_revision: *const c_char,
-    path: PathRecord,
-    serving_member: *const c_char,
-    observed_at: u64,
-    fresh_handshake: bool,
-    leaf: *const LeafRecord,
-    selector_digest: *const c_char,
-    chain_verified: bool,
-    trust_revision: *const c_char,
-    verified_name: *const c_char,
+    pub(super) generation: *const c_char,
+    pub(super) scope_revision: *const c_char,
+    pub(super) path: PathRecord,
+    pub(super) serving_member: *const c_char,
+    pub(super) observed_at: u64,
+    pub(super) fresh_handshake: bool,
+    pub(super) leaf: *const LeafRecord,
+    pub(super) selector_digest: *const c_char,
+    pub(super) chain_verified: bool,
+    pub(super) trust_revision: *const c_char,
+    pub(super) verified_name: *const c_char,
 }
 
 impl HandshakeRecord {
@@ -257,12 +257,46 @@ impl HandshakeRecord {
     }
 }
 
-struct Selection {
+pub(super) struct OwnedPath {
     member: CString,
     listener: CString,
     selector: u32,
     selector_object: Option<CString>,
     server_name: Option<CString>,
+}
+
+impl From<ServingPath> for OwnedPath {
+    fn from(path: ServingPath) -> Self {
+        let (selector, selector_object) = match path.selector {
+            Selector::Sni => (SNI, None),
+            Selector::DefaultProfile => (DEFAULT_PROFILE, None),
+            Selector::IRule(object) => (IRULE, Some(text(&object.to_string()))),
+            Selector::LtmPolicy(object) => (LTM_POLICY, Some(text(&object.to_string()))),
+        };
+        Self {
+            member: text(&path.member),
+            listener: text(&path.listener.to_string()),
+            selector,
+            selector_object,
+            server_name: path.server_name.as_deref().map(text),
+        }
+    }
+}
+
+impl OwnedPath {
+    pub(super) fn record(&self) -> PathRecord {
+        PathRecord {
+            member: self.member.as_ptr(),
+            listener: self.listener.as_ptr(),
+            selector: self.selector,
+            selector_object: borrowed(self.selector_object.as_ref()),
+            server_name: borrowed(self.server_name.as_ref()),
+        }
+    }
+}
+
+struct Selection {
+    path: OwnedPath,
     status: u32,
 }
 
@@ -288,23 +322,9 @@ impl From<RolloutVerification> for Report {
             selections: report
                 .selections
                 .into_iter()
-                .map(|row| {
-                    let (selector, selector_object) = match row.path.selector {
-                        Selector::Sni => (SNI, None),
-                        Selector::DefaultProfile => (DEFAULT_PROFILE, None),
-                        Selector::IRule(object) => (IRULE, Some(text(&object.to_string()))),
-                        Selector::LtmPolicy(object) => {
-                            (LTM_POLICY, Some(text(&object.to_string())))
-                        }
-                    };
-                    Selection {
-                        member: text(&row.path.member),
-                        listener: text(&row.path.listener.to_string()),
-                        selector,
-                        selector_object,
-                        server_name: row.path.server_name.as_deref().map(text),
-                        status: selection_code(row.status),
-                    }
+                .map(|row| Selection {
+                    path: row.path.into(),
+                    status: selection_code(row.status),
                 })
                 .collect(),
         }
@@ -443,13 +463,7 @@ pub extern "C" fn bigip_tls_rollout_selection_at(
         return false;
     };
     out.write(SelectionRecord {
-        path: PathRecord {
-            member: row.member.as_ptr(),
-            listener: row.listener.as_ptr(),
-            selector: row.selector,
-            selector_object: borrowed(row.selector_object.as_ref()),
-            server_name: borrowed(row.server_name.as_ref()),
-        },
+        path: row.path.record(),
         status: row.status,
     });
     true

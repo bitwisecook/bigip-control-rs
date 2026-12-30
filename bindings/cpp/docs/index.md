@@ -783,3 +783,19 @@ value. A callback with no return value yields just the evidence.
 
 [Native C++ inspection test](../tests/transport/tls_inspection_test.cpp) ·
 [Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Collect a fleet TLS receipt
+
+Use `bigip::tls::serving_trust_revision()` to record the approved PEM roots.
+Pass the reviewed rollout, path, enrolled literal endpoint and roots to
+`bigip::tls::observe_serving()`. The synchronous callback receives a
+`LiveConnection` and returns `ServingAttribution` with the independently
+observed member and selector digest. Return empty fields for unknown
+observations. The helper owns the receipt and propagates callback exceptions
+after closing the connection.
+
+Pass the returned `HandshakeProof` and an independent configuration
+inventory to `bigip::tls::rollout::verify_rollout()`.
+
+[Installed C++ fixture](../tests/transport/tls_serving_test.cpp) ·
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)

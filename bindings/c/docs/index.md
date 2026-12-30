@@ -1001,3 +1001,22 @@ result and free it with `bigip_tls_handshake_free()`.
 
 [Native C inspection test](../tests/transport/tls_inspection_test.c) ·
 [Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Collect a fleet TLS receipt
+
+Use `bigip_tls_serving_trust_revision()` when recording the approved PEM CA
+roots. Call `bigip_tls_observe_serving()` with the reviewed rollout request,
+path and enrolled listener address. In the synchronous callback, use the
+socket tuple for independent member attribution and read the selector's
+current revision. Pass those observations to
+`bigip_tls_serving_set_attribution()` on the callback thread. Unknown
+values can be NULL.
+
+Use `bigip_tls_serving_receipt_get()` to fill separate
+`bigip_tls_handshake_proof` and `bigip_tls_rollout_leaf` records. Keep the owned
+receipt and both records live while passing the proof and separately read
+configuration inventory to `bigip_tls_verify_rollout()`. Free the receipt
+with `bigip_tls_serving_receipt_free()` when verification is done.
+
+[Installed C fixture](../tests/transport/tls_serving_test.c) ·
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)

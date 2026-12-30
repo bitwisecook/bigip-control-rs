@@ -15,6 +15,7 @@ use std::{
 
 use bigip_control::{
     Class, Error, Problem,
+    tls::serving::Attribution,
     transport::https::handshake::{self, InspectionError, LiveConnection},
 };
 
@@ -22,7 +23,7 @@ use crate::ffi::{Bytes, Out};
 
 use super::{
     error::{ErrorOut, Outcome, done, invalid, status, text},
-    tls_handshake::{Handshake, HandshakeSummary, inputs, sni_mode},
+    tls_handshake::{Handshake, HandshakeSummary, inputs, sni_code, sni_mode},
 };
 
 const MAX_IO: usize = 64 * 1024;
@@ -55,11 +56,18 @@ pub struct InspectionSummary {
     handshake: HandshakeSummary,
 }
 
-type Inspect = unsafe extern "C" fn(*mut c_void, u64, *const InspectionSummary) -> bool;
+pub(super) type Inspect = unsafe extern "C" fn(*mut c_void, u64, *const InspectionSummary) -> bool;
 
 struct Active {
     token: u64,
     connection: NonNull<c_void>,
+    attribution: AttributionSlot,
+}
+
+enum AttributionSlot {
+    Disabled,
+    Pending,
+    Set(Attribution),
 }
 
 // A token never contains an address and is usable only on its callback thread.
@@ -77,7 +85,11 @@ impl Drop for Restore {
     }
 }
 
-fn scoped(connection: &mut LiveConnection<'_>, inspect: impl FnOnce(u64) -> bool) -> Outcome<()> {
+fn scoped(
+    connection: &mut LiveConnection<'_>,
+    collect_attribution: bool,
+    inspect: impl FnOnce(u64) -> bool,
+) -> Outcome<Attribution> {
     let token = NEXT_TOKEN
         .try_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
             value.checked_add(1)
@@ -87,11 +99,33 @@ fn scoped(connection: &mut LiveConnection<'_>, inspect: impl FnOnce(u64) -> bool
         active.replace(Some(Active {
             token,
             connection: NonNull::from(connection).cast(),
+            attribution: if collect_attribution {
+                AttributionSlot::Pending
+            } else {
+                AttributionSlot::Disabled
+            },
         }))
     });
     let _restore = Restore(previous);
     if inspect(token) {
-        Ok(())
+        ACTIVE.with(|active| {
+            let mut slot = active
+                .try_borrow_mut()
+                .map_err(|_| invalid("TLS inspection is in use"))?;
+            let active = slot
+                .as_mut()
+                .filter(|active| active.token == token)
+                .ok_or_else(|| invalid("TLS inspection token is inactive on this thread"))?;
+            Ok(
+                match std::mem::replace(&mut active.attribution, AttributionSlot::Disabled) {
+                    AttributionSlot::Set(attribution) => attribution,
+                    _ => Attribution {
+                        member: None,
+                        selector_digest: None,
+                    },
+                },
+            )
+        })
     } else {
         Err(Problem::new(
             Class::Refused,
@@ -121,7 +155,7 @@ fn with_live<T>(
     })
 }
 
-fn deadline() -> Error {
+pub(super) fn deadline() -> Error {
     Problem::new(
         Class::Deadline,
         "bigip.tls.inspection-deadline",
@@ -141,6 +175,52 @@ fn io_problem(kind: io::ErrorKind) -> Error {
         .os_error(kind)
         .into(),
     }
+}
+
+/// # Safety
+/// The callback context remains valid for the synchronous invocation.
+pub(super) unsafe fn run_inspection(
+    connection: &mut LiveConnection<'_>,
+    inspect: Inspect,
+    context: *mut c_void,
+    collect_attribution: bool,
+) -> Outcome<(Handshake, Attribution)> {
+    let observation = Handshake::from_observation(
+        connection.observation().clone(),
+        sni_code(connection.observation().sni),
+    )?;
+    let local = connection.local_addr();
+    let peer = connection.peer_addr();
+    let local_ip = text(&local.ip().to_string());
+    let peer_ip = text(&peer.ip().to_string());
+    let summary = InspectionSummary {
+        local: SocketEndpoint::new(local, &local_ip),
+        peer: SocketEndpoint::new(peer, &peer_ip),
+        handshake: observation.summary(),
+    };
+    let attribution = scoped(connection, collect_attribution, |token| {
+        // SAFETY: the callback borrows the summary for this invocation.
+        unsafe { inspect(context, token, &raw const summary) }
+    })?;
+    Ok((observation, attribution))
+}
+
+pub(super) fn set_attribution(token: u64, attribution: Attribution) -> Outcome<()> {
+    ACTIVE.with(|active| {
+        let mut slot = active
+            .try_borrow_mut()
+            .map_err(|_| invalid("TLS inspection is in use"))?;
+        let active = slot
+            .as_mut()
+            .filter(|active| {
+                active.token == token && matches!(active.attribution, AttributionSlot::Pending)
+            })
+            .ok_or_else(|| {
+                invalid("TLS serving attribution is unavailable on this thread or already set")
+            })?;
+        active.attribution = AttributionSlot::Set(attribution);
+        Ok(())
+    })
 }
 
 /// # Safety
@@ -177,23 +257,9 @@ pub unsafe extern "C" fn bigip_tls_inspect_handshake(
             &roots,
             Duration::from_millis(timeout_ms),
             |connection| {
-                let observation =
-                    Handshake::from_observation(connection.observation().clone(), sni)?;
-                let local = connection.local_addr();
-                let peer = connection.peer_addr();
-                let local_ip = text(&local.ip().to_string());
-                let peer_ip = text(&peer.ip().to_string());
-                let summary = InspectionSummary {
-                    local: SocketEndpoint::new(local, &local_ip),
-                    peer: SocketEndpoint::new(peer, &peer_ip),
-                    handshake: observation.summary(),
-                };
-                scoped(connection, |token| {
-                    // SAFETY: the caller supplies a callback and context valid during
-                    // this call. Summary and its borrowed pointers live through it.
-                    unsafe { inspect(context, token, &raw const summary) }
-                })?;
-                Ok(observation)
+                // SAFETY: the callback borrows this inspection during the call.
+                unsafe { run_inspection(connection, inspect, context, false) }
+                    .map(|(observation, _)| observation)
             },
         )
         .map_err(|error| match error {

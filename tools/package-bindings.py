@@ -293,6 +293,8 @@ def c_package(package, scratch, env):
         run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", binary, env=env)
         build(f"tests/transport/tls_inspection_test.{extension}")
         run(sys.executable, ROOT / "bindings/tests/test_tls_inspection.py", binary, env=env)
+        build(f"tests/transport/tls_serving_test.{extension}")
+        run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", "--serving", binary, env=env)
         build(f"examples/driver/inspect_rest.{extension}")
         run(sys.executable, ROOT / "bindings/tests/test_private_ca.py", *(["--typed"] if folder == "cpp" else []),
             "--", binary, env=env)

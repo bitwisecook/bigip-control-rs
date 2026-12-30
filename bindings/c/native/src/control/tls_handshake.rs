@@ -93,20 +93,34 @@ pub(super) unsafe fn inputs<'a>(
     ca_pem: &Bytes,
 ) -> Outcome<(SocketAddr, &'a str, CaCertificates)> {
     // SAFETY: the caller keeps the strings and PEM bytes readable for this call.
-    let (endpoint, verification_name, pem) = unsafe {
+    let (endpoint, verification_name, roots) = unsafe {
         (
-            text_in(endpoint, "TLS endpoint")?,
+            endpoint_in(endpoint)?,
             text_in(verification_name, "TLS verification name")?,
-            ca_pem
-                .readable()
-                .map_err(|error| invalid(error.to_string()))?,
+            roots_in(ca_pem)?,
         )
     };
-    let endpoint = endpoint
-        .parse::<SocketAddr>()
-        .map_err(|_| invalid("expected a literal TLS socket address and port"))?;
-    let roots = CaCertificates::from_pem(pem).map_err(|error| error.problem())?;
     Ok((endpoint, verification_name, roots))
+}
+
+pub(super) unsafe fn endpoint_in(endpoint: *const c_char) -> Outcome<SocketAddr> {
+    // SAFETY: the caller keeps the endpoint string readable.
+    unsafe { text_in(endpoint, "TLS endpoint")? }
+        .parse::<SocketAddr>()
+        .map_err(|_| invalid("expected a literal TLS socket address and port"))
+}
+
+pub(super) unsafe fn roots_in(ca_pem: &Bytes) -> Outcome<CaCertificates> {
+    // SAFETY: the caller keeps the counted PEM buffer readable.
+    let pem = unsafe { ca_pem.readable() }.map_err(|error| invalid(error.to_string()))?;
+    CaCertificates::from_pem(pem).map_err(|error| error.problem().into())
+}
+
+pub(super) fn sni_code(sni: Sni) -> u32 {
+    match sni {
+        Sni::Send => SEND,
+        Sni::Omit => OMIT,
+    }
 }
 
 /// # Safety

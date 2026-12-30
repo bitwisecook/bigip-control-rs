@@ -124,6 +124,44 @@ bigip_result bigip_tls_inspection_write(uint64_t token, bigip_bytes bytes, size_
 /** Flush TLS output using the original handshake deadline. */
 bigip_result bigip_tls_inspection_flush(uint64_t token, bigip_error **error);
 
+/** Owned handshake receipt for a reviewed fleet rollout path. */
+typedef struct bigip_tls_serving_receipt bigip_tls_serving_receipt;
+
+/** Allocate the trust revision for the supplied PEM roots. Free it with bigip_text_free(). */
+bigip_result bigip_tls_serving_trust_revision(bigip_bytes ca_pem, char **out, bigip_error **error);
+
+/**
+ * Set independent member and selector evidence once on the current serving
+ * callback thread. The function copies both strings. NULL means unknown.
+ * If the callback never sets evidence, both fields stay unknown.
+ */
+bigip_result bigip_tls_serving_set_attribution(uint64_t token, const char *member,
+    const char *selector_digest, bigip_error **error);
+
+/**
+ * Collect a verified handshake receipt for the enrolled literal listener.
+ * The callback reads member and selector evidence from the appliance while
+ * the verified socket is still open. Use the inspection API to check the
+ * budget or send reviewed application data. The callback, timeout, pointers
+ * and cleanup follow bigip_tls_inspect_handshake(). Caller frees the receipt.
+ */
+bigip_result bigip_tls_observe_serving(const bigip_tls_rollout_request *request,
+    const bigip_tls_serving_path *path, const char *endpoint, bigip_bytes ca_pem,
+    uint64_t timeout_ms, bigip_tls_inspect_function inspect, void *context,
+    bigip_tls_serving_receipt **out, bigip_error **error);
+
+/**
+ * Lend a proof suitable for bigip_tls_verify_rollout(). Provide separate
+ * writable proof and leaf storage. The proof may point at that leaf record
+ * and its text is owned by receipt. Keep both live for verification.
+ * Returns false if any argument is NULL.
+ */
+bool bigip_tls_serving_receipt_get(const bigip_tls_serving_receipt *receipt,
+    bigip_tls_handshake_proof *proof, bigip_tls_rollout_leaf *leaf);
+
+/** Free an owned receipt. NULL is safe. */
+void bigip_tls_serving_receipt_free(bigip_tls_serving_receipt *receipt);
+
 /** The available expiry value or the reason it is unavailable. */
 enum bigip_certificate_expiry_state {
     BIGIP_CERTIFICATE_EXPIRES = 1, /**< Row carries an expiry. */

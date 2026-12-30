@@ -24,7 +24,7 @@ class ProbeRecorder(Recorder):
             pass
 
 
-def check(command, *, keep_path=False):
+def check(command, *, keep_path=False, serving=False):
     requests, names = [], []
     with TemporaryDirectory() as work:
         folder = Path(work)
@@ -40,13 +40,21 @@ def check(command, *, keep_path=False):
                 raise RuntimeError(f"Native TLS probe test exited {run.returncode}: {run.stderr!r}")
             leaf = ssl.PEM_cert_to_DER_cert((folder / "site.pem").read_text())
             root = ssl.PEM_cert_to_DER_cert(ours[0].read_text())
-            if run.stdout[:32] != sha256(sha256(root).digest()).digest():
-                raise RuntimeError("Native probe returned a different trust-root fingerprint")
-            if run.stdout[32:] != leaf:
-                raise RuntimeError("Native probe returned a different serving certificate")
-            if names != ["localhost", None, None, None] or requests:
+            trust = sha256(sha256(root).digest())
+            if serving:
+                expected = f"{trust.hexdigest()}\n{sha256(leaf).hexdigest()}\n".encode()
+                expected_names = ["localhost", None, "localhost", None, None]
+            else:
+                expected = trust.digest() + leaf
+                expected_names = ["localhost", None, None, None]
+            if run.stdout != expected:
+                raise RuntimeError("The installed collector returned different trust or leaf evidence")
+            if names != expected_names or requests:
                 raise RuntimeError(f"Unexpected TLS connections or HTTP requests: {names!r}, {requests!r}")
-    print("Native TLS probe: exact leaf, named and default handshakes, two trust refusals, zero HTTP requests")
+    if serving:
+        print("Native TLS rollout receipts: exact leaf and roots, matched and held coverage, zero HTTP requests")
+    else:
+        print("Native TLS probe: exact leaf, named and default handshakes, two trust refusals, zero HTTP requests")
 
 
 if __name__ == "__main__":
@@ -54,6 +62,9 @@ if __name__ == "__main__":
     keep_path = command[:1] == ["--keep-path"]
     if keep_path:
         command = command[1:]
+    serving = command[:1] == ["--serving"]
+    if serving:
+        command = command[1:]
     if not command:
         raise SystemExit("Supply the test executable")
-    check(command, keep_path=keep_path)
+    check(command, keep_path=keep_path, serving=serving)

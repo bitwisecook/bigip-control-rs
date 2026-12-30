@@ -173,6 +173,11 @@ private:
     template<class Inspector>
     friend auto with_verified_connection(const std::string &, const std::string &, Sni,
         const std::string &, std::chrono::milliseconds, Inspector &&);
+    template<class Inspector>
+    friend rollout::HandshakeProof observe_serving(const rollout::Rollout &,
+        const rollout::ServingPath &, const std::string &, const std::string &,
+        std::chrono::milliseconds, Inspector &&);
+
 };
 
 /**
@@ -227,6 +232,81 @@ auto with_verified_connection(const std::string &endpoint, const std::string &ve
     } else {
         return std::pair{std::move(observation), std::move(state.value.value())};
     }
+}
+
+/** Independent member and selector evidence for the live socket. */
+struct ServingAttribution {
+    std::optional<std::string> member; /**< Physical member verified by the inspector. */
+    std::optional<std::string> selector_digest; /**< Revision independently read for the selector. */
+};
+
+/** The trust revision to record for these approved PEM CA roots. */
+inline std::string serving_trust_revision(const std::string &ca_pem) {
+    detail::check_abi();
+    const bigip_bytes roots{reinterpret_cast<const std::uint8_t *>(ca_pem.data()), ca_pem.size()};
+    char *raw = nullptr;
+    detail::control_call([&](bigip_error **error) {
+        return bigip_tls_serving_trust_revision(roots, &raw, error);
+    });
+    const std::unique_ptr<char, decltype(&bigip_text_free)> revision(raw, bigip_text_free);
+    return revision.get();
+}
+
+/**
+ * Collect an owned rollout proof through a verified live connection.
+ * The synchronous inspector returns independently observed ServingAttribution.
+ * Its exceptions propagate after the socket has closed. Pass the receipt and
+ * the independent configuration inventory to rollout::verify_rollout().
+ */
+template<class Inspector>
+rollout::HandshakeProof observe_serving(const rollout::Rollout &request,
+    const rollout::ServingPath &path, const std::string &endpoint, const std::string &ca_pem,
+    std::chrono::milliseconds timeout, Inspector &&inspect) {
+    struct State {
+        std::remove_reference_t<Inspector> *inspect;
+        std::exception_ptr failure;
+    } state{std::addressof(inspect), {}};
+    const auto callback = +[](void *context, std::uint64_t token,
+                             const bigip_tls_inspection_summary *summary) noexcept -> bool {
+        auto &state = *static_cast<State *>(context);
+        try {
+            const LiveConnection live(token, *summary);
+            const ServingAttribution attribution = std::invoke(*state.inspect, live);
+            detail::control_call([&](bigip_error **error) {
+                return bigip_tls_serving_set_attribution(token,
+                    rollout::detail::optional_input(attribution.member),
+                    rollout::detail::optional_input(attribution.selector_digest), error);
+            });
+            return true;
+        } catch (...) {
+            state.failure = std::current_exception();
+            return false;
+        }
+    };
+    detail::check_abi();
+    std::vector<bigip_tls_required_selection> required;
+    const auto approval = rollout::detail::input(request, required);
+    const auto selected = rollout::detail::input(path);
+    const auto limit = timeout.count() > 0 ? static_cast<std::uint64_t>(timeout.count()) : 0;
+    const bigip_bytes roots{reinterpret_cast<const std::uint8_t *>(ca_pem.data()), ca_pem.size()};
+    bigip_tls_serving_receipt *raw = nullptr;
+    try {
+        detail::control_call([&](bigip_error **error) {
+            return bigip_tls_observe_serving(&approval, &selected, rollout::detail::input(endpoint),
+                roots, limit, callback, &state, &raw, error);
+        });
+    } catch (...) {
+        if (state.failure) std::rethrow_exception(state.failure);
+        throw;
+    }
+    const std::unique_ptr<bigip_tls_serving_receipt, decltype(&bigip_tls_serving_receipt_free)>
+        receipt(raw, bigip_tls_serving_receipt_free);
+    bigip_tls_handshake_proof proof{};
+    bigip_tls_rollout_leaf leaf{};
+    if (!bigip_tls_serving_receipt_get(receipt.get(), &proof, &leaf)) {
+        throw std::logic_error("Missing BIG-IP TLS serving receipt");
+    }
+    return rollout::detail::copy(proof);
 }
 
 /** The reason the expiry value is unavailable. */
