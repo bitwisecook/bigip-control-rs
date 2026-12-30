@@ -19,10 +19,12 @@ import { routeOf } from "../driver/rest.mjs";
 import type { Route } from "../driver/rest.mjs";
 import { tmshQuery, writerOf } from "../driver/tmsh.mjs";
 import type { TmshOutput, TmshQuery, TmshWriter, WriterOptions } from "../driver/tmsh.mjs";
+import { tcpListenerScope, tcpOwnerScope, tcpRequest, tcpSampleOf } from "../driver/tcp.mjs";
+import type { TCPListenerScope, TCPOwnerScope, TCPSample, TCPTuple } from "../driver/tcp.mjs";
 import { frozen, optionsOf } from "../internal.mjs";
 import type { ObjectPath } from "../model/index.mjs";
 import { connectionLookupOf, connectionSampleOf, lookupInput, timingSampleOf } from "../profile/profile.mjs";
-import type { ConnectionLookup, ConnectionLookupSample, ConnectionSample, TimingSample } from "../profile/profile.mjs";
+import type { ConnectionLookup, ConnectionLookupSample, ConnectionSample, DeviceIdentity, TimingSample } from "../profile/profile.mjs";
 import type { SecretToken } from "../secret/index.mjs";
 import type { Connection } from "./connection.mjs";
 import { ConnectedDriver } from "./options.mjs";
@@ -165,6 +167,21 @@ export class TmshDriver extends ConnectedDriver {
    */
   async read(query: TmshQuery, options?: DriverOptions): Promise<TmshOutput> {
     return waitDriver(this, "tmsh_read", { query: tmshQuery(query) }, options, frozen<TmshOutput>);
+  }
+
+  /** Read an exact tuple and verify the physical member and running build. */
+  async exactTCPConnection(expected: DeviceIdentity, query: TCPTuple, options?: DriverOptions): Promise<TCPSample> {
+    return waitDriver(this, "tmsh_tcp_connection", tcpRequest(expected, query, { kind: "exact" }), options, tcpSampleOf);
+  }
+
+  /** Also verify the reviewed floating group on a protected management carrier. */
+  async ownedTCPConnection(expected: DeviceIdentity, query: TCPTuple, scope: TCPOwnerScope, options?: DriverOptions): Promise<TCPSample> {
+    return waitDriver(this, "tmsh_tcp_connection", tcpRequest(expected, query, tcpOwnerScope(scope)), options, tcpSampleOf);
+  }
+
+  /** Verify the named virtual and address binding and the local-only or floating ownership. */
+  async listenerTCPConnection(expected: DeviceIdentity, query: TCPTuple, scope: TCPListenerScope, options?: DriverOptions): Promise<TCPSample> {
+    return waitDriver(this, "tmsh_tcp_connection", tcpRequest(expected, query, tcpListenerScope(scope)), options, tcpSampleOf);
   }
 
   /**

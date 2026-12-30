@@ -27,6 +27,8 @@ TOPICS = (
     "bigipadaptor/bigipdriver/restdriver/lookupconnections(_:providers:)",
     "bigipadaptor/device/persistencecount(_:)",
     "bigipadaptor/inventorysnapshot/search(_:)",
+    "bigipadaptor/tlsrollout/verify(_:inventory:handshakes:now:)",
+    "bigiptransport/inspecttls",
 )
 
 
@@ -42,6 +44,7 @@ def build(destination, hosting_base):
             subprocess.run(
                 ["swift", "build", "--package-path", str(package),
                  "--scratch-path", str(work / "build"), "--target", target,
+                 "-Xswiftc", "-emit-extension-block-symbols",
                  "-Xswiftc", "-emit-symbol-graph", "-Xswiftc", "-emit-symbol-graph-dir",
                  "-Xswiftc", str(symbols), "-Xswiftc", "-symbol-graph-minimum-access-level",
                  "-Xswiftc", "public", "-Xswiftc", "-emit-extension-block-symbols"],

@@ -24,6 +24,11 @@ impl PyView {
         self.0.authority().into()
     }
 
+    #[pyo3(name = "_certificate_expiry")]
+    fn certificate_expiry(&self) -> crate::tls::Inventory {
+        crate::tls::certificate_expiry_inventory(&self.0)
+    }
+
     /// Each object of a kind, by its full path. It is empty only if the load
     /// read the kind and the source has no such object.
     fn all<'py>(&self, py: Python<'py>, kind: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyDict>> {

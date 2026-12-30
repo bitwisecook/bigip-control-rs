@@ -3,6 +3,8 @@
 
 package io.github.bitwisecook.bigip.adaptor;
 
+import java.time.Duration;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
@@ -61,6 +63,33 @@ public final class RawRequest {
      * @return the request completion
      */
     public static <T> CompletableFuture<T> start(Providers providers, Work<T> work, Consumer<T> discard) {
+        return start(providers, 0, work, discard);
+    }
+
+    /**
+     * Starts one cancellable request with a native deadline.
+     * @param <T> result type
+     * @param providers secrets and credentials
+     * @param timeout positive limit, rounded down to milliseconds
+     * @param work native work
+     * @return the request completion
+     */
+    public static <T> CompletableFuture<T> start(Providers providers, Duration timeout, Work<T> work) {
+        Objects.requireNonNull(timeout, "timeout");
+        long count;
+        try {
+            count = timeout.toMillis();
+        } catch (ArithmeticException overflow) {
+            throw new IllegalArgumentException("The timeout exceeds the millisecond range", overflow);
+        }
+        if (count < 1 || count > 0xffff_ffffL) {
+            throw new IllegalArgumentException("The timeout must fit a positive unsigned 32-bit millisecond value");
+        }
+        return start(providers, (int)count, work, value -> {});
+    }
+
+    private static <T> CompletableFuture<T> start(Providers providers, int milliseconds, Work<T> work,
+                                                  Consumer<T> discard) {
         return NativeCall.start(NativeCall.DIRECT, call -> {
             long pointer = providers.openWithoutJournal();
             try {
@@ -68,6 +97,6 @@ public final class RawRequest {
             } finally {
                 Native.providersFree(pointer);
             }
-        }, discard);
+        }, discard, milliseconds);
     }
 }

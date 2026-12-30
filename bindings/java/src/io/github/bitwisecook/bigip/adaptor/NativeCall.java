@@ -32,8 +32,8 @@ final class NativeCall {
 
     private long pointer;
 
-    private NativeCall() {
-        pointer = Native.callNew();
+    private NativeCall(int timeoutMilliseconds) {
+        pointer = timeoutMilliseconds == 0 ? Native.callNew() : Native.callNewWithTimeout(timeoutMilliseconds);
         if (pointer == 0) throw new IllegalStateException("The native library gave no call");
     }
 
@@ -63,8 +63,13 @@ final class NativeCall {
 
     /** Releases an owned result if cancellation or timeout won the race to complete the future. */
     static <T> BigipFuture<T> start(Executor completion, LongFunction<T> work, Consumer<T> discard) {
+        return start(completion, work, discard, 0);
+    }
+
+    static <T> BigipFuture<T> start(Executor completion, LongFunction<T> work, Consumer<T> discard,
+                                   int timeoutMilliseconds) {
         var future = new BigipFuture<T>(completion);
-        var call = new NativeCall();
+        var call = new NativeCall(timeoutMilliseconds);
         future.whenComplete((value, failure) -> call.cancel());
         WORKERS.execute(() -> {
             T value = null;

@@ -433,6 +433,14 @@ impl NativeView {
         search_view(&self.0.snapshot(), query)
     }
 
+    /// Projects configured certificate file expiry from this view, with exact
+    /// timestamps as signed decimal Unix nanoseconds. No I/O.
+    #[wasm_bindgen(js_name = certificateExpiryInventory)]
+    #[must_use]
+    pub fn certificate_expiry_inventory(&self) -> String {
+        crate::certificate_expiry::inventory(self.0.view())
+    }
+
     /// Joins the saved segments' statistics for one catalogue kind to this view.
     /// The JSON preserves exact integers and records unjoined rows and refused values.
     ///
@@ -570,6 +578,13 @@ impl NativeProjectedSnapshot {
     /// Malformed criteria, conflicting evidence or an ended call.
     pub fn search(&self, query: &str) -> Result<NativeInventoryScan, JsValue> {
         search_view(&self.0.snapshot(), query)
+    }
+
+    /// Projects configured certificate file expiry from the retained REST observations.
+    #[wasm_bindgen(js_name = certificateExpiryInventory)]
+    #[must_use]
+    pub fn certificate_expiry_inventory(&self) -> String {
+        crate::certificate_expiry::inventory(self.0.snapshot().view())
     }
 
     /// Resolve a direct catalogue link and return tagged local evidence as JSON.
@@ -741,7 +756,7 @@ impl NativeDevice {
         follow: &str,
         whole: bool,
     ) -> Result<String, JsValue> {
-        Ok(self.load_view(kind, keys, follow, whole)?.document())
+        Ok(self.load_view(kind, keys, follow, whole, None)?.document())
     }
 
     /// Loads and retains the view for offline analysis. `document()` gives the configuration JSON.
@@ -755,8 +770,9 @@ impl NativeDevice {
         keys: Vec<NativeKey>,
         follow: &str,
         whole: bool,
+        partial: Option<bool>,
     ) -> Result<NativeView, JsValue> {
-        self.load_view_kept(kind, keys, follow, whole, 0)
+        self.load_view_kept(kind, keys, follow, whole, 0, partial)
     }
 
     /// Reads a view and permits retained answers younger than the caller and
@@ -772,12 +788,14 @@ impl NativeDevice {
         follow: &str,
         whole: bool,
         max_age_ms: u32,
+        partial: Option<bool>,
     ) -> Result<NativeView, JsValue> {
         let follow = js(parse(follow, "follow").and_then(|f| texts(&f, "follow")))?;
         let mut read = Read {
             names: keys.into_iter().map(|k| k.0).collect(),
             follow,
             whole,
+            partial: partial.unwrap_or_default(),
             ..Read::default()
         };
         if let Some(kind) = kind {

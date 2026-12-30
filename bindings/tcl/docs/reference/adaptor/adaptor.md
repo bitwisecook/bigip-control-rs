@@ -278,3 +278,59 @@ so a change of its item `/P/portal_ent` with another change makes a switch. `$la
 gives the number of lock and token data groups.
 [bindings/tcl/tests/adaptor/test-adaptor.tcl](../../../tests/adaptor/test-adaptor.tcl)
 runs the tests that show each call.
+
+## Read configured certificate expiry
+
+Load the certificate-file kind into a view, then read the expiry inventory
+without making another device request.
+
+```tcl
+set view [$device load -kinds sys/file/ssl-cert -whole 1 -partial 1]
+set inventory [$view certificate_expiry_inventory]
+foreach file [dict get $inventory files] {
+    if {[dict get $file state] eq "expires"} {
+        puts [dict get $file expires seconds]
+    }
+}
+```
+
+Check `complete` before treating an empty inventory as absence. A refused kind
+can be retained in a partial load and is recorded separately from per-file
+expiry. Times use signed Unix seconds and a nanosecond offset. The returned
+dictionary and file refs can outlive the view.
+
+## Verify a fleet TLS rollout
+
+Use `::bigip::Adaptor verify_tls_rollout` with the approved request, observed
+configuration inventory and independent handshake receipts. The command
+makes no device requests. All timestamps are unsigned whole Unix seconds.
+
+```tcl
+set report [::bigip::Adaptor verify_tls_rollout $request $inventory $proofs [clock seconds]]
+foreach result [dict get $report selections] {
+    if {[dict get $result status] ne "verified"} {
+        puts [list [dict get $result path] [dict get $result status]]
+    }
+}
+```
+
+| Dictionary | Fields |
+|---|---|
+| Request | `generation`, `scope_revision`, `expected_leaf`, `evidence_not_before`, `leaf_expires_at`, `max_evidence_age`, `required` |
+| Required path | `path`, `selector_digest`, `verification_name`, `trust_revision` |
+| Inventory | `scope_revision`, `complete`, `selections` |
+| Configured selection | `path`, `observed_at`, and, when known, `selector_digest` and `leaf` |
+| Handshake | `generation`, `scope_revision`, `path`, `observed_at`, `fresh_handshake`, `chain_verified`, and, when known, `serving_member`, `leaf`, `selector_digest`, `trust_revision` and `verified_name` |
+
+A `leaf` has the hexadecimal `serial` and `sha256` digest. Scope, selector and
+trust revisions are SHA-256 hexadecimal digests. A `path` has the physical
+`member`, qualified `listener` and `selector` (`sni`, `default-profile`, `irule`
+or `ltm-policy`). Supply a qualified `selector_object` for an iRule or LTM
+policy. Omit `server_name` when exercising the default profile without SNI,
+and still provide its reviewed `verification_name`.
+
+The report contains `generation`, `reviewed_scope_revision`,
+`observed_scope_revision`, `evaluated_at`, `complete`, `scope_holds` and
+`selections` in approved path order. A matching configured leaf can still
+produce `wrong-served-leaf` when the listener serves a fallback.
+Check `complete` before completing the rollout.

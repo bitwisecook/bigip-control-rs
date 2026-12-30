@@ -2354,6 +2354,7 @@ private:
 };
 
 class Driver;
+namespace stats { class TcpSampler; }
 namespace transport {
 class Connection;
 }
@@ -2629,6 +2630,7 @@ public:
 
 private:
     friend class ::bigip::Driver;
+    friend class ::bigip::stats::TcpSampler;
     static Connection https(std::string_view authority, std::string_view account, const bigip_tls_options &tls) {
         const auto authority_text = detail::c_text(authority);
         const auto account_text = detail::c_text(account);

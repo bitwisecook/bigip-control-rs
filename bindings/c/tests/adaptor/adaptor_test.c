@@ -2171,6 +2171,86 @@ static void a_database_variable_has_its_own_type(void) {
     bigip_connection_free(file);
 }
 
+typedef struct {
+    unsigned reads;
+    unsigned status;
+    const char *body;
+} certificate_reply;
+
+static bool read_certificates(void *context, const bigip_rest_message *request, bigip_rest_answer *answer) {
+    certificate_reply *reply = context;
+    const char path[] = "/mgmt/tm/sys/file/ssl-cert";
+    assert(strcmp(request->method, "GET") == 0 && request->body.length == 0);
+    assert(strncmp(request->target, path, sizeof path - 1) == 0);
+    assert(request->target[sizeof path - 1] == '\0' || request->target[sizeof path - 1] == '?');
+    ++reply->reads;
+    return bigip_rest_answer_set_status(answer, reply->status) &&
+        bigip_rest_answer_add_body(answer, reply->body, strlen(reply->body));
+}
+
+static bigip_certificate_expiry *load_certificate_expiry(certificate_reply *reply) {
+    const bigip_exchange *exchange = bigip_exchange_new(read_certificates, reply, NULL, NULL);
+    bigip_adaptor *adaptor = open_driver(exchange, NULL);
+    bigip_exchange_free(exchange);
+    bigip_device *device = device_of(adaptor);
+    const char *const kinds[] = {"sys/file/ssl-cert"};
+    bigip_load_options options = {.kinds = kinds, .kind_count = 1, .whole = true, .partial = true};
+    bigip_view *view = NULL;
+    assert(bigip_device_load(device, &options, &view, NULL) == BIGIP_SUCCEEDED);
+    const unsigned reads = reply->reads;
+    bigip_certificate_expiry *inventory = NULL;
+    assert(bigip_view_certificate_expiry(view, &inventory, NULL) == BIGIP_SUCCEEDED);
+    assert(reply->reads == reads && reads != 0);
+    bigip_view_free(view);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    return inventory;
+}
+
+static void certificate_expiry_preserves_file_state_and_inventory_coverage(void) {
+    certificate_reply reply = {0, 200,
+        "{\"items\":[{\"name\":\"valid.crt\",\"partition\":\"Common\",\"fullPath\":\"/Common/valid.crt\","
+        "\"expirationDate\":-1},{\"name\":\"invalid.crt\",\"partition\":\"Common\","
+        "\"fullPath\":\"/Common/invalid.crt\",\"expirationDate\":\"soon\"}]}"};
+    bigip_certificate_expiry *inventory = load_certificate_expiry(&reply);
+    assert(strcmp(bigip_certificate_expiry_authority(inventory), "east-a") == 0);
+    assert(bigip_certificate_expiry_complete(inventory));
+    assert(bigip_certificate_expiry_count(inventory) == 2);
+    bigip_certificate_timestamp read_at;
+    assert(bigip_certificate_expiry_read_at(inventory, &read_at));
+    assert(read_at.seconds > 0 && read_at.nanoseconds < 1000000000);
+    bigip_certificate_expiry_refusal_record refusal;
+    assert(!bigip_certificate_expiry_refusal(inventory, &refusal));
+    bigip_certificate_expiry_row row;
+    assert(bigip_certificate_expiry_at(inventory, 0, &row));
+    assert(strcmp(bigip_key_name(row.key), "/Common/invalid.crt") == 0);
+    assert(row.state == BIGIP_CERTIFICATE_EXPIRY_INVALID);
+    assert(bigip_certificate_expiry_at(inventory, 1, &row));
+    assert(strcmp(bigip_key_name(row.key), "/Common/valid.crt") == 0);
+    assert(row.state == BIGIP_CERTIFICATE_EXPIRES && row.expires.seconds == -1 && row.expires.nanoseconds == 0);
+    assert(!bigip_certificate_expiry_at(inventory, 2, &row));
+    assert(!bigip_certificate_expiry_at(inventory, 0, NULL));
+    bigip_certificate_expiry_free(inventory);
+
+    reply = (certificate_reply){0, 200, "{\"items\":[]}"};
+    inventory = load_certificate_expiry(&reply);
+    assert(bigip_certificate_expiry_complete(inventory) && bigip_certificate_expiry_count(inventory) == 0);
+    bigip_certificate_expiry_free(inventory);
+
+    reply = (certificate_reply){0, 403, "{\"code\":403,\"message\":\"Certificate list refused\"}"};
+    inventory = load_certificate_expiry(&reply);
+    assert(!bigip_certificate_expiry_complete(inventory) && bigip_certificate_expiry_count(inventory) == 0);
+    assert(bigip_certificate_expiry_refusal(inventory, &refusal));
+    assert(strcmp(refusal.class_name, "denied") == 0 && refusal.code[0] != '\0');
+    bigip_certificate_expiry_free(inventory);
+
+    inventory = NULL;
+    bigip_error *error = NULL;
+    assert(bigip_view_certificate_expiry(NULL, &inventory, &error) == BIGIP_FAILED);
+    assert(inventory == NULL);
+    expect_code(error, "bigip.c.argument");
+}
+
 int main(void) {
     the_library_refuses_headers_of_another_version();
     private_authorities_need_a_certificate_and_verification();
@@ -2181,6 +2261,7 @@ int main(void) {
     a_workload_status_names_the_unknown_and_the_absent();
     an_onboarding_error_gives_no_report_and_shows_no_document();
     onboarding_results_lend_fields_and_keep_json_available();
+    certificate_expiry_preserves_file_state_and_inventory_coverage();
     a_transaction_commits_and_reverts();
     a_named_entry_is_added_or_deleted();
     edits_converge_pending_and_a_stored_preview();

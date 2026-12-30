@@ -1333,3 +1333,130 @@ To add query arguments, put `NAME=VALUE` pairs after `--`. The program prints
 the HTTP status, the repeated headers and the exact bytes of the response.
 
 <!-- example: source bindings/js/examples/driver/inspect_rest.mjs -->
+
+## Read configured certificate expiry
+
+Load the certificate-file kind into a view and project the file metadata
+without making another device request.
+
+```javascript
+import { certificateExpiryInventory } from "bigip-control";
+
+const view = await device.load({ kind: "sys/file/ssl-cert", whole: true, partial: true });
+const inventory = certificateExpiryInventory(view);
+for (const file of inventory.files) {
+  if (file.state === "expires") console.log(file.key.name, file.expiresUnixNs);
+}
+```
+
+Check the inventory's coverage before interpreting an empty report as absence.
+A refused kind is retained when the load uses the partial option. Each file
+has either an exact signed Unix nanosecond value or a typed unavailable state.
+The sync entry exposes the same projection after a synchronous load.
+
+## Verify a fleet TLS rollout
+
+Use the approved rollout, the observed configuration inventory and independent
+handshake proofs. Each proof identifies the physical serving member and reports
+the observed selector, leaf, verified name and trust revision. Pass an absent
+server name for a default-profile path with no SNI. Use `bigint` Unix seconds
+for observation times and the evaluation time.
+
+```js
+import { verifyTLSRollout } from "bigip-control";
+
+const result = verifyTLSRollout(rollout, inventory, proofs, nowUnixSeconds);
+const heldPaths = result.selections.filter(row => row.status !== "verified");
+```
+
+A held rollout returns `complete: false`, with fleet-wide reasons in
+`scopeHolds` and evidence status for each approved path. A matching configured
+leaf can still produce `wrong-served-leaf` when the listener serves an older
+certificate. The function is synchronous in both Node.js entry points and
+verifies the supplied evidence without contacting the appliance.
+
+## Read an exact TCP connection
+
+Use a native `TmshDriver` and the enrolled physical member, TMOS version
+and build. Supply both literal endpoints as `Endpoint` values with ports
+and explicit route domains, including zero.
+
+```ts
+const query = {
+  client: Endpoint.parse("192.0.2.1%0:51000"),
+  listener: Endpoint.parse("192.0.2.2%0:443"),
+};
+const sample = await driver.listenerTCPConnection(enrolled, query, {
+  virtualServer: "/Common/checkout",
+  virtualAddress: "/Common/192.0.2.2",
+}, { credentials, signal });
+if (sample.result.match === "unique") {
+  const { translatedSource, origin } = sample.result.connection;
+  // Either server-side endpoint can be absent.
+}
+```
+
+`exactTCPConnection` verifies the physical member around the read.
+`ownedTCPConnection` also verifies the reviewed floating group.
+`listenerTCPConnection` verifies the named virtual and virtual-address
+binding around the tuple query. Supply `owner` with the full floating
+group path, local CM name and complete peer set. An omitted owner selects
+the system local-only group. Ownership reads require protected management
+replies. Selector evidence is separate when virtuals share an endpoint.
+
+The sample owns its endpoints and includes exact Unix nanoseconds as a
+`bigint`. The async methods accept a signal. Their `bigip-control/sync`
+counterparts return the same values directly and accept a timeout in
+milliseconds. These live reads require the native host package.
+
+[Installed TCP fixture](test/installed/tcp-evidence.mjs) ·
+[Listener binding contract](../../docs/design/agent-sdk-acceptance.md#verify-the-exact-listener-binding)
+
+## Probe a serving TLS listener
+
+```js
+import { probeTLSHandshake } from "bigip-control/transport";
+
+const evidence = await probeTLSHandshake(endpoint, {
+  verificationName: "checkout.example",
+  sni: "omit",
+  caPem,
+  timeoutMs: 3000,
+});
+```
+
+Pass a literal socket address with port, the DNS verification name and the
+PEM trust roots. Choose `"send"` for named SNI or `"omit"` for the default
+profile. Both verify the name. The result owns the leaf DER and trust-root-set
+fingerprint, and records the connection start as Unix nanoseconds.
+
+The main entry resolves a Promise. The `bigip-control/sync` entry returns the
+observation directly. Both use the native addon and send no application data.
+A certificate refusal raises `IntegrityError` and an exhausted probe deadline
+raises `DeadlineError`. Establish the physical member independently if the
+listener address is shared. Browser code uses collected evidence through the
+rollout verifier.
+
+[Serving evidence contract](../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Inspect a verified TLS connection
+
+Use `inspectTLSHandshake` from `bigip-control/transport` to correlate the
+served certificate with an exact TCP flow while the verified socket is still open.
+The callback receives the owned handshake evidence and the actual local and
+peer socket addresses. It can use `read`, `write` and `flush` for explicitly
+approved application data on that connection.
+
+The main entry returns a Promise for `{ handshake, result }`. Await each
+socket operation before starting the next, and bound device lookups using
+`await connection.remainingMs()`. The `bigip-control/sync` entry returns
+the same shape directly and accepts a synchronous callback. Check the
+accepted byte count after each write.
+
+The SDK closes the socket on return and preserves callback errors. Trust
+failure skips the callback, and expiry of the original deadline yields no
+handshake observation. The browser uses evidence collected by an approved
+native vantage.
+
+[Typed inspection example](typescript.md#inspect-a-verified-tls-connection) ·
+[Serving evidence contract](../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)

@@ -13,6 +13,13 @@ JNIEXPORT jlong NATIVE(callNew)(JNIEnv *env, jclass type) {
     return HANDLE(call);
 }
 
+JNIEXPORT jlong NATIVE(callNewWithTimeout)(JNIEnv *env, jclass type, jint timeout_ms) {
+    (void)type;
+    bigip_call *call = bigip_call_new((uint32_t)timeout_ms);
+    if (call == NULL) jni_throw(env, "java/lang/OutOfMemoryError", "BIG-IP call");
+    return HANDLE(call);
+}
+
 JNIEXPORT void NATIVE(callCancel)(JNIEnv *env, jclass type, jlong call) {
     (void)env;
     (void)type;

@@ -16,6 +16,7 @@ final class Native {
     private static RuntimeException error(byte[] record) { return BigipException.of(FromNative.details(record)); }
 
     static native long callNew();
+    static native long callNewWithTimeout(int timeoutMilliseconds);
     static native void callCancel(long call);
     static native void callFree(long call);
 
@@ -96,6 +97,11 @@ final class Native {
     static native boolean viewIsPair(long view, byte[][] certificate, long keyView, byte[][] key);
     static native Object[] viewVariable(long view, byte[][] key, int part);
     static native Object[] viewRefused(long view);
+    static native Object[] viewCertificateExpiry(long view);
+    static native Object[] verifyTlsRollout(byte[][] request, long notBefore, long expires, long maxAge,
+                                           byte[][][] required, byte[] scope, boolean complete,
+                                           byte[][][] configured, long[] configuredTimes,
+                                           byte[][][] proofs, long[] proofTimes, long now);
 
     static native void transactionFree(long tx);
     static native byte[] transactionRequestId(long tx);

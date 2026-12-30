@@ -192,6 +192,48 @@ module BigIP
     end
   end
 
+  # Configured certificate file expiry from one completed load.
+  class CertificateExpiryInventory
+    # The source refusal to read this kind.
+    Refusal = Struct.new(:error_class, :code, :message)
+    # A missing expiry and the source reason and detail, when recorded.
+    Unavailable = Struct.new(:state, :unread_reason, :detail)
+    # One configured file. Exactly one of expires_at and unavailable is set.
+    FileExpiry = Struct.new(:key, :expires_at, :unavailable)
+
+    # The authority of the view.
+    attr_reader :authority
+    # Oldest answer time as a UTC Time, when the source provides it.
+    attr_reader :read_at
+    # The source refusal, or nil.
+    attr_reader :refusal
+    # Present or unresolved files in key order.
+    attr_reader :files
+
+    def initialize(authority, read_at, complete, refusal, files) # :nodoc:
+      @authority = authority
+      @read_at = timestamp(read_at)
+      @complete = complete
+      @refusal = Refusal.new(*refusal).freeze if refusal
+      @files = files.map do |key, expires, state, reason, detail|
+        unavailable = expires ? nil : Unavailable.new(state, reason, detail).freeze
+        FileExpiry.new(key, timestamp(expires), unavailable).freeze
+      end.freeze
+      freeze
+    end
+
+    # True if the source covered the kind across all partitions without a refusal.
+    def complete?
+      @complete
+    end
+
+    private
+
+    def timestamp(time)
+      Time.at(*time, :nanosecond).utc.freeze if time
+    end
+  end
+
   # +BigIP::Adaptor::View+ holds the evidence from one load. It never changes.
   # Reading it does no I/O. Enumerate the objects in key order. Each object has
   # the class of its kind, such as BigIP::Model::Ltm::Pool.
@@ -268,6 +310,12 @@ module BigIP
     # Each kind that the device refused in a partial load, as a frozen Hash to its error.
     def refused
       native_handle.refused
+    end
+
+    # Projects certificate file expiry from this view without I/O.
+    # Load the certificate file kind to obtain inventory coverage.
+    def certificate_expiry_inventory
+      CertificateExpiryInventory.new(*native_handle.certificate_expiry)
     end
 
     def each

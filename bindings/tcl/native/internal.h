@@ -24,6 +24,8 @@
 #include "../../c/bigip/control.h"
 #include "../../c/bigip/logs.h"
 #include "../../c/bigip/model.h"
+#include "../../c/bigip/tls.h"
+#include "../../c/bigip/tls_rollout.h"
 
 #if TCL_MAJOR_VERSION < 9
 typedef int Tcl_Size;
@@ -92,7 +94,7 @@ typedef int Subcommand(Tcl_Interp *, State *, Tcl_Obj *const[]);
 typedef enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_STOP, OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
-    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_INVOKE, OP_INVOKE_DRIVERS, OP_BASH_CAPABILITIES, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SET, OP_INVENTORY_SET_REFRESH, OP_INVENTORY_SET_SNAPSHOT, OP_INVENTORY_SCAN, OP_INVENTORY_SEARCH, OP_INVENTORY_PAGE
+    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_INVOKE, OP_INVOKE_DRIVERS, OP_BASH_CAPABILITIES, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SET, OP_INVENTORY_SET_REFRESH, OP_INVENTORY_SET_SNAPSHOT, OP_INVENTORY_SCAN, OP_INVENTORY_SEARCH, OP_INVENTORY_PAGE, OP_TLS_HANDSHAKE
 } Operation;
 
 typedef struct {
@@ -104,6 +106,15 @@ typedef struct {
     const bigip_view *view;
     const char *kind;
 } Statistics;
+
+/* A single direct TLS handshake to a serving socket. */
+typedef struct {
+    const char *endpoint;
+    const char *name;
+    uint32_t sni;
+    bigip_bytes roots;
+    uint32_t timeout;
+} TlsProbe;
 
 /* One JSON request of the binding protocol. */
 typedef struct {
@@ -175,8 +186,10 @@ void *arena_alloc(Arena *arena, size_t size);
 void arena_free(Arena *arena);
 Tcl_Obj *new_revision(uint64_t revision);
 const char *arena_text(Arena *arena, State *state, Tcl_Obj *value);
+const char *arena_text_count(Arena *arena, State *state, Tcl_Obj *value, size_t *count);
 Tcl_Obj *new_text(State *state, const char *text);
 Tcl_Obj *new_bytes(bigip_bytes bytes);
+Tcl_Obj *certificate_time(bigip_certificate_timestamp time);
 void put(Tcl_Obj *dict, const char *key, Tcl_Obj *value);
 int value_in(Tcl_Interp *interp, State *state, Arena *arena, Tcl_Obj *value, bigip_data *out, const char **pending);
 int texts_in(Tcl_Interp *interp, State *state, Arena *arena, Tcl_Obj *list, const char *const **texts, size_t *count);
@@ -213,6 +226,12 @@ int cmd_view_dict(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 /* The objects of a view and their links, in object.c. */
 int cmd_view_authority(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_view_refused(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_view_certificate_expiry(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+
+/* TLS rollout verification, in tls-rollout.c. */
+int cmd_verify_tls_rollout(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_probe_tls_handshake(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_inspect_tls_handshake(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_view_find(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_view_all(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_object_dict(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

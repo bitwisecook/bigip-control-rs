@@ -244,8 +244,10 @@ def check_source(path, label):
 def check_manual(manual, site):
     if not manual:
         raise ValueError("missing native reference")
+    path, _, anchor = manual.partition("#")
+    if Path(path).suffix != ".html":
+        raise ValueError(f"manual must name a rendered HTML reference: {manual}")
     if site is not None:
-        path, _, anchor = manual.partition("#")
         document = (site / path).resolve()
         if (not document.is_relative_to(site.resolve()) or not document.is_file()
                 or (anchor and f'id="{anchor}"' not in document.read_text())):

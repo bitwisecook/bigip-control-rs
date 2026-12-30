@@ -21,6 +21,17 @@ import type { InventoryLink } from "./driver/inventory.mjs";
 import { copiedObservation, viewOf } from "./adaptor/view.mjs";
 import type { ObservedObject, View } from "./adaptor/view.mjs";
 
+export { certificateExpiryInventory } from "./browser-certificate-expiry.mjs";
+export type {
+  CertificateExpiryInventory, CertificateExpiryState, CertificateFileExpiry,
+  CertificateInventoryRefusal, CertificateUnreadReason,
+} from "./adaptor/certificate-expiry.mjs";
+export { verifyTLSRollout } from "./browser-tls-rollout.mjs";
+export type {
+  TLSConfiguredInventory, TLSConfiguredSelection, TLSHandshakeProof, TLSLeafIdentity, TLSRequiredSelection,
+  TLSRollout, TLSRolloutVerification, TLSScopeHold, TLSSelectionStatus, TLSSelectionVerification, TLSSelector,
+  TLSServingPath,
+} from "./adaptor/tls-rollout.mjs";
 export { BrowserRestDriver } from "./browser-rest.mjs";
 export type {
   BrowserConnectionReader, BrowserLookupOptions, BrowserPersistenceExchange, BrowserPersistenceReader,
@@ -48,7 +59,7 @@ export { Declaration, DeclaredPlan } from "./driver/declared.mjs";
 export { Route } from "./driver/rest.mjs";
 export { readProjectedInventory } from "./driver/browser-inventory.mjs";
 export type { BrowserInventoryOptions, InventoryAppliance, InventoryExchange, WasmInventoryModule } from "./driver/browser-inventory.mjs";
-export { BigipError, isBigipError } from "./adaptor/errors.mjs";
+export { BigipError, InvalidError, InvalidRangeError, isBigipError } from "./adaptor/errors.mjs";
 export { EstateFixture, EstateObjectId, estateSecrets } from "./estate/estate.mjs";
 export { Endpoint, Folder, MonitorPolicy, ObjectPath } from "./model/_values.mjs";
 export { DecodedBytecode, RuleTiming, disassemble, replay } from "./profile/profile.mjs";

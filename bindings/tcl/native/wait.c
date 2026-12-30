@@ -265,6 +265,12 @@ limit_in(Tcl_Interp *interp, Tcl_Obj *value, uint32_t *limit)
 int
 unsigned_in(Tcl_Interp *interp, Tcl_Obj *value, uint64_t *number, const char *message)
 {
+#if TCL_MAJOR_VERSION >= 9
+    Tcl_WideUInt parsed;
+    if (Tcl_GetWideUIntFromObj(NULL, value, &parsed) != TCL_OK) {
+        return invalid(interp, message);
+    }
+#else
     double sign;
     Tcl_WideInt parsed;
     /* Tcl can represent a wide unsigned integer in the bits of a signed
@@ -273,6 +279,7 @@ unsigned_in(Tcl_Interp *interp, Tcl_Obj *value, uint64_t *number, const char *me
         Tcl_GetWideIntFromObj(NULL, value, &parsed) != TCL_OK) {
         return invalid(interp, message);
     }
+#endif
     *number = (uint64_t) parsed;
     return TCL_OK;
 }
@@ -355,6 +362,12 @@ wait_thread_body(Wait *wait)
         const Invocation *invocation = wait->argument;
         wait->result = bigip_drivers_invoke(wait->subject, invocation->providers, invocation->request, call,
                                             (char **) out, error);
+        break;
+    }
+    case OP_TLS_HANDSHAKE: {
+        const TlsProbe *probe = wait->argument;
+        wait->result = bigip_tls_probe_handshake(probe->endpoint, probe->name, probe->sni, probe->roots,
+                                                 probe->timeout, (bigip_tls_handshake **) out, error);
         break;
     }
     case OP_TX_LOAD:
@@ -441,6 +454,7 @@ free_output(Operation op, void *out)
     case OP_PREPARED_STOP: case OP_RUN_STATUS: case OP_RUN_STOP: bigip_run_status_free(out); break;
     case OP_RECOVER: bigip_run_statuses_free(out); break;
     case OP_ADOPT: case OP_RELINQUISH: bigip_claims_free(out); break;
+    case OP_TLS_HANDSHAKE: bigip_tls_handshake_free(out); break;
     case OP_TX_LOAD: case OP_INVENTORY_SET_REFRESH: break;
     }
 }

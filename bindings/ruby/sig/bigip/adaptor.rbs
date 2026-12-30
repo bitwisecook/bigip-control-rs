@@ -137,6 +137,11 @@ module BigIP
 
     def initialize: (Connection connection, ?tmui: TmuiDriver?, ?asm: Connection?, ?shell: Connection?) -> void
     def read: (TmshQuery query, ?providers: Providers?, ?timeout: Numeric?) -> TmshOutput
+    def exact_tcp_connection: (DeviceIdentity expected, TcpTuple query, ?providers: Providers?, ?timeout: Numeric?) -> TcpSample
+    def owned_tcp_connection: (DeviceIdentity expected, TcpTuple query, TcpOwnerScope owner,
+                                ?providers: Providers?, ?timeout: Numeric?) -> TcpSample
+    def listener_tcp_connection: (DeviceIdentity expected, TcpTuple query, TcpListenerScope listener,
+                                   ?providers: Providers?, ?timeout: Numeric?) -> TcpSample
     def writer: (?limit: Numeric, ?providers: Providers?) -> TmshWriter
   end
 
@@ -333,6 +338,32 @@ module BigIP
     attr_reader others: Array[[String, Field]]
   end
 
+  class CertificateExpiryInventory
+    class Refusal
+      attr_reader error_class: String
+      attr_reader code: String
+      attr_reader message: String
+    end
+
+    class Unavailable
+      attr_reader state: :presence_unknown | :unread | :missing | :invalid | :out_of_range | :unavailable
+      attr_reader unread_reason: (:not_requested | :not_visible | :truncated | :unsupported | :failed)?
+      attr_reader detail: String?
+    end
+
+    class FileExpiry
+      attr_reader key: Key
+      attr_reader expires_at: Time?
+      attr_reader unavailable: Unavailable?
+    end
+
+    attr_reader authority: String
+    attr_reader read_at: Time?
+    attr_reader refusal: Refusal?
+    attr_reader files: Array[FileExpiry]
+    def complete?: () -> bool
+  end
+
   class View
     include Enumerable[Model::KindObject]
 
@@ -348,6 +379,7 @@ module BigIP
              | [T, U] (Model::_Kind[T] type, ?String name) { () -> U } -> (T | U)
     def observation: (Model::target target) -> Adaptor::Observation?
     def refused: () -> Hash[String, Error]
+    def certificate_expiry_inventory: () -> CertificateExpiryInventory
     def each: () { (Model::KindObject object) -> void } -> self
             | () -> Enumerator[Model::KindObject, self]
     def size: () -> Integer

@@ -347,3 +347,108 @@ rescue BigIP::Error => error
   raise unless error.retryable?
 end
 ```
+
+## Read configured certificate expiry
+
+Load the certificate-file kind into a view, then read the expiry inventory
+without any further device requests.
+
+```ruby
+view = device.load("sys/file/ssl-cert", whole: true, partial: true)
+inventory = view.certificate_expiry_inventory
+inventory.files.each do |file|
+  puts [file.key.name, file.expires_at || file.unavailable.state].join(" ")
+end
+```
+
+Check `complete?` before treating an empty inventory as absence. A refused kind
+has a source diagnostic when kept in a partial view. Each file has an exact
+UTC `Time` or a typed unavailable reason. The report describes the configured
+file and any file-level expiry for a bundle.
+
+## Verify a fleet TLS rollout
+
+Use `BigIP::TLSRollout.verify` with the approved request, observed configuration
+inventory and independent handshakes. Each path names the physical member,
+qualified listener and selection route. For a default-profile path without
+SNI, set `selector: :default_profile` and omit `server_name`. Supply the
+reviewed verification name for each path, including a default-profile path.
+Use whole Unix seconds as integers for observation times and evaluation.
+
+```ruby
+require "bigip"
+
+report = BigIP::TLSRollout.verify(request, inventory: inventory, handshakes: proofs, now: Time.now.to_i)
+held_paths = report.selections.reject { |selection| selection.status == :verified }
+```
+
+A matching configured leaf can still produce `:wrong_served_leaf` when the
+listener serves a fallback. Check `report.complete?` before completing the
+rollout. `scope_holds` contains fleet-wide reasons to hold and `selections`
+reports each path in request order. Verification uses the supplied evidence
+in the native SDK and makes no device requests.
+
+## Probe a serving TLS listener
+
+```ruby
+require "bigip"
+
+evidence = BigIP::TLS.probe_handshake(
+  endpoint, verification_name: "checkout.example", sni: :omit, ca_pem: ca_pem, timeout: 3
+)
+```
+
+Pass a literal socket address with port and a positive timeout in seconds.
+Use `:send` for named SNI and `:omit` for the default-profile path. Both verify
+the DNS name against the explicit PEM trust roots.
+
+The frozen observation owns the leaf DER, trust-root-set fingerprint and exact
+UTC `Time`. The native call releases Ruby’s VM lock while it waits and sends no
+application data. Certificate refusal raises `BigIP::IntegrityError` and an
+exhausted deadline raises `BigIP::DeadlineError`. Independently attribute the
+physical serving member when the socket address is shared.
+
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Inspect a verified TLS connection
+
+Use `BigIP::TLS.inspect_handshake` when the leaf and an exact TCP row must
+come from the same socket. The block sees the actual local and peer
+addresses and can exchange reviewed application data before the SDK
+closes the connection.
+
+```ruby
+require "bigip"
+
+exact_endpoint = lambda do |socket_address|
+  host = "#{socket_address.ip}%#{route_domain}"
+  literal = socket_address.ip.include?(":") ? "[#{host}]:#{socket_address.port}" : "#{host}:#{socket_address.port}"
+  BigIP::Endpoint.parse(literal)
+end
+
+inspection = BigIP::TLS.inspect_handshake(
+  endpoint, verification_name: "checkout.example", sni: :send, ca_pem: ca_pem, timeout: 5
+) do |socket|
+  tuple = BigIP::TcpTuple.new(client: exact_endpoint.call(socket.local),
+                              listener: exact_endpoint.call(socket.peer))
+  sample = driver.exact_tcp_connection(expected_member, tuple, providers: providers, timeout: socket.remaining)
+  raise "Expected one flow, got #{sample.match}" unless sample.match == :unique
+
+  sample
+end
+leaf_der = inspection.handshake.leaf_der
+sample = inspection.result
+```
+
+This example requires an independently established physical member and a
+direct path whose client-side tuple agrees with the device's view. A socket's
+IPv6 `scope_id` identifies an interface. Use the device's routing configuration
+to supply `route_domain`.
+
+Call `read`, `write` and `flush` on the Ruby thread that runs the
+block. Check the count after each write and bound management lookups with
+`remaining`. Trust rejection skips the block. A late success raises
+`BigIP::DeadlineError`. The SDK closes the socket before propagating Ruby
+exceptions or nonlocal exits.
+
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)

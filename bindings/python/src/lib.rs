@@ -30,6 +30,11 @@ mod run;
 mod secret;
 mod source;
 mod statistics;
+mod tcp;
+mod tls;
+mod tls_handshake;
+mod tls_inspection;
+mod tls_rollout;
 mod transaction;
 mod value;
 mod view;
@@ -107,6 +112,13 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<run::PyCommitOutcome>()?;
     aio::register(module)?;
     estate::register(module)?;
+    module.add_function(wrap_pyfunction!(
+        tls_handshake::probe_tls_handshake,
+        module
+    )?)?;
+    tls_inspection::register(module)?;
+    module.add_function(wrap_pyfunction!(tcp::read_tcp_connection, module)?)?;
+    tls_rollout::register(module)?;
     Ok(())
 }
 

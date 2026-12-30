@@ -11,8 +11,10 @@
 #include "bigip/transport.hpp"
 #include "bigip/control.hpp"
 #include "bigip/logs.hpp"
+#include "bigip/tls.hpp"
 #include "bigip/driver.hpp"
 #include "bigip/profile.hpp"
+#include "bigip/stats.hpp"
 #include "bigip/application.hpp"
 #include "bigip/estate.hpp"
 

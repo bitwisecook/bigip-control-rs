@@ -53,6 +53,37 @@ checks the pair. The result describes the saved archive at the time of capture.
 let matches = try certificate.matches(key)
 ```
 
+## Read configured certificate expiry
+
+Load the certificate file kind with whole-inventory coverage when the account can
+read every partition. Keep source refusals visible with `partial: true`.
+
+```swift
+let view = try await device.load(kinds: ["sys/file/ssl-cert"], whole: true, partial: true)
+let inventory = try view.certificateExpiryInventory()
+for file in inventory.files {
+    if case let .expires(time) = file.expiry {
+        print(file.key.name, time.seconds, time.nanoseconds)
+    }
+}
+```
+
+Check `inventory.complete` and `inventory.refusal` before using the result as a
+complete list. Each file also records whether its expiry was available. The
+projection uses the retained view and does no I/O. Use a fresh TLS connection
+to check the certificate served by each listener.
+
+## Verify a fleet TLS rollout
+
+Use `TLSRollout.verify(_:inventory:handshakes:now:)` from `BigipAdaptor` to
+compare the reviewed rollout with configured certificate inventory and
+independent handshake receipts. Check `report.complete` and inspect
+`scopeHolds` and each selection's status before completing the rollout.
+The [Swift DocC manual](../../../swift-api/documentation/index.html) covers
+the request and evidence types. The [fleet acceptance examples](../../../docs/design/agent-sdk-acceptance.md#reconcile-the-fleet-tls-rollout)
+show why a listener can serve a fallback after the configuration shows the
+replacement.
+
 ## Commit and restore a pool member
 
 <a id="checked-pool-diagram"></a>
@@ -184,3 +215,68 @@ swift test --package-path bindings/swift --filter ServingPathTests
 The fixture reads a synthetic wide IP with blue live and green idle, with zero
 writes. A second fixture checks the ConfigSync declaration and save-acceptance
 guard without sending requests. It does not simulate peer convergence.
+
+## Probe a serving TLS listener
+
+```swift
+import BigipTransport
+import Foundation
+
+let evidence = try await TLSHandshake.probe(
+    endpoint,
+    verificationName: "checkout.example",
+    sni: .omit,
+    caPEM: caPEM,
+    timeout: .seconds(3)
+)
+```
+
+Pass a literal socket address with port and explicit PEM roots as `Data`.
+Use `.send` for named SNI and `.omit` for the default-profile path. Both verify
+the DNS name. The observation owns the leaf DER, trust-root-set fingerprint,
+and exact Unix connection start time.
+
+The probe uses a native thread and sends no application data. A task cancelled
+before dispatch makes no connection. Once started, the probe runs until it
+completes or its deadline expires. Attribute the physical serving member
+independently when the endpoint is shared.
+
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Inspect a verified TLS connection
+
+`TLSHandshake.inspect` lets you await a BIG-IP TCP lookup while the native
+TLS socket that supplied the verified leaf is still open.
+
+```swift
+import BigipAdaptor
+import BigipDriver
+import BigipErrors
+import BigipTransport
+
+let inspection = try await TLSHandshake.inspect(
+    endpoint, verificationName: "checkout.example", sni: .send, caPEM: caPEM, timeout: .seconds(5)
+) { socket in
+    func withDomain(_ address: TLSHandshake.SocketAddress) throws -> Endpoint {
+        let host = "\(address.ip)%\(routeDomain)"
+        let literal = address.ip.contains(":") ? "[\(host)]:\(address.port)" : "\(host):\(address.port)"
+        guard let endpoint = Endpoint(literal) else {
+            throw BigipError.invalidArgument("the socket address could not be converted to a BIG-IP endpoint")
+        }
+        return endpoint
+    }
+    let tuple = try TCPEvidence.Tuple(client: withDomain(socket.local), listener: withDomain(socket.peer))
+    let budget = try await socket.remaining()
+    return try await driver.tcpConnection(tuple, expected: member, providers: providers, timeout: budget)
+}
+```
+
+Supply the physical member identity and the configured BIG-IP route domain
+independently. The client-side tuple must agree with the device's view. Check
+`inspection.result.match` before attributing the flow. The returned handshake
+owns the leaf, fingerprint and connection-start evidence.
+
+The [native Swift inspection guide](../../../swift-api/documentation/bigiptransport/inspecttls/index.html)
+describes socket I/O and cancellation.
+
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)

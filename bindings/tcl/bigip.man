@@ -77,6 +77,17 @@ write. A driver keeps its own copy, so you can destroy the connection after.
 [call [arg connection] [method with_account] [arg account]]
 Returns a new connection for another account. A driver reads the roles of the account at
 the first qualify, and refuses what they do not permit.
+[call [cmd ::bigip::tls] [method probe_handshake] [arg endpoint] [arg verification_name] [option -ca_pem] [arg text] [opt {-sni named|omit}] [opt {-timeout milliseconds}]]
+Collect a fresh, chain- and name-verified serving TLS handshake. Give a literal
+IPv4 or bracketed IPv6 endpoint with a port, and trusted CA certificates as PEM.
+The SNI mode defaults to [const named]. Use [const omit] to test the default
+selection while still verifying the DNS name. The deadline defaults to 3000 ms.
+The probe sends no application data and returns [const endpoint], [const verification_name],
+[const sni], [const started_at], [const trust_roots_sha256] and [const leaf_der].
+The timestamp is a dictionary of Unix [const seconds] and [const nanoseconds].
+The fingerprint and the leaf are byte arrays. Attribute a shared listener to a
+physical member separately. If the Tcl wait is interrupted, the native call can
+continue until its deadline.
 [call [cmd ::bigip::RestDriver] new [arg connection] [opt {-tmui tmuiDriver}]]
 [call [cmd ::bigip::TmshDriver] new [arg connection] [opt {-tmui tmuiDriver}] [opt {-asm connection}] [opt {-shell connection}]]
 [call [cmd ::bigip::TmctlDriver] new [arg connection]]
@@ -133,6 +144,24 @@ an error, and never an empty list.
 [call [arg view] [method refused]]
 Return the object of a ref, the authority of the device, and a dictionary from each kind that the
 device refused to its error.
+[call [arg view] [method certificate_expiry_inventory]]
+Projects configured certificate file expiry without making a device request.
+Returns a dictionary with [const authority], [const read_at], [const complete],
+[const refusal] and [const files]. A time is a dictionary with signed Unix
+[const seconds] and [const nanoseconds]. Each file gives its [const ref] and
+[const state]. A readable expiry has [const expires]. Unread entries may have
+[const unread_reason] and [const detail]. The values remain usable after the
+view is destroyed.
+[call [cmd ::bigip::Adaptor] [method verify_tls_rollout] [arg request] [arg inventory] [arg handshakes] [arg now]]
+Reconcile configuration and independent serving evidence without device requests.
+The request supplies the approved generation, scope revision, leaf, evidence window
+and required paths. Inventory has its scope revision, completeness and configured
+selections. Each handshake records the physical member, observed selector, served
+leaf and trust evidence. Record time as whole unsigned Unix seconds.
+Omit [const server_name] for a [const default-profile] path and still supply its
+reviewed [const verification_name]. A report gives [const complete], [const scope_holds]
+and [const selections] in approved path order, with a path and status in each selection.
+[uri ../bindings/tcl/docs/reference/adaptor/adaptor.html#verify-a-fleet-tls-rollout {Fleet TLS verification dictionaries}].
 [call [arg view] [method to_dict]]
 [call [arg view] [method differences]]
 Return the view as a dictionary with [const authority], [const objects] and [const differences].
@@ -836,6 +865,31 @@ driver. [method check] makes sure that the agent can supply a secret. [method wi
 A failure has the error code BIGIP SECRET and then the reason. To examine the secrets of a
 plan, pass the path of a map and the path of a manifest to this script.
 [comment {example secret/secrets.tcl}]
+[section {Read an exact TCP connection}]
+The [method tcp_connection] method of [uri TmshDriver.html TmshDriver] takes the
+enrolled identity dictionary and two [uri Endpoint.html Endpoint] objects:
+the client source and listener destination. The identity gives [const member],
+[const version] and [const build]. Each endpoint needs a literal address,
+a nonzero port and an explicit route domain.
+[example {
+set client [::bigip::Endpoint new 192.0.2.1%0:51000]
+set listener [::bigip::Endpoint new 192.0.2.2%0:443]
+set scope {kind listener virtual_server /Common/web virtual_address /Common/192.0.2.2}
+set sample [$tmsh tcp_connection $identity $client $listener \
+    -scope $scope -providers $providers -timeout 5000]
+dict get $sample result match
+}]
+Scope [const {kind exact}] is the default. Use [const {kind owner}] with
+an [const owner] dictionary of [const group], [const local] and [const members].
+Use [const {kind listener}] with the two qualified object paths. A listener
+without an owner is local-only. A floating listener needs the owner dictionary.
+[para]
+The sample holds [const device], [const query], [const observed_at_unix_ns]
+and [const result]. The result has [const match] and [const count], and a
+[const connection] dictionary for a unique row. The server-side
+[const translated_source] and [const origin] keys appear when observed.
+A stale scope raises the binding's error code and withholds the sample.
+The read uses the retained authenticated carrier and opens no journal.
 [section {Use any tmsh component}]
 The method [method read] [arg query] of a [uri TmshDriver.html TmshDriver] reads any
 component. The options are [option -providers] and [option -timeout] in milliseconds. The query is a dictionary
@@ -985,4 +1039,26 @@ device. It prints [const {Registered east-a}].
 [para]
 [uri ../bindings/tcl/examples/adaptor/bash_route.tcl {Download the complete Tcl example}].
 [comment {example adaptor/bash_route.tcl}]
+[section {Inspect a verified TLS connection}]
+[cmd {::bigip::tls inspect_handshake}] [arg endpoint] [arg verification_name]
+[arg inspector] [option -ca_pem] [arg text] [opt {-sni named|omit}]
+[opt {-timeout milliseconds}]
+[para]
+After verifying trust, this command calls the Tcl command prefix [arg inspector]
+with a borrowed socket command and an evidence dictionary. The dictionary has
+[const local] and [const peer] addresses and an [const observation] with the
+same handshake fields as [method probe_handshake]. An address contains
+[const ip], [const port] and [const scope_id]. The returned dictionary also
+contains the callback's [const value].
+[para]
+The borrowed command accepts [method remaining] for whole milliseconds,
+[method read] [arg maxBytes], [method write] [arg bytes] and [method flush].
+Read and write bounds are 1 through 65536 bytes. An empty read means end of
+stream and a short write leaves the remaining input with the caller. The
+interpreter runs the inspection synchronously. The socket closes before the
+call returns or propagates an error, and the borrowed socket command expires.
+The deadline includes the handshake and the inspection. Bound outside work
+using the remaining time. A late callback result yields a deadline error.
+[para]
+[uri ../bindings/tcl/docs/reference/adaptor/index.html#inspect-a-verified-tls-connection {Scoped TLS example and ownership}]
 [manpage_end]

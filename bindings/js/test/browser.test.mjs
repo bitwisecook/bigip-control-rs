@@ -6,6 +6,9 @@ import assert from "node:assert/strict";
 test("the browser package gives each request to the WebAssembly module, and exposes only its scoped REST driver", async () => {
   const exported = await import("../dist/browser.mjs");
   const { BigipError, MonitorPolicy, driverCapabilities, useModule } = exported;
+  assert.equal("probeTLSHandshake" in exported, false);
+  assert.equal("inspectTLSHandshake" in exported, false);
+  assert.equal(typeof exported.verifyTLSRollout, "function");
   assert.equal(typeof exported.BrowserRestDriver, "function");
   assert.deepEqual(Object.keys(exported).filter(name =>
     name !== "BrowserRestDriver" && /Resolver|Agent|SecretValue|resolve|Driver|Adaptor|Connection/.test(name)), []);

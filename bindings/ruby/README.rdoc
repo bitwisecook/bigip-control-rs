@@ -99,6 +99,72 @@ server through its client SSL profile to the certificate and the key, with no mo
 A link to an object that is not in the view raises BigIP::NotLoadedError. To see each link
 without an error, use the method +links+ of an object.
 
+== Verify a fleet TLS rollout
+
+Use {BigIP::TLSRollout.verify}[rdoc-ref:BigIP::TLSRollout.verify] with an approved
+request, a configuration inventory and independent handshake evidence. Each
+path identifies the member, qualified listener and selector. Give a default
+profile path no server name, and still supply its reviewed verification name.
+
+  report = BigIP::TLSRollout.verify(request, inventory: inventory, handshakes: proofs, now: Time.now.to_i)
+  held_paths = report.selections.reject { |selection| selection.status == :verified }
+
+A rollout can be held when a selector serves a fallback despite correct
+configuration. Check +report.complete?+ and inspect fleet-wide +scope_holds+
+and each path's +status+. The verifier makes no device requests.
+
+== Read an exact TCP connection
+
+Use BigIP::TmshDriver#exact_tcp_connection on an authenticated tmsh connection.
+Supply the reviewed BigIP::DeviceIdentity and a BigIP::TcpTuple with literal
+addresses, explicit route domains, and both ports. The native driver verifies
+the appliance and software on both sides of the read.
+
+  identity = BigIP::DeviceIdentity.new("member" => "baseMac:02:00:00:00:00:01",
+                                      "version" => "21.1.0.4", "build" => "0.0.3")
+  query = BigIP::TcpTuple.new(client: BigIP::Endpoint.parse("192.0.2.1%0:51000"),
+                             listener: BigIP::Endpoint.parse("192.0.2.2%0:443"))
+  sample = driver.exact_tcp_connection(identity, query, providers: providers, timeout: 5)
+  puts sample.connection.origin if sample.match == :unique
+
+BigIP::TmshDriver#owned_tcp_connection also checks ownership against a
+BigIP::TcpOwnerScope with the complete reviewed peer set.
+BigIP::TmshDriver#listener_tcp_connection uses BigIP::TcpListenerScope to verify
+the configured virtual and virtual-address paths. Set its owner for a floating
+address, or omit it for a local-only address.
+
+BigIP::TcpSample preserves :absent, :unique and :ambiguous results. A unique
+connection keeps independently optional translated-source and origin endpoints.
+The observation time is an exact UTC Time. Failed identity, ownership, or
+listener checks raise a typed BigIP::Error. Continue to verify the serving TLS
+selector separately when attributing a handshake to a configured listener.
+
+== Probe a serving TLS listener
+
+Call {BigIP::TLS.probe_handshake}[rdoc-ref:BigIP::TLS.probe_handshake] with a
+literal socket address, a DNS verification name, explicit PEM trust roots and a
+positive timeout in seconds.
+
+  evidence = BigIP::TLS.probe_handshake(endpoint, verification_name: "checkout.example",
+                                        sni: :omit, ca_pem: ca_pem, timeout: 3)
+
+Use +:send+ to exercise named SNI or +:omit+ to exercise the default profile.
+Both modes verify the DNS name. The returned observation owns the leaf DER,
+trust-root-set fingerprint and connection start time. Attribute the physical
+serving member independently when several appliances share the address.
+
+== Inspect a verified TLS connection
+
+Use {BigIP::TLS.inspect_handshake}[rdoc-ref:BigIP::TLS.inspect_handshake] to
+inspect the verified socket before it closes. The block receives the exact
+local and peer socket addresses and owned handshake evidence. Use
+BigIP::TLS::Connection#remaining for the budget in seconds, or read, write and
+flush approved application data on the same socket.
+
+The method returns BigIP::TLS::Inspection with the handshake and the block
+result. The SDK closes the socket on return and preserves exceptions and
+nonlocal exits. Use the borrowed socket on the Ruby thread that runs the block.
+
 == Parse BIG-IP endpoints
 
 This example parses endpoint strings from a configuration. An IP address is an

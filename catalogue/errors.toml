@@ -1539,6 +1539,12 @@ facts = { class = "internal", advice = "operator-action", template = "a fault in
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.python.tls-rollout.argument"
+facts = { class = "invalid", advice = "never", template = "invalid TLS rollout argument" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.qualify.capability"
 facts = { class = "unsupported", advice = "never", template = "" }
 
@@ -1839,6 +1845,12 @@ facts = { class = "any", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.stats.connection-reply"
+facts = { class = "integrity", advice = "operator-action", template = "the connection reply is incomplete, exceeds the limit, or disagrees with the exact query" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.stats.merge"
 facts = { class = "integrity", advice = "operator-action", template = "" }
 
@@ -1949,6 +1961,60 @@ part = "errors"
 record = "code"
 id = "bigip.transaction.switch"
 facts = { class = "any", advice = "never", template = "a switch needs a unit" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.inspection-deadline"
+facts = { class = "deadline", advice = "never", template = "the verified TLS inspection has no remaining budget" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.inspection-io"
+facts = { class = "unavailable", advice = "never", template = "application I/O on the verified TLS connection failed" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.inspection-refused"
+facts = { class = "refused", advice = "never", template = "the caller refused the verified TLS inspection" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.probe-clock"
+facts = { class = "internal", advice = "operator-action", template = "TLS observation time is out of range" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.probe-handshake"
+facts = { class = "unavailable", advice = "after-delay", template = "the TLS handshake failed" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.probe-input"
+facts = { class = "invalid", advice = "never", template = "invalid TLS probe input" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.probe-no-fresh-leaf"
+facts = { class = "integrity", advice = "operator-action", template = "missing fresh peer certificate" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.probe-setup"
+facts = { class = "internal", advice = "operator-action", template = "the TLS probe could not be configured" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.probe-timeout"
+facts = { class = "deadline", advice = "never", template = "the TLS probe timed out" }
 
 [[record]]
 part = "errors"

@@ -202,3 +202,162 @@ for unmatched rows and refused fields. A sample with unknown timing or
 counter epoch gives `None` for those properties. Include a
 `TmctlDriver` over a shell connection alongside REST or tmsh to allow tmctl
 in the ordered selection.
+
+## Read configured certificate expiry
+
+Load the certificate file kind, then project its expiry inventory in memory.
+The same function accepts views from the synchronous or asynchronous adaptor.
+
+```python
+from bigip_control.model.sys import FileSslCert
+from bigip_control.tls import certificate_expiry_inventory
+
+view = device.load(FileSslCert, whole=True, partial=True)
+inventory = certificate_expiry_inventory(view)
+for row in inventory.files:
+    print(row.key.name, row.expires_unix_ns, row.unavailable)
+```
+
+The report keeps authority, optional observation time, coverage, and any source
+refusal. Check `complete` before interpreting an empty report as absence.
+A configured file may have no usable expiry even when the kind was read in full.
+Timestamps are signed Unix nanoseconds. The projection uses file-level
+metadata, including any expiry reported for a bundle.
+
+## Read an exact TCP connection
+
+Use the native tmsh driver from a protected management connection. Supply
+the enrolled physical member, TMOS version and build as a
+`bigip_control.profile.DeviceIdentity`, and give both literal endpoints
+with an explicit route domain and port.
+
+```python
+from bigip_control import Endpoint
+from bigip_control.adaptor.tcp import TCPListenerScope, TCPTuple, listener_tcp_connection
+
+query = TCPTuple(Endpoint.parse("192.0.2.1%0:51000"), Endpoint.parse("192.0.2.2%0:443"))
+sample = listener_tcp_connection(
+    driver,
+    enrolled,
+    query,
+    TCPListenerScope("/Common/checkout", "/Common/192.0.2.2"),
+    providers=providers,
+    timeout=3.0,
+)
+```
+
+`exact_tcp_connection` verifies the device identity around the read.
+`owned_tcp_connection` also verifies the reviewed floating group.
+`listener_tcp_connection` verifies the exact virtual and virtual-address
+binding before and after the read. Include a `TCPOwnerScope` to check a
+named listener in a floating group. An omitted owner selects the system
+local-only traffic group.
+
+The sample's match distinguishes absence, one row and ambiguity. A unique
+row preserves its reported endpoints, including separately optional server
+endpoints and route domains. The sample owns its values and records the
+observation time as exact Unix nanoseconds. Refused reads raise a typed
+SDK error. The optional timeout is the synchronous wait limit in seconds.
+
+[Native Python fixture client](../../../tests/adaptor/test_tcp_evidence.py) ·
+[Listener binding contract](../../../../../docs/design/agent-sdk-acceptance.md#verify-the-exact-listener-binding)
+
+## Verify a fleet TLS rollout
+
+Use `bigip_control.tls_rollout.verify_rollout` with the reviewed issuance,
+fresh configuration readback and independent TLS receipts. Paths identify
+physical members and qualified virtual servers. The default profile can
+be tested without SNI while the handshake still verifies the expected
+name and trust policy.
+
+```python
+from bigip_control.tls_rollout import verify_rollout
+
+report = verify_rollout(approval, inventory, proofs, now_unix_seconds)
+if report.complete:
+    # Every approved path has matching configuration and handshake evidence.
+    record_verified_rollout(report)
+```
+
+The function runs in the native extension and makes no requests. Holds are
+returned in `scope_holds` and `selections`. Malformed native input raises
+`InvalidError`. Observation times are whole Unix seconds, and all report
+data is owned by immutable Python values.
+
+[Fleet evidence contract](../../../../../docs/design/agent-sdk-acceptance.md#reconcile-the-fleet-tls-rollout)
+
+## Probe a serving TLS listener
+
+```python
+from datetime import timedelta
+from bigip_control.transport.tls import SniMode, probe_handshake
+
+evidence = probe_handshake(
+    endpoint,
+    verification_name="checkout.example",
+    sni=SniMode.OMIT,
+    ca_pem=ca_pem,
+    timeout=timedelta(seconds=3),
+)
+```
+
+The endpoint is a literal socket address with port. Choose `SniMode.SEND`
+for a named listener path or `SniMode.OMIT` for the default-profile path.
+Both verify the DNS name against the explicit PEM trust roots. The immutable
+observation owns the leaf DER, trust-root-set fingerprint and connection
+start time in Unix nanoseconds. Attribute the physical serving member
+independently when the endpoint is shared.
+
+The probe uses the in-process native extension and sends no application data.
+A refused certificate raises `IntegrityError` and a stalled TLS handshake
+raises `DeadlineError`.
+
+[Serving evidence contract](../../../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Inspect a verified TLS connection
+
+Use `inspect_handshake` to match the verified leaf to the exact TCP flow
+while the socket is still open. The callback receives the actual local
+and peer addresses and a copy of the handshake evidence.
+
+```python
+from bigip_control import Endpoint
+from bigip_control.adaptor.tcp import TCPMatch, TCPTuple, exact_tcp_connection
+from bigip_control.transport.tls import SniMode, TLSConnection, inspect_handshake
+
+
+def inspect_connection(conn: TLSConnection):
+    # The reviewed BIG-IP route domain comes from device configuration.
+    def endpoint_at(address):
+        host = f"{address.ip}%{route_domain}"
+        literal = f"[{host}]:{address.port}" if address.ip.version == 6 else f"{host}:{address.port}"
+        return Endpoint.parse(literal)
+
+    query = TCPTuple(endpoint_at(conn.local), endpoint_at(conn.peer))
+    sample = exact_tcp_connection(
+        driver, expected_member, query, providers=providers,
+        timeout=conn.remaining().total_seconds(),
+    )
+    if sample.match is not TCPMatch.UNIQUE:
+        raise RuntimeError(f"Expected a unique flow, got {sample.match}")
+    return sample
+
+
+observation, flow = inspect_handshake(
+    listener, inspect_connection, verification_name="checkout.example",
+    sni=SniMode.SEND, ca_pem=ca_pem, timeout=timeout,
+)
+```
+
+The example requires independently established physical member identity and a
+direct path whose client-side tuple agrees with the device's view. An IPv6
+socket's `scope_id` identifies an interface. The device's routing configuration
+supplies the BIG-IP route domain.
+
+Use `read`, `write`, and `flush` to send reviewed application data over the
+same verified connection. Check the returned byte count after each write and
+use `remaining()` to limit external lookups. The connection closes when the
+call ends, including after a callback exception. Keep application I/O on the
+callback thread and use a synchronous callback.
+
+[Serving evidence contract](../../../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)

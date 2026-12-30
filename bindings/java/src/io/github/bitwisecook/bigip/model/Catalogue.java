@@ -16,7 +16,7 @@ public final class Catalogue {
 
     /** The digest of the compiled catalogue, as <code>sha256:</code> and hex. */
     public static final String DIGEST =
-            "sha256:0ddb196c5727e717b520bc09e2b33decde469951d6ea15bc1d3bfd885b6ae044";
+            "sha256:25f270240f3e5bc5c3dd8d376561d10ab9ad0ff3b2f255fda2f1092de85dcc24";
 
     /** The package of each module, in name order. */
     public static final List<String> PACKAGES =

@@ -733,6 +733,108 @@ before and after the read, and returns the identity in the sample.
    bigip_control.profile.replay
    bigip_control.profile.disassemble
 
+Configured certificate expiry
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Load the certificate file kind, then use
+:func:`bigip_control.tls.certificate_expiry_inventory` to project file-level
+expiry from the view. This applies to both synchronous and asynchronous loads.
+The report separates an inventory refusal from unavailable expiry on one file.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.tls.certificate_expiry_inventory
+   bigip_control.tls.CertificateExpiryInventory
+   bigip_control.tls.CertificateFileExpiry
+   bigip_control.tls.ExpiryUnavailable
+   bigip_control.tls.ExpiryState
+   bigip_control.tls.UnreadReason
+   bigip_control.tls.InventoryRefusal
+
+Fleet TLS rollout verification
+------------------------------
+
+Use :func:`bigip_control.tls_rollout.verify_rollout` to reconcile independent
+configuration and handshake evidence for the approved fleet scope. It runs
+locally and returns the fleet holds and per-selection outcomes.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.tls_rollout.verify_rollout
+   bigip_control.tls_rollout.Rollout
+   bigip_control.tls_rollout.ServingPath
+   bigip_control.tls_rollout.Selector
+   bigip_control.tls_rollout.LeafIdentity
+   bigip_control.tls_rollout.RequiredSelection
+   bigip_control.tls_rollout.ConfiguredSelection
+   bigip_control.tls_rollout.ConfiguredInventory
+   bigip_control.tls_rollout.HandshakeProof
+   bigip_control.tls_rollout.RolloutVerification
+   bigip_control.tls_rollout.SelectionVerification
+   bigip_control.tls_rollout.ScopeHold
+   bigip_control.tls_rollout.SelectionStatus
+
+Serving TLS probe
+-----------------
+
+Use :func:`bigip_control.transport.tls.probe_handshake` to verify one fresh
+connection to a literal serving address. Supply the DNS verification name,
+explicit PEM roots and a timeout. Both SNI modes verify the name. The
+observation owns the serving certificate and trust-root-set fingerprint.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.transport.tls.probe_handshake
+   bigip_control.transport.tls.HandshakeObservation
+   bigip_control.transport.tls.SniMode
+
+Inspect a verified TLS connection
+---------------------------------
+
+Use :func:`bigip_control.transport.tls.inspect_handshake` to see the actual
+socket addresses alongside the leaf and use the same verified connection for
+reviewed application data. The callback can retain the copied evidence. Use
+the connection only during that callback and use its remaining deadline to
+bound external work.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.transport.tls.inspect_handshake
+   bigip_control.transport.tls.TLSConnection
+   bigip_control.transport.tls.SocketEndpoint
+
+Exact TCP connection evidence
+-----------------------------
+
+Use :func:`bigip_control.adaptor.tcp.listener_tcp_connection` to attribute an
+exact tuple to the reviewed local-only or floating listener binding. The
+result distinguishes absence, one row and ambiguity. Choose
+:func:`bigip_control.adaptor.tcp.owned_tcp_connection` to verify a floating
+group independently, or :func:`bigip_control.adaptor.tcp.exact_tcp_connection`
+to check only the tuple and physical identity.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.adaptor.tcp.exact_tcp_connection
+   bigip_control.adaptor.tcp.owned_tcp_connection
+   bigip_control.adaptor.tcp.listener_tcp_connection
+   bigip_control.adaptor.tcp.TCPTuple
+   bigip_control.adaptor.tcp.TCPOwnerScope
+   bigip_control.adaptor.tcp.TCPListenerScope
+   bigip_control.adaptor.tcp.TCPConnection
+   bigip_control.adaptor.tcp.TCPMatch
+   bigip_control.adaptor.tcp.TCPSample
+
 Connection table
 ~~~~~~~~~~~~~~~~
 

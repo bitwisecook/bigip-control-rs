@@ -289,6 +289,35 @@ bundler. The `archive-objects.scf` example has `/Tenant/App/checkout`.
 
 <!-- example: source bindings/wasm/examples/adaptor/archive.html -->
 
+## Read configured certificate expiry
+
+Use the native archive device to load the certificate file kind, then copy
+expiry evidence through the typed browser entry point.
+
+```javascript
+import { certificateExpiryInventory } from "bigip-control-wasm/browser";
+
+const view = device.loadView("sys/file/ssl-cert", [], "[]", true, true);
+let inventory;
+try {
+  inventory = certificateExpiryInventory(view);
+} finally {
+  view.free();
+}
+for (const file of inventory.files) {
+  console.log(file.key.name, file.state === "expires" ? file.expiresUnixNs : file.state);
+}
+```
+
+The optional last argument lets the load retain kind refusals. Check
+`inventory.complete` and `inventory.refusal` before using the report as a complete
+list. Saved configurations may identify a certificate file without recording
+its expiry. You can also pass a pinned REST inventory snapshot that includes
+`sys/file/ssl-cert` and the `expiration-date` field. That snapshot reports the
+observations it holds without claiming whole-kind coverage. Neither projection
+makes a device request.
+Verification of the leaf served by a listener needs fresh TLS evidence.
+
 ## Read saved device statistics
 
 Use configuration bytes and saved tmstat segments from the same device. `NativeDevice.loadView`
@@ -380,6 +409,31 @@ east traffic to green. The next stage promotes the two sites.
 <!-- example: source bindings/wasm/examples/estate/estate.mjs -->
 
 <!-- example: source bindings/wasm/examples/estate/estate.html -->
+
+## Verify a fleet TLS rollout
+
+After initialising Wasm and calling `useModule`, pass the approved rollout,
+configuration inventory and independent handshake receipts to
+`verifyTLSRollout`. Use a physical member and selection route for each
+listener. For a test without SNI, use `selector: "default-profile"` and omit
+`serverName`, while still supplying the reviewed verification name.
+Use `bigint` for whole Unix seconds and for the maximum evidence age.
+
+```javascript
+import { verifyTLSRollout } from "bigip-control-wasm/browser";
+
+const report = verifyTLSRollout(request, inventory, proofs, nowUnixSeconds);
+const heldPaths = report.selections.filter(row => row.status !== "verified");
+```
+
+Check `report.complete` before completing the rollout. A matching configured
+leaf can still produce `wrong-served-leaf` when a listener serves a fallback.
+Inspect `scopeHolds` for fleet-wide reasons and `selections` for evidence status
+in approved path order. The browser evaluates the supplied receipts without
+network access. Collect current device configuration and independent handshake
+evidence through an appropriate connected host.
+
+[Versioned TLS evidence operation](../protocol/docs/tls-verify-rollout.md).
 
 ## API reference
 

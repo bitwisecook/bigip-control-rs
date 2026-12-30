@@ -136,6 +136,69 @@ static napi_value view_check_kind(napi_env env, napi_callback_info info) {
     return result == BIGIP_SUCCEEDED ? pair(env, NULL, NULL) : failed(env, error);
 }
 
+/* Copy Unix components separately so expiry never goes through a JavaScript number. */
+static napi_value certificate_timestamp(napi_env env, bigip_certificate_timestamp timestamp) {
+    napi_value parts, seconds, nanoseconds;
+    napi_create_array_with_length(env, 2, &parts);
+    napi_create_bigint_int64(env, timestamp.seconds, &seconds);
+    napi_create_uint32(env, timestamp.nanoseconds, &nanoseconds);
+    napi_set_element(env, parts, 0, seconds);
+    napi_set_element(env, parts, 1, nanoseconds);
+    return parts;
+}
+
+/* viewCertificateExpiry(view) projects certificate file metadata without I/O. */
+static napi_value view_certificate_expiry(napi_env env, napi_callback_info info) {
+    ARGS(1)
+    handle *view = handle_of(env, args[0], H_VIEW);
+    if (view == NULL) return NULL;
+    bigip_certificate_expiry *report = NULL;
+    bigip_error *error = NULL;
+    if (bigip_view_certificate_expiry(view->ptr, &report, &error) != BIGIP_SUCCEEDED) return failed(env, error);
+    napi_value object, complete, none, rows;
+    napi_create_object(env, &object);
+    napi_get_null(env, &none);
+    set_text(env, object, "authority", bigip_certificate_expiry_authority(report));
+    napi_get_boolean(env, bigip_certificate_expiry_complete(report), &complete);
+    napi_set_named_property(env, object, "complete", complete);
+    bigip_certificate_timestamp read_at;
+    napi_set_named_property(env, object, "readAt", bigip_certificate_expiry_read_at(report, &read_at)
+        ? certificate_timestamp(env, read_at) : none);
+    bigip_certificate_expiry_refusal_record refusal;
+    napi_value refused = none;
+    if (bigip_certificate_expiry_refusal(report, &refusal)) {
+        napi_create_object(env, &refused);
+        set_text(env, refused, "class", refusal.class_name);
+        set_text(env, refused, "code", refusal.code);
+        set_text(env, refused, "message", refusal.message);
+    }
+    napi_set_named_property(env, object, "refusal", refused);
+    const size_t file_count = bigip_certificate_expiry_count(report);
+    napi_create_array_with_length(env, file_count, &rows);
+    for (size_t i = 0; i < file_count; ++i) {
+        bigip_certificate_expiry_row row;
+        if (!bigip_certificate_expiry_at(report, i, &row) || row.key == NULL) {
+            bigip_certificate_expiry_free(report);
+            napi_throw_error(env, NULL, "Invalid native certificate expiry row");
+            return NULL;
+        }
+        napi_value file, state, reason;
+        napi_create_object(env, &file);
+        napi_set_named_property(env, file, "key", key_value(env, row.key));
+        napi_create_uint32(env, row.state, &state);
+        napi_set_named_property(env, file, "state", state);
+        napi_create_uint32(env, row.unread_reason, &reason);
+        napi_set_named_property(env, file, "reason", reason);
+        set_text(env, file, "detail", row.reason_detail);
+        napi_set_named_property(env, file, "expires", row.state == BIGIP_CERTIFICATE_EXPIRES
+            ? certificate_timestamp(env, row.expires) : none);
+        napi_set_element(env, rows, (uint32_t)i, file);
+    }
+    napi_set_named_property(env, object, "files", rows);
+    bigip_certificate_expiry_free(report);
+    return pair(env, NULL, object);
+}
+
 /* The answer with a view that the module keeps. */
 static napi_value kept_view(napi_env env, bigip_view *view) {
     napi_value value = view_value(env, view);

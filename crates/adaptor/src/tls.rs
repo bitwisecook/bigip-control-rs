@@ -19,6 +19,7 @@
 //! ```
 
 mod profiles;
+pub mod rollout;
 
 use std::{
     fmt,
@@ -94,8 +95,8 @@ pub struct CertificateExpiryInventory {
 pub struct CertificateFileExpiry {
     /// The file's object key.
     pub key: ObjectRef,
-    /// The expiry reported on the file object itself.
-    pub expires: Result<SystemTime, ExpiryUnavailable>,
+    /// The expiry reported on the file object, as signed Unix seconds.
+    pub expires_unix_seconds: Result<i64, ExpiryUnavailable>,
 }
 
 /// Why an expiry could not be determined.
@@ -141,7 +142,7 @@ pub fn certificate_expiry_inventory(view: &View) -> CertificateExpiryInventory {
             };
             Some(CertificateFileExpiry {
                 key: file.key.clone(),
-                expires,
+                expires_unix_seconds: expires,
             })
         })
         .collect();
@@ -154,12 +155,12 @@ pub fn certificate_expiry_inventory(view: &View) -> CertificateExpiryInventory {
     }
 }
 
-fn file_expiry(file: &Observation) -> Result<SystemTime, ExpiryUnavailable> {
+fn file_expiry(file: &Observation) -> Result<i64, ExpiryUnavailable> {
     match file.fields.get("expiration-date") {
         Some(FieldState::Known {
             value: Value::Integer(seconds),
             ..
-        }) => time(*seconds).ok_or(ExpiryUnavailable::OutOfRange),
+        }) => Ok(*seconds),
         Some(FieldState::Unread(reason)) => Err(ExpiryUnavailable::Unread(reason.clone())),
         Some(FieldState::Known { .. } | FieldState::Opaque(_)) => Err(ExpiryUnavailable::Invalid),
         Some(FieldState::ExplicitNull | FieldState::Unset) => Err(ExpiryUnavailable::Missing),

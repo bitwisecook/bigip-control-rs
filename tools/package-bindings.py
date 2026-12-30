@@ -265,6 +265,11 @@ def c_package(package, scratch, env):
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-lcurl", *native_links, "-o", binary)
         run(sys.executable, ROOT / "bindings/tests" / check, "--", binary, env=env)
+    for compiler, language, standard, suffix in (("cc", "c", "c11", "c"), ("c++", "cpp", "c++17", "cpp")):
+        rollout_test = BINDING / language / "tests/adaptor" / f"tls_rollout_test.{suffix}"
+        run(compiler, f"-std={standard}", "-I", native / "include", rollout_test,
+            library, *native_links, "-o", binary)
+        run(binary, env=offline_env)
     check_c_abi(native / "include", library)
     client = BINDING / "cpp/tests/adaptor/abi_test.cpp"
     check_old_library(native / "include", "c/bigip/call.h", "sh", "-c", 'c++ -std=c++17 -I. "$@" -o client && ./client',
@@ -282,6 +287,12 @@ def c_package(package, scratch, env):
         check_error_table(folder, binary, env=env)
         build(f"tests/driver/error_matrix.{extension}")
         check_fault_table(folder, binary, env=env)
+        build(f"tests/adaptor/tcp_sample_test.{extension}")
+        run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py", binary, env=env)
+        build(f"tests/transport/tls_handshake_test.{extension}")
+        run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", binary, env=env)
+        build(f"tests/transport/tls_inspection_test.{extension}")
+        run(sys.executable, ROOT / "bindings/tests/test_tls_inspection.py", binary, env=env)
         build(f"examples/driver/inspect_rest.{extension}")
         run(sys.executable, ROOT / "bindings/tests/test_private_ca.py", *(["--typed"] if folder == "cpp" else []),
             "--", binary, env=env)
@@ -405,7 +416,11 @@ def java_package(package, scratch, env):
         BINDING / "java/test/driver/TmshChangeTest.java", BINDING / "java/examples/driver/BigipInspectRest.java")
     # The tests of the typed layer: lifecycle, secrets, cancellation, errors and durable outcomes.
     run("javac", "--release", "21", "-encoding", "UTF-8", "-cp", f"{jar}{os.pathsep}{example}", "-d", example,
-        BINDING / "java/test/adaptor/AdaptorTest.java", BINDING / "java/test/model/KindsTest.java",
+        BINDING / "java/test/adaptor/AdaptorTest.java", BINDING / "java/test/adaptor/CertificateExpiryTest.java",
+        BINDING / "java/test/adaptor/TlsRolloutTest.java",
+        BINDING / "java/test/transport/TlsHandshakeTest.java", BINDING / "java/test/transport/TlsInspectionTest.java",
+        BINDING / "java/test/driver/TcpEvidenceTest.java",
+        BINDING / "java/test/model/KindsTest.java",
         BINDING / "java/test/adaptor/RrdArchiveTest.java",
         BINDING / "java/test/adaptor/OnboardingTest.java",
         BINDING / "java/test/adaptor/EstateStageTest.java",
@@ -420,6 +435,11 @@ def java_package(package, scratch, env):
                       loader, package, jar, BINDING / "java/examples/model/BigipEndpoint.java", env=env)
     run(*java, "AdaptorTest", env=env)
     run(java_executable, *java[1:], "RrdArchiveTest", env=offline_env)
+    run(str(Path(java_executable).resolve()), *java[1:], "CertificateExpiryTest", env=offline_env)
+    run(*client, "TlsRolloutTest", ROOT / "fixtures", env=offline_env)
+    run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", *client, "TlsHandshakeTest", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_tls_inspection.py", *client, "TlsInspectionTest", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py", *client, "TcpEvidenceTest", env=env)
     run(*java, "OnboardingTest", env=env)
     run(*java, "EstateStageTest", env=env)
     run(*java, "KindsTest", env=env)
@@ -512,6 +532,14 @@ def kotlin_package(package, scratch, env):
     run(*java, "AdaptorTestKt", env=env)
     java_executable = shutil.which("java", path=env["PATH"])
     run(java_executable, *java[1:], "RrdArchiveTestKt", env=dict(env, PATH=""))
+    run(java_executable, *java[1:], "CertificateExpiryTestKt", env=dict(env, PATH=""))
+    run(java_executable, *java[1:], "TlsRolloutTestKt", ROOT / "fixtures", env=dict(env, PATH=""))
+    run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py",
+        Path(java_executable).resolve(), *java[1:], "TlsHandshakeTestKt", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_tls_inspection.py",
+        Path(java_executable).resolve(), *java[1:], "TlsInspectionTestKt", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py",
+        Path(java_executable).resolve(), *java[1:], "TcpEvidenceTestKt", env=env)
     run(*java, "OnboardingTestKt", env=env)
     run(*java, "EstateStageTestKt", env=env)
     run(*java, "KindsTestKt", env=env)
@@ -566,6 +594,20 @@ def swift_package(package, scratch, env):
         "commit: ratio 5, run committed",
         "revert: ratio 2, neighbour ratio 1",
     }.issubset(output.splitlines()), output
+
+    def swift_executable(folder, name):
+        location = run("swift", "build", "--show-bin-path", cwd=folder, env=swift_env, capture=True)
+        return Path(location.strip()) / name
+
+    run("swift", "build", "--product", "TLSProbe", cwd=consumer, env=swift_env)
+    run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py",
+        swift_executable(consumer, "TLSProbe"), env=swift_env)
+    run("swift", "build", "--product", "TLSInspectionProbe", cwd=consumer, env=swift_env)
+    run(sys.executable, ROOT / "bindings/tests/test_tls_inspection.py",
+        swift_executable(consumer, "TLSInspectionProbe"), env=swift_env)
+    run("swift", "build", "--product", "TCPEvidenceProbe", cwd=consumer, env=swift_env)
+    run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py",
+        swift_executable(consumer, "TCPEvidenceProbe"), env=swift_env)
     fixtures = ROOT / "fixtures/estate"
     estate = run("swift", "run", "-q", "EstatePlanning",
                  fixtures / "checkout-two-site-release.json",
@@ -575,7 +617,7 @@ def swift_package(package, scratch, env):
     assert "no driver for this authority" in estate, estate
     client = root / "swift/Tests/ErrorMatrix"
     run("swift", "build", cwd=client, env=swift_env)
-    check_fault_table("swift", client / ".build/debug/ErrorMatrix", env=swift_env)
+    check_fault_table("swift", swift_executable(client, "ErrorMatrix"), env=swift_env)
     # SwiftPM does not see a change of a system header, so each run is a new build.
     check_old_library(old / root.name, "c/bigip/call.h", "sh", "-c",
                       'rm -rf "$0/.build" && swift run -q --package-path "$0" Consumer', "swift/Examples/Consumer", env=swift_env)
@@ -667,6 +709,8 @@ console.log(invoke({json.dumps(REQUEST)}));"""
             raise RuntimeError("The Wasm SDK requires Node.js for installed package tests")
         run(Path(node_executable).resolve(), BINDING / "wasm/test/adaptor/rrd-archive.mjs", entry, browser,
             env=dict(env, PATH=""))
+        run("node", BINDING / "wasm/test/adaptor/certificate-expiry.mjs", entry, browser, env=env)
+        run("node", BINDING / "wasm/test/adaptor/tls-rollout.mjs", entry, browser, ROOT / "fixtures", env=env)
         run("node", BINDING / "wasm/test/adaptor/commit.mjs", entry, env=env)
         estate_example = installed / "package/estate-example.mjs"
         shutil.copy(BINDING / "wasm/examples/estate/estate.mjs", estate_example)
@@ -703,6 +747,21 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         native = consumer / "native.mjs"
         shutil.copy(BINDING / "js/test/installed/native.mjs", native)
         run("node", native, cwd=consumer, env=env)
+        handshake = consumer / "tls-handshake.mjs"
+        shutil.copy(BINDING / "js/test/installed/tls-handshake.mjs", handshake)
+        for mode in ("async", "sync"):
+            run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py",
+                shutil.which("node"), handshake, mode, cwd=consumer, env=env)
+        inspection = consumer / "tls-inspection.mjs"
+        shutil.copy(BINDING / "js/test/installed/tls-inspection.mjs", inspection)
+        for mode in ("async", "sync"):
+            run(sys.executable, ROOT / "bindings/tests/test_tls_inspection.py",
+                shutil.which("node"), "--no-warnings", inspection, mode, cwd=consumer, env=env)
+        tcp = consumer / "tcp-evidence.mjs"
+        shutil.copy(BINDING / "js/test/installed/tcp-evidence.mjs", tcp)
+        for mode in ("async", "sync"):
+            run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py",
+                shutil.which("node"), "--no-warnings", tcp, mode, cwd=consumer, env=env)
         check_old_library(package_dir, "dist/adaptor/native.mjs", "node", "--input-type=module", "--eval",
                           'import { FixtureDevice } from "./dist/adaptor/index.mjs";'
                           'try { FixtureDevice.withPool("/Common/web", []); }'
@@ -714,7 +773,7 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         shutil.copy(BINDING / "tests/errors.json", package_dir.parent / "tests")
         tests = package_dir / "test/adaptor"
         run("node", "--test", *sorted(tests.glob("*.test.mjs")), cwd=consumer,
-            env=dict(env, BIGIP_NATIVE_REQUIRED="1",
+            env=dict(env, BIGIP_NATIVE_REQUIRED="1", BIGIP_FIXTURES=str(ROOT / "fixtures"),
                      BIGIP_ARCHIVE_FIXTURES=str(ROOT.parent / "bigip-archive-rs/fixtures")))
         check_error_table("js", "node", tests / "errors.fixture.mjs", env=env)
         for entry in ("async", "sync"):
@@ -766,6 +825,10 @@ def python_package(package, scratch, env):
     # Lifecycle, secrets, cancellation, errors and durable outcomes. The source package is not on this path.
     run(python, "-m", "unittest", "discover", "-s", BINDING / "python/tests", "-t", BINDING / "python", env=env)
     check_fault_table("python", python, BINDING / "python/tests/driver/error_matrix.py", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py", python,
+        BINDING / "python/tests/adaptor/test_tcp_evidence.py", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_tls_inspection.py", python,
+        BINDING / "python/tests/transport/tls_inspection_fixture.py", env=env)
     for program, check, *options in (
         ("examples/driver/declared", "test_declared.py", "--taxonomy-codes"),
         ("tests/secret/write_secret", "test_write_secret.py"),
@@ -814,8 +877,8 @@ def ruby_package(package, scratch, env):
                       'require "bigip"; BigIP::FixtureDevice.with_pool("/Common/web", [])', env=installed)
     # minitest is a gem of Ruby itself.
     default = run("ruby", "-e", "print Gem.default_dir", env=env, capture=True)
-    testing = dict(installed, GEM_PATH=f"{home}{os.pathsep}{default}")
-    for test in ("view", "drivers", "transaction", "secret", "wait", "run", "claim", "logs"):
+    testing = dict(installed, GEM_PATH=f"{home}{os.pathsep}{default}", BIGIP_FIXTURES=str(ROOT / "fixtures"))
+    for test in ("view", "drivers", "transaction", "secret", "wait", "run", "claim", "logs", "certificate_expiry", "tls_rollout"):
         run("ruby", "-w", BINDING / f"ruby/test/adaptor/{test}_test.rb", env=testing)
     run("ruby", "-w", BINDING / "ruby/test/model/kinds_test.rb", env=testing)
     check_error_table("ruby", "ruby", "-w", BINDING / "ruby/test/adaptor/errors_fixture.rb", env=installed)
@@ -828,6 +891,15 @@ def ruby_package(package, scratch, env):
             raise RuntimeError(f"Ruby interpreter unavailable: {ruby}")
         run(Path(executable).resolve(), "-w", BINDING / "ruby/test/adaptor/rrd_archive_test.rb",
             env=dict(installed, PATH=""))
+        run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", "--keep-path", ruby, "-w",
+            BINDING / "ruby/test/transport/tls_handshake_test.rb", env=installed)
+        interpreter = shutil.which(ruby)
+        # macOS system Ruby uses uname while loading RubyGems.
+        keep_path = ["--keep-path"] if sys.platform == "darwin" and interpreter == "/usr/bin/ruby" else []
+        run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py", *keep_path, interpreter, "-w",
+            BINDING / "ruby/test/adaptor/tcp_evidence_fixture.rb", env=installed)
+        run(sys.executable, ROOT / "bindings/tests/test_tls_inspection.py", *keep_path, interpreter, "-w",
+            BINDING / "ruby/test/transport/tls_inspection_fixture.rb", env=installed)
         run(ruby, "-w", BINDING / "ruby/test/transport/driver_test.rb", env=installed)
         run(sys.executable, ROOT / "bindings/tests/test_tmsh_change.py", "--", ruby, "-w",
             BINDING / "ruby/test/driver/tmsh_change_test.rb", env=installed)

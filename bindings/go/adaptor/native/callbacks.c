@@ -50,3 +50,14 @@ bigip_result bigip_go_rrd_archive(const bigip_device *device, const bigip_rrd_or
     const bigip_rrd_provider provider = {(void *)handle, rrd_origin, rrd_copy};
     return bigip_device_rrd_archive(device, origin, dataset, max_bytes, &provider, call, archive, error);
 }
+
+static bool inspect_tls(void *context, uint64_t token, const bigip_tls_inspection_summary *summary) {
+    return bigipGoInspectTLS((uintptr_t)context, token, (bigip_tls_inspection_summary *)summary);
+}
+
+bigip_result bigip_go_tls_inspect(const char *endpoint, const char *name, uint32_t sni,
+    bigip_bytes roots, uint64_t timeout, uintptr_t handle, bigip_tls_handshake **out,
+    bigip_error **error) {
+    return bigip_tls_inspect_handshake(endpoint, name, sni, roots, timeout, inspect_tls,
+        (void *)handle, out, error);
+}

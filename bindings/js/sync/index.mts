@@ -45,17 +45,21 @@ export {
   InDoubtError, IntegrityError, InternalError, InvalidError, InvalidRangeError, Key, LostRaceError, MissingInputError,
   NotFoundError, NotLoadedError, ObservedObject, PartialError, Pending, RefusedError, StaleError,
   UnauthenticatedError, UnavailableError, UnknownBigipError, UnsupportedError, View, WaitTimeoutError, isBigipError,
-  isRetryable,
+  certificateExpiryInventory, isRetryable, verifyTLSRollout,
 } from "../adaptor/index.mjs";
 export type {
   Activation, AdoptOptions, AnyBigipError, AttemptRecord, BigipErrorFields, BlockedPreview, Change, ConvergeOptions,
-  Credential, Delivery, DeviceRef, Edits, ErrorClass, ErrorKind, Field, FieldInput, FieldPath, FieldRecord,
+  CertificateExpiryInventory, CertificateExpiryState, CertificateFileExpiry, CertificateInventoryRefusal,
+  CertificateUnreadReason, Credential, Delivery, DeviceRef, Edits, ErrorClass, ErrorKind, Field, FieldInput, FieldPath, FieldRecord,
   FixtureAnswer, InPlaceOwner, IrreversibleStep, KeptLoadOptions, KeyRecord, LastAttempt, LoadOptions, LoadScope, NativeDetail, ObservedObjectRecord,
   PersistenceCount, PersistenceQuery,
   OperationRef, OrderedGroup, Preview, PreviewWarning, ReadyPreview, RelinquishOptions, RequestIdentity, RetryAdvice,
   RunClosure, RunDecision, RunRef, RunReview, RunState, RunStatus, Scalar, SourceDifference, SourceValue,
   StatisticObject, StatisticSample,
   StatisticValue, Statistics, StoredPreview, TransactionOptions, Value, ValueRecord, ViewRecord,
+  TLSConfiguredInventory, TLSConfiguredSelection, TLSHandshakeProof, TLSLeafIdentity, TLSRequiredSelection,
+  TLSRollout, TLSRolloutVerification, TLSScopeHold, TLSSelectionStatus, TLSSelectionVerification, TLSSelector,
+  TLSServingPath,
 } from "../adaptor/index.mjs";
 export type {
   BaselineDrafts, BootVolume, FirstContact, LicenseStatus, NetworkChange, NetworkService, NetworkSettings,
@@ -64,6 +68,11 @@ export type {
   ProvisionLevel, Readiness, ReadinessFlags, SoftwareImage, SoftwareInventory, SoftwareRelease,
 } from "../baseline/index.mjs";
 export { SecretToken } from "../secret/index.mjs";
+export { inspectTLSHandshakeSync as inspectTLSHandshake, probeTLSHandshakeSync as probeTLSHandshake } from "../transport/tls-handshake.mjs";
+export type {
+  SyncTLSConnection as TLSConnection, TLSHandshakeObservation, TLSHandshakeOptions, TLSInspection,
+  TLSSNIMode, TLSSocketAddress,
+} from "../transport/tls-handshake.mjs";
 export { ArchiveDriver, TmctlDriver, TmuiDriver } from "../transport/index.mjs";
 export type {
   ArchiveFormat, ArchiveOptions, ConnectedDriver, ConnectionKind, HttpsOptions, RestOptions, TmshOptions,
@@ -88,3 +97,5 @@ export type {
 } from "../profile/rrd-archive.mjs";
 export { InventoryCursor, InventoryScan, InventorySet, InventorySnapshot } from "../driver/inventory.mjs";
 export type { InventoryLink, InventoryLinkReason, InventoryPage, InventoryQuery, InventoryRequest, InventoryScope, RestInventory } from "../driver/inventory.mjs";
+
+export type { TCPConnection, TCPListenerScope, TCPMatch, TCPOwnerScope, TCPSample, TCPTuple } from "../driver/tcp.mjs";

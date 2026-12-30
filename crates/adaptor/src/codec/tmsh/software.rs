@@ -235,23 +235,33 @@ fn decode(unit: &Unit) -> Result<(Install, After), Problem> {
 }
 
 pub(super) fn local_member(text: &str) -> Option<String> {
+    local_device_record(text).map(|(_, member)| member)
+}
+
+fn local_device_record(text: &str) -> Option<(String, String)> {
     let report = field_fmt(text);
     if !report.complete {
         return None;
     }
     let mut local = None;
     for section in &report.sections {
-        section
+        let name = section
             .header
             .strip_prefix("cm device ")
             .filter(|name| !name.is_empty())?;
         match field(section, "self-device")? {
             "false" => {}
-            "true" if local.is_none() => local = Some(field(section, "base-mac")?),
+            "true" if local.is_none() => local = Some((name, field(section, "base-mac")?)),
             _ => return None,
         }
     }
-    member(local?)
+    let (name, mac) = local?;
+    let name = if name.starts_with('/') {
+        name.to_owned()
+    } else {
+        format!("/{name}")
+    };
+    Some((name, member(mac)?))
 }
 
 /// As [`local_member`], from a reply of iControl REST.
@@ -428,6 +438,16 @@ impl<C: TmshCarrier> TmshCodec<C> {
     pub(super) fn local_device(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
         let reply = self.software_read(call, MEMBERS)?;
         self.device_of(call, local_member(&reply.stdout))
+    }
+
+    pub(super) fn named_local_device(
+        &self,
+        call: &Call,
+    ) -> Result<(String, DeviceIdentity), Problem> {
+        let reply = self.software_read(call, MEMBERS)?;
+        let (name, member) = local_device_record(&reply.stdout)
+            .ok_or_else(|| incomplete("the listing does not identify one local device"))?;
+        Ok((name, self.device_of(call, Some(member))?))
     }
 
     /// As [`Self::local_device`], also for an account of one partition. tmsh

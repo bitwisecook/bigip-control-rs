@@ -158,6 +158,8 @@ The browser binding exposes the offline RRD decoder through `decodeRrdHistory`.
 | `secret_map` | `SecretMap` | `secret.ParseSecretMap` | `SecretMap.loads` |
 | `secret_lookup` | `SecretMap lookup` | `SecretMap.Lookup` | `SecretMap.lookup` |
 | `tmsh_read` | `TmshDriver read` | `native.TmshDriver.Read` | `tmsh.read` |
+| `tmsh_tcp_connection` | Not available | `native.TmshDriver` exact, owner-checked and listener reads through the C ABI | `adaptor.tcp` through PyO3 |
+| `tls_verify_rollout` | `Adaptor verify_tls_rollout` | `native.VerifyTLSRollout` through the C ABI | `tls_rollout.verify_rollout` through PyO3 |
 | `tmsh_change` | `TmshWriter` | `native.TmshWriter` | `tmsh.Writer` |
 | `estate_secrets` | `Estate secrets` | `estate.EstateSecrets` | `estate.secrets` |
 | `rest_bind` | `RestCatalogue request_target` | `rest.RESTRequestTarget` | `rest.request_target` |

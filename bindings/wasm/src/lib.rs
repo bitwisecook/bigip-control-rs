@@ -3,6 +3,7 @@
 
 //! BIG-IP operations for a browser.
 
+mod certificate_expiry;
 mod connection_lookup;
 mod front;
 mod inventory;

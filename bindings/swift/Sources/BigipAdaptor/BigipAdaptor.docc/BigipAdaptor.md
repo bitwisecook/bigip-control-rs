@@ -22,6 +22,9 @@ Open an adaptor, select a device and run checked changes for one authority at a 
 
 - ``Adaptor``
 - ``Device``
+- ``CertificateExpiryInventory``
+- ``TLSRollout``
+- ``TCPEvidence``
 - ``Transaction``
 - ``Run``
 

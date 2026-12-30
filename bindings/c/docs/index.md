@@ -912,3 +912,92 @@ A qualified provider must resolve the fixed dataset on the verified build,
 open the canonical regular file without following a symlink, bound the read
 and prove a consistent snapshot. The SDK checks identity, boot, byte count,
 digest and header before exposing the image.
+
+## Read configured certificate expiry
+
+Load `sys/file/ssl-cert` into a device view, then call `bigip_view_certificate_expiry()`
+from `bigip/tls.h`. The projection reads the view in memory. Call `bigip_certificate_expiry_free()` to release the inventory. Row pointers belong to the result.
+
+The inventory carries the view authority, observation time if known, and
+whether the read covered all certificate files. An empty complete inventory
+means the view established absence. A limited or refused read retains its
+coverage separately from each file’s expiry. A key, bundle detail, or TLS
+handshake is outside this projection. The expiry describes the configured file.
+
+## Read an exact TCP connection
+
+Use `bigip_connection_read_tcp` with a native tmsh connection and a
+`bigip_tcp_identity` holding the enrolled physical member, TMOS version
+and build. Supply both literal client-side endpoints and both route domains.
+A zero route domain is valid and must be marked present.
+
+Use `BIGIP_TCP_SCOPE_EXACT` for a member-pinned read or
+`BIGIP_TCP_SCOPE_OWNER` to check a reviewed floating group. Supply the
+exact virtual and virtual-address paths with `BIGIP_TCP_SCOPE_LOCAL_LISTENER`
+or `BIGIP_TCP_SCOPE_FLOATING_LISTENER` to validate the listener binding.
+Floating modes require the full group path, local CM name and complete
+peer set. Ownership modes require protected management replies.
+
+`bigip_tcp_sample_get_summary` distinguishes absence, a unique row and an
+ambiguous count. `bigip_tcp_sample_get_row` succeeds only for a unique row.
+Each server-side endpoint is optional. Release the sample with
+`bigip_tcp_sample_free` after reading its borrowed strings. The connection
+can be freed before the sample. Pass a `bigip_call` for a deadline or
+cancellation.
+
+[Runnable C test](../tests/adaptor/tcp_sample_test.c) ·
+[Listener binding contract](../../../docs/design/agent-sdk-acceptance.md#verify-the-exact-listener-binding)
+
+## Verify a fleet TLS rollout
+
+Use `bigip_tls_verify_rollout()` from `bigip/tls_rollout.h` with the approved
+rollout, configuration inventory and independent TLS receipts. Use exact
+physical member identities, qualified listener paths and SHA-256 digests.
+Times are whole Unix seconds. For a default-profile test, omit the SNI and
+still supply the name that the probe must verify.
+
+The evaluation runs in memory. A successful call can return a held
+rollout. Read `complete` from `bigip_tls_rollout_get_summary()` and inspect
+the fleet holds and per-selection results for details. Inputs are borrowed
+for the call. The report owns its data until `bigip_tls_rollout_free()`.
+
+[Runnable C test](../tests/adaptor/tls_rollout_test.c) ·
+[Fleet evidence contract](../../../docs/design/agent-sdk-acceptance.md#reconcile-the-fleet-tls-rollout)
+
+## Probe a serving TLS listener
+
+Call `bigip_tls_probe_handshake()` from `bigip/tls.h` with a literal socket
+address, the DNS verification name, explicit PEM trust roots and a positive
+timeout in milliseconds. Use `BIGIP_TLS_SNI_SEND` for the named path and
+`BIGIP_TLS_SNI_OMIT` for a default path. Both verify the supplied DNS name.
+
+Use `bigip_tls_handshake_get_summary()` to read the verified name, serving leaf
+DER, connection start time and trust-root-set fingerprint. Copy any borrowed
+data you will keep before calling `bigip_tls_handshake_free()`. Establish the
+physical serving member separately before submitting a fleet rollout proof.
+
+[Native C test](../tests/transport/tls_handshake_test.c) ·
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Inspect a verified TLS connection
+
+Call `bigip_tls_inspect_handshake()` when a serving observation must be
+attributed while the connection remains open. The callback receives the
+actual local and peer IP addresses and ports, the verified certificate
+evidence, and a token for the current thread. The addresses do not include
+BIG-IP route domains. Supply the reviewed domains when constructing a
+`bigip_tcp_tuple` for a management-side exact read.
+
+Call `bigip_tls_inspection_remaining_ms()` before a management read and cap
+its call budget to the returned positive milliseconds. Use the inspection
+read, write and flush functions to send and read approved application traffic
+on the same TLS socket. Handle short counts. A failed write can have sent data.
+
+The callback must return normally. Return false to withhold the result. A
+trusted handshake whose inspection finishes late also gives no observation.
+Once the callback returns, the native connection closes and its token cannot
+be used. Copy evidence you need from the callback, or keep the owned handshake
+result and free it with `bigip_tls_handshake_free()`.
+
+[Native C inspection test](../tests/transport/tls_inspection_test.c) ·
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)

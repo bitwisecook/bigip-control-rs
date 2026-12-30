@@ -153,6 +153,18 @@ public final class View {
     /** {@return the error of each kind that the device refused, for a load with {@code partial}} */
     public Map<String, BigipException> refused() { return links().refused(); }
 
+    /**
+     * Projects configured certificate file expiry from this view without I/O.
+     * Load the certificate file kind to obtain inventory coverage.
+     *
+     * @return owned file evidence with authority, coverage and source refusal
+     * @throws IllegalStateException if this view has no native observations
+     */
+    public CertificateExpiryInventory certificateExpiryInventory() {
+        if (handle == null) throw new IllegalStateException("The view is not from a load");
+        return CertificateExpiryInventory.decode(handle.use(Native::viewCertificateExpiry));
+    }
+
     /** {@return the keys, in key order} */
     public Set<Key> keys() { return objects.keySet(); }
 

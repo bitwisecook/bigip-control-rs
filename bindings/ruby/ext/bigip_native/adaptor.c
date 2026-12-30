@@ -808,6 +808,8 @@ bigip_adaptor_init(void)
     define_key_methods();
     define_view_methods();
     define_inventory_methods();
+    define_tls_rollout_methods();
+    define_tls_handshake_methods();
     define_device_methods();
     define_transaction_methods();
     define_run_methods();

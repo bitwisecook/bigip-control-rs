@@ -3,6 +3,7 @@
 
 import BigipAdaptor
 import CBigip
+import BigipTransport
 
 /// A word of a field. A device of a later version can give a word that this version does not know.
 public protocol Word: Sendable, Hashable {
@@ -53,8 +54,8 @@ public enum ValueOrText<Value: Sendable & Hashable & LosslessStringConvertible>:
     }
 }
 
-/// The shared address type used by model fields and live connection lookups.
-public typealias IPAddress = BigipAdaptor.IPAddress
+/// An IPv4 or IPv6 address, without DNS.
+public typealias IPAddress = BigipTransport.IPAddress
 
 /// An IP address with its route domain, such as `10.0.0.1%5`.
 public struct Address: Sendable, Hashable, LosslessStringConvertible {
@@ -129,66 +130,8 @@ public struct IPNetwork: Sendable, Hashable, LosslessStringConvertible {
     }
 }
 
-/// An address or a DNS name, with a port and a folder, such as `/Common/192.0.2.10%5:443`.
-public struct Endpoint: Sendable, Hashable, LosslessStringConvertible {
-    public enum Host: Sendable, Hashable, CustomStringConvertible {
-        case ip(IPAddress)
-        case name(String)
-
-        public var description: String {
-            switch self {
-            case .ip(let ip): ip.description
-            case .name(let name): name
-            }
-        }
-    }
-
-    public var host: Host
-    /// The path of the folder with its partition, if the text has one.
-    public var folder: String?
-    public var routeDomain: UInt32?
-    /// The port. Zero is every port.
-    public var port: UInt16?
-
-    public init(_ host: Host, port: UInt16? = nil, routeDomain: UInt32? = nil, folder: String? = nil) {
-        self.host = host
-        self.port = port
-        self.routeDomain = routeDomain
-        self.folder = folder
-    }
-
-    /// Reads the syntax of the BIG-IP. It does not use DNS. Nil for another text.
-    public init?(_ description: String) {
-        guard let endpoint = bigip_endpoint_parse(description, nil) else { return nil }
-        self.init(taking: endpoint)
-    }
-
-    /// The endpoint of a member of a pool, from its full name and its address. Nil if the address is
-    /// not known, such as for a DNS name.
-    init?(poolMember name: String, address: String?) {
-        guard let endpoint = bigip_pool_member_endpoint(name, address) else { return nil }
-        self.init(taking: endpoint)
-    }
-
-    private init(taking endpoint: UnsafePointer<bigip_endpoint>) {
-        defer { bigip_endpoint_free(endpoint) }
-        let found = endpoint.pointee
-        let length = found.family == 4 ? 4 : found.family == 6 ? 16 : 0
-        let bytes = withUnsafeBytes(of: found.ip_bytes) { Array($0.prefix(length)) }
-        host = IPAddress(bytes: bytes).map(Host.ip) ?? .name(String(cString: found.address))
-        folder = found.folder.map { String(cString: $0) }
-        routeDomain = found.has_route_domain ? found.route_domain : nil
-        port = found.port_spelling == nil ? nil : found.port
-    }
-
-    public var description: String {
-        // An IPv6 address has a point before the port.
-        var separator = ":"
-        if case .ip(let ip) = host, ip.isIPv6 { separator = "." }
-        return (folder.map { $0 + "/" } ?? "") + "\(host)" + (routeDomain.map { "%\($0)" } ?? "")
-            + (port.map { "\(separator)\($0)" } ?? "")
-    }
-}
+/// An address or a DNS name, with an optional port and folder.
+public typealias Endpoint = BigipTransport.Endpoint
 
 /// The rule for the monitors of a pool, a member or a node.
 public struct MonitorRule: Sendable, Hashable, CustomStringConvertible {

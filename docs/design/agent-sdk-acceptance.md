@@ -358,14 +358,173 @@ four selectors on the same inventory revision, with hostname and chain
 verification. Keep configured identity, observed served identity, selector
 coverage and the observation's freshness distinct in the public SDK replay.
 Missing or mismatched selector evidence must hold completion and preserve
-the original order for recovery. Separate read-only inventory returned
-configured expiry on all three devices and did not perform handshakes.
+the original order for recovery. A separate read-only inventory returned
+numeric expiry for all 17 configured certificate files across lab1 (5),
+lab2 (8) and lab3 (4). The inventory read did not perform handshakes. Lab3
+was outside the approved renewal scope.
 [Renewal and wrong-leaf hold evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/f2bad985985006f4276c95e129e649d274f69ae3/docs/fleet-renewal-evidence.json)
 · [Configured expiry evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/f2bad985985006f4276c95e129e649d274f69ae3/docs/lab123-expiry-evidence.json)
 
+### Reconcile the fleet TLS rollout
+
+The later two-device rollout included a default-profile connection with no
+SNI on each appliance. It held on the same kind of iRule wrong-leaf result
+before all six paths produced matching evidence.
+[Default-profile rollout evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/b8dc6f3e7b704ba7111146fbec9428f62894c577/docs/fleet-default-sni-evidence.json)
+
+Use `bigip_control::tls::rollout::verify_rollout` with the reviewed generation,
+leaf identity and selector scope. Supply a fresh scoped configuration inventory
+and independent handshake receipts. The receipt must identify the physical
+member, carry the exercised selector revision, verify the expected name and chain
+under the reviewed trust policy, and carry the served leaf. Configure
+the no-SNI path with an absent server name and an explicit verification name.
+The verifier reports source gaps, stale or duplicate receipts, selector drift
+and wrong-leaf evidence for each path.
+
+```rust,ignore
+use bigip_control::tls::rollout::verify_rollout;
+
+let verification = verify_rollout(&rollout, &inventory, &handshakes, now_unix_seconds);
+if verification.complete() {
+    // All approved paths have matching configuration and handshake evidence.
+}
+```
+
+The public Rust replay uses the serial, selector, observation time and scope
+revision from the four- and six-path lab records. Test inputs supply digest
+and trust metadata omitted by those records. Live callers supply the
+independently observed values and retain the original order in their own
+workflow state. The [binding coverage manifest](../../bindings/coverage.toml)
+tracks the `tls.verify-rollout` contract. Checked consumer adoption remains
+open. The evaluator is portable because it works on supplied evidence.
+
+### Collect native serving evidence
+
+Native Rust collectors can call `bigip_control::transport::https::handshake::verify`
+with a literal socket address, a DNS verification name, explicit CA roots and a
+deadline. Use `Sni::Send` for a named path and `Sni::Omit` for a default path.
+Both modes verify the name and chain and return the served leaf DER, the
+fingerprint of the CA root set and the observation start time. The caller still
+supplies independent member attribution, selector readback and the reviewed
+trust-policy revision. In the browser, pass evidence collected at an approved
+vantage to the portable evaluator.
+
+Use `handshake::with_verified_connection` when attribution needs a live
+connection. Its callback can match `local_addr()` and `peer_addr()` against the
+candidate member's connection table while the socket remains open. Use
+`remaining()` to bound those reads. The callback can also send an explicitly
+approved application request on that same TLS session. The SDK rejects a
+successful callback that finishes after the deadline and closes the socket
+on return. The callback's result remains separate from the TLS evidence.
+
+The native bindings expose the same scoped inspection in process. Installed
+loopback fixtures sent one HTTP HEAD over the verified session, matched the
+actual tuple through a separate protected management connection, and checked
+closure. Physical member and selector qualification still need the reviewed
+live Device Operations workflow.
+
+| Runtime | Scoped inspection guide |
+| --- | --- |
+| C and C++ | [C](../../bindings/c/docs/index.md#inspect-a-verified-tls-connection) · [C++](../../bindings/cpp/docs/index.md#inspect-a-verified-tls-connection) |
+| Go | [Go native adaptor](../../bindings/go/docs/reference/adaptor/index.md#inspect-a-verified-tls-connection) |
+| Python | [Python transport](../../bindings/python/docs/reference/adaptor/index.md#inspect-a-verified-tls-connection) |
+| Node.js | [JavaScript](../../bindings/js/README.md#inspect-a-verified-tls-connection) · [TypeScript](../../bindings/js/typescript.md#inspect-a-verified-tls-connection) |
+| Ruby | [Ruby adaptor](../../bindings/ruby/docs/adaptor.md#inspect-a-verified-tls-connection) |
+| Swift | [Swift transport](../../swift-api/documentation/bigiptransport/inspecttls/index.html) |
+| JVM | [Java](../../bindings/java/docs/getting-started.md#inspect-a-verified-tls-connection) · [Kotlin](../../bindings/kotlin/docs/getting-started.md#inspect-a-verified-tls-connection) |
+| Tcl | [Tcl transport](../../bindings/tcl/docs/reference/adaptor/index.md#inspect-a-verified-tls-connection) |
+| Browser | [Evaluate externally collected TLS evidence](../../bindings/wasm/README.md#verify-a-fleet-tls-rollout) |
+
+Device Operations checks traffic-group ownership before and after matching
+the exact tuple because a standby can carry a mirrored row. Preserve both
+checks and any reviewed HTTP probe during consumer qualification. Run the
+inspection at the approved vantage and keep a hold when the tuple, ownership,
+or selector evidence is ambiguous. The one-shot probe still closes its
+connection before returning. The [binding coverage manifest](../../bindings/coverage.toml)
+tracks the scoped Rust transport entry point separately as `transport.tls-inspection`.
+
+### Match an exact client-side TCP tuple
+
+Use `bigip_control::stats::tmsh::TmshSamples` with the enrolled physical
+member and running build. From a verified live TLS connection, pass the
+two socket addresses and the reviewed BIG-IP route domain to
+`TcpTuple::from_sockets`. Pass the remaining inspection budget to the
+management read.
+
+```rust,ignore
+let sampler = TmshSamples::pinned(tmsh_connection, enrolled_member);
+let query = TcpTuple::from_sockets(live.local_addr(), live.peer_addr(), route_domain)?;
+let sample = sampler.exact_tcp_connection(&Call::within(live.remaining()?), query)?;
+```
+
+All four client-side fields and the TCP protocol are sent as appliance-side
+filters. The SDK reads the self-device base MAC and running build before and
+after the query. A zero-record footer establishes absence for this query.
+A unique row preserves the source after translation and the backend when
+tmsh supplies them. A multi-row result is ambiguous. Missing footers,
+unexpected rows, and replies outside the 64 KiB decoding limit return an
+integrity error. The parser accepts the brief table's client and server
+columns and record count. [F5 tmsh connection reference](https://clouddocs.f5.com/cli/tmsh-reference/v16/modules/sys/sys_connection.html)
+· [F5 brief connection-table example](https://clouddocs.f5.com/ipsec-tsg/main/general_config.html)
+
+### Attribute a TCP tuple to the active traffic-group member
+
+For a floating listener, independently verify its virtual and virtual-address
+binding and pass the associated traffic group, local CM device name and
+complete reviewed peer set in a `TcpOwnerScope`. Use the live socket's
+remaining time for the bounded read.
+
+```rust,ignore
+let sample = sampler.owned_tcp_connection(&Call::within(live.remaining()?), query, &scope)?;
+```
+
+The same protected management carrier brackets the exact tuple read with
+per-group status and physical identity checks. Before and after the read,
+the self-device stanza must bind the expected CM path to the enrolled base
+MAC and running build. The full reported peer set must match the reviewed
+set, with the local member active and all other members standby. Uncertain
+ownership, a peer-set change or a transfer across the read withholds the
+sample. A successful sample still reports whether the tuple was absent,
+unique or ambiguous. Mirrored rows make that distinction important on
+active/active pairs.
+
+For this lower-level call, the caller verifies the configured listener
+binding independently. The SDK loopback and recorded carrier fixtures check
+the tuple and ownership contracts. Live use in Device Operations remains
+to be verified.
+
+### Verify the exact listener binding
+
+`TmshSamples::listener_tcp_connection` adds exact reads of the named LTM
+virtual server and virtual address before and after the tuple query. Supply
+both full native names in a `TcpListenerScope`. Set `ownership` to
+`TcpListenerOwnership::LocalOnly` for the system local-only group, or to
+`Floating` with the reviewed CM member set for a floating group.
+
+Both reads must confirm a TCP virtual with the requested port, an exact
+host address, the expected traffic group and spanning disabled. The SDK
+checks explicit route domains against the tuple and reads the partition
+default when the configured address omits a domain. A floating address
+also requires a unique active owner on both sides of the tuple read. The
+local-only case checks the protected physical member and the configured
+local-only binding. The fixture refuses drift in the binding and partition
+default. [F5 virtual server reference](https://docs.f5.com/cli/tmsh-reference/16.0.0/modules/ltm/ltm_virtual/) ·
+[F5 virtual address reference](https://docs.f5.com/cli/tmsh-reference/16.0.0/modules/ltm/ltm_virtual-address/) ·
+[F5 partition reference](https://clouddocs.f5.com/cli/tmsh-reference/v16/modules/auth/auth_partition.html)
+
+The caller holds the verified TLS socket open, accounts for translation
+before BIG-IP, and verifies the selector separately. Several virtuals
+can share an endpoint and differ by source or ingress VLAN. The tuple
+alone cannot identify which of those virtuals handled the socket. The
+recorded fixtures use the scoped read carrier; actual TMOS response shapes
+and the Device Operations consumer transition still need live qualification.
+
+### Read configured expiry
+
 Use `bigip_control::tls::certificate_expiry_inventory` on each member's
 certificate-file view. The Rust projection preserves the view authority, the
-certificate inventory's coverage, and a typed expiry result per file. For a
+certificate inventory's coverage, and a typed expiry result per file. A known
+expiry retains signed Unix seconds across native and browser targets. For a
 bundle it reports the expiry on the file object. Per-certificate detail
 remains available through `tls::certificates`. Require expiry for each file
 under review independently of inventory coverage. Verify the served leaf

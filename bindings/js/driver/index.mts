@@ -23,3 +23,5 @@ export type { InventorySearchCriterion, InventorySearchQuery, InventorySearchVal
 export type { RrdDataset, RrdHistory, RrdQuery, RrdRow, RrdSample } from "./rrd.mjs";
 export { InventoryCursor, InventoryScan, InventorySet, InventorySnapshot } from "./inventory.mjs";
 export type { InventoryLink, InventoryLinkReason, InventoryPage, InventoryQuery, InventoryRequest, InventoryScope, RestInventory } from "./inventory.mjs";
+
+export type { TCPConnection, TCPListenerScope, TCPMatch, TCPOwnerScope, TCPSample, TCPTuple } from "./tcp.mjs";

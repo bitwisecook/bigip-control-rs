@@ -223,6 +223,12 @@ VALUE observation_value(const bigip_observation *observation, const bigip_view *
 VALUE view_differences(const bigip_view *view, VALUE owner);
 void define_view_methods(void);
 
+/* tls_rollout.c */
+void define_tls_rollout_methods(void);
+
+/* tls_handshake.c */
+void define_tls_handshake_methods(void);
+
 /* claim.c */
 VALUE claims_value(bigip_claims *claims);
 

@@ -28,7 +28,8 @@ enum {
     OP_ADOPT, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_INVOKE, OP_INVOKE_DRIVERS, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SET, OP_INVENTORY_REFRESH,
     OP_FIND_RUN, OP_RUN_FOR_REQUEST,
     OP_WORKLOAD_STATUS, OP_READINESS, OP_LICENSE, OP_FIRST_CONTACT, OP_NETWORK, OP_SOFTWARE,
-    OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE, OP_RRD_HISTORY, OP_RRD_ARCHIVE
+    OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE, OP_RRD_HISTORY, OP_RRD_ARCHIVE,
+    OP_TLS_HANDSHAKE, OP_TLS_IO
 };
 
 /*
@@ -87,6 +88,18 @@ typedef struct {
     const char *statistics_kind;
     handle *view;
     napi_ref view_ref;
+    /* OP_TLS_HANDSHAKE */
+    struct {
+        const char *endpoint;
+        const char *name;
+        uint32_t sni;
+        bigip_bytes ca_pem;
+        uint64_t timeout_ms;
+        callback *inspect;
+        bigip_error *deadline;
+    } handshake;
+    slot *tls_slot;
+    tls_operation tls_io;
     /* the result */
     bigip_result result;
     bigip_error *error;
@@ -134,6 +147,9 @@ static bool job_providers(job *self, bigip_providers **providers) {
     self->result = BIGIP_FAILED;
     return false;
 }
+
+static bool program_tls(void *context, uint64_t token, const bigip_tls_inspection_summary *summary);
+static bool execute_tls_io(slot *self, tls_operation *operation);
 
 static void execute(job *self) {
     void *subject = self->subject != NULL ? self->subject->ptr : NULL;
@@ -193,6 +209,31 @@ static void execute(job *self) {
     case OP_LOAD:
         self->result = bigip_device_load_kept(subject, &self->load, self->max_age_ms,
                                               (bigip_view **)&self->out, error);
+        break;
+    case OP_TLS_HANDSHAKE:
+        if (self->handshake.inspect == NULL) {
+            self->result = bigip_tls_probe_handshake(self->handshake.endpoint, self->handshake.name,
+                self->handshake.sni, self->handshake.ca_pem, self->handshake.timeout_ms,
+                (bigip_tls_handshake **)&self->out, error);
+        } else {
+            self->result = bigip_tls_inspect_handshake(self->handshake.endpoint, self->handshake.name,
+                self->handshake.sni, self->handshake.ca_pem, self->handshake.timeout_ms,
+                program_tls, self, (bigip_tls_handshake **)&self->out, error);
+            if (self->handshake.deadline != NULL) {
+                bigip_error_free(self->error);
+                self->error = self->handshake.deadline;
+                self->handshake.deadline = NULL;
+            }
+        }
+        break;
+    case OP_TLS_IO:
+        if (execute_tls_io(self->tls_slot, &self->tls_io)) {
+            self->result = self->tls_io.result;
+            self->error = self->tls_io.error;
+        } else {
+            self->result = BIGIP_FAILED;
+            self->refused = "the TLS inspection is inactive or already has an operation in flight";
+        }
         break;
     case OP_STATISTICS:
         self->result = bigip_device_statistics_tagged(subject, self->view->ptr, self->statistics_kind, call,
@@ -329,9 +370,23 @@ static void job_free(napi_env env, job *self) {
     if (self->op == OP_RRD_ARCHIVE) bigip_rrd_archive_free(self->out);
     if (self->op == OP_INVENTORY_SNAPSHOT) bigip_inventory_snapshot_free(self->out);
     if (self->op == OP_INVENTORY_SET) bigip_inventory_set_free(self->out);
+    if (self->op == OP_TLS_HANDSHAKE) {
+        bigip_tls_handshake_free(self->out);
+        if (self->handshake.inspect != NULL) library_release(self->handshake.inspect);
+    }
+    if (self->tls_slot != NULL) slot_release(self->tls_slot);
+    if (self->tls_io.bytes != NULL) {
+        for (size_t i = 0; i < self->tls_io.length; ++i) {
+            ((volatile uint8_t *)self->tls_io.bytes)[i] = 0;
+        }
+        free(self->tls_io.bytes);
+    }
     arena_free(&self->texts);
     free(self);
 }
+
+static napi_value tls_handshake_value(napi_env env, const bigip_tls_handshake *observation);
+static napi_value tls_io_value(napi_env env, const tls_operation *operation);
 
 /* The value of a finished job, on the thread of the environment. It takes the output. */
 static napi_value job_value(napi_env env, job *self) {
@@ -367,6 +422,11 @@ static napi_value job_value(napi_env env, job *self) {
     case OP_INVENTORY_SET: value = wrap(env, H_INVENTORY_SET, out); break;
     case OP_INVENTORY_REFRESH: napi_get_undefined(env, &value); break;
     case OP_INVENTORY_SNAPSHOT: value = wrap(env, H_INVENTORY_SNAPSHOT, out); break;
+    case OP_TLS_HANDSHAKE:
+        value = tls_handshake_value(env, out);
+        bigip_tls_handshake_free(out);
+        break;
+    case OP_TLS_IO: value = tls_io_value(env, &self->tls_io); break;
     case OP_LOAD: {
         /* The view keeps the native view for later operations against it. */
         value = view_value(env, out);

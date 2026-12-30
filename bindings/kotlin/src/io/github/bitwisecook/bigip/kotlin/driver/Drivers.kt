@@ -25,6 +25,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runInterruptible
 import kotlin.time.Duration
 import kotlin.time.toJavaDuration
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.future.await
 
 /**
@@ -155,6 +157,23 @@ class TmshDriver(
         val withTmui = tmui?.let { tmsh.withTmui(it.java) } ?: tmsh
         val withAsm = asm?.let { withTmui.withAsm(it.java) } ?: withTmui
         shell?.let { withAsm.withShell(it.java) } ?: withAsm
+    }
+
+    /**
+     * Reads one exact TCP tuple with the selected physical member, owner or listener checks.
+     * Coroutine cancellation cancels the native call. The read uses credentials without opening a journal.
+     */
+    suspend fun tcpConnection(
+        query: TcpEvidence.Tuple,
+        expected: TcpEvidence.Identity,
+        timeout: Duration,
+        scope: TcpEvidence.Scope = TcpEvidence.Scope.Exact,
+        providers: Providers = Providers.inMemory(),
+    ): TcpEvidence.Sample = coroutineScope {
+        ensureActive()
+        val answer = java.tcpConnection(query.java(), expected.java(), TcpEvidence.java(scope),
+            providers.java(this), timeout.toJavaDuration()).await()
+        TcpEvidence.sample(answer)
     }
 }
 

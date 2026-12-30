@@ -5,7 +5,7 @@ import {
   Exchange, MonitorPolicy, RestDriver, SecretAgent, BigipError, SecretMap, SecretToken, TmshDriver,
   estateSecrets, planRelease,
   type ConnectionLookup, type ConnectionLookupSample, type DesiredManifest, type Ingress, type Key, type ReleasePlan, type SecretLookup, type SecretResolver,
-  type RrdQuery, type RrdSample, type SecretResolverFunction, type TmshCommand, type TmshOutput, type TmshWriter,
+  type RrdQuery, type RrdSample, type SecretResolverFunction, type TCPListenerScope, type TCPSample, type TCPTuple, type TmshCommand, type TmshOutput, type TmshWriter,
   type Transaction,
 } from "bigip-control";
 import { RestDriver as SyncRestDriver, TmshDriver as SyncTmshDriver } from "bigip-control/sync";
@@ -57,6 +57,26 @@ const rest = new RestDriver(https);
 const tmsh = new TmshDriver(Connection.shellOverRest(https));
 // @ts-expect-error: a driver takes a connection, not settings with a password.
 void (() => new RestDriver({ host: "bigip", username: "deploy", password: "fixture" }));
+
+const tcpExpected = { member: "baseMac:02:00:00:00:00:01", version: "21.1.0.4", build: "0.0.3" };
+const tcpQuery: TCPTuple = {
+  client: Endpoint.parse("192.0.2.1%0:51000"), listener: Endpoint.parse("192.0.2.2%0:443"),
+};
+const tcpScope: TCPListenerScope = { virtualServer: "/Common/listener", virtualAddress: "/Common/192.0.2.2" };
+export function readExactTCP(signal: AbortSignal): Promise<TCPSample> {
+  return tmsh.listenerTCPConnection(tcpExpected, tcpQuery, tcpScope, { ...settings, signal });
+}
+export function readSyncTCP(): TCPSample {
+  return new SyncTmshDriver(Connection.shellOverRest(https)).exactTCPConnection(
+    tcpExpected, tcpQuery, { ...syncSettings, timeout: 500 },
+  );
+}
+// @ts-expect-error: each endpoint is a parsed Endpoint, not arbitrary text.
+void (() => tmsh.exactTCPConnection(tcpExpected, { ...tcpQuery, listener: "192.0.2.2%0:443" }));
+void (() => new SyncTmshDriver(Connection.shellOverRest(https)).listenerTCPConnection(
+  // @ts-expect-error: a sync TCP read takes no signal.
+  tcpExpected, tcpQuery, tcpScope, { signal: AbortSignal.timeout(1) },
+));
 
 const members: TmshCommand = {
   verb: "modify", component: "ltm pool", name: "/Common/web",

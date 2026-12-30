@@ -1,0 +1,44 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+module BigIP
+  class TcpTuple
+    attr_reader client: Endpoint
+    attr_reader listener: Endpoint
+
+    def initialize: (client: Endpoint, listener: Endpoint) -> void
+  end
+
+  class TcpOwnerScope
+    attr_reader group: String
+    attr_reader local: String
+    attr_reader members: Array[String]
+
+    def initialize: (group: (String | ObjectPath), local: (String | ObjectPath),
+                     members: Array[String | ObjectPath]) -> void
+  end
+
+  class TcpListenerScope
+    attr_reader virtual_server: String
+    attr_reader virtual_address: String
+    attr_reader owner: TcpOwnerScope?
+
+    def initialize: (virtual_server: (String | ObjectPath), virtual_address: (String | ObjectPath),
+                     ?owner: TcpOwnerScope?) -> void
+  end
+
+  class TcpConnection
+    attr_reader client_side: TcpTuple
+    attr_reader translated_source: Endpoint?
+    attr_reader origin: Endpoint?
+  end
+
+  class TcpSample
+    attr_reader device: DeviceIdentity
+    attr_reader query: TcpTuple
+    attr_reader observed_at: Time
+    attr_reader match: (:absent | :unique | :ambiguous)
+    attr_reader count: Integer
+    attr_reader connection: TcpConnection?
+  end
+end

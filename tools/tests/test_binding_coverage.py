@@ -277,6 +277,10 @@ class ParityTest(unittest.TestCase):
             coverage.parity_inventory(INVENTORY, settings({
                 "symbol": "Device.load", "source": SOURCE, "installed": "passed",
             }), None)
+        with self.assertRaisesRegex(ValueError, "must name a rendered HTML reference"):
+            coverage.parity_inventory(INVENTORY, settings({
+                "symbol": "Device.load", "source": SOURCE, "manual": "api.md#load",
+            }), None)
         with tempfile.TemporaryDirectory() as work:
             site = Path(work)
             (site / "api.html").write_text("<p>Missing anchor</p>")

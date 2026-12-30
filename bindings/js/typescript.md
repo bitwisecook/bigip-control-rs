@@ -688,3 +688,144 @@ once the running provider callback settles. Bound the provider's own I/O.
 The sync entry accepts a `SyncRrdArchiveProvider` and a timeout in
 milliseconds. This export uses the Node.js native package. Raw archive
 import through an explicit trusted WebAssembly host has its own parity gate.
+
+## Read configured certificate expiry
+
+Load the certificate-file kind into a view and project the file metadata
+without making another device request.
+
+```javascript
+import { certificateExpiryInventory } from "bigip-control";
+
+const view = await device.load({ kind: "sys/file/ssl-cert", whole: true, partial: true });
+const inventory = certificateExpiryInventory(view);
+for (const file of inventory.files) {
+  if (file.state === "expires") console.log(file.key.name, file.expiresUnixNs);
+}
+```
+
+Check the inventory's coverage before interpreting an empty report as absence.
+A refused kind is retained when the load uses the partial option. Each file
+has either an exact signed Unix nanosecond value or a typed unavailable state.
+The sync entry exposes the same projection after a synchronous load.
+
+## Verify a fleet TLS rollout
+
+Use the approved rollout, the observed configuration inventory and independent
+handshake proofs. Each proof identifies the physical serving member and reports
+the observed selector, leaf, verified name and trust revision. Pass an absent
+server name for a default-profile path with no SNI. Use `bigint` Unix seconds
+for observation times and the evaluation time.
+
+```ts
+import { verifyTLSRollout } from "bigip-control";
+
+const result = verifyTLSRollout(rollout, inventory, proofs, nowUnixSeconds);
+const heldPaths = result.selections.filter(row => row.status !== "verified");
+```
+
+A held rollout returns `complete: false`, with fleet-wide reasons in
+`scopeHolds` and evidence status for each approved path. A matching configured
+leaf can still produce `wrong-served-leaf` when the listener serves an older
+certificate. The function is synchronous in both Node.js entry points and
+verifies the supplied evidence without contacting the appliance.
+
+## Read an exact TCP connection
+
+Use a native `TmshDriver` and the enrolled physical member, TMOS version
+and build. Supply both literal endpoints as `Endpoint` values with ports
+and explicit route domains, including zero.
+
+```ts
+const query = {
+  client: Endpoint.parse("192.0.2.1%0:51000"),
+  listener: Endpoint.parse("192.0.2.2%0:443"),
+};
+const sample = await driver.listenerTCPConnection(enrolled, query, {
+  virtualServer: "/Common/checkout",
+  virtualAddress: "/Common/192.0.2.2",
+}, { credentials, signal });
+if (sample.result.match === "unique") {
+  const { translatedSource, origin } = sample.result.connection;
+  // Either server-side endpoint can be absent.
+}
+```
+
+`exactTCPConnection` verifies the physical member around the read.
+`ownedTCPConnection` also verifies the reviewed floating group.
+`listenerTCPConnection` verifies the named virtual and virtual-address
+binding around the tuple query. Supply `owner` with the full floating
+group path, local CM name and complete peer set. An omitted owner selects
+the system local-only group. Ownership reads require protected management
+replies. Selector evidence is separate when virtuals share an endpoint.
+
+The sample owns its endpoints and includes exact Unix nanoseconds as a
+`bigint`. The async methods accept a signal. Their `bigip-control/sync`
+counterparts return the same values directly and accept a timeout in
+milliseconds. These live reads require the native host package.
+
+[Installed TCP fixture](test/installed/tcp-evidence.mjs) ·
+[Listener binding contract](../../docs/design/agent-sdk-acceptance.md#verify-the-exact-listener-binding)
+
+## Probe a serving TLS listener
+
+```ts
+import { probeTLSHandshake, type TLSHandshakeObservation } from "bigip-control/transport";
+
+const evidence: TLSHandshakeObservation = await probeTLSHandshake(endpoint, {
+  verificationName: "checkout.example",
+  sni: "omit",
+  caPem,
+  timeoutMs: 3000,
+});
+```
+
+The native probe connects once to a literal IPv4 or bracketed IPv6 socket
+address with port. Both `"send"` and `"omit"` verify the DNS name against the
+explicit PEM roots. The observation owns the DER and fingerprint byte arrays,
+and `startedAtUnixNs` is a `bigint`. Use the sync entry for a direct result
+with the same types and SDK errors.
+
+Attribute the physical member independently when the endpoint is shared.
+The Wasm package evaluates supplied rollout evidence in the browser.
+
+[Serving evidence contract](../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Inspect a verified TLS connection
+
+```ts
+import { Endpoint } from "bigip-control/model";
+import { inspectTLSHandshake, type TLSSocketAddress } from "bigip-control/transport";
+
+function exactEndpoint({ ip, port }: TLSSocketAddress): Endpoint {
+  const withDomain = `${ip}%${routeDomain}`;
+  return Endpoint.parse(ip.includes(":") ? `[${withDomain}]:${port}` : `${withDomain}:${port}`);
+}
+
+const { handshake, result: sample } = await inspectTLSHandshake(
+  endpoint, { verificationName: "checkout.example", sni: "send", caPem, timeoutMs: 5000 },
+  async connection => {
+    const query = { client: exactEndpoint(connection.local), listener: exactEndpoint(connection.peer) };
+    const evidence = await driver.exactTCPConnection(expectedMember, query, {
+      credentials, signal: AbortSignal.timeout(await connection.remainingMs()),
+    });
+    if (evidence.result.match !== "unique") {
+      throw new Error(`Expected one flow, got ${evidence.result.match}`);
+    }
+    return evidence;
+  },
+);
+```
+
+The example requires independently established physical member identity and a
+direct path whose client-side tuple agrees with the device's view. IPv6
+`scopeId` identifies an interface. The device's routing configuration
+supplies `routeDomain`.
+
+`TLSConnection` methods return Promises in the main entry. Import the function
+and the type from `bigip-control/sync` for direct return values and use
+`{ timeout: connection.remainingMs() }` to bound the sync management read.
+Evidence objects and the callback result can be retained after the SDK closes
+the connection.
+
+[Serving evidence contract](../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)

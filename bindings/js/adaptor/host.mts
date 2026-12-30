@@ -10,6 +10,7 @@ import type { NativeError } from "./errors.mjs";
 import type { RawLogEvidence } from "./logs.mjs";
 import type { RunState } from "./run.mjs";
 import type { Change, OrderedGroup } from "./preview.mjs";
+import type { RawTLSRolloutVerification, TLSConfiguredInventory, TLSHandshakeProof, TLSRollout } from "./tls-rollout.mjs";
 import type { Field, Value } from "./view.mjs";
 
 declare const kind: unique symbol;
@@ -92,6 +93,45 @@ export interface RawVariableRange {
   readonly max: bigint | null;
   readonly words: readonly string[];
   readonly text: string;
+}
+
+export type RawCertificateTimestamp = readonly [seconds: bigint, nanoseconds: number];
+
+export interface RawTLSHandshake {
+  readonly endpoint: string;
+  readonly verifiedName: string;
+  readonly sni: "send" | "omit";
+  readonly startedAt: readonly [bigint, number];
+  readonly trustRootsSHA256: Uint8Array;
+  readonly leafDER: Uint8Array;
+}
+
+export interface RawTLSAddress {
+  readonly ip: string;
+  readonly port: number;
+  readonly scopeId: number;
+}
+
+export interface RawTLSInspection {
+  readonly handshake: RawTLSHandshake;
+  readonly local: RawTLSAddress;
+  readonly peer: RawTLSAddress;
+}
+
+export type TLSInspectionDispatch = (slot: SlotHandle, evidence: RawTLSInspection) => void;
+
+export interface RawCertificateExpiry {
+  readonly authority: string;
+  readonly readAt: RawCertificateTimestamp | null;
+  readonly complete: boolean;
+  readonly refusal: { readonly class: string; readonly code: string; readonly message: string } | null;
+  readonly files: readonly {
+    readonly key: RawKey;
+    readonly expires: RawCertificateTimestamp | null;
+    readonly state: number;
+    readonly reason: number;
+    readonly detail: string | null;
+  }[];
 }
 
 export interface RawView {
@@ -217,9 +257,9 @@ export interface Native {
   driversInvoke: Io<[drivers: readonly (readonly [string, RawLeafDriver])[], ...DriverSettingsRaw], string>;
   deviceKey(device: DeviceHandle, key: readonly [kind: string, path: string]): Result<RawKey>;
   deviceLoad: Io<[DeviceHandle, kind: string | null, keys: readonly KeyTexts[], follow: readonly string[],
-    whole: boolean], RawView>;
+    whole: boolean, partial: boolean], RawView>;
   deviceLoadKept: Io<[DeviceHandle, kind: string | null, keys: readonly KeyTexts[], follow: readonly string[],
-    whole: boolean, maxAgeMilliseconds: number], RawView>;
+    whole: boolean, maxAgeMilliseconds: number, partial: boolean], RawView>;
   deviceStatistics: Io<[DeviceHandle, ViewHandle, kind: string], string>;
   devicePersistenceCount: Io<[DeviceHandle, query: string], string>;
   deviceTransaction(device: DeviceHandle, requestId: string | null): Result<RawDraft>;
@@ -293,6 +333,22 @@ export interface Native {
   viewUsers(view: ViewHandle, at: ObjectIndex): Result<RawLinks>;
   viewCheckField(view: ViewHandle, at: ObjectIndex, field: string): Result<null>;
   viewCheckParts(view: ViewHandle, at: ObjectIndex, field: string, kind: string): Result<null>;
+  probeTLSHandshake(sync: true, endpoint: string, name: string, sendSNI: boolean, caPem: string,
+    timeoutMs: number): Result<RawTLSHandshake>;
+  probeTLSHandshake(sync: false, endpoint: string, name: string, sendSNI: boolean, caPem: string,
+    timeoutMs: number): Promise<Result<RawTLSHandshake>>;
+  inspectTLSHandshake(sync: true, endpoint: string, name: string, sendSNI: boolean, caPem: string,
+    timeoutMs: number, dispatch: TLSInspectionDispatch): Result<RawTLSHandshake>;
+  inspectTLSHandshake(sync: false, endpoint: string, name: string, sendSNI: boolean, caPem: string,
+    timeoutMs: number, dispatch: TLSInspectionDispatch): Promise<Result<RawTLSHandshake>>;
+  endTLSInspection(slot: SlotHandle, accepted: boolean): boolean;
+  tlsInspectionIO(slot: SlotHandle, sync: true, operation: number,
+    value: number | Uint8Array | null): Result<number | Uint8Array | null>;
+  tlsInspectionIO(slot: SlotHandle, sync: false, operation: number,
+    value: number | Uint8Array | null): Promise<Result<number | Uint8Array | null>>;
+  verifyTLSRollout(rollout: TLSRollout, inventory: TLSConfiguredInventory, proofs: readonly TLSHandshakeProof[],
+    now: bigint): Result<RawTLSRolloutVerification>;
+  viewCertificateExpiry(view: ViewHandle): Result<RawCertificateExpiry>;
   viewCheckKind(view: ViewHandle, kind: string): Result<null>;
   viewVariable(view: ViewHandle, at: ObjectIndex, isDefault: boolean): Result<RawVariable>;
   viewVariableRange(view: ViewHandle, at: ObjectIndex): Result<RawVariableRange>;

@@ -306,6 +306,10 @@ class View:
 
     @property
     def authority(self) -> str: ...
+    def _certificate_expiry(self) -> tuple[
+        str, int | None, bool, tuple[str, str, str] | None,
+        list[tuple[Key, int | None, tuple[str, str | None, str | None] | None]],
+    ]: ...
     def all(self, kind: type[_O]) -> dict[str, _O]:
         """Each object of a kind, by its full path.
 

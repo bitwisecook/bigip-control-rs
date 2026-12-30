@@ -215,3 +215,127 @@ run_java BigipEstate checkout-refused.json
   for the intended topology. Assign one LTM writer, verify the revision of each
   peer and check the serving path before publication on the GTM writer.
   See the [grouped design](../../../docs/design/checkout-workload.md#add-an-ha-pair).
+
+## Read configured certificate expiry
+
+Load the certificate-file kind into a view and project its expiry without
+making another request. The method is the same on views from a synchronous
+or asynchronous load.
+
+```java
+var view = device.load(LoadOptions.kinds("sys/file/ssl-cert").whole(true).partial(true));
+var inventory = view.certificateExpiryInventory();
+for (var file : inventory.files()) {
+    if (file.expiry() instanceof CertificateExpiryInventory.Expires expiry) {
+        System.out.println(file.key().name() + " " + expiry.at().seconds());
+    }
+}
+```
+
+Check completeness before treating an empty inventory as absence. A kept
+partial view retains a source refusal separately from each file's expiry.
+Timestamps carry signed Unix seconds and a nanosecond offset. The projection
+reports the configured file's expiry.
+
+## Read an exact TCP connection
+
+Use `TmshDriver.tcpConnection` with the reviewed `TcpEvidence.Identity` and
+two literal `Endpoint` values containing explicit route domains and ports.
+The asynchronous JNI call uses the retained protected management connection.
+
+```java
+var query = new TcpEvidence.Tuple(Endpoint.parse("192.0.2.1%0:51000"),
+                                  Endpoint.parse("192.0.2.2%0:443"));
+var scope = new TcpEvidence.LocalListener("/Common/web", "/Common/192.0.2.2");
+var sample = tmsh.tcpConnection(query, enrolledMember, scope, providers, Duration.ofSeconds(5)).join();
+if (sample.match() instanceof TcpEvidence.Unique row) {
+    row.origin().ifPresent(System.out::println);
+}
+```
+
+Use `Exact` for member and software checks. `Owned` and `FloatingListener`
+also require the approved peer list and read ownership on both sides of the
+lookup. Listener scopes verify the named virtual and virtual-address paths.
+The future can cancel the native call. The exact `Instant` and match variant
+remain available after the native sample is freed. Independently verify the
+serving TLS selector when sharing a listener endpoint.
+
+## Probe a serving TLS listener
+
+Use `TlsHandshake.probe` to collect the leaf actually served on a fresh connection.
+Supply a resolved socket address, the DNS name the certificate must cover and
+the trusted CA roots. Choose `Sni.OMIT` to check the default profile without
+sending a server name.
+
+```java
+import io.github.bitwisecook.bigip.transport.CaCertificates;
+import io.github.bitwisecook.bigip.transport.TlsHandshake;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.nio.file.Path;
+import java.time.Duration;
+
+// Use the resolved address of the listener from your estate inventory.
+var address = InetAddress.getByAddress(new byte[] {(byte) 192, 0, 2, 42});
+var listener = new InetSocketAddress(address, 443);
+var tls = TlsHandshake.probe(listener, "shop.example", TlsHandshake.Sni.NAMED,
+    CaCertificates.ofFile(Path.of("site-ca.pem")), Duration.ofSeconds(3));
+byte[] servingCertificate = tls.leafDer();
+```
+
+The check runs in process and sends no application data. It returns the verified
+name, connection start time, serving leaf DER and trust-root-set fingerprint.
+A shared listener address still requires independent physical member
+attribution before you use that observation to verify a fleet rollout.
+
+## Inspect a verified TLS connection
+
+Use `TlsHandshake.inspect` when you need the exact socket tuple or must
+perform a reviewed application check on the verified session.
+
+```java
+var inspected = TlsHandshake.inspect(listener, "shop.example", TlsHandshake.Sni.NAMED,
+    CaCertificates.ofFile(Path.of("site-ca.pem")), Duration.ofSeconds(3), socket -> {
+        var local = socket.local();
+        var peer = socket.peer();
+        // Use socket.remaining() to bound any independent device readback.
+        return java.util.Map.entry(local, peer);
+    });
+var tuple = inspected.value();
+byte[] servingCertificate = inspected.observation().leafDer();
+```
+
+The callback runs on the calling thread after trust verification. It can
+use `read`, `write` and `flush` to exchange reviewed application data,
+handling short writes explicitly. The borrowed connection closes before
+`inspect` returns or propagates a callback exception. Keep the callback
+within the original deadline. A successful result that arrives after the
+deadline is withheld. The verified leaf and socket tuple can be retained
+for comparison with independent, member-checked connection evidence.
+
+## Verify a fleet TLS rollout
+
+Use `TlsRollout.verify` with the approved request, observed configuration
+inventory and independent handshakes. Each path identifies a physical member,
+qualified listener and selection route. For a test without SNI, use
+`TlsRollout.Profile.DEFAULT` with an empty server name. Still provide the
+reviewed verification name for that path. Timestamps are whole, unsigned Unix
+seconds as `BigInteger`.
+
+```java
+import io.github.bitwisecook.bigip.adaptor.TlsRollout;
+import java.math.BigInteger;
+import java.time.Instant;
+
+var now = BigInteger.valueOf(Instant.now().getEpochSecond());
+var report = TlsRollout.verify(request, inventory, proofs, now);
+var heldPaths = report.selections().stream()
+    .filter(selection -> selection.status() != TlsRollout.Status.VERIFIED)
+    .toList();
+```
+
+Check `report.complete()` before completing the rollout. A matching configured
+leaf can still produce `WRONG_SERVED_LEAF` when the listener serves a fallback.
+Inspect `scopeHolds()` for fleet-wide reasons and `selections()` for evidence
+status in approved path order. The verifier evaluates supplied evidence without
+making device requests.

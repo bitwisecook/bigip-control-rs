@@ -18,5 +18,9 @@ bool bigip_go_set_credentials(bigip_providers *providers, uintptr_t handle);
 bigip_result bigip_go_rrd_archive(const bigip_device *device, const bigip_rrd_origin *origin,
     bigip_rrd_dataset dataset, size_t max_bytes, uintptr_t handle, const bigip_call *call,
     bigip_rrd_archive **archive, bigip_error **error);
+/* Invokes one Go inspection using the active native TLS connection. */
+bigip_result bigip_go_tls_inspect(const char *endpoint, const char *name, uint32_t sni,
+    bigip_bytes roots, uint64_t timeout, uintptr_t handle, bigip_tls_handshake **out,
+    bigip_error **error);
 
 #endif

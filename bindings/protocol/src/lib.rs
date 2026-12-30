@@ -48,6 +48,7 @@ pub use read_error::ReadError;
 pub mod run_review;
 pub mod secret;
 pub mod statistics;
+mod tls_rollout;
 pub mod workload_status;
 
 #[cfg(not(target_family = "wasm"))]
@@ -356,15 +357,21 @@ pub fn invoke_over_driver(
 ) -> serde_json::Result<String> {
     use adaptor::raw::Wire;
 
-    let transport = match Wire::of(driver, providers, gate) {
-        Err(failure) => return reply(request, |_, _| Err(failure)),
-        Ok(Wire::Ssh(ssh, gate)) => {
-            return invoke_tmsh_over_ssh(request, &driver::tmsh::SshWriter::new(ssh, gate));
-        }
-        Ok(Wire::Rest(transport) | Wire::ShellOverRest(transport)) => transport,
-    };
-    let tmsh = matches!(driver, ConnectedDriver::Tmsh(_));
     reply(request, |operation, input| {
+        if operation == "tmsh_tcp_connection" {
+            return adaptor::tcp::read(input, driver, providers, gate.read_call());
+        }
+        let transport = match Wire::of(driver, providers, gate)? {
+            Wire::Ssh(ssh, gate) => {
+                return driver::tmsh::over_ssh(
+                    operation,
+                    input,
+                    &driver::tmsh::SshWriter::new(ssh, gate),
+                );
+            }
+            Wire::Rest(transport) | Wire::ShellOverRest(transport) => transport,
+        };
+        let tmsh = matches!(driver, ConnectedDriver::Tmsh(_));
         if tmsh && !matches!(operation, "tmsh_read" | "tmsh_change") {
             return Err(Failure::invalid(format!(
                 "{operation} is not a raw tmsh operation"
@@ -446,6 +453,7 @@ pub fn invoke_value_over(
 pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
     match operation {
         "endpoint_parse" => endpoint_projection(input),
+        "tls_verify_rollout" => tls_rollout::verify(input),
         "document_read" => document::read(input),
         "application_plan" => {
             application_preview(serde_json::from_value(input)?).map_err(refused_input)
@@ -520,6 +528,7 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
         | "declared_application"
         | "declared_check"
         | "tmsh_read"
+        | "tmsh_tcp_connection"
         | "tmsh_change" => Err(Failure::invalid(format!("{operation} needs a driver"))),
         _ => Err(Failure::new(
             Code::UnknownOperation,
