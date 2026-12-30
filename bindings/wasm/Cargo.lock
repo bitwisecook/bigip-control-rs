@@ -233,8 +233,10 @@ dependencies = [
  "bigip-transport-file",
  "bigip-transport-https",
  "bigip-transport-shell-over-rest",
+ "hex",
  "http",
  "serde_json",
+ "x509-parser",
 ]
 
 [[package]]

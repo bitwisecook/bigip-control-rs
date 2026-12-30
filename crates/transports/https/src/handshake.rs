@@ -103,6 +103,23 @@ impl Error {
     }
 }
 
+/// SHA-256 over the sorted, deduplicated SHA-256 fingerprints of the CA DER.
+#[must_use]
+pub fn trust_roots_fingerprint(authorities: &CaCertificates) -> [u8; 32] {
+    let mut fingerprints: Vec<[u8; 32]> = authorities
+        .0
+        .iter()
+        .map(|certificate| Sha256::digest(certificate.der()).into())
+        .collect();
+    fingerprints.sort_unstable();
+    fingerprints.dedup();
+    let mut trust = Sha256::new();
+    for fingerprint in fingerprints {
+        trust.update(fingerprint);
+    }
+    trust.finalize().into()
+}
+
 /// Open one TCP connection and verify the serving certificate against the explicit
 /// authorities and DNS name. Both SNI modes verify the name. The probe disables
 /// session resumption and sends no application data or client credentials.
@@ -253,17 +270,10 @@ fn open(
     let name =
         DnsName::try_from(verification_name.to_owned()).map_err(|_| Error::VerificationName)?;
     let mut roots = RootCertStore::empty();
-    let mut fingerprints = Vec::<[u8; 32]>::new();
     for certificate in authorities.0.iter() {
-        let der = certificate.der();
-        roots.add(CertificateDer::from(der)).map_err(Error::Setup)?;
-        fingerprints.push(Sha256::digest(der).into());
-    }
-    fingerprints.sort_unstable();
-    fingerprints.dedup();
-    let mut trust = Sha256::new();
-    for fingerprint in fingerprints {
-        trust.update(fingerprint);
+        roots
+            .add(CertificateDer::from(certificate.der()))
+            .map_err(Error::Setup)?;
     }
     let mut config = ClientConfig::builder_with_provider(Arc::new(
         rustls::crypto::aws_lc_rs::default_provider(),
@@ -301,7 +311,7 @@ fn open(
         started_at,
         verified_name: verification_name.to_owned(),
         sni,
-        trust_roots_sha256: trust.finalize().into(),
+        trust_roots_sha256: trust_roots_fingerprint(authorities),
         leaf_der: leaf.to_vec(),
     };
     Ok((observation, StreamOwned::new(client, socket)))

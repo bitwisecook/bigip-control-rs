@@ -72,6 +72,8 @@ bigip-orchestrator.workspace = true
 bigip-profiler.workspace = true
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
+hex.workspace = true
+x509-parser = "0.18"
 bigip-transport-https.workspace = true
 bigip-transport-shell-over-rest.workspace = true
 bigip-transport-ssh = { workspace = true, optional = true }

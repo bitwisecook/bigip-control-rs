@@ -417,6 +417,18 @@ approved application request on that same TLS session. The SDK rejects a
 successful callback that finishes after the deadline and closes the socket
 on return. The callback's result remains separate from the TLS evidence.
 
+When constructing a Rust rollout receipt, use
+`bigip_control::tls::serving::observe` with the reviewed path and the
+enrolled listener address. It uses the client's verified name, root-set
+fingerprint, handshake start time and leaf DER to make a `HandshakeProof`.
+Set the rollout's trust revision with `tls::serving::trust_revision` for the
+approved roots. The callback supplies the independently observed physical
+member and selector digest. Return an unknown field if the required read
+does not establish it. Configuration evidence for `verify_rollout` still
+comes from a separate scoped inventory read. The convenience collector is
+currently exposed in Rust. Other native bindings expose the verified socket
+inspection and portable evaluator as separate operations.
+
 The native bindings expose the same scoped inspection in process. Installed
 loopback fixtures sent one HTTP HEAD over the verified session, matched the
 actual tuple through a separate protected management connection, and checked

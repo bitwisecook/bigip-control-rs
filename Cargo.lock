@@ -319,12 +319,14 @@ dependencies = [
  "bigip-transport-ssh",
  "csv",
  "flate2",
+ "hex",
  "http",
  "rcgen",
  "rustls",
  "serde",
  "serde_json",
  "tar",
+ "x509-parser",
 ]
 
 [[package]]

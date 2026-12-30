@@ -334,7 +334,13 @@ impl Digest {
     /// The digest of these bytes.
     #[must_use]
     pub fn of(bytes: &[u8]) -> Self {
-        Self(hex::encode(Sha256::digest(bytes)).into())
+        Self::from_sha256(Sha256::digest(bytes).into())
+    }
+
+    /// A digest from the 32 bytes of an existing SHA-256 calculation.
+    #[must_use]
+    pub fn from_sha256(bytes: [u8; 32]) -> Self {
+        Self(hex::encode(bytes).into())
     }
 
     /// A digest from its hexadecimal form.

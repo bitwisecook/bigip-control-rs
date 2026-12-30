@@ -296,8 +296,10 @@ dependencies = [
  "bigip-transport-https",
  "bigip-transport-shell-over-rest",
  "bigip-transport-ssh",
+ "hex",
  "http",
  "serde_json",
+ "x509-parser",
 ]
 
 [[package]]

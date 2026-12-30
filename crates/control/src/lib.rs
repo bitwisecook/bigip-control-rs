@@ -270,7 +270,16 @@ pub mod managed {
 pub use bigip_adaptor::stats;
 /// The state that a device reports for each object of a workload.
 pub use bigip_adaptor::status;
-pub use bigip_adaptor::{field, tls, variable};
+pub use bigip_adaptor::{field, variable};
+
+/// TLS configuration evidence and serving verification.
+pub mod tls {
+    #[doc(inline)]
+    pub use bigip_adaptor::tls::*;
+    /// Native collection of a handshake proof for a reviewed serving path.
+    #[cfg(not(target_family = "wasm"))]
+    pub mod serving;
+}
 #[cfg(not(target_family = "wasm"))]
 pub use http;
 /// The encrypted local journal, and the coordinator session that uses it.
