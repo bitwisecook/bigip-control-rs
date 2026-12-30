@@ -599,3 +599,35 @@ member, build, version and capture time. An object generation is a
 `bigint`. The sync entry exposes the same projection with a blocking wait.
 Use the result for discovery and load fresh adaptor evidence before a
 checked change.
+
+## Read audit and LTM log evidence
+
+Call `openLogReader` with the verified origin of the native file your host
+follows. The async and sync Node entry points expose the same synchronous
+reader. It decodes chunks from the host transport in process.
+
+```ts
+import { openLogReader } from "bigip-control";
+
+const logs = openLogReader({
+  source: "audit",
+  authority: "site",
+  member: "machineId:lab",
+  version: "21.1.0.4",
+  build: "0.0.3",
+});
+try {
+  const hints = logs.push(chunk, Date.now());
+  for (const hint of hints.evidence) {
+    if (hint.pool !== null) schedulePoolRefresh(hints.origin, hint.pool);
+  }
+} finally {
+  logs.close();
+}
+```
+
+Supply up to 16 KiB per chunk in a `Uint8Array` backed by an ordinary
+`ArrayBuffer`. The reader retains partial lines and emits a gap if a line
+exceeds the limit. Use `logs.interrupted(receivedAtMs)` after a transport loss.
+Reconcile the affected scope with a fresh observation. A log batch retains
+its origin, receipt time and evidence after the reader is closed.

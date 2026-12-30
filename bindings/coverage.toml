@@ -5955,9 +5955,6 @@ java = "Expose bounded native ingestion and typed evidence through JNI."
 kotlin = "Expose native evidence and stream discontinuities in Kotlin."
 ruby = "Expose typed native hint and gap records."
 tcl = "Expose scoped incremental ingestion through the native package."
-javascript = "Expose hints and gaps through Node-API."
-typescript = "Declare and test typed ingestion, origin and evidence."
-wasm = "Expose portable parsing and gap handling for bytes from an explicitly trusted host."
 
 [parity_contract.bindings.rust]
 symbol = "LogReader"
@@ -5988,3 +5985,21 @@ symbol = "LogReader.push"
 source = "bindings/python/python/bigip_control/adaptor/logs.py"
 fixture = "bindings/python/tests/adaptor/test_logs.py"
 manual = "python-api/index.html#read-audit-and-ltm-log-evidence"
+
+[parity_contract.bindings.javascript]
+symbol = "openLogReader"
+source = "bindings/js/adaptor/node-logs.mts"
+fixture = "bindings/js/test/adaptor/logs.test.mjs"
+manual = "bindings/js/typescript.html#read-audit-and-ltm-log-evidence"
+
+[parity_contract.bindings.typescript]
+symbol = "openLogReader"
+source = "bindings/js/adaptor/node-logs.mts"
+fixture = "bindings/js/test/adaptor/logs.test.mjs"
+manual = "bindings/js/typescript.html#read-audit-and-ltm-log-evidence"
+
+[parity_contract.bindings.wasm]
+symbol = "openLogReader(origin, module)"
+source = "bindings/js/browser.mts"
+fixture = "bindings/wasm/test/adaptor/logs.mjs"
+manual = "bindings/wasm/README.html#read-audit-and-ltm-log-evidence"

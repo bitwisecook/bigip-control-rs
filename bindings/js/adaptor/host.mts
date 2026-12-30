@@ -5,6 +5,7 @@
 // module.
 
 import type { NativeError } from "./errors.mjs";
+import type { RawLogEvidence } from "./logs.mjs";
 import type { RunState } from "./run.mjs";
 import type { Change, OrderedGroup } from "./preview.mjs";
 import type { Field, Value } from "./view.mjs";
@@ -24,6 +25,7 @@ export type PreparedHandle = Handle<"prepared">;
 export type RunHandle = Handle<"run">;
 export type SlotHandle = Handle<"slot">;
 export type ViewHandle = Handle<"view">;
+export type LogHandle = Handle<"log">;
 
 /** The answer of the native module: an error, or a value. */
 export type Result<T> = readonly [error: NativeError, value: null] | readonly [error: null, value: T];
@@ -157,6 +159,9 @@ type DriverSettingsRaw = [resolver: HostFunction | null, credentials: HostFuncti
 
 /** The functions of the native module: `native/exports.c`. */
 export interface Native {
+  logOpen(source: number, authority: string, member: string, version: string, build: string): Result<LogHandle>;
+  logPush(reader: LogHandle, bytes: Uint8Array, receivedAtMs: number): Result<readonly RawLogEvidence[]>;
+  logInterrupted(reader: LogHandle, receivedAtMs: number): Result<readonly RawLogEvidence[]>;
   adaptorOpen: Io<[drivers: readonly (readonly [string, RawDriver])[], journal: string | null,
     resolver: HostFunction | null, credentials: HostFunction | null], AdaptorHandle>;
   adaptorDevice(adaptor: AdaptorHandle, authority: string): Result<DeviceHandle>;
@@ -219,7 +224,7 @@ export interface Native {
   outcomeAcceptIrreversible(outcome: OutcomeHandle): void;
   outcomeForbidIrreversible(outcome: OutcomeHandle): void;
   outcomeAcceptOrdered(outcome: OutcomeHandle): void;
-  close(handle: AdaptorHandle | DraftHandle | PreparedHandle): void;
+  close(handle: AdaptorHandle | DraftHandle | PreparedHandle | LogHandle): void;
   slotAnswer(slot: SlotHandle, status?: number, headers?: readonly string[], body?: Uint8Array): boolean;
   slotSecret(slot: SlotHandle, secret: Uint8Array | null): void;
   /** Fails the slot, and gives the number of the call that it serves. */

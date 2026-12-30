@@ -4,6 +4,9 @@
 //! Offline BIG-IP operations for a browser.
 
 mod front;
+mod logs;
+
+pub use logs::NativeLogReader;
 
 use bigip_control::Report;
 use wasm_bindgen::prelude::*;

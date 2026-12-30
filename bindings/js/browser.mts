@@ -4,6 +4,8 @@
 // The browser package: what needs no device, over the WebAssembly module.
 
 import { bindWebAssembly } from "./adaptor/call.mjs";
+import { bindLogReader } from "./adaptor/logs.mjs";
+import type { LogOrigin, LogReader } from "./adaptor/logs.mjs";
 import { argumentError } from "./adaptor/errors.mjs";
 import { observation } from "./adaptor/wire-observation.mjs";
 import type { WireObject } from "./adaptor/wire-observation.mjs";
@@ -161,4 +163,30 @@ export function readSavedStatistics<Segments>(
   view: { statistics(kind: string, segments: Segments): string }, kind: string, segments: Segments,
 ): Statistics {
   return statisticsFacet(view.statistics(kind, segments));
+}
+
+export { logKinds } from "./adaptor/logs.mjs";
+export type { LogBatch, LogEvidence, LogKind, LogOrigin, LogReader } from "./adaptor/logs.mjs";
+
+/** The initialized Wasm module exposing the log reader. */
+export interface WasmLogModule {
+  readonly NativeLogReader: new (
+    source: string, authority: string, member: string, version: string, build: string,
+  ) => {
+    push(bytes: Uint8Array, receivedAtMs: bigint): string;
+    interrupted(receivedAtMs: bigint): string;
+    free(): void;
+  };
+}
+
+/** Decode log bytes from a trusted host using an explicitly supplied Wasm module. */
+export function openLogReader(origin: LogOrigin, module: WasmLogModule): LogReader {
+  return bindLogReader(origin, ({ source, authority, member, version, build }) => {
+    const reader = new module.NativeLogReader(source, authority, member, version, build);
+    return {
+      push: (bytes, receivedAtMs) => JSON.parse(reader.push(bytes, BigInt(receivedAtMs))),
+      interrupted: receivedAtMs => JSON.parse(reader.interrupted(BigInt(receivedAtMs))),
+      close: () => reader.free(),
+    };
+  });
 }

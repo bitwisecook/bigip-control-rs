@@ -11,11 +11,10 @@ use std::{
 
 use bigip_control::{
     DeviceIdentity,
-    logs::{
-        ConfigAction, LogEvidence, LogGap, LogOrigin, LogReader, LogSignal, LogSource,
-        MAX_FRAME_BYTES, MonitorState, SessionState,
-    },
+    logs::{LogEvidence, LogOrigin, LogReader, LogSource, MAX_FRAME_BYTES},
 };
+
+use bigip_control_protocol::logs::LogRow;
 
 use crate::ffi::{Out, array};
 
@@ -65,26 +64,8 @@ pub struct Batch {
     rows: Vec<Row>,
 }
 
-#[repr(u32)]
-#[derive(Clone, Copy)]
-enum Kind {
-    Created = 1,
-    Modified,
-    Deleted,
-    Renamed,
-    MonitorUp,
-    MonitorDown,
-    MonitorChecking,
-    MonitorUnknown,
-    SessionEnabled,
-    SessionDisabled,
-    SessionUnknown,
-    Interrupted,
-    OversizeFrame,
-}
-
 struct Row {
-    kind: Kind,
+    kind: u32,
     code: Option<CString>,
     pool: Option<CString>,
     member: Option<CString>,
@@ -92,57 +73,12 @@ struct Row {
 
 impl From<LogEvidence> for Row {
     fn from(entry: LogEvidence) -> Self {
-        let (kind, pool, member) = match entry.signal {
-            LogSignal::Configuration { action, pool } => {
-                let kind = match action {
-                    ConfigAction::Create => Kind::Created,
-                    ConfigAction::Modify => Kind::Modified,
-                    ConfigAction::Delete => Kind::Deleted,
-                    ConfigAction::Rename => Kind::Renamed,
-                };
-                (kind, pool, None)
-            }
-            LogSignal::Monitor {
-                pool,
-                member,
-                state,
-            } => {
-                let kind = match state {
-                    MonitorState::Up => Kind::MonitorUp,
-                    MonitorState::Down => Kind::MonitorDown,
-                    MonitorState::Checking => Kind::MonitorChecking,
-                    MonitorState::Unknown => Kind::MonitorUnknown,
-                };
-                (kind, Some(pool), Some(member))
-            }
-            LogSignal::Session {
-                pool,
-                member,
-                state,
-            } => {
-                let kind = match state {
-                    SessionState::Enabled => Kind::SessionEnabled,
-                    SessionState::Disabled => Kind::SessionDisabled,
-                    SessionState::Unknown => Kind::SessionUnknown,
-                };
-                (kind, Some(pool), Some(member))
-            }
-            LogSignal::Gap(gap) => {
-                let kind = match gap {
-                    LogGap::Interrupted => Kind::Interrupted,
-                    LogGap::OversizeFrame => Kind::OversizeFrame,
-                };
-                (kind, None, None)
-            }
-        };
+        let row = LogRow::from(entry);
         Self {
-            kind,
-            code: entry.code.map(text),
-            pool: pool
-                .as_ref()
-                .and_then(|pool| pool.name.as_deref())
-                .map(text),
-            member: member.as_deref().map(text),
+            kind: row.kind,
+            code: row.code.map(text),
+            pool: row.pool.as_deref().map(text),
+            member: row.member.as_deref().map(text),
         }
     }
 }
@@ -301,7 +237,7 @@ pub extern "C" fn bigip_log_batch_at(
 ) -> bool {
     if let (Some(row), Some(out)) = (batch.and_then(|batch| batch.rows.get(index)), out) {
         out.write(CLogEvidence {
-            kind: row.kind as u32,
+            kind: row.kind,
             code: borrowed(row.code.as_ref()),
             pool: borrowed(row.pool.as_ref()),
             member: borrowed(row.member.as_ref()),

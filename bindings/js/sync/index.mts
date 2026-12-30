@@ -75,3 +75,7 @@ export type {
 } from "../workload/index.mjs";
 
 export type { InventoryRequest, RestInventory } from "../driver/inventory.mjs";
+
+export { openLogReader } from "../adaptor/node-logs.mjs";
+export { logKinds } from "../adaptor/logs.mjs";
+export type { LogBatch, LogEvidence, LogKind, LogOrigin, LogReader } from "../adaptor/logs.mjs";

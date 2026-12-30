@@ -42,3 +42,7 @@ export { ObservedObject, View } from "./view.mjs";
 export type {
   Field, FieldRecord, ObservedObjectRecord, SourceDifference, SourceValue, Value, ValueRecord, ViewRecord,
 } from "./view.mjs";
+
+export { openLogReader } from "./node-logs.mjs";
+export { logKinds } from "./logs.mjs";
+export type { LogBatch, LogEvidence, LogKind, LogOrigin, LogReader } from "./logs.mjs";

@@ -266,3 +266,35 @@ east traffic to green. The next stage promotes the two sites.
 - [Module initialisation](#big-ip-browser-webassembly)
 - [invoke](docs/invoke.md)
 - [Operations and error codes](../protocol/docs/README.md)
+
+## Read audit and LTM log evidence
+
+Give the reader bytes from a trusted host that has verified the device and
+opened its log stream. Initialize the Wasm module and pass it explicitly to
+the browser helper.
+
+```javascript
+import init, * as wasm from "bigip-control-wasm";
+import { openLogReader } from "bigip-control-wasm/browser";
+
+await init();
+const logs = openLogReader({
+  source: "ltm",
+  authority: "site",
+  member: "machineId:lab",
+  version: "21.1.0.4",
+  build: "0.0.3",
+}, wasm);
+
+try {
+  const batch = logs.push(chunk, Date.now());
+  console.log(batch.origin, batch.evidence);
+} finally {
+  logs.close();
+}
+```
+
+Each chunk can contain up to 16 KiB of newline-framed log input. After the host
+reports a connection loss or rotation gap, call `logs.interrupted(receivedAtMs)`
+before resuming at a fresh record. The browser decodes evidence locally.
+The host manages transport, source authorization, and reconciliation after a gap.
