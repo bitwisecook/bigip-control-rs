@@ -99,6 +99,24 @@ server through its client SSL profile to the certificate and the key, with no mo
 A link to an object that is not in the view raises BigIP::NotLoadedError. To see each link
 without an error, use the method +links+ of an object.
 
+== Collect a fleet TLS receipt
+
+{BigIP::TLSRollout.observe_serving}[rdoc-ref:BigIP::TLSRollout.observe_serving]
+collects a typed receipt for one approved path using its reviewed verification
+name and SNI. Calculate the approved trust revision with
+{BigIP::TLSRollout.serving_trust_revision}[rdoc-ref:BigIP::TLSRollout.serving_trust_revision].
+
+  proof = BigIP::TLSRollout.observe_serving(
+    request, path: path, endpoint: "192.0.2.10:443", ca_pem: ca_pem, timeout: 3
+  ) do |connection|
+    member, selector = read_serving_attribution(connection.local, connection.peer, connection.remaining)
+    BigIP::TLSRollout::Attribution.new(member: member, selector_digest: selector)
+  end
+
+Use independent appliance evidence and leave unknown fields unset. The block
+borrows the verified connection. The frozen receipt can be passed directly to
+{BigIP::TLSRollout.verify}[rdoc-ref:BigIP::TLSRollout.verify].
+
 == Verify a fleet TLS rollout
 
 Use {BigIP::TLSRollout.verify}[rdoc-ref:BigIP::TLSRollout.verify] with an approved

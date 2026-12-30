@@ -366,6 +366,27 @@ has a source diagnostic when kept in a partial view. Each file has an exact
 UTC `Time` or a typed unavailable reason. The report describes the configured
 file and any file-level expiry for a bundle.
 
+## Collect a fleet TLS receipt
+
+Use `BigIP::TLSRollout.observe_serving` with the reviewed request, one enrolled
+path, a literal listener socket address and PEM trust roots. When reviewing the
+request, compute the trust revision with `BigIP::TLSRollout.serving_trust_revision(ca_pem)`.
+The selected path determines the verification name and SNI.
+
+```ruby
+proof = BigIP::TLSRollout.observe_serving(
+  request, path: path, endpoint: "192.0.2.10:443", ca_pem: ca_pem, timeout: 3
+) do |connection|
+  # Read independent appliance evidence using this live tuple and budget.
+  member, selector = read_serving_attribution(connection.local, connection.peer, connection.remaining)
+  BigIP::TLSRollout::Attribution.new(member: member, selector_digest: selector)
+end
+```
+
+Leave either attribution field unset when it is unknown. The block borrows
+the verified socket on the current Ruby thread. The receipt is frozen, uses
+integer Unix seconds and can be passed directly to `BigIP::TLSRollout.verify`.
+
 ## Verify a fleet TLS rollout
 
 Use `BigIP::TLSRollout.verify` with the approved request, observed configuration

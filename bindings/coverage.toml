@@ -7248,7 +7248,12 @@ source = "bindings/js/adaptor/tls-serving.mts"
 fixture = "bindings/js/test/installed/tls-serving.mjs"
 manual = "bindings/js/typescript.html#collect-a-fleet-tls-receipt"
 
+[parity_contract.bindings.ruby]
+symbol = "BigIP::TLSRollout.observe_serving"
+source = "bindings/ruby/lib/bigip/adaptor/tls_rollout.rb"
+fixture = "bindings/ruby/test/transport/tls_serving_fixture.rb"
+manual = "bindings/ruby/docs/adaptor.html#collect-a-fleet-tls-receipt"
+
 [parity_contract.open]
-ruby = "Expose the typed collector through the native socket callback."
 tcl = "Expose the typed collector through the native socket callback."
 wasm = "Native TLS socket access is required. Browser clients can evaluate receipts through tls.verify-rollout."

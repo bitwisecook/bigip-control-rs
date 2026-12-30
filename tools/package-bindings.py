@@ -904,17 +904,23 @@ def ruby_package(package, scratch, env):
         executable = shutil.which(ruby, path=env["PATH"])
         if executable is None:
             raise RuntimeError(f"Ruby interpreter unavailable: {ruby}")
-        run(Path(executable).resolve(), "-w", BINDING / "ruby/test/adaptor/rrd_archive_test.rb",
-            env=dict(installed, PATH=""))
-        run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", "--keep-path", ruby, "-w",
+        # macOS system Ruby needs uname to initialize RubyGems. Clear PATH before loading the SDK fixture.
+        system_ruby = sys.platform == "darwin" and executable == "/usr/bin/ruby"
+        keep_path = ["--keep-path"] if system_ruby else []
+        rrd = BINDING / "ruby/test/adaptor/rrd_archive_test.rb"
+        if system_ruby:
+            run(executable, "-w", "-e", 'ENV["PATH"] = ""; load ARGV.shift', rrd, env=installed)
+        else:
+            run(Path(executable).resolve(), "-w", rrd, env=dict(installed, PATH=""))
+        run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", "--keep-path", executable, "-w",
             BINDING / "ruby/test/transport/tls_handshake_test.rb", env=installed)
-        interpreter = shutil.which(ruby)
-        # macOS system Ruby uses uname while loading RubyGems.
-        keep_path = ["--keep-path"] if sys.platform == "darwin" and interpreter == "/usr/bin/ruby" else []
+        interpreter = executable
         run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py", *keep_path, interpreter, "-w",
             BINDING / "ruby/test/adaptor/tcp_evidence_fixture.rb", env=installed)
         run(sys.executable, ROOT / "bindings/tests/test_tls_inspection.py", *keep_path, interpreter, "-w",
             BINDING / "ruby/test/transport/tls_inspection_fixture.rb", env=installed)
+        run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", *keep_path, "--serving",
+            executable, "-w", BINDING / "ruby/test/transport/tls_serving_fixture.rb", env=installed)
         run(ruby, "-w", BINDING / "ruby/test/transport/driver_test.rb", env=installed)
         run(sys.executable, ROOT / "bindings/tests/test_tmsh_change.py", "--", ruby, "-w",
             BINDING / "ruby/test/driver/tmsh_change_test.rb", env=installed)

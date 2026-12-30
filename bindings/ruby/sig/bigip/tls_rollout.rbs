@@ -79,6 +79,12 @@ module BigIP
       attr_accessor verified_name: String?
     end
 
+    class Attribution
+      def self.new: (?member: String?, ?selector_digest: String?) -> instance
+      attr_accessor member: String?
+      attr_accessor selector_digest: String?
+    end
+
     class Selection
       attr_reader path: Path
       attr_reader status: selection_status
@@ -93,6 +99,10 @@ module BigIP
       attr_reader selections: Array[Selection]
       def complete?: () -> bool
     end
+
+    def self.serving_trust_revision: (String ca_pem) -> String
+    def self.observe_serving: (Request request, path: Path, endpoint: String, ca_pem: String, timeout: Numeric)
+                             { (BigIP::TLS::Connection) -> Attribution } -> Handshake
 
     def self.verify: (Request request, inventory: Inventory, handshakes: Array[Handshake],
                       now: Integer) -> Verification

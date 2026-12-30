@@ -35,10 +35,9 @@ bool_field(VALUE record, const char *name)
 
 static const char *const selectors[] = { NULL, "sni", "default_profile", "irule", "ltm_policy" };
 
-static bigip_tls_serving_path
-path_record(arena *inputs, VALUE row)
+bigip_tls_serving_path
+ruby_tls_path(arena *inputs, VALUE path)
 {
-    VALUE path = field(row, "path");
     VALUE selector = field(path, "selector");
     if (!SYMBOL_P(selector)) rb_raise(rb_eTypeError, "selector must be a Symbol");
 
@@ -84,8 +83,8 @@ records(arena *inputs, VALUE array, size_t width, size_t *count)
     return arena_alloc(inputs, *count * width);
 }
 
-static bigip_tls_rollout_request
-read_request(arena *inputs, VALUE value)
+bigip_tls_rollout_request
+ruby_tls_request(arena *inputs, VALUE value)
 {
     VALUE array = field(value, "required");
     size_t count;
@@ -93,7 +92,7 @@ read_request(arena *inputs, VALUE value)
     for (size_t i = 0; i < count; ++i) {
         VALUE row = rb_ary_entry(array, (long) i);
         required[i] = (bigip_tls_required_selection) {
-            .path = path_record(inputs, row),
+            .path = ruby_tls_path(inputs, field(row, "path")),
             .selector_digest = text_field(inputs, row, "selector_digest", false),
             .verification_name = text_field(inputs, row, "verification_name", false),
             .trust_revision = text_field(inputs, row, "trust_revision", false),
@@ -120,7 +119,7 @@ read_inventory(arena *inputs, VALUE value)
     for (size_t i = 0; i < count; ++i) {
         VALUE row = rb_ary_entry(array, (long) i);
         selections[i] = (bigip_tls_configured_selection) {
-            .path = path_record(inputs, row),
+            .path = ruby_tls_path(inputs, field(row, "path")),
             .observed_at = time_field(row, "observed_at"),
             .selector_digest = text_field(inputs, row, "selector_digest", true),
             .leaf = optional_leaf(inputs, row),
@@ -143,7 +142,7 @@ read_proofs(arena *inputs, VALUE array, size_t *count)
         proofs[i] = (bigip_tls_handshake_proof) {
             .generation = text_field(inputs, row, "generation", false),
             .scope_revision = text_field(inputs, row, "scope_revision", false),
-            .path = path_record(inputs, row),
+            .path = ruby_tls_path(inputs, field(row, "path")),
             .serving_member = text_field(inputs, row, "serving_member", true),
             .observed_at = time_field(row, "observed_at"),
             .fresh_handshake = bool_field(row, "fresh_handshake"),
@@ -165,6 +164,29 @@ code_symbol(uint32_t code, const char *const *names, size_t size)
 }
 
 #define TLS_CODE(code, table) code_symbol((code), (table), sizeof(table) / sizeof((table)[0]))
+
+static VALUE
+copy_path(bigip_tls_serving_path path)
+{
+    return rb_ary_new_from_args(5, str(path.member), str(path.listener), TLS_CODE(path.selector, selectors),
+        str(path.selector_object), str(path.server_name));
+}
+
+VALUE
+ruby_tls_receipt(const bigip_tls_serving_receipt *receipt)
+{
+    bigip_tls_handshake_proof proof;
+    bigip_tls_rollout_leaf identity;
+    if (!bigip_tls_serving_receipt_get(receipt, &proof, &identity))
+        rb_raise(rb_eRuntimeError, "missing native TLS serving receipt");
+
+    VALUE leaf = proof.leaf == NULL ? Qnil :
+        rb_ary_new_from_args(2, str(proof.leaf->serial), str(proof.leaf->sha256));
+    return rb_ary_new_from_args(11, str(proof.generation), str(proof.scope_revision), copy_path(proof.path),
+        str(proof.serving_member), ULL2NUM(proof.observed_at), proof.fresh_handshake ? Qtrue : Qfalse,
+        leaf, str(proof.selector_digest), proof.chain_verified ? Qtrue : Qfalse,
+        str(proof.trust_revision), str(proof.verified_name));
+}
 
 static VALUE
 rollout_report(VALUE data)
@@ -194,9 +216,7 @@ rollout_report(VALUE data)
         bigip_tls_selection_verification entry;
         if (!bigip_tls_rollout_selection_at(report, i, &entry))
             rb_raise(rb_eRuntimeError, "missing TLS rollout selection");
-        VALUE path = rb_ary_new_from_args(5, str(entry.path.member), str(entry.path.listener),
-            TLS_CODE(entry.path.selector, selectors), str(entry.path.selector_object), str(entry.path.server_name));
-        rb_ary_push(selections, rb_ary_new_from_args(2, path, TLS_CODE(entry.status, statuses)));
+        rb_ary_push(selections, rb_ary_new_from_args(2, copy_path(entry.path), TLS_CODE(entry.status, statuses)));
     }
     return rb_ary_new_from_args(7, str(summary.generation), str(summary.reviewed_scope_revision),
         str(summary.observed_scope_revision), ULL2NUM(summary.evaluated_at), summary.complete ? Qtrue : Qfalse,
@@ -217,7 +237,7 @@ native_verify_tls_rollout(VALUE module, VALUE request, VALUE inventory, VALUE pr
     uint64_t time = cache_number(now, "now");
     arena *inputs;
     VALUE holder = arena_new(&inputs);
-    bigip_tls_rollout_request approved = read_request(inputs, request);
+    bigip_tls_rollout_request approved = ruby_tls_request(inputs, request);
     bigip_tls_configured_inventory configured = read_inventory(inputs, inventory);
     size_t count;
     const bigip_tls_handshake_proof *handshakes = read_proofs(inputs, proofs, &count);

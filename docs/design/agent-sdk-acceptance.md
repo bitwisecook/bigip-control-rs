@@ -426,11 +426,12 @@ approved roots. The callback supplies the independently observed physical
 member and selector digest. Return an unknown field if the required read
 does not establish it. Configuration evidence for `verify_rollout` still
 comes from a separate scoped inventory read. The convenience collector is
-available in Rust, C, C++, Go, Java, Kotlin, Node.js, Python and Swift.
+available in Rust, C, C++, Go, Java, Kotlin, Node.js, Python, Ruby and Swift.
 The Node adaptor exposes it to both [JavaScript](../../bindings/js/README.md#collect-a-fleet-tls-receipt)
 and [TypeScript](../../bindings/js/typescript.md#collect-a-fleet-tls-receipt).
-Ruby and Tcl currently expose the verified socket inspection and evaluator
-as separate operations.
+The [Ruby adaptor](../../bindings/ruby/docs/adaptor.md#collect-a-fleet-tls-receipt)
+collects it through a block on the verified socket. Tcl currently exposes
+socket inspection and fleet verification as separate operations.
 
 The native bindings expose the same scoped inspection in process. Installed
 loopback fixtures sent one HTTP HEAD over the verified session, matched the

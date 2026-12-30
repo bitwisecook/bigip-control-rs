@@ -224,6 +224,9 @@ VALUE view_differences(const bigip_view *view, VALUE owner);
 void define_view_methods(void);
 
 /* tls_rollout.c */
+bigip_tls_serving_path ruby_tls_path(arena *inputs, VALUE path);
+bigip_tls_rollout_request ruby_tls_request(arena *inputs, VALUE request);
+VALUE ruby_tls_receipt(const bigip_tls_serving_receipt *receipt);
 void define_tls_rollout_methods(void);
 
 /* tls_handshake.c */
