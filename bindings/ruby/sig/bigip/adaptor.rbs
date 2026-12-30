@@ -118,6 +118,7 @@ module BigIP
     def route: (String template, *untyped parameters, ?providers: Providers?, ?timeout: Numeric?) -> RestRoute
     def inventory: (authority: String, kind: String, partition: String, ?fields: Array[String],
                     ?page_size: Integer, ?max_rows: Integer, ?providers: Providers?, ?timeout: Numeric?) -> RestInventory
+    def inventory_snapshot: (Array[InventoryRequest] projections, ?providers: Providers?, ?timeout: Numeric?) -> InventorySnapshot
     def sample_rule_timing: (String | ObjectPath path, ?providers: Providers?, ?timeout: Numeric?) -> TimingSample
     def sample_connections: (Integer listener_port, ?providers: Providers?, ?timeout: Numeric?) -> ConnectionSample
     def lookup_connections: (Hash[:client | :listener | :translated_source | :origin, EndpointMatch] endpoints, max_rows: Integer, ?providers: Providers?, ?timeout: Numeric?) -> ConnectionLookupSample

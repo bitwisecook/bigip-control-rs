@@ -65,12 +65,13 @@ shows where the cache and selection rule are used.
 `driverCapabilities` shows which drivers the package has. A browser can
 [read a projected REST collection](#read-a-running-rest-projection) through a
 GET exchange provided by the host. The fixture and archive drivers load
-saved observations in process.
+saved observations in process. It can also
+[refresh selected inventory collections](#refresh-selected-inventory-collections).
 
 The archive driver reads the bytes of a saved configuration. Use the SDK's
 native drivers for these operations:
 
-- general iControl REST requests
+- arbitrary iControl REST requests and checked writes
 - remote tmsh commands
 - live samples of iRule timing
 - reads, checks and changes of a declared application
@@ -81,8 +82,8 @@ on fixtures that you supply.
 
 A transaction on a fixture device commits, reverts and recovers in the browser.
 Call `useBrowserClock` one time first, because the module has no clock of its own.
-A browser also cannot wait. Where a native host waits and tries again, the call
-ends with its problem, and `retry` tells when you can call again. A wait that is
+Synchronous fixture calls cannot wait for a retry. Where a native host waits
+and tries again, the call ends with its problem, and `retry` tells when you can call again. A wait that is
 not for a new try ends with `bigip.call.no-wait`.
 
 Use this module as the entry point of your browser bundler. It shows the driver
@@ -498,3 +499,64 @@ verification checks the host evidence against the selected origin and bytes.
 Appliance authentication and writer coordination are the host's responsibility.
 The helper makes no requests on its own. Aborting discards late captures,
 and the host owns cancellation of any acquisition it has started.
+
+## Refresh selected inventory collections
+
+On an existing `BrowserRestDriver`, call
+`driver.inventorySet(requests, NativeInventorySet, options)` to use the same
+verified member and origin as its other scoped reads.
+
+Use `BrowserInventorySet` for bounded, read-only iControl REST projections.
+Provide the management HTTPS origin and the expected physical member and
+software build from a trusted source. The browser must trust the origin's
+certificate, and the origin must allow the page's requests and authentication
+headers under CORS. Each request goes from the browser to the configured
+origin. The helper sends no telemetry.
+
+```javascript
+import init, { NativeInventorySet } from "bigip-control-wasm";
+import { BrowserInventorySet, inventoryRows } from "bigip-control-wasm/browser";
+
+await init();
+const pools = { kind: "ltm/pool", partition: "Common" };
+const listeners = { kind: "ltm/virtual", partition: "Common" };
+const set = await BrowserInventorySet.open(NativeInventorySet, managementOrigin, expectedMember, [
+  { authority: "site", ...pools, fields: ["description"] },
+  { authority: "site", ...listeners, fields: ["default-pool"] },
+], { token, signal });
+
+try {
+  await set.refresh([pools], { signal });
+  const snapshot = set.snapshot();
+  try {
+    const scan = snapshot.scan(pools.kind, pools.partition);
+    try {
+      const page = scan.page(50);
+      try {
+        console.log(inventoryRows(page), set.projection(listeners).readAtMilliseconds);
+      } finally {
+        page.free();
+      }
+    } finally {
+      scan.free();
+    }
+  } finally {
+    snapshot.free();
+  }
+} finally {
+  set.close();
+}
+```
+
+A batch publishes one revision after every scope succeeds. Duplicate scopes
+are read once. An empty selection makes no request. While a refresh is pending,
+local readers can still use the current revision. Failure and cancellation
+keep that revision. Scans and cursors retained by the caller remain tied to
+the snapshot they came from. Each projection records its own read time.
+Observations report objects visible to the authenticated account.
+
+The low-level Wasm API accepts a carrier callback for managed environments
+that already provide a trusted HTTPS exchange. It receives only origin-relative
+GET targets and an optional abort signal. Keep one authenticated origin, reject
+redirects, enforce body limits before decoding, and pass the signal through to
+the exchange. The packaged browser helper applies those controls automatically.

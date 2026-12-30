@@ -1,11 +1,15 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-use std::{collections::VecDeque, num::NonZeroUsize, sync::Mutex};
+use std::{
+    collections::VecDeque,
+    num::NonZeroUsize,
+    sync::{Arc, Mutex},
+};
 
 use bigip_adaptor::{
     codec::rest::{InventoryRequest, ManagedReads},
-    inventory::{ProjectedSnapshot, Query},
+    inventory::{InventoryScope, ProjectedInventorySet, ProjectedSnapshot, Query},
     projection::Projected,
 };
 use bigip_call::{Call, Class, Delivery, Problem};
@@ -382,6 +386,261 @@ fn inventory_snapshot_rejects_mixed_authorities_and_duplicate_keys() {
             .class,
         Class::Cancelled
     );
+}
+
+fn scopes() -> (InventoryRequest, InventoryRequest) {
+    (
+        InventoryRequest {
+            partition: "Shared".into(),
+            ..inventory()
+        },
+        InventoryRequest {
+            page_size: NonZeroUsize::new(3).unwrap(),
+            ..inventory()
+        },
+    )
+}
+
+fn named_collection(partition: &str, rows: &[(&str, u64)]) -> (u16, Value) {
+    let items = rows.iter().map(|(name, generation)| {
+        json!({
+            "name": name, "partition": partition, "fullPath": format!("/{partition}/Apps/{name}"),
+            "description": name, "generation": generation
+        })
+    }).collect();
+    (200, collection(Value::Array(items), rows.len()))
+}
+
+#[test]
+fn scoped_inventory_refresh_handles_create_rename_and_delete_without_widening() {
+    let initial = [("backend", 15), ("other", 7)];
+    let fixture = Fixture {
+        replies: Mutex::new(VecDeque::from([
+            named_collection("Shared", &[("stable", 4)]),
+            named_collection("Tenant", &initial),
+            named_collection(
+                "Tenant",
+                &[("backend", 15), ("other", 7), ("scratch-old", 1)],
+            ),
+            named_collection(
+                "Tenant",
+                &[("backend", 15), ("other", 7), ("scratch-new", 2)],
+            ),
+            named_collection("Tenant", &initial),
+        ])),
+        ..Fixture::default()
+    };
+    let call = Call::new();
+    let reader = ManagedReads::connect(&call, &fixture).unwrap();
+    let (shared, tenant) = scopes();
+    let shared_scope = InventoryScope::from(&shared);
+    let tenant_scope = InventoryScope::from(&tenant);
+    let mut inventory = ProjectedInventorySet::capture(&call, &reader, [tenant, shared]).unwrap();
+    let retained = inventory.projection(&shared_scope).unwrap();
+    let retained_at = retained.read_at;
+    let retained_rows = retained.observations.as_ptr();
+    let original = inventory.snapshot(&call).unwrap();
+    assert!(Arc::ptr_eq(&original, &inventory.snapshot(&call).unwrap()));
+    let query = Query {
+        kind: tenant_scope.kind.clone(),
+        partition: Some(tenant_scope.partition.clone()),
+        fields: None,
+    };
+    let original_scan = original.snapshot().scan(&call, query.clone()).unwrap();
+    let first = original_scan.page(&call, NonZeroUsize::MIN, None).unwrap();
+
+    let mut old = Arc::clone(&original);
+    for (old_name, new_name, generation) in [
+        (None, Some("scratch-old"), 1),
+        (Some("scratch-old"), Some("scratch-new"), 2),
+        (Some("scratch-new"), None, 0),
+    ] {
+        inventory
+            .refresh(
+                &call,
+                &reader,
+                &[tenant_scope.clone(), tenant_scope.clone()],
+            )
+            .unwrap();
+        let current = inventory.snapshot(&call).unwrap();
+        let current = current.snapshot();
+        assert_ne!(current.revision(), old.snapshot().revision());
+        assert_eq!(current.revision(), inventory.revision());
+        if let Some(name) = old_name {
+            let removed = ObjectRef::new("ltm/pool", &format!("/Tenant/Apps/{name}"));
+            assert!(current.view().observation(&removed).is_none());
+            assert!(old.snapshot().view().observation(&removed).is_some());
+        }
+        if let Some(name) = new_name {
+            let added = ObjectRef::new("ltm/pool", &format!("/Tenant/Apps/{name}"));
+            assert_eq!(
+                current
+                    .view()
+                    .observation(&added)
+                    .unwrap()
+                    .provenance
+                    .revision,
+                Some(generation)
+            );
+        }
+        let scan = current.scan(&call, query.clone()).unwrap();
+        assert!(!scan.is_complete());
+        let refreshed_at = inventory.projection(&tenant_scope).unwrap().read_at;
+        assert_eq!(scan.read_at(), Some(retained_at.min(refreshed_at)));
+        assert_eq!(
+            scan.page(&call, NonZeroUsize::MIN, first.next.as_ref())
+                .unwrap_err()
+                .class,
+            Class::Stale
+        );
+        let retained = inventory.projection(&shared_scope).unwrap();
+        assert_eq!(retained.read_at, retained_at);
+        assert_eq!(retained.observations.as_ptr(), retained_rows);
+        old = inventory.snapshot(&call).unwrap();
+    }
+    let requests = fixture.inventory_requests.lock().unwrap();
+    assert_eq!(requests.len(), 5);
+    assert!(requests[0].contains("%24filter=partition%20eq%20Shared"));
+    assert!(requests[1..].iter().all(|target| {
+        target.contains("%24filter=partition%20eq%20Tenant")
+            && target.contains("%24select=description%2CfullPath%2Cgeneration%2Cname%2Cpartition")
+    }));
+}
+
+#[test]
+fn a_failed_multi_scope_refresh_keeps_the_previous_view_and_revision() {
+    let fixture = Fixture {
+        replies: Mutex::new(VecDeque::from([
+            named_collection("Shared", &[("old", 1)]),
+            named_collection("Tenant", &[("old", 1)]),
+            named_collection("Shared", &[("new", 2)]),
+            (403, json!({"message": "refused"})),
+            named_collection("Shared", &[("new", 3)]),
+            named_collection("Tenant", &[]),
+        ])),
+        ..Fixture::default()
+    };
+    let call = Call::new();
+    let reader = ManagedReads::connect(&call, &fixture).unwrap();
+    let (shared, tenant) = scopes();
+    let selection = [InventoryScope::from(&tenant), InventoryScope::from(&shared)];
+    let mut set =
+        ProjectedInventorySet::capture(&call, &reader, [shared.clone(), tenant.clone()]).unwrap();
+    let original = set.snapshot(&call).unwrap();
+    assert_eq!(
+        set.refresh(&call, &reader, &selection).unwrap_err().class,
+        Class::Denied
+    );
+    assert!(Arc::ptr_eq(&original, &set.snapshot(&call).unwrap()));
+    assert_eq!(set.revision(), original.snapshot().revision());
+    assert_eq!(
+        set.projection(&selection[1]).unwrap().observations[0]
+            .provenance
+            .revision,
+        Some(1)
+    );
+
+    let unknown = InventoryScope {
+        partition: "Outside".into(),
+        ..selection[0].clone()
+    };
+    assert_eq!(
+        set.refresh(&call, &reader, &[selection[1].clone(), unknown])
+            .unwrap_err()
+            .code,
+        "bigip.inventory.scope"
+    );
+    let wrong = ManagedReads::pinned(
+        &fixture,
+        bigip_call::DeviceIdentity {
+            build: "different".into(),
+            ..reader.identity().clone()
+        },
+    );
+    assert_eq!(
+        set.refresh(&call, &wrong, &selection).unwrap_err().code,
+        "bigip.device.identity-changed"
+    );
+    let cancelled = Call::new();
+    cancelled.cancel();
+    assert_eq!(
+        set.refresh(&cancelled, &reader, &selection)
+            .unwrap_err()
+            .class,
+        Class::Cancelled
+    );
+    assert_eq!(
+        set.snapshot(&cancelled).unwrap_err().class,
+        Class::Cancelled
+    );
+    set.refresh(&call, &reader, &[]).unwrap();
+    assert_eq!(fixture.inventory_requests.lock().unwrap().len(), 4);
+    assert!(Arc::ptr_eq(&original, &set.snapshot(&call).unwrap()));
+
+    set.refresh(&call, &reader, &selection).unwrap();
+    assert_ne!(set.revision(), original.snapshot().revision());
+    assert_eq!(
+        set.projection(&InventoryScope::from(&tenant))
+            .unwrap()
+            .observations
+            .as_slice(),
+        &[]
+    );
+    assert_eq!(
+        set.projection(&InventoryScope::from(&shared))
+            .unwrap()
+            .observations[0]
+            .provenance
+            .revision,
+        Some(3)
+    );
+    assert_eq!(fixture.inventory_requests.lock().unwrap().len(), 6);
+}
+
+#[test]
+fn a_refresh_plan_rejects_empty_repeated_or_mixed_authority_scopes_before_reading() {
+    let fixture = Fixture::default();
+    let call = Call::new();
+    let reader = ManagedReads::connect(&call, &fixture).unwrap();
+    let (shared, tenant) = scopes();
+    let other_authority = InventoryRequest {
+        authority: "another-site".into(),
+        ..shared
+    };
+    for (requests, code) in [
+        (vec![], "bigip.inventory.scope"),
+        (
+            vec![tenant.clone(), tenant.clone()],
+            "bigip.inventory.scope",
+        ),
+        (vec![tenant, other_authority], "bigip.inventory.authority"),
+    ] {
+        let problem = ProjectedInventorySet::capture(&call, &reader, requests).unwrap_err();
+        assert_eq!(problem.code, code);
+    }
+    assert!(fixture.inventory_requests.lock().unwrap().is_empty());
+}
+
+#[test]
+fn a_scoped_refresh_rechecks_the_running_member_before_publication() {
+    let fixture = Fixture {
+        peer_changes: true,
+        replies: Mutex::new(VecDeque::from([
+            named_collection("Tenant", &[("old", 1)]),
+            named_collection("Tenant", &[("new", 2)]),
+        ])),
+        ..Fixture::default()
+    };
+    let call = Call::new();
+    let reader = ManagedReads::connect(&call, &fixture).unwrap();
+    let target = inventory();
+    let scope = InventoryScope::from(&target);
+    let mut set = ProjectedInventorySet::capture(&call, &reader, [target]).unwrap();
+    let before = set.snapshot(&call).unwrap();
+    let problem = set.refresh(&call, &reader, &[scope]).unwrap_err();
+    assert_eq!(problem.code, "bigip.device.identity-changed");
+    assert_eq!(problem.delivery, Delivery::Answered);
+    assert!(Arc::ptr_eq(&before, &set.snapshot(&call).unwrap()));
 }
 
 #[test]

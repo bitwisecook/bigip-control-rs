@@ -25,7 +25,8 @@
 enum {
     OP_OPEN = 1, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE,
     OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER, OP_PREPARED_COMMIT, OP_PREPARED_STOP,
-    OP_ADOPT, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_INVOKE, OP_INVOKE_DRIVERS, OP_FIND_RUN, OP_RUN_FOR_REQUEST,
+    OP_ADOPT, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_INVOKE, OP_INVOKE_DRIVERS, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SET, OP_INVENTORY_REFRESH,
+    OP_FIND_RUN, OP_RUN_FOR_REQUEST,
     OP_WORKLOAD_STATUS, OP_READINESS, OP_LICENSE, OP_FIRST_CONTACT, OP_NETWORK, OP_SOFTWARE,
     OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE, OP_RRD_HISTORY, OP_RRD_ARCHIVE
 };
@@ -60,6 +61,9 @@ typedef struct {
     bigip_rrd_dataset archive_dataset;
     size_t archive_limit;
     callback *archive_provider;
+    bigip_rest_inventory_request *inventory_requests;
+    size_t inventory_count;
+    bigip_inventory_scope *inventory_scopes;
     /* OP_LOAD */
     bigip_load_options load;
     uint64_t max_age_ms;
@@ -169,6 +173,23 @@ static void execute(job *self) {
         bigip_providers_free(providers);
         break;
     }
+    case OP_INVENTORY_SNAPSHOT:
+    case OP_INVENTORY_SET: {
+        bigip_providers *providers = NULL;
+        if (!job_providers(self, &providers)) return;
+        if (self->op == OP_INVENTORY_SET) {
+            self->result = bigip_driver_inventory_set(self->driver, providers, self->inventory_requests,
+                self->inventory_count, call, (bigip_inventory_set **)&self->out, error);
+        } else {
+            self->result = bigip_driver_inventory_snapshot_rest(self->driver, providers, self->inventory_requests,
+                self->inventory_count, call, (bigip_inventory_snapshot **)&self->out, error);
+        }
+        bigip_providers_free(providers);
+        break;
+    }
+    case OP_INVENTORY_REFRESH:
+        self->result = bigip_inventory_set_refresh(subject, self->inventory_scopes, self->inventory_count, call, error);
+        break;
     case OP_LOAD:
         self->result = bigip_device_load_kept(subject, &self->load, self->max_age_ms,
                                               (bigip_view **)&self->out, error);
@@ -306,6 +327,8 @@ static void job_free(napi_env env, job *self) {
     if (self->op == OP_RRD_HISTORY) bigip_rrd_sample_free(self->out);
     if (self->archive_provider != NULL) library_release(self->archive_provider);
     if (self->op == OP_RRD_ARCHIVE) bigip_rrd_archive_free(self->out);
+    if (self->op == OP_INVENTORY_SNAPSHOT) bigip_inventory_snapshot_free(self->out);
+    if (self->op == OP_INVENTORY_SET) bigip_inventory_set_free(self->out);
     arena_free(&self->texts);
     free(self);
 }
@@ -341,6 +364,9 @@ static napi_value job_value(napi_env env, job *self) {
         bigip_rrd_sample_free(out);
         if (value == NULL) return pair(env, refusal_value(env, "the native RRD history has no result"), NULL);
         break;
+    case OP_INVENTORY_SET: value = wrap(env, H_INVENTORY_SET, out); break;
+    case OP_INVENTORY_REFRESH: napi_get_undefined(env, &value); break;
+    case OP_INVENTORY_SNAPSHOT: value = wrap(env, H_INVENTORY_SNAPSHOT, out); break;
     case OP_LOAD: {
         /* The view keeps the native view for later operations against it. */
         value = view_value(env, out);

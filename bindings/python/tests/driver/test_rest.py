@@ -4,11 +4,15 @@ import json
 import os
 import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from threading import Event
 
 from bigip_control import Connection, InvalidError, Providers, RestDriver, TmshDriver
-from bigip_control.driver.rest import RRDDataset, RRDQuery, Response, Route, inventory, rrd_history
-from bigip_control.errors import IntegrityError
+from bigip_control.driver.rest import (
+    InventoryRequest, InventoryScope, RRDDataset, RRDQuery, Response, Route, inventory, inventory_set, inventory_snapshot, rrd_history,
+)
+from bigip_control.errors import BigipError, IntegrityError
 from bigip_control.transport import Exchange
 
 
@@ -169,6 +173,151 @@ class RestTests(unittest.TestCase):
         driver = RestDriver(Connection.exchange(HistoryAppliance(delay=0.5)))
         with self.assertRaises(TimeoutError):
             rrd_history(driver, memory_window(), timeout=0.05)
+
+    def test_snapshot_resolves_links_and_keeps_unseen_targets_unknown(self):
+        scope = "&%24filter=partition%20eq%20Common"
+        pools = ("/mgmt/tm/ltm/pool?%24select=description%2CfullPath%2Cgeneration%2Cname%2Cpartition"
+                 + scope + "&%24top=2&%24skip=0")
+        listeners = ("/mgmt/tm/ltm/virtual?%24select=fullPath%2Cgeneration%2Cname%2Cpartition%2Cpool"
+                     + scope + "&%24top=3&%24skip=0")
+
+        class SnapshotAppliance(Appliance):
+            def send(self, request):
+                if request.target == pools:
+                    body = {
+                        "kind": "tm:ltm:pool:poolcollectionstate", "totalItems": 1,
+                        "items": [{"name": "back", "partition": "Common", "fullPath": "/Common/back",
+                                   "generation": 9_007_199_254_740_993, "description": "backend"}],
+                    }
+                elif request.target == listeners:
+                    body = {
+                        "kind": "tm:ltm:virtual:virtualcollectionstate", "totalItems": 2,
+                        "items": [{"name": "front", "partition": "Common", "fullPath": "/Common/front",
+                                   "generation": 7, "pool": "/Common/back"},
+                                  {"name": "pending", "partition": "Common", "fullPath": "/Common/pending",
+                                   "generation": 9, "pool": "/Common/missing"}],
+                    }
+                else:
+                    return super().send(request)
+                self.requests.append((request.method, request.target))
+                return Response(200, (), json.dumps(body).encode())
+
+        peer = SnapshotAppliance()
+        driver = RestDriver(Connection.exchange(peer))
+        pool = InventoryRequest("site", "ltm/pool", "Common", ("description",), 2, 2)
+        virtual = InventoryRequest("site", "ltm/virtual", "Common", ("default-pool",), 3, 3)
+        snapshot = inventory_snapshot(driver, [pool, virtual])
+        self.assertEqual((snapshot.view.authority, snapshot.member, snapshot.version, snapshot.build),
+                         ("site", "machineId:lab", "21.1.0.4", "0.0.3"))
+        self.assertEqual(snapshot.read_at.tzinfo, timezone.utc)
+        self.assertEqual(len(snapshot.view.keys()), 3)
+        front = snapshot.view.get("ltm/virtual", "/Common/front").ref
+        pending = snapshot.view.get("ltm/virtual", "/Common/pending").ref
+        back = snapshot.view.get("ltm/pool", "/Common/back").ref
+        linked = snapshot.link(front, "default-pool")
+        self.assertEqual(linked.target.ref, back)
+        self.assertIsNone(linked.reason)
+        self.assertEqual(snapshot.view.observation(back).revision, 9_007_199_254_740_993)
+        for key, field in ((pending, "default-pool"), (front, "rules")):
+            result = snapshot.link(key, field)
+            self.assertIsNone(result.target)
+            self.assertEqual(result.reason, "not-loaded")
+        self.assertEqual(peer.requests, [("GET", pools), ("GET", listeners)])
+        with self.assertRaises(BigipError) as duplicate:
+            inventory_snapshot(driver, [pool, pool])
+        self.assertEqual(duplicate.exception.code, "bigip.inventory.duplicate")
+        requests = tuple(peer.requests)
+        scan = snapshot.scan("ltm/virtual", partition="Common", fields=())
+        all_fields = snapshot.scan("ltm/virtual")
+        self.assertTrue(scan.shares_revision(all_fields))
+        self.assertFalse(scan.has_coverage)
+        saved = snapshot.view
+        del driver, snapshot
+        self.assertEqual(saved.observation(back).field("description").value, "backend")
+        del saved
+
+        first = scan.page(1, timeout=1)
+        self.assertIsInstance(first.rows, tuple)
+        listener, = first.rows
+        self.assertEqual(listener.key, front)
+        self.assertEqual(listener.field("default-pool").state, "unread")
+        cursor = first.next
+        self.assertIsNotNone(cursor)
+        del first
+        with self.assertRaises(BigipError) as foreign:
+            all_fields.page(1, after=cursor)
+        self.assertEqual(foreign.exception.code, "bigip.inventory.continuation")
+        with self.assertRaises(ValueError):
+            scan.page(0, after=cursor)
+        with self.assertRaises(ValueError):
+            scan.page(1, after=cursor, timeout=-1)
+        second = scan.page(1, after=cursor)
+        self.assertEqual([row.key for row in second.rows], [pending])
+        self.assertIsNone(second.next)
+        self.assertEqual(all_fields.page(2).rows[0].field("default-pool").value, "/Common/back")
+        self.assertEqual(tuple(peer.requests), requests)
+
+    def test_scoped_refresh_keeps_the_revision_after_an_in_flight_timeout(self):
+        target = (
+            "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition"
+            "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0"
+        )
+        started = Event()
+        release = Event()
+
+        class RefreshAppliance(Appliance):
+            generation = 9_007_199_254_740_993
+            hold_next = False
+
+            def send(self, request):
+                if request.target != target:
+                    return super().send(request)
+                self.requests.append((request.method, request.target))
+                if self.hold_next:
+                    self.hold_next = False
+                    started.set()
+                    if not release.wait(10):
+                        raise RuntimeError("test did not release its held exchange")
+                body = {
+                    "kind": "tm:ltm:monitor:http:httpcollectionstate", "totalItems": 1,
+                    "items": [{"name": "probe", "partition": "Common", "fullPath": "/Common/probe",
+                               "generation": self.generation, "interval": 5}],
+                }
+                return Response(200, (), json.dumps(body).encode())
+
+        peer = RefreshAppliance()
+        retained = inventory_set(RestDriver(Connection.exchange(peer)), [
+            InventoryRequest("site", "ltm/monitor/http", "Common", ("interval",), 2, 2),
+        ])
+        scope = InventoryScope("ltm/monitor/http", "Common")
+        first = retained.snapshot()
+        projection = retained.projection(scope)
+        self.assertEqual((first.member, first.version, first.build, first.read_at),
+                         ("machineId:lab", "21.1.0.4", "0.0.3", projection.read_at))
+        old_scan = first.scan(scope.kind, partition=scope.partition)
+        retained.refresh([])
+        self.assertEqual(peer.requests, [("GET", target)])
+
+        peer.generation += 1
+        peer.hold_next = True
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            pending = executor.submit(retained.refresh, [scope], timeout=1)
+            try:
+                self.assertTrue(started.wait(5), "the refresh did not reach the native exchange")
+                with self.assertRaises(TimeoutError):
+                    pending.result(timeout=5)
+                preserved = retained.snapshot().scan(scope.kind, partition=scope.partition)
+                self.assertTrue(old_scan.shares_revision(preserved))
+            finally:
+                release.set()
+
+        retained.refresh([scope, scope])
+        new_scan = retained.snapshot().scan(scope.kind, partition=scope.partition)
+        self.assertFalse(old_scan.shares_revision(new_scan))
+        self.assertEqual(peer.requests, [("GET", target)] * 3)
+        del retained, first
+        self.assertEqual(old_scan.page(2).rows[0].revision, 9_007_199_254_740_993)
+        self.assertEqual(new_scan.page(2).rows[0].revision, 9_007_199_254_740_994)
 
     def test_the_limit_ends_the_wait(self):
         with self.assertRaises(TimeoutError):

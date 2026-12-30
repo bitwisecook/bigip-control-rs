@@ -22,8 +22,9 @@ static bool key_arg(napi_env env, const handle *device, napi_value value, arena 
         bigip_key *owner = *key;
         *key = NULL;
         const bigip_result result =
-            owner == NULL ? bigip_device_key(device->ptr, parts[i], parts[i + 1], key, error)
-                          : bigip_key_part(owner, parts[i], parts[i + 1], key, error);
+            owner != NULL ? bigip_key_part(owner, parts[i], parts[i + 1], key, error)
+            : device != NULL ? bigip_device_key(device->ptr, parts[i], parts[i + 1], key, error)
+                             : bigip_key_new(parts[i], parts[i + 1], key, error);
         bigip_key_free(owner);
         if (result != BIGIP_SUCCEEDED)
             return true;

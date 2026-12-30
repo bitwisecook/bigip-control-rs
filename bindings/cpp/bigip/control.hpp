@@ -963,6 +963,8 @@ public:
 private:
     friend class View;
     friend class RestInventory;
+    friend class InventorySnapshot;
+    friend class InventoryPage;
     friend struct detail::Handles;
     Observation(const bigip_observation *observation, const bigip_view *view) noexcept
         : observation_(observation), view_(view) {}
@@ -2659,6 +2661,7 @@ class DeclaredPlan;
 class RestResponse;
 struct InventoryRequest;
 class RestInventory;
+class InventorySet;
 class TmshQuery;
 class TmshWriter;
 struct ConnectionSample;
@@ -2809,6 +2812,9 @@ public:
                          const Query &query = {}, const RequestOptions &options = {}) const;
     /** Reads selected running fields from one REST collection within a row budget. */
     RestInventory inventory(const InventoryRequest &request, const RequestOptions &options = {}) const;
+    /** Captures a fixed plan on this REST connection for scoped refresh. */
+    InventorySet inventory_set(const std::vector<InventoryRequest> &requests,
+                               const RequestOptions &options = {}) const;
     /**
      * Reads the timing counters of an iRule through iControl REST. If the device changes during the
      * read, it throws integrity_error. See @ref cpp_sample_timing_example.

@@ -442,6 +442,116 @@ uint64_t bigip_rest_inventory_read_at_ms(const bigip_rest_inventory *inventory);
 size_t bigip_rest_inventory_count(const bigip_rest_inventory *inventory);
 /** A borrowed observation, valid while the inventory is alive, or NULL. */
 const bigip_observation *bigip_rest_inventory_at(const bigip_rest_inventory *inventory, size_t index);
+/** An immutable discovery snapshot assembled from projected REST captures. */
+typedef struct bigip_inventory_snapshot bigip_inventory_snapshot;
+typedef struct bigip_inventory_set bigip_inventory_set;
+
+/** An exact collection in the set's original plan. */
+typedef struct {
+    const char *kind;
+    const char *partition;
+} bigip_inventory_scope;
+
+/** Captures distinct collections from one REST member and retains the connection.
+ * The driver and providers can be freed once this call returns. Free the set with
+ * bigip_inventory_set_free(). Existing snapshots and projections own their evidence.
+ */
+bigip_result bigip_driver_inventory_set(const bigip_driver *driver, const bigip_providers *providers,
+                                        const bigip_rest_inventory_request *requests, size_t count,
+                                        const bigip_call *call, bigip_inventory_set **set, bigip_error **error);
+void bigip_inventory_set_free(const bigip_inventory_set *set);
+
+/** Refreshes exactly the named scopes. Repeated scopes are read once.
+ * An empty input does no I/O. Failed or cancelled refreshes leave the prior revision
+ * intact. Overlapping calls on a busy set fail. Keep the set alive during every call.
+ */
+bigip_result bigip_inventory_set_refresh(const bigip_inventory_set *set, const bigip_inventory_scope *scopes,
+                                         size_t count, const bigip_call *call, bigip_error **error);
+
+/** Returns an owned immutable snapshot of the current revision without device I/O. */
+bigip_result bigip_inventory_set_snapshot(const bigip_inventory_set *set, const bigip_call *call,
+                                          bigip_inventory_snapshot **snapshot, bigip_error **error);
+
+/** Returns an owned copy of one retained collection without device I/O. */
+bigip_result bigip_inventory_set_projection(const bigip_inventory_set *set, const bigip_inventory_scope *scope,
+                                            bigip_rest_inventory **inventory, bigip_error **error);
+
+
+/** Assemble captures from one authority and one physical member/build, without I/O.
+ * Captures keep their ownership. The snapshot can outlive every input.
+ * A repeated object key or conflicting source is an error.
+ */
+bigip_result bigip_inventory_snapshot_new(const bigip_rest_inventory *const *captures, size_t count,
+                                           const bigip_call *call, bigip_inventory_snapshot **snapshot,
+                                           bigip_error **error);
+/** Capture related projections in one cancellable wait. */
+bigip_result bigip_driver_inventory_snapshot_rest(const bigip_driver *driver, const bigip_providers *providers,
+                                                   const bigip_rest_inventory_request *requests, size_t count,
+                                                   const bigip_call *call, bigip_inventory_snapshot **snapshot,
+                                                   bigip_error **error);
+void bigip_inventory_snapshot_free(const bigip_inventory_snapshot *snapshot);
+const char *bigip_inventory_snapshot_member(const bigip_inventory_snapshot *snapshot);
+const char *bigip_inventory_snapshot_version(const bigip_inventory_snapshot *snapshot);
+const char *bigip_inventory_snapshot_build(const bigip_inventory_snapshot *snapshot);
+/** Start of the oldest capture in Unix milliseconds. Zero for NULL. */
+uint64_t bigip_inventory_snapshot_read_at_ms(const bigip_inventory_snapshot *snapshot);
+/** A borrowed immutable view. Do not free it separately. The snapshot gives no coverage. */
+const bigip_view *bigip_inventory_snapshot_view(const bigip_inventory_snapshot *snapshot);
+typedef enum {
+    BIGIP_INVENTORY_LINK_RESOLVED,
+    BIGIP_INVENTORY_LINK_NOT_CONFIGURED,
+    BIGIP_INVENTORY_LINK_NOT_FOUND,
+    BIGIP_INVENTORY_LINK_NOT_LOADED,
+} bigip_inventory_link;
+
+/** Follow a direct catalogue field in the same snapshot, without I/O.
+ * Both outputs are optional. A resolved observation borrows the snapshot.
+ * An unresolved link succeeds with a reason and a NULL observation.
+ */
+bigip_result bigip_inventory_snapshot_link(const bigip_inventory_snapshot *snapshot,
+                                            const bigip_key *source, const char *field,
+                                            const bigip_observation **observation, bigip_inventory_link *reason,
+                                            bigip_error **error);
+/** One indexed query over a pinned inventory snapshot. */
+typedef struct bigip_inventory_scan bigip_inventory_scan;
+/** A batch of projected observations. */
+typedef struct bigip_inventory_page bigip_inventory_page;
+/** A continuation tied to exactly one scan. */
+typedef struct bigip_inventory_cursor bigip_inventory_cursor;
+
+typedef struct {
+    const char *kind; /**< A concrete catalogue kind. */
+    const char *partition; /**< NULL includes every observed partition. */
+    const char *const *fields; /**< NULL is legal for zero fields. */
+    size_t field_count;
+    bool project_fields; /**< False keeps all fields. True with zero fields keeps identity and provenance. */
+} bigip_inventory_query;
+
+/** Index a local query. The resulting scan can outlive the snapshot. */
+bigip_result bigip_inventory_snapshot_scan(const bigip_inventory_snapshot *snapshot,
+                                            const bigip_inventory_query *request, const bigip_call *call,
+                                            bigip_inventory_scan **scan, bigip_error **error);
+void bigip_inventory_scan_free(const bigip_inventory_scan *scan);
+/** True when the source proved coverage of this query's collection. */
+bool bigip_inventory_scan_has_coverage(const bigip_inventory_scan *scan);
+/** The two scans share exactly the same pinned revision. */
+bool bigip_inventory_scans_share_revision(const bigip_inventory_scan *first, const bigip_inventory_scan *second);
+
+/** Read at most limit observations. NULL starts at the beginning.
+ * A failed or cancelled page leaves the prior cursor usable.
+ */
+bigip_result bigip_inventory_scan_page(const bigip_inventory_scan *scan, size_t limit,
+                                      const bigip_inventory_cursor *after, const bigip_call *call,
+                                      bigip_inventory_page **page, bigip_error **error);
+void bigip_inventory_page_free(const bigip_inventory_page *page);
+size_t bigip_inventory_page_count(const bigip_inventory_page *page);
+/** A borrowed observation valid while the page is alive. Query named parts separately. */
+const bigip_observation *bigip_inventory_page_at(const bigip_inventory_page *page, size_t index);
+/** A borrowed cursor valid while the page is alive, or NULL on exhaustion. */
+const bigip_inventory_cursor *bigip_inventory_page_next(const bigip_inventory_page *page);
+/** Copy a cursor to keep it after freeing its page. */
+bigip_inventory_cursor *bigip_inventory_cursor_copy(const bigip_inventory_cursor *cursor);
+void bigip_inventory_cursor_free(const bigip_inventory_cursor *cursor);
 /** A transaction: a draft bound to a device and its journal. */
 typedef struct bigip_transaction bigip_transaction;
 /** A preview: the changes, the units and the blockers. */

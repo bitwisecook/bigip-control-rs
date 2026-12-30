@@ -4,6 +4,8 @@
 import { persistenceCountOf, persistenceInput } from "./adaptor/persistence.mjs";
 import type { PersistenceCount, PersistenceQuery } from "./adaptor/persistence.mjs";
 import { argumentError, isBigipError, localError, makeError } from "./adaptor/errors.mjs";
+import { BrowserInventorySet } from "./browser-inventory.mjs";
+import type { BrowserInventoryModule } from "./browser-inventory.mjs";
 import { readProjectedInventory } from "./driver/browser-inventory.mjs";
 import type { WasmInventoryModule } from "./driver/browser-inventory.mjs";
 import type { InventoryRequest, RestInventory } from "./driver/inventory.mjs";
@@ -111,6 +113,13 @@ export class BrowserRestDriver {
         return this.#fetch(target, headers, stop);
       },
     });
+  }
+
+  /** Captures a fixed plan for later scoped refreshes on the configured appliance. */
+  inventorySet<Snapshot>(
+    requests: readonly InventoryRequest[], module: BrowserInventoryModule<Snapshot>, options: BrowserLookupOptions = {},
+  ): Promise<BrowserInventorySet<Snapshot>> {
+    return BrowserInventorySet.open(module, this.#origin, this.#device, requests, options);
   }
 
   async #exchange(

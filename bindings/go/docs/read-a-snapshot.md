@@ -93,3 +93,74 @@ time to identify the source. Go owns the observations, so they remain
 readable after the connection closes. Use the rows for discovery. A checked
 change needs fresh evidence from the adaptor, and a missing row does not
 establish absence.
+
+### Inspect related captures in one snapshot
+
+Call `InventorySnapshot` on the native REST driver with a projection for
+each collection. Include `default-pool` in the listener projection, then
+follow it against the captured pool observations.
+
+```go
+snapshot, err := driver.InventorySnapshot(ctx, native.Providers{},
+    native.InventoryRequest{
+        Authority: "site", Kind: "ltm/virtual", Partition: "Common",
+        Fields: []string{"default-pool"}, PageSize: 100, MaxRows: 1000,
+    },
+    native.InventoryRequest{
+        Authority: "site", Kind: "ltm/pool", Partition: "Common",
+        Fields: []string{"description"}, PageSize: 100, MaxRows: 1000,
+    },
+)
+if err != nil {
+    return err
+}
+defer snapshot.Close()
+
+pool, reason, err := snapshot.Link(
+    native.Key{Kind: "ltm/virtual", Name: "/Common/front"}, "default-pool",
+)
+```
+
+Check `err` before using the result. If the pool was outside the captured
+scope, `pool` is nil and `reason` is `native.NotLoaded`. Both link and
+keyed lookups use the same local view. The collections may have been read at
+different times. Duplicate keys, conflicting authorities, and changed
+physical identity or build cause the snapshot assembly to fail.
+
+Use `Member`, `Version`, `Build`, and `ReadAt` for source provenance.
+Closing the snapshot releases link resolution, while the copied observations
+remain readable.
+
+### Page through captured observations
+
+`Scan` indexes the same pinned view. Its pages and coverage checks are local.
+A nil `Fields` slice keeps all observed fields and an empty slice keeps identity
+and provenance. `HasCoverage` reports whether the source proved coverage.
+A nil next cursor marks only the end of this scan.
+
+```go
+scan, err := snapshot.Scan(ctx, native.InventoryQuery{
+    Kind: "ltm/virtual", Partition: "Common", Fields: []string{"default-pool"},
+})
+if err != nil {
+    return err
+}
+defer scan.Close()
+
+page, err := scan.Page(ctx, 100, nil)
+if err != nil {
+    return err
+}
+if page.Next != nil {
+    defer page.Next.Close()
+    nextPage, err := scan.Page(ctx, 100, page.Next)
+    if err != nil {
+        return err
+    }
+    fmt.Println(len(nextPage.Rows))
+}
+```
+
+A scan can outlive its snapshot. Each page owns its copied rows. A cursor can
+only resume its original scan, even if another scan shares the same revision.
+If a page call is cancelled, reuse the cursor with a fresh context.

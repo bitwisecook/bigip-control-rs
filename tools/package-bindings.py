@@ -277,7 +277,7 @@ def c_package(package, scratch, env):
 
         for test in ("adaptor/adaptor_test", "model/kinds_test", "secret/secrets_test", "transport/driver_test"):
             build(f"tests/{test}.{extension}")
-            run(binary, env=env)
+            run(binary, env=offline_env if test == "transport/driver_test" else env)
         build(f"tests/errors/errors_test.{extension}")
         check_error_table(folder, binary, env=env)
         build(f"tests/driver/error_matrix.{extension}")
@@ -657,6 +657,8 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         shutil.copy(BINDING / "wasm/examples/adaptor/archive.mjs", archive_example)
         run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "node",
             BINDING / "wasm/test/adaptor/archive.mjs", entry, browser, archive_example.as_uri(), env=env)
+        run("node", BINDING / "wasm/test/adaptor/projected-inventory.mjs", entry, browser, env=env)
+        run("node", BINDING / "wasm/test/driver/inventory-refresh.mjs", entry, browser, env=env)
         run("node", BINDING / "wasm/test/adaptor/statistics.mjs", entry, browser, env=env)
         run("node", BINDING / "wasm/test/adaptor/logs.mjs", entry, browser, env=env)
         run("node", BINDING / "wasm/test/adaptor/rrd-history.mjs", entry, browser, env=env)

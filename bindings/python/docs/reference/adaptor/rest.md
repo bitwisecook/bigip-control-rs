@@ -119,3 +119,77 @@ Synchronous callbacks can run on a worker thread. A cancelled wait or a
 synchronous timeout prevents publication and the SDK closes the stream once
 the active callback returns. Bound the provider's I/O and keep the asyncio
 loop running until asynchronous cleanup finishes.
+
+### Inspect related captures in one snapshot
+
+Call `inventory_snapshot` with a projection for each collection. Include
+`default-pool` in the listener projection, then follow it against the captured
+pools.
+
+```python
+from bigip_control.driver.rest import InventoryRequest, inventory_snapshot
+
+snapshot = inventory_snapshot(driver, [
+    InventoryRequest("site", "ltm/virtual", "Common", ("default-pool",)),
+    InventoryRequest("site", "ltm/pool", "Common", ("description",)),
+])
+listener = snapshot.view.get("ltm/virtual", "/Common/front")
+if listener is not None:
+    link = snapshot.link(listener.ref, "default-pool")
+    if link.target is not None:
+        print(link.target.name)
+```
+
+`snapshot.view` owns the same captured observations and supports typed object
+lookups. If the pool was outside the capture, the link has no target and its
+reason is `not-loaded`. The view and link lookups send no requests. Use
+`member`, `version`, `build`, and `read_at` to identify the source and oldest
+capture time. Duplicate keys, conflicting authorities, and changed member or
+build cause assembly to fail.
+
+
+## Page a captured inventory
+
+Index a local query on the snapshot. Omitting `fields` preserves all observed
+fields. An empty sequence keeps identity and provenance.
+
+```python
+scan = snapshot.scan("ltm/virtual", partition="Common", fields=("default-pool",))
+page = scan.page(100)
+for row in page.rows:
+    print(row.key.name, row.field("default-pool").value)
+
+if page.next is not None:
+    following = scan.page(100, after=page.next)
+```
+
+A scan can outlive the snapshot. Pages contain owned observations. A cursor can
+resume only its original scan, even when two scans share a revision. A `None`
+continuation marks exhaustion of the local scan.
+Check `scan.has_coverage` separately to see whether the source proved coverage.
+A timed-out page leaves its input cursor usable for retry.
+
+## Refresh selected inventory collections
+
+Use `inventory_set` to capture a fixed plan on one REST member. Call
+`refresh` with the exact kinds and partitions affected by an audit event. It
+rereads those collections with the original field projections and row budgets,
+then publishes one revision. A failed or timed-out refresh leaves the previous
+revision available.
+
+```python
+from bigip_control.driver.rest import InventoryRequest, InventoryScope, inventory_set
+
+captured = inventory_set(driver, [
+    InventoryRequest("east-a", "ltm/pool", "Common", ("description",)),
+])
+scope = InventoryScope("ltm/pool", "Common")
+captured.refresh([scope], timeout=3)
+snapshot = captured.snapshot()
+pool_capture = captured.projection(scope)
+```
+
+`snapshot` opens an immutable view for local scans and links. `projection`
+returns one collection's retained observations and original capture time.
+Both operations are local. Earlier snapshots, scans and projections can
+outlive the set. Each continuation belongs to the scan that produced it.

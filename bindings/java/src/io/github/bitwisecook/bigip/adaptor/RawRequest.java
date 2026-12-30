@@ -4,6 +4,7 @@
 package io.github.bitwisecook.bigip.adaptor;
 
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 /** Runs one raw request of a driver. Only the packages of this binding use it. */
 public final class RawRequest {
@@ -48,6 +49,18 @@ public final class RawRequest {
      * @return the request completion
      */
     public static <T> CompletableFuture<T> start(Providers providers, Work<T> work) {
+        return start(providers, work, value -> {});
+    }
+
+    /**
+     * Starts a request with an owned result.
+     * @param <T> result type
+     * @param providers secrets and credentials
+     * @param work native work
+     * @param discard releases a result when cancellation wins the race
+     * @return the request completion
+     */
+    public static <T> CompletableFuture<T> start(Providers providers, Work<T> work, Consumer<T> discard) {
         return NativeCall.start(NativeCall.DIRECT, call -> {
             long pointer = providers.openWithoutJournal();
             try {
@@ -55,6 +68,6 @@ public final class RawRequest {
             } finally {
                 Native.providersFree(pointer);
             }
-        });
+        }, discard);
     }
 }

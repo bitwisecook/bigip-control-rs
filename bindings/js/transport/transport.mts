@@ -3,12 +3,13 @@
 
 // The drivers over a connection. RestDriver and TmshDriver also have the raw operations, which need no adaptor.
 
-import { waitDriver, waitRrdHistory } from "../adaptor/drivers.mjs";
+import { wait } from "../adaptor/call.mjs";
+import { overInventory, overInventorySet, SETTINGS, waitDriver, waitRrdHistory } from "../adaptor/drivers.mjs";
 import type { DriverSettings } from "../adaptor/drivers.mjs";
 import { rangeError } from "../adaptor/errors.mjs";
 import type { DriverOptions } from "../adaptor/run.mjs";
-import { inventoryOf, inventorySelection } from "../driver/inventory.mjs";
-import type { InventoryRequest, RestInventory } from "../driver/inventory.mjs";
+import { inventoryCaptures, inventoryDocument, inventoryOf, inventorySelection, inventorySnapshotOf, inventorySetOf } from "../driver/inventory.mjs";
+import type { InventoryRequest, InventorySet, InventorySnapshot, RestInventory } from "../driver/inventory.mjs";
 import type { RrdQuery, RrdSample } from "../driver/rrd.mjs";
 import { applicationsOf, checkOf, declaredPath, readOf } from "../driver/declared.mjs";
 import type {
@@ -104,6 +105,21 @@ export class RestDriver extends ConnectedDriver {
    */
   async lookupConnections(query: ConnectionLookup, options?: DriverOptions): Promise<ConnectionLookupSample> {
     return waitDriver(this, "connection_lookup", lookupInput(query), options, connectionLookupOf);
+  }
+
+  /** Read one projection as a portable document for an offline SDK consumer. */
+  async inventoryDocument(request: InventoryRequest, options?: DriverOptions): Promise<string> {
+    return waitDriver(this, "rest_inventory", inventorySelection(request), options, inventoryDocument);
+  }
+
+  /** Capture a retained inventory set in one cancellable native wait. */
+  async inventorySet(requests: readonly InventoryRequest[], options?: DriverOptions): Promise<InventorySet> {
+    return wait(options, overInventorySet(this, inventoryCaptures(requests), options), inventorySetOf, SETTINGS);
+  }
+
+  /** Capture immutable projected inventory for a single revision. */
+  async inventorySnapshot(requests: readonly InventoryRequest[], options?: DriverOptions): Promise<InventorySnapshot> {
+    return wait(options, overInventory(this, inventoryCaptures(requests), options), inventorySnapshotOf, SETTINGS);
   }
 
   /** Read selected configuration fields and generations for discovery. */

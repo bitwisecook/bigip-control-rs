@@ -64,3 +64,87 @@ oo::class create ::bigip::RestRoute {
         } $verb]
     }
 }
+
+# One bounded projection for inventory_snapshot.
+proc ::bigip::inventory_request {authority kind partition args} {
+    set options [::bigip::_options $args {-fields {} -page_size 100 -max_rows 1000}]
+    return [list $authority $kind $partition [dict get $options -fields] \
+        [dict get $options -page_size] [dict get $options -max_rows]]
+}
+
+# Pin related projections from the same verified member in one wait.
+oo::define ::bigip::RestDriver method inventory_snapshot {projections args} {
+    set options [::bigip::_options $args {-providers {} -timeout 0}]
+    set providers [dict remove [::bigip::_providers [dict get $options -providers]] journal]
+    set handle [my Native inventory_snapshot $providers $projections [dict get $options -timeout]]
+    return [::bigip::InventorySnapshot new $handle]
+}
+
+# Capture a fixed plan and retain its native REST connection.
+oo::define ::bigip::RestDriver method inventory_set {projections args} {
+    set options [::bigip::_options $args {-providers {} -timeout 0}]
+    set providers [dict remove [::bigip::_providers [dict get $options -providers]] journal]
+    return [::bigip::InventorySet new [my Native inventory_set $providers $projections [dict get $options -timeout]]]
+}
+
+oo::class create ::bigip::InventorySet {
+    superclass ::bigip::adaptor::Handle
+
+    # A scope is a list of the catalogue kind and the exact partition.
+    method refresh {scopes args} {
+        set options [::bigip::_options $args {-timeout 0}]
+        my Native inventory_refresh_set $scopes [dict get $options -timeout]
+    }
+
+    method snapshot {args} {
+        set options [::bigip::_options $args {-timeout 0}]
+        return [::bigip::InventorySnapshot new [my Native inventory_snapshot_set [dict get $options -timeout]]]
+    }
+
+    method projection {scope} {my Native inventory_projection_set $scope}
+}
+
+oo::class create ::bigip::InventorySnapshot {
+    superclass ::bigip::adaptor::Handle
+
+    method identity {} {my Native inventory_identity}
+    method observation {key} {my Native inventory_observation $key}
+    method link {key field} {my Native inventory_link $key $field}
+
+    # Omit -fields for all observed fields. An empty list projects identity and provenance only.
+    method scan {kind args} {
+        set options [::bigip::_options $args {-partition {} -fields {} -timeout 0}]
+        set handle [my Native inventory_scan $kind [dict get $options -partition] [dict exists $args -fields] \
+            [dict get $options -fields] [dict get $options -timeout]]
+        return [::bigip::InventoryScan new $handle]
+    }
+}
+
+# Destruction releases each handle independently of the snapshot and page.
+oo::class create ::bigip::InventoryCursor {
+    superclass ::bigip::adaptor::Handle
+}
+
+oo::class create ::bigip::InventoryScan {
+    superclass ::bigip::adaptor::Handle
+
+    method coverage {} {my Native inventory_coverage}
+    method shares_revision {other} {
+        my Native inventory_revision [::bigip::_handle_of $other ::bigip::InventoryScan scan]
+    }
+
+    # Returns a dictionary with owned rows and an optional cursor command.
+    method page {limit args} {
+        set options [::bigip::_options $args {-after {} -timeout 0}]
+        set cursor [dict get $options -after]
+        if {$cursor ne {}} {
+            set cursor [::bigip::_handle_of $cursor ::bigip::InventoryCursor cursor]
+        }
+        set page [my Native inventory_page $limit $cursor [dict get $options -timeout]]
+        set next [dict get $page next]
+        if {$next ne {}} {
+            dict set page next [::bigip::InventoryCursor new $next]
+        }
+        return $page
+    }
+}

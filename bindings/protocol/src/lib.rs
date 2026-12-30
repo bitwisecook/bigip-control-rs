@@ -40,6 +40,7 @@ pub mod logs;
 pub mod model;
 pub mod observation;
 pub mod onboarding;
+pub mod projected_inventory;
 mod read_error;
 mod rrd;
 pub use read_error::ReadError;

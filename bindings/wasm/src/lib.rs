@@ -7,9 +7,7 @@ mod connection_lookup;
 mod front;
 mod inventory;
 mod logs;
-
-pub use inventory::NativeInventoryScan;
-pub use logs::NativeLogReader;
+mod projected_inventory_read;
 mod rrd_archive;
 
 use bigip_control::Report;
@@ -17,10 +15,14 @@ use wasm_bindgen::prelude::*;
 
 pub use connection_lookup::{lookup_connections, persistence_count};
 pub use front::{
-    NativeAdaptor, NativeDevice, NativeDriver, NativeDrivers, NativeFixture, NativeKey,
-    NativeOutcome, NativeRun, NativeTransaction, NativeView, SavedTmstat, use_browser_clock,
+    NativeAdaptor, NativeDevice, NativeDriver, NativeDrivers, NativeFixture, NativeInventoryCursor,
+    NativeInventoryPage, NativeInventoryScan, NativeKey, NativeOutcome, NativeProjectedSnapshot,
+    NativeRun, NativeTransaction, NativeView, SavedTmstat, use_browser_clock,
 };
 
+pub use inventory::NativeInventorySet;
+pub use logs::NativeLogReader;
+pub use projected_inventory_read::NativeProjectedInventoryRead;
 pub use rrd_archive::verify_rrd_archive;
 
 fn js_error(error: impl std::error::Error) -> JsError {

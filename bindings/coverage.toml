@@ -5888,6 +5888,229 @@ fixture = "bindings/wasm/test/driver/inventory.mjs"
 manual = "bindings/wasm/README.html#read-a-running-rest-projection"
 
 [[parity_contract]]
+id = "adaptor.projected-snapshot"
+layer = "Adaptor"
+rust = "rust:inventory::ProjectedSnapshot"
+scope = "Combine projected captures of the same member and inspect their objects and direct links in one immutable view, with missing scope left unresolved."
+owner = "SDK observation integration"
+
+[parity_contract.open]
+java = "Expose the owned snapshot and direct links through JNI."
+kotlin = "Wrap the JNI snapshot and direct links in Kotlin."
+
+[parity_contract.bindings.rust]
+symbol = "ProjectedSnapshot::new"
+source = "crates/adaptor/src/inventory.rs"
+fixture = "crates/adaptor/tests/managed_rest.rs"
+
+[parity_contract.bindings.c]
+symbol = "bigip_inventory_snapshot_new"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/transport/driver_test.c"
+
+[parity_contract.bindings.cpp]
+symbol = "InventorySnapshot::from"
+source = "bindings/cpp/bigip/driver.hpp"
+fixture = "bindings/cpp/tests/transport/driver_test.cpp"
+
+[parity_contract.bindings.go]
+symbol = "RestDriver.InventorySnapshot"
+source = "bindings/go/adaptor/native/inventory.go"
+fixture = "bindings/go/adaptor/native/raw_test.go"
+
+[parity_contract.bindings.swift]
+symbol = "RestDriver.inventorySnapshot(_:providers:)"
+source = "bindings/swift/Sources/BigipAdaptor/RestInventory.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/RestInventoryTests.swift"
+
+[parity_contract.bindings.python]
+symbol = "rest.inventory_snapshot"
+source = "bindings/python/python/bigip_control/driver/rest.py"
+fixture = "bindings/python/tests/driver/test_rest.py"
+
+[parity_contract.bindings.javascript]
+symbol = "InventorySnapshot"
+source = "bindings/js/native/inventory.c"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+
+[parity_contract.bindings.typescript]
+symbol = "InventorySnapshot"
+source = "bindings/js/driver/inventory.mts"
+fixture = "bindings/js/test/transport/inventory.types.mts"
+
+[parity_contract.bindings.ruby]
+symbol = "RestDriver#inventory_snapshot"
+source = "bindings/ruby/lib/bigip/adaptor/inventory.rb"
+fixture = "bindings/ruby/test/transport/driver_test.rb"
+
+[parity_contract.bindings.tcl]
+symbol = "RestDriver inventory_snapshot"
+source = "bindings/tcl/driver/rest.tcl"
+fixture = "bindings/tcl/tests/driver/test-raw.tcl"
+
+[parity_contract.bindings.wasm]
+symbol = "NativeProjectedSnapshot::from_documents"
+source = "bindings/wasm/src/front.rs"
+fixture = "bindings/wasm/test/adaptor/projected-inventory.mjs"
+
+[[parity_contract]]
+id = "adaptor.inventory-paging"
+layer = "Adaptor"
+rust = "rust:inventory::Inventory::page"
+scope = "Page through a local pinned snapshot. Continue the exact scan, preserve the field projection and expose source coverage separately from page exhaustion."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.rust]
+symbol = "Inventory::page"
+source = "crates/adaptor/src/inventory.rs"
+fixture = "crates/adaptor/src/inventory.rs"
+
+[parity_contract.bindings.c]
+symbol = "bigip_inventory_scan_page"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/transport/driver_test.c"
+
+[parity_contract.bindings.cpp]
+symbol = "InventoryScan::page"
+source = "bindings/cpp/bigip/driver.hpp"
+fixture = "bindings/cpp/tests/transport/driver_test.cpp"
+
+[parity_contract.bindings.go]
+symbol = "InventoryScan"
+source = "bindings/go/adaptor/native/inventory.go"
+fixture = "bindings/go/adaptor/native/raw_test.go"
+
+[parity_contract.bindings.swift]
+symbol = "InventoryScan"
+source = "bindings/swift/Sources/BigipAdaptor/InventoryScan.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/RestInventoryTests.swift"
+
+[parity_contract.bindings.python]
+symbol = "InventoryScan"
+source = "bindings/python/src/driver.rs"
+fixture = "bindings/python/tests/driver/test_rest.py"
+
+[parity_contract.bindings.java]
+symbol = "InventoryScan"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/InventoryScan.java"
+fixture = "bindings/java/test/transport/DriverTest.java"
+
+[parity_contract.bindings.kotlin]
+symbol = "InventoryScan"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Inventory.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+
+[parity_contract.bindings.ruby]
+symbol = "InventoryScan"
+source = "bindings/ruby/lib/bigip/adaptor/inventory.rb"
+fixture = "bindings/ruby/test/transport/driver_test.rb"
+
+[parity_contract.bindings.tcl]
+symbol = "::bigip::InventoryScan"
+source = "bindings/tcl/driver/rest.tcl"
+fixture = "bindings/tcl/tests/driver/test-raw.tcl"
+
+[parity_contract.bindings.javascript]
+symbol = "InventoryScan.page"
+source = "bindings/js/native/inventory.c"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+
+[parity_contract.bindings.typescript]
+symbol = "InventoryScan.page"
+source = "bindings/js/driver/inventory.mts"
+fixture = "bindings/js/test/transport/inventory.types.mts"
+
+[parity_contract.bindings.wasm]
+symbol = "NativeInventoryScan::continue_page"
+source = "bindings/wasm/src/front.rs"
+fixture = "bindings/wasm/test/adaptor/archive.mjs"
+
+[[parity_contract]]
+id = "adaptor.scoped-inventory-refresh"
+layer = "Adaptor"
+rust = "rust:inventory::ProjectedInventorySet::refresh"
+scope = "Replace selected projected collections from a pinned member and publish one new discovery revision after all reads succeed."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.rust]
+symbol = "ProjectedInventorySet::refresh"
+source = "crates/adaptor/src/inventory/refresh.rs"
+fixture = "crates/adaptor/tests/managed_rest.rs"
+manual = "docs/design/api/adaptor.html#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.c]
+symbol = "bigip_inventory_set_refresh"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/transport/driver_test.c"
+manual = "bindings/c/docs/index.html#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.cpp]
+symbol = "InventorySet::refresh"
+source = "bindings/cpp/bigip/driver.hpp"
+fixture = "bindings/cpp/tests/transport/driver_test.cpp"
+manual = "bindings/cpp/docs/read-a-snapshot.html#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.go]
+symbol = "InventorySet.Refresh"
+source = "bindings/go/adaptor/native/inventory_set.go"
+fixture = "bindings/go/adaptor/native/raw_test.go"
+manual = "bindings/go/docs/reference/adaptor/native.html#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.swift]
+symbol = "InventorySet.refresh(_:)"
+source = "bindings/swift/Sources/BigipAdaptor/RestInventory.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/RestInventoryTests.swift"
+manual = "swift-api/documentation/bigipadaptor/inventoryset/refresh(_:)/index.html"
+
+[parity_contract.bindings.python]
+symbol = "InventorySet.refresh"
+source = "bindings/python/python/bigip_control/driver/rest.py"
+fixture = "bindings/python/tests/driver/test_rest.py"
+manual = "bindings/python/docs/reference/adaptor/rest.html#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.java]
+symbol = "InventorySet.refresh"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/InventorySet.java"
+fixture = "bindings/java/test/transport/DriverTest.java"
+manual = "bindings/java/docs/index.html#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.kotlin]
+symbol = "InventorySet.refresh"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Inventory.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+manual = "bindings/kotlin/docs/core-workflow.html#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.ruby]
+symbol = "InventorySet#refresh"
+source = "bindings/ruby/lib/bigip/adaptor/inventory.rb"
+fixture = "bindings/ruby/test/transport/driver_test.rb"
+manual = "bindings/ruby/docs/drivers.html#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.tcl]
+symbol = "::bigip::InventorySet"
+source = "bindings/tcl/driver/rest.tcl"
+fixture = "bindings/tcl/tests/driver/test-raw.tcl"
+manual = "tcl-api/index.html"
+
+[parity_contract.bindings.javascript]
+symbol = "InventorySet.refresh"
+source = "bindings/js/native/inventory.c"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+manual = "bindings/js/README.html#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.typescript]
+symbol = "InventorySet.refresh"
+source = "bindings/js/driver/inventory.mts"
+fixture = "bindings/js/test/transport/inventory.types.mts"
+manual = "bindings/js/README.html#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.wasm]
+symbol = "NativeInventorySet::refresh"
+source = "bindings/wasm/src/inventory.rs"
+fixture = "bindings/wasm/test/driver/inventory-refresh.mjs"
+manual = "bindings/wasm/README.html#refresh-selected-inventory-collections"
+
+[[parity_contract]]
 id = "adaptor.filtered-connections"
 layer = "Adaptor"
 rust = "rust:stats::rest::RestSamples::lookup_connections"
@@ -6217,7 +6440,7 @@ manual = "ruby-api/README_rdoc.html#label-Export+original+RRD+files"
 symbol = "Device.rrd_archive"
 source = "bindings/tcl/adaptor/device.tcl"
 fixture = "bindings/tcl/tests/adaptor/test-rrd-archive.tcl"
-manual = "tcl-api/index.html#section18"
+manual = "tcl-api/index.html#section20"
 
 [parity_contract.bindings.wasm]
 symbol = "importRrdArchive / readHostedRrdArchive"

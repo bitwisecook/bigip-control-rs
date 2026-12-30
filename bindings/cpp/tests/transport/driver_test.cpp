@@ -47,9 +47,11 @@ public:
         if (request.target == "/mgmt/tm/ltm/monitor/http?"
             "%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition"
             "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0") {
-            return answer(R"({"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":1,)"
+            return answer(R"({"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":2,)"
                           R"("items":[{"name":"probe","partition":"Common","fullPath":"/Common/probe",)"
-                          R"("generation":12,"interval":5}]})");
+                          R"("generation":12,"interval":5},)"
+                          R"({"name":"second","partition":"Common","fullPath":"/Common/second",)"
+                          R"("generation":24,"interval":7}]})");
         }
         throw std::invalid_argument("Unexpected request");
     }
@@ -273,18 +275,82 @@ int main() {
     }();
     assert(inventory.authority() == "site" && inventory.member() == "machineId:lab");
     assert(inventory.version() == "21.1.0.1" && inventory.build() == "0.0.26");
-    assert(inventory.size() == 1 && inventory.read_at_ms() > 0);
+    assert(inventory.size() == 2 && inventory.read_at_ms() > 0);
     const auto row = inventory.at(0);
     assert(row.key().name() == "/Common/probe" && row.revision() == 12);
     assert(row.fields().size() == 1 && row.differences().empty());
     assert(std::get<std::int64_t>(row.at("interval").value.variant()) == 5);
     bool outside = false;
     try {
-        inventory.at(1);
+        inventory.at(2);
     } catch (const std::out_of_range &) {
         outside = true;
     }
     assert(outside);
+    const auto retained_view = [&] {
+        const auto snapshot = bigip::InventorySnapshot::from({std::cref(inventory)});
+        const auto linked = snapshot.link(row.key(), "send");
+        assert(linked.state == bigip::InventorySnapshot::LinkState::not_loaded && !linked.target);
+        return snapshot.view();
+    }();
+    assert(retained_view.authority() == "site" && retained_view.size() == 2);
+    assert(retained_view.at(row.key()).revision() == 12);
+    auto scans = [&] {
+        const auto snapshot = bigip::InventorySnapshot::from({std::cref(inventory)});
+        return std::make_pair(
+            snapshot.scan({"ltm/monitor/http", "Common"}),
+            snapshot.scan({"ltm/monitor/http", "Common", std::vector<std::string_view>{}}));
+    }();
+    assert(scans.first.shares_revision(scans.second) && !scans.first.has_coverage());
+    const auto cursor = [&] {
+        const auto first_page = scans.first.page(1);
+        assert(first_page.size() == 1);
+        assert(first_page.at(0).at("interval").state == bigip::FieldState::known);
+        return first_page.next();
+    }();
+    assert(cursor);
+    bool foreign_cursor = false;
+    try {
+        scans.second.page(1, &*cursor);
+    } catch (const bigip::error &error) {
+        foreign_cursor = error.code_text() == "bigip.inventory.continuation";
+    }
+    assert(foreign_cursor);
+    const auto second_page = scans.first.page(1, &*cursor);
+    assert(second_page.size() == 1 && !second_page.next());
+    assert(second_page.at(0).key().name() == "/Common/second");
+    const auto identity_page = scans.second.page(2);
+    assert(identity_page.size() == 2 && !identity_page.next());
+    assert(identity_page.at(0).fields().empty() && identity_page.at(0).key().name() == "/Common/probe");
+    bool duplicate = false;
+    try {
+        bigip::InventorySnapshot::from({std::cref(inventory), std::cref(inventory)});
+    } catch (const bigip::error &error) {
+        duplicate = error.code_text() == "bigip.inventory.duplicate";
+    }
+    assert(duplicate);
+
+    const auto refresh_views = [&] {
+        auto set = [&] {
+            const auto driver = bigip::Driver::rest(Connection::exchange(device));
+            return driver.inventory_set({{"site", "ltm/monitor/http", "Common", {"interval"}, 2, 2}});
+        }();
+        const bigip::InventoryScope monitors{"ltm/monitor/http", "Common"};
+        const auto projection = set.projection(monitors);
+        assert(projection.size() == 2 && projection.member() == "machineId:lab");
+        auto before = set.snapshot();
+        set.refresh({});
+        const bigip::InventoryQuery query{"ltm/monitor/http", "Common"};
+        assert(before.scan(query).shares_revision(set.snapshot().scan(query)));
+        set.refresh({monitors});
+        return std::make_pair(std::move(before), set.snapshot());
+    }();
+    const bigip::InventoryQuery refresh_query{"ltm/monitor/http", "Common"};
+    const auto before_refresh = refresh_views.first.scan(refresh_query);
+    const auto after_refresh = refresh_views.second.scan(refresh_query);
+    assert(!before_refresh.shares_revision(after_refresh));
+    assert(before_refresh.page(2).size() == 2 && after_refresh.page(2).size() == 2);
+
     assert(device.use_count() == 1); // the library released the driver
     bool refused = false;
     try {

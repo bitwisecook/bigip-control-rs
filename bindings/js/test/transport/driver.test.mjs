@@ -11,8 +11,6 @@ import { Worker } from "node:worker_threads";
 import { BigipError, Connection, Exchange, IntegrityError, RestDriver } from "bigip-control";
 import { Connection as SyncConnection, RestDriver as SyncRestDriver } from "bigip-control/sync";
 
-import { Connection as SyncConnection, RestDriver as SyncRestDriver } from "bigip-control/sync";
-
 const SECRET = "sentinel-hunter2";
 const entry = import.meta.resolve("bigip-control");
 const version = JSON.stringify({
@@ -345,4 +343,195 @@ test("an abort ends the RRD wait while the exchange is still serving one utility
   } finally {
     release.resolve();
   }
+});
+
+test("native snapshot scans page through pinned observations without another exchange", async () => {
+  const request = (kind, fields) => ({ authority: "site", kind, partition: "Common", fields, pageSize: 10 });
+  const requests = [request("ltm/pool", ["description"]), request("ltm/virtual", ["default-pool"])];
+  const calls = [];
+  const send = request => {
+    calls.push(request.target);
+    assert.equal(request.method, "GET");
+    assert.equal(request.body, null);
+    const target = new URL(request.target, "https://sdk.invalid");
+    const ok = body => ({ status: 200, body });
+    switch (target.pathname) {
+      case "/mgmt/tm/cm/device": return ok(machine);
+      case "/mgmt/tm/sys/version": return ok(version);
+      case "/mgmt/tm/ltm/pool":
+        assert.equal(target.searchParams.get("$filter"), "partition eq Common");
+        return ok(`{"kind":"tm:ltm:pool:poolcollectionstate","totalItems":2,"items":[
+          {"name":"later","partition":"Common","fullPath":"/Common/later","generation":1,"description":"other"},
+          {"name":"back","partition":"Common","fullPath":"/Common/back","generation":9007199254740993,"description":"backend"}]}`);
+      case "/mgmt/tm/ltm/virtual":
+        return ok(`{"kind":"tm:ltm:virtual:virtualcollectionstate","totalItems":2,"items":[
+          {"name":"front","partition":"Common","fullPath":"/Common/front","generation":7,"pool":"/Common/back"},
+          {"name":"pending","partition":"Common","fullPath":"/Common/pending","generation":9,"pool":"/Common/missing"}]}`);
+      default: assert.fail(`unexpected request ${request.target}`);
+    }
+  };
+  const asynchronous = new RestDriver(Connection.exchange(async request => send(request)));
+  const synchronous = new SyncRestDriver(SyncConnection.exchange(send));
+  for (const capture of [() => asynchronous.inventorySnapshot(requests), () => synchronous.inventorySnapshot(requests)]) {
+    const snapshot = await capture();
+    assert.equal(snapshot.authority, "site");
+    assert.equal(snapshot.member, "machineId:lab");
+    assert.equal(snapshot.version, "21.1.0.1");
+    assert.equal(snapshot.build, "0.0.26");
+    assert.ok(snapshot.readAtMilliseconds > 0);
+    const before = calls.length;
+    const view = snapshot.view();
+    assert.equal(view.size, 4);
+    const key = name => view.keys().find(key => key.name === "/Common/" + name);
+    const linked = snapshot.link(key("front"), "default-pool");
+    assert.equal(linked.reason, "resolved");
+    assert.equal(linked.observation.key.name, "/Common/back");
+    assert.deepEqual(snapshot.link(key("pending"), "default-pool"), { reason: "not-loaded", observation: null });
+
+    const scan = snapshot.scan({ kind: "ltm/pool", partition: "Common" });
+    const identity = snapshot.scan({ kind: "ltm/pool", fields: [] });
+    assert.ok(scan.sharesRevision(identity));
+    assert.equal(scan.hasCoverage, false);
+    snapshot.close();
+    assert.throws(() => snapshot.view(), { code: "ERR_BIGIP_CLOSED" });
+    const first = scan.page(1);
+    assert.equal(first.rows[0].key.name, "/Common/back");
+    assert.equal(first.rows[0].revision, 9007199254740993n);
+    assert.equal(first.rows[0].field("description").state, "known");
+    assert.ok(first.next);
+    assert.throws(() => identity.page(1, first.next), BigipError);
+    assert.throws(() => scan.page(0, first.next), RangeError);
+    assert.equal(identity.page(1).rows[0].field("description").state, "unread");
+    const last = scan.page(1, first.next);
+    assert.equal(last.rows[0].key.name, "/Common/later");
+    assert.equal(last.next, null);
+    assert.equal(scan.page(1, first.next).rows[0].key.name, "/Common/later");
+    scan.close();
+    identity[Symbol.dispose]();
+    assert.throws(() => scan.page(1), { code: "ERR_BIGIP_CLOSED" });
+    assert.equal(view.size, 4);
+    assert.equal(calls.length, before);
+  }
+  assert.equal(calls.filter(target => target.includes("/mgmt/tm/ltm/")).length, 4);
+  const exported = JSON.parse(await asynchronous.inventoryDocument(requests[0]));
+  const syncExported = JSON.parse(synchronous.inventoryDocument(requests[1]));
+  assert.equal(exported.member, "machineId:lab");
+  assert.equal(exported.observations.find(row => row.key.name === "/Common/back").revision, "9007199254740993");
+  assert.equal(syncExported.observations[0].fields["default-pool"].value.value, "/Common/back");
+
+
+  const before = calls.length;
+  const aborted = AbortSignal.abort(new Error("stop capture"));
+  await assert.rejects(asynchronous.inventorySnapshot(requests, { signal: aborted }), error => error === aborted.reason);
+  assert.equal(calls.length, before);
+  const controller = new AbortController();
+  const during = new RestDriver(Connection.exchange(() => {
+    controller.abort(aborted.reason);
+    return new Promise(() => {});
+  }));
+  await assert.rejects(during.inventorySnapshot(requests, { signal: controller.signal }), error => error === aborted.reason);
+  await assert.rejects(asynchronous.inventorySnapshot([requests[0], requests[0]]), { code: "bigip.inventory.duplicate" });
+});
+
+test("native scoped refresh keeps prior revisions and only rereads selected collections", async t => {
+  const pool = { authority: "site", kind: "ltm/pool", partition: "Common", fields: ["description"] };
+  const virtual = { ...pool, kind: "ltm/virtual", fields: ["default-pool"] };
+  const selected = [];
+  let generation = "9007199254740993";
+  let onPool = null;
+  let virtualFails = false;
+  const cause = new Error("fixture virtual unavailable");
+  const send = request => {
+    assert.equal(request.method, "GET");
+    assert.equal(request.body, null);
+    const target = new URL(request.target, "https://sdk.invalid");
+    const ok = body => ({ status: 200, body });
+    switch (target.pathname) {
+      case "/mgmt/tm/cm/device": return ok(machine);
+      case "/mgmt/tm/sys/version": return ok(version);
+      case "/mgmt/tm/ltm/pool": {
+        selected.push(pool.kind);
+        assert.equal(target.searchParams.get("$filter"), "partition eq Common");
+        const response = ok('{"kind":"tm:ltm:pool:poolcollectionstate","totalItems":1,"items":['
+          + '{"name":"back","partition":"Common","fullPath":"/Common/back","generation":'
+          + generation + ',"description":"backend"}]}');
+        return onPool === null ? response : onPool(response);
+      }
+      case "/mgmt/tm/ltm/virtual":
+        selected.push(virtual.kind);
+        if (virtualFails) throw cause;
+        return ok('{"kind":"tm:ltm:virtual:virtualcollectionstate","totalItems":1,"items":['
+          + '{"name":"front","partition":"Common","fullPath":"/Common/front","generation":7,"pool":"/Common/back"}]}');
+      default: assert.fail(`unexpected request ${request.target}`);
+    }
+  };
+
+  const set = await new RestDriver(Connection.exchange(async request => send(request))).inventorySet([pool, virtual]);
+  t.after(() => set.close());
+  const first = set.snapshot();
+  t.after(() => first.close());
+  const oldScan = first.scan(pool);
+  t.after(() => oldScan.close());
+  const virtualTime = set.projection(virtual).readAtMilliseconds;
+  assert.equal(oldScan.page(1).rows[0].revision, 9007199254740993n);
+  selected.length = 0;
+  await set.refresh([]);
+  await assert.rejects(() => set.refresh([{ ...pool, partition: "Other" }]), BigipError);
+  assert.deepEqual(selected, []);
+
+  generation = "9007199254740994";
+  await set.refresh([pool, pool]);
+  assert.deepEqual(selected, [pool.kind]);
+  assert.equal(set.projection(virtual).readAtMilliseconds, virtualTime);
+  const current = set.snapshot();
+  t.after(() => current.close());
+  const currentScan = current.scan(pool);
+  t.after(() => currentScan.close());
+  assert.equal(oldScan.sharesRevision(currentScan), false);
+  assert.equal(currentScan.page(1).rows[0].revision, 9007199254740994n);
+
+  generation = "9007199254740995";
+  virtualFails = true;
+  await assert.rejects(() => set.refresh([pool, virtual]), error => error instanceof BigipError && error.cause === cause);
+  assert.equal(set.projection(pool).observations[0].revision, 9007199254740994n);
+  virtualFails = false;
+
+  const abort = new AbortController();
+  const stopped = new Error("stop in-flight scoped refresh");
+  let releasePool;
+  const enteredPool = new Promise(entered => {
+    onPool = response => new Promise(resolve => {
+      releasePool = () => resolve(response);
+      entered();
+    });
+  });
+  const pending = set.refresh([pool], { signal: abort.signal });
+  await enteredPool;
+  assert.throws(() => set.snapshot(), { code: "bigip.inventory.busy" });
+  abort.abort(stopped);
+  releasePool();
+  await assert.rejects(pending, error => error === stopped);
+  onPool = null;
+  const settleDeadline = Date.now() + 5_000;
+  let retained;
+  while (retained === undefined) {
+    try {
+      retained = set.projection(pool);
+    } catch (error) {
+      if (error.code !== "bigip.inventory.busy" || Date.now() >= settleDeadline) throw error;
+      await new Promise(resolve => setImmediate(resolve));
+    }
+  }
+  set.close();
+  assert.throws(() => set.snapshot(), { code: "ERR_BIGIP_CLOSED" });
+  assert.equal(retained.observations[0].revision, 9007199254740994n);
+  assert.equal(oldScan.page(1).rows[0].revision, 9007199254740993n);
+
+  const syncSet = new SyncRestDriver(SyncConnection.exchange(send)).inventorySet([pool, virtual]);
+  t.after(() => syncSet.close());
+  selected.length = 0;
+  generation = "9007199254740996";
+  assert.equal(syncSet.refresh([pool], { timeout: 1_000 }), undefined);
+  assert.deepEqual(selected, [pool.kind]);
+  assert.equal(syncSet.projection(pool).observations[0].revision, 9007199254740996n);
 });

@@ -7,13 +7,17 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::num::NonZeroUsize;
 use std::time::SystemTime;
 
-use bigip_call::{Advice, Call, Class, Delivery, DeviceIdentity, Problem, clock::Moment};
-use bigip_driver_rest::routes::{EndpointPath, bind_catalogued};
-use bigip_driver_rest::{CollectionProgress, PAGE, page_items};
-use bigip_object::{
-    Field, FieldState, Form, Kind, ObjectId, Observation, Provenance, UnreadReason, name,
+use bigip_call::{
+    Advice, Call, Class, Delivery, DeviceIdentity, Problem, RetryClass, clock::Moment,
 };
-use bigip_transport::HttpExchange;
+use bigip_driver_rest::routes::{EndpointPath, bind_catalogued};
+use bigip_driver_rest::{
+    CollectionProgress, PAGE, local_member, native_error, page_items, software_version,
+};
+use bigip_object::{
+    Field, FieldState, Form, Kind, ObjectId, ObjectRef, Observation, Provenance, UnreadReason, name,
+};
+use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use serde_json::Value;
 
 use super::{ManagedReads, check_page, native};
@@ -36,7 +40,7 @@ pub struct InventoryRequest {
 }
 
 /// Projected running configuration and the member/build verified around its read.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct ProjectedInventory {
     /// The verified appliance identity.
     pub identity: DeviceIdentity,
@@ -82,6 +86,90 @@ impl<E: HttpExchange> ManagedReads<E> {
     }
 }
 
+/// Reads a projected collection over an asynchronous HTTP carrier.
+///
+/// The caller binds the exchange to one authenticated HTTPS origin, enforces
+/// response-size limits and rejects redirects. The collection follows only the
+/// SDK's own offset requests. Member identity is verified around every read.
+///
+/// # Errors
+/// Invalid input, a failed exchange, invalid evidence, or a cancelled call.
+pub(crate) async fn inventory_over<F, Reply>(
+    call: &Call,
+    expected: &DeviceIdentity,
+    request: &InventoryRequest,
+    send: &mut F,
+) -> Result<ProjectedInventory, Problem>
+where
+    F: FnMut(HttpRequest) -> Reply,
+    Reply: Future<Output = Result<HttpReply, Problem>>,
+{
+    let mut pages = InventoryPages::new(request.clone())?;
+    let call = &call.fresh();
+    let started = Moment::now();
+    verify_identity(call, expected, send).await?;
+    while let Some(path) = pages.next_path() {
+        pages.accept(call, read_json(call, send, path.as_str()).await?)?;
+    }
+    verify_identity(call, expected, send).await?;
+    Ok(ProjectedInventory {
+        identity: expected.clone(),
+        authority: request.authority.clone(),
+        read_at: SystemTime::UNIX_EPOCH + started.wall,
+        observations: pages.finish()?,
+    })
+}
+
+async fn verify_identity<F, Reply>(
+    call: &Call,
+    expected: &DeviceIdentity,
+    send: &mut F,
+) -> Result<(), Problem>
+where
+    F: FnMut(HttpRequest) -> Reply,
+    Reply: Future<Output = Result<HttpReply, Problem>>,
+{
+    let version = read_json(call, send, "/mgmt/tm/sys/version").await?;
+    let (version, build) =
+        software_version(&version).ok_or_else(|| integrity("system version is missing"))?;
+    let member = read_json(call, send, "/mgmt/tm/cm/device").await?;
+    let member = local_member(&member)
+        .ok_or_else(|| integrity("local HA member is missing or ambiguous"))?;
+    if *expected
+        != (DeviceIdentity {
+            member,
+            version,
+            build,
+        })
+    {
+        return Err(answered(Problem::new(
+            Class::Integrity,
+            "bigip.device.identity-changed",
+            "the snapshot belongs to another device or build",
+        )));
+    }
+    Ok(())
+}
+
+async fn read_json<F, Reply>(call: &Call, send: &mut F, path: &str) -> Result<Value, Problem>
+where
+    F: FnMut(HttpRequest) -> Reply,
+    Reply: Future<Output = Result<HttpReply, Problem>>,
+{
+    call.check()?;
+    let reply = send(HttpRequest::new("GET", path).header("Accept", "application/json")).await?;
+    call.check().map_err(answered)?;
+    match reply.status {
+        200 => serde_json::from_slice(&reply.body).map_err(|_| integrity("invalid inventory JSON")),
+        code @ 400..=599 => {
+            let mut problem = native_error(code, &reply.body, RetryClass::Read);
+            problem.native.text = None;
+            Err(problem)
+        }
+        _ => Err(integrity("invalid inventory response status")),
+    }
+}
+
 /// Validates and projects pages fetched by a caller-provided REST carrier.
 ///
 /// A host must verify appliance identity around the read. The page state
@@ -93,7 +181,7 @@ pub struct InventoryPages {
     fields: Projection,
     filter: String,
     observations: Vec<Observation>,
-    seen: BTreeSet<bigip_object::ObjectRef>,
+    seen: BTreeSet<ObjectRef>,
     progress: CollectionProgress,
     complete: bool,
     failed: bool,

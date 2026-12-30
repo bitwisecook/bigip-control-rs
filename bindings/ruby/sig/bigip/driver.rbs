@@ -29,6 +29,49 @@ module BigIP
     attr_reader observations: Array[Observation]
   end
 
+  class InventoryRequest
+    attr_reader authority: String
+    attr_reader kind: String
+    attr_reader partition: String
+    attr_reader fields: Array[String]
+    attr_reader page_size: Integer
+    attr_reader max_rows: Integer
+
+    def initialize: (authority: String, kind: String, partition: String, ?fields: Array[String],
+                     ?page_size: Integer, ?max_rows: Integer) -> void
+  end
+
+  class InventorySnapshot
+    def authority: () -> String
+    def member: () -> String
+    def version: () -> String
+    def build: () -> String
+    def read_at: () -> Time
+    def observation: (Key key) -> Observation?
+                   | (String kind, String name) -> Observation?
+    def link: (Key key, String field) -> InventoryLink
+    def scan: (String kind, ?partition: String?, ?fields: Array[String]?, ?timeout: Numeric?) -> InventoryScan
+  end
+
+  class InventoryLink
+    attr_reader state: :resolved | :not_configured | :not_found | :not_loaded
+    attr_reader target: Observation?
+  end
+
+  class InventoryScan
+    def coverage?: () -> bool
+    def shares_revision?: (InventoryScan other) -> bool
+    def page: (Integer limit, ?after: InventoryCursor?, ?timeout: Numeric?) -> InventoryPage
+  end
+
+  class InventoryPage
+    attr_reader rows: Array[Observation]
+    attr_reader next_cursor: InventoryCursor?
+  end
+
+  class InventoryCursor
+  end
+
   class Folder
     attr_reader partition: String
     attr_reader segments: Array[String]

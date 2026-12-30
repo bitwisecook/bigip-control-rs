@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <exception>
+#include <functional>
 #include <initializer_list>
 #include <list>
 #include <map>
@@ -103,16 +104,223 @@ public:
 
 private:
     friend class Driver;
+    friend class InventorySnapshot;
+    friend class InventorySet;
     std::unique_ptr<const bigip_rest_inventory, decltype(&bigip_rest_inventory_free)> inventory_;
 
     explicit RestInventory(decltype(inventory_) inventory) : inventory_(std::move(inventory)) {}
 };
 
+/** A local query over a pinned inventory snapshot. */
+struct InventoryQuery {
+    std::string_view kind;
+    std::optional<std::string_view> partition = std::nullopt;
+    /** No selection keeps observed fields. An empty selection keeps identity and provenance. */
+    std::optional<std::vector<std::string_view>> fields = std::nullopt;
+};
+
+/** A reusable position in one inventory scan. */
+class InventoryCursor {
+private:
+    friend class InventoryPage;
+    friend class InventoryScan;
+    std::unique_ptr<const bigip_inventory_cursor, decltype(&bigip_inventory_cursor_free)> cursor_;
+
+    explicit InventoryCursor(const bigip_inventory_cursor *cursor)
+        : cursor_(cursor, bigip_inventory_cursor_free) {}
+};
+
+/** A bounded batch of observations, independent of the original scan. */
+class InventoryPage {
+public:
+    std::size_t size() const { return bigip_inventory_page_count(page_.get()); }
+
+    /** Lends one observation. @throws std::out_of_range If the index is outside the page. */
+    Observation at(std::size_t index) const {
+        const auto *row = bigip_inventory_page_at(page_.get(), index);
+        if (!row) throw std::out_of_range("Inventory page index out of range");
+        return Observation(row, nullptr);
+    }
+
+    /** An owning cursor, or no cursor when the scan has no further rows. */
+    std::optional<InventoryCursor> next() const {
+        const auto *cursor = bigip_inventory_page_next(page_.get());
+        if (!cursor) return std::nullopt;
+        return InventoryCursor(bigip_inventory_cursor_copy(cursor));
+    }
+
+private:
+    friend class InventoryScan;
+    std::unique_ptr<const bigip_inventory_page, decltype(&bigip_inventory_page_free)> page_;
+
+    explicit InventoryPage(decltype(page_) page) : page_(std::move(page)) {}
+};
+
+/** An indexed query that shares the snapshot's evidence. */
+class InventoryScan {
+public:
+    /** True when the source proved coverage of this query's collection. */
+    bool has_coverage() const { return bigip_inventory_scan_has_coverage(scan_.get()); }
+
+    /** The two scans use the same pinned revision. Cursors stay bound to one scan. */
+    bool shares_revision(const InventoryScan &other) const {
+        return bigip_inventory_scans_share_revision(scan_.get(), other.scan_.get());
+    }
+
+    /** Read a page, starting at the beginning when after is null. No I/O. */
+    InventoryPage page(std::size_t limit, const InventoryCursor *after = nullptr,
+                       const Call *call = nullptr) const {
+        return InventoryPage(detail::Raw::get<bigip_inventory_page, bigip_inventory_page_free>(
+            {nullptr, call}, [&](auto *, auto *budget, auto **result, auto **error) {
+                return bigip_inventory_scan_page(scan_.get(), limit, after ? after->cursor_.get() : nullptr,
+                                                 budget, result, error);
+            }));
+    }
+
+private:
+    friend class InventorySnapshot;
+    std::unique_ptr<const bigip_inventory_scan, decltype(&bigip_inventory_scan_free)> scan_;
+
+    explicit InventoryScan(decltype(scan_) scan) : scan_(std::move(scan)) {}
+};
+
+/** An immutable discovery view across projected REST captures. */
+class InventorySnapshot {
+public:
+    enum class LinkState {
+        resolved = BIGIP_INVENTORY_LINK_RESOLVED,
+        not_configured = BIGIP_INVENTORY_LINK_NOT_CONFIGURED,
+        not_found = BIGIP_INVENTORY_LINK_NOT_FOUND,
+        not_loaded = BIGIP_INVENTORY_LINK_NOT_LOADED,
+    };
+
+    struct Link {
+        LinkState state;
+        std::optional<Observation> target; /**< Borrows the snapshot. */
+    };
+
+    /** Use one authority and one physical member/build. The result can outlive every capture. */
+    static InventorySnapshot from(const std::vector<std::reference_wrapper<const RestInventory>> &captures,
+                                  const Call *call = nullptr) {
+        std::vector<const bigip_rest_inventory *> inputs;
+        inputs.reserve(captures.size());
+        for (const RestInventory &capture : captures) inputs.push_back(capture.inventory_.get());
+        return InventorySnapshot(detail::Raw::get<bigip_inventory_snapshot, bigip_inventory_snapshot_free>(
+            {nullptr, call}, [&](auto *, auto *budget, auto **result, auto **error) {
+                return bigip_inventory_snapshot_new(inputs.data(), inputs.size(), budget, result, error);
+            }));
+    }
+
+    /** The view shares ownership of the snapshot. */
+    View view() const {
+        return detail::Handles::view(
+            std::shared_ptr<const bigip_view>(snapshot_, bigip_inventory_snapshot_view(snapshot_.get())));
+    }
+
+    /** Index the query locally. The returned scan can outlive the snapshot. */
+    InventoryScan scan(const InventoryQuery &query, const Call *call = nullptr) const {
+        detail::NativeValues values;
+        const bigip_inventory_query input{
+            values.text(query.kind), query.partition ? values.text(*query.partition) : nullptr,
+            query.fields ? values.texts(*query.fields) : nullptr,
+            query.fields ? query.fields->size() : 0, query.fields.has_value()};
+        return InventoryScan(detail::Raw::get<bigip_inventory_scan, bigip_inventory_scan_free>(
+            {nullptr, call}, [&](auto *, auto *budget, auto **result, auto **error) {
+                return bigip_inventory_snapshot_scan(snapshot_.get(), &input, budget, result, error);
+            }));
+    }
+
+    /** Follow a direct catalogue field in the same snapshot. No I/O. */
+    Link link(KeyView source, std::string_view field) const {
+        const auto name = detail::c_text(field);
+        const bigip_observation *target = nullptr;
+        bigip_inventory_link state = BIGIP_INVENTORY_LINK_NOT_LOADED;
+        detail::control_call([&](auto **error) {
+            return bigip_inventory_snapshot_link(
+                snapshot_.get(), detail::Handles::of(source), name.c_str(), &target, &state, error);
+        });
+        return {static_cast<LinkState>(state), target
+            ? std::optional<Observation>(Observation(target, bigip_inventory_snapshot_view(snapshot_.get())))
+            : std::nullopt};
+    }
+
+private:
+    friend class InventorySet;
+    std::shared_ptr<const bigip_inventory_snapshot> snapshot_;
+
+    explicit InventorySnapshot(
+        std::unique_ptr<const bigip_inventory_snapshot, decltype(&bigip_inventory_snapshot_free)> snapshot)
+        : snapshot_(std::move(snapshot)) {}
+};
+
+/** One exact collection in an inventory plan. */
+struct InventoryScope {
+    std::string_view kind;
+    std::string_view partition;
+};
+
+/** Owns a fixed inventory plan and the REST connection used to capture it. */
+class InventorySet {
+public:
+    /** Refreshes the selected scopes, keeping the previous revision on failure. */
+    void refresh(const std::vector<InventoryScope> &scopes, const Call &call = Call::none()) {
+        detail::NativeValues values;
+        std::vector<bigip_inventory_scope> inputs;
+        inputs.reserve(scopes.size());
+        for (const auto &scope : scopes) {
+            inputs.push_back({values.text(scope.kind), values.text(scope.partition)});
+        }
+        detail::control_call([&](auto **error) {
+            return bigip_inventory_set_refresh(set_.get(), inputs.data(), inputs.size(), call.native(), error);
+        });
+    }
+
+    /** Returns the current immutable view for scans and links without device I/O. */
+    InventorySnapshot snapshot(const Call &call = Call::none()) const {
+        return InventorySnapshot(detail::Raw::get<bigip_inventory_snapshot, bigip_inventory_snapshot_free>(
+            {}, [&](auto *, auto *, auto **result, auto **error) {
+                return bigip_inventory_set_snapshot(set_.get(), call.native(), result, error);
+            }));
+    }
+
+    /** Returns the captured rows and source timestamp for a single collection. */
+    RestInventory projection(const InventoryScope &scope) const {
+        detail::NativeValues values;
+        const bigip_inventory_scope input{values.text(scope.kind), values.text(scope.partition)};
+        return RestInventory(detail::Raw::get<bigip_rest_inventory, bigip_rest_inventory_free>(
+            {}, [&](auto *, auto *, auto **result, auto **error) {
+                return bigip_inventory_set_projection(set_.get(), &input, result, error);
+            }));
+    }
+
+private:
+    friend class Driver;
+    std::unique_ptr<const bigip_inventory_set, decltype(&bigip_inventory_set_free)> set_;
+    explicit InventorySet(decltype(set_) set) : set_(std::move(set)) {}
+};
+
+namespace detail {
+inline bigip_rest_inventory_request inventory_input(NativeValues &values, const InventoryRequest &request) {
+    return {values.text(request.authority), values.text(request.kind), values.text(request.partition),
+            values.texts(request.fields), request.fields.size(), request.page_size, request.max_rows};
+}
+}
+
+inline InventorySet Driver::inventory_set(const std::vector<InventoryRequest> &requests,
+                                          const RequestOptions &options) const {
+    detail::NativeValues values;
+    std::vector<bigip_rest_inventory_request> inputs;
+    inputs.reserve(requests.size());
+    for (const auto &request : requests) inputs.push_back(detail::inventory_input(values, request));
+    return InventorySet(detail::Raw::get<bigip_inventory_set, bigip_inventory_set_free>(
+        options, [&](auto *providers, auto *call, auto **result, auto **error) {
+            return bigip_driver_inventory_set(driver_.get(), providers, inputs.data(), inputs.size(), call, result, error);
+        }));
+}
+
 inline RestInventory Driver::inventory(const InventoryRequest &request, const RequestOptions &options) const {
     detail::NativeValues values;
-    const bigip_rest_inventory_request input{values.text(request.authority), values.text(request.kind),
-        values.text(request.partition), values.texts(request.fields), request.fields.size(),
-        request.page_size, request.max_rows};
+    const auto input = detail::inventory_input(values, request);
     return RestInventory(detail::Raw::get<bigip_rest_inventory, bigip_rest_inventory_free>(
         options, [&](auto *providers, auto *call, auto **result, auto **error) {
             return bigip_driver_inventory_rest(driver_.get(), providers, &input, call, result, error);

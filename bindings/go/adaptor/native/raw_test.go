@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -326,5 +327,292 @@ func TestProjectedInventory(t *testing.T) {
 	if row.Key().Name != "/Common/probe" || !known || revision != 12 || len(row.Fields()) != 1 ||
 		!present || interval.State != native.Known || !integer || number != 5 {
 		t.Fatalf("unexpected row: %v %d %v %+v", row.Key(), revision, known, interval)
+	}
+}
+
+func TestScopedInventoryRefresh(t *testing.T) {
+	const target = "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition" +
+		"&%24filter=partition%20eq%20Common&%24top=2&%24skip=0"
+	var generation, reads atomic.Int64
+	var blockNext atomic.Bool
+	generation.Store(12)
+	started := make(chan struct{})
+	release := make(chan struct{})
+	var releaseOnce sync.Once
+	unblock := func() { releaseOnce.Do(func() { close(release) }) }
+	defer unblock()
+	lab := &answering{before: func(request *transport.Request) (*transport.Response, error) {
+		if request.Target != target {
+			return nil, nil
+		}
+		if request.Method != http.MethodGet || len(request.Body) != 0 {
+			t.Errorf("unexpected request %s", request)
+		}
+		reads.Add(1)
+		if blockNext.Swap(false) {
+			close(started)
+			<-release
+		}
+		body := fmt.Sprintf(`{"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":1,"items":[
+			{"name":"probe","partition":"Common","fullPath":"/Common/probe","generation":%d,"interval":5}]}`, generation.Load())
+		return &transport.Response{Status: 200, Header: http.Header{"Content-Type": {"application/json"}}, Body: []byte(body)}, nil
+	}}
+
+	ctx := context.Background()
+	conn := over(t, lab)
+	driver := native.RestDriver{Connection: conn}
+	set, err := driver.InventorySet(ctx, native.Providers{}, native.InventoryRequest{
+		Authority: "site", Kind: "ltm/monitor/http", Partition: "Common",
+		Fields: []string{"interval"}, PageSize: 2, MaxRows: 2,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer set.Close()
+	if err := conn.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	scope := native.InventoryScope{Kind: "ltm/monitor/http", Partition: "Common"}
+	query := native.InventoryQuery{Kind: scope.Kind, Partition: scope.Partition}
+	capture := func() (*native.InventorySnapshot, *native.InventoryScan) {
+		t.Helper()
+		snapshot, err := set.Snapshot(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { snapshot.Close() })
+		scan, err := snapshot.Scan(ctx, query)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { scan.Close() })
+		return snapshot, scan
+	}
+	before, beforeScan := capture()
+	projection, err := set.Projection(scope)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if before.Authority() != "site" || before.Member() != "machineId:lab" ||
+		before.Version() != "21.1.0.1" || before.Build() != "0.0.26" ||
+		!before.ReadAt().Equal(projection.ReadAt) || before.ReadAt().UnixMilli() <= 0 {
+		t.Fatalf("snapshot did not preserve the retained capture metadata: %+v", projection)
+	}
+	if err := set.Refresh(ctx); err != nil || reads.Load() != 1 {
+		t.Fatalf("empty refresh sent a read: %d, %v", reads.Load(), err)
+	}
+
+	generation.Store(13)
+	blockNext.Store(true)
+	waitCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	completed := make(chan error, 1)
+	go func() { completed <- set.Refresh(waitCtx, scope) }()
+	select {
+	case <-started:
+	case <-waitCtx.Done():
+		t.Fatal("refresh did not reach the in-process exchange")
+	}
+	cancel()
+	select {
+	case err := <-completed:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("cancelled refresh: %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("refresh wait did not return after cancellation")
+	}
+	_, cancelledScan := capture()
+	if same, err := beforeScan.SharesRevision(cancelledScan); err != nil || !same {
+		t.Fatalf("cancelled refresh replaced the revision: %t, %v", same, err)
+	}
+	unblock()
+
+	if err := set.Refresh(ctx, scope, scope); err != nil || reads.Load() != 3 {
+		t.Fatalf("repeated scope was not read exactly once: %d, %v", reads.Load(), err)
+	}
+	_, afterScan := capture()
+	if same, err := beforeScan.SharesRevision(afterScan); err != nil || same {
+		t.Fatalf("successful refresh did not advance the revision: %t, %v", same, err)
+	}
+	if err := set.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := set.Projection(scope); err == nil {
+		t.Fatal("closed set still permits lookup")
+	} else {
+		expectCode(t, err, "bigip.go.closed")
+	}
+	for _, example := range []struct {
+		scan *native.InventoryScan
+		want uint64
+	}{{beforeScan, 12}, {afterScan, 13}} {
+		page, err := example.scan.Page(ctx, 2, nil)
+		if err != nil || len(page.Rows) != 1 || page.Next != nil {
+			t.Fatalf("retained scan did not return its observation: %+v, %v", page, err)
+		}
+		if actual, ok := page.Rows[0].Revision(); !ok || actual != example.want {
+			t.Fatalf("retained observation generation: %d, want %d", actual, example.want)
+		}
+	}
+}
+
+func TestProjectedInventorySnapshot(t *testing.T) {
+	const (
+		scope     = "&%24filter=partition%20eq%20Common"
+		pools     = "/mgmt/tm/ltm/pool?%24select=description%2CfullPath%2Cgeneration%2Cname%2Cpartition" + scope + "&%24top=2&%24skip=0"
+		listeners = "/mgmt/tm/ltm/virtual?%24select=fullPath%2Cgeneration%2Cname%2Cpartition%2Cpool" + scope + "&%24top=3&%24skip=0"
+	)
+	var collections, calls int
+	lab := &answering{before: func(request *transport.Request) (*transport.Response, error) {
+		calls++
+		if request.Method != http.MethodGet || len(request.Body) != 0 {
+			t.Errorf("unexpected request %s", request)
+		}
+		var body string
+		switch request.Target {
+		case pools:
+			body = `{"kind":"tm:ltm:pool:poolcollectionstate","totalItems":1,"items":[
+				{"name":"back","partition":"Common","fullPath":"/Common/back","generation":42,"description":"backend"}]}`
+		case listeners:
+			body = `{"kind":"tm:ltm:virtual:virtualcollectionstate","totalItems":2,"items":[
+				{"name":"front","partition":"Common","fullPath":"/Common/front","generation":7,"pool":"/Common/back"},
+				{"name":"pending","partition":"Common","fullPath":"/Common/pending","generation":9,"pool":"/Common/missing"}]}`
+		default:
+			return nil, nil
+		}
+		collections++
+		return &transport.Response{Status: 200, Header: http.Header{"Content-Type": {"application/json"}}, Body: []byte(body)}, nil
+	}}
+	conn := over(t, lab)
+	driver := native.RestDriver{Connection: conn}
+	pool := native.InventoryRequest{Authority: "site", Kind: "ltm/pool", Partition: "Common",
+		Fields: []string{"description"}, PageSize: 2, MaxRows: 2}
+	virtual := native.InventoryRequest{Authority: "site", Kind: "ltm/virtual", Partition: "Common",
+		Fields: []string{"default-pool"}, PageSize: 3, MaxRows: 3}
+	ctx := context.Background()
+	got, err := driver.InventorySnapshot(ctx, native.Providers{}, pool, virtual)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer got.Close()
+	if collections != 2 || got.Authority() != "site" || got.Member() != "machineId:lab" ||
+		got.Version() != "21.1.0.1" || got.Build() != "0.0.26" || got.ReadAt().UnixMilli() <= 0 ||
+		len(got.Observations()) != 3 {
+		t.Fatalf("unexpected capture: %d collections, %v observations", collections, got.Observations())
+	}
+
+	before := calls
+	cancelled, cancel := context.WithCancel(ctx)
+	cancel()
+	if _, err := driver.InventorySnapshot(cancelled, native.Providers{}, pool, virtual); !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancelled capture returned %v", err)
+	}
+	if calls != before {
+		t.Fatal("cancelled capture sent a request")
+	}
+	if _, err := driver.InventorySnapshot(ctx, native.Providers{}, pool, pool); err == nil {
+		t.Fatal("accepted repeated observations")
+	} else {
+		expectCode(t, err, "bigip.inventory.duplicate")
+	}
+	other := virtual
+	other.Authority = "another"
+	if _, err := driver.InventorySnapshot(ctx, native.Providers{}, pool, other); err == nil {
+		t.Fatal("accepted mixed authorities")
+	} else {
+		expectCode(t, err, "bigip.inventory.authority")
+	}
+
+	if err := conn.Close(); err != nil {
+		t.Fatal(err)
+	}
+	before = calls
+	front := native.Key{Kind: "ltm/virtual", Name: "/Common/front"}
+	pending := native.Key{Kind: "ltm/virtual", Name: "/Common/pending"}
+	backend := native.Key{Kind: "ltm/pool", Name: "/Common/back"}
+	expected, ok := got.Get(backend)
+	resolved, reason, err := got.Link(front, "default-pool")
+	if err != nil || reason != "" || !ok || resolved != expected {
+		t.Fatalf("pool link yielded %v, %q, %v", resolved, reason, err)
+	}
+	if generation, known := resolved.Revision(); !known || generation != 42 {
+		t.Fatalf("unexpected captured pool revision: %d %v", generation, known)
+	}
+	for _, query := range []struct {
+		key   native.Key
+		field string
+	}{{pending, "default-pool"}, {front, "rules"}} {
+		if target, reason, err := got.Link(query.key, query.field); err != nil || reason != native.NotLoaded || target != nil {
+			t.Fatalf("unseen evidence yielded %v, %q, %v", target, reason, err)
+		}
+	}
+	scan, err := got.Scan(ctx, native.InventoryQuery{
+		Kind: "ltm/virtual", Partition: "Common", Fields: []string{},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer scan.Close()
+	sibling, err := got.Scan(ctx, native.InventoryQuery{Kind: "ltm/virtual"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer sibling.Close()
+	if shares, err := scan.SharesRevision(sibling); err != nil || !shares {
+		t.Fatalf("scan revision: %t, %v", shares, err)
+	}
+	if covered, err := scan.HasCoverage(); err != nil || covered {
+		t.Fatalf("projection unexpectedly proves source coverage: %t, %v", covered, err)
+	}
+	projected, err := sibling.Page(ctx, 2, nil)
+	if err != nil || len(projected.Rows) != 2 || projected.Next != nil {
+		t.Fatalf("all-fields page: %+v, %v", projected, err)
+	}
+	if field, ok := projected.Rows[0].Field("default-pool"); !ok || field.State != native.Known {
+		t.Fatalf("missing observed field: %+v", field)
+	}
+	got.Close()
+	first, err := scan.Page(ctx, 1, nil)
+	if err != nil || len(first.Rows) != 1 || first.Next == nil || first.Rows[0].Key() != front {
+		t.Fatalf("first page: %+v, %v", first, err)
+	}
+	defer first.Next.Close()
+	if field, ok := first.Rows[0].Field("default-pool"); ok {
+		t.Fatalf("identity-only page included a field: %+v", field)
+	}
+	if _, err := sibling.Page(ctx, 1, first.Next); err == nil {
+		t.Fatal("accepted a cursor from another scan")
+	} else {
+		expectCode(t, err, "bigip.inventory.continuation")
+	}
+	if _, err := scan.Page(cancelled, 1, first.Next); !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancelled page returned %v", err)
+	}
+	second, err := scan.Page(ctx, 1, first.Next)
+	if err != nil || len(second.Rows) != 1 || second.Next != nil || second.Rows[0].Key() != pending {
+		t.Fatalf("second page after cancellation: %+v, %v", second, err)
+	}
+	first.Next.Close()
+	if _, err := scan.Page(ctx, 1, first.Next); err == nil {
+		t.Fatal("accepted a closed cursor")
+	} else {
+		expectCode(t, err, "bigip.go.closed")
+	}
+	scan.Close()
+	if second.Rows[0].Key() != pending {
+		t.Fatal("copied page rows expired on close")
+	}
+	if row, ok := got.Get(backend); !ok || row != expected {
+		t.Fatal("copied observations expired on close")
+	}
+	if _, _, err := got.Link(front, "default-pool"); err == nil {
+		t.Fatal("followed a link after close")
+	} else {
+		expectCode(t, err, "bigip.go.closed")
+	}
+	if calls != before {
+		t.Fatal("snapshot lookup sent a request")
 	}
 }

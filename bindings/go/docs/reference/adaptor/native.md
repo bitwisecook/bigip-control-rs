@@ -651,3 +651,37 @@ context cancellation and closes the writer against late writes. The
 provider receives the context to stop its own I/O. It must open the
 canonical source, confirm stable snapshot semantics on the appliance, and
 stop on a write error. Use the REST history sampler for consolidated rows.
+
+## Refresh selected inventory collections
+
+Capture a fixed plan with `native.RestDriver.InventorySet`. A set keeps its
+connection to the verified member. Pass the affected collection scopes to
+`Refresh`, for example after an audit event. The set rereads those projections
+with their original row budgets and publishes one revision after they all
+succeed. A failed or cancelled refresh leaves the previous revision available.
+
+```go
+set, err := driver.InventorySet(ctx, providers, native.InventoryRequest{
+    Authority: "east-a", Kind: "ltm/pool", Partition: "Common",
+    Fields: []string{"description"}, PageSize: 100, MaxRows: 1000,
+})
+if err != nil {
+    return err
+}
+defer set.Close()
+
+scope := native.InventoryScope{Kind: "ltm/pool", Partition: "Common"}
+if err := set.Refresh(ctx, scope); err != nil {
+    return err
+}
+snapshot, err := set.Snapshot(ctx)
+if err != nil {
+    return err
+}
+defer snapshot.Close()
+```
+
+Use `Snapshot` to scan or follow links in a pinned view, and `Projection` to
+inspect a single collection and its capture time. Both are local. A snapshot
+and its scans can outlive the set. Each continuation belongs to its original
+scan. Check coverage separately before inferring absence.

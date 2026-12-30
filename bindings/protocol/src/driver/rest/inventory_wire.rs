@@ -3,14 +3,14 @@
 
 //! Shared inventory request and reply shapes for native and browser bindings.
 
-use std::{collections::BTreeSet, num::NonZeroUsize, time::SystemTime};
+use std::{collections::BTreeSet, num::NonZeroUsize};
 
 use bigip_control::{
     Kind,
     managed::{InventoryRequest, ProjectedInventory},
 };
 use serde::Deserialize;
-use serde_json::{Value, json};
+use serde_json::Value;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -43,16 +43,5 @@ pub fn selection(input: Value) -> Result<InventoryRequest, serde_json::Error> {
 /// Encodes typed rows without losing integer generations.
 #[must_use]
 pub fn output(inventory: &ProjectedInventory) -> Value {
-    let millis = inventory
-        .read_at
-        .duration_since(SystemTime::UNIX_EPOCH)
-        .map_or(0, |time| time.as_millis());
-    json!({
-        "authority": inventory.authority,
-        "member": inventory.identity.member,
-        "version": inventory.identity.version,
-        "build": inventory.identity.build,
-        "read_at_ms": millis,
-        "observations": inventory.observations.iter().map(crate::observation::observation_out).collect::<Vec<_>>(),
-    })
+    crate::projected_inventory::document(inventory)
 }

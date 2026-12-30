@@ -3,14 +3,14 @@
 
 // The connection and the drivers of the sync entry. Their raw operations wait, and take only sync functions.
 
-import { blockSteps } from "../adaptor/call.mjs";
-import { blockDriver, blockRrdHistory } from "../adaptor/drivers.mjs";
+import { block, blockSteps } from "../adaptor/call.mjs";
+import { blockDriver, blockRrdHistory, overInventory, overInventorySet, SETTINGS } from "../adaptor/drivers.mjs";
 import type { Credential, DriverSettings } from "../adaptor/drivers.mjs";
 import type { DriverTree } from "../driver/composition.mjs";
 import type { FixtureAnswer } from "../adaptor/fixture.mjs";
 import type { SyncOptions } from "../adaptor/run.mjs";
-import { inventoryOf, inventorySelection } from "../driver/inventory.mjs";
-import type { InventoryRequest, RestInventory } from "../driver/inventory.mjs";
+import { inventoryCaptures, inventoryDocument, inventoryOf, inventorySelection, inventorySnapshotOf, syncInventorySetOf } from "../driver/inventory.mjs";
+import type { InventoryRequest, InventorySet, InventorySnapshot, RestInventory } from "../driver/inventory.mjs";
 import type { RrdQuery, RrdSample } from "../driver/rrd.mjs";
 import { applicationsOf, checkOf, declaredPath, readOf } from "../driver/declared.mjs";
 import type {
@@ -128,6 +128,21 @@ export class RestDriver extends ConnectedDriver {
    */
   lookupConnections(query: ConnectionLookup, options?: SyncDriverOptions): ConnectionLookupSample {
     return raw(this, "connection_lookup", lookupInput(query), options, connectionLookupOf);
+  }
+
+  /** Read one projection as a portable document for an offline SDK consumer. */
+  inventoryDocument(request: InventoryRequest, options?: SyncDriverOptions): string {
+    return raw(this, "rest_inventory", inventorySelection(request), options, inventoryDocument);
+  }
+
+  /** Capture a retained inventory set in one native wait. */
+  inventorySet(requests: readonly InventoryRequest[], options?: SyncDriverOptions): InventorySet<SyncOptions, void> {
+    return block(options, overInventorySet(this, inventoryCaptures(requests), options), syncInventorySetOf, SETTINGS);
+  }
+
+  /** Capture immutable projected inventory for a single revision. */
+  inventorySnapshot(requests: readonly InventoryRequest[], options?: SyncDriverOptions): InventorySnapshot {
+    return block(options, overInventory(this, inventoryCaptures(requests), options), inventorySnapshotOf, SETTINGS);
   }
 
   /** Read selected configuration fields and generations for discovery. */

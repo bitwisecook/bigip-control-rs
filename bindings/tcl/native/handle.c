@@ -9,7 +9,8 @@
 /* Handles. */
 
 static const char *const TYPE_NAMES[] = {"adaptor", "device", "transaction", "run", "prepared",
-                                         "outcome", "fixture", "connection", "driver", "view", "bash-driver", "log-reader"};
+                                         "outcome", "fixture", "connection", "driver", "view", "bash-driver",
+                                         "log-reader", "inventory-snapshot", "inventory-scan", "inventory-cursor", "inventory-set"};
 
 void
 release_handle(Handle *handle)
@@ -30,6 +31,10 @@ release_handle(Handle *handle)
     case BASH_DRIVER: bigip_bash_driver_free(handle->pointer); break;
     case VIEW: bigip_view_free(handle->pointer); break;
     case LOG_READER: bigip_log_reader_free(handle->pointer); break;
+    case INVENTORY_SET: bigip_inventory_set_free(handle->pointer); break;
+    case INVENTORY_SNAPSHOT: bigip_inventory_snapshot_free(handle->pointer); break;
+    case INVENTORY_SCAN: bigip_inventory_scan_free(handle->pointer); break;
+    case INVENTORY_CURSOR: bigip_inventory_cursor_free(handle->pointer); break;
     }
     release_handle(handle->parent);
     Tcl_Free((char *) handle);

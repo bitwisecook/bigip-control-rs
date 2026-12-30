@@ -765,6 +765,90 @@ verified snapshot receipt. The sync entry uses synchronous provider methods
 and accepts a timeout in milliseconds. See the [provider contract and TypeScript
 example](typescript.md#export-original-rrd-files).
 
+### Page through projected inventory
+
+Use a connected `RestDriver` to capture related collections from one member and
+build. Each request selects catalogue fields from one partition. A scan reads
+the captured evidence locally.
+
+```javascript
+const snapshot = await driver.inventorySnapshot([
+  { authority: "site", kind: "ltm/virtual", partition: "Common", fields: ["default-pool"] },
+  { authority: "site", kind: "ltm/pool", partition: "Common", fields: ["description"] },
+]);
+try {
+  const scan = snapshot.scan({ kind: "ltm/virtual", fields: ["default-pool"] });
+  try {
+    let after = null;
+    do {
+      const page = scan.page(50, after);
+      for (const listener of page.rows) {
+        const link = snapshot.link(listener.key, "default-pool");
+        if (link.reason === "resolved") console.log(listener.key.name, link.observation.key.name);
+      }
+      after = page.next;
+    } while (after !== null);
+  } finally {
+    scan.close();
+  }
+} finally {
+  snapshot.close();
+}
+```
+
+A continuation belongs to the scan that produced it. A scan can outlive its
+snapshot, and copied rows remain usable after the scan closes. Omit the scan's
+`fields` to retain all captured fields, or use `[]` for identity and provenance.
+A null continuation means the observed rows are exhausted. Read
+`scan.hasCoverage` separately to see whether the source proved completeness.
+Projected REST captures leave coverage unproved. The sync entry exposes the same
+snapshot and scan types and acquires the snapshot without a Promise.
+
+Use `rest.inventoryDocument(request)` to export one projected read as tagged
+JSON with its original generation numbers. The browser WASM SDK can combine
+documents from one authority and member using
+[the offline snapshot API](../wasm/docs/archive-observation.md#join-projected-rest-evidence-from-a-native-host).
+
+### Refresh selected inventory collections
+
+Keep an inventory set when audit events or another caller identify which
+collections changed. Capture the initial plan once, then refresh by kind and
+partition. The set reuses the original connection, field selection and row
+budget.
+
+```javascript
+const pools = { kind: "ltm/pool", partition: "Common" };
+const listeners = { kind: "ltm/virtual", partition: "Common" };
+const set = await driver.inventorySet([
+  { authority: "site", ...pools, fields: ["description"] },
+  { authority: "site", ...listeners, fields: ["default-pool"] },
+], { signal });
+try {
+  const before = set.snapshot();
+  try {
+    await set.refresh([pools], { signal });
+    const after = set.snapshot();
+    try {
+      console.log(after.view().size, set.projection(listeners).readAtMilliseconds);
+    } finally {
+      after.close();
+    }
+  } finally {
+    before.close();
+  }
+} finally {
+  set.close();
+}
+```
+
+A batch advances the revision only after every selected collection succeeds.
+Duplicate scopes are read once, and an empty batch makes no device request.
+Failed or cancelled refreshes preserve the previous revision. Wait for refresh
+to settle before opening a new snapshot or projection. A snapshot already in
+use retains its original observations, and a copied projection retains its
+capture time. The sync entry takes `{ timeout }` in milliseconds in place of
+`{ signal }` and returns directly. Both entries use the Node-API extension.
+
 ### Compose drivers and choose read freshness
 
 Give the adaptor one driver tree per authority. Use

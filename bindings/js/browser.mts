@@ -15,8 +15,9 @@ import { keyFrom } from "./adaptor/key.mjs";
 import type { Key, KeyRecord } from "./adaptor/key.mjs";
 import { statisticsFacet } from "./adaptor/statistics.mjs";
 import type { Statistics } from "./adaptor/statistics.mjs";
-import { viewOf } from "./adaptor/view.mjs";
-import type { View } from "./adaptor/view.mjs";
+import type { InventoryLink } from "./driver/inventory.mjs";
+import { copiedObservation, viewOf } from "./adaptor/view.mjs";
+import type { ObservedObject, View } from "./adaptor/view.mjs";
 
 export { BrowserRestDriver } from "./browser-rest.mjs";
 export type {
@@ -34,18 +35,24 @@ export type { RrdArchive, RrdArchiveConsistency, RrdArchiveOrigin, RrdArchiveRec
 export { decodeRrdHistory, readHostedRrdHistory } from "./browser-rrd.mjs";
 export type { HostedRrdReader } from "./browser-rrd.mjs";
 export type { RrdDataset, RrdHistory, RrdQuery, RrdRow, RrdSample } from "./driver/rrd.mjs";
+export { BrowserInventorySet } from "./browser-inventory.mjs";
+export type {
+  BrowserInventoryExchange, BrowserInventoryIdentity, BrowserInventoryModule, BrowserInventoryNative,
+  BrowserInventoryOptions as BrowserInventorySetOptions,
+} from "./browser-inventory.mjs";
+export type { InventoryRequest, InventoryScope, RestInventory } from "./driver/inventory.mjs";
 export { planRelease } from "./application/application.mjs";
 export { Declaration, DeclaredPlan } from "./driver/declared.mjs";
 export { Route } from "./driver/rest.mjs";
 export { readProjectedInventory } from "./driver/browser-inventory.mjs";
 export type { BrowserInventoryOptions, InventoryAppliance, InventoryExchange, WasmInventoryModule } from "./driver/browser-inventory.mjs";
-export type { InventoryRequest, RestInventory } from "./driver/inventory.mjs";
 export { BigipError, isBigipError } from "./adaptor/errors.mjs";
 export { EstateFixture, EstateObjectId, estateSecrets } from "./estate/estate.mjs";
 export { Endpoint, Folder, MonitorPolicy, ObjectPath } from "./model/_values.mjs";
 export { DecodedBytecode, RuleTiming, disassemble, replay } from "./profile/profile.mjs";
 export { SecretMap, SecretToken } from "./secret/secret.mjs";
 export type { Statistics, StatisticObject, StatisticSample, StatisticValue } from "./adaptor/statistics.mjs";
+export type { InventoryLink, InventoryLinkReason } from "./driver/inventory.mjs";
 export type { Key, KeyRecord } from "./adaptor/key.mjs";
 export type {
   Field, FieldRecord, ObservedObject, ObservedObjectRecord, Value, ValueRecord, View, ViewRecord,
@@ -63,6 +70,8 @@ export const driverCapabilities = Object.freeze({
   connectionLookup: "read-only",
   /** Scoped persistence counts projected on the configured HTTPS appliance. */
   persistenceCount: "read-only",
+  /** Bounded projected inventory through an explicitly configured browser HTTPS origin. */
+  inventory: "read-only",
   /** General remote tmsh commands require a native host. */
   tmsh: "native-host-required",
 } as const);
@@ -191,6 +200,28 @@ export function objectKey(
 export function loadedView(view: { document(): string }): View {
   const { authority, objects } = JSON.parse(view.document()) as { authority: string; objects: readonly WireObject[] };
   return viewOf({ authority, observations: objects.map(observation) });
+}
+
+/**
+ * Copy the tagged rows of a WebAssembly inventory page into immutable observations.
+ * The copy stays usable after the page, scan and original view are freed.
+ */
+export function inventoryRows(page: { document(): string }): readonly ObservedObject[] {
+  const rows = JSON.parse(page.document()) as readonly WireObject[];
+  return Object.freeze(rows.map(row => copiedObservation(observation(row))));
+}
+
+/** Resolve a direct link in an imported inventory snapshot. */
+export function inventoryLink(
+  snapshot: { link(kind: string, name: string, field: string): string }, key: Key, field: string,
+): InventoryLink {
+  if (key.parent !== null) throw argumentError("projected inventory links require a top-level key");
+  const link = JSON.parse(snapshot.link(key.kind, key.name, field)) as
+    | { reason: "resolved"; observation: WireObject }
+    | { reason: "not-configured" | "not-found" | "not-loaded"; observation: null };
+  return link.reason === "resolved"
+    ? { reason: link.reason, observation: copiedObservation(observation(link.observation)) }
+    : link;
 }
 
 /** Joins saved tmstat segments to a retained configuration view from the WebAssembly module. */

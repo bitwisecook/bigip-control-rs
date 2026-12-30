@@ -20,7 +20,7 @@ export type InventoryExchange = (relativePath: string, signal?: AbortSignal) => 
 /** The initialized Wasm module exposing the projected inventory API. */
 export interface WasmInventoryModule {
   useBrowserClock(): void;
-  readonly NativeInventoryScan: new (
+  readonly NativeProjectedInventoryRead: new (
     selection: string, member: string, version: string, build: string,
   ) => {
     nextPath(): string | undefined;
@@ -55,7 +55,7 @@ export async function readProjectedInventory(
   signal?.throwIfAborted();
   module.useBrowserClock();
   const scan = wasmCall(() =>
-    new module.NativeInventoryScan(selector, appliance.member, appliance.version, appliance.build));
+    new module.NativeProjectedInventoryRead(selector, appliance.member, appliance.version, appliance.build));
   try {
     for (let path = scan.nextPath(); path !== undefined; path = scan.nextPath()) {
       signal?.throwIfAborted();

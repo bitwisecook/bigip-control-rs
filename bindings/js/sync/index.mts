@@ -75,7 +75,6 @@ export type {
   WorkloadDocument, WorkloadDrafts,
 } from "../workload/index.mjs";
 
-export type { InventoryRequest, RestInventory } from "../driver/inventory.mjs";
 
 export { openLogReader } from "../adaptor/node-logs.mjs";
 export { logKinds } from "../adaptor/logs.mjs";
@@ -86,3 +85,5 @@ export type {
   RrdArchive, RrdArchiveConsistency, RrdArchiveOrigin, RrdArchiveReceipt, RrdArchiveRequest,
   SyncRrdArchiveProvider, SyncRrdArchiveStream,
 } from "../profile/rrd-archive.mjs";
+export { InventoryCursor, InventoryScan, InventorySet, InventorySnapshot } from "../driver/inventory.mjs";
+export type { InventoryLink, InventoryLinkReason, InventoryPage, InventoryQuery, InventoryRequest, InventoryScope, RestInventory } from "../driver/inventory.mjs";

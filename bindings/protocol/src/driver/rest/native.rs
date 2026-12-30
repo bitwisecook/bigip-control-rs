@@ -54,7 +54,7 @@ pub(crate) fn inventory(
     let inventory = Session::over(transport)
         .and_then(|session| session.rest_inventory(&selection))
         .map_err(|error| rest_read_failure(error.into()))?;
-    Ok(super::inventory_wire::output(&inventory))
+    Ok(crate::projected_inventory::document(&inventory))
 }
 
 /// Inspects the route over the original native REST session.

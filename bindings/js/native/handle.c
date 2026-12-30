@@ -5,7 +5,8 @@
  */
 
 /* Kinds of handle. */
-enum { H_FIXTURE = 1, H_ADAPTOR, H_DEVICE, H_TX, H_RUN, H_OUTCOME, H_CALL, H_PREPARED, H_VIEW, H_LOG };
+enum { H_FIXTURE = 1, H_ADAPTOR, H_DEVICE, H_TX, H_RUN, H_OUTCOME, H_CALL, H_PREPARED, H_VIEW,
+       H_LOG, H_INVENTORY_SNAPSHOT, H_INVENTORY_SCAN, H_INVENTORY_CURSOR, H_INVENTORY_SET };
 
 /* A bigip_call with a count of references: the value of JavaScript, and each job that uses it. */
 typedef struct {
@@ -57,6 +58,10 @@ static void free_pointer(uint32_t type, void *ptr) {
     case H_PREPARED: bigip_prepared_free(ptr); break;
     case H_VIEW: bigip_view_free(ptr); break;
     case H_LOG: bigip_log_reader_free(ptr); break;
+    case H_INVENTORY_SNAPSHOT: bigip_inventory_snapshot_free(ptr); break;
+    case H_INVENTORY_SCAN: bigip_inventory_scan_free(ptr); break;
+    case H_INVENTORY_SET: bigip_inventory_set_free(ptr); break;
+    case H_INVENTORY_CURSOR: bigip_inventory_cursor_free(ptr); break;
     default: break;
     }
 }

@@ -141,6 +141,8 @@ static bool rrd_query_arg(napi_env env, napi_value value, bigip_rrd_query *query
  * request of the binding protocol, and give its reply. The request can have the value of a secret.
  * driverRrdHistory takes the same driver and providers with a typed RRD query.
  */
+static bool inventory_requests(napi_env env, napi_value input, job *self);
+
 static napi_value invoke_over(napi_env env, napi_callback_info info, int op) {
     size_t count = 6;
     napi_value args[6];
@@ -162,6 +164,8 @@ static napi_value invoke_over(napi_env env, napi_callback_info info, int op) {
     }
     if (op == OP_RRD_HISTORY) {
         if (rrd_query_arg(env, args[5], &self->rrd_query)) return run_job(env, self, sync);
+    } else if (op == OP_INVENTORY_SNAPSHOT || op == OP_INVENTORY_SET) {
+        if (inventory_requests(env, args[5], self)) return run_job(env, self, sync);
         job_free(env, self);
         return NULL;
     }

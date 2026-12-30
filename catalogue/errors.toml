@@ -1155,14 +1155,32 @@ facts = { class = "integrity", advice = "operator-action", template = "an invent
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.inventory.busy"
+facts = { class = "exhausted", advice = "after-delay", template = "inventory refresh is in progress" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.inventory.continuation"
 facts = { class = "stale", advice = "refresh", template = "the continuation belongs to another inventory scan" }
 
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.inventory.document"
+facts = { class = "invalid", advice = "never", template = "the projected inventory document contains invalid capture metadata or observations" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.inventory.duplicate"
 facts = { class = "integrity", advice = "operator-action", template = "the observation contains conflicting records for one inventory key" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.inventory.lock"
+facts = { class = "internal", advice = "operator-action", template = "inventory set is unavailable" }
 
 [[record]]
 part = "errors"

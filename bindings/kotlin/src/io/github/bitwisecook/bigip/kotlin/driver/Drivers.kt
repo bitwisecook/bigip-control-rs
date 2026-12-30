@@ -5,6 +5,10 @@ package io.github.bitwisecook.bigip.kotlin.driver
 
 import io.github.bitwisecook.bigip.adaptor.RestInventory
 import io.github.bitwisecook.bigip.driver.InventoryRequest as JavaInventoryRequest
+import io.github.bitwisecook.bigip.kotlin.adaptor.InventorySnapshot
+import io.github.bitwisecook.bigip.kotlin.adaptor.InventorySet
+import io.github.bitwisecook.bigip.kotlin.adaptor.awaitOwned
+import io.github.bitwisecook.bigip.kotlin.adaptor.Providers
 import io.github.bitwisecook.bigip.driver.ArchiveDriver as JavaArchiveDriver
 import io.github.bitwisecook.bigip.driver.ArchiveFormat
 import io.github.bitwisecook.bigip.driver.Driver as JavaDriver
@@ -12,7 +16,6 @@ import io.github.bitwisecook.bigip.driver.RestDriver as JavaRestDriver
 import io.github.bitwisecook.bigip.driver.TmctlDriver as JavaTmctlDriver
 import io.github.bitwisecook.bigip.driver.TmshDriver as JavaTmshDriver
 import io.github.bitwisecook.bigip.driver.TmuiDriver as JavaTmuiDriver
-import io.github.bitwisecook.bigip.kotlin.adaptor.Providers
 import io.github.bitwisecook.bigip.kotlin.profile.ConnectionLookup
 import io.github.bitwisecook.bigip.kotlin.profile.ConnectionLookupSample
 import io.github.bitwisecook.bigip.kotlin.transport.Connection
@@ -22,7 +25,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runInterruptible
 import kotlin.time.Duration
 import kotlin.time.toJavaDuration
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.future.await
 
 /**
@@ -125,6 +127,18 @@ class RestDriver(override val connection: Connection, val tmui: TmuiDriver? = nu
     /** Reads one verified RRD window over a trusted connection with REST shell access. */
     suspend fun rrdHistory(query: RrdQuery, providers: Providers = Providers.inMemory()): RrdSample =
         coroutineScope { RrdSample(java.rrdHistory(query.java(), providers.java(this)).await(), query) }
+    /** Captures related projections in one owned snapshot. Cancellation ends the native wait. */
+    suspend fun inventorySnapshot(
+        projections: List<InventoryRequest>, providers: Providers = Providers.inMemory(),
+    ): InventorySnapshot = coroutineScope {
+        InventorySnapshot(java.inventorySnapshot(projections.map { it.java() }, providers.java(this)).awaitOwned())
+    }
+
+    /** Captures a fixed plan. Later refreshes retain the same connection and credential callbacks. */
+    suspend fun inventorySet(
+        projections: List<InventoryRequest>, providers: Providers = Providers.inMemory(),
+    ): InventorySet =
+        InventorySet(java.inventorySet(projections.map { it.java() }, providers.javaForConnection()).awaitOwned())
 }
 
 /**

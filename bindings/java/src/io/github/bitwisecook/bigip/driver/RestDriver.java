@@ -14,6 +14,8 @@ import io.github.bitwisecook.bigip.NativeText;
 import io.github.bitwisecook.bigip.adaptor.Providers;
 import io.github.bitwisecook.bigip.profile.ConnectionLookup;
 import java.util.concurrent.CompletableFuture;
+import io.github.bitwisecook.bigip.adaptor.InventorySnapshot;
+import io.github.bitwisecook.bigip.adaptor.InventorySet;
 import io.github.bitwisecook.bigip.adaptor.RestInventory;
 import io.github.bitwisecook.bigip.profile.ConnectionSample;
 import io.github.bitwisecook.bigip.profile.RuleTiming;
@@ -153,6 +155,74 @@ public final class RestDriver extends Driver {
         return requestAsync(providers, (driver, provided, call) -> RrdSample.decode(
             Native.rrdHistory(driver, provided, query.dataset().code(), query.start().getEpochSecond(),
                 query.end().getEpochSecond(), query.resolutionSeconds(), call), query));
+    }
+
+    /**
+     * Captures related projections from one verified member and authority.
+     * @param projections bounded collection requests with distinct object keys
+     * @return the owned discovery snapshot
+     */
+    public CompletableFuture<InventorySnapshot> inventorySnapshot(List<InventoryRequest> projections) {
+        return inventorySnapshot(projections, Providers.inMemory());
+    }
+
+    /**
+     * Captures related projections with one cancellable native call.
+     * @param projections bounded collection requests with distinct object keys
+     * @param providers credentials of the account
+     * @return the owned discovery snapshot
+     */
+    public CompletableFuture<InventorySnapshot> inventorySnapshot(List<InventoryRequest> projections,
+                                                                  Providers providers) {
+        var encoded = encodeInventory(projections);
+        return requestAsync(providers, (driver, provided, call) ->
+            Native.inventorySnapshot(driver, provided, encoded.projections(), encoded.limits(), call),
+            InventorySnapshot::close);
+    }
+
+    /**
+     * Captures a fixed plan of distinct collections on the native REST connection.
+     * @param projections bounded projections of one authority
+     * @return the owned inventory set
+     */
+    public CompletableFuture<InventorySet> inventorySet(List<InventoryRequest> projections) {
+        return inventorySet(projections, Providers.inMemory());
+    }
+
+    /**
+     * Captures a fixed plan and retains the connection and the configured credentials provider.
+     * @param projections bounded projections of one authority
+     * @param providers credentials of the account
+     * @return the owned inventory set
+     */
+    public CompletableFuture<InventorySet> inventorySet(List<InventoryRequest> projections, Providers providers) {
+        var encoded = encodeInventory(projections);
+        return requestAsync(providers, (driver, provided, call) ->
+            Native.inventorySet(driver, provided, encoded.projections(), encoded.limits(), call),
+            InventorySet::close);
+    }
+
+    private record EncodedInventory(byte[][][] projections, int[] limits) {}
+
+    private static EncodedInventory encodeInventory(List<InventoryRequest> projections) {
+        var requests = List.copyOf(projections);
+        if (requests.isEmpty()) throw new IllegalArgumentException("An inventory operation needs a capture");
+        var encoded = new byte[requests.size()][][];
+        var limits = new int[Math.multiplyExact(requests.size(), 2)];
+        for (int i = 0; i < requests.size(); i++) {
+            var request = requests.get(i);
+            var projection = new byte[Math.addExact(request.fields().size(), 3)][];
+            projection[0] = NativeText.encode(request.authority(), "inventory authority");
+            projection[1] = NativeText.encode(request.kind(), "inventory kind");
+            projection[2] = NativeText.encode(request.partition(), "inventory partition");
+            for (int field = 0; field < request.fields().size(); field++) {
+                projection[field + 3] = NativeText.encode(request.fields().get(field), "inventory field");
+            }
+            encoded[i] = projection;
+            limits[2 * i] = request.pageSize();
+            limits[2 * i + 1] = request.maxRows();
+        }
+        return new EncodedInventory(encoded, limits);
     }
 
     /**

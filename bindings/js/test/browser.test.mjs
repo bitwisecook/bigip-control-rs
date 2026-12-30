@@ -25,6 +25,7 @@ test("the browser package gives each request to the WebAssembly module, and expo
   assert.deepEqual(driverCapabilities, {
     archive: "read-only", rest: "native-host-required", projectedInventory: "host-exchange", tmsh: "native-host-required",
     connectionLookup: "read-only", persistenceCount: "read-only",
+    inventory: "read-only",
   });
   assert.equal(Object.isFrozen(driverCapabilities), true);
   assert.equal(MonitorPolicy.parse("/Common/tcp").monitors[0].name, "tcp");

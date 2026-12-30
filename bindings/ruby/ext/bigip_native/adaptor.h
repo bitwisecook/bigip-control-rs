@@ -77,7 +77,7 @@ typedef struct exchange {
 enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_OUTCOME, OP_RUN_STOP, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
-    OP_ADOPT, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_IDENTITY, OP_ACCESS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_RRD_ARCHIVE
+    OP_ADOPT, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_IDENTITY, OP_ACCESS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SET, OP_INVENTORY_SET_REFRESH, OP_INVENTORY_SET_SNAPSHOT, OP_INVENTORY_SCAN, OP_INVENTORY_PAGE, OP_RRD_ARCHIVE
 };
 
 typedef struct {
@@ -100,6 +100,21 @@ typedef struct {
     size_t key_count;
     bigip_adoption adoption;
 } adopt_input;
+
+typedef struct {
+    const bigip_rest_inventory_request *requests;
+    size_t count;
+} inventory_input;
+
+typedef struct {
+    const bigip_inventory_scope *scopes;
+    size_t count;
+} inventory_refresh_input;
+
+typedef struct {
+    size_t limit;
+    const bigip_inventory_cursor *after;
+} inventory_page_input;
 
 typedef struct {
     int op;
@@ -201,6 +216,9 @@ VALUE key_value(const bigip_key *key, bool owned, VALUE owner);
 void define_key_methods(void);
 
 /* view.c */
+void define_inventory_methods(void);
+VALUE inventory_snapshot_value(bigip_inventory_snapshot *pointer);
+VALUE inventory_set_value(bigip_inventory_set *pointer, VALUE waits_holder, group *waits);
 VALUE observation_value(const bigip_observation *observation, const bigip_view *view, VALUE owner);
 VALUE view_differences(const bigip_view *view, VALUE owner);
 void define_view_methods(void);
