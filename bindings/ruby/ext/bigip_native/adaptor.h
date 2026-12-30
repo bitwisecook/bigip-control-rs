@@ -150,6 +150,7 @@ VALUE error_fields_of(const bigip_error *error);
 void raise_fields(VALUE fields, VALUE adaptor, VALUE cause);
 void raise_error(bigip_error *error, VALUE adaptor, VALUE cause);
 void define_error_methods(void);
+void define_log_methods(void);
 
 /* callback.c */
 extern _Thread_local call_context *current_call;

@@ -746,4 +746,5 @@ bigip_adaptor_init(void)
     define_fixture_methods();
     define_catalogue_methods();
     define_error_methods();
+    define_log_methods();
 }

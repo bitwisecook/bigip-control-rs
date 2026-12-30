@@ -5950,7 +5950,6 @@ scope = "Decode bounded newline-framed audit and LTM bytes from a provisioned me
 owner = "SDK observation integration"
 
 [parity_contract.open]
-ruby = "Expose typed native hint and gap records."
 tcl = "Expose scoped incremental ingestion through the native package."
 
 [parity_contract.bindings.rust]
@@ -6012,6 +6011,12 @@ symbol = "LogReader.push"
 source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/LogReader.kt"
 fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
 manual = "bindings/kotlin/docs/core-workflow.html#read-audit-and-ltm-log-evidence"
+
+[parity_contract.bindings.ruby]
+symbol = "LogReader#push"
+source = "bindings/ruby/lib/bigip/adaptor/logs.rb"
+fixture = "bindings/ruby/test/adaptor/logs_test.rb"
+manual = "ruby-api/BigIP/Adaptor/LogReader.html"
 
 [parity_contract.bindings.wasm]
 symbol = "openLogReader(origin, module)"

@@ -343,3 +343,21 @@ as NAME=VALUE. The script prints the native status, all the headers and the byte
 the response.
 
   :include: driver/inspect_rest.rb
+
+== Read audit and LTM log evidence
+
+Use one {LogReader}[rdoc-ref:BigIP::Adaptor::LogReader] per verified member
+and native log file. Supply ordered chunks up to 16 KiB with the host's
+receipt time.
+
+  origin = BigIP::Adaptor::LogReader::Origin.new(
+    source: :ltm, authority: authority, member: member, version: version, build: build
+  )
+  batch = BigIP::Adaptor::LogReader.open(origin) do |reader|
+    reader.push(bytes, received_at: received_at)
+  end
+
+Use the returned hints to scope a fresh observation. The batch remains
+available after the block closes the reader. Call #interrupted when the
+transport loses continuity, reconcile the affected source, and resume at a
+fresh record boundary.
