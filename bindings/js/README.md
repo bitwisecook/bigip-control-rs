@@ -1516,6 +1516,18 @@ rollout verifier.
 
 [Serving evidence contract](../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
 
+### Capture a portable TLS handshake receipt
+
+Build a JSON-safe `reviewTLSHandshake` from the target endpoint, verification
+name, SNI mode, timeout, approved roots and observation window. The host can
+call `captureTLSHandshake(review, caPem)` in either Node.js entry point.
+The SDK compares the supplied CA bundle to the reviewed root digest before
+dialing. The resulting receipt contains the actual socket endpoints, start
+time, serving leaf and trust digests. Both SNI modes verify the requested DNS
+name. Authenticate the native host before using its receipt.
+
+[Verify host TLS evidence in the browser SDK](../wasm/README.md#import-a-verified-tls-handshake)
+
 ## Inspect a verified TLS connection
 
 Use `inspectTLSHandshake` from `bigip-control/transport` to correlate the

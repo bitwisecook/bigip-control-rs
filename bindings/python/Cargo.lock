@@ -334,9 +334,14 @@ dependencies = [
  "bigip-driver-rest",
  "bigip-object",
  "bigip-transport",
+ "hex",
+ "http",
+ "rustls-pki-types",
  "serde",
  "serde_json",
+ "sha2",
  "thiserror",
+ "x509-parser",
 ]
 
 [[package]]
@@ -537,6 +542,7 @@ version = "0.1.0"
 dependencies = [
  "bigip-call",
  "http",
+ "rustls-pki-types",
 ]
 
 [[package]]

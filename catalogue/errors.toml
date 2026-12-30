@@ -2001,6 +2001,12 @@ facts = { class = "unavailable", advice = "after-delay", template = "the TLS han
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.tls.probe-evidence"
+facts = { class = "integrity", advice = "never", template = "TLS handshake evidence does not match the reviewed observation" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.tls.probe-input"
 facts = { class = "invalid", advice = "never", template = "invalid TLS probe input" }
 

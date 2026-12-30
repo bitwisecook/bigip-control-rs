@@ -5564,7 +5564,7 @@ fixture = "crates/transports/https/tests/private_ca.rs"
 manual = "docs/design/agent-sdk-acceptance.html#collect-native-serving-evidence"
 
 [parity_contract.open]
-wasm = "Native socket access required for handshake collection. The browser can verify supplied evidence using tls.verify-rollout."
+wasm = "Native handshake collection remains host-only. Import authorized host receipts with importTLSHandshakeEvidence or readHostedTLSHandshake."
 
 [parity_contract.bindings.c]
 symbol = "bigip_tls_probe_handshake"
@@ -5712,7 +5712,7 @@ fixture = "bindings/tcl/tests/transport/test-tls-inspection.tcl"
 manual = "bindings/tcl/docs/reference/adaptor/index.html#inspect-a-verified-tls-connection"
 
 [parity_contract.open]
-wasm = "Native socket access required. The browser evaluates evidence supplied by an approved vantage."
+wasm = "A live inspection callback requires native socket access. The browser can verify the exact peer and local endpoints from a host handshake receipt."
 
 [[parity_contract]]
 id = "adaptor.exact-tcp-connection"

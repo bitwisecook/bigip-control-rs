@@ -252,9 +252,12 @@ dependencies = [
  "bigip-transport",
  "hex",
  "http",
+ "rustls-pki-types",
  "serde",
  "serde_json",
+ "sha2",
  "thiserror",
+ "x509-parser",
 ]
 
 [[package]]

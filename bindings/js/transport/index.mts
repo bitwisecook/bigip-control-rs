@@ -26,3 +26,8 @@ export type { ArchiveOptions, RestOptions, TmshOptions } from "./transport.mjs";
 
 /** A driver of configuration: of one authority of an `Estate`, for example. */
 export type Driver = ArchiveDriver | RestDriver | TmshDriver;
+
+export { captureTLSHandshake } from "./capture-tls-handshake.mjs";
+export { reviewTLSHandshake } from "./tls-handshake-receipt.mjs";
+export type { TLSHandshakeReceipt, TLSHandshakeReview, TLSHandshakeSelection, TLSHandshakeTarget }
+  from "./tls-handshake-receipt.mjs";

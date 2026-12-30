@@ -379,10 +379,13 @@ dependencies = [
  "hex",
  "http",
  "russh",
+ "rustls-pki-types",
  "serde",
  "serde_json",
+ "sha2",
  "thiserror",
  "tokio",
+ "x509-parser",
 ]
 
 [[package]]

@@ -111,3 +111,8 @@ export type { TLSServingAttribution, TLSServingOptions } from "../adaptor/tls-se
 
 export { reviewTCPConnection } from "../driver/tcp-receipt.mjs";
 export type { TCPConnectionReceipt, TCPConnectionReview, TCPConnectionScope, TCPConnectionSelection } from "../driver/tcp-receipt.mjs";
+
+export { captureTLSHandshakeSync as captureTLSHandshake } from "../transport/capture-tls-handshake.mjs";
+export { reviewTLSHandshake } from "../transport/tls-handshake-receipt.mjs";
+export type { TLSHandshakeReceipt, TLSHandshakeReview, TLSHandshakeSelection, TLSHandshakeTarget }
+  from "../transport/tls-handshake-receipt.mjs";

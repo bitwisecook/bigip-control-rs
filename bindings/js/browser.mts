@@ -288,3 +288,9 @@ export type { TCPConnectionReceipt, TCPConnectionReview, TCPConnectionScope, TCP
 export { importTCPConnectionEvidence, readHostedTCPConnection } from "./browser-tcp-evidence.mjs";
 export type { HostedTCPConnection, TCPConnectionEvidence } from "./browser-tcp-evidence.mjs";
 export type { TCPConnection, TCPListenerScope, TCPMatch, TCPOwnerScope, TCPSample, TCPTuple } from "./driver/tcp.mjs";
+
+export { importTLSHandshakeEvidence, readHostedTLSHandshake } from "./browser-tls-handshake.mjs";
+export type { HostedTLSHandshake, TLSHandshakeEvidence } from "./browser-tls-handshake.mjs";
+export { reviewTLSHandshake } from "./transport/tls-handshake-receipt.mjs";
+export type { TLSHandshakeReceipt, TLSHandshakeReview, TLSHandshakeSelection, TLSHandshakeTarget }
+  from "./transport/tls-handshake-receipt.mjs";

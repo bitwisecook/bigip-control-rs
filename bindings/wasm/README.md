@@ -713,3 +713,43 @@ time window, member and tuple. It does not declare which certificate selector
 served a connection. An exact-only query can see a mirrored row. Use the
 listener or owner scope when attribution depends on those native checks.
 An ambiguous result preserves its count and never selects a backend.
+
+## Import a verified TLS handshake
+
+Prepare a review from the caller's configured TLS policy. Supply a literal
+endpoint, the expected DNS verification name, SNI mode, native timeout,
+vantage and scope revision. Pin the approved CA root-set SHA-256 digest.
+When policy has an expected serving leaf, supply its SHA-256 digest too.
+Use an inclusive start window expressed in the authorized host's wall clock.
+
+```ts
+const review = reviewTLSHandshake({
+  target: {
+    endpoint: "192.0.2.2:443",
+    verificationName: "checkout.example",
+    sni: "send",
+    timeoutMs: 3000,
+    vantage: "support-east",
+    scopeRevision: "checkout-42",
+  },
+  trustRootsSHA256,
+  leafSHA256,
+  notBeforeUnixNs,
+  notAfterUnixNs,
+});
+const handshake = await readHostedTLSHandshake(review, collectFromAuthorizedHost, signal);
+console.log(handshake.peer, handshake.target.sni);
+```
+
+On the authorized Node.js host, authorize the requested scope and call
+`captureTLSHandshake(review, caPem)` with its approved public CA bundle.
+The native SDK checks the root-set fingerprint before dialing, verifies the
+chain and name on one fresh TLS socket, and closes it after capturing the
+actual local and peer endpoints. It sends no application data.
+
+The browser checks that the host receipt matches the review and that the
+owned certificate bytes match the reported digest and any reviewed leaf pin.
+Use `importTLSHandshakeEvidence` to check a stored receipt offline. The
+caller authenticates the host and authorizes its vantage. For a shared address,
+use independently collected member and selector evidence for fleet rollout
+verification.

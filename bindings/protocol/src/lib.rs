@@ -44,12 +44,14 @@ pub mod observation;
 pub mod onboarding;
 pub mod projected_inventory;
 mod read_error;
+mod receipt;
 mod rrd;
 mod tcp_evidence;
 pub use read_error::ReadError;
 pub mod run_review;
 pub mod secret;
 pub mod statistics;
+mod tls_handshake;
 mod tls_rollout;
 pub mod workload_status;
 
@@ -462,6 +464,10 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
     match operation {
         "endpoint_parse" => endpoint_projection(input),
         "tls_verify_rollout" => tls_rollout::verify(input),
+        "tls_handshake_review" => tls_handshake::review(input),
+        "tls_handshake_verify" => tls_handshake::verify(input),
+        #[cfg(not(target_family = "wasm"))]
+        "tls_handshake_prepare" => tls_handshake::prepare(input),
         "http_probe_review" => http_probe::review(input),
         "http_probe_verify" => http_probe::verify(input),
         "tcp_evidence_review" => tcp_evidence::review(input),
