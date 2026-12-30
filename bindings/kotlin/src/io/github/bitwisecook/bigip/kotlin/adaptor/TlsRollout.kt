@@ -5,8 +5,16 @@ package io.github.bitwisecook.bigip.kotlin.adaptor
 
 import io.github.bitwisecook.bigip.adaptor.TlsRollout as JvmRollout
 import io.github.bitwisecook.bigip.errors.BigipException
+import io.github.bitwisecook.bigip.kotlin.transport.TlsHandshake
+import io.github.bitwisecook.bigip.transport.CaCertificates
 import java.math.BigInteger
+import java.net.InetSocketAddress
 import java.util.Optional
+import kotlin.time.Duration
+import kotlin.time.toJavaDuration
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 
 /** Reconciles a fleet's configured certificate and independently observed served leaf. */
 object TlsRollout {
@@ -130,6 +138,58 @@ object TlsRollout {
         val selections: List<Selection>,
     )
 
+    /** Independently observed physical member and selector. Null fields remain unknown. */
+    data class Attribution(val member: String? = null, val selectorDigest: String? = null)
+
+    /** Read the supplied CA certificates and compute the approved trust revision. */
+    suspend fun servingTrustRevision(trustRoots: CaCertificates): String = withContext(Dispatchers.IO) {
+        JvmRollout.servingTrustRevision(trustRoots)
+    }
+
+    /**
+     * Collect one serving receipt on the I/O dispatcher. The synchronous [attribute]
+     * callback runs while the verified socket remains open. A cancelled coroutine
+     * does not receive a receipt.
+     */
+    suspend fun observeServing(
+        request: Request,
+        path: Path,
+        endpoint: InetSocketAddress,
+        trustRoots: CaCertificates,
+        timeout: Duration,
+        attribute: (TlsHandshake.Connection) -> Attribution,
+    ): Handshake = withContext(Dispatchers.IO) {
+        val result = runCatching { observeServingBlocking(request, path, endpoint, trustRoots, timeout, attribute) }
+        ensureActive()
+        result
+    }.getOrThrow()
+
+    /**
+     * Collect one serving receipt on the calling thread. Bound appliance reads to
+     * the remaining socket deadline. The callback's original exception propagates
+     * after the socket closes. Use [verify] with the independent configuration read.
+     */
+    fun observeServingBlocking(
+        request: Request,
+        path: Path,
+        endpoint: InetSocketAddress,
+        trustRoots: CaCertificates,
+        timeout: Duration,
+        attribute: (TlsHandshake.Connection) -> Attribution,
+    ): Handshake {
+        require(timeout.isFinite() && timeout.isPositive()) { "The inspection timeout must be positive and finite" }
+        val proof = JvmRollout.observeServing<Throwable>(
+            request.toJvm(), path.toJvm(), endpoint, trustRoots, timeout.toJavaDuration(),
+        ) {
+            val result = attribute(TlsHandshake.Connection(it))
+            JvmRollout.Attribution(Optional.ofNullable(result.member), Optional.ofNullable(result.selectorDigest))
+        }
+        return Handshake(proof.generation(), proof.scopeRevision(), proof.path().toKotlin(),
+            proof.observedAt().toLong().toULong(), proof.freshHandshake(), proof.chainVerified(),
+            proof.servingMember().orElse(null), proof.leaf().orElse(null)?.let { Leaf(it.serial(), it.sha256()) },
+            proof.selectorDigest().orElse(null), proof.trustRevision().orElse(null), proof.verifiedName().orElse(null))
+    }
+
     /**
      * Reconcile the approved paths with configuration and independent handshake receipts without I/O.
      *
@@ -138,11 +198,6 @@ object TlsRollout {
      * @throws IllegalArgumentException if supplied text cannot be used as UTF-8 input.
      */
     fun verify(request: Request, inventory: Inventory, handshakes: List<Handshake>, now: ULong): Verification {
-        val approved = JvmRollout.Request(
-            request.generation, request.scopeRevision, request.expectedLeaf.toJvm(),
-            request.evidenceNotBefore.toJvm(), request.leafExpiresAt.toJvm(), request.maxEvidenceAge.toJvm(),
-            request.required.map { JvmRollout.Required(it.path.toJvm(), it.selectorDigest, it.verificationName, it.trustRevision) },
-        )
         val configured = JvmRollout.Inventory(inventory.scopeRevision, inventory.complete, inventory.selections.map {
             JvmRollout.Configured(it.path.toJvm(), it.observedAt.toJvm(), Optional.ofNullable(it.selectorDigest),
                 Optional.ofNullable(it.leaf?.toJvm()))
@@ -153,7 +208,7 @@ object TlsRollout {
                 Optional.ofNullable(it.selectorDigest), it.chainVerified, Optional.ofNullable(it.trustRevision),
                 Optional.ofNullable(it.verifiedName))
         }
-        val report = JvmRollout.verify(approved, configured, proofs, now.toJvm())
+        val report = JvmRollout.verify(request.toJvm(), configured, proofs, now.toJvm())
         return Verification(
             report.generation(), report.reviewedScopeRevision(), report.observedScopeRevision(),
             report.evaluatedAt().toLong().toULong(), report.complete(),
@@ -161,6 +216,12 @@ object TlsRollout {
             java.util.List.copyOf(report.selections().map { Selection(it.path().toKotlin(), Status.valueOf(it.status().name)) }),
         )
     }
+
+    private fun Request.toJvm() = JvmRollout.Request(
+        generation, scopeRevision, expectedLeaf.toJvm(),
+        evidenceNotBefore.toJvm(), leafExpiresAt.toJvm(), maxEvidenceAge.toJvm(),
+        required.map { JvmRollout.Required(it.path.toJvm(), it.selectorDigest, it.verificationName, it.trustRevision) },
+    )
 
     private fun ULong.toJvm() = BigInteger(toString())
 

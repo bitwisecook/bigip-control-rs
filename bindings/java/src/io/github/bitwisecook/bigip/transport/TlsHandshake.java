@@ -212,7 +212,7 @@ public final class TlsHandshake {
             Duration timeout, Inspector<T, E> inspector) throws IOException, E {
         Objects.requireNonNull(inspector, "inspector");
         var input = inputs(endpoint, verificationName, sni, trustRoots, timeout);
-        var invocation = new Invocation<>(endpoint, verificationName, sni, inspector);
+        var invocation = new Invocation<>(endpoint, inspector);
         Native.inspect(input.endpoint, input.name, input.mode, input.roots, input.milliseconds, invocation);
         return invocation.accepted;
     }
@@ -221,6 +221,15 @@ public final class TlsHandshake {
 
     private static Inputs inputs(InetSocketAddress endpoint, String verificationName, Sni sni,
                                  CaCertificates trustRoots, Duration timeout) throws IOException {
+        byte[] name = NativeText.encode(verificationName, "verification name");
+        int mode = switch (Objects.requireNonNull(sni, "sni")) {
+            case NAMED -> 1;
+            case OMIT -> 2;
+        };
+        return new Inputs(endpointText(endpoint), name, mode, pemText(trustRoots), positiveMilliseconds(timeout));
+    }
+
+    static byte[] endpointText(InetSocketAddress endpoint) {
         var address = Objects.requireNonNull(endpoint, "endpoint").getAddress();
         if (address == null || endpoint.getPort() == 0) {
             throw new IllegalArgumentException("The probe requires a resolved address and nonzero port");
@@ -232,16 +241,13 @@ public final class TlsHandshake {
             if (scope >= 0) host = host.substring(0, scope) + "%" + ipv6.getScopeId();
             host = "[" + host + "]";
         }
-        byte[] place = NativeText.encode(host + ":" + endpoint.getPort(), "endpoint");
-        byte[] name = NativeText.encode(verificationName, "verification name");
-        int mode = switch (Objects.requireNonNull(sni, "sni")) {
-            case NAMED -> 1;
-            case OMIT -> 2;
-        };
-        long milliseconds = positiveMilliseconds(timeout);
+        return NativeText.encode(host + ":" + endpoint.getPort(), "endpoint");
+    }
+
+    static byte[] pemText(CaCertificates trustRoots) throws IOException {
         Objects.requireNonNull(trustRoots, "trustRoots");
         String pem = trustRoots.file == null ? trustRoots.pem : Files.readString(Path.of(trustRoots.file));
-        return new Inputs(place, name, mode, NativeText.encode(pem, "trust roots"), milliseconds);
+        return NativeText.encode(pem, "trust roots");
     }
 
     private static InetSocketAddress socketAddress(String ip, int port, int scope) {
@@ -265,31 +271,33 @@ public final class TlsHandshake {
         }
     }
 
-    private static final class Invocation<T, E extends Throwable> {
+    static final class Invocation<T, E extends Throwable> {
         private final InetSocketAddress endpoint;
-        private final String verificationName;
-        private final Sni sni;
         private final Inspector<T, E> inspector;
         private Inspection<T> accepted;
 
-        Invocation(InetSocketAddress endpoint, String verificationName, Sni sni, Inspector<T, E> inspector) {
+        Invocation(InetSocketAddress endpoint, Inspector<T, E> inspector) {
             this.endpoint = endpoint;
-            this.verificationName = verificationName;
-            this.sni = sni;
             this.inspector = inspector;
         }
 
         // Called by JNI while the connection and native summary are borrowed.
-        private void run(long token, Object[] result, String localIp, int localPort, int localScope,
+        private Object run(long token, Object[] result, String localIp, int localPort, int localScope,
                          String peerIp, int peerPort, int peerScope) throws E {
-            var observation = new Observation(endpoint, verificationName, sni, result);
+            var mode = switch (((Long) result[5]).intValue()) {
+                case 1 -> Sni.NAMED;
+                case 2 -> Sni.OMIT;
+                default -> throw new IllegalStateException("Unknown native TLS SNI mode");
+            };
+            var observation = new Observation(endpoint, NativeText.decode((byte[]) result[4]), mode, result);
             var connection = new Connection(token, observation, socketAddress(localIp, localPort, localScope),
                                             socketAddress(peerIp, peerPort, peerScope));
             accepted = new Inspection<>(observation, inspector.inspect(connection));
+            return accepted.value();
         }
     }
 
-    private static long positiveMilliseconds(Duration timeout) {
+    static long positiveMilliseconds(Duration timeout) {
         Objects.requireNonNull(timeout, "timeout");
         if (timeout.isNegative() || timeout.isZero()) {
             throw new IllegalArgumentException("The probe timeout must be positive");

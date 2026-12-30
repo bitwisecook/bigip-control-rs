@@ -62,10 +62,9 @@ object TlsHandshake {
     /** Borrowed socket. I/O is valid only on the inspector's thread during the callback. */
     class Connection internal constructor(
         private val native: JavaTlsHandshake.Connection,
-        sni: Sni,
     ) {
         /** Independently owned handshake evidence from this connection. */
-        val observation: Observation = native.observation().toObservation(sni)
+        val observation: Observation = native.observation().toObservation()
 
         /** The actual local socket address, including any IPv6 scope. */
         val local: InetSocketAddress get() = native.local()
@@ -135,8 +134,8 @@ object TlsHandshake {
         require(timeout.isFinite() && timeout.isPositive()) { "The inspection timeout must be positive and finite" }
         val result = JavaTlsHandshake.inspect<T, Throwable>(
             endpoint, verificationName, sni.toJava(), trustRoots, timeout.toJavaDuration(),
-        ) { inspector(Connection(it, sni)) }
-        return Inspection(result.observation().toObservation(sni), result.value())
+        ) { inspector(Connection(it)) }
+        return Inspection(result.observation().toObservation(), result.value())
     }
 
     /**
@@ -167,7 +166,7 @@ object TlsHandshake {
         require(timeout.isFinite() && timeout.isPositive()) { "The probe timeout must be positive and finite" }
         try {
             JavaTlsHandshake.probe(endpoint, verificationName, sni.toJava(), trustRoots, timeout.toJavaDuration())
-                .toObservation(sni)
+                .toObservation()
         } finally {
             ensureActive()
         }
@@ -178,10 +177,10 @@ object TlsHandshake {
         Sni.OMIT -> JavaTlsHandshake.Sni.OMIT
     }
 
-    private fun JavaTlsHandshake.Observation.toObservation(sni: Sni): Observation = Observation(
+    private fun JavaTlsHandshake.Observation.toObservation(): Observation = Observation(
         endpoint(),
         verificationName(),
-        sni,
+        Sni.valueOf(checkNotNull(sni()).name),
         startedAt().toKotlinInstant(),
         trustRootsSha256(),
         leafDer(),

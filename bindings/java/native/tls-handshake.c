@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "io_github_bitwisecook_bigip_transport_TlsHandshake_Native.h"
-#include "arena.h"
+#include "tls-callback.h"
 
 static jobject copy_bytes(const jni_context *context, bigip_bytes bytes) {
     return failed(context) ? NULL : jni_bytes(context->env, bytes.data, bytes.length);
@@ -11,11 +11,13 @@ static jobject copy_bytes(const jni_context *context, bigip_bytes bytes) {
 static jobjectArray handshake_result(JNIEnv *env, const bigip_tls_handshake_summary *summary) {
     jni_context context;
     if (!context_init(env, &context)) return NULL;
-    jobjectArray result = objects(&context, 4);
+    jobjectArray result = objects(&context, 6);
     put(&context, result, 0, box(&context, summary->started_at.seconds));
     put(&context, result, 1, box(&context, summary->started_at.nanoseconds));
     put(&context, result, 2, copy_bytes(&context, summary->trust_roots_sha256));
     put(&context, result, 3, copy_bytes(&context, summary->leaf_der));
+    put(&context, result, 4, text(&context, summary->verified_name));
+    put(&context, result, 5, box(&context, summary->sni));
     return failed(&context) ? NULL : result;
 }
 
@@ -50,26 +52,43 @@ done:
     return result;
 }
 
-typedef struct {
-    JNIEnv *env;
-    jobject invocation;
-    jmethodID run;
-} inspection_callback;
+bool tls_inspection_init(tls_inspection_callback *callback, JNIEnv *env, jobject invocation) {
+    jclass owner = (*env)->GetObjectClass(env, invocation);
+    if (owner == NULL) return false;
+    jmethodID run = (*env)->GetMethodID(env, owner, "run",
+        "(J[Ljava/lang/Object;Ljava/lang/String;IILjava/lang/String;II)Ljava/lang/Object;");
+    (*env)->DeleteLocalRef(env, owner);
+    if (run == NULL) return false;
+    *callback = (tls_inspection_callback){env, invocation, run};
+    return true;
+}
 
-static bool inspect_on_thread(void *opaque, uint64_t token, const bigip_tls_inspection_summary *summary) {
-    inspection_callback *callback = opaque;
+jobject tls_invoke_inspector(tls_inspection_callback *callback, uint64_t token,
+                             const bigip_tls_inspection_summary *summary) {
     JNIEnv *env = callback->env;
+    if ((*env)->PushLocalFrame(env, 16) != JNI_OK) return NULL;
+    jobject result = NULL;
     jobjectArray observation = handshake_result(env, &summary->handshake);
-    if (observation == NULL) return false;
+    if (observation == NULL) goto done;
     jstring local = (*env)->NewStringUTF(env, summary->local.ip);
-    if (local == NULL) return false;
+    if (local == NULL) goto done;
     jstring peer = (*env)->NewStringUTF(env, summary->peer.ip);
-    if (peer == NULL) return false;
-    (*env)->CallVoidMethod(env, callback->invocation, callback->run, (jlong)token, observation,
+    if (peer == NULL) goto done;
+    result = (*env)->CallObjectMethod(env, callback->invocation, callback->run, (jlong)token, observation,
         local, (jint)summary->local.port, (jint)summary->local.scope_id,
         peer, (jint)summary->peer.port, (jint)summary->peer.scope_id);
-    // Keep the original Throwable pending while the native scope closes.
-    return !(*env)->ExceptionCheck(env);
+done:
+    // Keep an application exception pending while the native scope closes.
+    return (*env)->PopLocalFrame(env, (*env)->ExceptionCheck(env) ? NULL : result);
+}
+
+static bool inspect_on_thread(void *opaque, uint64_t token, const bigip_tls_inspection_summary *summary) {
+    tls_inspection_callback *callback = opaque;
+    JNIEnv *env = callback->env;
+    jobject ignored = tls_invoke_inspector(callback, token, summary);
+    bool accepted = !(*env)->ExceptionCheck(env);
+    if (ignored != NULL) (*env)->DeleteLocalRef(env, ignored);
+    return accepted;
 }
 
 JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_transport_TlsHandshake_00024Native_inspect(
@@ -85,12 +104,8 @@ JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_transport_TlsHandshake_0
     const uint8_t *roots = (const uint8_t *)arena_text(env, &inputs, ca_pem);
     if ((*env)->ExceptionCheck(env)) goto done;
 
-    jclass owner = (*env)->GetObjectClass(env, invocation);
-    if (owner == NULL) goto done;
-    jmethodID run = (*env)->GetMethodID(env, owner, "run",
-        "(J[Ljava/lang/Object;Ljava/lang/String;IILjava/lang/String;II)V");
-    if (run == NULL) goto done;
-    inspection_callback callback = {env, invocation, run};
+    tls_inspection_callback callback;
+    if (!tls_inspection_init(&callback, env, invocation)) goto done;
     const bigip_bytes pem = {roots, (size_t)(*env)->GetArrayLength(env, ca_pem)};
     if (bigip_tls_inspect_handshake(place, verification_name, (uint32_t)sni, pem, (uint64_t)timeout_ms,
                                    inspect_on_thread, &callback, &observation, &error) != BIGIP_SUCCEEDED) {

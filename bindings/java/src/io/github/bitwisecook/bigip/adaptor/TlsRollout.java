@@ -4,9 +4,16 @@
 package io.github.bitwisecook.bigip.adaptor;
 
 import io.github.bitwisecook.bigip.NativeText;
+import io.github.bitwisecook.bigip.transport.CaCertificates;
+import io.github.bitwisecook.bigip.transport.TlsHandshake;
+import io.github.bitwisecook.bigip.transport.TlsServingBridge;
+import java.io.IOException;
 import java.math.BigInteger;
+import java.net.InetSocketAddress;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /** Verifies configured and independently observed served certificate evidence for a fleet. */
@@ -185,6 +192,58 @@ public final class TlsRollout {
     }
 
     /**
+     * Independent observations about the member and selector for the live socket.
+     *
+     * @param member confirmed physical member, or empty when unknown
+     * @param selectorDigest current selector digest, or empty when unknown
+     */
+    public record Attribution(Optional<String> member, Optional<String> selectorDigest) {
+        /** Requires explicit optionals for attribution that could not be established. */
+        public Attribution {
+            Objects.requireNonNull(member, "member");
+            Objects.requireNonNull(selectorDigest, "selectorDigest");
+        }
+    }
+
+    /**
+     * Returns the rollout trust revision for the approved PEM roots.
+     * @param trustRoots approved PEM certificates
+     * @return the SHA-256 trust revision
+     * @throws IOException if a local trust-root file cannot be read
+     */
+    public static String servingTrustRevision(CaCertificates trustRoots) throws IOException {
+        return TlsServingBridge.trustRevision(trustRoots);
+    }
+
+    /**
+     * Collects a rollout receipt over one verified connection. The inspector reads independent
+     * member and selector evidence while the socket is still open. Bound those reads with the
+     * socket's remaining deadline. The socket closes before the method returns or throws.
+     *
+     * @param <E> the inspector's exception type
+     * @param request approved generation and scope
+     * @param path reviewed path to exercise
+     * @param endpoint enrolled listener as a resolved socket address
+     * @param trustRoots the approved PEM certificates
+     * @param timeout handshake and inspection deadline
+     * @param attribute synchronous inspector providing independent attribution
+     * @return the owned receipt for use with {@link #verify(Request, Inventory, List, BigInteger)}
+     * @throws IOException if a local trust-root file cannot be read
+     * @throws E if the inspector throws
+     */
+    public static <E extends Throwable> Handshake observeServing(Request request, Path path,
+            InetSocketAddress endpoint, CaCertificates trustRoots, Duration timeout,
+            TlsHandshake.Inspector<Attribution, E> attribute) throws IOException, E {
+        Objects.requireNonNull(attribute, "attribute");
+        return decodeHandshake(TlsServingBridge.<E>observe(requestHeader(request), unsigned(request.evidenceNotBefore()),
+            unsigned(request.leafExpiresAt()), unsigned(request.maxEvidenceAge()), encodeRequired(request),
+            encode(path), endpoint, trustRoots, timeout, connection -> {
+                var result = Objects.requireNonNull(attribute.inspect(connection), "attribution");
+                return texts(result.member().orElse(null), result.selectorDigest().orElse(null));
+            }));
+    }
+
+    /**
      * Reconcile reviewed paths with configuration and independent handshake receipts without I/O.
      * A hold is a successful result with {@code complete() == false}.
      * @param request approved issuance and scope
@@ -197,8 +256,6 @@ public final class TlsRollout {
      */
     public static Verification verify(Request request, Inventory inventory, List<Handshake> handshakes, BigInteger now) {
         var proofs = List.copyOf(handshakes);
-        var required = request.required().stream().map(row -> encode(row.path(), row.selectorDigest(),
-            row.verificationName(), row.trustRevision())).toArray(byte[][][]::new);
         var configured = inventory.selections().stream().map(row -> {
             var leaf = row.leaf().orElse(null);
             return encode(row.path(), row.selectorDigest().orElse(null), serial(leaf), digest(leaf));
@@ -212,10 +269,31 @@ public final class TlsRollout {
         var configuredTimes = inventory.selections().stream().mapToLong(row -> unsigned(row.observedAt())).toArray();
         var handshakeTimes = proofs.stream().mapToLong(row -> unsigned(row.observedAt())).toArray();
         return decode(Native.verifyTlsRollout(
-            texts(request.generation(), request.scopeRevision(), request.expectedLeaf().serial(), request.expectedLeaf().sha256()),
+            requestHeader(request),
             unsigned(request.evidenceNotBefore()), unsigned(request.leafExpiresAt()), unsigned(request.maxEvidenceAge()),
-            required, NativeText.encode(inventory.scopeRevision(), "TLS inventory scope revision"), inventory.complete(),
+            encodeRequired(request), NativeText.encode(inventory.scopeRevision(), "TLS inventory scope revision"), inventory.complete(),
             configured, configuredTimes, observed, handshakeTimes, unsigned(now)));
+    }
+
+    private static byte[][] requestHeader(Request request) {
+        return texts(request.generation(), request.scopeRevision(), request.expectedLeaf().serial(),
+            request.expectedLeaf().sha256());
+    }
+
+    private static byte[][][] encodeRequired(Request request) {
+        return request.required().stream().map(row -> encode(row.path(), row.selectorDigest(),
+            row.verificationName(), row.trustRevision())).toArray(byte[][][]::new);
+    }
+
+    private static Handshake decodeHandshake(Object[] row) {
+        var serial = FromNative.text(row[9]);
+        var leaf = serial == null ? Optional.<Leaf>empty()
+            : Optional.of(new Leaf(serial, FromNative.text(row[10])));
+        return new Handshake(FromNative.text(row[5]), FromNative.text(row[6]), decodePath(row),
+            Optional.ofNullable(FromNative.text(row[7])),
+            new BigInteger(Long.toUnsignedString(FromNative.number(row[8]))), FromNative.number(row[14]) != 0,
+            leaf, Optional.ofNullable(FromNative.text(row[11])), FromNative.number(row[15]) != 0,
+            Optional.ofNullable(FromNative.text(row[12])), Optional.ofNullable(FromNative.text(row[13])));
     }
 
     private static String serial(Leaf leaf) {

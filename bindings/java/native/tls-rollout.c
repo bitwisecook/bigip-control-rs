@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 #include "io_github_bitwisecook_bigip_adaptor_Native.h"
-#include "arena.h"
+#include "io_github_bitwisecook_bigip_transport_TlsServingBridge_Native.h"
+#include "tls-callback.h"
 
 static const char **row_texts(JNIEnv *env, arena *inputs, jobjectArray row, size_t width) {
     size_t count = 0;
@@ -102,14 +103,18 @@ static void *read_rows(JNIEnv *env, arena *inputs, jobjectArray rows, jlongArray
     return records;
 }
 
+static void path_fields(const jni_context *c, jobjectArray tree, const bigip_tls_serving_path *path) {
+    put(c, tree, 0, text(c, path->member));
+    put(c, tree, 1, text(c, path->listener));
+    put(c, tree, 2, box(c, path->selector));
+    put(c, tree, 3, text(c, path->selector_object));
+    put(c, tree, 4, text(c, path->server_name));
+}
+
 static jobject selection_tree(const jni_context *c, const bigip_tls_selection_verification *row) {
     if (!frame(c)) return NULL;
     jobjectArray tree = objects(c, 6);
-    put(c, tree, 0, text(c, row->path.member));
-    put(c, tree, 1, text(c, row->path.listener));
-    put(c, tree, 2, box(c, row->path.selector));
-    put(c, tree, 3, text(c, row->path.selector_object));
-    put(c, tree, 4, text(c, row->path.server_name));
+    path_fields(c, tree, &row->path);
     put(c, tree, 5, box(c, row->status));
     return keep(c, tree);
 }
@@ -149,6 +154,20 @@ static jobjectArray rollout_tree(const jni_context *c, const bigip_tls_rollout_r
     return keep(c, tree);
 }
 
+static bool read_request(JNIEnv *env, arena *inputs, jobjectArray header, jlong not_before,
+                         jlong expires, jlong max_age, jobjectArray required, bigip_tls_rollout_request *request) {
+    const char **fields = row_texts(env, inputs, header, 4);
+    if (fields == NULL) return false;
+    *request = (bigip_tls_rollout_request) {
+        .generation = fields[0], .scope_revision = fields[1], .expected_leaf = {fields[2], fields[3]},
+        .evidence_not_before = (uint64_t)not_before, .leaf_expires_at = (uint64_t)expires,
+        .max_evidence_age = (uint64_t)max_age,
+    };
+    request->required = read_rows(env, inputs, required, NULL, false,
+                                 sizeof *request->required, 8, required_row, &request->required_count);
+    return !(*env)->ExceptionCheck(env);
+}
+
 JNIEXPORT jobjectArray NATIVE(verifyTlsRollout)(JNIEnv *env, jclass type, jobjectArray header,
         jlong not_before, jlong expires, jlong max_age, jobjectArray required, jbyteArray scope, jboolean complete,
         jobjectArray configured, jlongArray configured_times, jobjectArray proofs, jlongArray proof_times, jlong now) {
@@ -157,15 +176,9 @@ JNIEXPORT jobjectArray NATIVE(verifyTlsRollout)(JNIEnv *env, jclass type, jobjec
     jobjectArray result = NULL;
     bigip_tls_rollout_report *report = NULL;
     bigip_error *error = NULL;
-    const char **fields = row_texts(env, &inputs, header, 4);
-    if (fields == NULL) goto done;
+    bigip_tls_rollout_request request;
+    if (!read_request(env, &inputs, header, not_before, expires, max_age, required, &request)) goto done;
 
-    bigip_tls_rollout_request request = {
-        .generation = fields[0], .scope_revision = fields[1], .expected_leaf = {fields[2], fields[3]},
-        .evidence_not_before = (uint64_t)not_before, .leaf_expires_at = (uint64_t)expires, .max_evidence_age = (uint64_t)max_age,
-    };
-    request.required = read_rows(env, &inputs, required, NULL, false,
-                                 sizeof *request.required, 8, required_row, &request.required_count);
     bigip_tls_configured_inventory inventory = {.scope_revision = arena_text(env, &inputs, scope), .complete = complete};
     inventory.selections = read_rows(env, &inputs, configured, configured_times, true,
                                      sizeof *inventory.selections, 8, configured_row, &inventory.selection_count);
@@ -184,6 +197,109 @@ JNIEXPORT jobjectArray NATIVE(verifyTlsRollout)(JNIEnv *env, jclass type, jobjec
 
 done:
     bigip_tls_rollout_free(report);
+    arena_free(&inputs);
+    return result;
+}
+
+
+static bool attribute_on_thread(void *opaque, uint64_t token, const bigip_tls_inspection_summary *summary) {
+    tls_inspection_callback *callback = opaque;
+    JNIEnv *env = callback->env;
+    jobjectArray row = tls_invoke_inspector(callback, token, summary);
+    if (row == NULL) return false;
+    arena storage = {0};
+    const char **fields = row_texts(env, &storage, row, 2);
+    (*env)->DeleteLocalRef(env, row);
+    bool accepted = false;
+    if (fields != NULL) {
+        bigip_error *error = NULL;
+        accepted = bigip_tls_serving_set_attribution(token, fields[0], fields[1], &error) == BIGIP_SUCCEEDED;
+        if (!accepted) throw_error(env, error);
+    }
+    arena_free(&storage);
+    return accepted;
+}
+
+static jobjectArray receipt_tree(JNIEnv *env, const bigip_tls_serving_receipt *receipt) {
+    bigip_tls_handshake_proof proof;
+    bigip_tls_rollout_leaf leaf_record;
+    if (!bigip_tls_serving_receipt_get(receipt, &proof, &leaf_record)) {
+        jni_throw(env, "java/lang/IllegalStateException", "Missing native TLS serving receipt");
+        return NULL;
+    }
+    jni_context c;
+    if (!context_init(env, &c) || !frame(&c)) return NULL;
+    jobjectArray result = objects(&c, 16);
+    path_fields(&c, result, &proof.path);
+    put(&c, result, 5, text(&c, proof.generation));
+    put(&c, result, 6, text(&c, proof.scope_revision));
+    put(&c, result, 7, text(&c, proof.serving_member));
+    int64_t seconds;
+    memcpy(&seconds, &proof.observed_at, sizeof seconds);
+    put(&c, result, 8, box(&c, seconds));
+    if (proof.leaf != NULL) {
+        put(&c, result, 9, text(&c, proof.leaf->serial));
+        put(&c, result, 10, text(&c, proof.leaf->sha256));
+    }
+    put(&c, result, 11, text(&c, proof.selector_digest));
+    put(&c, result, 12, text(&c, proof.trust_revision));
+    put(&c, result, 13, text(&c, proof.verified_name));
+    put(&c, result, 14, box(&c, proof.fresh_handshake));
+    put(&c, result, 15, box(&c, proof.chain_verified));
+    return keep(&c, result);
+}
+
+JNIEXPORT jbyteArray JNICALL Java_io_github_bitwisecook_bigip_transport_TlsServingBridge_00024Native_trustRevision(
+    JNIEnv *env, jclass type, jbyteArray ca_pem
+) {
+    (void)type;
+    arena inputs = {0};
+    jbyteArray result = NULL;
+    char *revision = NULL;
+    bigip_error *error = NULL;
+    const uint8_t *roots = (const uint8_t *)arena_text(env, &inputs, ca_pem);
+    if ((*env)->ExceptionCheck(env)) goto done;
+    const bigip_bytes pem = {roots, (size_t)(*env)->GetArrayLength(env, ca_pem)};
+    if (bigip_tls_serving_trust_revision(pem, &revision, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+    } else {
+        result = jni_text(env, revision);
+    }
+done:
+    bigip_text_free(revision);
+    arena_free(&inputs);
+    return result;
+}
+
+JNIEXPORT jobjectArray JNICALL Java_io_github_bitwisecook_bigip_transport_TlsServingBridge_00024Native_observe(
+    JNIEnv *env, jclass type, jobjectArray header, jlong not_before, jlong expires, jlong max_age,
+    jobjectArray required, jobjectArray path, jbyteArray endpoint, jbyteArray ca_pem, jlong timeout,
+    jobject invocation
+) {
+    (void)type;
+    arena inputs = {0};
+    jobjectArray result = NULL;
+    bigip_tls_serving_receipt *receipt = NULL;
+    bigip_error *error = NULL;
+    bigip_tls_rollout_request request;
+    if (!read_request(env, &inputs, header, not_before, expires, max_age, required, &request)) goto done;
+    const char **fields = row_texts(env, &inputs, path, 5);
+    if (fields == NULL) goto done;
+    const bigip_tls_serving_path selection = serving_path(fields);
+    const char *place = arena_text(env, &inputs, endpoint);
+    const uint8_t *roots = (const uint8_t *)arena_text(env, &inputs, ca_pem);
+    if ((*env)->ExceptionCheck(env)) goto done;
+    tls_inspection_callback callback;
+    if (!tls_inspection_init(&callback, env, invocation)) goto done;
+    const bigip_bytes pem = {roots, (size_t)(*env)->GetArrayLength(env, ca_pem)};
+    if (bigip_tls_observe_serving(&request, &selection, place, pem, (uint64_t)timeout, attribute_on_thread,
+                                  &callback, &receipt, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+    } else {
+        result = receipt_tree(env, receipt);
+    }
+done:
+    bigip_tls_serving_receipt_free(receipt);
     arena_free(&inputs);
     return result;
 }

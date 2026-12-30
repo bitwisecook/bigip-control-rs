@@ -190,6 +190,20 @@ the connection. Once started, synchronous callback code must return before
 closure. Retain the observation and socket tuple for comparison with
 independent, member-checked connection evidence.
 
+## Collect a fleet TLS receipt
+
+Use `TlsRollout.servingTrustRevision` to record the approved PEM roots.
+Await `TlsRollout.observeServing` with the rollout, path and resolved listener
+address. The synchronous callback supplies `TlsRollout.Attribution` from
+independent member and selector reads while the socket stays open. Use the
+remaining connection budget and leave unknown fields null.
+`observeServingBlocking` runs on the calling thread.
+
+Pass the returned `TlsRollout.Handshake` and a separate configuration read
+to `TlsRollout.verify`.
+
+[Installed Kotlin fixture](../test/transport/TlsServingTest.kt)
+
 ## Verify a fleet TLS rollout
 
 Use `TlsRollout.verify` with the approved request, observed configuration

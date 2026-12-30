@@ -313,6 +313,20 @@ within the original deadline. A successful result that arrives after the
 deadline is withheld. The verified leaf and socket tuple can be retained
 for comparison with independent, member-checked connection evidence.
 
+## Collect a fleet TLS receipt
+
+Use `TlsRollout.servingTrustRevision` to record the approved PEM roots.
+Pass the reviewed rollout, path and resolved listener address to
+`TlsRollout.observeServing`. The synchronous callback receives the borrowed
+`TlsHandshake.Connection` and returns `TlsRollout.Attribution` from separate
+appliance reads. Leave either optional field empty if the fact is unknown.
+Bound the reads by the connection's remaining budget.
+
+The owned `TlsRollout.Handshake` can be passed directly to `TlsRollout.verify`
+along with an independent configuration inventory.
+
+[Installed Java fixture](../test/transport/TlsServingTest.java)
+
 ## Verify a fleet TLS rollout
 
 Use `TlsRollout.verify` with the approved request, observed configuration

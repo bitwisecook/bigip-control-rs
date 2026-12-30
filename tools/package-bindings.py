@@ -422,6 +422,7 @@ def java_package(package, scratch, env):
         BINDING / "java/test/adaptor/AdaptorTest.java", BINDING / "java/test/adaptor/CertificateExpiryTest.java",
         BINDING / "java/test/adaptor/TlsRolloutTest.java",
         BINDING / "java/test/transport/TlsHandshakeTest.java", BINDING / "java/test/transport/TlsInspectionTest.java",
+        BINDING / "java/test/transport/TlsServingTest.java",
         BINDING / "java/test/driver/TcpEvidenceTest.java",
         BINDING / "java/test/model/KindsTest.java",
         BINDING / "java/test/adaptor/RrdArchiveTest.java",
@@ -442,6 +443,7 @@ def java_package(package, scratch, env):
     run(*client, "TlsRolloutTest", ROOT / "fixtures", env=offline_env)
     run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", *client, "TlsHandshakeTest", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_tls_inspection.py", *client, "TlsInspectionTest", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", "--serving", *client, "TlsServingTest", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py", *client, "TcpEvidenceTest", env=env)
     run(*java, "OnboardingTest", env=env)
     run(*java, "EstateStageTest", env=env)
@@ -541,6 +543,8 @@ def kotlin_package(package, scratch, env):
         Path(java_executable).resolve(), *java[1:], "TlsHandshakeTestKt", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_tls_inspection.py",
         Path(java_executable).resolve(), *java[1:], "TlsInspectionTestKt", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", "--serving",
+        Path(java_executable).resolve(), *java[1:], "TlsServingTestKt", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py",
         Path(java_executable).resolve(), *java[1:], "TcpEvidenceTestKt", env=env)
     run(*java, "OnboardingTestKt", env=env)
