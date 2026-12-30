@@ -759,6 +759,17 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         native = consumer / "native.mjs"
         shutil.copy(BINDING / "js/test/installed/native.mjs", native)
         run("node", native, cwd=consumer, env=env)
+        probe = consumer / "http-probe.mjs"
+        shutil.copy(BINDING / "js/test/installed/http-probe.mjs", probe)
+        for mode in ("async", "sync"):
+            run(sys.executable, ROOT / "bindings/tests/test_http_probe.py",
+                shutil.which("node"), probe, mode, cwd=consumer, env=env)
+        type_probe = consumer / "http-probe-types.mts"
+        shutil.copy(BINDING / "js/test/installed/http-probe-types.mts", type_probe)
+        run("node", BINDING / "js/node_modules/typescript/bin/tsc",
+            "--module", "NodeNext", "--strict", "--noEmit",
+            "--typeRoots", BINDING / "js/node_modules/@types", "--types", "node",
+            type_probe, cwd=consumer, env=env)
         handshake = consumer / "tls-handshake.mjs"
         shutil.copy(BINDING / "js/test/installed/tls-handshake.mjs", handshake)
         for mode in ("async", "sync"):

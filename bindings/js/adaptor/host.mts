@@ -98,6 +98,35 @@ export interface RawVariableRange {
 
 export type RawCertificateTimestamp = readonly [seconds: bigint, nanoseconds: number];
 
+export type HTTPProbeInput = [
+  endpoint: string, vantage: string, scopeRevision: string, authority: string,
+  resource: string, httpHost: string, caPem: string, leafSHA256: Uint8Array | null,
+  protocol: number, method: number, trust: number, timeoutMs: number,
+];
+
+export interface RawHTTPProbeEvidence {
+  readonly vantage: string;
+  readonly scopeRevision: string;
+  readonly endpoint: string;
+  readonly authority: string;
+  readonly resource: string;
+  readonly httpHost: string | null;
+  readonly peer: string;
+  readonly local: string | null;
+  readonly startedAt: RawCertificateTimestamp;
+  readonly headersElapsed: readonly [seconds: bigint, nanoseconds: number];
+  readonly requestedProtocol: number;
+  readonly observedProtocol: number;
+  readonly method: number;
+  readonly verified: {
+    readonly name: string;
+    readonly leafSHA256: Uint8Array;
+    readonly rootsSHA256: Uint8Array | null;
+  } | null;
+  readonly status: number;
+  readonly headers: readonly (readonly [string, string])[];
+}
+
 export interface RawTLSHandshake {
   readonly endpoint: string;
   readonly verifiedName: string;
@@ -334,6 +363,8 @@ export interface Native {
   viewUsers(view: ViewHandle, at: ObjectIndex): Result<RawLinks>;
   viewCheckField(view: ViewHandle, at: ObjectIndex, field: string): Result<null>;
   viewCheckParts(view: ViewHandle, at: ObjectIndex, field: string, kind: string): Result<null>;
+  observeHTTP(sync: true, ...input: HTTPProbeInput): Result<RawHTTPProbeEvidence>;
+  observeHTTP(sync: false, ...input: HTTPProbeInput): Promise<Result<RawHTTPProbeEvidence>>;
   probeTLSHandshake(sync: true, endpoint: string, name: string, sendSNI: boolean, caPem: string,
     timeoutMs: number): Result<RawTLSHandshake>;
   probeTLSHandshake(sync: false, endpoint: string, name: string, sendSNI: boolean, caPem: string,

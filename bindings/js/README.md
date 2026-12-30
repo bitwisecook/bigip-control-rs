@@ -1440,6 +1440,37 @@ milliseconds. These live reads require the native host package.
 [Installed TCP fixture](test/installed/tcp-evidence.mjs) ·
 [Listener binding contract](../../docs/design/agent-sdk-acceptance.md#verify-the-exact-listener-binding)
 
+## Probe an application over HTTP
+
+Use `observeHTTP()` with a literal socket address, the application's HTTP
+authority, and a reviewed scope. The authority supplies the TLS verification
+name. HTTP/1.x also accepts a separate Host override.
+
+```js
+import { observeHTTP } from "bigip-control/transport";
+
+const evidence = await observeHTTP({
+  endpoint: "192.0.2.10:443",
+  authority: "checkout.example",
+  vantage: "support-eu1",
+  scopeRevision: "checkout-v2",
+  resource: "/health",
+  protocol: "HTTP/3",
+  timeoutMs: 2000,
+});
+console.log(evidence.status, evidence.peer, evidence.headersElapsedNs);
+```
+
+TLS uses public Web PKI roots by default. Supply
+`trust: { mode: "tls", caPem, leafSHA256 }` for private roots and an optional
+exact leaf fingerprint. The result owns the observed peer, protocol, status
+and retained headers. A response such as HTTP 302 is returned as evidence.
+Transport and verification failures raise typed SDK errors. HTTP/3 failure
+does not open a TCP connection.
+
+The default entry runs the probe in a native job without blocking the event
+loop. The same API in `bigip-control/sync` blocks until the result is available.
+
 ## Probe a serving TLS listener
 
 ```js

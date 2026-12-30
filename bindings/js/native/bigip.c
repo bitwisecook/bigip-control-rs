@@ -92,6 +92,7 @@ static char *utf8(napi_env env, napi_value value) {
 #include "logs.c"
 #include "tls_rollout.c"
 #include "tls_handshake.c"
+#include "http_probe.c"
 #include "tls_inspection.c"
 #include "tls_serving.c"
 #include "exports.c"

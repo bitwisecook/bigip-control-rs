@@ -29,7 +29,7 @@ enum {
     OP_FIND_RUN, OP_RUN_FOR_REQUEST,
     OP_WORKLOAD_STATUS, OP_READINESS, OP_LICENSE, OP_FIRST_CONTACT, OP_NETWORK, OP_SOFTWARE,
     OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE, OP_RRD_HISTORY, OP_RRD_ARCHIVE,
-    OP_TLS_HANDSHAKE, OP_TLS_SERVING, OP_TLS_IO
+    OP_TLS_HANDSHAKE, OP_TLS_SERVING, OP_TLS_IO, OP_HTTP_PROBE
 };
 
 /*
@@ -100,6 +100,7 @@ typedef struct {
         bigip_tls_rollout_request rollout;
         bigip_tls_serving_path path;
     } handshake;
+    bigip_http_probe_request http_probe;
     slot *tls_slot;
     tls_operation tls_io;
     /* the result */
@@ -211,6 +212,9 @@ static void execute(job *self) {
     case OP_LOAD:
         self->result = bigip_device_load_kept(subject, &self->load, self->max_age_ms,
                                               (bigip_view **)&self->out, error);
+        break;
+    case OP_HTTP_PROBE:
+        self->result = bigip_http_probe_observe(&self->http_probe, (bigip_http_probe_evidence **)&self->out, error);
         break;
     case OP_TLS_HANDSHAKE:
         if (self->handshake.inspect == NULL) {
@@ -379,6 +383,7 @@ static void job_free(napi_env env, job *self) {
     if (self->op == OP_INVENTORY_SNAPSHOT) bigip_inventory_snapshot_free(self->out);
     if (self->op == OP_INVENTORY_SET) bigip_inventory_set_free(self->out);
     if (self->op == OP_TLS_HANDSHAKE) bigip_tls_handshake_free(self->out);
+    if (self->op == OP_HTTP_PROBE) bigip_http_probe_free(self->out);
     if (self->op == OP_TLS_SERVING) bigip_tls_serving_receipt_free(self->out);
     if (self->handshake.inspect != NULL) library_release(self->handshake.inspect);
     if (self->tls_slot != NULL) slot_release(self->tls_slot);
@@ -392,6 +397,7 @@ static void job_free(napi_env env, job *self) {
     free(self);
 }
 
+static napi_value http_probe_value(napi_env env, const bigip_http_probe_evidence *evidence);
 static napi_value tls_handshake_value(napi_env env, const bigip_tls_handshake *observation);
 static napi_value tls_serving_value(napi_env env, const bigip_tls_serving_receipt *receipt);
 static napi_value tls_io_value(napi_env env, const tls_operation *operation);
@@ -430,6 +436,11 @@ static napi_value job_value(napi_env env, job *self) {
     case OP_INVENTORY_SET: value = wrap(env, H_INVENTORY_SET, out); break;
     case OP_INVENTORY_REFRESH: napi_get_undefined(env, &value); break;
     case OP_INVENTORY_SNAPSHOT: value = wrap(env, H_INVENTORY_SNAPSHOT, out); break;
+    case OP_HTTP_PROBE:
+        value = http_probe_value(env, out);
+        bigip_http_probe_free(out);
+        if (value == NULL) return pair(env, refusal_value(env, "the native HTTP probe has no evidence"), NULL);
+        break;
     case OP_TLS_HANDSHAKE:
         value = tls_handshake_value(env, out);
         bigip_tls_handshake_free(out);

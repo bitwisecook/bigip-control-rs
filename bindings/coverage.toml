@@ -7302,12 +7302,22 @@ source = "bindings/python/python/bigip_control/transport/http_probe.py"
 fixture = "bindings/python/tests/transport/http_probe_fixture.py"
 manual = "bindings/python/docs/reference/adaptor/index.html#probe-an-application-over-http"
 
+[parity_contract.bindings.javascript]
+symbol = "observeHTTP"
+source = "bindings/js/transport/http-probe.mts"
+fixture = "bindings/js/test/installed/http-probe.mjs"
+manual = "bindings/js/README.html#probe-an-application-over-http"
+
+[parity_contract.bindings.typescript]
+symbol = "observeHTTP"
+source = "bindings/js/transport/http-probe.mts"
+fixture = "bindings/js/test/installed/http-probe-types.mts"
+manual = "bindings/js/typescript.html#probe-an-application-over-http"
+
 [parity_contract.open]
 java = "Expose the typed native application probe."
-javascript = "Expose the typed native Node application probe."
 kotlin = "Expose the typed native application probe."
 ruby = "Expose the typed native application probe."
 swift = "Expose the typed native application probe."
 tcl = "Expose the typed native application probe."
-typescript = "Expose the typed native Node application probe."
 wasm = "Host-owned TCP and QUIC vantage. Consume bounded evidence from an authorized native host."

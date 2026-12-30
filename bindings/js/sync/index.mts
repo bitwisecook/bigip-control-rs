@@ -69,6 +69,10 @@ export type {
 } from "../baseline/index.mjs";
 export { SecretToken } from "../secret/index.mjs";
 export { inspectTLSHandshakeSync as inspectTLSHandshake, probeTLSHandshakeSync as probeTLSHandshake } from "../transport/tls-handshake.mjs";
+export { observeHTTPSync as observeHTTP } from "../transport/http-probe.mjs";
+export type {
+  HTTPProbeEvidence, HTTPProbeMethod, HTTPProbeProtocol, HTTPProbeRequest, HTTPProbeTrust, HTTPProbeVerifiedTrust,
+} from "../transport/http-probe.mjs";
 export type {
   SyncTLSConnection as TLSConnection, TLSHandshakeObservation, TLSHandshakeOptions, TLSInspection,
   TLSSNIMode, TLSSocketAddress,
