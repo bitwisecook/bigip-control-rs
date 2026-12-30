@@ -13,6 +13,8 @@ repository.workspace = true
 authors.workspace = true
 
 [features]
+# Native application-side HTTP/1.x, HTTP/2 and HTTP/3 probes.
+http-probe = ["bigip-transport-https/http-probe"]
 ssh = ["bigip-adaptor/ssh", "dep:bigip-transport-ssh"]
 # The types of the documents of AS3, FAST and Declarative Onboarding.
 document-types = ["bigip-adaptor/document-types", "bigip-application/document-types"]

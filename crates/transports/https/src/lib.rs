@@ -28,6 +28,10 @@ use ureq::unversioned::transport::{ConnectionDetails, Connector, DefaultConnecto
 
 pub mod handshake;
 
+/// Application-side HTTP probes from the caller's network vantage.
+#[cfg(feature = "http-probe")]
+pub mod probe;
+
 pub use ureq::http;
 
 /// The variable that a test sets to use a fixture on this host without a
@@ -109,6 +113,14 @@ impl CaCertificates {
             (None, Some(pem)) => Self::from_pem(pem).map(Some),
             (None, None) => Ok(None),
         }
+    }
+
+    fn root_store(&self) -> Result<RootCertStore, rustls::Error> {
+        let mut roots = RootCertStore::empty();
+        for certificate in self.0.iter() {
+            roots.add(CertificateDer::from(certificate.der()))?;
+        }
+        Ok(roots)
     }
 
     /// The messages name the source and never its content, which can be a key.

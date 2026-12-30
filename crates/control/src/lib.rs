@@ -142,6 +142,10 @@ pub mod transport {
         pub use bigip_transport_https::*;
     }
 
+    /// Application-side HTTP probes on the caller's native network.
+    #[cfg(all(not(target_family = "wasm"), feature = "http-probe"))]
+    pub use bigip_transport_https::probe;
+
     /// SSH exec, the tmsh login shell and SFTP.
     #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
     pub mod ssh {

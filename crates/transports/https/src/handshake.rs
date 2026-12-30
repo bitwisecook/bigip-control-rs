@@ -14,8 +14,8 @@ use bigip_call::{
     clock::{Instant, wall_time},
 };
 use rustls::client::Resumption;
-use rustls::pki_types::{CertificateDer, DnsName};
-use rustls::{ClientConfig, ClientConnection, HandshakeKind, RootCertStore, StreamOwned};
+use rustls::pki_types::DnsName;
+use rustls::{ClientConfig, ClientConnection, HandshakeKind, StreamOwned};
 use sha2::{Digest, Sha256};
 
 use crate::CaCertificates;
@@ -269,12 +269,7 @@ fn open(
 ) -> Result<(Observation, StreamOwned<ClientConnection, DeadlineSocket>), Error> {
     let name =
         DnsName::try_from(verification_name.to_owned()).map_err(|_| Error::VerificationName)?;
-    let mut roots = RootCertStore::empty();
-    for certificate in authorities.0.iter() {
-        roots
-            .add(CertificateDer::from(certificate.der()))
-            .map_err(Error::Setup)?;
-    }
+    let roots = authorities.root_store().map_err(Error::Setup)?;
     let mut config = ClientConfig::builder_with_provider(Arc::new(
         rustls::crypto::aws_lc_rs::default_provider(),
     ))

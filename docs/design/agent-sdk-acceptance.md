@@ -27,6 +27,53 @@ consumer to use the published SDK entry point for the matching case.
 
 ## Protocol and vantage evidence
 
+### Probe an exact application HTTP protocol
+
+Enable the HTTP probe feature on the Rust SDK to use the native application
+transport from the probe host. Pass a literal socket address and an independent
+application authority. The authority supplies the TLS verification name and,
+by default, the HTTP authority. A reviewed Host override is available for
+HTTP/1.x.
+
+```rust
+use bigip_control::transport::{https::CaCertificates, probe};
+use std::time::Duration;
+
+let request = probe::Request {
+    source: probe::Source {
+        vantage: "client-vlan".into(),
+        scope_revision: scope_revision.to_owned(),
+    },
+    endpoint: "192.0.2.42:443".parse()?,
+    authority: "checkout.example.test".parse()?,
+    resource: probe::origin_path("/health")?,
+    http_host: None,
+    protocol: probe::Protocol::Http3,
+    verb: probe::Verb::Head,
+    trust: probe::Trust::Tls {
+        roots: Some(CaCertificates::from_pem(root_bundle)?),
+        leaf_sha256: Some(reviewed_fingerprint),
+    },
+    timeout: Duration::from_secs(3),
+};
+let evidence = probe::observe(&request).await?;
+```
+
+The result retains the effective peer, the caller's vantage and scope
+revision, requested and observed protocol, and verification name and exact
+leaf digest for TLS. The local socket address is included when the transport
+can report it. Duration measures complete response headers. A redirect or a
+server error is returned as an observed status. The transport follows no
+redirects and makes no protocol fallback. Only bounded allowlisted response
+headers are returned.
+
+Compare HTTP/1.1 and HTTP/3 from the same probe host, then repeat at the
+backend vantage. On a disabled UDP listener the HTTP/3 call fails within its
+own deadline. Evaluate the TCP path with a separate request. Native socket
+access is host-side. A browser can consume the resulting evidence through its
+authorized host.
+
+
 The RC4 packaged probe verified HTTP/3 through the lab1 and lab2 client VLANs.
 Disabling the scoped UDP virtual made the HTTP/3 request time out, while
 HTTP/1.1 through the corresponding TCP virtual still returned 200. The server

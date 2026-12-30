@@ -7262,3 +7262,32 @@ manual = "bindings/tcl/docs/reference/adaptor/adaptor.html#collect-a-fleet-tls-r
 
 [parity_contract.open]
 wasm = "Native TLS socket access is required. Browser clients can evaluate receipts through tls.verify-rollout."
+
+
+[[parity_contract]]
+id = "transport.http-probe"
+layer = "Transport"
+rust = "rust:transport::probe::observe"
+rust_feature = "http-probe"
+scope = "Collect exact-protocol application HTTP evidence from an enrolled native vantage and pinned socket."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.rust]
+symbol = "transport::probe::observe"
+source = "crates/transports/https/src/probe.rs"
+fixture = "crates/transports/https/tests/http_probe.rs"
+manual = "docs/design/agent-sdk-acceptance.html#probe-an-exact-application-http-protocol"
+
+[parity_contract.open]
+c = "Expose the typed native application probe."
+cpp = "Expose the typed native application probe."
+go = "Expose the typed native application probe."
+java = "Expose the typed native application probe."
+javascript = "Expose the typed native Node application probe."
+kotlin = "Expose the typed native application probe."
+python = "Expose the typed native application probe."
+ruby = "Expose the typed native application probe."
+swift = "Expose the typed native application probe."
+tcl = "Expose the typed native application probe."
+typescript = "Expose the typed native Node application probe."
+wasm = "Host-owned TCP and QUIC vantage. Consume bounded evidence from an authorized native host."
