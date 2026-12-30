@@ -288,6 +288,27 @@ owned record. Native failures raise typed SDK exceptions. This synchronous
 call returns after complete headers, and an HTTP/3 failure does not open a
 TCP connection.
 
+## Attribute a live TLS socket to a native listener
+
+Use a protected tmsh driver, the reviewed member identity, and the full
+names of the virtual server and virtual address. Choose local-only scope
+or supply the reviewed traffic group and member set for floating ownership.
+The SDK verifies the TLS peer, derives the exact TCP tuple from the open
+socket and route domain, and requires one matching row while that socket
+is still open. It returns a handshake, socket endpoints and the protected
+TCP sample without sending an application request.
+
+```java
+var probe = new TcpEvidence.TlsProbe(
+    endpoint, "app.example.com", TlsHandshake.Sni.NAMED,
+    roots, Duration.ofSeconds(3), 7, leaf);
+var observation = driver.observeTlsListener(
+    probe, member, new TcpEvidence.LocalListener("/Common/app", "/Common/app-ip"),
+    providers);
+```
+
+The method returns a cancellable `CompletableFuture<TcpEvidence.TlsListenerObservation>`.
+
 ## Probe a serving TLS listener
 
 Use `TlsHandshake.probe` to collect the leaf actually served on a fresh connection.

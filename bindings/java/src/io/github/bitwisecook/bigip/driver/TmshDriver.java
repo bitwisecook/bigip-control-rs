@@ -135,6 +135,31 @@ public final class TmshDriver extends Driver {
     }
 
     /**
+     * Verifies TLS and reads the unique native TCP row before closing the same socket.
+     * The deadline covers the handshake and management reads. Cancelling the future cancels
+     * the native call. The probe sends no TLS application data.
+     * @param probe reviewed endpoint, TLS trust and route domain
+     * @param expected enrolled member and software
+     * @param scope local or floating listener with both qualified paths
+     * @param providers login credentials
+     * @return future of owned handshake, socket addresses and TCP evidence
+     */
+    public CompletableFuture<TcpEvidence.TlsListenerObservation> observeTlsListener(
+        TcpEvidence.TlsProbe probe, TcpEvidence.Identity expected, TcpEvidence.Scope scope, Providers providers
+    ) {
+        var request = new TcpEvidence.ListenerRequest(probe, expected, scope);
+        var connection = connection();
+        return RawRequest.start(Objects.requireNonNull(providers, "providers"), probe.timeout(), (provided, call) -> {
+            long pointer = connection.borrow();
+            try {
+                return request.read(pointer, provided, call);
+            } finally {
+                connection.giveBack();
+            }
+        });
+    }
+
+    /**
      * Gives a writer that changes the device, over a connection that needs no password from the
      * program.
      *

@@ -5,6 +5,7 @@ import BigipDriver
 import BigipErrors
 import BigipTransport
 import CBigip
+import Foundation
 
 /// An exact client-side TCP lookup on a reviewed physical appliance.
 public enum TCPEvidence {
@@ -81,6 +82,39 @@ public enum TCPEvidence {
         public let match: Match
     }
 
+    /// One reviewed TLS connection and the route domain for its native listener match.
+    public struct TLSProbe: Sendable, Hashable {
+        public let endpoint: String
+        public let verificationName: String
+        public let sni: TLSHandshake.SNI
+        public let caPEM: Data
+        public let routeDomain: UInt32
+        public let timeout: Duration
+        /// Optional 32-byte SHA-256 digest of the expected serving leaf.
+        public let leafSHA256: Data?
+
+        public init(
+            endpoint: String, verificationName: String, sni: TLSHandshake.SNI,
+            caPEM: Data, routeDomain: UInt32, timeout: Duration, leafSHA256: Data? = nil
+        ) {
+            self.endpoint = endpoint
+            self.verificationName = verificationName
+            self.sni = sni
+            self.caPEM = caPEM
+            self.routeDomain = routeDomain
+            self.timeout = timeout
+            self.leafSHA256 = leafSHA256
+        }
+    }
+
+    /// The verified handshake, actual socket addresses and unique TCP row, owned after closure.
+    public struct TLSListenerObservation: Sendable, Hashable {
+        public let handshake: TLSHandshake.Observation
+        public let local: TLSHandshake.SocketAddress
+        public let peer: TLSHandshake.SocketAddress
+        public let sample: Sample
+    }
+
     fileprivate static func timeoutMilliseconds(_ timeout: Duration?) throws(BigipError) -> UInt32 {
         guard let timeout else { return 0 }
         let (seconds, attoseconds) = timeout.components
@@ -97,6 +131,13 @@ public enum TCPEvidence {
             throw .argument("TCP evidence identity and names cannot contain NUL")
         }
         return arena.cString(value)
+    }
+
+    fileprivate static func encode(_ identity: Identity, in arena: Arena) throws(BigipError) -> bigip_tcp_identity {
+        bigip_tcp_identity(
+            member: try cString(identity.member, in: arena),
+            version: try cString(identity.version, in: arena),
+            build: try cString(identity.build, in: arena))
     }
 
     fileprivate static func encode(_ endpoint: Endpoint, in arena: Arena) throws(BigipError) -> bigip_tcp_endpoint {
@@ -149,7 +190,7 @@ public enum TCPEvidence {
         return Endpoint(.ip(ip), port: endpoint.port, routeDomain: endpoint.has_route_domain ? endpoint.route_domain : nil)
     }
 
-    private static var invalidSample: BigipError {
+    fileprivate static var invalidSample: BigipError {
         .internal(ErrorDetail(code: "bigip.swift.no-document", errorClass: "internal",
                               message: "the native TCP sample gave incomplete or invalid evidence"))
     }
@@ -214,10 +255,7 @@ extension TmshDriver {
         // This read needs login credentials. It does not open a journal or resolve a write secret.
         let provider = try cProviders(Providers(password: providers.password))
         defer { withExtendedLifetime((arena, provider)) {} }
-        var identity = bigip_tcp_identity(
-            member: try TCPEvidence.cString(expected.member, in: arena),
-            version: try TCPEvidence.cString(expected.version, in: arena),
-            build: try TCPEvidence.cString(expected.build, in: arena))
+        var identity = try TCPEvidence.encode(expected, in: arena)
         var query = bigip_tcp_tuple(
             client: try TCPEvidence.encode(tuple.client, in: arena),
             listener: try TCPEvidence.encode(tuple.listener, in: arena))
@@ -228,5 +266,62 @@ extension TmshDriver {
         }
         defer { bigip_tcp_sample_free(sample) }
         return try TCPEvidence.decode(sample)
+    }
+
+    /// Verify TLS and attribute the exact socket to the named local-only or floating listener.
+    ///
+    /// The handshake and protected management reads share the probe timeout. A cancelled
+    /// task receives no sample. The probe sends no TLS application data.
+    public func observeTLSListener(
+        _ probe: TCPEvidence.TLSProbe, expected: TCPEvidence.Identity, scope: TCPEvidence.Scope,
+        providers: Providers = .inMemory
+    ) async throws -> TCPEvidence.TLSListenerObservation {
+        try Task.checkCancellation()
+        switch scope {
+        case .exact, .owner:
+            throw BigipError.argument("TLS attribution requires a local or floating listener scope")
+        case .localListener, .floatingListener:
+            break
+        }
+        let milliseconds = try TLSHandshake.validatedTimeout(
+            probe.endpoint, verificationName: probe.verificationName, timeout: probe.timeout)
+        if let pin = probe.leafSHA256, pin.count != 32 {
+            throw BigipError.argument("the TLS leaf fingerprint must have 32 bytes")
+        }
+
+        let observation = try await offThePool { call in
+            try self.readTLSListener(probe, expected: expected, scope: scope, providers: providers,
+                                     milliseconds: milliseconds, call: call)
+        }
+        try Task.checkCancellation()
+        return observation
+    }
+
+    private func readTLSListener(
+        _ probe: TCPEvidence.TLSProbe, expected: TCPEvidence.Identity, scope: TCPEvidence.Scope,
+        providers: Providers, milliseconds: UInt64, call: OpaquePointer
+    ) throws(BigipError) -> TCPEvidence.TLSListenerObservation {
+        let arena = Arena()
+        let provider = try cProviders(Providers(password: providers.password))
+        defer { withExtendedLifetime((arena, provider)) {} }
+        var identity = try TCPEvidence.encode(expected, in: arena)
+        var binding = try scope.encode(in: arena)
+        var input = bigip_tls_listener_probe(
+            endpoint: arena.cString(probe.endpoint), verification_name: arena.cString(probe.verificationName),
+            sni: probe.sni.native, route_domain: probe.routeDomain, ca_pem: arena.bytes(Array(probe.caPEM)),
+            leaf_sha256: arena.bytes(probe.leafSHA256.map(Array.init) ?? []), timeout_ms: milliseconds)
+        let observation = try make {
+            bigip_connection_observe_tls_listener(connection.handle.pointer, provider.pointer, &identity, &binding,
+                                                 &input, call, $0, $1)
+        }
+        defer { bigip_tls_listener_sample_free(observation) }
+        var summary = bigip_tls_listener_summary()
+        guard bigip_tls_listener_sample_get_summary(observation, &summary), let sample = summary.tcp else {
+            throw TCPEvidence.invalidSample
+        }
+        return try TCPEvidence.TLSListenerObservation(
+            handshake: TLSHandshake.copy(summary.tls.handshake, sni: probe.sni),
+            local: TLSHandshake.SocketAddress(summary.tls.local), peer: TLSHandshake.SocketAddress(summary.tls.peer),
+            sample: TCPEvidence.decode(sample))
     }
 }

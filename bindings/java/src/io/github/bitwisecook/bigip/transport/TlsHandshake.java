@@ -229,7 +229,8 @@ public final class TlsHandshake {
         return new Inputs(endpointText(endpoint), name, mode, pemText(trustRoots), positiveMilliseconds(timeout));
     }
 
-    static byte[] endpointText(InetSocketAddress endpoint) {
+    /** @hidden Packs the literal socket address for a native binding call. */
+    public static byte[] endpointText(InetSocketAddress endpoint) {
         var address = Objects.requireNonNull(endpoint, "endpoint").getAddress();
         if (address == null || endpoint.getPort() == 0) {
             throw new IllegalArgumentException("The probe requires a resolved address and nonzero port");
@@ -250,7 +251,8 @@ public final class TlsHandshake {
         return NativeText.encode(pem, "trust roots");
     }
 
-    static InetSocketAddress socketAddress(String ip, int port, int scope) {
+    /** @hidden Copies the numeric address returned by the native collector. */
+    public static InetSocketAddress socketAddress(String ip, int port, int scope) {
         try {
             // Native supplies a numeric literal without a scope suffix.
             var literal = InetAddress.getByName(ip);
@@ -271,6 +273,16 @@ public final class TlsHandshake {
         }
     }
 
+    /** @hidden Copies a handshake from the native observation layout. */
+    public static Observation nativeObservation(InetSocketAddress endpoint, Object[] result) {
+        var mode = switch (Math.toIntExact((long) result[5])) {
+            case 1 -> Sni.NAMED;
+            case 2 -> Sni.OMIT;
+            default -> throw new IllegalStateException("Unknown native TLS SNI mode");
+        };
+        return new Observation(endpoint, NativeText.decode((byte[]) result[4]), mode, result);
+    }
+
     static final class Invocation<T, E extends Throwable> {
         private final InetSocketAddress endpoint;
         private final Inspector<T, E> inspector;
@@ -284,12 +296,7 @@ public final class TlsHandshake {
         // Called by JNI while the connection and native summary are borrowed.
         private Object run(long token, Object[] result, String localIp, int localPort, int localScope,
                          String peerIp, int peerPort, int peerScope) throws E {
-            var mode = switch (((Long) result[5]).intValue()) {
-                case 1 -> Sni.NAMED;
-                case 2 -> Sni.OMIT;
-                default -> throw new IllegalStateException("Unknown native TLS SNI mode");
-            };
-            var observation = new Observation(endpoint, NativeText.decode((byte[]) result[4]), mode, result);
+            var observation = nativeObservation(endpoint, result);
             var connection = new Connection(token, observation, socketAddress(localIp, localPort, localScope),
                                             socketAddress(peerIp, peerPort, peerScope));
             accepted = new Inspection<>(observation, inspector.inspect(connection));

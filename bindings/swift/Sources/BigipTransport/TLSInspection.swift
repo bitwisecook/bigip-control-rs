@@ -15,7 +15,7 @@ extension TLSHandshake {
         /// An IPv6 interface scope ID, or zero. Supply the BIG-IP route domain independently.
         public let scopeID: UInt32
 
-        fileprivate init(_ address: bigip_tls_socket_endpoint) throws(BigipError) {
+        package init(_ address: bigip_tls_socket_endpoint) throws(BigipError) {
             guard let ip = text(address.ip), address.port != 0 else { throw TLSHandshake.missingEvidence() }
             self.ip = ip
             port = address.port

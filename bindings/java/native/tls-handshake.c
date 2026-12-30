@@ -8,7 +8,7 @@ static jobject copy_bytes(const jni_context *context, bigip_bytes bytes) {
     return failed(context) ? NULL : jni_bytes(context->env, bytes.data, bytes.length);
 }
 
-static jobjectArray handshake_result(JNIEnv *env, const bigip_tls_handshake_summary *summary) {
+jobjectArray tls_handshake_result(JNIEnv *env, const bigip_tls_handshake_summary *summary) {
     jni_context context;
     if (!context_init(env, &context)) return NULL;
     jobjectArray result = objects(&context, 6);
@@ -45,7 +45,7 @@ JNIEXPORT jobjectArray JNICALL Java_io_github_bitwisecook_bigip_transport_TlsHan
         jni_throw(env, "java/lang/IllegalStateException", "Missing native TLS handshake summary");
         goto done;
     }
-    result = handshake_result(env, &summary);
+    result = tls_handshake_result(env, &summary);
 done:
     bigip_tls_handshake_free(observation);
     arena_free(&inputs);
@@ -68,7 +68,7 @@ jobject tls_invoke_inspector(tls_inspection_callback *callback, uint64_t token,
     JNIEnv *env = callback->env;
     if ((*env)->PushLocalFrame(env, 16) != JNI_OK) return NULL;
     jobject result = NULL;
-    jobjectArray observation = handshake_result(env, &summary->handshake);
+    jobjectArray observation = tls_handshake_result(env, &summary->handshake);
     if (observation == NULL) goto done;
     jstring local = (*env)->NewStringUTF(env, summary->local.ip);
     if (local == NULL) goto done;

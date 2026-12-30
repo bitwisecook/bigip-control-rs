@@ -5,7 +5,11 @@ package io.github.bitwisecook.bigip.kotlin.driver
 
 import io.github.bitwisecook.bigip.driver.TcpEvidence as JavaTcpEvidence
 import io.github.bitwisecook.bigip.model.Endpoint
+import io.github.bitwisecook.bigip.kotlin.transport.TlsHandshake
+import java.net.InetSocketAddress
 import java.time.Instant
+import kotlin.time.Duration
+import kotlin.time.toJavaDuration
 
 /** Inputs and owned evidence for an exact client-side TCP lookup. */
 object TcpEvidence {
@@ -41,6 +45,38 @@ object TcpEvidence {
 
     /** Owned evidence, including the exact wall time recorded immediately before dispatch. */
     data class Sample(val device: Identity, val query: Tuple, val observedAt: Instant, val match: Match)
+
+    /** Direct TLS target, explicit trust roots and reviewed route domain. */
+    class TlsProbe(
+        val endpoint: InetSocketAddress,
+        val verificationName: String,
+        val sni: TlsHandshake.Sni,
+        caPem: ByteArray,
+        val timeout: Duration,
+        val routeDomain: UInt,
+        leafSha256: ByteArray? = null,
+    ) {
+        private val roots = caPem.copyOf()
+        private val pin = leafSha256?.copyOf()
+
+        internal fun java(): JavaTcpEvidence.TlsProbe {
+            require(timeout.isFinite() && timeout.isPositive()) { "TLS listener timeout must be positive and finite" }
+            return JavaTcpEvidence.TlsProbe(endpoint, verificationName, with(TlsHandshake) { sni.toJava() }, roots,
+                timeout.toJavaDuration(), routeDomain.toLong(), pin)
+        }
+    }
+
+    /** Owned TLS and protected TCP evidence captured on the same connection. */
+    data class TlsListenerObservation(
+        val handshake: TlsHandshake.Observation,
+        val local: InetSocketAddress,
+        val peer: InetSocketAddress,
+        val sample: Sample,
+    )
+
+    internal fun tlsListener(native: JavaTcpEvidence.TlsListenerObservation) = TlsListenerObservation(
+        with(TlsHandshake) { native.handshake().toObservation() }, native.local(), native.peer(), sample(native.sample())
+    )
 
     internal fun java(scope: Scope): JavaTcpEvidence.Scope = when (scope) {
         Scope.Exact -> JavaTcpEvidence.Exact()

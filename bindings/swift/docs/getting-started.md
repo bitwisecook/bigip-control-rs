@@ -260,6 +260,26 @@ Use `observeBlocking` when you own the blocking thread. The probe collects
 only response headers, including redirect and error statuses, and HTTP/3
 failure does not open a TCP connection.
 
+## Attribute a live TLS socket to a native listener
+
+Use a protected tmsh driver, the reviewed member identity, and the full
+names of the virtual server and virtual address. Choose local-only scope
+or supply the reviewed traffic group and member set for floating ownership.
+The SDK verifies the TLS peer, derives the exact TCP tuple from the open
+socket and route domain, and requires one matching row while that socket
+is still open. It returns a handshake, socket endpoints and the protected
+TCP sample without sending an application request.
+
+```swift
+let probe = TCPEvidence.TLSProbe(
+    endpoint: endpoint, verificationName: "app.example.com", sni: .send,
+    caPEM: roots, routeDomain: 7, timeout: .seconds(3), leafSHA256: leaf)
+let observation = try await driver.observeTLSListener(
+    probe, expected: member,
+    scope: .localListener(virtualServer: "/Common/app", virtualAddress: "/Common/app-ip"),
+    providers: providers)
+```
+
 ## Probe a serving TLS listener
 
 ```swift

@@ -191,6 +191,23 @@ class TmshDriver(
             providers.java(this), timeout.toJavaDuration()).await()
         TcpEvidence.sample(answer)
     }
+
+    /**
+     * Verifies TLS and reads the unique protected TCP row while the socket remains open.
+     * Coroutine cancellation cancels the native call. The handshake and management reads share a timeout.
+     */
+    suspend fun observeTlsListener(
+        probe: TcpEvidence.TlsProbe,
+        expected: TcpEvidence.Identity,
+        scope: TcpEvidence.Scope,
+        providers: Providers = Providers.inMemory(),
+    ): TcpEvidence.TlsListenerObservation = coroutineScope {
+        ensureActive()
+        val observed = java.observeTlsListener(probe.java(), expected.java(), TcpEvidence.java(scope),
+            providers.java(this)).await()
+        TcpEvidence.tlsListener(observed)
+    }
+
 }
 
 /** The tmctl statistics driver over a shell connection. Pair it with a REST or tmsh driver. */

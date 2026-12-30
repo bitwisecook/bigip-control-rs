@@ -432,6 +432,7 @@ def java_package(package, scratch, env):
         BINDING / "java/test/transport/TlsHandshakeTest.java", BINDING / "java/test/transport/TlsInspectionTest.java",
         BINDING / "java/test/transport/TlsServingTest.java", BINDING / "java/test/transport/HttpProbeTest.java",
         BINDING / "java/test/driver/TcpEvidenceTest.java",
+        BINDING / "java/test/driver/TlsListenerTest.java",
         BINDING / "java/test/model/KindsTest.java",
         BINDING / "java/test/adaptor/RrdArchiveTest.java",
         BINDING / "java/test/adaptor/OnboardingTest.java",
@@ -454,6 +455,7 @@ def java_package(package, scratch, env):
     run(sys.executable, ROOT / "bindings/tests/test_tls_inspection.py", *client, "TlsInspectionTest", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", "--serving", *client, "TlsServingTest", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py", *client, "TcpEvidenceTest", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_tls_listener_attribution.py", *client, "TlsListenerTest", env=env)
     run(*java, "OnboardingTest", env=env)
     run(*java, "EstateStageTest", env=env)
     run(*java, "KindsTest", env=env)
@@ -560,6 +562,8 @@ def kotlin_package(package, scratch, env):
         Path(java_executable).resolve(), *java[1:], "TlsServingTestKt", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py",
         Path(java_executable).resolve(), *java[1:], "TcpEvidenceTestKt", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_tls_listener_attribution.py",
+        Path(java_executable).resolve(), *java[1:], "TlsListenerTestKt", env=env)
     run(*java, "OnboardingTestKt", env=env)
     run(*java, "EstateStageTestKt", env=env)
     run(*java, "KindsTestKt", env=env)
@@ -638,6 +642,9 @@ def swift_package(package, scratch, env):
     run("swift", "build", "--product", "TCPEvidenceProbe", cwd=consumer, env=swift_env)
     run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py",
         swift_executable(consumer, "TCPEvidenceProbe"), env=swift_env)
+    run("swift", "build", "--product", "TLSListenerProbe", cwd=consumer, env=swift_env)
+    run(sys.executable, ROOT / "bindings/tests/test_tls_listener_attribution.py",
+        swift_executable(consumer, "TLSListenerProbe"), env=swift_env)
     fixtures = ROOT / "fixtures/estate"
     estate = run("swift", "run", "-q", "EstatePlanning",
                  fixtures / "checkout-two-site-release.json",

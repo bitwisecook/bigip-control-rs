@@ -159,6 +159,27 @@ retains its native deadline and a cancelled coroutine receives no result.
 Use `observeBlocking` when the caller owns the blocking thread. An HTTP/3
 failure does not open a TCP connection.
 
+## Attribute a live TLS socket to a native listener
+
+Use a protected tmsh driver, the reviewed member identity, and the full
+names of the virtual server and virtual address. Choose local-only scope
+or supply the reviewed traffic group and member set for floating ownership.
+The SDK verifies the TLS peer, derives the exact TCP tuple from the open
+socket and route domain, and requires one matching row while that socket
+is still open. It returns a handshake, socket endpoints and the protected
+TCP sample without sending an application request.
+
+```kotlin
+val probe = TcpEvidence.TlsProbe(
+    endpoint, "app.example.com", TlsHandshake.Sni.NAMED,
+    roots, 3.seconds, 7u, leaf)
+val observation = driver.observeTlsListener(
+    probe, member, TcpEvidence.Scope.LocalListener("/Common/app", "/Common/app-ip"),
+    providers)
+```
+
+Call the suspending method from a coroutine.
+
 ## Probe a serving TLS listener
 
 Call `TlsHandshake.probe` from a coroutine to collect the leaf actually served

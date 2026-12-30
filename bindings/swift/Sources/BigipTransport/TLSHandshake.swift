@@ -12,7 +12,7 @@ public enum TLSHandshake {
         case send
         case omit
 
-        var native: UInt32 {
+        package var native: UInt32 {
             switch self {
             case .send: BIGIP_TLS_SNI_SEND.rawValue
             case .omit: BIGIP_TLS_SNI_OMIT.rawValue
@@ -94,7 +94,7 @@ public enum TLSHandshake {
         return try copy(observed, sni: sni)
     }
 
-    static func copy(_ observed: bigip_tls_handshake_summary, sni: SNI) throws(BigipError) -> Observation {
+    package static func copy(_ observed: bigip_tls_handshake_summary, sni: SNI) throws(BigipError) -> Observation {
         guard let address = text(observed.endpoint), let name = text(observed.verified_name),
               observed.sni == sni.native,
               observed.trust_roots_sha256.length == 32, let digest = observed.trust_roots_sha256.data,

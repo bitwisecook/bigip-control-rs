@@ -583,7 +583,7 @@ handshake and a unique TCP row while the same socket stays open. It derives
 the client-side tuple from the socket endpoints and the reviewed route domain.
 Protected management reads check the named listener, physical member and
 ownership under the socket deadline and caller cancellation. The Node.js
-driver and the C, C++, Go, Python, Ruby and Tcl adaptors collect the
+driver and the C, C++, Go, Python, Ruby, Tcl, Swift, Java and Kotlin adaptors collect the
 combined observation. The browser SDK verifies a host receipt against the same
 reviewed scope.
 [C collection](../../bindings/c/docs/index.md#attribute-a-live-tls-socket-to-a-native-listener)
@@ -592,6 +592,9 @@ reviewed scope.
 · [Python collection](../../bindings/python/docs/reference/adaptor/index.md#attribute-a-live-tls-socket-to-a-native-listener)
 · [Ruby collection](../../bindings/ruby/docs/adaptor.md#attribute-a-live-tls-socket-to-a-native-listener)
 · [Tcl collection](../../bindings/tcl/docs/reference/adaptor/index.md#attribute-a-live-tls-socket-to-a-native-listener)
+· [Swift collection](../../bindings/swift/docs/getting-started.md#attribute-a-live-tls-socket-to-a-native-listener)
+· [Java collection](../../bindings/java/docs/getting-started.md#attribute-a-live-tls-socket-to-a-native-listener)
+· [Kotlin collection](../../bindings/kotlin/docs/getting-started.md#attribute-a-live-tls-socket-to-a-native-listener)
 · [Node.js collection](../../bindings/js/README.md#attribute-a-live-tls-socket-to-a-native-listener)
 · [Browser verification](../../bindings/wasm/README.md#attribute-a-verified-tls-socket-to-a-listener)
 

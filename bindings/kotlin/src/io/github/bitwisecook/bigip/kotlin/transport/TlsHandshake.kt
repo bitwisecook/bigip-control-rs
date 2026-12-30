@@ -172,12 +172,12 @@ object TlsHandshake {
         }
     }
 
-    private fun Sni.toJava(): JavaTlsHandshake.Sni = when (this) {
+    internal fun Sni.toJava(): JavaTlsHandshake.Sni = when (this) {
         Sni.NAMED -> JavaTlsHandshake.Sni.NAMED
         Sni.OMIT -> JavaTlsHandshake.Sni.OMIT
     }
 
-    private fun JavaTlsHandshake.Observation.toObservation(): Observation = Observation(
+    internal fun JavaTlsHandshake.Observation.toObservation(): Observation = Observation(
         endpoint(),
         verificationName(),
         Sni.valueOf(checkNotNull(sni()).name),
