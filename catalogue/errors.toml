@@ -1191,6 +1191,12 @@ facts = { class = "invalid", advice = "never", template = "inventory requires a 
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.inventory.search"
+facts = { class = "invalid", advice = "never", template = "the inventory search has invalid criteria or comparison values" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.journal.allocations"
 facts = { class = "unsupported", advice = "never", template = "" }
 

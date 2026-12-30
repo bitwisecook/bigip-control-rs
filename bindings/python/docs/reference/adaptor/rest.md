@@ -193,3 +193,29 @@ pool_capture = captured.projection(scope)
 returns one collection's retained observations and original capture time.
 Both operations are local. Earlier snapshots, scans and projections can
 outlive the set. Each continuation belongs to the scan that produced it.
+
+## Search the pinned inventory
+
+Use typed criteria to locate observations on the same captured revision.
+Every criterion must match. Neither search nor paging contacts the device.
+
+```python
+from bigip_control.driver.rest import InventoryAddress, InventoryField, InventoryName
+
+matches = snapshot.search(
+    InventoryName("chekout", max_edits=1),
+    InventoryAddress("192.0.2.1", "destination", route_domain=42),
+    InventoryField("default-pool", "/Common/checkout"),
+    kind="ltm/virtual",
+    partition="Common",
+)
+page = matches.page(50)
+for row in page.rows:
+    print(row.key.name)
+```
+
+An explicit route domain, including zero, matches the written value in the
+observation. Use `"unqualified"` for addresses without a written domain. The
+default `"any"` searches across domains while retaining each object's identity.
+Check `matches.has_coverage` independently of `page.next` when interpreting
+an empty result.

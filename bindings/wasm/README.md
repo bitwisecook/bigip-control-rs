@@ -551,8 +551,10 @@ try {
 A batch publishes one revision after every scope succeeds. Duplicate scopes
 are read once. An empty selection makes no request. While a refresh is pending,
 local readers can still use the current revision. Failure and cancellation
-keep that revision. Scans and cursors retained by the caller remain tied to
-the snapshot they came from. Each projection records its own read time.
+keep that revision. [Searches](docs/archive-observation.md#search-the-pinned-observations),
+scans and cursors remain tied to their original snapshot. After a successful
+refresh, take a new snapshot to search the updated observations. Each
+projection records its own read time.
 Observations report objects visible to the authenticated account.
 
 The low-level Wasm API accepts a carrier callback for managed environments

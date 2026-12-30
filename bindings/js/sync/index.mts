@@ -75,6 +75,7 @@ export type {
   WorkloadDocument, WorkloadDrafts,
 } from "../workload/index.mjs";
 
+export type { InventorySearchCriterion, InventorySearchQuery, InventorySearchValue } from "../driver/inventory-search.mjs";
 
 export { openLogReader } from "../adaptor/node-logs.mjs";
 export { logKinds } from "../adaptor/logs.mjs";

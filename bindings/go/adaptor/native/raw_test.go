@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"strings"
@@ -462,7 +463,7 @@ func TestProjectedInventorySnapshot(t *testing.T) {
 	const (
 		scope     = "&%24filter=partition%20eq%20Common"
 		pools     = "/mgmt/tm/ltm/pool?%24select=description%2CfullPath%2Cgeneration%2Cname%2Cpartition" + scope + "&%24top=2&%24skip=0"
-		listeners = "/mgmt/tm/ltm/virtual?%24select=fullPath%2Cgeneration%2Cname%2Cpartition%2Cpool" + scope + "&%24top=3&%24skip=0"
+		listeners = "/mgmt/tm/ltm/virtual?%24select=destination%2CfullPath%2Cgeneration%2Cname%2Cpartition%2Cpool" + scope + "&%24top=3&%24skip=0"
 	)
 	var collections, calls int
 	lab := &answering{before: func(request *transport.Request) (*transport.Response, error) {
@@ -477,8 +478,8 @@ func TestProjectedInventorySnapshot(t *testing.T) {
 				{"name":"back","partition":"Common","fullPath":"/Common/back","generation":42,"description":"backend"}]}`
 		case listeners:
 			body = `{"kind":"tm:ltm:virtual:virtualcollectionstate","totalItems":2,"items":[
-				{"name":"front","partition":"Common","fullPath":"/Common/front","generation":7,"pool":"/Common/back"},
-				{"name":"pending","partition":"Common","fullPath":"/Common/pending","generation":9,"pool":"/Common/missing"}]}`
+				{"name":"front","partition":"Common","fullPath":"/Common/front","generation":7,"pool":"/Common/back","destination":"/Common/192.0.2.1%42:443"},
+				{"name":"pending","partition":"Common","fullPath":"/Common/pending","generation":9,"pool":"/Common/missing","destination":"/Common/192.0.2.1:443"}]}`
 		default:
 			return nil, nil
 		}
@@ -490,7 +491,7 @@ func TestProjectedInventorySnapshot(t *testing.T) {
 	pool := native.InventoryRequest{Authority: "site", Kind: "ltm/pool", Partition: "Common",
 		Fields: []string{"description"}, PageSize: 2, MaxRows: 2}
 	virtual := native.InventoryRequest{Authority: "site", Kind: "ltm/virtual", Partition: "Common",
-		Fields: []string{"default-pool"}, PageSize: 3, MaxRows: 3}
+		Fields: []string{"default-pool", "destination"}, PageSize: 3, MaxRows: 3}
 	ctx := context.Background()
 	got, err := driver.InventorySnapshot(ctx, native.Providers{}, pool, virtual)
 	if err != nil {
@@ -573,7 +574,48 @@ func TestProjectedInventorySnapshot(t *testing.T) {
 	if field, ok := projected.Rows[0].Field("default-pool"); !ok || field.State != native.Known {
 		t.Fatalf("missing observed field: %+v", field)
 	}
+	ip := netip.MustParseAddr("192.0.2.1")
+	query := native.InventorySearch{
+		Kind: "ltm/virtual", Partition: "Common", Fields: []string{},
+		Criteria: []native.InventoryCriterion{
+			native.InventoryName("frnt", 1),
+			native.InventoryFieldEquals("destination", native.Endpoint("192.0.2.1%42:443")),
+			native.InventoryAddress(ip, "destination", native.ExactInventoryDomain(42)),
+		},
+	}
+	found, err := got.Search(ctx, query)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer found.Close()
+	if same, err := found.SharesRevision(scan); err != nil || !same {
+		t.Fatalf("search revision: %t, %v", same, err)
+	}
+	if covered, err := found.HasCoverage(); err != nil || covered {
+		t.Fatalf("search coverage: %t, %v", covered, err)
+	}
+	if _, err := got.Search(cancelled, query); !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancelled search returned %v", err)
+	}
+	otherDomain, err := got.Search(ctx, native.InventorySearch{Criteria: []native.InventoryCriterion{
+		native.InventoryAddress(ip, "destination", native.UnqualifiedInventoryDomain()),
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer otherDomain.Close()
 	got.Close()
+	match, err := found.Page(ctx, 2, nil)
+	if err != nil || len(match.Rows) != 1 || match.Rows[0].Key() != front || match.Next != nil {
+		t.Fatalf("typed matches: %+v, %v", match, err)
+	}
+	if _, ok := match.Rows[0].Field("destination"); ok {
+		t.Fatal("search projection retained its criteria field")
+	}
+	match, err = otherDomain.Page(ctx, 2, nil)
+	if err != nil || len(match.Rows) != 1 || match.Rows[0].Key() != pending {
+		t.Fatalf("unqualified matches: %+v, %v", match, err)
+	}
 	first, err := scan.Page(ctx, 1, nil)
 	if err != nil || len(first.Rows) != 1 || first.Next == nil || first.Rows[0].Key() != front {
 		t.Fatalf("first page: %+v, %v", first, err)

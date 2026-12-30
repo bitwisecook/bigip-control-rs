@@ -289,11 +289,15 @@ func (snapshot *InventorySnapshot) Scan(ctx context.Context, query InventoryQuer
 	if err != nil {
 		return nil, err
 	}
+	return newInventoryScan(raw), nil
+}
+
+func newInventoryScan(raw unsafe.Pointer) *InventoryScan {
 	scan := &InventoryScan{h: newHandle(raw, func(ptr unsafe.Pointer) {
 		C.bigip_inventory_scan_free((*C.bigip_inventory_scan)(ptr))
 	})}
 	runtime.SetFinalizer(scan, (*InventoryScan).Close)
-	return scan, nil
+	return scan
 }
 
 // Close releases this scan. Already returned observations remain readable.

@@ -312,7 +312,21 @@ proc raw_test::a_driver_pins_and_pages_inventory {} {
         same [dict get [$pinned observation {ltm/pool /Common/back}] revision] 42
         set scan [$pinned scan ltm/monitor/http -fields {}]
         set other [$pinned scan ltm/monitor/http]
+        refused {BIGIP INVALID bigip.tcl.argument} {
+            $pinned search [list [list equals interval [list integer 18446744073709551621]]]
+        }
+        set search [$pinned search [list [::bigip::inventory_name prbe -max_edits 1] \
+            [::bigip::inventory_field interval equals [::bigip::inventory_value integer 5]]] \
+            -kind ltm/monitor/http -partition Common -fields {}]
+        same [$search shares_revision $scan] 1
+        same [$search coverage] 0
         $pinned destroy
+        set matches [$search page 2]
+        same [llength [dict get $matches rows]] 1
+        set hit [lindex [dict get $matches rows] 0]
+        same [lindex [dict get $hit key] 1] /Common/probe
+        same [dict get $hit fields] {}
+        same [dict get $matches next] {}
         same [$scan shares_revision $other] 1
         same [$scan coverage] 0
         set first [$scan page 1]
@@ -329,7 +343,7 @@ proc raw_test::a_driver_pins_and_pages_inventory {} {
         same [llength $paths] $before
         refused {BIGIP INTEGRITY bigip.inventory.duplicate} {$driver inventory_snapshot [list $projection $projection]}
     } finally {
-        foreach variable {cursor other scan pinned driver connection exchange} {
+        foreach variable {cursor other scan search pinned driver connection exchange} {
             if {[info exists $variable] && [llength [info commands [set $variable]]]} {
                 [set $variable] destroy
             }

@@ -36,6 +36,7 @@ use bigip_transport::HttpExchange;
 pub mod adaptor;
 mod document;
 pub mod driver;
+pub mod inventory_search;
 pub mod logs;
 pub mod model;
 pub mod observation;

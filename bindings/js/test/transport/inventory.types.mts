@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import type { InventoryCursor, InventoryLink, InventoryPage, RestDriver } from "bigip-control";
+import type { InventoryCursor, InventoryLink, InventoryPage, InventorySearchQuery, RestDriver } from "bigip-control";
 import type { RestDriver as SyncRestDriver } from "bigip-control/sync";
 
 const requests = [{ authority: "site", kind: "ltm/pool", partition: "Common" }] as const;
@@ -37,4 +37,13 @@ export function refreshSync(driver: SyncRestDriver): void {
   try {
     return set.refresh(requests, { timeout: 1_000 });
   } finally { set.close(); }
+}
+
+export async function searchFor(driver: RestDriver, ip: string): Promise<InventoryPage> {
+  const query: InventorySearchQuery = {
+    criteria: [{ type: "address", ip, routeDomain: { mode: "exact", id: 42 } }],
+  };
+  using snapshot = await driver.inventorySnapshot(requests);
+  using scan = snapshot.search(query);
+  return scan.page(1);
 }

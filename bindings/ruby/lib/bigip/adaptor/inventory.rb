@@ -1,6 +1,8 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
+require "json"
+
 module BigIP
   # A bounded projection of one running collection.
   InventoryRequest = Struct.new(:authority, :kind, :partition, :fields, :page_size, :max_rows, keyword_init: true) do
@@ -12,6 +14,71 @@ module BigIP
             page_size: page_size, max_rows: max_rows)
       freeze
     end
+  end
+
+  # Builders for predicates evaluated on one retained inventory revision.
+  module InventorySearch
+    module_function
+
+    # Match a substring, optionally allowing edits in the whole name.
+    def name(text, max_edits: 0)
+      {type: "name", text: text, max_edits: max_edits}
+    end
+
+    # Compare one field using its exact SDK value type.
+    def equals(field, value)
+      comparison(field, "equals", typed(value))
+    end
+
+    # Find a substring in an observed text value or its list elements.
+    def text(field, value)
+      comparison(field, "text-contains", value)
+    end
+
+    # Find a substring in an opaque field without interpreting its type.
+    def opaque(field, value)
+      comparison(field, "opaque-contains", value)
+    end
+
+    # Match an explicitly reported null.
+    def null(field)
+      {type: "field", field: field, test: {match: "null"}}
+    end
+
+    # Match a field reported as unset.
+    def unset(field)
+      {type: "field", field: field, test: {match: "unset"}}
+    end
+
+    # Match an IP in a typed address or endpoint. A numeric domain
+    # requires that exact domain, including zero.
+    def address(ip, field: nil, route_domain: :any)
+      domain = case route_domain
+               when :any, :unqualified then {mode: route_domain.to_s}
+               when Integer then {mode: "exact", id: route_domain}
+               else raise ArgumentError, "route_domain must be :any, :unqualified or an integer"
+               end
+      {type: "address", ip: ip.to_s, field: field, route_domain: domain}
+    end
+
+    def comparison(field, mode, value) # :nodoc:
+      {type: "field", field: field, test: {match: mode, value: value}}
+    end
+    private_class_method :comparison
+
+    def typed(value) # :nodoc:
+      type, contents = case value
+                       when String then ["text", value]
+                       when Integer then ["integer", value.to_s]
+                       when true, false then ["flag", value]
+                       when Address then ["address", value.to_s]
+                       when Endpoint then ["endpoint", value.to_s]
+                       when Array then ["list", value.map { |item| typed(item) }]
+                       else raise TypeError, "expected a typed inventory comparison value"
+                       end
+      {type: type, value: contents}
+    end
+    private_class_method :typed
   end
 
   # A continuation tied to exactly one scan.
@@ -75,6 +142,13 @@ module BigIP
     def scan(kind, partition: nil, fields: nil, timeout: nil)
       native_scan(kind, partition, fields.nil? ? nil : InventoryScan.field_list(fields),
                   AdaptorNative.milliseconds(timeout))
+    end
+
+    # Search observed names and fields in the current revision. All criteria must match.
+    def search(*criteria, kind: nil, partition: nil, fields: nil, timeout: nil)
+      document = JSON.generate(kind: kind, partition: partition, criteria: criteria,
+                               fields: fields.nil? ? nil : InventoryScan.field_list(fields))
+      native_search(document, AdaptorNative.milliseconds(timeout))
     end
   end
 

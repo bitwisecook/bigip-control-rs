@@ -150,3 +150,26 @@ A cursor can resume only its original scan, even if another scan shares the
 same revision. Cancelling a page leaves its input cursor usable. A page owns
 the returned observations and closes its continuation when the page is closed.
 Check source coverage separately from page exhaustion.
+
+## Search a captured inventory
+
+Use a typed `InventorySearch` to search the pinned revision without another
+device request. Predicates can match names, field values and states, or IP
+addresses in a written route domain.
+
+```java
+var query = new InventorySearch(List.of(
+    new InventorySearch.Name("checkot", 1),
+    new InventorySearch.Address("192.0.2.1", Optional.of("destination"),
+        new InventorySearch.ExactDomain(42))));
+try (var snapshot = rest.inventorySnapshot(List.of(
+         new InventoryRequest("site", "ltm/virtual", "Common", List.of("destination"), 100, 1_000))).join();
+     var matches = snapshot.search(query).join();
+     var page = matches.page(50).join()) {
+    page.rows().forEach(row -> System.out.println(row.key()));
+}
+```
+
+Import `InventorySearch` from the adaptor package and `Optional` from
+`java.util`. Read each continuation while its owning page is open. Search
+exhaustion and collection coverage are separate results.

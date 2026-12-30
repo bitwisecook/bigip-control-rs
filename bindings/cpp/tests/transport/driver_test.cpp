@@ -293,6 +293,15 @@ int main() {
         assert(linked.state == bigip::InventorySnapshot::LinkState::not_loaded && !linked.target);
         return snapshot.view();
     }();
+    const auto search = [&] {
+        const auto snapshot = bigip::InventorySnapshot::from({std::cref(inventory)});
+        using Search = bigip::InventorySearchQuery;
+        return snapshot.search({{Search::Name{"prbe", 1}, Search::Field{"interval", bigip::Value(5)}},
+                                "ltm/monitor/http", "Common", std::vector<std::string_view>{}});
+    }();
+    const auto matches = search.page(2);
+    assert(matches.size() == 1 && !search.has_coverage() && !matches.next());
+    assert(matches.at(0).key().name() == "/Common/probe" && matches.at(0).fields().empty());
     assert(retained_view.authority() == "site" && retained_view.size() == 2);
     assert(retained_view.at(row.key()).revision() == 12);
     auto scans = [&] {

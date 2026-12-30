@@ -119,6 +119,112 @@ struct InventoryQuery {
     std::optional<std::vector<std::string_view>> fields = std::nullopt;
 };
 
+/** Predicates over the evidence in a pinned inventory revision. */
+struct InventorySearchQuery {
+    struct Name {
+        std::string_view text;
+        std::uint8_t max_edits = 0;
+    };
+
+    struct TextContains { std::string_view text; };
+    struct OpaqueContains { std::string_view text; };
+    struct Null {};
+    struct Unset {};
+
+    struct Field {
+        std::string_view name;
+        std::variant<Value, TextContains, OpaqueContains, Null, Unset> test;
+    };
+
+    struct AnyDomain {};
+    struct UnqualifiedDomain {};
+    struct Address {
+        std::string_view ip;
+        std::optional<std::string_view> field = std::nullopt;
+        /** An integer selects that explicit domain, including zero. */
+        std::variant<AnyDomain, UnqualifiedDomain, std::uint32_t> domain = AnyDomain{};
+    };
+
+    /** Every criterion must match. */
+    std::vector<std::variant<Name, Field, Address>> criteria;
+    std::optional<std::string_view> kind = std::nullopt;
+    std::optional<std::string_view> partition = std::nullopt;
+    std::optional<std::vector<std::string_view>> fields = std::nullopt;
+};
+
+namespace detail {
+class InventorySearchInput {
+public:
+    explicit InventorySearchInput(const InventorySearchQuery &query) {
+        criteria_.reserve(query.criteria.size());
+        for (const auto &criterion : query.criteria)
+            criteria_.push_back(std::visit([&](const auto &entry) { return encode(entry); }, criterion));
+        input_ = {optional_text(query.kind), optional_text(query.partition), criteria_.data(), criteria_.size(),
+                  query.fields ? storage_.texts(*query.fields) : nullptr,
+                  query.fields ? query.fields->size() : 0, query.fields.has_value()};
+    }
+
+    const bigip_inventory_search_query *get() const { return &input_; }
+
+private:
+    NativeValues storage_;
+    std::deque<bigip_data> expected_;
+    std::vector<bigip_inventory_criterion> criteria_;
+    bigip_inventory_search_query input_{};
+
+    const char *optional_text(std::optional<std::string_view> text) {
+        return text ? storage_.text(*text) : nullptr;
+    }
+
+    bigip_inventory_criterion encode(const InventorySearchQuery::Name &name) {
+        bigip_inventory_criterion result{};
+        result.type = BIGIP_INVENTORY_NAME;
+        result.text = storage_.text(name.text);
+        result.max_edits = name.max_edits;
+        return result;
+    }
+
+    bigip_inventory_criterion encode(const InventorySearchQuery::Field &field) {
+        using Search = InventorySearchQuery;
+        bigip_inventory_criterion result{};
+        result.field = storage_.text(field.name);
+        std::visit([&](const auto &test) {
+            using Test = std::decay_t<decltype(test)>;
+            if constexpr (std::is_same_v<Test, Value>) {
+                result.type = BIGIP_INVENTORY_FIELD_EQUALS;
+                expected_.push_back(storage_.add(test));
+                result.value = &expected_.back();
+            } else if constexpr (std::is_same_v<Test, Search::TextContains> ||
+                                 std::is_same_v<Test, Search::OpaqueContains>) {
+                result.type = std::is_same_v<Test, Search::TextContains>
+                    ? BIGIP_INVENTORY_FIELD_TEXT_CONTAINS : BIGIP_INVENTORY_FIELD_OPAQUE_CONTAINS;
+                result.text = storage_.text(test.text);
+            } else {
+                result.type = std::is_same_v<Test, Search::Null>
+                    ? BIGIP_INVENTORY_FIELD_NULL : BIGIP_INVENTORY_FIELD_UNSET;
+            }
+        }, field.test);
+        return result;
+    }
+
+    bigip_inventory_criterion encode(const InventorySearchQuery::Address &address) {
+        bigip_inventory_criterion result{};
+        result.type = BIGIP_INVENTORY_ADDRESS;
+        result.field = optional_text(address.field);
+        result.text = storage_.text(address.ip);
+        if (const auto *domain = std::get_if<std::uint32_t>(&address.domain)) {
+            result.domain = BIGIP_INVENTORY_EXACT_DOMAIN;
+            result.route_domain = *domain;
+        } else if (std::holds_alternative<InventorySearchQuery::UnqualifiedDomain>(address.domain)) {
+            result.domain = BIGIP_INVENTORY_UNQUALIFIED_DOMAIN;
+        } else {
+            result.domain = BIGIP_INVENTORY_ANY_DOMAIN;
+        }
+        return result;
+    }
+};
+} // namespace detail
+
 /** A reusable position in one inventory scan. */
 class InventoryCursor {
 private:
@@ -227,6 +333,15 @@ public:
         return InventoryScan(detail::Raw::get<bigip_inventory_scan, bigip_inventory_scan_free>(
             {nullptr, call}, [&](auto *, auto *budget, auto **result, auto **error) {
                 return bigip_inventory_snapshot_scan(snapshot_.get(), &input, budget, result, error);
+            }));
+    }
+
+    /** Search the original revision locally. The returned scan can outlive the snapshot. */
+    InventoryScan search(const InventorySearchQuery &query, const Call *call = nullptr) const {
+        detail::InventorySearchInput input(query);
+        return InventoryScan(detail::Raw::get<bigip_inventory_scan, bigip_inventory_scan_free>(
+            {nullptr, call}, [&](auto *, auto *budget, auto **result, auto **error) {
+                return bigip_inventory_snapshot_search(snapshot_.get(), input.get(), budget, result, error);
             }));
     }
 

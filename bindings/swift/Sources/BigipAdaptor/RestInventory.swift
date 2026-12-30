@@ -155,6 +155,18 @@ public struct InventorySnapshot: Sendable {
         }
     }
 
+    /// Searches this revision locally. The returned scan owns its continuation scope.
+    public func search(_ query: InventorySearch) async throws -> InventoryScan {
+        let snapshot = native
+        return try await offThePool { call in
+            let arena = Arena()
+            defer { withExtendedLifetime((arena, snapshot)) {} }
+            var input = try query.native(in: arena)
+            let pointer = try make { bigip_inventory_snapshot_search(snapshot.pointer, &input, call, $0, $1) }
+            return InventoryScan(native: Handle(pointer, free: bigip_inventory_scan_free))
+        }
+    }
+
     /// Follows a direct link inside this view without sending a device request.
     public func link(from key: Key, field: String) throws(BigipError) -> Link {
         guard !field.utf8.contains(0) else { throw .argument("an inventory link field contains a NUL byte") }

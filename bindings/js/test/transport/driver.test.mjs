@@ -390,6 +390,15 @@ test("native snapshot scans page through pinned observations without another exc
 
     const scan = snapshot.scan({ kind: "ltm/pool", partition: "Common" });
     const identity = snapshot.scan({ kind: "ltm/pool", fields: [] });
+    const search = snapshot.search({
+      criteria: [{ type: "name", text: "frnt", maxEdits: 1 },
+        { type: "field", field: "default-pool", test: { match: "equals", value: { type: "text", value: "/Common/back" } } }],
+      fields: [],
+    });
+    assert.ok(scan.sharesRevision(search));
+    assert.equal(search.hasCoverage, false);
+    assert.deepEqual(search.page(2).rows.map(row => [row.key.name, row.fields.size]), [["/Common/front", 0]]);
+    search.close();
     assert.ok(scan.sharesRevision(identity));
     assert.equal(scan.hasCoverage, false);
     snapshot.close();

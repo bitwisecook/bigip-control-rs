@@ -118,6 +118,23 @@ static napi_value inventory_scan(napi_env env, napi_callback_info info) {
     return result == BIGIP_SUCCEEDED ? pair(env, NULL, wrap(env, H_INVENTORY_SCAN, scan)) : failed(env, error);
 }
 
+static napi_value inventory_search(napi_env env, napi_callback_info info) {
+    ARGS(2)
+    handle *self = handle_of(env, args[0], H_INVENTORY_SNAPSHOT);
+    if (self == NULL) return NULL;
+    arena texts = {0};
+    const char *query = text_arg(env, args[1], &texts);
+    if (query == NULL) {
+        arena_free(&texts);
+        return NULL;
+    }
+    bigip_inventory_scan *scan = NULL;
+    bigip_error *error = NULL;
+    const bigip_result result = bigip_inventory_snapshot_search_json(self->ptr, query, NULL, &scan, &error);
+    arena_free(&texts);
+    return result == BIGIP_SUCCEEDED ? pair(env, NULL, wrap(env, H_INVENTORY_SCAN, scan)) : failed(env, error);
+}
+
 static napi_value inventory_coverage(napi_env env, napi_callback_info info) {
     ARGS(1)
     handle *self = handle_of(env, args[0], H_INVENTORY_SCAN);

@@ -24,6 +24,9 @@ static const char POOLS[] = "/mgmt/tm/ltm/pool?"
 static const char LISTENERS[] = "/mgmt/tm/ltm/virtual?"
     "%24select=fullPath%2Cgeneration%2Cname%2Cpartition%2Cpool"
     "&%24filter=partition%20eq%20Common&%24top=3&%24skip=0";
+static const char LISTENER_SEARCH[] = "/mgmt/tm/ltm/virtual?"
+    "%24select=destination%2CfullPath%2Cgeneration%2Cname%2Cpartition%2Cpool"
+    "&%24filter=partition%20eq%20Common&%24top=3&%24skip=0";
 
 typedef enum { ANSWERS, GIVES_NO_STATUS, IS_OFFLINE } behaviour;
 
@@ -110,16 +113,16 @@ static bool send_request(void *context, const bigip_rest_message *request, bigip
                         "\"totalItems\":1,\"items\":[{\"name\":\"back\",\"partition\":\"Common\","
                         "\"fullPath\":\"/Common/back\",\"generation\":42,\"description\":\"backend\"}]}");
     }
-    if (strcmp(request->target, LISTENERS) == 0) {
+    if (strcmp(request->target, LISTENERS) == 0 || strcmp(request->target, LISTENER_SEARCH) == 0) {
         ++lab->listener_reads;
         if (lab->refuse_listener) return false;
         assert(strcmp(request->method, "GET") == 0 && request->body.length == 0);
         return add_text(answer, "{\"kind\":\"tm:ltm:virtual:virtualcollectionstate\","
                         "\"totalItems\":2,\"items\":["
                         "{\"name\":\"front\",\"partition\":\"Common\",\"fullPath\":\"/Common/front\","
-                        "\"generation\":7,\"pool\":\"/Common/back\"},"
+                        "\"generation\":7,\"pool\":\"/Common/back\",\"destination\":\"/Common/192.0.2.1%42:443\"},"
                         "{\"name\":\"pending\",\"partition\":\"Common\",\"fullPath\":\"/Common/pending\","
-                        "\"generation\":9,\"pool\":\"/Common/missing\"}]}");
+                        "\"generation\":9,\"pool\":\"/Common/missing\",\"destination\":\"/Common/192.0.2.1:443\"}]}");
     }
     assert(strcmp(request->target, "/mgmt/tm/ltm/monitor/http/~Common~probe") == 0);
     assert(strcmp(request->method, "GET") == 0 && request->body.length == 0);
@@ -196,9 +199,9 @@ static void check_snapshot_paging(bigip_inventory_snapshot *snapshot) {
 
 static void check_snapshot(const bigip_driver *driver, device *lab) {
     const char *description[] = {"description"};
-    const char *default_pool[] = {"default-pool"};
+    const char *default_pool[] = {"default-pool", "destination"};
     const bigip_rest_inventory_request pool_request = {"site", "ltm/pool", "Common", description, 1, 2, 2};
-    const bigip_rest_inventory_request listener_request = {"site", "ltm/virtual", "Common", default_pool, 1, 3, 3};
+    const bigip_rest_inventory_request listener_request = {"site", "ltm/virtual", "Common", default_pool, 2, 3, 3};
     bigip_error *error = NULL;
     bigip_rest_inventory *pools = NULL;
     bigip_rest_inventory *listeners = NULL;
@@ -247,6 +250,56 @@ static void check_snapshot(const bigip_driver *driver, device *lab) {
     bigip_key_free(front);
     bigip_key_free(pending);
     bigip_key_free(back);
+    const char *search_query =
+        "{\"criteria\":[{\"type\":\"name\",\"text\":\"frnt\",\"max_edits\":1},"
+        "{\"type\":\"field\",\"field\":\"default-pool\",\"test\":{\"match\":\"equals\","
+        "\"value\":{\"type\":\"text\",\"value\":\"/Common/back\"}}}],\"fields\":[]}";
+    bigip_inventory_scan *search = NULL;
+    assert(bigip_inventory_snapshot_search_json(snapshot, search_query, NULL, &search, &error) == BIGIP_SUCCEEDED);
+    assert(search && !error && !bigip_inventory_scan_has_coverage(search));
+    bigip_inventory_page *page = NULL;
+    assert(bigip_inventory_scan_page(search, 2, NULL, NULL, &page, &error) == BIGIP_SUCCEEDED);
+    assert(bigip_inventory_page_count(page) == 1 && !bigip_inventory_page_next(page));
+    const bigip_observation *match = bigip_inventory_page_at(page, 0);
+    assert(match && strcmp(bigip_key_name(bigip_observation_key(match)), "/Common/front") == 0);
+    assert(bigip_observation_field_count(match) == 0);
+    bigip_inventory_page_free(page);
+    bigip_inventory_scan_free(search);
+    search = NULL;
+    assert(bigip_inventory_snapshot_search_json(snapshot, "{\"criteria\":[]}", NULL, &search, &error) == BIGIP_FAILED);
+    assert(!search && error && strcmp(bigip_error_code(error), "bigip.inventory.search") == 0);
+    bigip_error_free(error);
+    error = NULL;
+    const bigip_data endpoint = {.type = BIGIP_DATA_ENDPOINT, .text = "192.0.2.1%42:443"};
+    bigip_inventory_criterion criteria[] = {
+        {.type = BIGIP_INVENTORY_ADDRESS, .field = "destination", .text = "192.0.2.1",
+         .domain = BIGIP_INVENTORY_EXACT_DOMAIN, .route_domain = 42},
+        {.type = BIGIP_INVENTORY_FIELD_EQUALS, .field = "destination", .value = &endpoint},
+    };
+    bigip_inventory_search_query typed = {
+        .kind = "ltm/virtual", .partition = "Common", .criteria = criteria, .criterion_count = 2,
+    };
+    assert(bigip_inventory_snapshot_search(snapshot, &typed, NULL, &search, &error) == BIGIP_SUCCEEDED);
+    assert(search && !error && !bigip_inventory_scan_has_coverage(search));
+    page = NULL;
+    assert(bigip_inventory_scan_page(search, 2, NULL, NULL, &page, &error) == BIGIP_SUCCEEDED);
+    assert(bigip_inventory_page_count(page) == 1);
+    match = bigip_inventory_page_at(page, 0);
+    assert(strcmp(bigip_key_name(bigip_observation_key(match)), "/Common/front") == 0);
+    bigip_inventory_page_free(page);
+    bigip_inventory_scan_free(search);
+
+    typed.criterion_count = 1;
+    criteria[0].domain = BIGIP_INVENTORY_UNQUALIFIED_DOMAIN;
+    search = NULL;
+    assert(bigip_inventory_snapshot_search(snapshot, &typed, NULL, &search, &error) == BIGIP_SUCCEEDED);
+    page = NULL;
+    assert(bigip_inventory_scan_page(search, 2, NULL, NULL, &page, &error) == BIGIP_SUCCEEDED);
+    assert(bigip_inventory_page_count(page) == 1);
+    match = bigip_inventory_page_at(page, 0);
+    assert(strcmp(bigip_key_name(bigip_observation_key(match)), "/Common/pending") == 0);
+    bigip_inventory_page_free(page);
+    bigip_inventory_scan_free(search);
     check_snapshot_paging(snapshot);
     assert(lab->calls == calls);
 }

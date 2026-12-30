@@ -6026,6 +6026,87 @@ source = "bindings/wasm/src/front.rs"
 fixture = "bindings/wasm/test/adaptor/archive.mjs"
 
 [[parity_contract]]
+id = "adaptor.inventory-search"
+layer = "Adaptor"
+rust = "rust:inventory::Snapshot::search"
+scope = "Find names, typed or opaque properties, and route-domain-scoped addresses on one pinned revision without device requests. Continue the exact search and preserve unresolved coverage."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.rust]
+symbol = "Snapshot::search"
+source = "crates/adaptor/src/inventory.rs"
+fixture = "crates/adaptor/src/inventory.rs"
+
+[parity_contract.bindings.c]
+symbol = "bigip_inventory_snapshot_search_json"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/transport/driver_test.c"
+
+[parity_contract.bindings.javascript]
+symbol = "InventorySnapshot.search"
+source = "bindings/js/native/inventory.c"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+
+[parity_contract.bindings.typescript]
+symbol = "InventorySnapshot.search"
+source = "bindings/js/driver/inventory.mts"
+fixture = "bindings/js/test/transport/inventory.types.mts"
+
+[parity_contract.bindings.wasm]
+symbol = "NativeProjectedSnapshot::search"
+source = "bindings/wasm/src/front.rs"
+fixture = "bindings/wasm/test/adaptor/projected-inventory.mjs"
+manual = "bindings/wasm/docs/archive-observation.html#search-the-pinned-observations"
+
+
+[parity_contract.bindings.cpp]
+symbol = "InventorySnapshot::search"
+source = "bindings/cpp/bigip/driver.hpp"
+fixture = "bindings/cpp/tests/transport/driver_test.cpp"
+manual = "bindings/cpp/docs/index.html#search-a-pinned-inventory"
+
+[parity_contract.bindings.ruby]
+symbol = "InventorySnapshot#search"
+source = "bindings/ruby/lib/bigip/adaptor/inventory.rb"
+fixture = "bindings/ruby/test/transport/driver_test.rb"
+
+[parity_contract.bindings.tcl]
+symbol = "InventorySnapshot search"
+source = "bindings/tcl/driver/rest.tcl"
+fixture = "bindings/tcl/tests/driver/test-raw.tcl"
+manual = "tcl-api/index.html#section17"
+
+[parity_contract.bindings.go]
+symbol = "InventorySnapshot.Search"
+source = "bindings/go/adaptor/native/inventory_search.go"
+fixture = "bindings/go/adaptor/native/raw_test.go"
+manual = "bindings/go/docs/read-a-snapshot.html#search-the-pinned-inventory"
+
+[parity_contract.bindings.python]
+symbol = "InventorySnapshot.search"
+source = "bindings/python/python/bigip_control/driver/rest.py"
+fixture = "bindings/python/tests/driver/test_rest.py"
+manual = "bindings/python/docs/reference/adaptor/rest.html#search-the-pinned-inventory"
+
+[parity_contract.bindings.swift]
+symbol = "InventorySnapshot.search"
+source = "bindings/swift/Sources/BigipAdaptor/RestInventory.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/RestInventoryTests.swift"
+manual = "swift-api/documentation/bigipadaptor/inventorysnapshot/search(_:)/index.html"
+
+[parity_contract.bindings.java]
+symbol = "InventorySnapshot.search"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/InventorySnapshot.java"
+fixture = "bindings/java/test/transport/DriverTest.java"
+manual = "bindings/java/docs/client.html#search-a-captured-inventory"
+
+[parity_contract.bindings.kotlin]
+symbol = "InventorySnapshot.search"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Inventory.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+manual = "bindings/kotlin/docs/core-workflow.html#search-a-pinned-inventory"
+
+[[parity_contract]]
 id = "adaptor.scoped-inventory-refresh"
 layer = "Adaptor"
 rust = "rust:inventory::ProjectedInventorySet::refresh"
@@ -6440,7 +6521,7 @@ manual = "ruby-api/README_rdoc.html#label-Export+original+RRD+files"
 symbol = "Device.rrd_archive"
 source = "bindings/tcl/adaptor/device.tcl"
 fixture = "bindings/tcl/tests/adaptor/test-rrd-archive.tcl"
-manual = "tcl-api/index.html#section20"
+manual = "tcl-api/index.html#section21"
 
 [parity_contract.bindings.wasm]
 symbol = "importRrdArchive / readHostedRrdArchive"

@@ -284,6 +284,7 @@ static const Entry ENTRIES[] = {
     {"inventory_observation", cmd_inventory_observation, 2, "snapshot key"},
     {"inventory_link", cmd_inventory_link, 3, "snapshot key field"},
     {"inventory_scan", cmd_inventory_scan, 6, "snapshot kind partition projected fields timeout"},
+    {"inventory_search", cmd_inventory_search, 7, "snapshot criteria kind partition projected fields timeout"},
     {"inventory_coverage", cmd_inventory_coverage, 1, "scan"},
     {"inventory_revision", cmd_inventory_revision, 2, "scan other"},
     {"inventory_page", cmd_inventory_page, 4, "scan pageLimit after timeout"},

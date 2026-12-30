@@ -215,8 +215,10 @@ with verified snapshot consistency for the target appliance. Use
 
 Capture related REST collections with `inventorySnapshot`. Each collection has
 its own row limit. All captures must agree on authority and verified hardware and
-software identity. Duplicate object keys fail. Exact observation and link
-lookups use captured evidence.
+software identity. Duplicate object keys fail. Use `snapshot.link(key, "default-pool")`
+to follow a virtual server to its captured pool. The result uses
+`InventoryLink.State` to distinguish a resolved target, an unset field, a known
+absence, and insufficient evidence. A link lookup sends no device requests.
 
 ```kotlin
 rest.inventorySnapshot(listOf(
@@ -267,3 +269,29 @@ Use `projection` to read one retained collection and its capture time
 without device I/O. Snapshots and scans keep their original revision and
 can outlive the set. The native connection retains the credential callbacks
 for later refreshes.
+
+## Search a pinned inventory
+
+Use `InventorySnapshot.search` to search captured observations by name, typed
+or opaque field, or IP and written route domain. Search and paging suspend
+without sending another device request.
+
+```kotlin
+val query = InventorySearch(
+    criteria = listOf(
+        InventorySearch.Criterion.Name("checkot", maxEdits = 1u),
+        InventorySearch.Criterion.Address("192.0.2.1", domain = InventorySearch.RouteDomain.Exact(42u)),
+    ),
+    kind = "ltm/virtual",
+    fields = listOf("destination"),
+)
+snapshot.search(query).use { matches ->
+    matches.page(50).use { page ->
+        for (row in page.rows) println(row.key())
+    }
+}
+```
+
+Import `InventorySearch` from `io.github.bitwisecook.bigip.kotlin.adaptor`.
+Continue with `page.next` on the same scan while the owning page is open.
+Consult `matches.hasCoverage` before using exhaustion to infer absence.

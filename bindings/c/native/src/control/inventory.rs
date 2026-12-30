@@ -9,11 +9,11 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock, TryLockError};
 use std::time::SystemTime;
 
 use bigip_control::{
-    Class, Kind, Problem,
+    Class, Kind, Problem, Value,
     blocking::Providers,
     inventory::{
-        Continuation, Inventory, InventoryScope, LinkReason, ProjectedInventorySet,
-        ProjectedSnapshot, Query,
+        Continuation, FieldMatch, Inventory, InventoryScope, LinkReason, ProjectedInventorySet,
+        ProjectedSnapshot, Query, RouteDomainMatch, SearchCriterion, SearchQuery,
     },
     managed::{InventoryRequest, ManagedReads, ProjectedInventory},
     transport::Connection,
@@ -29,7 +29,9 @@ use super::call::{wait_for_request, with_call_budget};
 use super::error::{Outcome, borrowed, done, invalid, status, text};
 use super::key::KeyHandle;
 use super::raw::{On, RawResult, connected};
-use super::value::{optional, text_in, texts_in};
+use super::value::{
+    CValue, VALUE_ADDRESS, VALUE_ENDPOINT, VALUE_LIST, optional, text_in, texts_in, value_in,
+};
 use super::view::{ObservationHandle, ViewHandle, bigip_view_get};
 use super::{CallHandle, DriverHandle, ErrorOut, ProvidersHandle};
 
@@ -610,6 +612,206 @@ pub unsafe extern "C" fn bigip_inventory_snapshot_scan(
                     .projected
                     .snapshot()
                     .scan(call, query)?
+                    .into_owned(),
+            ))
+        })
+    })
+}
+
+#[repr(C)]
+struct CInventoryCriterion {
+    kind: u32,
+    field: *const c_char,
+    text: *const c_char,
+    value: *const CValue,
+    max_edits: u8,
+    domain: u32,
+    route_domain: u32,
+}
+
+#[repr(C)]
+pub struct CInventorySearch {
+    kind: *const c_char,
+    partition: *const c_char,
+    criteria: *const CInventoryCriterion,
+    criterion_count: usize,
+    fields: *const *const c_char,
+    field_count: usize,
+    project_fields: bool,
+}
+
+impl CInventoryCriterion {
+    /// # Safety
+    /// The caller supplies live C strings and a live tagged value when required.
+    unsafe fn parse(&self) -> Outcome<SearchCriterion> {
+        // SAFETY: strings are borrowed from the caller.
+        let text = || unsafe { text_in(self.text, "inventory search text") };
+        // SAFETY: strings are borrowed from the caller.
+        let field = || unsafe { text_in(self.field, "inventory search field") };
+        Ok(match self.kind {
+            0 => SearchCriterion::Name {
+                text: text()?.into(),
+                max_edits: self.max_edits,
+            },
+            6 => SearchCriterion::Address {
+                // SAFETY: the specified field is a readable C string.
+                field: unsafe { optional(self.field, "inventory search field") }?
+                    .map(str::to_owned),
+                ip: text()?
+                    .parse()
+                    .map_err(|_| invalid("invalid inventory search IP"))?,
+                route_domain: match self.domain {
+                    0 => RouteDomainMatch::Any,
+                    1 => RouteDomainMatch::Unqualified,
+                    2 => RouteDomainMatch::Exact(self.route_domain),
+                    _ => return Err(invalid("invalid inventory route-domain selector")),
+                },
+            },
+            1..=5 => SearchCriterion::Field {
+                field: field()?.into(),
+                test: match self.kind {
+                    1 => {
+                        // SAFETY: equality needs a readable tagged value.
+                        let value = unsafe { self.value.as_ref() }
+                            .ok_or_else(|| invalid("missing inventory comparison value"))?;
+                        // SAFETY: the referenced value and its recursive items are readable.
+                        FieldMatch::Equals(unsafe { search_value(value) }?)
+                    }
+                    2 => FieldMatch::TextContains(text()?.into()),
+                    3 => FieldMatch::OpaqueContains(text()?.into()),
+                    4 => FieldMatch::Null,
+                    _ => FieldMatch::Unset,
+                },
+            },
+            _ => return Err(invalid("invalid inventory search criterion")),
+        })
+    }
+}
+
+/// # Safety
+/// The tagged value and any referenced texts or items are readable.
+unsafe fn search_value(value: &CValue) -> Outcome<Value> {
+    match value.kind {
+        VALUE_ADDRESS => {
+            // SAFETY: the tagged address carries a readable string.
+            let text = unsafe { text_in(value.text, "inventory comparison address") }?;
+            Ok(Value::Address(text.parse().map_err(|_| {
+                invalid("invalid inventory comparison address")
+            })?))
+        }
+        VALUE_ENDPOINT => {
+            // SAFETY: the tagged endpoint carries a readable string.
+            let text = unsafe { text_in(value.text, "inventory comparison endpoint") }?;
+            Ok(Value::Endpoint(text.parse().map_err(|_| {
+                invalid("invalid inventory comparison endpoint")
+            })?))
+        }
+        VALUE_LIST => {
+            // SAFETY: the tagged list points to its readable items.
+            let items = unsafe {
+                array(
+                    value.items,
+                    value.count,
+                    "invalid inventory comparison list",
+                )
+            }
+            .map_err(|error| invalid(error.to_string()))?;
+            items
+                .iter()
+                .map(|item| {
+                    // SAFETY: the tagged list contains live values, as above.
+                    unsafe { search_value(item) }
+                })
+                .collect::<Outcome<Vec<_>>>()
+                .map(Value::List)
+        }
+        // SAFETY: the caller supplies the input value and its referenced strings.
+        _ => unsafe { value_in(value) }?.ok_or_else(|| invalid("use the explicit null comparison")),
+    }
+}
+
+/// Searches retained inventory evidence using typed predicates.
+/// # Safety
+/// The query and its counted arrays, values and texts must be readable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_inventory_snapshot_search(
+    snapshot: Option<&InventorySnapshotHandle>,
+    request: Option<&CInventorySearch>,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<InventoryScanHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        with_call_budget(call, "inventory search", |call| {
+            let snapshot = snapshot.ok_or_else(|| invalid("missing inventory snapshot"))?;
+            let request = request.ok_or_else(|| invalid("missing inventory search query"))?;
+            if !request.project_fields && request.field_count != 0 {
+                return Err(invalid("inventory fields require project_fields"));
+            }
+            // SAFETY: the caller supplies the counted array and each criterion's data.
+            let criteria = unsafe {
+                array(
+                    request.criteria,
+                    request.criterion_count,
+                    "invalid inventory search predicates",
+                )
+            }
+            .map_err(|error| invalid(error.to_string()))?;
+            let criteria = criteria
+                .iter()
+                .map(|criterion| {
+                    call.check()?;
+                    // SAFETY: the current criterion and its referenced data are readable.
+                    unsafe { criterion.parse() }
+                })
+                .collect::<Outcome<Vec<_>>>()?;
+            // SAFETY: the query borrows readable strings and a counted array.
+            let query = unsafe {
+                SearchQuery {
+                    kind: optional(request.kind, "inventory kind")?.map(Kind::new),
+                    partition: optional(request.partition, "inventory partition")?
+                        .map(str::to_owned),
+                    criteria,
+                    fields: request
+                        .project_fields
+                        .then(|| texts_in(request.fields, request.field_count))
+                        .transpose()?
+                        .map(|fields| fields.into_iter().collect()),
+                }
+            };
+            Ok(InventoryScanHandle(
+                snapshot
+                    .projected
+                    .snapshot()
+                    .search(call, query)?
+                    .into_owned(),
+            ))
+        })
+    })
+}
+
+/// Searches retained inventory evidence without sending device requests.
+/// # Safety
+/// Query must be a readable, NUL-terminated UTF-8 search document.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_inventory_snapshot_search_json(
+    snapshot: Option<&InventorySnapshotHandle>,
+    query: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<InventoryScanHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        with_call_budget(call, "inventory search", |call| {
+            let snapshot = snapshot.ok_or_else(|| invalid("missing inventory snapshot"))?;
+            // SAFETY: the C caller supplies a readable string.
+            let query = unsafe { text_in(query, "inventory search query")? };
+            let query = bigip_control_protocol::inventory_search::query(query)?;
+            Ok(InventoryScanHandle(
+                snapshot
+                    .projected
+                    .snapshot()
+                    .search(call, query)?
                     .into_owned(),
             ))
         })

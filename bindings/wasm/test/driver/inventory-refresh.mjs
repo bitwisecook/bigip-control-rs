@@ -14,7 +14,7 @@ async function rejects(run, expected) {
   throw new Error(`expected rejection ${expected}`);
 }
 
-export async function exercise(NativeInventorySet, BrowserInventorySet, inventoryRows, makeDriver) {
+export async function exercise(NativeInventorySet, BrowserInventorySet, inventoryRows, searchInventory, makeDriver) {
   const origin = "https://management.example:9443";
   const member = { member: "machineId:lab", version: "21.1.0.4", build: "0.0.5" };
   const credentials = { token: "fixture-token" };
@@ -23,6 +23,7 @@ export async function exercise(NativeInventorySet, BrowserInventorySet, inventor
   const reads = [];
   const originalFetch = globalThis.fetch;
   let generation = "9007199254740993";
+  let description = "backend";
   let scenario = "ok";
   let memberChecks = 0;
   let holdPool;
@@ -62,7 +63,7 @@ export async function exercise(NativeInventorySet, BrowserInventorySet, inventor
         check(offset === "0" || offset === "1", "unexpected page offset");
         if (holdPool) await holdPool(options.signal);
         const name = offset === "0" ? "back" : "later";
-        const row = `{"name":"${name}","fullPath":"/Common/${name}","partition":"Common","generation":${generation},"description":"backend"}`;
+        const row = `{"name":"${name}","fullPath":"/Common/${name}","partition":"Common","generation":${generation},"description":"${description}"}`;
         body = `{"kind":"tm:ltm:pool:poolcollectionstate","totalItems":2,"items":[${row}]}`;
         if (scenario === "oversized") body = "x".repeat(2 * 1024 * 1024 + 1);
         break;
@@ -100,6 +101,7 @@ export async function exercise(NativeInventorySet, BrowserInventorySet, inventor
       await rejects(() => set.refresh([{ kind: pool.kind, partition: "Other" }]), "bigip.inventory.scope");
       check(reads.length === 0, "empty or unplanned refresh touched the device");
       generation = "9007199254740994";
+      description = "refreshed";
       await set.refresh([pool, pool]);
       check(reads.join(",") === ["/mgmt/tm/sys/version", "/mgmt/tm/cm/device", "/mgmt/tm/ltm/pool",
         "/mgmt/tm/ltm/pool", "/mgmt/tm/sys/version", "/mgmt/tm/cm/device"].join(","), "wrong scoped read order");
@@ -108,6 +110,23 @@ export async function exercise(NativeInventorySet, BrowserInventorySet, inventor
       const after = keep(second.scan(pool.kind, pool.partition));
       check(!before.sharesRevision(after), "refresh did not advance revision");
       check(set.projection(pool).observations[0].revision === 9007199254740994n, "wrong refreshed generation");
+
+      const requestsBeforeSearch = reads.length;
+      const refreshedPool = {
+        kind: pool.kind, partition: pool.partition,
+        criteria: [{ type: "name", text: "bck", maxEdits: 1 }, {
+          type: "field", field: "description", test: { match: "equals", value: { type: "text", value: "refreshed" } },
+        }],
+      };
+      const previousMatch = keep(searchInventory(first, refreshedPool));
+      const currentMatch = keep(searchInventory(second, refreshedPool));
+      const previousPage = keep(previousMatch.page(1));
+      const currentPage = keep(currentMatch.page(1));
+      check(inventoryRows(previousPage).length === 0, "search on the old snapshot saw a refreshed field");
+      check(inventoryRows(currentPage)[0]?.revision === 9007199254740994n, "search did not see the refreshed generation");
+      check(!previousMatch.sharesRevision(currentMatch), "searches shared revisions across a refresh");
+      check(reads.length === requestsBeforeSearch, "snapshot search reached management");
+
 
       generation = "9007199254740995";
       scenario = "refused";
@@ -160,10 +179,10 @@ if (typeof process !== "undefined" && process.argv[2] && process.argv[3]) {
   const { readFileSync } = await import("node:fs");
   const [moduleUrl, browserUrl] = process.argv.slice(2);
   const { initSync, lookupConnections, NativeInventorySet } = await import(moduleUrl);
-  const { BrowserInventorySet, BrowserRestDriver, inventoryRows } = await import(browserUrl);
+  const { BrowserInventorySet, BrowserRestDriver, inventoryRows, searchInventory } = await import(browserUrl);
   initSync({ module: readFileSync(new URL("index_bg.wasm", moduleUrl)) });
-  await exercise(NativeInventorySet, BrowserInventorySet, inventoryRows);
-  await exercise(NativeInventorySet, BrowserInventorySet, inventoryRows,
+  await exercise(NativeInventorySet, BrowserInventorySet, inventoryRows, searchInventory);
+  await exercise(NativeInventorySet, BrowserInventorySet, inventoryRows, searchInventory,
     (origin, member) => new BrowserRestDriver(origin, member, lookupConnections));
   console.log("WASM browser scoped inventory refresh passed through both entry points");
 }

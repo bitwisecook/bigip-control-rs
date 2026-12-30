@@ -25,6 +25,8 @@ import io.github.bitwisecook.bigip.kotlin.adaptor.LogSource
 import io.github.bitwisecook.bigip.kotlin.adaptor.PersistenceQuery
 import io.github.bitwisecook.bigip.kotlin.adaptor.InventoryQuery
 import io.github.bitwisecook.bigip.kotlin.adaptor.InventoryScope
+import io.github.bitwisecook.bigip.kotlin.adaptor.InventoryLink
+import io.github.bitwisecook.bigip.kotlin.adaptor.InventorySearch
 import io.github.bitwisecook.bigip.adaptor.Key
 import io.github.bitwisecook.bigip.kotlin.adaptor.Providers
 import io.github.bitwisecook.bigip.kotlin.adaptor.Run
@@ -601,8 +603,10 @@ suspend fun aComposedDriverKeepsEarlierReadsOnlyWhenAsked() {
 }
 
 suspend fun aRestDriverProjectsRunningInventory() {
-    val target = "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition" +
-        "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0"
+    val page = "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0"
+    val target = "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition" + page
+    val poolTarget = "/mgmt/tm/ltm/pool?%24select=fullPath%2Cgeneration%2Cname%2Cpartition" + page
+    val virtualTarget = "/mgmt/tm/ltm/virtual?%24select=fullPath%2Cgeneration%2Cname%2Cpartition%2Cpool" + page
     val calls = AtomicInteger()
     val generation = AtomicInteger(12)
     val collectionReads = AtomicInteger()
@@ -623,10 +627,30 @@ suspend fun aRestDriverProjectsRunningInventory() {
                     {"name":"probe-b","partition":"Common","fullPath":"/Common/probe-b","generation":13,"interval":6}]}
                 """.trimIndent()
             }
+            poolTarget -> """
+                {"kind":"tm:ltm:pool:poolcollectionstate","totalItems":1,"items":[
+                    {"name":"back","partition":"Common","fullPath":"/Common/back","generation":42}]}
+            """.trimIndent()
+            virtualTarget -> """
+                {"kind":"tm:ltm:virtual:virtualcollectionstate","totalItems":2,"items":[
+                    {"name":"front","partition":"Common","fullPath":"/Common/front","generation":1,"pool":"/Common/back"},
+                    {"name":"pending","partition":"Common","fullPath":"/Common/pending","generation":2,"pool":"/Common/unobserved"}]}
+            """.trimIndent()
             else -> error("Unexpected route ${request.target()}")
         }
         RestResponse.of(200, mapOf("Content-Type" to listOf("application/json")), body.toByteArray())
     }))
+    val pool = InventoryRequest("site", "ltm/pool", "Common", emptyList(), 2, 2)
+    val virtual = InventoryRequest("site", "ltm/virtual", "Common", listOf("default-pool"), 2, 2)
+    driver.inventorySnapshot(listOf(pool, virtual)).use { snapshot ->
+        val before = calls.get()
+        val resolved = snapshot.link(Key("ltm/virtual", "/Common/front"), "default-pool")
+        check(resolved.state == InventoryLink.State.RESOLVED)
+        check(resolved.target?.key() == Key("ltm/pool", "/Common/back"))
+        val pending = snapshot.link(Key("ltm/virtual", "/Common/pending"), "default-pool")
+        check(pending.state == InventoryLink.State.NOT_LOADED && pending.target == null)
+        check(calls.get() == before)
+    }
     val request = InventoryRequest("site", "ltm/monitor/http", "Common", listOf("interval"), 2, 2)
     val inventory = driver.inventory(request)
     check(inventory.authority() == "site" && inventory.member() == "machineId:lab")
@@ -640,8 +664,18 @@ suspend fun aRestDriverProjectsRunningInventory() {
     val (scan, sibling) = driver.inventorySnapshot(listOf(request)).use { snapshot ->
         check(snapshot.member == "machineId:lab")
         check(snapshot.observation(Key("ltm/monitor/http", "/Common/probe"))?.revision()?.orElseThrow() == 12L)
-        snapshot.scan(InventoryQuery("ltm/monitor/http", fields = emptyList())) to
-            snapshot.scan(InventoryQuery("ltm/monitor/http"))
+        val beforeSearch = calls.get()
+        snapshot.search(InventorySearch(listOf(
+            InventorySearch.Criterion.Name("prbe", 1u),
+            InventorySearch.Criterion.Equals("interval", Value.Number(5)),
+        ), kind = "ltm/monitor/http")).use { matched ->
+            matched.page(2).use { page ->
+                check(page.rows.single().key().name() == "/Common/probe" && page.next == null)
+            }
+        }
+        check(calls.get() == beforeSearch)
+        snapshot.search(InventorySearch(listOf(InventorySearch.Criterion.Name("probe")),
+            kind = "ltm/monitor/http", fields = emptyList())) to snapshot.scan(InventoryQuery("ltm/monitor/http"))
     }
     val before = calls.get()
     scan.use {

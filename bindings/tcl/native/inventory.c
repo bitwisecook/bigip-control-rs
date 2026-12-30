@@ -3,6 +3,8 @@
  */
 
 #include "internal.h"
+#include <errno.h>
+#include <inttypes.h>
 
 static int
 size_in(Tcl_Interp *interp, Tcl_Obj *obj, size_t *value)
@@ -228,6 +230,154 @@ cmd_inventory_scan(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     int status = texts_in(interp, state, &arena, objv[4], &query.fields, &query.field_count);
     if (status == TCL_OK) {
         Wait wait = {.op = OP_INVENTORY_SCAN, .subject = snapshot->pointer, .argument = &query};
+        status = wait_for(interp, state, &wait, timeout);
+        if (status == TCL_OK) Tcl_SetObjResult(interp, add_handle(state, INVENTORY_SCAN, wait.out, NULL));
+    }
+    arena_free(&arena);
+    return status;
+}
+
+static int
+search_value_in(Tcl_Interp *interp, State *state, Arena *arena, Tcl_Obj *item, bigip_data *out, unsigned depth)
+{
+    static const char *const types[] = {"text", "integer", "flag", "address", "endpoint", "list", NULL};
+    Tcl_Size length;
+    Tcl_Obj **parts;
+    int type;
+    if (depth > 128)
+        return refuse(interp, "invalid", "bigip.tcl.argument", "inventory values are limited to 128 levels");
+    if (Tcl_ListObjGetElements(interp, item, &length, &parts) != TCL_OK) return TCL_ERROR;
+    if (length != 2)
+        return refuse(interp, "invalid", "bigip.tcl.argument", "expected a typed inventory value");
+    if (Tcl_GetIndexFromObj(interp, parts[0], types, "inventory value type", TCL_EXACT, &type) != TCL_OK)
+        return TCL_ERROR;
+    *out = (bigip_data){.type = (uint32_t)type + BIGIP_DATA_TEXT};
+    switch (out->type) {
+    case BIGIP_DATA_INTEGER: {
+        const char *text = Tcl_GetString(parts[1]);
+        char *end;
+        errno = 0;
+        const intmax_t integer = strtoimax(text, &end, 10);
+        if (errno == ERANGE || end == text || *end != 0 || integer < INT64_MIN || integer > INT64_MAX)
+            return refuse(interp, "invalid", "bigip.tcl.argument", "expected a signed 64-bit inventory integer");
+        out->integer = (int64_t)integer;
+        break;
+    }
+    case BIGIP_DATA_FLAG: {
+        int flag;
+        if (Tcl_GetBooleanFromObj(interp, parts[1], &flag) != TCL_OK) return TCL_ERROR;
+        out->flag = flag != 0;
+        break;
+    }
+    case BIGIP_DATA_LIST: {
+        Tcl_Obj **items;
+        if (Tcl_ListObjGetElements(interp, parts[1], &length, &items) != TCL_OK) return TCL_ERROR;
+        bigip_data *values = arena_alloc(arena, (size_t)length * sizeof(*values));
+        for (Tcl_Size i = 0; i < length; ++i) {
+            if (search_value_in(interp, state, arena, items[i], &values[i], depth + 1) != TCL_OK)
+                return TCL_ERROR;
+        }
+        out->items = values;
+        out->count = (size_t)length;
+        break;
+    }
+    default:
+        out->text = arena_text(arena, state, parts[1]);
+        break;
+    }
+    return TCL_OK;
+}
+
+static int
+criterion_in(Tcl_Interp *interp, State *state, Arena *arena, Tcl_Obj *item, bigip_inventory_criterion *out)
+{
+    static const char *const types[] = {"name", "equals", "text-contains", "opaque-contains", "null", "unset", "address", NULL};
+    static const Tcl_Size lengths[] = {3, 3, 3, 3, 2, 2, 4};
+    Tcl_Size length;
+    Tcl_Obj **parts;
+    int type;
+    if (Tcl_ListObjGetElements(interp, item, &length, &parts) != TCL_OK) return TCL_ERROR;
+    if (length == 0)
+        return refuse(interp, "invalid", "bigip.tcl.argument", "expected an inventory criterion");
+    if (Tcl_GetIndexFromObj(interp, parts[0], types, "inventory criterion type", TCL_EXACT, &type) != TCL_OK)
+        return TCL_ERROR;
+    if (length != lengths[type])
+        return refuse(interp, "invalid", "bigip.tcl.argument", "invalid inventory criterion arguments");
+    *out = (bigip_inventory_criterion){.type = (bigip_inventory_criterion_type)type};
+    switch (out->type) {
+    case BIGIP_INVENTORY_NAME: {
+        uint64_t edits;
+        if (unsigned_in(interp, parts[2], &edits, "maximum name edits must be between 0 and 255") != TCL_OK)
+            return TCL_ERROR;
+        if (edits > UINT8_MAX)
+            return refuse(interp, "invalid", "bigip.tcl.argument", "maximum name edits must be between 0 and 255");
+        out->text = arena_text(arena, state, parts[1]);
+        out->max_edits = (uint8_t)edits;
+        break;
+    }
+    case BIGIP_INVENTORY_ADDRESS: {
+        const char *field = arena_text(arena, state, parts[2]);
+        const char *domain = Tcl_GetString(parts[3]);
+        out->text = arena_text(arena, state, parts[1]);
+        out->field = *field ? field : NULL;
+        if (strcmp(domain, "any") == 0) {
+            out->domain = BIGIP_INVENTORY_ANY_DOMAIN;
+        } else if (strcmp(domain, "unqualified") == 0) {
+            out->domain = BIGIP_INVENTORY_UNQUALIFIED_DOMAIN;
+        } else {
+            uint64_t id;
+            if (unsigned_in(interp, parts[3], &id, "expected any, unqualified or a numeric route domain") != TCL_OK)
+                return TCL_ERROR;
+            if (id > UINT32_MAX)
+                return refuse(interp, "invalid", "bigip.tcl.argument", "inventory route domain exceeds 32 bits");
+            out->domain = BIGIP_INVENTORY_EXACT_DOMAIN;
+            out->route_domain = (uint32_t)id;
+        }
+        break;
+    }
+    default:
+        out->field = arena_text(arena, state, parts[1]);
+        if (out->type == BIGIP_INVENTORY_FIELD_EQUALS) {
+            bigip_data *value = arena_alloc(arena, sizeof(*value));
+            if (search_value_in(interp, state, arena, parts[2], value, 0) != TCL_OK) return TCL_ERROR;
+            out->value = value;
+        } else if (length == 3) {
+            out->text = arena_text(arena, state, parts[2]);
+        }
+        break;
+    }
+    return TCL_OK;
+}
+
+int
+cmd_inventory_search(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *snapshot = get_handle(interp, state, objv[0], INVENTORY_SNAPSHOT);
+    uint32_t timeout;
+    int projected;
+    Tcl_Size length;
+    Tcl_Obj **rows;
+    if (snapshot == NULL || busy(interp, state) ||
+        Tcl_ListObjGetElements(interp, objv[1], &length, &rows) != TCL_OK ||
+        Tcl_GetBooleanFromObj(interp, objv[4], &projected) != TCL_OK ||
+        limit_in(interp, objv[6], &timeout) != TCL_OK) return TCL_ERROR;
+
+    Arena arena = {0};
+    const char *kind = arena_text(&arena, state, objv[2]);
+    const char *partition = arena_text(&arena, state, objv[3]);
+    bigip_inventory_criterion *criteria = arena_alloc(&arena, (size_t)length * sizeof(*criteria));
+    bigip_inventory_search_query query = {
+        .kind = *kind ? kind : NULL,
+        .partition = *partition ? partition : NULL,
+        .criteria = criteria,
+        .criterion_count = (size_t)length,
+        .project_fields = projected != 0,
+    };
+    int status = texts_in(interp, state, &arena, objv[5], &query.fields, &query.field_count);
+    for (Tcl_Size i = 0; status == TCL_OK && i < length; ++i)
+        status = criterion_in(interp, state, &arena, rows[i], &criteria[i]);
+    if (status == TCL_OK) {
+        Wait wait = {.op = OP_INVENTORY_SEARCH, .subject = snapshot->pointer, .argument = &query};
         status = wait_for(interp, state, &wait, timeout);
         if (status == TCL_OK) Tcl_SetObjResult(interp, add_handle(state, INVENTORY_SCAN, wait.out, NULL));
     }

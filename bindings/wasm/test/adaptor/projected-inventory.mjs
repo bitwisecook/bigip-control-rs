@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 const [moduleUrl, browserUrl, ...files] = process.argv.slice(2);
 const { initSync, NativeProjectedSnapshot } = await import(moduleUrl);
-const { inventoryLink, inventoryRows, loadedView } = await import(browserUrl);
+const { inventoryLink, inventoryRows, loadedView, searchInventory } = await import(browserUrl);
 initSync({ module: readFileSync(new URL("index_bg.wasm", moduleUrl)) });
 
 const known = (type, value) => ({ state: "known", value: { type, value } });
@@ -46,6 +46,17 @@ assert.deepEqual(inventoryLink(snapshot, key("front"), "description"), { reason:
 const scan = snapshot.scan("ltm/pool", "Common", undefined);
 const identity = snapshot.scan("ltm/pool", "Common", "[]");
 assert.ok(scan.sharesRevision(identity));
+const named = searchInventory(snapshot, {
+  criteria: [{ type: "name", text: "frnt", maxEdits: 1 },
+    { type: "field", field: "default-pool", test: { match: "equals", value: { type: "text", value: "/Common/back" } } }],
+  fields: [],
+});
+assert.ok(scan.sharesRevision(named));
+const namedPage = named.page(2);
+assert.deepEqual(inventoryRows(namedPage).map(row => [row.key.name, row.fields.size]), [["/Common/front", 0]]);
+assert.equal(named.hasCoverage, false);
+namedPage.free();
+named.free();
 snapshot.free();
 const first = scan.page(1);
 const [back] = inventoryRows(first);
@@ -93,4 +104,30 @@ assert.equal(record.field("values").value.items[0].value, -9007199254740993n);
 assert.equal(record.field("values").value.items[1].value, true);
 assert.equal(record.field("opaque").text, "native-token");
 for (const state of ["null", "unset", "unread"]) assert.equal(record.field(state).state, state);
+for (const [field, ip, id] of [["destination", "192.0.2.1", 0], ["source-address", "192.0.2.2", 42]]) {
+  const mode = id === 0 ? { mode: "unqualified" } : { mode: "exact", id };
+  const filter = searchInventory(typed, { criteria: [{ type: "address", field, ip, routeDomain: mode }] });
+  const result = filter.page(2);
+  assert.deepEqual(inventoryRows(result).map(row => row.key.name), ["/Common/typed"]);
+  assert.equal(filter.hasCoverage, false);
+  result.free();
+  filter.free();
+}
+const raw = searchInventory(typed, {
+  criteria: [{ type: "field", field: "opaque", test: { match: "opaque-contains", value: "TOKEN" } }],
+});
+const rawPage = raw.page(1);
+assert.deepEqual(inventoryRows(rawPage).map(row => row.key.name), ["/Common/typed"]);
+rawPage.free();
+raw.free();
+const wrongDomain = searchInventory(typed, {
+  criteria: [{ type: "address", field: "destination", ip: "192.0.2.1", routeDomain: { mode: "exact", id: 0 } }],
+});
+const wrongPage = wrongDomain.page(2);
+assert.deepEqual(inventoryRows(wrongPage), []);
+assert.equal(wrongDomain.hasCoverage, false);
+wrongPage.free();
+wrongDomain.free();
+assert.throws(() => searchInventory(typed, { criteria: [{ type: "address", ip: "unknown" }] }),
+  error => JSON.parse(error).code === "bigip.inventory.search");
 typed.free();

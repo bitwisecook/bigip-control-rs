@@ -9,7 +9,10 @@ use std::{
 
 use bigip_adaptor::{
     codec::rest::{InventoryRequest, ManagedReads},
-    inventory::{InventoryScope, ProjectedInventorySet, ProjectedSnapshot, Query},
+    inventory::{
+        InventoryScope, ProjectedInventorySet, ProjectedSnapshot, Query, SearchCriterion,
+        SearchQuery,
+    },
     projection::Projected,
 };
 use bigip_call::{Call, Class, Delivery, Problem};
@@ -446,6 +449,15 @@ fn scoped_inventory_refresh_handles_create_rename_and_delete_without_widening() 
         partition: Some(tenant_scope.partition.clone()),
         fields: None,
     };
+    let search = SearchQuery {
+        kind: Some(tenant_scope.kind.clone()),
+        partition: Some(tenant_scope.partition.clone()),
+        criteria: vec![SearchCriterion::Name {
+            text: "scratch-".into(),
+            max_edits: 0,
+        }],
+        fields: None,
+    };
     let original_scan = original.snapshot().scan(&call, query.clone()).unwrap();
     let first = original_scan.page(&call, NonZeroUsize::MIN, None).unwrap();
 
@@ -482,6 +494,18 @@ fn scoped_inventory_refresh_handles_create_rename_and_delete_without_widening() 
                     .revision,
                 Some(generation)
             );
+        }
+        for (snapshot, expected) in [(old.snapshot(), old_name), (current.clone(), new_name)] {
+            let found = snapshot.search(&call, search.clone()).unwrap();
+            let page = found.page(&call, NonZeroUsize::MIN, None).unwrap();
+            match expected {
+                Some(name) => {
+                    let expected = ObjectRef::new("ltm/pool", &format!("/Tenant/Apps/{name}"));
+                    assert_eq!(page.rows.len(), 1);
+                    assert_eq!(page.rows[0].key(), &expected);
+                }
+                None => assert!(page.rows.is_empty()),
+            }
         }
         let scan = current.scan(&call, query.clone()).unwrap();
         assert!(!scan.is_complete());

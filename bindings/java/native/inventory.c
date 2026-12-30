@@ -287,6 +287,23 @@ JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_adaptor_InventorySnapsh
     return HANDLE(scan);
 }
 
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_adaptor_InventorySnapshot_00024Native_search(
+    JNIEnv *env, jclass type, jlong snapshot, jbyteArray document, jlong call
+) {
+    (void)type;
+    arena memory = {0};
+    const char *query = arena_text(env, &memory, document);
+    bigip_inventory_scan *scan = NULL;
+    bigip_error *error = NULL;
+    if (query != NULL &&
+        bigip_inventory_snapshot_search_json(POINTER(const bigip_inventory_snapshot, snapshot), query,
+                                             CALL(call), &scan, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+    }
+    arena_free(&memory);
+    return HANDLE(scan);
+}
+
 JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_adaptor_InventoryScan_00024Native_scanFree(
     JNIEnv *env, jclass type, jlong scan
 ) {

@@ -164,3 +164,42 @@ if page.Next != nil {
 A scan can outlive its snapshot. Each page owns its copied rows. A cursor can
 only resume its original scan, even if another scan shares the same revision.
 If a page call is cancelled, reuse the cursor with a fresh context.
+
+## Search the pinned inventory
+
+`Search` uses the same revision, coverage and continuation rules as `Scan`.
+Every criterion must match. A zero-value `InventoryDomain` searches every
+written domain. Use `ExactInventoryDomain(0)` for explicit zero, or
+`UnqualifiedInventoryDomain()` to match addresses written without a domain.
+
+```go
+matches, err := snapshot.Search(ctx, native.InventorySearch{
+    Kind: "ltm/virtual",
+    Partition: "Common",
+    Criteria: []native.InventoryCriterion{
+        native.InventoryName("chekout", 1),
+        native.InventoryAddress(netip.MustParseAddr("192.0.2.1"),
+            "destination", native.ExactInventoryDomain(42)),
+    },
+})
+if err != nil {
+    return err
+}
+defer matches.Close()
+page, err := matches.Page(ctx, 50, nil)
+if err != nil {
+    return err
+}
+if page.Next != nil {
+    defer page.Next.Close()
+}
+for _, row := range page.Rows {
+    fmt.Println(row.Key().Name)
+}
+```
+
+Search compares observed typed fields without contacting the device.
+`InventoryFieldEquals` compares exact SDK values, and
+`InventoryFieldOpaque` searches the original text of an opaque field.
+Incomplete evidence can yield no matches even if there are matching objects
+outside the snapshot. Check `HasCoverage` before using an empty search result.

@@ -531,6 +531,59 @@ typedef struct {
 bigip_result bigip_inventory_snapshot_scan(const bigip_inventory_snapshot *snapshot,
                                             const bigip_inventory_query *request, const bigip_call *call,
                                             bigip_inventory_scan **scan, bigip_error **error);
+/** One predicate in a native inventory search. */
+typedef enum {
+    BIGIP_INVENTORY_NAME,
+    BIGIP_INVENTORY_FIELD_EQUALS,
+    BIGIP_INVENTORY_FIELD_TEXT_CONTAINS,
+    BIGIP_INVENTORY_FIELD_OPAQUE_CONTAINS,
+    BIGIP_INVENTORY_FIELD_NULL,
+    BIGIP_INVENTORY_FIELD_UNSET,
+    BIGIP_INVENTORY_ADDRESS,
+} bigip_inventory_criterion_type;
+
+/** Compare the route domain as written, without assuming the partition default. */
+typedef enum {
+    BIGIP_INVENTORY_ANY_DOMAIN,
+    BIGIP_INVENTORY_UNQUALIFIED_DOMAIN,
+    BIGIP_INVENTORY_EXACT_DOMAIN,
+} bigip_inventory_domain_match;
+
+typedef struct {
+    bigip_inventory_criterion_type type;
+    const char *field; /**< Catalogue field for a field predicate. NULL searches all fields for an address. */
+    const char *text; /**< Name, substring or IP address, according to type. */
+    const bigip_data *value; /**< Typed comparison value for BIGIP_INVENTORY_FIELD_EQUALS. */
+    uint8_t max_edits; /**< Allowed name edits, in addition to substring matches. */
+    bigip_inventory_domain_match domain; /**< Route-domain selector for BIGIP_INVENTORY_ADDRESS. */
+    uint32_t route_domain; /**< Domain number when the selector is BIGIP_INVENTORY_EXACT_DOMAIN. */
+} bigip_inventory_criterion;
+
+typedef struct {
+    const char *kind; /**< NULL searches all observed kinds. */
+    const char *partition; /**< NULL searches all observed partitions. */
+    const bigip_inventory_criterion *criteria; /**< All predicates must match. */
+    size_t criterion_count; /**< The number of readable search predicates, at least one. */
+    const char *const *fields; /**< NULL is legal when field_count is zero. */
+    size_t field_count;
+    bool project_fields; /**< False keeps all fields. True with zero fields keeps identity and provenance. */
+} bigip_inventory_search_query;
+
+/** Search local evidence using typed predicates. The scan owns its continuation scope. */
+bigip_result bigip_inventory_snapshot_search(const bigip_inventory_snapshot *snapshot,
+                                             const bigip_inventory_search_query *query, const bigip_call *call,
+                                             bigip_inventory_scan **scan, bigip_error **error);
+
+/** Search locally using the SDK's tagged inventory query document.
+ * The query has optional kind, partition and fields with required criteria. A
+ * name criterion is {"type":"name","text":"checkout","max_edits":1}.
+ * An address criterion can select a route domain with
+ * {"type":"address","ip":"192.0.2.1","route_domain":{"mode":"exact","id":42}}.
+ * The scan shares the snapshot revision and has an independent cursor.
+ */
+bigip_result bigip_inventory_snapshot_search_json(const bigip_inventory_snapshot *snapshot,
+                                                  const char *query, const bigip_call *call,
+                                                  bigip_inventory_scan **scan, bigip_error **error);
 void bigip_inventory_scan_free(const bigip_inventory_scan *scan);
 /** True when the source proved coverage of this query's collection. */
 bool bigip_inventory_scan_has_coverage(const bigip_inventory_scan *scan);

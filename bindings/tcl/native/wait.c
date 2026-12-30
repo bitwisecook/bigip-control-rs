@@ -335,6 +335,10 @@ wait_thread_body(Wait *wait)
         wait->result = bigip_inventory_snapshot_scan(wait->subject, wait->argument, call,
             (bigip_inventory_scan **)out, error);
         break;
+    case OP_INVENTORY_SEARCH:
+        wait->result = bigip_inventory_snapshot_search(wait->subject, wait->argument, call,
+            (bigip_inventory_scan **)out, error);
+        break;
     case OP_INVENTORY_PAGE: {
         const InventoryPageInput *input = wait->argument;
         wait->result = bigip_inventory_scan_page(wait->subject, input->limit, input->after, call,
@@ -427,7 +431,7 @@ free_output(Operation op, void *out)
     case OP_LOAD: bigip_view_free(out); break;
     case OP_INVENTORY_SET: bigip_inventory_set_free(out); break;
     case OP_INVENTORY_SET_SNAPSHOT: case OP_INVENTORY_SNAPSHOT: bigip_inventory_snapshot_free(out); break;
-    case OP_INVENTORY_SCAN: bigip_inventory_scan_free(out); break;
+    case OP_INVENTORY_SCAN: case OP_INVENTORY_SEARCH: bigip_inventory_scan_free(out); break;
     case OP_INVENTORY_PAGE: bigip_inventory_page_free(out); break;
     case OP_STATISTICS: case OP_PERSISTENCE_COUNT: case OP_INVOKE: case OP_INVOKE_DRIVERS: case OP_BASH_CAPABILITIES: bigip_text_free(out); break;
     case OP_QUALIFY: bigip_preview_free(out); break;

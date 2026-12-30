@@ -200,6 +200,27 @@ name as the first argument.
 
 <!-- example: source bindings/tcl/examples/driver/rest_target.tcl -->
 
+## Search a pinned inventory
+
+Use typed criteria on an existing inventory snapshot. Every criterion must
+match, and no search or page makes a device request.
+
+```tcl
+set scan [$snapshot search [list \
+    [::bigip::inventory_name chekout -max_edits 1] \
+    [::bigip::inventory_address 192.0.2.1 -field destination -route_domain 42]]]
+try {
+    set page [$scan page 50]
+    puts [dict get $page rows]
+} finally {
+    $scan destroy
+}
+```
+
+Use `inventory_field` for field comparisons, with an `inventory_value` for
+exact typed equality. `$scan coverage` reports whether the source proved the
+scope was complete, independently of `next` in the page.
+
 ## Sample a connection table
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Add the native

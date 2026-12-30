@@ -22,6 +22,14 @@ from bigip_control._native import (
 from bigip_control.model._kinds import Object
 from bigip_control.profile import DeviceIdentity
 
+from .inventory_search import (
+    InventoryAddress as InventoryAddress,
+    InventoryField as InventoryField,
+    InventoryName as InventoryName,
+    InventorySearchCriterion as InventorySearchCriterion,
+    _criteria,
+)
+
 QueryValue = str | int | bool
 
 
@@ -233,6 +241,25 @@ class InventorySnapshot:
         if isinstance(fields, str):
             raise TypeError("fields must be a sequence of catalogue field names")
         return self._native.scan(kind, partition, None if fields is None else list(fields), timeout)
+
+    def search(
+        self,
+        *criteria: InventorySearchCriterion,
+        kind: str | None = None,
+        partition: str | None = None,
+        fields: Sequence[str] | None = None,
+        timeout: float | None = None,
+    ) -> InventoryScan:
+        """Search the pinned revision without contacting the source.
+
+        All criteria must match. Field projection applies to the returned rows.
+        The returned scan can outlive this snapshot.
+        """
+        if isinstance(fields, str):
+            raise TypeError("fields must be a sequence of catalogue field names")
+        query = {"kind": kind, "partition": partition, "criteria": _criteria(criteria),
+                 "fields": None if fields is None else list(fields)}
+        return self._native.search(json.dumps(query), timeout)
 
 
 def inventory_snapshot(

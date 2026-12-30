@@ -321,6 +321,26 @@ program and its build commands.
 
 [Read a topology snapshot](../../../c-family-api/cpp_archive_example.html)
 
+## Search a pinned inventory
+
+Use a typed search query on an existing `InventorySnapshot`. Every predicate
+must match. The returned scan can outlive the snapshot and supports the same
+local continuation API as an inventory scan.
+
+```cpp
+using Search = bigip::InventorySearchQuery;
+auto scan = snapshot.search({{
+    Search::Name{"chekout", 1},
+    Search::Address{"192.0.2.1", "destination", std::uint32_t{42}},
+}, "ltm/virtual", "Common"});
+auto page = scan.page(50);
+```
+
+The domain number matches the explicit domain written in the observation.
+Use `Search::UnqualifiedDomain{}` for values with no written domain, or leave
+the selector at its default to search all route domains. If coverage is
+incomplete, an exhausted scan can still omit unseen matches.
+
 ## Decode a saved timing response
 
 The API decodes a saved stats reply of an iRule. Each counter is a
