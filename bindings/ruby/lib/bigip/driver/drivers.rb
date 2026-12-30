@@ -3,6 +3,7 @@
 
 require_relative "../transport/connection"
 require_relative "tcp"
+require_relative "tls_listener"
 
 module BigIP
   # The drivers over a Connection, for Adaptor.open. Each driver is frozen, and raises InvalidError
@@ -314,6 +315,24 @@ module BigIP
       raise TypeError, "expected a BigIP::TcpListenerScope" unless listener.is_a?(TcpListenerScope)
 
       read_tcp(expected, query, listener.to_wire, providers, timeout)
+    end
+
+    # Verify the reviewed handshake and bracket the exact TCP row with native listener and
+    # identity checks while the same socket stays open. Use a protected carrier.
+    def observe_tls_listener(expected, listener, review:, ca_pem:, route_domain:, providers: nil)
+      raise TypeError, "expected a BigIP::DeviceIdentity" unless expected.is_a?(DeviceIdentity)
+      raise TypeError, "expected a BigIP::TcpListenerScope" unless listener.is_a?(TcpListenerScope)
+      raise TypeError, "expected a BigIP::TLS::ListenerReview" unless review.is_a?(TLS::ListenerReview)
+
+      identity = { member: expected.member, version: expected.version, build: expected.build }
+      binding = { virtualServer: listener.virtual_server, virtualAddress: listener.virtual_address,
+                  owner: listener.owner&.to_wire }
+      input = { review: { handshake: review.to_wire, expected: identity, listener: binding, routeDomain: route_domain },
+                caPem: ca_pem }
+      TLS::ListenerObservation.new(Protocol.invoke("tmsh_tls_listener_receipt", input,
+                                                    driver: self, providers: providers), listener)
+    rescue BindingError => error
+      raise ErrorRecord.build(error.record, nil), cause: error.cause
     end
 
     # Returns a TmshWriter for this device. The limit is the longest time for one change, in

@@ -142,6 +142,9 @@ module BigIP
                                 ?providers: Providers?, ?timeout: Numeric?) -> TcpSample
     def listener_tcp_connection: (DeviceIdentity expected, TcpTuple query, TcpListenerScope listener,
                                    ?providers: Providers?, ?timeout: Numeric?) -> TcpSample
+    def observe_tls_listener: (DeviceIdentity, TcpListenerScope, review: TLS::ListenerReview,
+                               ca_pem: String, route_domain: Integer, ?providers: Providers?) -> TLS::ListenerObservation
+
     def writer: (?limit: Numeric, ?providers: Providers?) -> TmshWriter
   end
 

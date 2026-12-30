@@ -7420,10 +7420,20 @@ source = "bindings/js/transport/transport.mts"
 fixture = "bindings/js/test/installed/tls-listener-receipt.mjs"
 manual = "bindings/js/README.html#attribute-a-live-tls-socket-to-a-native-listener"
 
+[parity_contract.bindings.ruby]
+symbol = "TmshDriver#observe_tls_listener"
+source = "bindings/ruby/lib/bigip/driver/drivers.rb"
+fixture = "bindings/ruby/test/adaptor/tls_listener_fixture.rb"
+manual = "ruby-api/README_rdoc.html#label-Attribute+a+live+TLS+socket+to+a+native+listener"
+
+[parity_contract.bindings.tcl]
+symbol = "TmshDriver observe_tls_listener"
+source = "bindings/tcl/driver/tmsh.tcl"
+fixture = "bindings/tcl/tests/driver/test-tls-listener.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/index.html#attribute-a-live-tls-socket-to-a-native-listener"
+
 [parity_contract.open]
-ruby = "Expose the native observation using Ruby types and SDK errors."
 swift = "Bind the native observation to a typed Swift result."
 java = "Expose and verify the native observation through JNI."
 kotlin = "Expose the JNI observation with coroutine cancellation."
-tcl = "Expose the native observation and projected receipt through the Tcl extension."
 wasm = "Native TLS sockets and tmsh collection require an authorized host. Import and verify its combined receipt with readHostedTLSListener."

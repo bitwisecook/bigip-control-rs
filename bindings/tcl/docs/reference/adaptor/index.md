@@ -35,6 +35,28 @@ ambiguous results, with independent optional server-side legs and exact
 Unix nanoseconds. Verify the serving TLS selector separately when sharing
 a listener endpoint.
 
+## Attribute a live TLS socket to a native listener
+
+Use a protected tmsh driver with the enrolled physical identity and exact
+listener scope. Pass the binary root-set fingerprint, the approved start
+window in Unix nanoseconds, and the exact route domain. Add the reviewed
+owner dictionary for a floating address.
+
+```tcl
+set scope {kind listener virtual_server /Common/web virtual_address /Common/192.0.2.2}
+set evidence [$tmsh observe_tls_listener $identity $scope $endpoint checkout.example \
+    -route_domain 0 -ca_pem $roots -trust_roots_sha256 $reviewed_roots \
+    -not_before_ns $approved_start -not_after_ns $approved_end \
+    -vantage edge-east -scope_revision $revision -providers $providers -timeout 3000]
+dict get $evidence sample result connection
+```
+
+The timeout is in milliseconds. Use `-sni omit` to exercise the default
+profile, and `-leaf_sha256` for an optional binary leaf pin. A successful
+result owns the handshake, actual socket addresses and unique TCP row. The
+collector keeps the verified socket open during the protected management
+reads and withholds evidence for an absent or ambiguous match.
+
 ## Probe a serving TLS listener
 
 Use a literal socket address and the DNS name the served certificate must cover.

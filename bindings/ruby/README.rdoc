@@ -157,6 +157,29 @@ The observation time is an exact UTC Time. Failed identity, ownership, or
 listener checks raise a typed BigIP::Error. Continue to verify the serving TLS
 selector separately when attributing a handshake to a configured listener.
 
+== Attribute a live TLS socket to a native listener
+
+Call BigIP::TmshDriver#observe_tls_listener on a protected management carrier.
+Build a BigIP::TLS::ListenerReview from the enrolled target, binary root
+fingerprint and approved UTC start window. Supply the route domain and exact
+virtual and virtual-address paths. Set the listener owner's reviewed group and
+member set for a floating address.
+
+  review = BigIP::TLS::ListenerReview.new(
+    endpoint: endpoint, verification_name: "checkout.example", sni: :send,
+    vantage: "edge-east", scope_revision: scope_revision, trust_roots_sha256: roots_fingerprint,
+    not_before: approved_start, not_after: approved_end, timeout: 3
+  )
+  evidence = driver.observe_tls_listener(identity, listener, review: review,
+                                         ca_pem: ca_pem, route_domain: 0, providers: providers)
+  puts evidence.sample.connection.origin
+
+The result owns a BigIP::TLS::Observation, the actual socket endpoints, and the
+unique BigIP::TcpSample collected before the socket closed. The selected root
+set must match the review. An optional binary leaf fingerprint pins the served
+certificate. Use +:omit+ to exercise the default profile and verify application
+selection separately when several virtuals share an endpoint.
+
 == Probe a serving TLS listener
 
 Call {BigIP::TLS.probe_handshake}[rdoc-ref:BigIP::TLS.probe_handshake] with a

@@ -36,6 +36,22 @@ module BigIP
       attr_reader result: Result
     end
 
+    class ListenerReview
+      def initialize: (endpoint: String, verification_name: String, sni: sni_mode, vantage: String,
+                       scope_revision: String, trust_roots_sha256: String, not_before: Time,
+                       not_after: Time, timeout: Numeric, ?leaf_sha256: String?) -> void
+    end
+
+    class ListenerObservation
+      attr_reader handshake: Observation
+      attr_reader local: SocketEndpoint
+      attr_reader peer: SocketEndpoint
+      attr_reader sample: TcpSample
+      attr_reader listener: TcpListenerScope
+      attr_reader vantage: String
+      attr_reader scope_revision: String
+    end
+
     def self.inspect_handshake: [Result] (String, verification_name: String, sni: sni_mode, ca_pem: String,
                                          timeout: Numeric) { (Connection) -> Result } -> Inspection[Result]
 

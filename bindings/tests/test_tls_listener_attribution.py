@@ -19,7 +19,7 @@ from test_tls_handshake import ProbeRecorder
 from test_tmsh_change import Device, STATUS
 
 
-def check(command):
+def check(command, keep_path=False):
     http, names, live, requests = [], [], set(), []
     lock = Lock()
     latest = None
@@ -109,7 +109,7 @@ def check(command):
                 result = subprocess.run(
                     [*command, f"127.0.0.1:{port}", traffic_ca[0].read_text(), sha256(sha256(root).digest()).hexdigest(),
                      sha256(leaf).hexdigest(), f"localhost:{management_port}", str(management_ca[0])],
-                    env=dict(os.environ, PATH=""), capture_output=True, timeout=30, check=False,
+                    env=os.environ.copy() if keep_path else dict(os.environ, PATH=""), capture_output=True, timeout=30, check=False,
                 )
     assert (result.returncode, result.stdout, result.stderr) == (0, b"TLS listener attribution verified\n", b""), result
     assert not pending and len(requests) == expected_reads, requests
@@ -119,4 +119,6 @@ def check(command):
 
 
 if __name__ == "__main__":
-    check(sys.argv[1:])
+    args = sys.argv[1:]
+    keep_path = args[:1] == ["--keep-path"]
+    check(args[1:] if keep_path else args, keep_path=keep_path)

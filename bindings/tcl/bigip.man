@@ -890,6 +890,24 @@ and [const result]. The result has [const match] and [const count], and a
 [const translated_source] and [const origin] keys appear when observed.
 A stale scope raises the binding's error code and withholds the sample.
 The read uses the retained authenticated carrier and opens no journal.
+[section {Attribute a live TLS socket to a native listener}]
+The [method observe_tls_listener] method of [uri TmshDriver.html TmshDriver]
+takes the enrolled identity, exact listener scope, literal socket endpoint
+and TLS verification name. It brackets a unique TCP match with native
+listener, member and ownership checks while the verified socket stays open.
+[example {
+set evidence [$tmsh observe_tls_listener $identity $scope $endpoint checkout.example \
+    -route_domain 0 -ca_pem $roots -trust_roots_sha256 $reviewed_roots \
+    -not_before_ns $approved_start -not_after_ns $approved_end \
+    -vantage edge-east -scope_revision $revision -providers $providers -timeout 3000]
+dict get $evidence sample result connection
+}]
+Trust fingerprints are binary. The window bounds the handshake start in Unix
+nanoseconds. The timeout covers the handshake and reads in milliseconds.
+Use [option {-sni omit}] to exercise the default profile, or
+[option -leaf_sha256] to pin the served leaf. The result owns the handshake,
+socket addresses and unique TCP sample. An absent or ambiguous row
+raises an integrity error.
 [section {Use any tmsh component}]
 The method [method read] [arg query] of a [uri TmshDriver.html TmshDriver] reads any
 component. The options are [option -providers] and [option -timeout] in milliseconds. The query is a dictionary

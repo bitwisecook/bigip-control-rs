@@ -409,6 +409,19 @@ rollout. `scope_holds` contains fleet-wide reasons to hold and `selections`
 reports each path in request order. Verification uses the supplied evidence
 in the native SDK and makes no device requests.
 
+## Attribute a live TLS socket to a native listener
+
+`TmshDriver#observe_tls_listener` runs the TLS handshake and the protected
+management reads in one native call. Give it the enrolled `DeviceIdentity`,
+exact `TcpListenerScope`, route domain and the approved
+`BigIP::TLS::ListenerReview`. The review uses UTC `Time` bounds, explicit
+root-set and optional leaf fingerprints as binary strings, and a timeout in
+seconds. Set the listener owner for a floating scope.
+
+The result owns its verified handshake, actual socket addresses and one TCP
+row. An ambiguous row or failed member, ownership or listener check withholds
+the evidence. Selector verification remains independent.
+
 ## Probe a serving TLS listener
 
 ```ruby

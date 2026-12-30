@@ -194,7 +194,9 @@ def test(root, package, env, abi):
                       ["test_tls_handshake.py", "--serving", Path(shell).absolute(),
                        root / "bindings/tcl/tests/transport/test-tls-serving.tcl"],
                       ["test_tcp_sample.py", Path(shell).absolute(),
-                       root / "bindings/tcl/tests/driver/test-tcp-evidence.tcl"]):
+                       root / "bindings/tcl/tests/driver/test-tcp-evidence.tcl"],
+                      ["test_tls_listener_attribution.py", Path(shell).absolute(),
+                       root / "bindings/tcl/tests/driver/test-tls-listener.tcl"]):
             subprocess.run([sys.executable, root / "bindings/tests" / check[0], *check[1:]], cwd=root, env=test_env,
                            check=True)
 
