@@ -54,22 +54,18 @@ func ProbeTLSHandshake(endpoint netip.AddrPort, options TLSHandshakeOptions) (TL
 	return performTLSHandshake(endpoint, options, nil)
 }
 
-func validateTLSHandshake(endpoint netip.AddrPort, options TLSHandshakeOptions) error {
+func validateTLSProbe(endpoint netip.AddrPort, timeout time.Duration) error {
 	if !endpoint.IsValid() || endpoint.Port() == 0 {
 		return argumentError("the TLS endpoint needs a valid address and nonzero port")
 	}
-	if options.Timeout < time.Millisecond {
+	if timeout < time.Millisecond {
 		return argumentError("the TLS timeout must be at least one millisecond")
 	}
-	if err := checkABI(); err != nil {
-		return err
-	}
-
-	return nil
+	return checkABI()
 }
 
 func performTLSHandshake(endpoint netip.AddrPort, options TLSHandshakeOptions, inspection *tlsInspection) (TLSHandshakeObservation, error) {
-	if err := validateTLSHandshake(endpoint, options); err != nil {
+	if err := validateTLSProbe(endpoint, options.Timeout); err != nil {
 		return TLSHandshakeObservation{}, err
 	}
 
@@ -80,12 +76,7 @@ func performTLSHandshake(endpoint netip.AddrPort, options TLSHandshakeOptions, i
 	if args.err != nil {
 		return TLSHandshakeObservation{}, args.err
 	}
-	// The synchronous C call reads the PEM and finishes before it returns.
-	// cgo pins the byte backing array for the call, and the library retains none of it.
-	roots := C.bigip_bytes{
-		data:   (*C.uint8_t)(unsafe.Pointer(unsafe.SliceData(options.CAPEM))),
-		length: C.size_t(len(options.CAPEM)),
-	}
+	roots := tlsPEM(options.CAPEM)
 	var observation *C.bigip_tls_handshake
 	var problem *C.bigip_error
 	timeout := C.uint64_t(options.Timeout.Milliseconds())
@@ -114,6 +105,13 @@ func performTLSHandshake(endpoint netip.AddrPort, options TLSHandshakeOptions, i
 		}
 	}
 	return tlsHandshakeObservation(summary)
+}
+
+// The synchronous native calls pin the byte backing array and retain none of it.
+func tlsPEM(pem []byte) C.bigip_bytes {
+	return C.bigip_bytes{
+		data: (*C.uint8_t)(unsafe.Pointer(unsafe.SliceData(pem))), length: C.size_t(len(pem)),
+	}
 }
 
 func tlsHandshakeObservation(summary C.bigip_tls_handshake_summary) (TLSHandshakeObservation, error) {

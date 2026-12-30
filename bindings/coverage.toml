@@ -7212,8 +7212,13 @@ source = "bindings/cpp/bigip/tls.hpp"
 fixture = "bindings/cpp/tests/transport/tls_serving_test.cpp"
 manual = "bindings/cpp/docs/index.html#collect-a-fleet-tls-receipt"
 
+[parity_contract.bindings.go]
+symbol = "ObserveTLSServing"
+source = "bindings/go/adaptor/native/tls_serving.go"
+fixture = "bindings/go/adaptor/native/tls_serving_test.go"
+manual = "bindings/go/docs/reference/adaptor/index.html#collect-a-fleet-tls-receipt"
+
 [parity_contract.open]
-go = "Expose the typed collector through the native socket callback."
 java = "Expose the typed collector through the native socket callback."
 javascript = "Expose the typed collector through the native socket callback."
 kotlin = "Expose the typed collector through the native socket callback."

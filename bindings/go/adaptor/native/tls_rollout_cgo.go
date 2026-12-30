@@ -59,24 +59,7 @@ func VerifyTLSRollout(request TLSRollout, inventory TLSConfiguredInventory, proo
 	var args memory
 	defer args.release()
 
-	required := cRolloutRecords[C.bigip_tls_required_selection](&args, len(request.Required))
-	for i, row := range request.Required {
-		required[i] = C.bigip_tls_required_selection{
-			path:              args.tlsServingPath(row.Path),
-			selector_digest:   args.text(row.SelectorDigest, "selector digest"),
-			verification_name: args.text(row.VerificationName, "verification name"),
-			trust_revision:    args.text(row.TrustRevision, "trust revision"),
-		}
-	}
-	approval := C.bigip_tls_rollout_request{
-		generation:          args.text(request.Generation, "rollout generation"),
-		scope_revision:      args.text(request.ScopeRevision, "reviewed scope revision"),
-		expected_leaf:       args.tlsLeaf(request.ExpectedLeaf),
-		evidence_not_before: C.uint64_t(request.EvidenceNotBefore),
-		leaf_expires_at:     C.uint64_t(request.LeafExpiresAt),
-		max_evidence_age:    C.uint64_t(request.MaxEvidenceAge),
-		required:            unsafe.SliceData(required), required_count: C.size_t(len(required)),
-	}
+	approval := args.tlsRollout(request)
 
 	configured := cRolloutRecords[C.bigip_tls_configured_selection](&args, len(inventory.Selections))
 	for i, row := range inventory.Selections {
@@ -118,6 +101,28 @@ func VerifyTLSRollout(request TLSRollout, inventory TLSConfiguredInventory, proo
 	}
 	defer C.bigip_tls_rollout_free(report)
 	return copyTLSRollout(report)
+}
+
+func (args *memory) tlsRollout(request TLSRollout) C.bigip_tls_rollout_request {
+	required := cRolloutRecords[C.bigip_tls_required_selection](args, len(request.Required))
+	for i, row := range request.Required {
+		required[i] = C.bigip_tls_required_selection{
+			path:              args.tlsServingPath(row.Path),
+			selector_digest:   args.text(row.SelectorDigest, "selector digest"),
+			verification_name: args.text(row.VerificationName, "verification name"),
+			trust_revision:    args.text(row.TrustRevision, "trust revision"),
+		}
+	}
+	return C.bigip_tls_rollout_request{
+		generation:          args.text(request.Generation, "rollout generation"),
+		scope_revision:      args.text(request.ScopeRevision, "reviewed scope revision"),
+		expected_leaf:       args.tlsLeaf(request.ExpectedLeaf),
+		evidence_not_before: C.uint64_t(request.EvidenceNotBefore),
+		leaf_expires_at:     C.uint64_t(request.LeafExpiresAt),
+		max_evidence_age:    C.uint64_t(request.MaxEvidenceAge),
+		required:            unsafe.SliceData(required), required_count: C.size_t(len(required)),
+	}
+
 }
 
 func cRolloutRecords[T any](args *memory, count int) []T {
@@ -177,16 +182,19 @@ func copyTLSRollout(report *C.bigip_tls_rollout_report) (TLSRolloutVerification,
 			return TLSRolloutVerification{}, tlsRolloutReportError("selection")
 		}
 		result.Selections[i] = TLSSelectionVerification{
-			Path: TLSServingPath{
-				Member: goText(row.path.member), Listener: model.ObjectPath(goText(row.path.listener)),
-				Selector:       TLSSelector(row.path.selector),
-				SelectorObject: model.ObjectPath(goText(row.path.selector_object)),
-				ServerName:     goText(row.path.server_name),
-			},
+			Path:   copyTLSServingPath(row.path),
 			Status: TLSSelectionStatus(row.status),
 		}
 	}
 	return result, nil
+}
+
+func copyTLSServingPath(path C.bigip_tls_serving_path) TLSServingPath {
+	return TLSServingPath{
+		Member: goText(path.member), Listener: model.ObjectPath(goText(path.listener)),
+		Selector: TLSSelector(path.selector), SelectorObject: model.ObjectPath(goText(path.selector_object)),
+		ServerName: goText(path.server_name),
+	}
 }
 
 func tlsRolloutReportError(part string) error {

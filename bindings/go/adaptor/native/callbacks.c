@@ -61,3 +61,11 @@ bigip_result bigip_go_tls_inspect(const char *endpoint, const char *name, uint32
     return bigip_tls_inspect_handshake(endpoint, name, sni, roots, timeout, inspect_tls,
         (void *)handle, out, error);
 }
+
+
+bigip_result bigip_go_tls_observe_serving(const bigip_tls_rollout_request *request,
+    const bigip_tls_serving_path *path, const char *endpoint, bigip_bytes roots, uint64_t timeout,
+    uintptr_t handle, bigip_tls_serving_receipt **out, bigip_error **error) {
+    return bigip_tls_observe_serving(request, path, endpoint, roots, timeout, inspect_tls,
+        (void *)handle, out, error);
+}

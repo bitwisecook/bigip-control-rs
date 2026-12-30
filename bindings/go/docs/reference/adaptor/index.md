@@ -130,6 +130,23 @@ for a refused certificate and `bigip.ErrDeadline` when the handshake times out.
 
 [Serving evidence contract](../../../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
 
+## Collect a fleet TLS receipt
+
+Use `native.TLSServingTrustRevision` to record the approved PEM CA roots.
+Pass the reviewed rollout, path and enrolled `netip.AddrPort` to
+`native.ObserveTLSServing`. The callback receives the verified
+`*native.TLSConnection` and returns a `native.TLSAttribution` with the
+independently observed member and selector digest. Empty fields remain unknown.
+Use the remaining connection budget for the appliance reads, and join any
+socket work before the callback returns.
+
+The returned `native.TLSHandshakeProof` owns its data. Pass it and an
+independent configuration inventory to `native.VerifyTLSRollout`. Callback
+errors are returned unchanged, and the SDK closes the socket on exit.
+
+[Installed Go fixture](../../../adaptor/native/tls_serving_test.go) ·
+[Serving evidence contract](../../../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
 ## Inspect a verified TLS connection
 
 Use `native.InspectTLSHandshake` when you need the exact socket used to
