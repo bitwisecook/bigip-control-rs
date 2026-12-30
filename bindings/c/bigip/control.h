@@ -722,6 +722,53 @@ bool bigip_onboarding_task_rolled_back(const bigip_onboarding_task *task);
 /** Borrows the message identifier until the task is freed. NULL when absent. */
 const char *bigip_onboarding_task_message_id(const bigip_onboarding_task *task);
 
+/** Reads a scoped persistence count through protected tmsh.
+ *  Query JSON has "by" (client, node or pool_member) and "address" with "ip"
+ *  and optional "route_domain". Pool members also require "pool" and "port".
+ *  The result contains device identity, query, read start time, and record
+ *  count. Free it with bigip_text_free(). */
+bigip_result bigip_device_persistence_count(const bigip_device *device, const char *query,
+                                            const bigip_call *call, char **json, bigip_error **error);
+/** Selects the persistence endpoint or exact pool member. */
+typedef uint32_t bigip_persistence_scope;
+enum {
+    BIGIP_PERSISTENCE_CLIENT = 1,
+    BIGIP_PERSISTENCE_NODE = 2,
+    BIGIP_PERSISTENCE_POOL_MEMBER = 3,
+};
+
+/** Input to a scoped persistence count. */
+typedef struct {
+    const char *pool; /**< Fully qualified pool for a member. NULL otherwise. */
+    bigip_persistence_scope by; /**< How to match the address. */
+    uint32_t route_domain; /**< Valid if has_route_domain is true. */
+    uint8_t ip_bytes[16]; /**< Network order. IPv4 uses the first 4 bytes. */
+    uint16_t port; /**< Nonzero member port. Zero for client and node queries. */
+    uint8_t family; /**< 4 for IPv4, 6 for IPv6. */
+    bool has_route_domain; /**< Distinguishes an explicit zero from an omitted route domain. */
+} bigip_persistence_query;
+
+typedef struct bigip_persistence_count bigip_persistence_count;
+
+/** Evidence borrowed from a typed count. */
+typedef struct {
+    bigip_read_device device; /**< Physical member verified before and after the read. */
+    uint64_t read_started_seconds; /**< Host read-start time, in seconds since the Unix epoch. */
+    uint32_t read_started_nanoseconds; /**< Fraction of a second. */
+    uint64_t records; /**< Exact count. */
+} bigip_persistence_info;
+
+/** Reads a scoped persistence count through protected tmsh. Free the result with
+ *  bigip_persistence_count_free(). A successful read exposes no native rows or keys. */
+bigip_result bigip_device_read_persistence_count(const bigip_device *device,
+                                                 const bigip_persistence_query *query,
+                                                 const bigip_call *call,
+                                                 bigip_persistence_count **count, bigip_error **error);
+/** Frees a typed count. NULL is safe. */
+void bigip_persistence_count_free(bigip_persistence_count *count);
+/** Copies the borrowed view. Returns false without writing if either argument is NULL. */
+bool bigip_persistence_count_info(const bigip_persistence_count *count, bigip_persistence_info *info);
+
 /** Reads a statistics facet for a kind against a loaded view of this device.
  *  JSON contains authority, samples, unjoined rows and refused fields.
  *  Each sample includes a recursive object key, source, epoch, time_unix_ns

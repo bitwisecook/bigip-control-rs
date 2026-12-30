@@ -55,6 +55,63 @@ proc raw_test::send {name request} {
     return {status 404 body {{"code":404,"message":"The requested object was not found."}}}
 }
 
+proc raw_test::send_lookup {request} {
+    variable paths
+    variable origin_port
+    set target [dict get $request target]
+    set expected /mgmt/tm/sys/connection?options=cs-client-addr,2001:db8::80%257,cs-client-port,4321,ss-server-port,8443,all-properties
+    if {$target ne $expected} {return [send {two words} $request]}
+    lappend paths $target
+    same [dict get $request method] GET
+    set body [format {{"kind":"tm:sys:connection:connectionstats","selfLink":"https://localhost%s&ver=21.1.0.1",
+        "entries":{"row":{"nestedStats":{"entries":{
+            "csClientAddr":{"description":"2001:db8::80%%7"},"csClientPort":{"value":4321},
+            "csServerAddr":{"description":"192.0.2.9"},"csServerPort":{"value":443},
+            "ssClientAddr":{"description":"192.0.2.10"},"ssClientPort":{"value":3210},
+            "ssServerAddr":{"description":"198.51.100.10"},"ssServerPort":{"value":%d},
+            "csBytesIn":{"value":18446744073709551615},"protocol":{"value":6},"slot":{"description":"1"}
+        }}}}}} $target $origin_port]
+    return [dict create status 200 headers {X-F5-API-Status sampled} body $body]
+}
+
+proc raw_test::a_scoped_lookup_preserves_both_legs {} {
+    variable origin_port 8443
+    variable paths {}
+    set exchange [::bigip::Exchange new ::raw_test::send_lookup -verify_tls 1]
+    set connection [::bigip::Connection exchange $exchange]
+    set driver [::bigip::RestDriver new $connection]
+    try {
+        set query {client {ip 2001:db8::80 route_domain 7 port 4321} origin {port 8443}}
+        refused {BIGIP INVALID bigip.tcl.argument} {$driver lookup_connections {} 10}
+        refused {BIGIP INVALID bigip.tcl.argument} {$driver lookup_connections $query 0}
+        refused {BIGIP INVALID bigip.tcl.argument} {$driver lookup_connections {peer {port 8443}} 10}
+        refused {BIGIP INVALID bigip.tcl.argument} {$driver lookup_connections {client {port 0}} 10}
+        refused {BIGIP INVALID bigip.tcl.argument} {$driver lookup_connections {client {port 443 route_domain 0}} 10}
+        same $paths {}
+        set sample [$driver lookup_connections $query 10]
+        same [[$sample device] member] machineId:lab
+        same [[$sample query] max_rows] 10
+        same [$sample warning] sampled
+        set time [$sample read_started_at]
+        same [expr {abs([$time secs_since_epoch] - [clock seconds]) < 3 && [$time nanos_since_epoch] < 1000000000}] 1
+        set selectors [[$sample query] endpoints]
+        set client [dict get $selectors client]
+        set origin [dict get $selectors origin]
+        same [list [$client type] [$client ip] [$client route_domain] [$client port]] {socket 2001:db8::80 7 4321}
+        same [list [$origin type] [$origin ip] [$origin route_domain] [$origin port]] {port {} {} 8443}
+        same [llength [$sample connections]] 1
+        set row [lindex [$sample connections] 0]
+        same [list [[$row client] route_domain] [[$row origin] port] [[$row client_leg] bytes_received]             [[$row origin_leg] bytes_received] [$row ip_protocol] [$row slot]] {7 8443 18446744073709551615 {} 6 1}
+        same [llength [lsearch -all $paths /mgmt/tm/sys/connection?*]] 1
+        set origin_port 8444
+        set failure [refused {BIGIP INTEGRITY bigip.rest.reply} {$driver lookup_connections $query 10}]
+        same [dict get $failure delivery] answered
+        same [llength [lsearch -all $paths /mgmt/tm/sys/connection?*]] 2
+    } finally {
+        foreach object [list $driver $connection $exchange] {$object destroy}
+    }
+}
+
 proc raw_test::version {} {return [$::raw_test::route get]}
 
 proc raw_test::an_exchange_carries_a_route {} {
@@ -182,6 +239,7 @@ proc raw_test::a_driver_projects_running_fields {} {
 
 raw_test::a_driver_projects_running_fields
 raw_test::an_exchange_carries_a_route
+raw_test::a_scoped_lookup_preserves_both_legs
 raw_test::a_reply_is_read_or_in_doubt
 raw_test::a_wait_ends
 raw_test::a_password_stays_out_of_an_error

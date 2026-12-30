@@ -401,6 +401,44 @@ contains the identity of the device and the counters.
 
 [Java sampling reference](../../../java-api/io/github/bitwisecook/bigip/driver/RestDriver.html#sampleRuleTiming(java.lang.String))
 
+## Look up connections across both legs
+
+Use `RestDriver.lookupConnections` with a `ConnectionLookup` for a live,
+bounded read. Select each endpoint by address, port, or both. Route domains
+are optional and apply only to address matches.
+
+```java
+var query = new ConnectionLookup(Map.of(
+    ConnectionLookup.End.CLIENT, ConnectionLookup.Match.address(
+        InetAddress.getByAddress(new byte[] {(byte)192, 0, 2, 80}), OptionalLong.of(7)),
+    ConnectionLookup.End.ORIGIN, ConnectionLookup.Match.port(8443)
+), 200);
+var sample = driver.lookupConnections(query, providers);
+```
+
+The observation retains the exact query, physical member, read-start time
+and unsigned counters. An interrupted thread ends the wait, and an
+out-of-scope reply throws `IntegrityException`.
+
+[Java lookup reference](../../../java-api/io/github/bitwisecook/bigip/driver/RestDriver.html#lookupConnections(io.github.bitwisecook.bigip.profile.ConnectionLookup))
+
+## Count scoped persistence records
+
+Use `Device.persistenceCount` or `AsyncDevice.persistenceCount` with a
+protected tmsh driver. Select a client, a node or an exact member of a fully
+qualified pool. `Address.parse` preserves explicit route domains such as `%0`.
+
+```java
+var query = new PersistenceQuery.PoolMember("/Tenant/App/web", Address.parse("2001:db8::1%0"), 8443);
+var count = device.persistenceCount(query);
+```
+
+The observation retains the physical member, build, query, host read time
+and exact `BigInteger` count. Incomplete replies raise `IntegrityException`.
+Cancel the async future to stop waiting for the read.
+
+[Java persistence reference](../../../java-api/io/github/bitwisecook/bigip/adaptor/Device.html#persistenceCount(io.github.bitwisecook.bigip.adaptor.PersistenceQuery))
+
 ## Sample a connection table
 
 Give the example a listener port. An address is an `InetAddress`. A counter is a `BigInteger`,

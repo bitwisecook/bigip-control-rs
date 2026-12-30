@@ -4,10 +4,12 @@
 // The adaptor in Java: an adaptor, a device, a load, and a transaction with its run and
 // outcome, and a prepared transaction, over the fixture device. Run it with -ea and -Xcheck:jni.
 
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +22,7 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import io.github.bitwisecook.bigip.Json;
 import io.github.bitwisecook.bigip.adaptor.Adaptor;
 import io.github.bitwisecook.bigip.adaptor.Adoption;
 import io.github.bitwisecook.bigip.adaptor.AsyncAdaptor;
@@ -32,6 +35,7 @@ import io.github.bitwisecook.bigip.adaptor.FieldState;
 import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.adaptor.LoadOptions;
 import io.github.bitwisecook.bigip.adaptor.Prepared;
+import io.github.bitwisecook.bigip.adaptor.PersistenceQuery;
 import io.github.bitwisecook.bigip.adaptor.Presence;
 import io.github.bitwisecook.bigip.adaptor.Providers;
 import io.github.bitwisecook.bigip.adaptor.Run;
@@ -50,6 +54,8 @@ import io.github.bitwisecook.bigip.errors.ConflictException;
 import io.github.bitwisecook.bigip.errors.NotFoundException;
 import io.github.bitwisecook.bigip.errors.StaleException;
 import io.github.bitwisecook.bigip.errors.InvalidException;
+import io.github.bitwisecook.bigip.errors.IntegrityException;
+import io.github.bitwisecook.bigip.model.Address;
 import io.github.bitwisecook.bigip.secret.SecretToken;
 import io.github.bitwisecook.bigip.secret.SecretValue;
 import io.github.bitwisecook.bigip.transport.CaCertificates;
@@ -122,6 +128,7 @@ public class AdaptorTest {
         aListOfDriversReadsAndWritesThroughItsFirstDriver();
         aCompositionKeepsItsChildrenAndReadsFreshByDefault();
         statisticsUseTheViewAndTheConfiguredTmctlDriver();
+        scopedPersistenceUsesTheProtectedDriver();
         connectionsAndDriversCheckWhatTheyCarry();
         anArchiveResolvesItsPassphraseOnlyForAnEncryptedRead();
         anAdoptionIsAClaimInTheJournalAndWritesNothing();
@@ -130,6 +137,98 @@ public class AdaptorTest {
         anExchangeCanLoadFromTheDeviceThatCallsIt();
         aCallEndsAfterTheProgramClosesTheAdaptor();
         System.out.println("adaptor: ok");
+    }
+
+    static void scopedPersistenceUsesTheProtectedDriver() throws Exception {
+        assert Json.read("1") instanceof Long;
+        assert Json.readExactIntegers("18446744073709551615").equals(new BigInteger("18446744073709551615"));
+        var client = new PersistenceQuery.Client(Address.parse("192.0.2.10%0"));
+        var node = new PersistenceQuery.Node(Address.parse("2001:db8::1"));
+        var member = new PersistenceQuery.PoolMember("/Tenant/App/web", Address.parse("2001:db8::1%12"), 8443);
+        var reads = new AtomicInteger();
+        var incomplete = new AtomicBoolean();
+        var move = new AtomicBoolean();
+        var held = new AtomicBoolean();
+        var entered = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var exchange = new Exchange() {
+            @Override
+            public boolean verifiesTls() { return true; }
+
+            @Override
+            public RestResponse send(RestRequest request) throws Exception {
+                assert request.method().equals("POST") && request.target().equals("/mgmt/tm/util/bash");
+                var command = (String) ((Map<?, ?>) Json.read(new String(request.body(), StandardCharsets.UTF_8)))
+                    .get("utilCmdArgs");
+                String text;
+                if (command.contains("show sys version")) {
+                    text = "Sys::Version\nMain Package\n  Version  21.1.0.4\n  Build    0.0.3\n";
+                } else if (command.contains("list /cm device recursive self-device base-mac")) {
+                    var ending = move.get() && reads.get() == 5 ? "02" : "01";
+                    text = "cm device /Common/a {\n self-device true\n base-mac 02:00:00:00:00:" + ending + "\n}\n";
+                } else {
+                    int read = reads.incrementAndGet();
+                    if (held.get()) {
+                        entered.countDown();
+                        assert release.await(5, TimeUnit.SECONDS);
+                    }
+                    String expected = switch (read) {
+                        case 2 -> "node-addr 2001:db8::1";
+                        case 3 -> "pool /Tenant/App/web node-addr 2001:db8::1%12 node-port 8443";
+                        default -> "client-addr 192.0.2.10%0";
+                    };
+                    assert command.contains("show ltm persistence persist-records " + expected) : command;
+                    boolean hasRecord = read == 2 || read == 3;
+                    text = "Sys::Persistent Connections\n" + (hasRecord ? "opaque fixture row\n" : "")
+                        + "Total records returned: " + (hasRecord || incomplete.get() ? 1 : 0) + "\n";
+                }
+                var answer = Json.write(Map.of("kind", "tm:util:bash:runstate",
+                    "commandResult", text + "\n__bigip_shell_status=0\n"));
+                return RestResponse.of(200, Map.of("Content-Type", List.of("application/json")),
+                    answer.getBytes(StandardCharsets.UTF_8));
+            }
+        };
+        var connection = Connection.shellOverRest(Connection.exchange(exchange));
+        var drivers = Map.of("east-a", new TmshDriver(connection));
+        try (var adaptor = Adaptor.open(drivers); var concurrent = AsyncAdaptor.open(drivers)) {
+            var device = adaptor.device("east-a");
+            var async = concurrent.device("east-a");
+            var start = Instant.now();
+            var first = device.persistenceCount(client);
+            assert first.records().equals(BigInteger.ZERO) && first.query().equals(client);
+            assert first.device().member().equals("baseMac:02:00:00:00:00:01")
+                && first.device().version().equals("21.1.0.4") && first.device().build().equals("0.0.3");
+            assert !first.readStartedAt().isBefore(start) && !first.readStartedAt().isAfter(Instant.now());
+            var second = async.persistenceCount(node).get(5, TimeUnit.SECONDS);
+            assert second.records().equals(BigInteger.ONE) && second.query().equals(node);
+            var third = device.persistenceCount(member);
+            assert third.records().equals(BigInteger.ONE) && third.query().equals(member);
+            incomplete.set(true);
+            try {
+                device.persistenceCount(client);
+                throw new AssertionError("Expected incomplete persistence evidence");
+            } catch (IntegrityException failure) {
+                assert failure.code().equals("bigip.persistence.reply");
+            }
+            incomplete.set(false);
+            move.set(true);
+            try {
+                device.persistenceCount(client);
+                throw new AssertionError("Expected changed physical member");
+            } catch (IntegrityException failure) {
+                assert failure.code().equals("bigip.device.identity-changed");
+            }
+            move.set(false);
+            held.set(true);
+            var pending = async.persistenceCount(client);
+            try {
+                assert entered.await(5, TimeUnit.SECONDS);
+                assert pending.cancel(false) && pending.isCancelled();
+            } finally {
+                release.countDown();
+            }
+            assert reads.get() == 6;
+        }
     }
 
     static void assertionsOn() {

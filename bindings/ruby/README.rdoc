@@ -230,6 +230,34 @@ if the device changes during the read, the call raises BigIP::BindingError.
 
   :include: profile/sample_connections.rb
 
+== Look up connections across both legs
+
+Pass endpoint roles and BigIP::EndpointMatch values to
+BigIP::RestDriver#lookup_connections. Every returned row must satisfy all the
+selectors. Use a positive row budget.
+
+  sample = driver.lookup_connections({
+    client: BigIP::EndpointMatch.new(ip: IPAddr.new("192.0.2.80"), route_domain: 7),
+    origin: BigIP::EndpointMatch.new(port: 8443)
+  }, max_rows: 200, providers: providers)
+
+The sample retains the physical member, read-start time, selectors and exact
+counters. An out-of-scope reply raises BigIP::IntegrityError.
+
+== Count scoped persistence records
+
+Pass a BigIP::Adaptor::PersistenceQuery to BigIP::Device#persistence_count.
+Use +:client+ or +:node+ with an address, or +:pool_member+ with an address,
+fully qualified pool, and port. The device needs a protected tmsh driver.
+
+  query = BigIP::Adaptor::PersistenceQuery.new(
+    BigIP::Address.parse("2001:db8::1%0"), by: :pool_member, pool: "/Tenant/App/web", port: 8443
+  )
+  count = device.persistence_count(query, timeout: 5)
+
+The count retains the verified device, exact query and host read time.
+An incomplete reply raises BigIP::IntegrityError.
+
 == Plan a declared application
 
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in one

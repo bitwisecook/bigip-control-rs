@@ -371,6 +371,81 @@ proc ::adaptor_test::statistics_use_a_view_and_the_configured_tmctl_driver {} {
     }
 }
 
+proc ::adaptor_test::persistence_reply {request} {
+    variable persistence_reads
+    variable persistence_scope
+    variable persistence_incomplete
+    variable persistence_moving
+    same [dict get $request target] /mgmt/tm/util/bash "persistence shell target"
+    same [dict get $request method] POST "persistence shell method"
+    set command [dict get [::json::json2dict [dict get $request body]] utilCmdArgs]
+    if {[string first "show sys version" $command] >= 0} {
+        set reply "Sys::Version\nMain Package\n  Version  21.1.0.4\n  Build    0.0.3\n"
+    } elseif {[string first "list /cm device recursive self-device base-mac" $command] >= 0} {
+        set ending [format %02d [expr {$persistence_moving && $persistence_reads == 5 ? 2 : 1}]]
+        set reply "cm device /Common/a {\n self-device true\n base-mac 02:00:00:00:00:$ending\n}\n"
+    } else {
+        same [expr {[string first "show ltm persistence persist-records $persistence_scope" $command] >= 0}] 1 scope
+        incr persistence_reads
+        set row [expr {$persistence_reads == 2 ? "opaque fixture row\n" : ""}]
+        set records [expr {$persistence_incomplete || $row ne {} ? 1 : 0}]
+        set reply "Sys::Persistent Connections\n${row}Total records returned: $records\n"
+    }
+    append reply "\n__bigip_shell_status=0\n"
+    return [dict create status 200 headers {Content-Type application/json} body [::json::write object \
+        kind [::json::write string tm:util:bash:runstate] commandResult [::json::write string $reply]]]
+}
+
+proc ::adaptor_test::scoped_persistence_counts_use_the_protected_driver {} {
+    variable persistence_reads 0
+    variable persistence_scope {}
+    variable persistence_incomplete 0
+    variable persistence_moving 0
+    set exchange [::bigip::Exchange new ::adaptor_test::persistence_reply -verify_tls 1]
+    set connection [::bigip::Connection exchange $exchange]
+    set shell [::bigip::Connection shell_over_rest $connection]
+    set driver [::bigip::TmshDriver new $shell]
+    set adaptor [::bigip::Adaptor open [dict create east-a $driver]]
+    try {
+        set device [$adaptor device east-a]
+        set client {by client address {ip 192.0.2.10 route_domain 0}}
+        set node {by node address {ip 2001:db8::1}}
+        set member {by pool_member address {ip 2001:db8::1 route_domain 12} pool /Tenant/App/web port 8443}
+        foreach {query selector records} [list $client {client-addr 192.0.2.10%0} 0 \
+            $node {node-addr 2001:db8::1} 1 $member {pool /Tenant/App/web node-addr 2001:db8::1%12 node-port 8443} 0] {
+            set persistence_scope $selector
+            set started [clock seconds]
+            set count [$device persistence_count $query -timeout 5000]
+            same [dict get $count records] $records records
+            same [dict get $count device member] baseMac:02:00:00:00:00:01 member
+            same [dict get $count device version] 21.1.0.4 version
+            same [dict get $count device build] 0.0.3 build
+            same [dict get $count query by] [dict get $query by] scope
+            same [dict get $count query address ip] [dict get $query address ip] address
+            set actualAddress [dict get $count query address]
+            set expectedAddress [dict get $query address]
+            if {[dict exists $expectedAddress route_domain]} {
+                same [dict get $actualAddress route_domain] [dict get $expectedAddress route_domain] domain
+            } else {
+                same [dict exists $actualAddress route_domain] 0 "domain omitted"
+            }
+            set observed [dict get $count read_started_at secs_since_epoch]
+            same [expr {$observed >= $started && $observed <= [clock seconds]}] 1 "read-start time"
+        }
+        set persistence_scope {client-addr 192.0.2.10%0}
+        set persistence_incomplete 1
+        refused {BIGIP INTEGRITY bigip.persistence.reply} {$device persistence_count $client}
+        set persistence_incomplete 0
+        set persistence_moving 1
+        refused {BIGIP INTEGRITY bigip.device.identity-changed} {$device persistence_count $client}
+        refused {BIGIP INVALID bigip.tcl.argument} {$device persistence_count [dict replace $member port 0]}
+        refused {BIGIP INVALID bigip.tcl.argument} {$device persistence_count [dict replace $client port 443]}
+        same $persistence_reads 5 "read count"
+    } finally {
+        foreach object [list $adaptor $driver $shell $connection $exchange] {$object destroy}
+    }
+}
+
 proc ::adaptor_test::an_archive_is_a_driver {root} {
     set path [file join $root fixtures estate checkout.scf]
     set file [open $path rb]

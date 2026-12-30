@@ -71,4 +71,59 @@ module BigIP
       freeze
     end
   end
+
+  # One endpoint selector for a scoped connection lookup. Provide an exact IPAddr,
+  # a positive port, or both. A route domain is valid only with an address.
+  class EndpointMatch
+    attr_reader :ip, :route_domain, :port
+
+    def initialize(ip: nil, route_domain: nil, port: nil)
+      unless ip.nil? || (ip.is_a?(IPAddr) && !ip.to_s.include?("%") && ip.prefix == (ip.ipv4? ? 32 : 128))
+        raise ArgumentError, "ip must be a single IPAddr without an interface zone"
+      end
+      unless route_domain.nil? || (ip && route_domain.is_a?(Integer) && (0..0xffff_ffff).cover?(route_domain))
+        raise ArgumentError, "route_domain must be an unsigned 32-bit integer used with an IP address"
+      end
+      unless port.nil? || (port.is_a?(Integer) && (1..65_535).cover?(port))
+        raise ArgumentError, "port must be an integer from 1 to 65535"
+      end
+      raise ArgumentError, "select an IP address or port" if ip.nil? && port.nil?
+
+      @ip = ip&.dup&.freeze
+      @route_domain = route_domain
+      @port = port
+      freeze
+    end
+
+    def to_wire # :nodoc:
+      if ip.nil?
+        { type: "port", port: port }
+      else
+        fields = { type: port.nil? ? "address" : "socket", ip: ip.to_s }
+        fields[:route_domain] = route_domain unless route_domain.nil?
+        fields[:port] = port unless port.nil?
+        fields
+      end
+    end
+  end
+
+  # A scoped connection-table observation from a physical member.
+  class ConnectionLookupSample
+    attr_reader :device, :endpoints, :max_rows, :read_started_at, :connections, :warning
+
+    def initialize(fields) # :nodoc:
+      query = fields.fetch("query")
+      @device = DeviceIdentity.new(fields.fetch("device"))
+      @endpoints = query.fetch("endpoints").to_h do |role, match|
+        ip = match["ip"] && IPAddr.new(match.fetch("ip"))
+        [role.to_sym, EndpointMatch.new(ip: ip, route_domain: match["route_domain"], port: match["port"])]
+      end.freeze
+      @max_rows = query.fetch("max_rows")
+      time = fields.fetch("read_started_at")
+      @read_started_at = Time.at(time.fetch("secs_since_epoch"), time.fetch("nanos_since_epoch"), :nanosecond).utc.freeze
+      @connections = fields.fetch("connections").map { |row| ConnectionTable::Connection.new(row) }.freeze
+      @warning = fields["warning"]&.freeze
+      freeze
+    end
+  end
 end

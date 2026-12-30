@@ -110,6 +110,23 @@ static napi_value device_statistics(napi_env env, napi_callback_info info) {
     return run_job(env, self, sync);
 }
 
+/* devicePersistenceCount(sync, call, device, query) gives the scoped count as JSON. */
+static napi_value device_persistence_count(napi_env env, napi_callback_info info) {
+    ARGS(4)
+    bool sync;
+    wait_call *call;
+    if (!form_of(env, args, &sync, &call)) return NULL;
+    job *self = new_job(env, OP_PERSISTENCE_COUNT, args[2], H_DEVICE);
+    if (self == NULL) return NULL;
+    self->call = wait_call_retain(call);
+    self->document = text_arg(env, args[3], &self->texts);
+    if (self->document == NULL) {
+        job_free(env, self);
+        return NULL;
+    }
+    return run_job(env, self, sync);
+}
+
 /* deviceKey(device, [kind, path]) gives the key. */
 static napi_value device_key(napi_env env, napi_callback_info info) {
     ARGS(2)

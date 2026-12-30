@@ -177,6 +177,7 @@ export interface Native {
   deviceLoadKept: Io<[DeviceHandle, kind: string | null, keys: readonly KeyTexts[], follow: readonly string[],
     whole: boolean, maxAgeMilliseconds: number], RawView>;
   deviceStatistics: Io<[DeviceHandle, ViewHandle, kind: string], string>;
+  devicePersistenceCount: Io<[DeviceHandle, query: string], string>;
   deviceTransaction(device: DeviceHandle, requestId: string | null): Result<RawDraft>;
   deviceDraft(device: DeviceHandle, name: string, texts: readonly string[], generation: number | bigint | null,
     tokens: readonly TokenTexts[]): Result<RawDraft>;

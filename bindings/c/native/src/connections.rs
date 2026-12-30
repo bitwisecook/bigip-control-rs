@@ -1,18 +1,31 @@
 // SPDX-License-Identifier: MIT
 
-use bigip_control::{
-    profile::Counter,
-    stats::rest::{Connection, ConnectionSample, Endpoint, LegCounters},
+use std::{
+    net::{IpAddr, Ipv4Addr, Ipv6Addr},
+    num::NonZeroUsize,
+    time::UNIX_EPOCH,
 };
 
-use bigip_control_protocol::driver::rest::sample_connections;
+use bigip_control::{
+    Error as CoreError, Problem,
+    profile::Counter,
+    stats::rest::{
+        Connection, ConnectionEnd, ConnectionLookup, ConnectionLookupSample, ConnectionSample,
+        Endpoint, EndpointMatch, LegCounters,
+    },
+};
+
+use bigip_control_protocol::driver::rest::{lookup_connections, sample_connections};
 
 use bigip_control_protocol::adaptor::session::Session as Reader;
 
 use crate::{
-    control::{CallHandle, DriverHandle, ErrorOut, ProvidersHandle, raw::On},
+    control::{
+        CallHandle, DriverHandle, ErrorOut, ProvidersHandle,
+        raw::{On, RawResult, argument},
+    },
     endpoint::ip_octets,
-    ffi::{Bytes, Out, write_view},
+    ffi::{Bytes, Out, array, write_view},
     profile::{OptionalCounter, ReadDevice},
 };
 
@@ -157,5 +170,221 @@ pub extern "C" fn bigip_connection_sample_row(
     output: Out<'_, ConnectionRow>,
 ) -> bool {
     let row = sample.and_then(|sample| sample.table.connections.get(index));
+    write_view(output, row.map(ConnectionRow::from))
+}
+
+#[repr(C)]
+pub struct ConnectionFilter {
+    end: u32,
+    endpoint: Socket,
+}
+
+impl ConnectionFilter {
+    fn decode(&self) -> RawResult<(ConnectionEnd, EndpointMatch)> {
+        let end = match self.end {
+            0 => ConnectionEnd::Client,
+            1 => ConnectionEnd::Listener,
+            2 => ConnectionEnd::TranslatedSource,
+            3 => ConnectionEnd::Origin,
+            _ => return Err(argument("unknown connection endpoint role")),
+        };
+        let endpoint = &self.endpoint;
+        let ip = match endpoint.family {
+            0 if !endpoint.has_route_domain => None,
+            4 => Some(IpAddr::V4(Ipv4Addr::new(
+                endpoint.ip_bytes[0],
+                endpoint.ip_bytes[1],
+                endpoint.ip_bytes[2],
+                endpoint.ip_bytes[3],
+            ))),
+            6 => Some(IpAddr::V6(Ipv6Addr::from(endpoint.ip_bytes))),
+            _ => {
+                return Err(argument(
+                    "invalid connection filter address family or route domain",
+                ));
+            }
+        };
+        let route_domain = endpoint.has_route_domain.then_some(endpoint.route_domain);
+        let filter = match (ip, endpoint.has_port.then_some(endpoint.port)) {
+            (Some(ip), Some(port)) => EndpointMatch::Socket {
+                ip,
+                route_domain,
+                port,
+            },
+            (Some(ip), None) => EndpointMatch::Address { ip, route_domain },
+            (None, Some(port)) => EndpointMatch::Port { port },
+            (None, None) => return Err(argument("a connection filter needs an address or port")),
+        };
+        Ok((end, filter))
+    }
+
+    fn from_match(end: ConnectionEnd, filter: EndpointMatch) -> Self {
+        let end = match end {
+            ConnectionEnd::Client => 0,
+            ConnectionEnd::Listener => 1,
+            ConnectionEnd::TranslatedSource => 2,
+            ConnectionEnd::Origin => 3,
+        };
+        let (ip, route_domain, port) = match filter {
+            EndpointMatch::Address { ip, route_domain } => (Some(ip), route_domain, None),
+            EndpointMatch::Port { port } => (None, None, Some(port)),
+            EndpointMatch::Socket {
+                ip,
+                route_domain,
+                port,
+            } => (Some(ip), route_domain, Some(port)),
+        };
+        let (family, ip_bytes) = ip.map_or((0, [0; 16]), ip_octets);
+        Self {
+            end,
+            endpoint: Socket {
+                ip_bytes,
+                route_domain: route_domain.unwrap_or_default(),
+                port: port.unwrap_or_default(),
+                family,
+                has_route_domain: route_domain.is_some(),
+                has_port: port.is_some(),
+            },
+        }
+    }
+}
+
+#[repr(C)]
+pub struct ConnectionLookupRequest {
+    filters: *const ConnectionFilter,
+    filter_count: usize,
+    max_rows: usize,
+}
+
+impl ConnectionLookupRequest {
+    /// # Safety
+    /// The request's filter buffer stays readable during decoding.
+    unsafe fn decode(&self) -> RawResult<ConnectionLookup> {
+        if !(1..=4).contains(&self.filter_count) {
+            return Err(argument("a connection lookup requires one to four filters"));
+        }
+        let max_rows = NonZeroUsize::new(self.max_rows)
+            .ok_or_else(|| argument("a connection lookup needs a positive row budget"))?;
+        // SAFETY: the caller keeps the counted filter array readable.
+        let filters = unsafe {
+            array(
+                self.filters,
+                self.filter_count,
+                "invalid connection filters",
+            )
+        }
+        .map_err(argument)?;
+        let mut filters = filters.iter();
+        let first = filters
+            .next()
+            .ok_or_else(|| argument("missing connection filter"))?;
+        let (end, filter) = first.decode()?;
+        let mut lookup = ConnectionLookup::new(end, filter, max_rows);
+        for filter in filters {
+            let (end, filter) = filter.decode()?;
+            if lookup.endpoints().contains_key(&end) {
+                return Err(argument(
+                    "a connection lookup cannot repeat an endpoint role",
+                ));
+            }
+            lookup = lookup.with_endpoint(end, filter);
+        }
+        lookup.validate().map_err(argument)?;
+        Ok(lookup)
+    }
+}
+
+#[repr(C)]
+pub struct ConnectionLookupInfo {
+    device: ReadDevice,
+    filter_count: usize,
+    max_rows: usize,
+    count: usize,
+    read_started_seconds: u64,
+    read_started_nanoseconds: u32,
+    has_read_started_at: bool,
+    warning: Bytes,
+    has_warning: bool,
+}
+
+impl From<&ConnectionLookupSample> for ConnectionLookupInfo {
+    fn from(sample: &ConnectionLookupSample) -> Self {
+        let time = sample.read_started_at.duration_since(UNIX_EPOCH).ok();
+        let duration = time.unwrap_or_default();
+        let warning = sample.warning.as_deref();
+        Self {
+            device: (&sample.device).into(),
+            filter_count: sample.query.endpoints().len(),
+            max_rows: sample.query.max_rows().get(),
+            count: sample.connections.len(),
+            read_started_seconds: duration.as_secs(),
+            read_started_nanoseconds: duration.subsec_nanos(),
+            has_read_started_at: time.is_some(),
+            warning: warning.into(),
+            has_warning: warning.is_some(),
+        }
+    }
+}
+
+/// Reads a bounded connection table using typed endpoint selectors.
+/// # Safety
+/// The request's filter buffer stays readable during the call.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_driver_lookup_connections(
+    driver: Option<&DriverHandle>,
+    providers: Option<&ProvidersHandle>,
+    request: Option<&ConnectionLookupRequest>,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<ConnectionLookupSample>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let on = On {
+        driver,
+        providers,
+        call,
+    };
+    on.read(out, error, || {
+        let request = request.ok_or_else(|| argument("missing connection lookup"))?;
+        // SAFETY: the caller keeps the counted filter array readable.
+        let query = unsafe { request.decode() }?;
+        Ok(move |session: &Reader| {
+            lookup_connections(session, query)
+                .map_err(|error| CoreError::from(Problem::from(error)).into())
+        })
+    })
+}
+
+/// Releases the lookup sample. Null is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_connection_lookup_sample_free(_: Option<Box<ConnectionLookupSample>>) {}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_connection_lookup_sample_info(
+    sample: Option<&ConnectionLookupSample>,
+    output: Out<'_, ConnectionLookupInfo>,
+) -> bool {
+    write_view(output, sample.map(ConnectionLookupInfo::from))
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_connection_lookup_sample_filter(
+    sample: Option<&ConnectionLookupSample>,
+    index: usize,
+    output: Out<'_, ConnectionFilter>,
+) -> bool {
+    let filter = sample.and_then(|sample| sample.query.endpoints().iter().nth(index));
+    write_view(
+        output,
+        filter.map(|(&end, &filter)| ConnectionFilter::from_match(end, filter)),
+    )
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_connection_lookup_sample_row(
+    sample: Option<&ConnectionLookupSample>,
+    index: usize,
+    output: Out<'_, ConnectionRow>,
+) -> bool {
+    let row = sample.and_then(|sample| sample.connections.get(index));
     write_view(output, row.map(ConnectionRow::from))
 }

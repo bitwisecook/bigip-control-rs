@@ -76,6 +76,11 @@ module BigIP
   class Adaptor
     # BigIP::Device returned by #device.
     Device = BigIP::Device
+    # Selector for Device#persistence_count.
+    PersistenceQuery = BigIP::PersistenceQuery
+
+    # Evidence returned by Device#persistence_count.
+    PersistenceCount = BigIP::PersistenceCount
 
     # BigIP::Key returned by Device#key.
     Key = BigIP::Key

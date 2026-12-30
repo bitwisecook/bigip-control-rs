@@ -11,6 +11,8 @@ import type { KeptLoadOptions, LoadOptions } from "../adaptor/device.mjs";
 import { draftsOn } from "../adaptor/draft.mjs";
 import type { DeviceHandle } from "../adaptor/host.mjs";
 import type { Key } from "../adaptor/key.mjs";
+import { persistenceCountOf, persistenceRead } from "../adaptor/persistence.mjs";
+import type { PersistenceCount, PersistenceQuery } from "../adaptor/persistence.mjs";
 import type { StoredPreview } from "../adaptor/preview.mjs";
 import type { SyncOptions } from "../adaptor/run.mjs";
 import { statisticsFacet } from "../adaptor/statistics.mjs";
@@ -157,6 +159,11 @@ export class Device {
   /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */
   statistics(view: View, kind: KindName, options?: SyncOptions): Statistics {
     return block(options, calls.statistics(this.#handle, view, kind), statisticsFacet);
+  }
+
+  /** Counts scoped records through the protected tmsh driver. This call blocks. */
+  persistenceCount(query: PersistenceQuery, options?: SyncOptions): PersistenceCount {
+    return block(options, persistenceRead(this.#handle, query), persistenceCountOf);
   }
 
   /**

@@ -711,6 +711,7 @@ gives a Promise, takes `{ ...settings, signal }` and only reads, but for the
 | `rest.route(template, ...keys)` | A `Route` with `get`, `head` and `options` |
 | `rest.sampleRuleTiming(rule)` | Event counters of one iRule |
 | `rest.sampleConnections(port)` | The connection table of one listener port |
+| `rest.lookupConnections(query)` | A scoped connection observation matched across both traffic legs |
 | `rest.declaredApplications()`, `rest.declaredApplication(path)` | Applications of the Declarative API |
 | `rest.checkDeclared(plan)` | What prevents a plan |
 | `tmsh.read(query)` | A `TmshOutput` |
@@ -719,6 +720,42 @@ gives a Promise, takes `{ ...settings, signal }` and only reads, but for the
 An error has the same classes as an [error of the front door](#errors). If your
 exchange failed, its error is the `cause`. The sync entry has the same operations with
 `{ ...settings, timeout }`.
+
+#### Look up connections across both legs
+
+```ts
+const sample = await rest.lookupConnections({
+  endpoints: { client: { ip: "2001:db8::80", routeDomain: 7 }, origin: { port: 8443 } },
+  maxRows: 100,
+});
+for (const row of sample.connections) {
+  console.log(sample.device.member, row.listener, row.appliance, row.origin);
+}
+```
+
+Selectors for `client`, `listener`, `translatedSource` and `origin` are combined
+with AND. Each selector takes an IP address, a port, or both. The result carries
+the physical member, applied query, host read time, and exact `bigint` counters.
+The driver fails if the reply exceeds the row budget or fails scope verification.
+This live operation uses the native Node driver.
+
+### Count scoped persistence records
+
+Call `device.persistenceCount` on an adaptor device with a protected tmsh
+driver. Select a client, a node or an exact member of a fully qualified pool.
+Pass the BIG-IP route domain separately, including zero when it is explicit.
+
+```js
+const count = await device.persistenceCount({
+  by: "poolMember", pool: "/Tenant/App/web", ip: "2001:db8::1", routeDomain: 0, port: 8443,
+}, { signal });
+console.log(count.device.member, count.records);
+```
+
+The result has a `bigint` count, physical member, running build, query and host
+read time. Incomplete replies raise `IntegrityError`. The sync entry takes
+`{ timeout }` and returns the same observation directly.
+[Shared persistence contract](../protocol/docs/connection-sample.md#count-scoped-persistence-records)
 
 ### Compose drivers and choose read freshness
 

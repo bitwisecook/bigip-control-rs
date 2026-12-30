@@ -320,6 +320,7 @@ static const Entry ENTRIES[] = {
     {"object_pair", cmd_object_pair, 4, "view ref view ref"},
     {"object_variable", cmd_object_variable, 3, "view ref part"},
     {"statistics", cmd_statistics, 4, "device view kind timeout"},
+    {"persistence_count", cmd_persistence_count, 3, "device query timeout"},
     {"transaction", cmd_transaction, 2, "device requestId"},
     {"declared_workload", cmd_declared_workload, 4, "device document owner request-id"},
     {"restore", cmd_restore, 2, "device stored"},

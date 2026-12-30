@@ -1615,6 +1615,78 @@ static void the_statistics_facet_preserves_counts_and_diagnostics(void) {
     bigip_adaptor_free(adaptor);
 }
 
+static bool read_persistence_count(void *context, const bigip_rest_message *request, bigip_rest_answer *answer) {
+    assert(strcmp(request->target, "/mgmt/tm/util/bash") == 0 && strcmp(request->method, "POST") == 0);
+    char body[2048];
+    assert(request->body.length < sizeof(body));
+    memcpy(body, request->body.data, request->body.length);
+    body[request->body.length] = '\0';
+    const char *output;
+    if (strstr(body, "show sys version")) {
+        output = "Sys::Version\\nMain Package\\n  Version  21.1.0.4\\n  Build    0.0.3\\n";
+    } else if (strstr(body, "list /cm device recursive self-device base-mac")) {
+        output = "cm device /Common/a {\\n self-device true\\n base-mac 02:00:00:00:00:01\\n}\\n";
+    } else {
+        const char *command = "show ltm persistence persist-records client-addr 192.0.2.10%0";
+        assert(strstr(body, command) != NULL);
+        ++*(unsigned *)context;
+        output = "Sys::Persistent Connections\\nTotal records returned: 0\\n";
+    }
+    char response[400];
+    int length = snprintf(response, sizeof(response),
+                          "{\"kind\":\"tm:util:bash:runstate\",\"commandResult\":\"%s\\n__bigip_shell_status=0\\n\"}", output);
+    assert(length > 0 && (size_t)length < sizeof(response));
+    return bigip_rest_answer_set_status(answer, 200)
+        && bigip_rest_answer_add_header(answer, "Content-Type", "application/json")
+        && bigip_rest_answer_add_body(answer, response, (size_t)length);
+}
+
+static void a_persistence_count_is_scoped_to_the_verified_device(void) {
+    unsigned reads = 0;
+    const bigip_exchange *exchange = bigip_exchange_new(read_persistence_count, &reads, NULL, NULL);
+    assert(exchange != NULL);
+    bigip_exchange_set_verifies_tls(exchange, true);
+    bigip_connection *connection = driver_connection(exchange);
+    bigip_connection *shell = NULL;
+    assert(bigip_connection_shell_over_rest(connection, &shell, NULL) == BIGIP_SUCCEEDED);
+    bigip_drivers *drivers = bigip_drivers_new();
+    add_driver(drivers, "east-a", shell, bigip_driver_tmsh);
+    bigip_adaptor *adaptor = open_drivers(drivers, NULL);
+    bigip_device *device = device_of(adaptor);
+    const char *query = "{\"by\":\"client\",\"address\":{\"ip\":\"192.0.2.10\",\"route_domain\":0}}";
+    char *json = NULL;
+    assert(bigip_device_persistence_count(device, query, NULL, &json, NULL) == BIGIP_SUCCEEDED);
+    assert(strstr(json, "\"records\":0") && strstr(json, "baseMac:02:00:00:00:00:01"));
+    assert(strstr(json, "\"route_domain\":0") && reads == 1);
+    bigip_text_free(json);
+    bigip_persistence_query typed = {
+        .by = BIGIP_PERSISTENCE_CLIENT, .family = 4, .ip_bytes = {192, 0, 2, 10},
+        .has_route_domain = true,
+    };
+    bigip_persistence_count *count = NULL;
+    assert(bigip_device_read_persistence_count(device, &typed, NULL, &count, NULL) == BIGIP_SUCCEEDED);
+    bigip_persistence_info info;
+    assert(count && bigip_persistence_count_info(count, &info));
+    const char member[] = "baseMac:02:00:00:00:00:01";
+    assert(info.device.member.length == sizeof member - 1);
+    assert(memcmp(info.device.member.data, member, sizeof member - 1) == 0);
+    assert(info.records == 0 && info.read_started_seconds > 0 && info.read_started_nanoseconds < 1000000000);
+    assert(!bigip_persistence_count_info(count, NULL) && !bigip_persistence_count_info(NULL, &info));
+
+    bigip_error *error = NULL;
+    bigip_persistence_count *failed = count;
+    typed.port = 443; /* Invalid on a client selector. */
+    assert(bigip_device_read_persistence_count(device, &typed, NULL, &failed, &error) == BIGIP_FAILED);
+    assert(failed == NULL && reads == 2);
+    expect_code(error, "bigip.c.argument");
+    bigip_persistence_count_free(count);
+    bigip_persistence_count_free(NULL);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    bigip_connection_free(connection);
+    bigip_exchange_free(exchange);
+}
+
 /* The fixture device, and the member that a raw read checks before and after. */
 static bool send_with_identity(void *context, const bigip_rest_message *request, bigip_rest_answer *answer) {
     static const char member[] = "{\"items\":[{\"selfDevice\":true,\"machineId\":\"lab\"}]}";
@@ -1839,6 +1911,13 @@ static void an_estate_load_has_a_result_for_each_device(void) {
     bigip_text_free(json);
     bigip_error *error = NULL;
     assert(bigip_device_identity(device, NULL, &json, &error) == BIGIP_FAILED);
+    bigip_error_free(error);
+    assert(bigip_device_persistence_count(device, "{}", NULL, &json, &error) == BIGIP_FAILED);
+    assert(json == NULL && strcmp(bigip_error_code(error), "bigip.c.argument") == 0);
+    bigip_error_free(error);
+    const char *scope = "{\"by\":\"client\",\"address\":{\"ip\":\"192.0.2.10\"}}";
+    assert(bigip_device_persistence_count(device, scope, NULL, &json, &error) == BIGIP_FAILED);
+    assert(json == NULL && strcmp(bigip_error_code(error), "bigip.connection.carrier") == 0);
     bigip_error_free(error);
 
     bigip_device_free(device);
@@ -2121,6 +2200,7 @@ int main(void) {
     a_person_ends_a_stage_that_stays_decided();
     estate_rules_run_before_any_prepare_write();
     the_statistics_facet_preserves_counts_and_diagnostics();
+    a_persistence_count_is_scoped_to_the_verified_device();
     a_driver_runs_raw_operations_without_an_adaptor();
     an_exchange_can_load_from_the_device_that_calls_it();
     puts("adaptor: ok");

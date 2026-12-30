@@ -603,6 +603,12 @@ facts = { class = "internal", advice = "operator-action", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.c.persistence.time"
+facts = { class = "internal", advice = "operator-action", template = "the persistence read time predates the Unix epoch" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.c.thread"
 facts = { class = "internal", advice = "operator-action", template = "" }
 
@@ -863,6 +869,18 @@ part = "errors"
 record = "code"
 id = "bigip.connection.row-limit"
 facts = { class = "invalid", advice = "never", template = "the device returned more connections than the requested row budget" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.persistence.byte-limit"
+facts = { class = "invalid", advice = "never", template = "the persistence response exceeded its byte limit" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.persistence.reply"
+facts = { class = "integrity", advice = "never", template = "the persistence response did not prove a complete count" }
 
 [[record]]
 part = "errors"

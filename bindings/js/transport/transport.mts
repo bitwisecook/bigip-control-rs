@@ -19,8 +19,8 @@ import { tmshQuery, writerOf } from "../driver/tmsh.mjs";
 import type { TmshOutput, TmshQuery, TmshWriter, WriterOptions } from "../driver/tmsh.mjs";
 import { frozen, optionsOf } from "../internal.mjs";
 import type { ObjectPath } from "../model/index.mjs";
-import { connectionSampleOf, timingSampleOf } from "../profile/profile.mjs";
-import type { ConnectionSample, TimingSample } from "../profile/profile.mjs";
+import { connectionLookupOf, connectionSampleOf, lookupInput, timingSampleOf } from "../profile/profile.mjs";
+import type { ConnectionLookup, ConnectionLookupSample, ConnectionSample, TimingSample } from "../profile/profile.mjs";
 import type { SecretToken } from "../secret/index.mjs";
 import type { Connection } from "./connection.mjs";
 import { ConnectedDriver } from "./options.mjs";
@@ -95,6 +95,14 @@ export class RestDriver extends ConnectedDriver {
   /** Read the two legs of each connection to a listener port, from 0 to 65535. */
   async sampleConnections(listenerPort: number, options?: DriverOptions): Promise<ConnectionSample> {
     return waitDriver(this, "connection_sample", { listener_port: portOf(listenerPort) }, options, connectionSampleOf);
+  }
+
+  /**
+   * Read a bounded live connection table across both legs. Every row must match each selector.
+   * An out-of-scope reply throws `IntegrityError`. Pass `options.signal` to cancel the read.
+   */
+  async lookupConnections(query: ConnectionLookup, options?: DriverOptions): Promise<ConnectionLookupSample> {
+    return waitDriver(this, "connection_lookup", lookupInput(query), options, connectionLookupOf);
   }
 
   /** Read selected configuration fields and generations for discovery. */

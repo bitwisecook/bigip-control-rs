@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 const [moduleUrl, browserUrl] = process.argv.slice(2);
 const wasm = await import(moduleUrl);
-const { readProjectedInventory, isBigipError } = await import(browserUrl);
+const { BrowserRestDriver, readProjectedInventory, isBigipError } = await import(browserUrl);
 wasm.initSync({ module: readFileSync(new URL("index_bg.wasm", moduleUrl)) });
 
 const versionPath = "/mgmt/tm/sys/version";
@@ -80,4 +80,36 @@ await assert.rejects(run([[versionPath, () => new Response(new Uint8Array(16 * 1
 const abort = new AbortController();
 await assert.rejects(run([[versionPath, () => { abort.abort(); return new Response(version); }]],
   selection, { signal: abort.signal }), { name: "AbortError" });
-console.log("Browser inventory verified two pages, exact generations, identity brackets and refusal boundaries.");
+const origin = "https://fixture.invalid";
+const driver = new BrowserRestDriver(origin, appliance, wasm.lookupConnections, wasm.persistenceCount);
+const realFetch = globalThis.fetch;
+let sent = 0;
+try {
+  globalThis.fetch = async (target, options) => {
+    const [path, body] = fixture[sent++];
+    assert.equal(target.href, origin + path);
+    assert.equal(options.method, "GET");
+    assert.equal(options.redirect, "error");
+    assert.equal(options.credentials, "omit");
+    assert.equal(options.headers.get("X-F5-Auth-Token"), "fixture-token");
+    assert.equal(options.headers.get("Authorization"), null);
+    const response = new Response(body);
+    Object.defineProperty(response, "url", { value: target.href });
+    return response;
+  };
+  const attached = await driver.inventory(selection, wasm, { token: "fixture-token" });
+  assert.equal(attached.observations[0].revision, 9007199254740993n);
+  assert.equal(sent, fixture.length);
+  await assert.rejects(driver.inventory(selection, wasm, { token: "fixture-token", authorization: "Basic fixture" }));
+  assert.equal(sent, fixture.length);
+
+  globalThis.fetch = async () => {
+    const response = new Response(version);
+    Object.defineProperty(response, "url", { value: "https://other.invalid/mgmt/tm/sys/version" });
+    return response;
+  };
+  await assert.rejects(driver.inventory(selection, wasm), matches("bigip.rest.reply"));
+} finally {
+  globalThis.fetch = realFetch;
+}
+console.log("Browser inventory verified both exchanges, exact generations, identity brackets and refusals.");

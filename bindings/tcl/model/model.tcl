@@ -228,6 +228,11 @@ foreach {name fields} {
     ConnectionSample {device DeviceIdentity table ConnectionTable}
     ConnectionTable {query ConnectionQuery connections {list SampledConnection} warning ?}
     ConnectionQuery {listener_port -}
+    ConnectionLookupSample {device DeviceIdentity query ConnectionLookup read_started_at ConnectionReadTime
+                            connections {list SampledConnection} warning ?}
+    ConnectionLookup {endpoints {map ConnectionFilter} max_rows counter}
+    ConnectionFilter {type - ip ? route_domain counter port counter}
+    ConnectionReadTime {secs_since_epoch counter nanos_since_epoch counter}
     SampledConnection {client ConnectionEndpoint listener ConnectionEndpoint appliance ConnectionEndpoint
                        origin ConnectionEndpoint client_leg LegCounters origin_leg LegCounters
                        ip_protocol counter idle_seconds counter slot ? tmm counter}

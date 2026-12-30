@@ -620,6 +620,72 @@ static void statistics_use_the_retained_view_and_the_configured_tmctl_driver() {
     assert(json.find(R"("text":"bad")") != std::string::npos && shell_calls == 1);
 }
 
+static void persistence_counts_match_the_typed_scope_and_verified_device() {
+    using bigip::transport::Connection;
+    using namespace bigip::adaptor;
+    int reads = 0;
+    bool incomplete = false;
+    bool changing = false;
+    std::string selection;
+    const auto rest = Connection::exchange([&](const bigip::RestMessage &request) -> bigip::RestAnswer {
+        assert(request.method == "POST" && request.target == "/mgmt/tm/util/bash");
+        const auto body = [&]() -> std::string {
+            if (request.body.find("show sys version") != std::string_view::npos)
+                return R"(Sys::Version\nMain Package\n  Version  21.1.0.4\n  Build    0.0.3\n)";
+            if (request.body.find("list /cm device recursive self-device base-mac") != std::string_view::npos) {
+                const auto ending = changing && reads == 5 ? "02" : "01";
+                return std::string{R"(cm device /Common/a {\n self-device true\n base-mac 02:00:00:00:00:)"}
+                    + ending + R"(\n}\n)";
+            }
+            assert(request.body.find("show ltm persistence persist-records " + selection) != std::string_view::npos);
+            ++reads;
+            if (incomplete) return R"(Sys::Persistent Connections\nTotal records returned: 1\n)";
+            return reads == 2
+                ? R"(Sys::Persistent Connections\nopaque fixture row\nTotal records returned: 1\n)"
+                : R"(Sys::Persistent Connections\nTotal records returned: 0\n)";
+        }();
+        return {200, {{"Content-Type", "application/json"}},
+            R"({"kind":"tm:util:bash:runstate","commandResult":")" + body + R"(\n__bigip_shell_status=0\n"})"};
+    }, true);
+    bigip::Drivers drivers;
+    drivers.add("east-a", bigip::Driver::tmsh(Connection::shell_over_rest(rest)));
+    const auto adaptor = bigip::Adaptor::open(drivers);
+    const auto device = device_of(adaptor);
+    const auto ipv4 = bigip::parse_address("192.0.2.10%0");
+    const auto ipv6 = bigip::parse_address("2001:db8::1%12");
+    const auto start = std::chrono::system_clock::now();
+    selection = "client-addr 192.0.2.10%0";
+    const auto first = device.persistence_count(PersistenceClient{ipv4});
+    assert(first.records == 0 && std::get<PersistenceClient>(first.query).address == ipv4);
+    assert(first.device.member == "baseMac:02:00:00:00:00:01" && first.device.version == "21.1.0.4"
+           && first.device.build == "0.0.3");
+    assert(first.read_started_at >= start && first.read_started_at <= std::chrono::system_clock::now());
+
+    selection = "node-addr 2001:db8::1%12";
+    const auto second = device.persistence_count(PersistenceNode{ipv6});
+    assert(second.records == 1 && std::get<PersistenceNode>(second.query).address == ipv6);
+    selection = "pool /Tenant/App/web node-addr 2001:db8::1%12 node-port 8443";
+    const auto third = device.persistence_count(PersistencePoolMember{"/Tenant/App/web", ipv6, 8443});
+    const auto &member = std::get<PersistencePoolMember>(third.query);
+    assert(third.records == 0 && member.address == ipv6 && member.pool == "/Tenant/App/web" && member.port == 8443);
+
+    selection = "client-addr 192.0.2.10%0";
+    incomplete = true;
+    expect<bigip::integrity_error>(
+        [&] { device.persistence_count(PersistenceClient{ipv4}); }, "bigip.persistence.reply");
+    incomplete = false;
+    changing = true;
+    expect<bigip::integrity_error>(
+        [&] { device.persistence_count(PersistenceClient{ipv4}); }, "bigip.device.identity-changed");
+    expect<bigip::invalid_error>(
+        [&] { device.persistence_count(PersistencePoolMember{"/Tenant/App/web", ipv6, 0}); }, "bigip.c.argument");
+    const auto call = bigip::Call();
+    call.cancel();
+    expect<bigip::cancelled_error>(
+        [&] { device.persistence_count(PersistenceClient{ipv4}, call); }, "bigip.wait.cancelled");
+    assert(reads == 5);
+}
+
 static std::vector<bigip::Claim> adopt(const bigip::Device &device, const bigip::Key &pool, std::string_view owner,
                                        const bigip::View *expected = nullptr) {
     bigip::Adoption adoption;
@@ -885,6 +951,7 @@ int main() {
     an_owner_that_traffic_uses_changes_by_copy_or_in_place();
     an_ordered_list_reads_and_writes_through_its_first_driver();
     statistics_use_the_retained_view_and_the_configured_tmctl_driver();
+    persistence_counts_match_the_typed_scope_and_verified_device();
     an_adoption_is_a_claim_that_blocks_another_owner();
     an_exchange_can_load_from_the_device_that_calls_it();
     std::cout << "adaptor: ok\n";

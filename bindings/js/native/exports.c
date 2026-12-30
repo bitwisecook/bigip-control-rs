@@ -31,6 +31,7 @@ static bool adaptor_init(napi_env env, napi_value exports) {
         {"adaptorRunForRequest", adaptor_run_for_request}, {"adaptorRecover", adaptor_recover}, {"invoke", invoke}, {"driverInvoke", driver_invoke},
         {"driversInvoke", drivers_invoke}, {"deviceKey", device_key}, {"deviceLoad", device_load},
         {"deviceLoadKept", device_load_kept}, {"deviceStatistics", device_statistics},
+        {"devicePersistenceCount", device_persistence_count},
         {"deviceTransaction", device_transaction}, {"deviceDraft", device_draft},
         {"deviceWorkloadStatus", device_workload_status},
         {"deviceBaseline", device_baseline},

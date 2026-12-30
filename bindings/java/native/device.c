@@ -232,11 +232,11 @@ JNIEXPORT jbyteArray NATIVE(deviceOnboardingExtension)(JNIEnv *env, jclass type,
     return report(env, result, json, error);
 }
 
-typedef bigip_result (*onboarding_read)(const bigip_device *, const char *, const bigip_call *,
+typedef bigip_result (*device_text_read)(const bigip_device *, const char *, const bigip_call *,
                                         char **, bigip_error **);
 
-static jbyteArray read_onboarding(JNIEnv *env, jlong device, jbyteArray input, jlong call,
-                                 onboarding_read read) {
+static jbyteArray read_device_text(JNIEnv *env, jlong device, jbyteArray input, jlong call,
+                                 device_text_read read) {
     char *text = jni_copy_text(env, input);
     if (text == NULL) return NULL;
     char *json = NULL;
@@ -249,19 +249,25 @@ static jbyteArray read_onboarding(JNIEnv *env, jlong device, jbyteArray input, j
 JNIEXPORT jbyteArray NATIVE(deviceOnboardingPreview)(JNIEnv *env, jclass type, jlong device,
                                                       jbyteArray document, jlong call) {
     (void)type;
-    return read_onboarding(env, device, document, call, bigip_device_onboarding_preview);
+    return read_device_text(env, device, document, call, bigip_device_onboarding_preview);
 }
 
 JNIEXPORT jbyteArray NATIVE(deviceOnboardingChanges)(JNIEnv *env, jclass type, jlong device,
                                                       jbyteArray document, jlong call) {
     (void)type;
-    return read_onboarding(env, device, document, call, bigip_device_onboarding_changes);
+    return read_device_text(env, device, document, call, bigip_device_onboarding_changes);
 }
 
 JNIEXPORT jbyteArray NATIVE(deviceOnboardingTask)(JNIEnv *env, jclass type, jlong device,
                                                    jbyteArray id, jlong call) {
     (void)type;
-    return read_onboarding(env, device, id, call, bigip_device_onboarding_task);
+    return read_device_text(env, device, id, call, bigip_device_onboarding_task);
+}
+
+JNIEXPORT jbyteArray NATIVE(devicePersistenceCount)(JNIEnv *env, jclass type, jlong device,
+                                                    jbyteArray query, jlong call) {
+    (void)type;
+    return read_device_text(env, device, query, call, bigip_device_persistence_count);
 }
 
 JNIEXPORT jbyteArray NATIVE(deviceStatistics)(JNIEnv *env, jclass type, jlong device, jlong view,

@@ -51,6 +51,7 @@ no credentials function.
 | `BigIP::RestRoute.request_target(template, *parameters, query: {})` | The encoded target. No I/O. |
 | `driver.sample_rule_timing(path, providers: nil, timeout: nil)` | A `TimingSample` |
 | `driver.sample_connections(listener_port, providers: nil, timeout: nil)` | A `ConnectionSample` |
+| `driver.lookup_connections(endpoints, max_rows:, providers: nil, timeout: nil)` | A scoped `ConnectionLookupSample` |
 | `driver.declared_applications(providers: nil, timeout: nil)` | The `DeclaredApplications` of the device |
 | `driver.declared_application(application, providers: nil, timeout: nil)` | A `DeclaredApplicationRead` |
 | `driver.check_declared(plan, providers: nil, timeout: nil)` | A `DeclaredCheck`: what prevents the plan. Changes nothing. |

@@ -6,6 +6,7 @@ import java.math.BigInteger;
 import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -87,16 +88,55 @@ public record ConnectionSample(Device device, Table table) {
      */
     public static ConnectionSample sample(long driver, long providers, int listenerPort, long call) {
         var result = Native.sample(driver, providers, listenerPort, call);
-        var connections = new ArrayList<Connection>(result.rows.length);
-        for (var row : result.rows) {
+        return new ConnectionSample(device(result.member, result.version, result.build),
+            new Table(result.listenerPort, connections(result.rows), text(result.warning)));
+    }
+
+    /**
+     * Performs the typed lookup through the native driver. Only the binding uses this entry point.
+     *
+     * @param driver native driver
+     * @param providers native providers
+     * @param query bounded connection lookup
+     * @param call native call
+     * @return the scoped observation
+     */
+    public static ConnectionLookup.Sample lookup(long driver, long providers, ConnectionLookup query, long call) {
+        int count = query.endpoints().size();
+        int[] roles = new int[count];
+        byte[][] addresses = new byte[count][];
+        long[] domains = new long[count];
+        int[] ports = new int[count];
+        int index = 0;
+        for (var selector : query.endpoints().entrySet()) {
+            var match = selector.getValue();
+            roles[index] = selector.getKey().nativeRole;
+            addresses[index] = match.ip().map(InetAddress::getAddress).orElse(null);
+            domains[index] = match.routeDomain().orElse(-1);
+            ports[index] = match.port().orElse(-1);
+            ++index;
+        }
+        var result = Native.lookup(driver, providers, roles, addresses, domains, ports, query.maxRows(), call);
+        var started = result.seconds < 0 ? Optional.<Instant>empty()
+            : Optional.of(Instant.ofEpochSecond(result.seconds, result.nanos));
+        return new ConnectionLookup.Sample(device(result.member, result.version, result.build),
+            query, started, connections(result.rows), text(result.warning));
+    }
+
+    private static Device device(byte[] member, byte[] version, byte[] build) {
+        return new Device(NativeText.decode(member), NativeText.decode(version), NativeText.decode(build));
+    }
+
+    private static List<Connection> connections(NativeRow[] rows) {
+        var connections = new ArrayList<Connection>(rows.length);
+        for (var row : rows) {
             connections.add(new Connection(socket(row.client), socket(row.listener),
                 Optional.ofNullable(row.appliance).map(ConnectionSample::socket),
                 Optional.ofNullable(row.origin).map(ConnectionSample::socket),
                 leg(row.counters, 0), leg(row.counters, 4), optionalNumber(row.protocol),
                 counter(row.counters, 8), counter(row.counters, 9), text(row.slot)));
         }
-        return new ConnectionSample(new Device(NativeText.decode(result.member), NativeText.decode(result.version),
-            NativeText.decode(result.build)), new Table(result.listenerPort, connections, text(result.warning)));
+        return connections;
     }
 
     private static OptionalInt optionalNumber(int value) {
@@ -131,9 +171,14 @@ public record ConnectionSample(Device device, Table table) {
     private record NativeSample(byte[] member, byte[] version, byte[] build, int listenerPort,
                                 byte[] warning, NativeRow[] rows) {}
 
+    private record NativeLookup(byte[] member, byte[] version, byte[] build, long seconds, int nanos,
+                                byte[] warning, NativeRow[] rows) {}
+
     private static final class Native {
         static { NativeLibrary.load(); }
 
         private static native NativeSample sample(long driver, long providers, int listenerPort, long call);
+        private static native NativeLookup lookup(long driver, long providers, int[] roles, byte[][] addresses,
+                                                  long[] domains, int[] ports, int maxRows, long call);
     }
 }

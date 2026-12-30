@@ -3,6 +3,7 @@
 
 require "json"
 require_relative "native"
+require_relative "persistence"
 require_relative "../profile/timing"
 
 module BigIP
@@ -118,6 +119,15 @@ module BigIP
       raise TypeError, "expected a BigIP::View, not #{view.class}" unless view.is_a?(View)
 
       JSON.parse(native_statistics(view.native_handle, kind.is_a?(Class) ? kind::KIND : kind, AdaptorNative.milliseconds(timeout)))
+    end
+
+    # Counts scoped records through a protected tmsh driver. Returns a
+    # PersistenceCount with verified device identity and no raw keys or records.
+    def persistence_count(query, timeout: nil)
+      raise TypeError, "expected a BigIP::PersistenceQuery" unless query.is_a?(PersistenceQuery)
+
+      limit = AdaptorNative.milliseconds(timeout)
+      PersistenceCount.new(JSON.parse(native_persistence_count(JSON.generate(query.native), limit)))
     end
 
     # A Transaction on this device. No I/O. The request ID finds the same run again. With an

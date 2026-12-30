@@ -3,6 +3,7 @@
 
 package io.github.bitwisecook.bigip;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -15,9 +16,13 @@ import java.util.Map;
  */
 public final class Json {
     private final String text;
+    private final boolean exactIntegers;
     private int at;
 
-    private Json(String text) { this.text = text; }
+    private Json(String text, boolean exactIntegers) {
+        this.text = text;
+        this.exactIntegers = exactIntegers;
+    }
 
     /**
      * Reads one JSON value.
@@ -26,8 +31,17 @@ public final class Json {
      * @return the value
      * @throws IllegalArgumentException if the text is not one JSON value
      */
-    public static Object read(String text) {
-        var json = new Json(text);
+    public static Object read(String text) { return read(text, false); }
+
+    /**
+     * Reads a JSON value, preserving integral tokens as {@link BigInteger}.
+     * @param text JSON text
+     * @return the decoded value
+     */
+    public static Object readExactIntegers(String text) { return read(text, true); }
+
+    private static Object read(String text, boolean exactIntegers) {
+        var json = new Json(text, exactIntegers);
         Object value = json.value();
         json.space();
         if (json.at != text.length()) throw json.fail("text after the value");
@@ -206,7 +220,7 @@ public final class Json {
         if (number.isEmpty()) throw fail("no value");
         try {
             if (number.indexOf('.') < 0 && number.indexOf('e') < 0 && number.indexOf('E') < 0) {
-                return Long.parseLong(number);
+                return exactIntegers ? new BigInteger(number) : Long.valueOf(number);
             }
             return Double.parseDouble(number);
         } catch (NumberFormatException e) {

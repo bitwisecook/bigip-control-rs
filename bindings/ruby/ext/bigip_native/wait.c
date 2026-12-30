@@ -33,6 +33,9 @@ wait_body(void *data)
                                               (char **) &self->out, &self->error);
         break;
     }
+    case OP_PERSISTENCE_COUNT:
+        self->result = bigip_device_persistence_count(self->a, self->b, call, (char **) &self->out, &self->error);
+        break;
     case OP_IDENTITY:
         self->result = bigip_device_identity(self->a, call, (char **) &self->out, &self->error);
         break;
@@ -109,7 +112,7 @@ free_output(int op, void *out)
     switch (op) {
     case OP_OPEN: bigip_adaptor_free(out); break;
     case OP_LOAD: bigip_view_free(out); break;
-    case OP_STATISTICS: case OP_IDENTITY: case OP_ACCESS: case OP_INVOKE: case OP_INVOKE_DRIVERS:
+    case OP_STATISTICS: case OP_PERSISTENCE_COUNT: case OP_IDENTITY: case OP_ACCESS: case OP_INVOKE: case OP_INVOKE_DRIVERS:
         bigip_text_free(out); break;
     case OP_QUALIFY: bigip_preview_free(out); break;
     case OP_SUBMIT: case OP_ADAPTOR_RUN: bigip_run_free(out); break;

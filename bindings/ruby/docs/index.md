@@ -230,6 +230,39 @@ the origin leg.
 
 [Ruby API reference](../../../ruby-api/BigIP/RestDriver.html#method-i-sample_connections)
 
+## Look up connections across both legs
+
+Pass a hash of endpoint roles and `BigIP::EndpointMatch` values. Include a
+positive row budget. The driver requires every returned row to match the
+scope and raises `BigIP::IntegrityError` on a mismatched reply.
+
+```ruby
+sample = driver.lookup_connections({
+  client: BigIP::EndpointMatch.new(ip: IPAddr.new("192.0.2.80"), route_domain: 7),
+  origin: BigIP::EndpointMatch.new(port: 8443)
+}, max_rows: 200, providers: providers)
+```
+
+[Native Ruby lookup reference](../../../ruby-api/BigIP/RestDriver.html#method-i-lookup_connections)
+
+## Count scoped persistence records
+
+Call `device.persistence_count` through a protected tmsh driver. Use a
+`BigIP::Address` to preserve an explicit route domain, including zero.
+
+```ruby
+query = BigIP::Adaptor::PersistenceQuery.new(
+  BigIP::Address.parse("2001:db8::1%0"), by: :pool_member, pool: "/Tenant/App/web", port: 8443
+)
+count = device.persistence_count(query, timeout: 5)
+```
+
+Use `:client` or `:node` to count by address. The result retains the query,
+physical member, running build, host read time and exact `Integer` count.
+An incomplete reply raises `BigIP::IntegrityError`.
+
+[Native Ruby persistence reference](../../../ruby-api/BigIP/Device.html#method-i-persistence_count)
+
 ## Plan a declared application
 
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in one

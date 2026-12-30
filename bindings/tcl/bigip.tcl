@@ -24,6 +24,8 @@ namespace eval ::bigip {
         timing {rule text document text}
         timing_sample {rule text}
         connection_sample {listener_port uint}
+        connection_lookup {endpoints {map connection_filter} max_rows uint}
+        connection_filter {type text ip text route_domain uint port uint}
         declared_plan {previous json desired json}
         declared_compare {declaration json response json}
         declared_rehearse {previous json desired json current json fault text}

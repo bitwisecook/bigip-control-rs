@@ -23,6 +23,7 @@ mod logs;
 mod node;
 mod objects;
 mod observation;
+mod persistence;
 mod preview;
 mod run;
 mod secret;
@@ -76,6 +77,8 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<device::PyAccess>()?;
     module.add_class::<device::PyLicenseStatus>()?;
     module.add_class::<device::PyObjectStatus>()?;
+    module.add_class::<persistence::PyPersistenceQuery>()?;
+    module.add_class::<persistence::PyPersistenceCount>()?;
     module.add_class::<device::PyDevice>()?;
     module.add_class::<view::PyView>()?;
     module.add_class::<statistics::PyStatistics>()?;

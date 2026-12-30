@@ -704,6 +704,22 @@ impl Device {
         Ok(samples.map_err(|problem| problem.device(&self.authority))?)
     }
 
+    /// Reads a bounded persistence summary through this device's protected
+    /// tmsh source. The response carries no persistence keys.
+    ///
+    /// # Errors
+    /// Invalid scope, unavailable carrier, incomplete reply or changed device.
+    pub fn persistence_count(
+        &self,
+        call: &Call,
+        query: &bigip_adaptor::stats::persistence::PersistenceQuery,
+    ) -> Result<bigip_adaptor::stats::persistence::PersistenceCount, Error> {
+        Ok(self
+            .adaptor
+            .appliance(&self.authority)?
+            .persistence_count(call, query)?)
+    }
+
     /// Reads one bounded RRD history window using this device's REST login.
     ///
     /// # Errors

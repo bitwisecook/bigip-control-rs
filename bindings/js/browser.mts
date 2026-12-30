@@ -16,6 +16,15 @@ import type { Statistics } from "./adaptor/statistics.mjs";
 import { viewOf } from "./adaptor/view.mjs";
 import type { View } from "./adaptor/view.mjs";
 
+export { BrowserRestDriver } from "./browser-rest.mjs";
+export type {
+  BrowserConnectionReader, BrowserLookupOptions, BrowserPersistenceExchange, BrowserPersistenceReader,
+} from "./browser-rest.mjs";
+export type { PersistenceCount, PersistenceQuery } from "./adaptor/persistence.mjs";
+export type {
+  ConnectionEnd, ConnectionEndpoint, ConnectionLookup, ConnectionLookupSample, ConnectionReadTime, ConnectionRow,
+  DeviceIdentity, EndpointMatch, LegCounters,
+} from "./profile/profile.mjs";
 export { planRelease } from "./application/application.mjs";
 export { Declaration, DeclaredPlan } from "./driver/declared.mjs";
 export { Route } from "./driver/rest.mjs";
@@ -37,11 +46,15 @@ export type {
 export const driverCapabilities = Object.freeze({
   /** Reads the bytes of an SCF, a decrypted UCS or a QKView. */
   archive: "read-only",
-  /** iControl REST connections are possible only from a native host. */
+  /** The general iControl REST driver requires a native host. */
   rest: "native-host-required",
   /** Reads one scoped REST collection through a caller-supplied browser exchange. */
   projectedInventory: "host-exchange",
-  /** Remote tmsh commands are possible only from a native host. */
+  /** Scoped connection reads over Fetch on a configured HTTPS origin. */
+  connectionLookup: "read-only",
+  /** Scoped persistence counts projected on the configured HTTPS appliance. */
+  persistenceCount: "read-only",
+  /** General remote tmsh commands require a native host. */
   tmsh: "native-host-required",
 } as const);
 

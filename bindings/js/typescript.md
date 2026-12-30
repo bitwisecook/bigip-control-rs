@@ -125,6 +125,9 @@ try {
   can return a value or a `Promise`.
 - `bigint` holds a 64-bit integer of the journal, such as `Claim.revision`, and a counter of a
   statistic. A property of a typed class is a `number`.
+- `device.persistenceCount(query)` takes a discriminated `PersistenceQuery`
+  and returns `Promise<PersistenceCount>`. The sync entry accepts the same
+  query and returns `PersistenceCount` directly. Both preserve `records` as `bigint`.
 - `device.statistics(view, kind)` returns `Promise<Statistics>`. The sync entry returns
   `Statistics` directly. Integer samples are `bigint`, and `StatisticObject` keeps the full
   parent key for a part. `TmctlDriver` can join the ordered list of native drivers.

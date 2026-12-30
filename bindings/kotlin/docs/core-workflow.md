@@ -94,6 +94,48 @@ revert: ratio 2, neighbour ratio 1
 
 </details>
 
+
+## Look up connections across both legs
+
+Call the suspending `RestDriver.lookupConnections` with a scoped query. Supply
+a `UInt` route domain when matching an IP in that domain. Rows keep nullable
+ports and addresses on the origin leg and `ULong` traffic counters.
+
+```kotlin
+val query = ConnectionLookup(
+    endpoints = mapOf(
+        ConnectionEnd.CLIENT to EndpointMatch(
+            ip = InetAddress.getByAddress(byteArrayOf(192.toByte(), 0, 2, 80)), routeDomain = 7u
+        ),
+        ConnectionEnd.ORIGIN to EndpointMatch(port = 8443u)
+    ),
+    maxRows = 200
+)
+val sample = driver.lookupConnections(query)
+```
+
+Each row must match every selector. A reply that cannot prove the lookup scope
+throws `IntegrityException`. Cancelling the coroutine ends the native wait.
+
+[Shared connection evidence](../../protocol/docs/connection-sample.md#find-a-flow-across-both-legs) ·
+[Kotlin lookup reference](../../../kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.driver/-rest-driver/lookup-connections.html)
+
+## Count scoped persistence records
+
+Call the suspending `Device.persistenceCount` on a protected tmsh driver.
+Select a client, node or exact pool member. An explicit `%0` is part of the scope.
+
+```kotlin
+val query = PersistenceQuery.PoolMember("/Tenant/App/web", Address.parse("2001:db8::1%0"), 8443u)
+val count = device.persistenceCount(query)
+```
+
+The observation includes the physical member, running build, query,
+host read time and a `ULong` count. Cancel the coroutine to end the native
+wait. [Shared persistence contract](../../protocol/docs/connection-sample.md#count-scoped-persistence-records)
+
+[Kotlin persistence reference](../../../kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-device/persistence-count.html)
+
 ## Project a running REST collection
 
 Use the suspending read on a native REST driver.

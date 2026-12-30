@@ -5,7 +5,6 @@ package io.github.bitwisecook.bigip.kotlin.driver
 
 import io.github.bitwisecook.bigip.adaptor.RestInventory
 import io.github.bitwisecook.bigip.driver.InventoryRequest as JavaInventoryRequest
-import io.github.bitwisecook.bigip.kotlin.adaptor.Providers
 import io.github.bitwisecook.bigip.driver.ArchiveDriver as JavaArchiveDriver
 import io.github.bitwisecook.bigip.driver.ArchiveFormat
 import io.github.bitwisecook.bigip.driver.Driver as JavaDriver
@@ -13,8 +12,14 @@ import io.github.bitwisecook.bigip.driver.RestDriver as JavaRestDriver
 import io.github.bitwisecook.bigip.driver.TmctlDriver as JavaTmctlDriver
 import io.github.bitwisecook.bigip.driver.TmshDriver as JavaTmshDriver
 import io.github.bitwisecook.bigip.driver.TmuiDriver as JavaTmuiDriver
+import io.github.bitwisecook.bigip.kotlin.adaptor.Providers
+import io.github.bitwisecook.bigip.kotlin.profile.ConnectionLookup
+import io.github.bitwisecook.bigip.kotlin.profile.ConnectionLookupSample
 import io.github.bitwisecook.bigip.kotlin.transport.Connection
 import io.github.bitwisecook.bigip.secret.SecretToken
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.runInterruptible
 import kotlin.time.Duration
 import kotlin.time.toJavaDuration
 import kotlinx.coroutines.coroutineScope
@@ -96,6 +101,21 @@ data class InventoryRequest(
 class RestDriver(override val connection: Connection, val tmui: TmuiDriver? = null) : Driver() {
     override val java: JavaRestDriver = JavaRestDriver(connection.java).let { rest ->
         tmui?.let { rest.withTmui(it.java) } ?: rest
+    }
+
+    /**
+     * Reads one bounded connection table. Every row must match each selector.
+     * Coroutine cancellation ends the native wait. A reply that cannot prove
+     * the scope throws [io.github.bitwisecook.bigip.errors.IntegrityException].
+     */
+    suspend fun lookupConnections(
+        query: ConnectionLookup, providers: Providers = Providers.inMemory(),
+    ): ConnectionLookupSample = coroutineScope {
+        val nativeQuery = query.java()
+        val credentials = providers.java(this)
+        runInterruptible(Dispatchers.IO) {
+            ConnectionLookupSample(java.lookupConnections(nativeQuery, credentials))
+        }
     }
 
     /** Reads selected running fields for discovery. Cancellation ends the native wait. */

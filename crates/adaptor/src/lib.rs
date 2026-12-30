@@ -329,6 +329,18 @@ pub trait Source: Send + Sync {
         Ok(None)
     }
 
+    /// Reads a bounded native persistence count, if this codec supports it.
+    ///
+    /// # Errors
+    /// The problem of the read or an incomplete scope, identity or summary.
+    fn persistence_count(
+        &self,
+        _call: &Call,
+        _query: &stats::persistence::PersistenceQuery,
+    ) -> Result<Option<stats::persistence::PersistenceCount>, Problem> {
+        Ok(None)
+    }
+
     /// The selected codec for a protected manual `ConfigSync` push.
     fn config_sync_writer(&self) -> Option<&dyn baseline::ha::GroupWriter> {
         None

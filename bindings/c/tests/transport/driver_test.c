@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "../../bigip.h"
+#include "../../../tests/connection_lookup_fixture.h"
 
 #undef NDEBUG
 #include <assert.h>
@@ -24,6 +25,8 @@ typedef struct {
     behaviour behaviour;
     int calls;
     int releases;
+    int lookups;
+    bool wrong_origin;
 } device;
 
 static void release_device(void *context) {
@@ -54,6 +57,11 @@ static bool send_request(void *context, const bigip_rest_message *request, bigip
     assert(bigip_rest_answer_set_status(answer, 200));
     if (strcmp(request->target, "/mgmt/tm/sys/version") == 0) return add_text(answer, VERSION);
     if (strcmp(request->target, "/mgmt/tm/cm/device") == 0) return add_text(answer, MACHINE);
+    if (strcmp(request->target, CONNECTION_LOOKUP_TARGET) == 0) {
+        ++lab->lookups;
+        assert(strcmp(request->method, "GET") == 0 && request->body.length == 0);
+        return add_text(answer, lab->wrong_origin ? CONNECTION_LOOKUP_REPLY("8444") : CONNECTION_LOOKUP_REPLY("8443"));
+    }
     if (strcmp(request->target, INVENTORY) == 0) {
         assert(strcmp(request->method, "GET") == 0 && request->body.length == 0);
         return add_text(answer, "{\"kind\":\"tm:ltm:monitor:http:httpcollectionstate\","
@@ -224,10 +232,68 @@ static void check_log_evidence(void) {
     bigip_log_batch_free(batch);
 }
 
+static void check_connection_lookup(void) {
+    device lab = {0};
+    const bigip_exchange *exchange = bigip_exchange_new(send_request, &lab, release_device, NULL);
+    bigip_driver *driver = rest_driver(exchange);
+    bigip_exchange_free(exchange);
+
+    bigip_connection_filter filters[] = {
+        {BIGIP_CONNECTION_CLIENT, {{0x20, 0x01, 0x0d, 0xb8, [15] = 0x80}, 7, 4321, 6, true, true}},
+        {BIGIP_CONNECTION_ORIGIN, {.port = 8443, .has_port = true}},
+    };
+    const bigip_connection_lookup query = {filters, 2, 10};
+    bigip_connection_lookup_sample *sample = NULL;
+    bigip_error *error = NULL;
+    assert(bigip_driver_lookup_connections(driver, NULL, &query, NULL, &sample, &error) == BIGIP_SUCCEEDED);
+    assert(sample && !error && lab.lookups == 1);
+
+    bigip_connection_lookup_info info;
+    assert(bigip_connection_lookup_sample_info(sample, &info));
+    assert(info.count == 1 && info.filter_count == 2 && info.max_rows == 10);
+    assert(info.has_read_started_at && info.read_started_nanoseconds < UINT32_C(1000000000));
+    assert(info.device.member.length == strlen("machineId:lab") &&
+           memcmp(info.device.member.data, "machineId:lab", info.device.member.length) == 0);
+    bigip_connection_filter selected;
+    assert(bigip_connection_lookup_sample_filter(sample, 0, &selected));
+    assert(selected.end == BIGIP_CONNECTION_CLIENT && selected.endpoint.family == 6 &&
+           selected.endpoint.has_route_domain && selected.endpoint.route_domain == 7 &&
+           memcmp(selected.endpoint.ip_bytes, filters[0].endpoint.ip_bytes, 16) == 0);
+    assert(bigip_connection_lookup_sample_filter(sample, 1, &selected));
+    assert(selected.end == BIGIP_CONNECTION_ORIGIN && selected.endpoint.family == 0 &&
+           selected.endpoint.has_port && selected.endpoint.port == 8443);
+    assert(!bigip_connection_lookup_sample_filter(sample, 2, &selected));
+
+    bigip_connection_row row;
+    assert(bigip_connection_lookup_sample_row(sample, 0, &row));
+    assert(row.client.route_domain == 7 && row.origin.port == 8443);
+    assert(row.client_leg.bytes_received.present &&
+           row.client_leg.bytes_received.value == UINT64_C(9007199254740993));
+    assert(!bigip_connection_lookup_sample_row(sample, 1, &row));
+    bigip_connection_lookup_sample_free(sample);
+    sample = NULL;
+
+    const int before = lab.calls;
+    filters[1].end = BIGIP_CONNECTION_CLIENT;
+    assert(bigip_driver_lookup_connections(driver, NULL, &query, NULL, &sample, &error) == BIGIP_FAILED);
+    assert(!sample && error && lab.calls == before);
+    bigip_error_free(error);
+    error = NULL;
+
+    filters[1].end = BIGIP_CONNECTION_ORIGIN;
+    lab.wrong_origin = true;
+    assert(bigip_driver_lookup_connections(driver, NULL, &query, NULL, &sample, &error) == BIGIP_FAILED);
+    assert(!sample && lab.lookups == 2);
+    check_message(&error, "bigip.rest.reply");
+    bigip_driver_free(driver);
+    assert(lab.releases == 1);
+}
+
 int main(void) {
     check_log_evidence();
     check_driver();
     check_requests();
+    check_connection_lookup();
 
     device lab = {.behaviour = IS_OFFLINE};
     char *problem = NULL;

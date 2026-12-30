@@ -8,7 +8,8 @@ import { lookup } from "node:dns/promises";
 import { readFile } from "node:fs/promises";
 import { inspect } from "node:util";
 import { Worker } from "node:worker_threads";
-import { BigipError, Connection, Exchange, RestDriver } from "bigip-control";
+import { BigipError, Connection, Exchange, IntegrityError, RestDriver } from "bigip-control";
+import { Connection as SyncConnection, RestDriver as SyncRestDriver } from "bigip-control/sync";
 
 import { Connection as SyncConnection, RestDriver as SyncRestDriver } from "bigip-control/sync";
 
@@ -70,6 +71,76 @@ test("a read gives a Promise, and the error of the driver is the cause", async (
   }
   // The error of one call is not the cause of the next one.
   assert.equal((await fails(driver.route("not a route").get(), BigipError)).cause, undefined);
+});
+
+const lookupTarget = "/mgmt/tm/sys/connection?options=" +
+  "cs-client-addr,2001:db8::80%257,cs-client-port,4321,ss-server-port,8443,all-properties";
+const flowQuery = { endpoints: { client: { ip: "2001:db8::80", routeDomain: 7, port: 4321 }, origin: { port: 8443 } }, maxRows: 10 };
+
+function flowDevice() {
+  const state = { requests: [], origin: 8443 };
+  state.send = request => {
+    state.requests.push(request.target);
+    assert.equal(request.method, "GET");
+    assert.equal(request.body, null);
+    if (request.target === "/mgmt/tm/sys/version") return { status: 200, body: version };
+    if (request.target === "/mgmt/tm/cm/device") return { status: 200, body: machine };
+    assert.equal(request.target, lookupTarget);
+    const body = `{"kind":"tm:sys:connection:connectionstats","selfLink":"https://localhost${lookupTarget}&ver=21.1.0.1",
+      "entries":{"row":{"nestedStats":{"entries":{
+        "csClientAddr":{"description":"2001:db8::80%7"},"csClientPort":{"value":4321},
+        "csServerAddr":{"description":"192.0.2.9"},"csServerPort":{"value":443},
+        "ssClientAddr":{"description":"192.0.2.10"},"ssClientPort":{"value":3210},
+        "ssServerAddr":{"description":"198.51.100.10"},"ssServerPort":{"value":${state.origin}},
+        "csBytesIn":{"value":18446744073709551615},"protocol":{"value":6},"slot":{"description":"1"}
+      }}}}}`;
+    return { status: 200, headers: { "X-F5-API-Status": "sampled" }, body };
+  };
+  return state;
+}
+
+function checkFlow(sample) {
+  assert.equal(sample.device.member, "machineId:lab");
+  assert.deepEqual(sample.query, flowQuery);
+  assert.ok(Math.abs(Date.now() - sample.readStartedAt.secondsSinceEpoch * 1000) < 10_000);
+  assert.ok(sample.readStartedAt.nanoseconds >= 0 && sample.readStartedAt.nanoseconds < 1e9);
+  assert.equal(sample.warning, "sampled");
+  assert.equal(sample.connections.length, 1);
+  const [row] = sample.connections;
+  assert.deepEqual(row.client, { ip: "2001:db8::80", routeDomain: 7, port: 4321 });
+  assert.equal(row.listener.port, 443);
+  assert.equal(row.appliance.port, 3210);
+  assert.equal(row.origin.port, 8443);
+  assert.equal(row.clientLeg.bytesReceived, 18446744073709551615n);
+  assert.equal(row.originLeg.bytesReceived, null);
+  assert.ok(Object.isFrozen(row.origin));
+}
+
+test("scoped connection lookup preserves scope and counters in async and sync Node", async () => {
+  const fixture = flowDevice();
+  const driver = new RestDriver(Connection.exchange(fixture.send));
+  const sync = new SyncRestDriver(SyncConnection.exchange(fixture.send));
+  checkFlow(await driver.lookupConnections(flowQuery));
+  checkFlow(sync.lookupConnections(flowQuery));
+  fixture.origin = 8444;
+  assert.equal((await fails(driver.lookupConnections(flowQuery), IntegrityError)).code, "bigip.rest.reply");
+  assert.throws(() => sync.lookupConnections(flowQuery), { code: "bigip.rest.reply" });
+  assert.equal(fixture.requests.filter(target => target === lookupTarget).length, 4);
+});
+
+test("scoped connection lookup rejects invalid filters before transport and honours abort", async () => {
+  const fixture = flowDevice();
+  const driver = new RestDriver(Connection.exchange(fixture.send));
+  for (const query of [
+    { ...flowQuery, maxRows: 0 },
+    { ...flowQuery, endpoints: {} },
+    { ...flowQuery, endpoints: { peer: { port: 443 } } },
+    { ...flowQuery, endpoints: { client: { routeDomain: 7 } } },
+    { ...flowQuery, endpoints: { origin: { port: 65536 } } },
+  ]) await assert.rejects(driver.lookupConnections(query));
+  const reason = new Error("cancel the lookup");
+  await assert.rejects(driver.lookupConnections(flowQuery, { signal: AbortSignal.abort(reason) }), error => error === reason);
+  assert.deepEqual(fixture.requests, []);
 });
 
 test("an answer must be a correct HTTP response", async () => {

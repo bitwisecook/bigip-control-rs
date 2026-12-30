@@ -5,6 +5,7 @@ import "../adaptor/native.mjs";
 
 export { DecodedBytecode, RuleTiming, disassemble, replay } from "./profile.mjs";
 export type {
-  Bytecode, Capture, ConnectionEndpoint, ConnectionRow, ConnectionSample, ConnectionTable, DeviceIdentity, EventTiming,
-  LegCounters, NativeInstruction, ReplayReport, TimingSample,
+  Bytecode, Capture, ConnectionEnd, ConnectionEndpoint, ConnectionLookup, ConnectionLookupSample, ConnectionReadTime,
+  ConnectionRow, ConnectionSample, ConnectionTable, DeviceIdentity, EndpointMatch, EventTiming, LegCounters,
+  NativeInstruction, ReplayReport, TimingSample,
 } from "./profile.mjs";

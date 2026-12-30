@@ -248,6 +248,12 @@ stays available after the transaction is destroyed.
         if {$method eq "destroy"} {continue}
         set synopsis [format {[method %s]%s} $method [signature [arguments $class $method]]]
         append page [format {[call %s]} $synopsis] \n
+        if {$name eq "RestDriver" && $method eq "lookup_connections"} {
+            append page {Reads one bounded connection table matching every endpoint selector.
+Returns a [uri ConnectionLookupSample.html ConnectionLookupSample] owned by the driver.
+See the [uri ../bindings/tcl/docs/index.html#look-up-connections-across-both-legs {lookup example}].
+}
+        }
     }
     foreach method [lsort [info object methods $class]] {
         lassign [info object definition $class $method] args

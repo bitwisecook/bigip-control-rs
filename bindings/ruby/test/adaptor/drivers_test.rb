@@ -167,6 +167,66 @@ class DriversTest < AdaptorCase
     assert_equal 0, lab.writes
   end
 
+  def test_persistence_counts_use_the_protected_driver
+    reads = 0
+    scope = nil
+    incomplete = false
+    moving = false
+    connection = BigIP::Connection.exchange(verifies_tls: true) do |request|
+      assert_equal ["POST", "/mgmt/tm/util/bash"], [request.method, request.target]
+      command = JSON.parse(request.body).fetch("utilCmdArgs")
+      output =
+        if command.include?("show sys version")
+          "Sys::Version\nMain Package\n  Version  21.1.0.4\n  Build    0.0.3\n"
+        elsif command.include?("list /cm device recursive self-device base-mac")
+          mac = moving && reads == 5 ? "02" : "01"
+          "cm device /Common/a {\n self-device true\n base-mac 02:00:00:00:00:#{mac}\n}\n"
+        else
+          assert_includes command, "show ltm persistence persist-records #{scope}"
+          reads += 1
+          row = reads == 2 ? "opaque fixture row\n" : ""
+          "Sys::Persistent Connections\n#{row}Total records returned: #{incomplete ? 1 : (row.empty? ? 0 : 1)}\n"
+        end
+      [200, { "Content-Type" => "application/json" },
+       JSON.generate(kind: "tm:util:bash:runstate", commandResult: output + "\n__bigip_shell_status=0\n")]
+    end
+    device = device_of(BigIP::TmshDriver.new(BigIP::Connection.shell_over_rest(connection)))
+    query_type = BigIP::Adaptor::PersistenceQuery
+    client = query_type.new(BigIP::Address.parse("192.0.2.10%0"), by: :client)
+    node = query_type.new(BigIP::Address.parse("2001:db8::1"), by: :node)
+    member = query_type.new(BigIP::Address.parse("2001:db8::1%12"), by: :pool_member, pool: "/Tenant/App/web", port: 8443)
+    [
+      [client, "client-addr 192.0.2.10%0", 0],
+      [node, "node-addr 2001:db8::1", 1],
+      [member, "pool /Tenant/App/web node-addr 2001:db8::1%12 node-port 8443", 0]
+    ].each do |query, selector, expected|
+      scope = selector
+      start = Time.now
+      result = device.persistence_count(query, timeout: 5)
+      assert_instance_of BigIP::Adaptor::PersistenceCount, result
+      assert_equal query.native, result.query.native
+      assert_equal ["baseMac:02:00:00:00:00:01", "21.1.0.4", "0.0.3"],
+                   [result.device.member, result.device.version, result.device.build]
+      assert_equal expected, result.records
+      assert_operator result.read_started_at, :>=, start
+      assert_operator result.read_started_at, :<=, Time.now
+      assert result.read_started_at.utc?
+      assert result.frozen? && result.query.frozen?
+    end
+
+    scope = "client-addr 192.0.2.10%0"
+    incomplete = true
+    failure = assert_raises(BigIP::IntegrityError) { device.persistence_count(client) }
+    assert_equal "bigip.persistence.reply", failure.code
+    incomplete = false
+    moving = true
+    failure = assert_raises(BigIP::IntegrityError) { device.persistence_count(client) }
+    assert_equal "bigip.device.identity-changed", failure.code
+    assert_raises(ArgumentError) { query_type.new(client.address, by: :pool_member, pool: "/Tenant/App/web", port: 0) }
+    assert_raises(TypeError) { device.persistence_count({ by: :client, ip: "192.0.2.10" }) }
+    assert_equal 5, reads
+  end
+
   def test_statistics_use_the_view_and_the_configured_tmctl_driver
     shell_calls = 0
     connection = BigIP::Connection.exchange do |request|

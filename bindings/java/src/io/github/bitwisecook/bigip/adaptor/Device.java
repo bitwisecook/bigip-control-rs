@@ -146,6 +146,16 @@ public final class Device {
      */
     public String statistics(View view, String kind) { return NativeCall.await(device.statistics(view, kind)); }
 
+    /**
+     * Counts scoped persistence records through the protected tmsh driver.
+     * @param query exact selector for the count
+     * @return a fresh scoped count from the verified device
+     * @throws io.github.bitwisecook.bigip.errors.IntegrityException if the reply is incomplete
+     */
+    public PersistenceCount persistenceCount(PersistenceQuery query) {
+        return NativeCall.await(device.persistenceCount(query));
+    }
+
     /** {@return a new transaction with a new request ID. No I/O} */
     public Transaction transaction() { return new Transaction(device, device.open(null)); }
 

@@ -206,6 +206,27 @@ module BigIP
       ConnectionSample.new(raw("connection_sample", { listener_port: listener_port }, providers, timeout))
     end
 
+    # Finds live connections that match every endpoint selector within a row budget.
+    # An out-of-scope reply raises IntegrityError. A limit on the wait is in seconds.
+    def lookup_connections(endpoints, max_rows:, providers: nil, timeout: nil)
+      raise ArgumentError, "max_rows must be a positive integer" unless max_rows.is_a?(Integer) && max_rows.positive?
+      unless endpoints.is_a?(Hash) && !endpoints.empty?
+        raise ArgumentError, "endpoints must map at least one role to an EndpointMatch"
+      end
+
+      selectors = endpoints.to_h do |role, match|
+        unless %i[client listener translated_source origin].include?(role) && match.is_a?(EndpointMatch)
+          raise ArgumentError, "each connection role must map to an EndpointMatch"
+        end
+        [role, match.to_wire]
+      end
+      sample = raw("connection_lookup", { endpoints: selectors, max_rows: max_rows }, providers, timeout)
+      ConnectionLookupSample.new(sample)
+    rescue BindingError => error
+      failure = ErrorRecord.value(error.record, nil)
+      raise failure, cause: error.cause || failure.cause
+    end
+
     # Reads the path of each application of the Declarative API into DeclaredApplications.
     def declared_applications(providers: nil, timeout: nil)
       DeclaredApplications.new(raw("declared_applications", {}, providers, timeout))

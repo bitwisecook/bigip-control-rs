@@ -28,6 +28,7 @@ mod lent;
 mod links;
 mod logout;
 mod logs;
+mod persistence;
 mod preview;
 pub(crate) mod raw;
 mod run;
