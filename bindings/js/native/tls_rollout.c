@@ -37,11 +37,9 @@ static bool tls_bool(napi_env env, napi_value object, const char *name, bool *ou
         napi_get_value_bool(env, value, out) == napi_ok;
 }
 
-static bool tls_path(napi_env env, napi_value object, arena *inputs, bigip_tls_serving_path *out) {
+static bool tls_path_value(napi_env env, napi_value value, arena *inputs, bigip_tls_serving_path *out) {
     const char *selector;
-    napi_value value;
-    if (napi_get_named_property(env, object, "path", &value) != napi_ok ||
-        !tls_text(env, value, "selector", inputs, &selector, false) ||
+    if (!tls_text(env, value, "selector", inputs, &selector, false) ||
         !tls_text(env, value, "member", inputs, &out->member, false) ||
         !tls_text(env, value, "listener", inputs, &out->listener, false) ||
         !tls_text(env, value, "selectorObject", inputs, &out->selector_object, true) ||
@@ -55,6 +53,12 @@ static bool tls_path(napi_env env, napi_value object, arena *inputs, bigip_tls_s
         return false;
     }
     return true;
+}
+
+static bool tls_path(napi_env env, napi_value object, arena *inputs, bigip_tls_serving_path *out) {
+    napi_value value;
+    return napi_get_named_property(env, object, "path", &value) == napi_ok &&
+        tls_path_value(env, value, inputs, out);
 }
 
 static bool tls_leaf(napi_env env, napi_value value, arena *inputs, bigip_tls_rollout_leaf *out) {

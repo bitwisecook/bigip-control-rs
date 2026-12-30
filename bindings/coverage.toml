@@ -7236,9 +7236,19 @@ source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/TlsRoll
 fixture = "bindings/kotlin/test/transport/TlsServingTest.kt"
 manual = "bindings/kotlin/docs/getting-started.html#collect-a-fleet-tls-receipt"
 
+[parity_contract.bindings.javascript]
+symbol = "observeTLSServing"
+source = "bindings/js/adaptor/tls-serving.mts"
+fixture = "bindings/js/test/installed/tls-serving.mjs"
+manual = "bindings/js/README.html#collect-a-fleet-tls-receipt"
+
+[parity_contract.bindings.typescript]
+symbol = "observeTLSServing"
+source = "bindings/js/adaptor/tls-serving.mts"
+fixture = "bindings/js/test/installed/tls-serving.mjs"
+manual = "bindings/js/typescript.html#collect-a-fleet-tls-receipt"
+
 [parity_contract.open]
-javascript = "Expose the typed collector through the native socket callback."
 ruby = "Expose the typed collector through the native socket callback."
 tcl = "Expose the typed collector through the native socket callback."
-typescript = "Expose the typed collector through the native socket callback."
 wasm = "Native TLS socket access is required. Browser clients can evaluate receipts through tls.verify-rollout."

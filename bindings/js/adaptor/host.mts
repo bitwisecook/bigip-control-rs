@@ -5,12 +5,13 @@
 // module.
 
 import type { RawRrdHistory, RawRrdQuery } from "../driver/rrd.mjs";
+import type { TLSServingAttribution } from "./tls-serving.mjs";
 import type { RawRrdArchive } from "./rrd-archive.mjs";
 import type { NativeError } from "./errors.mjs";
 import type { RawLogEvidence } from "./logs.mjs";
 import type { RunState } from "./run.mjs";
 import type { Change, OrderedGroup } from "./preview.mjs";
-import type { RawTLSRolloutVerification, TLSConfiguredInventory, TLSHandshakeProof, TLSRollout } from "./tls-rollout.mjs";
+import type { RawTLSHandshakeProof, RawTLSRolloutVerification, TLSConfiguredInventory, TLSHandshakeProof, TLSRollout, TLSServingPath } from "./tls-rollout.mjs";
 import type { Field, Value } from "./view.mjs";
 
 declare const kind: unique symbol;
@@ -342,6 +343,12 @@ export interface Native {
   inspectTLSHandshake(sync: false, endpoint: string, name: string, sendSNI: boolean, caPem: string,
     timeoutMs: number, dispatch: TLSInspectionDispatch): Promise<Result<RawTLSHandshake>>;
   endTLSInspection(slot: SlotHandle, accepted: boolean): boolean;
+  observeTLSServing(sync: true, rollout: TLSRollout, path: TLSServingPath, endpoint: string, caPem: string,
+    timeoutMs: number, dispatch: TLSInspectionDispatch): Result<RawTLSHandshakeProof>;
+  observeTLSServing(sync: false, rollout: TLSRollout, path: TLSServingPath, endpoint: string, caPem: string,
+    timeoutMs: number, dispatch: TLSInspectionDispatch): Promise<Result<RawTLSHandshakeProof>>;
+  finishTLSServing(slot: SlotHandle, attribution: TLSServingAttribution): boolean;
+  tlsServingTrustRevision(caPem: string): Result<string>;
   tlsInspectionIO(slot: SlotHandle, sync: true, operation: number,
     value: number | Uint8Array | null): Result<number | Uint8Array | null>;
   tlsInspectionIO(slot: SlotHandle, sync: false, operation: number,

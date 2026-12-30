@@ -99,3 +99,6 @@ export { InventoryCursor, InventoryScan, InventorySet, InventorySnapshot } from 
 export type { InventoryLink, InventoryLinkReason, InventoryPage, InventoryQuery, InventoryRequest, InventoryScope, RestInventory } from "../driver/inventory.mjs";
 
 export type { TCPConnection, TCPListenerScope, TCPMatch, TCPOwnerScope, TCPSample, TCPTuple } from "../driver/tcp.mjs";
+
+export { observeTLSServingSync as observeTLSServing, tlsServingTrustRevision } from "../adaptor/tls-serving.mjs";
+export type { TLSServingAttribution, TLSServingOptions } from "../adaptor/tls-serving.mjs";

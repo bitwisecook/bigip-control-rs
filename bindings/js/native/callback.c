@@ -131,6 +131,9 @@ struct slot {
     enum { S_WAITS, S_ANSWERED, S_FAILED } state;
     unsigned refs; /* the waiting thread, queue and values that JavaScript holds */
     bool tls;
+    bool serving;
+    arena attribution;
+    const char *member, *selector_digest;
     const bigip_tls_inspection_summary *tls_summary;
     tls_operation *tls_io;
     slot *next;
@@ -142,6 +145,7 @@ static void slot_release(slot *self) {
     pthread_mutex_unlock(&self->lock);
     if (last) {
         bigip_rest_response_free(self->fixture);
+        arena_free(&self->attribution);
         pthread_mutex_destroy(&self->lock);
         pthread_cond_destroy(&self->changed);
         if (self->tls) callback_release(self->callback);

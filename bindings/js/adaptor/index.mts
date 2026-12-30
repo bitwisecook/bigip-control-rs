@@ -58,3 +58,6 @@ export type {
 export { openLogReader } from "./node-logs.mjs";
 export { logKinds } from "./logs.mjs";
 export type { LogBatch, LogEvidence, LogKind, LogOrigin, LogReader } from "./logs.mjs";
+
+export { observeTLSServing, tlsServingTrustRevision } from "./tls-serving.mjs";
+export type { TLSServingAttribution, TLSServingOptions } from "./tls-serving.mjs";

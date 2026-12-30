@@ -1354,6 +1354,34 @@ A refused kind is retained when the load uses the partial option. Each file
 has either an exact signed Unix nanosecond value or a typed unavailable state.
 The sync entry exposes the same projection after a synchronous load.
 
+## Collect a fleet TLS receipt
+
+Use the native Node.js adaptor to collect a verified handshake for one enrolled
+rollout path. Derive the trust revision from the PEM roots when reviewing the
+rollout. The collector uses the path's reviewed verification name and SNI mode.
+
+```js
+import { observeTLSServing, tlsServingTrustRevision } from "bigip-control/adaptor";
+
+const trustRevision = tlsServingTrustRevision(caPem);
+// Use trustRevision in rollout.required when reviewing the rollout.
+const proof = await observeTLSServing(rollout, path, {
+  endpoint: "192.0.2.10:443",
+  caPem,
+  timeoutMs: 2000,
+}, async connection => {
+  const budgetMs = await connection.remainingMs();
+  // Correlate this live flow and read the actual selector on the appliance.
+  return readServingAttribution(connection.local, connection.peer, budgetMs);
+});
+```
+
+Return an empty attribution object if the physical owner and selector cannot be
+determined. The resulting receipt keeps those fields unknown. Its observation
+time uses whole Unix seconds as `bigint`, and the receipt can be passed directly
+to `verifyTLSRollout`. The socket is available only within the callback.
+Import the same functions from `bigip-control/sync` for a synchronous callback.
+
 ## Verify a fleet TLS rollout
 
 Use the approved rollout, the observed configuration inventory and independent

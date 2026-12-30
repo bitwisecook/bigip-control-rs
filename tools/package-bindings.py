@@ -767,6 +767,11 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         for mode in ("async", "sync"):
             run(sys.executable, ROOT / "bindings/tests/test_tls_inspection.py",
                 shutil.which("node"), "--no-warnings", inspection, mode, cwd=consumer, env=env)
+        serving = consumer / "tls-serving.mjs"
+        shutil.copy(BINDING / "js/test/installed/tls-serving.mjs", serving)
+        for mode in ("async", "sync"):
+            run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", "--serving",
+                shutil.which("node"), serving, mode, cwd=consumer, env=env)
         tcp = consumer / "tcp-evidence.mjs"
         shutil.copy(BINDING / "js/test/installed/tcp-evidence.mjs", tcp)
         for mode in ("async", "sync"):

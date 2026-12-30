@@ -125,6 +125,19 @@ export interface RawTLSRolloutVerification extends Omit<TLSRolloutVerification, 
   }[];
 }
 
+export interface RawTLSHandshakeProof extends Omit<TLSHandshakeProof, "path"> {
+  readonly path: Omit<TLSServingPath, "selector"> & { readonly selector: number };
+}
+
+/** @internal Decode an owned native serving receipt. */
+export function decodeTLSHandshakeProof(raw: RawTLSHandshakeProof): TLSHandshakeProof {
+  return Object.freeze({
+    ...raw,
+    path: Object.freeze({ ...raw.path, selector: fromNative(selectors, raw.path.selector) }),
+    leaf: raw.leaf ? Object.freeze(raw.leaf) : null,
+  });
+}
+
 function fromNative<T>(values: readonly T[], code: number): T {
   const value = values[code - 1];
   if (value === undefined) throw new RangeError(`unknown native TLS rollout code ${code}`);

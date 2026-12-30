@@ -29,7 +29,7 @@ enum {
     OP_FIND_RUN, OP_RUN_FOR_REQUEST,
     OP_WORKLOAD_STATUS, OP_READINESS, OP_LICENSE, OP_FIRST_CONTACT, OP_NETWORK, OP_SOFTWARE,
     OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE, OP_RRD_HISTORY, OP_RRD_ARCHIVE,
-    OP_TLS_HANDSHAKE, OP_TLS_IO
+    OP_TLS_HANDSHAKE, OP_TLS_SERVING, OP_TLS_IO
 };
 
 /*
@@ -96,7 +96,9 @@ typedef struct {
         bigip_bytes ca_pem;
         uint64_t timeout_ms;
         callback *inspect;
-        bigip_error *deadline;
+        bigip_error *callback_error;
+        bigip_tls_rollout_request rollout;
+        bigip_tls_serving_path path;
     } handshake;
     slot *tls_slot;
     tls_operation tls_io;
@@ -219,12 +221,12 @@ static void execute(job *self) {
             self->result = bigip_tls_inspect_handshake(self->handshake.endpoint, self->handshake.name,
                 self->handshake.sni, self->handshake.ca_pem, self->handshake.timeout_ms,
                 program_tls, self, (bigip_tls_handshake **)&self->out, error);
-            if (self->handshake.deadline != NULL) {
-                bigip_error_free(self->error);
-                self->error = self->handshake.deadline;
-                self->handshake.deadline = NULL;
-            }
         }
+        break;
+    case OP_TLS_SERVING:
+        self->result = bigip_tls_observe_serving(&self->handshake.rollout, &self->handshake.path,
+            self->handshake.endpoint, self->handshake.ca_pem, self->handshake.timeout_ms,
+            program_tls, self, (bigip_tls_serving_receipt **)&self->out, error);
         break;
     case OP_TLS_IO:
         if (execute_tls_io(self->tls_slot, &self->tls_io)) {
@@ -342,6 +344,12 @@ static void execute(job *self) {
     default:
         break;
     }
+    if ((self->op == OP_TLS_HANDSHAKE || self->op == OP_TLS_SERVING) &&
+        self->handshake.callback_error != NULL) {
+        bigip_error_free(self->error);
+        self->error = self->handshake.callback_error;
+        self->handshake.callback_error = NULL;
+    }
 }
 
 /* Frees what the job holds. Without an environment, the references stay. */
@@ -370,10 +378,9 @@ static void job_free(napi_env env, job *self) {
     if (self->op == OP_RRD_ARCHIVE) bigip_rrd_archive_free(self->out);
     if (self->op == OP_INVENTORY_SNAPSHOT) bigip_inventory_snapshot_free(self->out);
     if (self->op == OP_INVENTORY_SET) bigip_inventory_set_free(self->out);
-    if (self->op == OP_TLS_HANDSHAKE) {
-        bigip_tls_handshake_free(self->out);
-        if (self->handshake.inspect != NULL) library_release(self->handshake.inspect);
-    }
+    if (self->op == OP_TLS_HANDSHAKE) bigip_tls_handshake_free(self->out);
+    if (self->op == OP_TLS_SERVING) bigip_tls_serving_receipt_free(self->out);
+    if (self->handshake.inspect != NULL) library_release(self->handshake.inspect);
     if (self->tls_slot != NULL) slot_release(self->tls_slot);
     if (self->tls_io.bytes != NULL) {
         for (size_t i = 0; i < self->tls_io.length; ++i) {
@@ -386,6 +393,7 @@ static void job_free(napi_env env, job *self) {
 }
 
 static napi_value tls_handshake_value(napi_env env, const bigip_tls_handshake *observation);
+static napi_value tls_serving_value(napi_env env, const bigip_tls_serving_receipt *receipt);
 static napi_value tls_io_value(napi_env env, const tls_operation *operation);
 
 /* The value of a finished job, on the thread of the environment. It takes the output. */
@@ -425,6 +433,10 @@ static napi_value job_value(napi_env env, job *self) {
     case OP_TLS_HANDSHAKE:
         value = tls_handshake_value(env, out);
         bigip_tls_handshake_free(out);
+        break;
+    case OP_TLS_SERVING:
+        value = tls_serving_value(env, out);
+        bigip_tls_serving_receipt_free(out);
         break;
     case OP_TLS_IO: value = tls_io_value(env, &self->tls_io); break;
     case OP_LOAD: {

@@ -56,6 +56,7 @@ static bool program_tls(void *context, uint64_t token, const bigip_tls_inspectio
     slot *self = new_slot(target);
     if (self == NULL) return false;
     self->tls_summary = summary;
+    self->serving = job->op == OP_TLS_SERVING;
     pthread_mutex_lock(&target->lock);
     target->active_tls = self;
     const bool open = !target->closed;
@@ -86,7 +87,7 @@ static bool program_tls(void *context, uint64_t token, const bigip_tls_inspectio
             continue;
         }
         uint64_t remaining = 0;
-        if (bigip_tls_inspection_remaining_ms(token, &remaining, &job->handshake.deadline) != BIGIP_SUCCEEDED) {
+        if (bigip_tls_inspection_remaining_ms(token, &remaining, &job->handshake.callback_error) != BIGIP_SUCCEEDED) {
             self->state = S_FAILED;
             pthread_cond_broadcast(&self->changed);
             break;
@@ -111,7 +112,11 @@ static bool program_tls(void *context, uint64_t token, const bigip_tls_inspectio
         pthread_cond_timedwait(&self->changed, &self->lock, &until);
 #endif
     }
-    const bool accepted = self->state == S_ANSWERED;
+    bool accepted = self->state == S_ANSWERED;
+    if (accepted && self->serving) {
+        accepted = bigip_tls_serving_set_attribution(token, self->member, self->selector_digest,
+            &job->handshake.callback_error) == BIGIP_SUCCEEDED;
+    }
     self->tls_summary = NULL;
     pthread_mutex_unlock(&self->lock);
 
@@ -169,11 +174,42 @@ static napi_value end_tls_inspection(napi_env env, napi_callback_info info) {
     }
     pthread_mutex_lock(&self->lock);
     const bool waiting = self->state == S_WAITS;
-    if (waiting) {
+    if (waiting && (!accepted || !self->serving)) {
         self->state = accepted ? S_ANSWERED : S_FAILED;
         pthread_cond_broadcast(&self->changed);
     }
     pthread_mutex_unlock(&self->lock);
+    napi_value result;
+    napi_get_boolean(env, waiting && (!accepted || !self->serving), &result);
+    return result;
+}
+
+static napi_value finish_tls_serving(napi_env env, napi_callback_info info) {
+    ARGS(2)
+    slot *self = tls_slot_of(env, args[0]);
+    if (self == NULL) return NULL;
+    if (!self->serving) {
+        napi_throw_type_error(env, NULL, "expected a TLS serving inspection handle");
+        return NULL;
+    }
+    arena attribution = {0};
+    const char *member, *selector_digest;
+    if (!tls_text(env, args[1], "member", &attribution, &member, true) ||
+        !tls_text(env, args[1], "selectorDigest", &attribution, &selector_digest, true)) {
+        arena_free(&attribution);
+        return NULL;
+    }
+    pthread_mutex_lock(&self->lock);
+    const bool waiting = self->state == S_WAITS;
+    if (waiting) {
+        self->attribution = attribution;
+        self->member = member;
+        self->selector_digest = selector_digest;
+        self->state = S_ANSWERED;
+        pthread_cond_broadcast(&self->changed);
+    }
+    pthread_mutex_unlock(&self->lock);
+    if (!waiting) arena_free(&attribution);
     napi_value result;
     napi_get_boolean(env, waiting, &result);
     return result;

@@ -120,24 +120,34 @@ function evidence(raw: RawTLSInspection): TLSEvidence {
   return { handshake: observe(raw.handshake), local: Object.freeze(raw.local), peer: Object.freeze(raw.peer) };
 }
 
-function inspectionControl<T>() {
+/** @internal Run one inspection callback and preserve accepted callback errors. */
+export function tlsInspectionControl<T>(
+  accept: (slot: SlotHandle, value: T) => boolean,
+) {
   let settled: { value: T } | undefined;
   let rejected: { error: unknown } | undefined;
+  let active = true;
   return {
-    accept(slot: SlotHandle, value: T) {
-      if (native().endTLSInspection(slot, true)) settled = { value };
+    respond(slot: SlotHandle, value: T) {
+      if (accept(slot, value)) settled = { value };
     },
     refuse(slot: SlotHandle, error: unknown) {
       if (native().endTLSInspection(slot, false)) rejected = { error };
     },
-    result(raw: Result<RawTLSHandshake>): TLSInspection<T> {
+    stop() { active = false; },
+    check() {
+      if (!active) throw argumentError("the TLS inspection is inactive");
+    },
+    result<R>(raw: Result<R>) {
       if (rejected) throw rejected.error;
-      const handshake = observe(unwrap(raw));
+      const observation = unwrap(raw);
       if (!settled) throw localError("internal", "bigip.protocol.internal", "missing TLS inspection result");
-      return Object.freeze({ handshake, result: settled.value });
+      return { observation, value: settled.value };
     },
   };
 }
+
+type InspectionControl<T> = ReturnType<typeof tlsInspectionControl<T>>;
 
 function ensureSize(size: number): number {
   if (!Number.isSafeInteger(size) || size < 1 || size > 65536) {
@@ -150,6 +160,65 @@ function ensureBytes(bytes: Uint8Array): Uint8Array {
   if (!(bytes instanceof Uint8Array)) throw argumentError("the TLS write requires a Uint8Array");
   ensureSize(bytes.byteLength);
   return bytes;
+}
+
+/** @internal Build the shared async verified-socket callback. */
+export function asyncTLSDispatch<T>(
+  inspect: (connection: TLSConnection) => T | PromiseLike<T>, ctl: InspectionControl<T>,
+) {
+  if (typeof inspect !== "function") throw argumentError("a TLS inspection callback is required");
+  return async (slot: SlotHandle, raw: RawTLSInspection) => {
+    const call = async (operation: number, value: TLSArgument) => {
+      ctl.check();
+      return unwrap(await native().tlsInspectionIO(slot, false, operation, value));
+    };
+    try {
+      const connection: TLSConnection = Object.freeze({
+        ...evidence(raw),
+        remainingMs: async () => await call(remaining, null) as number,
+        read: async (capacity: number) => await call(read, ensureSize(capacity)) as Uint8Array,
+        write: async (bytes: Uint8Array) => await call(write, ensureBytes(bytes)) as number,
+        flush: async () => { await call(flush, null); },
+      });
+      ctl.respond(slot, await inspect(connection));
+    } catch (error) {
+      ctl.refuse(slot, error);
+    } finally {
+      ctl.stop();
+    }
+  };
+}
+
+/** @internal Build the shared synchronous verified-socket callback. */
+export function syncTLSDispatch<T>(
+  inspect: (connection: SyncTLSConnection) => T, ctl: InspectionControl<T>,
+) {
+  if (typeof inspect !== "function") throw argumentError("a TLS inspection callback is required");
+  return (slot: SlotHandle, raw: RawTLSInspection) => {
+    const call = (operation: number, value: TLSArgument) => {
+      ctl.check();
+      return unwrap(native().tlsInspectionIO(slot, true, operation, value));
+    };
+    try {
+      const connection: SyncTLSConnection = Object.freeze({
+        ...evidence(raw),
+        remainingMs: () => call(remaining, null) as number,
+        read: (capacity: number) => call(read, ensureSize(capacity)) as Uint8Array,
+        write: (bytes: Uint8Array) => call(write, ensureBytes(bytes)) as number,
+        flush: () => { call(flush, null); },
+      });
+      const value = inspect(connection);
+      if (value != null && typeof (value as Partial<PromiseLike<unknown>>).then === "function") {
+        void Promise.resolve(value).catch(() => undefined);
+        throw argumentError("a synchronous TLS inspection callback must not return a promise");
+      }
+      ctl.respond(slot, value);
+    } catch (error) {
+      ctl.refuse(slot, error);
+    } finally {
+      ctl.stop();
+    }
+  };
 }
 
 /**
@@ -166,30 +235,11 @@ export async function inspectTLSHandshake<T>(
   endpoint: string, options: TLSHandshakeOptions,
   inspect: (connection: TLSConnection) => T | PromiseLike<T>,
 ): Promise<TLSInspection<T>> {
-  if (typeof inspect !== "function") throw argumentError("a TLS inspection callback is required");
-  const ctl = inspectionControl<T>();
-  let active = true;
-  const result = await native().inspectTLSHandshake(false, ...input(endpoint, options), async (slot, raw) => {
-    const call = async (operation: number, value: TLSArgument) => {
-      if (!active) throw argumentError("the TLS inspection is inactive");
-      return unwrap(await native().tlsInspectionIO(slot, false, operation, value));
-    };
-    const connection: TLSConnection = Object.freeze({
-      ...evidence(raw),
-      remainingMs: async () => await call(remaining, null) as number,
-      read: async (capacity: number) => await call(read, ensureSize(capacity)) as Uint8Array,
-      write: async (bytes: Uint8Array) => await call(write, ensureBytes(bytes)) as number,
-      flush: async () => { await call(flush, null); },
-    });
-    try {
-      ctl.accept(slot, await inspect(connection));
-    } catch (error) {
-      ctl.refuse(slot, error);
-    } finally {
-      active = false;
-    }
-  }).finally(() => { active = false; });
-  return ctl.result(result);
+  const ctl = tlsInspectionControl<T>(slot => native().endTLSInspection(slot, true));
+  const dispatch = asyncTLSDispatch(inspect, ctl);
+  const raw = await native().inspectTLSHandshake(false, ...input(endpoint, options), dispatch).finally(ctl.stop);
+  const { observation, value } = ctl.result(raw);
+  return Object.freeze({ handshake: observe(observation), result: value });
 }
 
 /** Inspect one verified connection synchronously through the sync entry. */
@@ -197,33 +247,9 @@ export function inspectTLSHandshakeSync<T>(
   endpoint: string, options: TLSHandshakeOptions,
   inspect: (connection: SyncTLSConnection) => T,
 ): TLSInspection<T> {
-  if (typeof inspect !== "function") throw argumentError("a TLS inspection callback is required");
-  const ctl = inspectionControl<T>();
-  const result = native().inspectTLSHandshake(true, ...input(endpoint, options), (slot, raw) => {
-    let active = true;
-    const call = (operation: number, value: TLSArgument) => {
-      if (!active) throw argumentError("the TLS inspection is inactive");
-      return unwrap(native().tlsInspectionIO(slot, true, operation, value));
-    };
-    const connection: SyncTLSConnection = Object.freeze({
-      ...evidence(raw),
-      remainingMs: () => call(remaining, null) as number,
-      read: (capacity: number) => call(read, ensureSize(capacity)) as Uint8Array,
-      write: (bytes: Uint8Array) => call(write, ensureBytes(bytes)) as number,
-      flush: () => { call(flush, null); },
-    });
-    try {
-      const value = inspect(connection);
-      if (value != null && typeof (value as Partial<PromiseLike<unknown>>).then === "function") {
-        void Promise.resolve(value).catch(() => undefined);
-        throw argumentError("a synchronous TLS inspection callback must not return a promise");
-      }
-      ctl.accept(slot, value);
-    } catch (error) {
-      ctl.refuse(slot, error);
-    } finally {
-      active = false;
-    }
-  });
-  return ctl.result(result);
+  const ctl = tlsInspectionControl<T>(slot => native().endTLSInspection(slot, true));
+  const dispatch = syncTLSDispatch(inspect, ctl);
+  const raw = native().inspectTLSHandshake(true, ...input(endpoint, options), dispatch);
+  const { observation, value } = ctl.result(raw);
+  return Object.freeze({ handshake: observe(observation), result: value });
 }

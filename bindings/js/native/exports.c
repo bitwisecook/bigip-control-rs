@@ -72,6 +72,8 @@ static bool adaptor_init(napi_env env, napi_value exports) {
         {"verifyTLSRollout", verify_tls_rollout}, {"probeTLSHandshake", probe_tls_handshake},
         {"inspectTLSHandshake", inspect_tls_handshake}, {"endTLSInspection", end_tls_inspection},
         {"tlsInspectionIO", tls_inspection_io},
+        {"observeTLSServing", observe_tls_serving}, {"finishTLSServing", finish_tls_serving},
+        {"tlsServingTrustRevision", tls_serving_trust_revision},
         {"viewCertificateExpiry", view_certificate_expiry}, {"viewCheckKind", view_check_kind}, {"viewIsPair", view_is_pair}, {"viewVariable", view_variable},
         {"viewVariableRange", view_variable_range}, {"declaredView", declared_view},
         {"viewDeclared", view_declared}, {"documentView", document_view},
