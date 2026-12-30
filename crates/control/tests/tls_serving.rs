@@ -8,7 +8,7 @@ use std::{
     net::{SocketAddr, TcpListener},
     sync::Arc,
     thread::{self, JoinHandle},
-    time::{Duration, SystemTime, UNIX_EPOCH},
+    time::{Duration, UNIX_EPOCH},
 };
 
 use bigip_conf_tree::value::ObjectPath;
@@ -82,7 +82,7 @@ impl Fixture {
     }
 
     fn rollout(&self) -> Rollout {
-        let start = SystemTime::now()
+        let start = bigip_control::clock::wall_time()
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_secs();
