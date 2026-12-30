@@ -360,6 +360,8 @@ type retainedView interface {
 	documentObject(pointer string, index int) (Key, error)
 	named(kinds []string, name string) (Key, error)
 	certificateExpiryInventory() (CertificateExpiryInventory, error)
+	certificateFindings() (CertificateFindings, error)
+	sslProfileFindings() ([]SSLProfile, error)
 }
 
 // lentLinks are links with the key of each target in place of the object.

@@ -12,6 +12,17 @@
 - [SCF, UCS and QKView](archive.md)
 - [Managed object reference](../../../../../reference/go/objects/index.html)
 
+## Inspect configured TLS findings
+
+Load `sys/file/ssl-cert`, both SSL profile kinds and any custom cipher groups
+and rules the profiles depend on. These calls use the loaded view without
+device requests. A certificate file can contain multiple entries. An SCF
+can name a file while leaving its certificate details unread.
+
+Call `view.CertificateFindings()` and `view.SSLProfileFindings()` on the loaded
+view. Each report owns its data. A nil `PostQuantumGroups` slice is unknown. A
+non-nil empty slice means no post-quantum group.
+
 ## Read configured certificate expiry
 
 Load the certificate file kind, then project its expiry inventory from the view.

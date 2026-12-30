@@ -289,6 +289,8 @@ def c_package(package, scratch, env):
         check_fault_table(folder, binary, env=env)
         build(f"tests/adaptor/tcp_sample_test.{extension}")
         run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py", binary, env=env)
+        build(f"tests/adaptor/tls_findings_test.{extension}")
+        run(sys.executable, ROOT / "bindings/tests/test_tls_findings.py", binary, env=offline_env)
         build(f"tests/adaptor/tls_listener_test.{extension}")
         run(sys.executable, ROOT / "bindings/tests/test_tls_listener_attribution.py", binary, env=env)
         build(f"tests/transport/http_probe_test.{extension}")

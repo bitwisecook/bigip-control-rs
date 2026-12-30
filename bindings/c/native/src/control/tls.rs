@@ -213,3 +213,231 @@ pub extern "C" fn bigip_certificate_expiry_at(
     });
     true
 }
+
+struct CertificateFinding {
+    path: CString,
+    position: usize,
+    subject: CString,
+    issuer: CString,
+    expires: Timestamp,
+    key_algorithm: CString,
+    key_bits: u32,
+    key_curve: Option<CString>,
+}
+
+#[repr(C)]
+pub struct CertificateFindingRow {
+    path: *const c_char,
+    position: usize,
+    subject: *const c_char,
+    issuer: *const c_char,
+    expires: Timestamp,
+    key_algorithm: *const c_char,
+    key_bits: u32,
+    key_curve: *const c_char,
+}
+
+#[repr(C)]
+pub struct CertificateUnreadRow {
+    path: *const c_char,
+    reason: *const c_char,
+}
+
+pub struct CertificateFindings {
+    certificates: Vec<CertificateFinding>,
+    unread: Vec<(CString, CString)>,
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_view_certificate_findings(
+    view: Option<&ViewHandle>,
+    out: Out<'_, Option<Box<CertificateFindings>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let view = view.ok_or_else(|| invalid("missing certificate findings view"))?;
+        let report = tls::certificates(&view.view);
+        let certificates = report
+            .certificates
+            .into_iter()
+            .map(|certificate| {
+                let expires = Timestamp::from_time(certificate.expires)
+                    .ok_or_else(|| invalid("certificate expiry exceeds the C timestamp range"))?;
+                Ok(CertificateFinding {
+                    path: text(&certificate.path.to_string()),
+                    position: certificate.position,
+                    subject: text(&certificate.subject),
+                    issuer: text(&certificate.issuer),
+                    expires,
+                    key_algorithm: text(&certificate.key.algorithm.to_string()),
+                    key_bits: certificate.key.bits,
+                    key_curve: certificate.key.curve.as_deref().map(text),
+                })
+            })
+            .collect::<Result<_, bigip_control::Error>>()?;
+        Ok(CertificateFindings {
+            certificates,
+            unread: report
+                .unread
+                .iter()
+                .map(|row| (text(&row.path), text(&row.reason)))
+                .collect(),
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_certificate_findings_free(_: Option<Box<CertificateFindings>>) {}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_certificate_findings_count(report: Option<&CertificateFindings>) -> usize {
+    report.map_or(0, |report| report.certificates.len())
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_certificate_findings_at(
+    report: Option<&CertificateFindings>,
+    index: usize,
+    out: Out<'_, CertificateFindingRow>,
+) -> bool {
+    let (Some(row), Some(out)) = (
+        report.and_then(|report| report.certificates.get(index)),
+        out,
+    ) else {
+        return false;
+    };
+    out.write(CertificateFindingRow {
+        path: row.path.as_ptr(),
+        position: row.position,
+        subject: row.subject.as_ptr(),
+        issuer: row.issuer.as_ptr(),
+        expires: row.expires,
+        key_algorithm: row.key_algorithm.as_ptr(),
+        key_bits: row.key_bits,
+        key_curve: borrowed(row.key_curve.as_ref()),
+    });
+    true
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_certificate_findings_unread_count(
+    report: Option<&CertificateFindings>,
+) -> usize {
+    report.map_or(0, |report| report.unread.len())
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_certificate_findings_unread_at(
+    report: Option<&CertificateFindings>,
+    index: usize,
+    out: Out<'_, CertificateUnreadRow>,
+) -> bool {
+    let (Some((path, reason)), Some(out)) =
+        (report.and_then(|report| report.unread.get(index)), out)
+    else {
+        return false;
+    };
+    out.write(CertificateUnreadRow {
+        path: path.as_ptr(),
+        reason: reason.as_ptr(),
+    });
+    true
+}
+
+struct SslProfileFinding {
+    path: CString,
+    side: u32,
+    cipher_kind: u32,
+    ciphers: Option<CString>,
+    post_quantum: Option<Vec<CString>>,
+}
+
+#[repr(C)]
+pub struct SslProfileFindingRow {
+    path: *const c_char,
+    side: u32,
+    cipher_kind: u32,
+    ciphers: *const c_char,
+    post_quantum_known: bool,
+    post_quantum_count: usize,
+}
+
+pub struct SslProfileFindings(Vec<SslProfileFinding>);
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_view_ssl_profile_findings(
+    view: Option<&ViewHandle>,
+    out: Out<'_, Option<Box<SslProfileFindings>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let view = view.ok_or_else(|| invalid("missing SSL profile findings view"))?;
+        let profiles = tls::ssl_profiles(&view.view).map_err(|error| invalid(error.to_string()))?;
+        Ok(SslProfileFindings(
+            profiles
+                .into_iter()
+                .map(|profile| {
+                    let side = match profile.side {
+                        tls::Side::Client => 1,
+                        tls::Side::Server => 2,
+                    };
+                    let (cipher_kind, ciphers) = match profile.ciphers {
+                        None => (0, None),
+                        Some(tls::Ciphers::Suites(suites)) => (1, Some(text(&suites))),
+                        Some(tls::Ciphers::Group(path)) => (2, Some(text(&path.to_string()))),
+                    };
+                    SslProfileFinding {
+                        path: text(&profile.path.to_string()),
+                        side,
+                        cipher_kind,
+                        ciphers,
+                        post_quantum: profile
+                            .post_quantum
+                            .map(|groups| groups.iter().map(|group| text(group)).collect()),
+                    }
+                })
+                .collect(),
+        ))
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_ssl_profile_findings_free(_: Option<Box<SslProfileFindings>>) {}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_ssl_profile_findings_count(report: Option<&SslProfileFindings>) -> usize {
+    report.map_or(0, |report| report.0.len())
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_ssl_profile_findings_at(
+    report: Option<&SslProfileFindings>,
+    index: usize,
+    out: Out<'_, SslProfileFindingRow>,
+) -> bool {
+    let (Some(row), Some(out)) = (report.and_then(|report| report.0.get(index)), out) else {
+        return false;
+    };
+    out.write(SslProfileFindingRow {
+        path: row.path.as_ptr(),
+        side: row.side,
+        cipher_kind: row.cipher_kind,
+        ciphers: borrowed(row.ciphers.as_ref()),
+        post_quantum_known: row.post_quantum.is_some(),
+        post_quantum_count: row.post_quantum.as_ref().map_or(0, Vec::len),
+    });
+    true
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_ssl_profile_findings_group(
+    report: Option<&SslProfileFindings>,
+    profile: usize,
+    group: usize,
+) -> *const c_char {
+    report
+        .and_then(|report| report.0.get(profile))
+        .and_then(|profile| profile.post_quantum.as_ref())
+        .and_then(|groups| groups.get(group))
+        .map_or(ptr::null(), |name| name.as_ptr())
+}

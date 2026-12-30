@@ -75,3 +75,72 @@ pub(crate) fn certificate_expiry_inventory(view: &View) -> Inventory {
             .collect(),
     )
 }
+
+type CertificateRow = (
+    String,
+    usize,
+    String,
+    String,
+    i128,
+    String,
+    u32,
+    Option<String>,
+);
+pub(crate) type Findings = (Vec<CertificateRow>, Vec<(String, String)>);
+
+pub(crate) fn certificate_findings(view: &View) -> Findings {
+    let report = tls::certificates(view);
+    (
+        report
+            .certificates
+            .into_iter()
+            .map(|certificate| {
+                (
+                    certificate.path.to_string(),
+                    certificate.position,
+                    certificate.subject,
+                    certificate.issuer,
+                    unix_ns(certificate.expires),
+                    certificate.key.algorithm.to_string(),
+                    certificate.key.bits,
+                    certificate.key.curve,
+                )
+            })
+            .collect(),
+        report
+            .unread
+            .into_iter()
+            .map(|file| (file.path, file.reason))
+            .collect(),
+    )
+}
+
+type Ciphers = (&'static str, String);
+pub(crate) type Profile = (String, &'static str, Option<Ciphers>, Option<Vec<String>>);
+
+pub(crate) fn ssl_profile_findings(view: &View) -> Result<Vec<Profile>, bigip_control::Error> {
+    let profiles = tls::ssl_profiles(view).map_err(|error| {
+        bigip_control::Problem::new(
+            bigip_control::Class::Invalid,
+            "bigip.preview.path",
+            error.to_string(),
+        )
+    })?;
+    Ok(profiles
+        .into_iter()
+        .map(|profile| {
+            (
+                profile.path.to_string(),
+                match profile.side {
+                    tls::Side::Client => "client",
+                    tls::Side::Server => "server",
+                },
+                profile.ciphers.map(|ciphers| match ciphers {
+                    tls::Ciphers::Suites(suites) => ("suites", suites),
+                    tls::Ciphers::Group(path) => ("group", path.to_string()),
+                }),
+                profile.post_quantum,
+            )
+        })
+        .collect())
+}

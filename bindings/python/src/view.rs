@@ -29,6 +29,16 @@ impl PyView {
         crate::tls::certificate_expiry_inventory(&self.0)
     }
 
+    #[pyo3(name = "_certificate_findings")]
+    fn certificate_findings(&self) -> crate::tls::Findings {
+        crate::tls::certificate_findings(&self.0)
+    }
+
+    #[pyo3(name = "_ssl_profile_findings")]
+    fn ssl_profile_findings(&self, py: Python<'_>) -> PyResult<Vec<crate::tls::Profile>> {
+        core(py, crate::tls::ssl_profile_findings(&self.0))
+    }
+
     /// Each object of a kind, by its full path. It is empty only if the load
     /// read the kind and the source has no such object.
     fn all<'py>(&self, py: Python<'py>, kind: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyDict>> {

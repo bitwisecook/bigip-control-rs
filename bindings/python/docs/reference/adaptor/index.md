@@ -203,6 +203,18 @@ counter epoch gives `None` for those properties. Include a
 `TmctlDriver` over a shell connection alongside REST or tmsh to allow tmctl
 in the ordered selection.
 
+## Inspect configured TLS findings
+
+Load `sys/file/ssl-cert`, both SSL profile kinds and any custom cipher groups
+and rules the profiles depend on. These calls use the loaded view without
+device requests. A certificate file can contain multiple entries. An SCF
+can name a file while leaving its certificate details unread.
+
+Pass the loaded view to `bigip_control.tls.certificate_findings` and
+`bigip_control.tls.ssl_profile_findings`. Results are immutable Python values.
+`post_quantum_groups` is `None` if unresolved and an empty tuple when no group
+is usable.
+
 ## Read configured certificate expiry
 
 Load the certificate file kind, then project its expiry inventory in memory.

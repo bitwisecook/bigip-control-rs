@@ -399,6 +399,119 @@ inline CertificateExpiryInventory certificate_expiry_inventory(const View &view)
     return result;
 }
 
+/** Public key metadata reported for a readable certificate. */
+struct PublicKey {
+    std::string algorithm;
+    std::uint32_t bits;
+    std::optional<std::string> curve;
+};
+
+/** A certificate at a one-based position in a configured file. */
+struct Certificate {
+    std::string path;
+    std::size_t position;
+    std::string subject;
+    std::string issuer;
+    Timestamp expires;
+    PublicKey key;
+};
+
+/** A present certificate file without per-certificate facts. */
+struct UnreadCertificate {
+    std::string path;
+    std::string reason;
+};
+
+/** Owned certificate findings from a view. Coverage belongs to the source view. */
+struct CertificateFindings {
+    std::vector<Certificate> certificates;
+    std::vector<UnreadCertificate> unread;
+};
+
+/** Project certificate details without I/O. */
+inline CertificateFindings certificate_findings(const View &view) {
+    bigip_certificate_findings *raw = nullptr;
+    detail::control_call([&](bigip_error **error) {
+        return bigip_view_certificate_findings(detail::Handles::of(view), &raw, error);
+    });
+    const std::unique_ptr<bigip_certificate_findings, decltype(&bigip_certificate_findings_free)>
+        native(raw, bigip_certificate_findings_free);
+    CertificateFindings result;
+    const auto count = bigip_certificate_findings_count(raw);
+    result.certificates.reserve(count);
+    for (std::size_t i = 0; i < count; ++i) {
+        bigip_certificate_finding row{};
+        if (!bigip_certificate_findings_at(raw, i, &row)) {
+            throw std::logic_error("Invalid BIG-IP certificate finding index");
+        }
+        result.certificates.push_back({row.path, row.position, row.subject, row.issuer,
+            {row.expires.seconds, row.expires.nanoseconds},
+            {row.key_algorithm, row.key_bits, row.key_curve ?
+                std::optional<std::string>(row.key_curve) : std::nullopt}});
+    }
+    const auto unread = bigip_certificate_findings_unread_count(raw);
+    result.unread.reserve(unread);
+    for (std::size_t i = 0; i < unread; ++i) {
+        bigip_certificate_unread row{};
+        if (!bigip_certificate_findings_unread_at(raw, i, &row)) {
+            throw std::logic_error("Invalid BIG-IP unread certificate index");
+        }
+        result.unread.push_back({row.path, row.reason});
+    }
+    return result;
+}
+
+/** The BIG-IP side of a configured SSL profile. */
+enum class SslSide { clientside = BIGIP_SSL_CLIENTSIDE, serverside = BIGIP_SSL_SERVERSIDE };
+
+struct CipherSuites { std::string value; };
+struct CipherGroup { std::string path; };
+using CipherSelection = std::variant<CipherSuites, CipherGroup>;
+
+/** Resolved profile fields. A known empty post-quantum group list means none. */
+struct SslProfile {
+    std::string path;
+    SslSide side;
+    std::optional<CipherSelection> ciphers;
+    std::optional<std::vector<std::string>> post_quantum_groups;
+};
+
+/** Resolve client and server SSL profiles without I/O. */
+inline std::vector<SslProfile> ssl_profile_findings(const View &view) {
+    bigip_ssl_profile_findings *raw = nullptr;
+    detail::control_call([&](bigip_error **error) {
+        return bigip_view_ssl_profile_findings(detail::Handles::of(view), &raw, error);
+    });
+    const std::unique_ptr<bigip_ssl_profile_findings, decltype(&bigip_ssl_profile_findings_free)>
+        native(raw, bigip_ssl_profile_findings_free);
+    std::vector<SslProfile> result;
+    const auto count = bigip_ssl_profile_findings_count(raw);
+    result.reserve(count);
+    for (std::size_t i = 0; i < count; ++i) {
+        bigip_ssl_profile_finding row{};
+        if (!bigip_ssl_profile_findings_at(raw, i, &row)) {
+            throw std::logic_error("Invalid BIG-IP SSL profile index");
+        }
+        SslProfile profile{row.path, static_cast<SslSide>(row.side), std::nullopt, std::nullopt};
+        if (row.cipher_kind == BIGIP_SSL_CIPHER_SUITES) {
+            profile.ciphers = CipherSuites{row.ciphers};
+        } else if (row.cipher_kind == BIGIP_SSL_CIPHER_GROUP) {
+            profile.ciphers = CipherGroup{row.ciphers};
+        }
+        if (row.post_quantum_known) {
+            auto &groups = profile.post_quantum_groups.emplace();
+            groups.reserve(row.post_quantum_count);
+            for (std::size_t j = 0; j < row.post_quantum_count; ++j) {
+                const auto group = bigip_ssl_profile_findings_group(raw, i, j);
+                if (!group) throw std::logic_error("Invalid BIG-IP SSL profile group index");
+                groups.emplace_back(group);
+            }
+        }
+        result.push_back(std::move(profile));
+    }
+    return result;
+}
+
 }
 
 #endif

@@ -1,7 +1,7 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-"""Configured certificate file metadata derived from a loaded view."""
+"""Configured certificates and SSL profile findings from a loaded view."""
 
 from dataclasses import dataclass
 from enum import StrEnum
@@ -16,6 +16,16 @@ __all__ = [
     "InventoryRefusal",
     "UnreadReason",
     "certificate_expiry_inventory",
+    "Certificate",
+    "CertificateFindings",
+    "CertificatePublicKey",
+    "CipherGroup",
+    "CipherSuites",
+    "SslProfile",
+    "SslSide",
+    "UnreadCertificate",
+    "certificate_findings",
+    "ssl_profile_findings",
 ]
 
 
@@ -101,3 +111,98 @@ def certificate_expiry_inventory(view: View) -> CertificateExpiryInventory:
     return CertificateExpiryInventory(
         authority, read_at, complete, InventoryRefusal(*refusal) if refusal else None, tuple(rows),
     )
+
+
+@dataclass(frozen=True, slots=True)
+class CertificatePublicKey:
+    """The algorithm, size and optional named curve reported for a certificate."""
+    algorithm: str
+    bits: int
+    curve: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class Certificate:
+    """Readable certificate detail. Position is one-based within the file."""
+    path: str
+    position: int
+    subject: str
+    issuer: str
+    expires_unix_ns: int
+    key: CertificatePublicKey
+
+
+@dataclass(frozen=True, slots=True)
+class UnreadCertificate:
+    """A present file without readable per-certificate facts."""
+    path: str
+    reason: str
+
+
+@dataclass(frozen=True, slots=True)
+class CertificateFindings:
+    """Owned certificate facts and unread files from the supplied view."""
+    certificates: tuple[Certificate, ...]
+    unread: tuple[UnreadCertificate, ...]
+
+
+def certificate_findings(view: View) -> CertificateFindings:
+    """Project certificate details without I/O.
+
+    Use the source view for coverage. REST and archives can describe bundles.
+    tmsh can give only the first certificate of a bundle.
+    """
+    certificates, unread = view._certificate_findings()
+    return CertificateFindings(
+        tuple(Certificate(path, position, subject, issuer, expires,
+                          CertificatePublicKey(algorithm, bits, curve))
+              for path, position, subject, issuer, expires, algorithm, bits, curve in certificates),
+        tuple(UnreadCertificate(path, reason) for path, reason in unread),
+    )
+
+
+class SslSide(StrEnum):
+    """The BIG-IP side of a configured SSL profile."""
+    CLIENTSIDE = "client"
+    SERVERSIDE = "server"
+
+
+@dataclass(frozen=True, slots=True)
+class CipherSuites:
+    """An effective cipher suite string."""
+    value: str
+
+
+@dataclass(frozen=True, slots=True)
+class CipherGroup:
+    """The qualified path of an effective cipher group."""
+    path: str
+
+
+@dataclass(frozen=True, slots=True)
+class SslProfile:
+    """Effective settings the supplied view could resolve.
+
+    A None post_quantum_groups means unknown. A known empty tuple means the
+    profile cannot use a post-quantum group.
+    """
+    path: str
+    side: SslSide
+    ciphers: CipherSuites | CipherGroup | None
+    post_quantum_groups: tuple[str, ...] | None
+
+
+def ssl_profile_findings(view: View) -> tuple[SslProfile, ...]:
+    """Resolve client and server SSL profiles without I/O.
+
+    Include both profile kinds, their parents and any custom cipher group
+    rules needed by the view.
+    """
+    results = []
+    for path, side, cipher, groups in view._ssl_profile_findings():
+        selection = None
+        if cipher is not None:
+            kind, value = cipher
+            selection = CipherSuites(value) if kind == "suites" else CipherGroup(value)
+        results.append(SslProfile(path, SslSide(side), selection, tuple(groups) if groups is not None else None))
+    return tuple(results)

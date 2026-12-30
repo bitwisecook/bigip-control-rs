@@ -913,6 +913,17 @@ open the canonical regular file without following a symlink, bound the read
 and prove a consistent snapshot. The SDK checks identity, boot, byte count,
 digest and header before exposing the image.
 
+## Inspect configured TLS findings
+
+Load `sys/file/ssl-cert`, both SSL profile kinds and any custom cipher groups
+and rules the profiles depend on. These calls use the loaded view without
+device requests. A certificate file can contain multiple entries. An SCF
+can name a file while leaving its certificate details unread.
+
+Call `bigip_view_certificate_findings()` and `bigip_view_ssl_profile_findings()`
+from `bigip/tls.h`. Free each result with its matching free function. You can free
+the view first. Row pointers are valid while the report is alive.
+
 ## Read configured certificate expiry
 
 Load `sys/file/ssl-cert` into a device view, then call `bigip_view_certificate_expiry()`

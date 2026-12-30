@@ -79,3 +79,83 @@ func (view *View) CertificateExpiryInventory() (CertificateExpiryInventory, erro
 	}
 	return library.certificateExpiryInventory()
 }
+
+// CertificatePublicKey describes the algorithm, size and optional curve.
+type CertificatePublicKey struct {
+	Algorithm string
+	Bits      uint32
+	Curve     string
+}
+
+// Certificate is a readable certificate at a one-based position in a file.
+type Certificate struct {
+	Path     string
+	Position int
+	Subject  string
+	Issuer   string
+	Expires  CertificateTimestamp
+	Key      CertificatePublicKey
+}
+
+// UnreadCertificate names a present file without per-certificate facts.
+type UnreadCertificate struct {
+	Path   string
+	Reason string
+}
+
+// CertificateFindings contains owned per-certificate facts and unread files.
+// Coverage belongs to the source view. tmsh can give only the first entry
+// of a bundle.
+type CertificateFindings struct {
+	Certificates []Certificate
+	Unread       []UnreadCertificate
+}
+
+// CertificateFindings projects the readable details without I/O.
+func (view *View) CertificateFindings() (CertificateFindings, error) {
+	library, err := view.library()
+	if err != nil {
+		return CertificateFindings{}, err
+	}
+	return library.certificateFindings()
+}
+
+// SSLSide describes the BIG-IP side of a configured SSL profile.
+type SSLSide uint32
+
+const (
+	SSLClientside SSLSide = 1
+	SSLServerside SSLSide = 2
+)
+
+// CipherSelectionKind describes a cipher string or a named cipher group.
+type CipherSelectionKind uint32
+
+const (
+	CipherSuites CipherSelectionKind = 1
+	CipherGroup  CipherSelectionKind = 2
+)
+
+// CipherSelection holds the effective cipher string or qualified group path.
+type CipherSelection struct {
+	Kind  CipherSelectionKind
+	Value string
+}
+
+// SSLProfile holds the effective settings the supplied view could resolve.
+// A nil PostQuantumGroups is unknown. A non-nil empty slice means none.
+type SSLProfile struct {
+	Path              string
+	Side              SSLSide
+	Ciphers           *CipherSelection
+	PostQuantumGroups []string
+}
+
+// SSLProfileFindings projects effective SSL profile facts without I/O.
+func (view *View) SSLProfileFindings() ([]SSLProfile, error) {
+	library, err := view.library()
+	if err != nil {
+		return nil, err
+	}
+	return library.sslProfileFindings()
+}

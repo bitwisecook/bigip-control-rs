@@ -223,6 +223,83 @@ size_t bigip_certificate_expiry_count(const bigip_certificate_expiry *report);
 bool bigip_certificate_expiry_at(const bigip_certificate_expiry *report, size_t index,
     bigip_certificate_expiry_row *out);
 
+
+/** Per-certificate detail from a loaded view. Each file can hold several certificates. */
+typedef struct bigip_certificate_findings bigip_certificate_findings;
+
+/** One readable certificate. Pointers belong to its findings report. */
+typedef struct {
+    const char *path; /**< Qualified file path. */
+    size_t position; /**< One-based position in the file. */
+    const char *subject;
+    const char *issuer;
+    bigip_certificate_timestamp expires;
+    const char *key_algorithm; /**< Lowercase standard name or the source's algorithm word. */
+    uint32_t key_bits;
+    const char *key_curve; /**< NULL when the source gives no named curve. */
+} bigip_certificate_finding;
+
+/** A present certificate file without readable per-certificate facts. */
+typedef struct {
+    const char *path;
+    const char *reason;
+} bigip_certificate_unread;
+
+/**
+ * Projects readable certificates and unread files without I/O.
+ * REST and archives can describe bundles. tmsh can give only the first
+ * certificate. Use the view for coverage. Free the result with
+ * bigip_certificate_findings_free(). The view may be freed first.
+ */
+bigip_result bigip_view_certificate_findings(const bigip_view *view,
+    bigip_certificate_findings **out, bigip_error **error);
+void bigip_certificate_findings_free(bigip_certificate_findings *report);
+size_t bigip_certificate_findings_count(const bigip_certificate_findings *report);
+bool bigip_certificate_findings_at(const bigip_certificate_findings *report,
+    size_t index, bigip_certificate_finding *out);
+size_t bigip_certificate_findings_unread_count(const bigip_certificate_findings *report);
+bool bigip_certificate_findings_unread_at(const bigip_certificate_findings *report,
+    size_t index, bigip_certificate_unread *out);
+
+/** Effective SSL profile settings resolved from a view. */
+typedef struct bigip_ssl_profile_findings bigip_ssl_profile_findings;
+
+enum bigip_ssl_side {
+    BIGIP_SSL_CLIENTSIDE = 1,
+    BIGIP_SSL_SERVERSIDE = 2,
+};
+
+enum bigip_ssl_cipher_kind {
+    BIGIP_SSL_CIPHERS_UNKNOWN = 0,
+    BIGIP_SSL_CIPHER_SUITES = 1,
+    BIGIP_SSL_CIPHER_GROUP = 2,
+};
+
+/** A profile with the settings the view can resolve. Pointers belong to the report. */
+typedef struct {
+    const char *path;
+    uint32_t side; /**< A bigip_ssl_side value. */
+    uint32_t cipher_kind; /**< A bigip_ssl_cipher_kind value. */
+    const char *ciphers; /**< A cipher string, qualified group path, or NULL. */
+    bool post_quantum_known; /**< A known empty list means no post-quantum group. */
+    size_t post_quantum_count;
+} bigip_ssl_profile_finding;
+
+/**
+ * Resolves client and server SSL profiles without I/O. For custom cipher
+ * groups load their rules as well as both profile kinds and their parents.
+ * Free the result with bigip_ssl_profile_findings_free().
+ */
+bigip_result bigip_view_ssl_profile_findings(const bigip_view *view,
+    bigip_ssl_profile_findings **out, bigip_error **error);
+void bigip_ssl_profile_findings_free(bigip_ssl_profile_findings *report);
+size_t bigip_ssl_profile_findings_count(const bigip_ssl_profile_findings *report);
+bool bigip_ssl_profile_findings_at(const bigip_ssl_profile_findings *report,
+    size_t index, bigip_ssl_profile_finding *out);
+/** Lends a named group. Returns NULL for an unknown or out-of-range index. */
+const char *bigip_ssl_profile_findings_group(const bigip_ssl_profile_findings *report,
+    size_t profile, size_t group);
+
 #ifdef __cplusplus
 }
 #endif

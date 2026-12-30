@@ -685,6 +685,18 @@ open the canonical regular file without following a symlink, bound the read
 and prove a consistent snapshot. The SDK checks identity, boot, byte count,
 digest and header before exposing the image.
 
+## Inspect configured TLS findings
+
+Load `sys/file/ssl-cert`, both SSL profile kinds and any custom cipher groups
+and rules the profiles depend on. These calls use the loaded view without
+device requests. A certificate file can contain multiple entries. An SCF
+can name a file while leaving its certificate details unread.
+
+Use `bigip::tls::certificate_findings(view)` for certificates and unread
+files, and `bigip::tls::ssl_profile_findings(view)` for the effective profiles.
+Each result owns its strings and rows. An empty optional group list is unknown.
+An engaged empty vector means no post-quantum group.
+
 ## Read configured certificate expiry
 
 Load `sys/file/ssl-cert` into a device view, then call `bigip::tls::certificate_expiry_inventory(view)`

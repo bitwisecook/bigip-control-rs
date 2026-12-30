@@ -753,6 +753,29 @@ The report separates an inventory refusal from unavailable expiry on one file.
    bigip_control.tls.UnreadReason
    bigip_control.tls.InventoryRefusal
 
+Configured TLS findings
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Project certificate details with :func:`bigip_control.tls.certificate_findings`,
+and effective SSL profiles with :func:`bigip_control.tls.ssl_profile_findings`.
+Both accept any loaded view. The SDK keeps unread certificate files and
+preserves the distinction between unresolved and known-empty profile groups.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.tls.certificate_findings
+   bigip_control.tls.ssl_profile_findings
+   bigip_control.tls.CertificateFindings
+   bigip_control.tls.Certificate
+   bigip_control.tls.CertificatePublicKey
+   bigip_control.tls.UnreadCertificate
+   bigip_control.tls.SslProfile
+   bigip_control.tls.SslSide
+   bigip_control.tls.CipherSuites
+   bigip_control.tls.CipherGroup
+
 Fleet TLS rollout verification
 ------------------------------
 

@@ -306,6 +306,12 @@ class View:
 
     @property
     def authority(self) -> str: ...
+    def _certificate_findings(self) -> tuple[
+        list[tuple[str, int, str, str, int, str, int, str | None]], list[tuple[str, str]]
+    ]: ...
+    def _ssl_profile_findings(self) -> list[
+        tuple[str, str, tuple[str, str] | None, list[str] | None]
+    ]: ...
     def _certificate_expiry(self) -> tuple[
         str, int | None, bool, tuple[str, str, str] | None,
         list[tuple[Key, int | None, tuple[str, str | None, str | None] | None]],

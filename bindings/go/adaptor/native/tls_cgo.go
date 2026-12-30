@@ -82,3 +82,94 @@ func (view *libraryView) certificateExpiryInventory() (CertificateExpiryInventor
 	}
 	return report, nil
 }
+
+var (
+	_ [SSLClientside]struct{} = [C.BIGIP_SSL_CLIENTSIDE]struct{}{}
+	_ [SSLServerside]struct{} = [C.BIGIP_SSL_SERVERSIDE]struct{}{}
+	_ [CipherSuites]struct{}  = [C.BIGIP_SSL_CIPHER_SUITES]struct{}{}
+	_ [CipherGroup]struct{}   = [C.BIGIP_SSL_CIPHER_GROUP]struct{}{}
+)
+
+func tlsFindingError(message string) error {
+	return &bigip.Error{Class: bigip.ClassInternal, Code: "bigip.protocol.internal", Message: message}
+}
+
+func (view *libraryView) certificateFindings() (CertificateFindings, error) {
+	ptr, ok := view.h.use()
+	if !ok {
+		return CertificateFindings{}, closedError("view")
+	}
+	defer view.h.done()
+
+	var report *C.bigip_certificate_findings
+	var problem *C.bigip_error
+	if C.bigip_view_certificate_findings((*C.bigip_view)(ptr), &report, &problem) != C.BIGIP_SUCCEEDED {
+		return CertificateFindings{}, failure(problem)
+	}
+	defer C.bigip_certificate_findings_free(report)
+	result := CertificateFindings{
+		Certificates: make([]Certificate, int(C.bigip_certificate_findings_count(report))),
+		Unread:       make([]UnreadCertificate, int(C.bigip_certificate_findings_unread_count(report))),
+	}
+	for i := range result.Certificates {
+		var row C.bigip_certificate_finding
+		if !C.bigip_certificate_findings_at(report, C.size_t(i), &row) {
+			return CertificateFindings{}, tlsFindingError("the native certificate findings have an unreadable row")
+		}
+		result.Certificates[i] = Certificate{
+			Path: goText(row.path), Position: int(row.position), Subject: goText(row.subject),
+			Issuer: goText(row.issuer), Expires: *certificateTimestamp(row.expires),
+			Key: CertificatePublicKey{
+				Algorithm: goText(row.key_algorithm), Bits: uint32(row.key_bits), Curve: goText(row.key_curve),
+			},
+		}
+	}
+	for i := range result.Unread {
+		var row C.bigip_certificate_unread
+		if !C.bigip_certificate_findings_unread_at(report, C.size_t(i), &row) {
+			return CertificateFindings{}, tlsFindingError("the native certificate findings have an unreadable diagnostic")
+		}
+		result.Unread[i] = UnreadCertificate{Path: goText(row.path), Reason: goText(row.reason)}
+	}
+	return result, nil
+}
+
+func (view *libraryView) sslProfileFindings() ([]SSLProfile, error) {
+	ptr, ok := view.h.use()
+	if !ok {
+		return nil, closedError("view")
+	}
+	defer view.h.done()
+
+	var report *C.bigip_ssl_profile_findings
+	var problem *C.bigip_error
+	if C.bigip_view_ssl_profile_findings((*C.bigip_view)(ptr), &report, &problem) != C.BIGIP_SUCCEEDED {
+		return nil, failure(problem)
+	}
+	defer C.bigip_ssl_profile_findings_free(report)
+	result := make([]SSLProfile, int(C.bigip_ssl_profile_findings_count(report)))
+	for i := range result {
+		var row C.bigip_ssl_profile_finding
+		if !C.bigip_ssl_profile_findings_at(report, C.size_t(i), &row) {
+			return nil, tlsFindingError("the native SSL profile findings have an unreadable row")
+		}
+		profile := SSLProfile{Path: goText(row.path), Side: SSLSide(row.side)}
+		if row.ciphers != nil {
+			profile.Ciphers = &CipherSelection{
+				Kind: CipherSelectionKind(row.cipher_kind), Value: goText(row.ciphers),
+			}
+		}
+		if row.post_quantum_known {
+			profile.PostQuantumGroups = make([]string, int(row.post_quantum_count))
+			for j := range profile.PostQuantumGroups {
+				group := C.bigip_ssl_profile_findings_group(report, C.size_t(i), C.size_t(j))
+				if group == nil {
+					return nil, tlsFindingError("the native SSL profile findings have an unreadable group")
+				}
+				profile.PostQuantumGroups[j] = goText(group)
+			}
+		}
+		result[i] = profile
+	}
+	return result, nil
+}

@@ -611,6 +611,19 @@ The controlled fixture uses a real TLS socket with simulated management
 replies. Actual TMOS response shapes and the Device Operations consumer
 transition still need live qualification.
 
+### Inspect configured TLS findings
+
+The per-certificate projection preserves the position of each readable
+certificate within its file and reports unread files. SSL profile findings
+resolve settings from the profiles, their parents and any custom cipher
+groups and rules in the view. Carry the view coverage when consuming these
+findings. For independent serving evidence, use the listener observation.
+
+[C](../../bindings/c/docs/index.md#inspect-configured-tls-findings)
+· [C++](../../bindings/cpp/docs/index.md#inspect-configured-tls-findings)
+· [Go](../../bindings/go/docs/reference/adaptor/index.md#inspect-configured-tls-findings)
+· [Python](../../bindings/python/docs/reference/adaptor/index.md#inspect-configured-tls-findings)
+
 ### Read configured expiry
 
 Use `bigip_control::tls::certificate_expiry_inventory` on each member's

@@ -7452,3 +7452,50 @@ manual = "bindings/kotlin/docs/getting-started.html#attribute-a-live-tls-socket-
 
 [parity_contract.open]
 wasm = "Native TLS sockets and tmsh collection require an authorized host. Import and verify its combined receipt with readHostedTLSListener."
+
+[[parity_contract]]
+id = "adaptor.tls-findings"
+layer = "Adaptor"
+rust = "rust:tls::certificates and tls::ssl_profiles"
+scope = "Project configured certificate details, unread files, cipher settings and SSL profile inheritance from the loaded view without device I/O."
+owner = "SDK adaptor integration"
+
+[parity_contract.bindings.rust]
+symbol = "tls::certificates and tls::ssl_profiles"
+source = "crates/adaptor/src/tls.rs"
+fixture = "crates/adaptor/tests/tls.rs"
+manual = "docs/design/agent-sdk-acceptance.html#inspect-configured-tls-findings"
+
+[parity_contract.bindings.c]
+symbol = "bigip_view_certificate_findings and bigip_view_ssl_profile_findings"
+source = "bindings/c/bigip/tls.h"
+fixture = "bindings/c/tests/adaptor/tls_findings_test.c"
+manual = "bindings/c/docs/index.html#inspect-configured-tls-findings"
+
+[parity_contract.bindings.cpp]
+symbol = "bigip::tls::certificate_findings and bigip::tls::ssl_profile_findings"
+source = "bindings/cpp/bigip/tls.hpp"
+fixture = "bindings/cpp/tests/adaptor/tls_findings_test.cpp"
+manual = "bindings/cpp/docs/index.html#inspect-configured-tls-findings"
+
+[parity_contract.bindings.go]
+symbol = "View.CertificateFindings and View.SSLProfileFindings"
+source = "bindings/go/adaptor/native/tls.go"
+fixture = "bindings/go/adaptor/native/tls_test.go"
+manual = "bindings/go/docs/reference/adaptor/index.html#inspect-configured-tls-findings"
+
+[parity_contract.bindings.python]
+symbol = "bigip_control.tls.certificate_findings and bigip_control.tls.ssl_profile_findings"
+source = "bindings/python/python/bigip_control/tls.py"
+fixture = "bindings/python/tests/adaptor/test_tls_findings.py"
+manual = "bindings/python/docs/reference/adaptor/index.html#inspect-configured-tls-findings"
+
+[parity_contract.open]
+swift = "Bind the owned certificate and SSL profile findings."
+java = "Bind the owned certificate and SSL profile findings."
+kotlin = "Bind the owned certificate and SSL profile findings."
+ruby = "Bind the owned certificate and SSL profile findings."
+tcl = "Bind the owned certificate and SSL profile findings."
+javascript = "Bind the owned certificate and SSL profile findings."
+typescript = "Declare the owned certificate and SSL profile findings."
+wasm = "Project the findings from a browser-hosted view without device I/O."
