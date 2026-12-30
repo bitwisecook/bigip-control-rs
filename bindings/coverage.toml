@@ -27,12 +27,9 @@ cpp = ["cpp"]
 ruby = ["ruby-2.7", "ruby-3.4", "ruby-4.0"]
 java = ["java-21", "java-27"]
 kotlin = ["kotlin-21", "kotlin-27"]
+swift = ["swift-macos"]
 javascript = ["javascript-node22", "javascript-node26"]
 typescript = ["typescript-node22", "typescript-node26"]
-
-# First-class targets whose installed HTTPS fixture has yet to join the gate.
-[rest_https_pending]
-swift = "Add the native Swift HTTPS catalogue fixture and report."
 
 # Fields that the archive adaptor can establish if the snapshot contains the object
 # and the field. Each format has its own inventory entry.
@@ -2127,6 +2124,14 @@ symbol = "RestDriver.inspect (OPTIONS)"
 manual = "reference/java/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#java"
 example = "bindings/java/examples/driver/BigipInspectRest.java"
 test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "swift"
+items = ["rest:GET /mgmt/tm/ltm/pool", "rust:driver::rest::RestDriver::inspect_endpoint"]
+symbol = "RestDriver.inspect(_:route:parameters:query:providers:)"
+manual = "swift-api/documentation/bigipadaptor/restinspection/index.html"
+example = "bindings/swift/Sources/BigipAdaptor/BigipAdaptor.docc/RESTInspection.md"
+test = "bindings/swift/Examples/Consumer/Sources/RESTCatalogueFixture/main.swift"
 
 [[proof]]
 language = "kotlin"

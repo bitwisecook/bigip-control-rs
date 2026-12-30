@@ -20,11 +20,12 @@ MODULES = (
 )
 SYMBOL_TARGETS = ("BigipModel", "BigipApplication", "BigipEstate")
 GUIDES = ("gettingstarted", "estate", "workloads", "onboarding", "connectionlookups", "persistencecounts", "logevidence",
-          "rrdhistory", "rawrrdexport", "projectedinventory")
+          "rrdhistory", "rawrrdexport", "projectedinventory", "restinspection")
 TOPICS = (
     *(module.lower() for module in MODULES),
     *(f"bigipadaptor/{guide}" for guide in GUIDES),
     "bigipadaptor/bigipdriver/restdriver/lookupconnections(_:providers:)",
+    "bigipadaptor/bigipdriver/restdriver/inspect(_:route:parameters:query:providers:)",
     "bigipadaptor/device/persistencecount(_:)",
     "bigipadaptor/inventorysnapshot/search(_:)",
     "bigipadaptor/tlsrollout/verify(_:inventory:handshakes:now:)",

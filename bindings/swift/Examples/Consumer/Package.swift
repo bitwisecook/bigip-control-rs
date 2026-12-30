@@ -26,6 +26,7 @@ let package = Package(
         .executableTarget(name: "Consumer", dependencies: layers),
         // Goes from a virtual server in an archive to its certificate and key.
         .executableTarget(name: "CertificatePath", dependencies: layers),
+        .executableTarget(name: "RESTCatalogueFixture", dependencies: layers),
         .executableTarget(name: "TLSProbe", dependencies: [
             .product(name: "BigipErrors", package: "BigipControl"),
             .product(name: "BigipTransport", package: "BigipControl"),

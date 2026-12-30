@@ -13,6 +13,7 @@ Open an adaptor, select a device and run checked changes for one authority at a 
 - <doc:ConnectionLookups>
 - <doc:PersistenceCounts>
 - <doc:ProjectedInventory>
+- <doc:RESTInspection>
 - <doc:LogEvidence>
 
 - <doc:RRDHistory>

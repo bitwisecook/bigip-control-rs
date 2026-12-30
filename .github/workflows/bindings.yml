@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  bindings:
+  linux-bindings:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -698,6 +698,69 @@ jobs:
           BIGIP_REST_HTTPS_REPORT: ${{ runner.temp }}/rest-https/java-27.json
           BIGIP_KOTLIN_REST_HTTPS_REPORT: ${{ runner.temp }}/rest-https/kotlin-27.json
         run: bash bindings/tests/test-bindings.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: rest-https-coverage
+          path: ${{ runner.temp }}/rest-https/*.json
+          if-no-files-found: error
+
+  swift-bindings:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: bigip-control-rs
+    env:
+      CARGO_INCREMENTAL: "0"
+      MACOSX_DEPLOYMENT_TARGET: "15.0"
+    steps:
+      - name: Check out source and dependencies
+        working-directory: .
+        run: |
+          git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" bigip-control-rs
+          git -C bigip-control-rs fetch --no-tags origin "$GITHUB_SHA"
+          git -C bigip-control-rs checkout --detach "$GITHUB_SHA"
+          bash bigip-control-rs/tools/sync-bigip-conf-tree-rs.sh
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        with:
+          toolchain: stable
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Test installed Swift with native HTTPS
+        env:
+          BIGIP_SWIFT_REST_HTTPS_REPORT: ${{ runner.temp }}/rest-https/swift-macos.json
+        run: |
+          cargo build --locked --release -p bigip-control-c
+          python tools/package-bindings.py --swift-package "$RUNNER_TEMP/swift-sdk"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: swift-rest-https-coverage
+          path: ${{ runner.temp }}/rest-https/swift-macos.json
+          if-no-files-found: error
+
+  bindings:
+    needs: [linux-bindings, swift-bindings]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require both runtime jobs to pass
+        env:
+          LINUX_RESULT: ${{ needs.linux-bindings.result }}
+          SWIFT_RESULT: ${{ needs.swift-bindings.result }}
+        run: test "$LINUX_RESULT" = success && test "$SWIFT_RESULT" = success
+      - name: Check out the coverage inventory
+        run: |
+          git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+          git fetch --no-tags origin "$GITHUB_SHA"
+          git checkout --detach "$GITHUB_SHA"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: '*rest-https-coverage'
+          path: ${{ runner.temp }}/rest-https
+          merge-multiple: true
       - name: Verify the REST HTTPS runtime report matrix
         run: |
           reports=()
@@ -705,8 +768,3 @@ jobs:
             reports+=(--rest-https-requests "$report")
           done
           python tools/binding_coverage.py --require-rest-https-matrix "${reports[@]}"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: rest-https-coverage
-          path: ${{ runner.temp }}/rest-https/*.json
-          if-no-files-found: error

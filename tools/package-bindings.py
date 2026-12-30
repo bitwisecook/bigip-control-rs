@@ -586,7 +586,7 @@ def swift_package(package, scratch, env):
             target = sdk / Path(path).relative_to("bindings")
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / path, target)
-    archive = package / f"{NAME}-swift.tar.gz"
+    archive = scratch / f"{NAME}-swift.tar.gz"
     pack_tar(archive, [(sdk, "bigip-control-swift")])
 
     # The tests run in the extracted package, with the fixtures at the places that they expect.
@@ -613,6 +613,10 @@ def swift_package(package, scratch, env):
         location = run("swift", "build", "--show-bin-path", cwd=folder, env=swift_env, capture=True)
         return Path(location.strip()) / name
 
+    run("swift", "build", "--product", "RESTCatalogueFixture", cwd=consumer, env=swift_env)
+    report = ("--out", env["BIGIP_SWIFT_REST_HTTPS_REPORT"]) if env.get("BIGIP_SWIFT_REST_HTTPS_REPORT") else ()
+    run(sys.executable, ROOT / "bindings/tests/test_rest_catalogue_https.py", "--jobs", "3", "--empty-path",
+        *report, "--", swift_executable(consumer, "RESTCatalogueFixture"), env=swift_env)
     run("swift", "build", "--product", "HTTPProbeFixture", cwd=consumer, env=swift_env)
     run(sys.executable, ROOT / "bindings/tests/test_http_probe.py",
         swift_executable(consumer, "HTTPProbeFixture"), env=swift_env)
@@ -641,6 +645,7 @@ def swift_package(package, scratch, env):
     # SwiftPM does not see a change of a system header, so each run is a new build.
     check_old_library(old / root.name, "c/bigip/call.h", "sh", "-c",
                       'rm -rf "$0/.build" && swift run -q --package-path "$0" Consumer', "swift/Examples/Consumer", env=swift_env)
+    archive.replace(package / archive.name)
 
 
 def module_files(root, *entries):
@@ -1056,6 +1061,8 @@ def bundle(out, strict):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tcl-build", type=Path, help="build and test an unpacked native Tcl package")
+    parser.add_argument("--swift-package", type=Path,
+                        help="package and test Swift using the existing release C archive")
     parser.add_argument("--tcl-shell", action="store_true", help="print the selected Tcl interpreter")
     parser.add_argument("--tools", action="store_true", help="show available builders")
     parser.add_argument("--strict", action="store_true", help="require every builder")
@@ -1068,6 +1075,11 @@ def main():
         tcl_binding.test(ROOT, args.tcl_build.resolve(), env, abi)
         if sys.platform == "linux":
             tcl_binding.test_refused_registration(ROOT, env)
+    elif args.swift_package:
+        package = args.swift_package.resolve()
+        package.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=".swift-package-", dir=package.parent) as work:
+            swift_package(package, Path(work), os.environ.copy())
     elif args.tcl_shell:
         if shell := tcl_shell():
             print(shell)
