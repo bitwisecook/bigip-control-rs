@@ -9,6 +9,7 @@ use std::{
     io,
     net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr},
     sync::Arc,
+    thread,
     time::{Duration, SystemTime},
 };
 
@@ -231,6 +232,9 @@ pub enum Error {
     /// Reported peer differs from the enrolled endpoint.
     #[error("HTTP probe peer did not match the pinned endpoint")]
     Peer,
+    /// The synchronous probe could not start or complete its native runtime.
+    #[error("could not run the HTTP probe")]
+    Runtime,
     /// The HTTP exchange could not be collected.
     #[error("HTTP probe did not receive complete response headers")]
     Response(#[source] Box<dyn StdError + Send + Sync>),
@@ -274,6 +278,11 @@ impl Error {
             Self::Peer => (
                 Class::Integrity,
                 "bigip.http.probe-peer",
+                Delivery::MaybeDelivered,
+            ),
+            Self::Runtime => (
+                Class::Internal,
+                "bigip.http.probe-runtime",
                 Delivery::MaybeDelivered,
             ),
             Self::Response(_) => (
@@ -691,4 +700,31 @@ pub async fn observe(input: &Request) -> Result<Evidence, Error> {
         started_at,
         headers_elapsed,
     })
+}
+
+/// Run the same one-shot probe from a synchronous caller.
+///
+/// A caller on an entered Tokio runtime uses a separate native thread to own
+/// the temporary IO runtime. There is no process or external helper.
+///
+/// # Errors
+/// Returns the same transport errors as [`observe`], or [`Error::Runtime`]
+/// if the synchronous runtime cannot be started or fails.
+pub fn observe_blocking(input: Request) -> Result<Evidence, Error> {
+    fn run(input: &Request) -> Result<Evidence, Error> {
+        tokio::runtime::Builder::new_current_thread()
+            .enable_io()
+            .enable_time()
+            .build()
+            .map_err(|_| Error::Runtime)?
+            .block_on(observe(input))
+    }
+    if tokio::runtime::Handle::try_current().is_ok() {
+        return thread::Builder::new()
+            .spawn(move || run(&input))
+            .map_err(|_| Error::Runtime)?
+            .join()
+            .map_err(|_| Error::Runtime)?;
+    }
+    run(&input)
 }

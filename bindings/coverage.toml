@@ -7290,12 +7290,22 @@ source = "bindings/cpp/bigip/http_probe.hpp"
 fixture = "bindings/cpp/tests/transport/http_probe_test.cpp"
 manual = "bindings/cpp/docs/index.html#probe-an-application-over-http"
 
+[parity_contract.bindings.go]
+symbol = "ProbeHTTP"
+source = "bindings/go/adaptor/native/http_probe.go"
+fixture = "bindings/go/adaptor/native/http_probe_test.go"
+manual = "bindings/go/docs/reference/adaptor/index.html#probe-an-application-over-http"
+
+[parity_contract.bindings.python]
+symbol = "bigip_control.transport.http_probe.observe"
+source = "bindings/python/python/bigip_control/transport/http_probe.py"
+fixture = "bindings/python/tests/transport/http_probe_fixture.py"
+manual = "bindings/python/docs/reference/adaptor/index.html#probe-an-application-over-http"
+
 [parity_contract.open]
-go = "Expose the typed native application probe."
 java = "Expose the typed native application probe."
 javascript = "Expose the typed native Node application probe."
 kotlin = "Expose the typed native application probe."
-python = "Expose the typed native application probe."
 ruby = "Expose the typed native application probe."
 swift = "Expose the typed native application probe."
 tcl = "Expose the typed native application probe."

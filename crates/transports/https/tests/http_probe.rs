@@ -50,6 +50,38 @@ async fn read_head(stream: &mut tokio::net::TcpStream) -> String {
 }
 
 #[tokio::test]
+async fn blocking_probe_can_run_from_an_entered_runtime() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let endpoint = listener.local_addr().unwrap();
+    listener.set_nonblocking(true).unwrap();
+    let server = std::thread::spawn(move || {
+        tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap()
+            .block_on(async {
+                let listener = TcpListener::from_std(listener).unwrap();
+                let (mut stream, _) = timeout(Duration::from_secs(3), listener.accept())
+                    .await
+                    .unwrap()
+                    .unwrap();
+                let request = timeout(Duration::from_secs(3), read_head(&mut stream))
+                    .await
+                    .unwrap();
+                assert!(request.starts_with("HEAD /health?check=1 HTTP/1.1\r\n"));
+                stream
+                    .write_all(b"HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n")
+                    .await
+                    .unwrap();
+            });
+    });
+    let evidence = probe::observe_blocking(request(endpoint, Protocol::Http11)).unwrap();
+    assert_eq!(evidence.status, StatusCode::NO_CONTENT);
+    assert_eq!(evidence.peer, endpoint);
+    server.join().unwrap();
+}
+
+#[tokio::test]
 async fn exact_http1_versions_and_bounded_headers_without_redirect() {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let address = listener.local_addr().unwrap();

@@ -102,6 +102,31 @@ typed SDK error. The report owns its data and the call performs no I/O.
 
 [Fleet evidence contract](../../../../../docs/design/agent-sdk-acceptance.md#reconcile-the-fleet-tls-rollout)
 
+## Probe an application over HTTP
+
+Use `native.ProbeHTTP` to collect evidence from a literal `netip.AddrPort` on
+the caller's network. The application authority supplies the TLS verification
+name. HTTP/1.x also permits a separate Host override.
+
+```go
+result, err := native.ProbeHTTP(native.HTTPProbeRequest{
+    Vantage: "support-eu1", ScopeRevision: "checkout-v2",
+    Endpoint: netip.MustParseAddrPort("192.0.2.10:443"),
+    Authority: "checkout.example", Resource: "/health",
+    Protocol: native.HTTPProbe3, Timeout: 2 * time.Second,
+})
+if err != nil {
+    return err
+}
+fmt.Println(result.Status, result.Peer, result.HeadersElapsed)
+```
+
+TLS uses public Web PKI roots by default. Supply `HTTPProbeTrust.CAPEM` for an
+exclusive root bundle and `LeafSHA256` for an exact leaf check. The result
+owns its headers and records the observed protocol, peer and status. Inspect
+transport and verification failures with `errors.Is`. The duration covers the
+connection and complete headers. HTTP/3 failure never opens a TCP connection.
+
 ## Probe a serving TLS listener
 
 Use `native.ProbeTLSHandshake` with a literal `netip.AddrPort` and an explicit

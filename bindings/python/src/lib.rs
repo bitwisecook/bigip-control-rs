@@ -16,6 +16,7 @@ mod error;
 mod estate;
 mod exchange;
 mod fixture;
+mod http_probe;
 mod interface;
 mod key;
 mod logout;
@@ -117,6 +118,7 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
         module
     )?)?;
     tls_inspection::register(module)?;
+    http_probe::register(module)?;
     module.add_function(wrap_pyfunction!(tcp::read_tcp_connection, module)?)?;
     tls_rollout::register(module)?;
     Ok(())

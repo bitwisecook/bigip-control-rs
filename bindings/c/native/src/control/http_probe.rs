@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-use std::{thread, time::Duration};
+use std::time::Duration;
 
 use bigip_control::transport::{
     https::CaCertificates,
@@ -125,26 +125,6 @@ impl RequestIn {
     }
 }
 
-fn runtime_error() -> bigip_control::Error {
-    Problem::new(
-        Class::Internal,
-        "bigip.http.probe-runtime",
-        "could not run the HTTP probe",
-    )
-    .into()
-}
-
-fn run(request: &Request) -> Outcome<Evidence> {
-    let runtime = tokio::runtime::Builder::new_current_thread()
-        .enable_io()
-        .enable_time()
-        .build()
-        .map_err(|_| runtime_error())?;
-    runtime
-        .block_on(probe::observe(request))
-        .map_err(|error| error.problem().into())
-}
-
 pub struct Owned {
     evidence: Evidence,
     started_at: Timestamp,
@@ -254,16 +234,7 @@ pub unsafe extern "C" fn bigip_http_probe_observe(
         let request = request.ok_or_else(|| invalid("missing HTTP probe request"))?;
         // SAFETY: the C caller keeps the supplied byte spans live.
         let request = unsafe { request.parse()? };
-        let evidence = if tokio::runtime::Handle::try_current().is_ok() {
-            // Tokio cannot block a different runtime on an entered runtime's thread.
-            thread::Builder::new()
-                .spawn(move || run(&request))
-                .map_err(|_| runtime_error())?
-                .join()
-                .map_err(|_| runtime_error())??
-        } else {
-            run(&request)?
-        };
+        let evidence = probe::observe_blocking(request).map_err(|error| error.problem())?;
         Owned::new(evidence)
     })
 }

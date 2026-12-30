@@ -286,6 +286,31 @@ data is owned by immutable Python values.
 
 [Fleet evidence contract](../../../../../docs/design/agent-sdk-acceptance.md#reconcile-the-fleet-tls-rollout)
 
+## Probe an application over HTTP
+
+Call `observe()` from `bigip_control.transport.http_probe` with a literal socket
+address, the application's authority, and a reviewed scope.
+
+```python
+from datetime import timedelta
+from bigip_control.transport.http_probe import Protocol, Request, observe
+
+evidence = observe(Request(
+    endpoint="192.0.2.10:443", authority="checkout.example",
+    vantage="support-eu1", scope_revision="checkout-v2",
+    resource="/health", protocol=Protocol.HTTP3,
+    timeout=timedelta(seconds=2),
+))
+print(evidence.status, evidence.peer, evidence.headers_elapsed_ns)
+```
+
+The default TLS policy verifies against public Web PKI roots. Use `TLS` with an
+exclusive CA bundle for private trust and an optional exact leaf fingerprint.
+Results are immutable and include the actual peer, protocol, allowable headers
+and complete-header timing. Failure raises a typed SDK error. The bounded call
+releases the interpreter lock while it waits. HTTP/3 failure never opens a TCP
+connection.
+
 ## Probe a serving TLS listener
 
 ```python

@@ -781,6 +781,27 @@ locally and returns the fleet holds and per-selection outcomes.
    bigip_control.tls_rollout.ScopeHold
    bigip_control.tls_rollout.SelectionStatus
 
+Application HTTP probes
+-----------------------
+
+Use :func:`bigip_control.transport.http_probe.observe` for a bounded,
+exact-protocol application request on a pinned native socket. The
+request separates the literal network endpoint from the HTTP authority
+and records the observed TLS trust when enabled.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.transport.http_probe.observe
+   bigip_control.transport.http_probe.Request
+   bigip_control.transport.http_probe.Evidence
+   bigip_control.transport.http_probe.Protocol
+   bigip_control.transport.http_probe.Method
+   bigip_control.transport.http_probe.Plain
+   bigip_control.transport.http_probe.TLS
+   bigip_control.transport.http_probe.Verified
+
 Serving TLS probe
 -----------------
 
