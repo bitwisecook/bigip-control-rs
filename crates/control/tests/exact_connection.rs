@@ -3,7 +3,7 @@
 
 use std::{
     collections::VecDeque,
-    io::{self, Read, Write},
+    io::{Read, Write},
     net::TcpListener,
     sync::{Arc, Mutex, mpsc},
     time::Duration,
@@ -260,7 +260,19 @@ fn changed_identity_and_unscoped_requests_hold_before_a_sample_is_released() {
 
 #[test]
 fn a_live_verified_socket_drives_the_listener_bound_query() {
-    use bigip_control::transport::https::{CaCertificates, handshake};
+    live_listener_attribution(false);
+}
+
+#[test]
+fn a_live_verified_socket_refuses_ambiguous_attribution() {
+    live_listener_attribution(true);
+}
+
+fn live_listener_attribution(ambiguous: bool) {
+    use bigip_control::{
+        tls::serving::attribute_listener,
+        transport::https::{CaCertificates, handshake},
+    };
     use rustls::pki_types::PrivateKeyDer;
 
     let leaf = rcgen::generate_simple_self_signed(vec!["localhost".into()]).unwrap();
@@ -283,19 +295,39 @@ fn a_live_verified_socket_drives_the_listener_bound_query() {
         tcp.set_write_timeout(Some(Duration::from_secs(3))).unwrap();
         observed.send((client, destination)).unwrap();
         let mut tls = rustls::StreamOwned::new(rustls::ServerConnection::new(config).unwrap(), tcp);
+        let mut trigger = [0];
+        tls.read_exact(&mut trigger).unwrap();
+        assert_eq!(trigger, [b'Q']);
+        tls.write_all(b"R").unwrap();
+        tls.flush().unwrap();
         let mut confirmed = [0];
-        tls.read_exact(&mut confirmed).unwrap();
-        assert_eq!(confirmed, [b'Y']);
+        if ambiguous {
+            match tls.read(&mut confirmed) {
+                Ok(0) => {}
+                Err(error) if error.kind() == std::io::ErrorKind::UnexpectedEof => {}
+                other => panic!("the rejected socket remained usable: {other:?}"),
+            }
+        } else {
+            tls.read_exact(&mut confirmed).unwrap();
+            assert_eq!(confirmed, [b'Y']);
+        }
     });
 
-    let (_, sample) = handshake::with_verified_connection(
+    let observation = handshake::with_verified_connection(
         destination,
         "localhost",
         handshake::Sni::Send,
         &roots,
         Duration::from_secs(3),
-        |live| -> io::Result<_> {
-            let (client, listener) = server_tuple.recv_timeout(live.remaining()?).unwrap();
+        |live| -> Result<_, Problem> {
+            live.write_all(b"Q").unwrap();
+            live.flush().unwrap();
+            let mut answer = [0];
+            live.read_exact(&mut answer).unwrap();
+            assert_eq!(answer, [b'R']);
+            let (client, listener) = server_tuple
+                .recv_timeout(live.remaining().unwrap())
+                .unwrap();
             let query = TcpTuple::from_sockets(live.local_addr(), live.peer_addr(), 0).unwrap();
             let carrier = Recorded::default();
             let ip = listener.ip();
@@ -322,28 +354,42 @@ fn a_live_verified_socket_drives_the_listener_bound_query() {
             };
             carrier.member(MAC, "0.0.3");
             bound();
+            let row = format!("{client} {listener} any6.any any6.any tcp 0 (tmm: 1) none");
+            let rows = if ambiguous {
+                vec![row.as_str(); 2]
+            } else {
+                vec![row.as_str()]
+            };
             carrier.push(
                 &format!(
                     "show sys connection cs-client-addr {}%0 cs-client-port {} cs-server-addr {}%0 cs-server-port {} protocol tcp",
                     client.ip(), client.port(), listener.ip(), listener.port(),
                 ),
-                reply(&[&format!("{client} {listener} any6.any any6.any tcp 0 (tmm: 1) none")]),
+                reply(&rows),
             );
             bound();
             carrier.member(MAC, "0.0.3");
-            let sample = TmshSamples::pinned(carrier.clone(), expected())
-                .listener_tcp_connection(&Call::within(live.remaining()?), query, &scope)
-                .unwrap();
-            assert!(matches!(sample.result, TcpMatch::Unique(_)));
+            let result =
+                attribute_listener(&Call::new(), carrier.clone(), live, expected(), &scope, 0);
             carrier.done();
-            // The same protected session is still usable after the appliance read.
-            live.write_all(b"Y")?;
-            live.flush()?;
+            let sample = result?;
+            assert!(matches!(sample.result, TcpMatch::Unique(_)));
+            assert_eq!(sample.query, query);
+            // The verified session is still usable after the appliance read.
+            live.write_all(b"Y").unwrap();
+            live.flush().unwrap();
             Ok(sample)
         },
-    )
-    .unwrap();
-    assert_eq!(sample.device, expected());
+    );
+    if ambiguous {
+        assert!(matches!(
+            observation,
+            Err(handshake::InspectionError::Inspection(problem))
+                if problem.code == "bigip.connection.evidence"
+        ));
+    } else {
+        assert_eq!(observation.unwrap().1.device, expected());
+    }
     server.join().unwrap();
 }
 

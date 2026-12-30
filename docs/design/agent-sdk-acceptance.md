@@ -598,6 +598,12 @@ reviewed scope.
 · [Node.js collection](../../bindings/js/README.md#attribute-a-live-tls-socket-to-a-native-listener)
 · [Browser verification](../../bindings/wasm/README.md#attribute-a-verified-tls-socket-to-a-listener)
 
+Rust collectors that already hold a verified socket can call
+`tls::serving::attribute_listener` inside the existing inspection. This
+lets a reviewed HTTP request and the protected TCP sample use the same
+connection. Supply the reviewed listener and member scope. The collector
+then verifies any additional selector evidence before releasing the result.
+
 Account for address translation before BIG-IP and verify the selector
 separately. Several virtuals can share an endpoint and differ by source or
 ingress VLAN. The tuple alone cannot identify which virtual handled the socket.
