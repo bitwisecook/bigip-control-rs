@@ -11,7 +11,7 @@ public struct CertificateExpiryInventory: Sendable, Hashable {
         public let seconds: Int64
         public let nanoseconds: UInt32
 
-        fileprivate init(_ value: bigip_certificate_timestamp) {
+        init(_ value: bigip_certificate_timestamp) {
             seconds = value.seconds
             nanoseconds = value.nanoseconds
         }

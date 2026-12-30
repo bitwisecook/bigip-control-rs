@@ -120,7 +120,7 @@ public record CertificateExpiryInventory(String authority, Optional<Timestamp> r
         }
     }
 
-    private static Timestamp timestamp(Object value) {
+    static Timestamp timestamp(Object value) {
         var time = (Object[]) value;
         return new Timestamp(FromNative.number(time[0]), Math.toIntExact(FromNative.number(time[1])));
     }

@@ -53,6 +53,21 @@ checks the pair. The result describes the saved archive at the time of capture.
 let matches = try certificate.matches(key)
 ```
 
+## Inspect configured TLS findings
+
+Load the certificate file kind, both SSL profile kinds, their parents and any
+referenced custom cipher groups and rules. The two projections use the loaded
+view without sending requests. Readable entries retain their position in the
+certificate file. An SCF can name a file while leaving those details unread.
+
+```swift
+let certificates = try view.certificateFindings()
+let profiles = try view.sslProfileFindings()
+```
+
+The findings are owned Swift values. A nil `postQuantumGroups` means
+unresolved. A known empty array means no group.
+
 ## Read configured certificate expiry
 
 Load the certificate file kind with whole-inventory coverage when the account can

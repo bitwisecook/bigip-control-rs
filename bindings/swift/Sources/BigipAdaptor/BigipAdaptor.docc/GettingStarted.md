@@ -16,6 +16,20 @@ The example finds the client-side TLS profile on `/Shop/checkout`, then follows
 its certificate and key references. These observations describe the archive
 at the time of capture.
 
+## Inspect configured TLS findings
+
+Use a view that includes certificate files, client and server SSL profiles,
+their parents and any custom cipher group rules. The projections own their
+results and use only the loaded view.
+
+```swift
+let certificates = try view.certificateFindings()
+let profiles = try view.sslProfileFindings()
+```
+
+A readable bundle contributes its certificate entries in file order. A profile
+whose post-quantum groups could not be resolved has a nil list.
+
 ## Read configured certificate expiry
 
 Load the certificate file kind with whole-inventory coverage when the account can

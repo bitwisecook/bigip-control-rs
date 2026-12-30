@@ -216,6 +216,21 @@ run_java BigipEstate checkout-refused.json
   peer and check the serving path before publication on the GTM writer.
   See the [grouped design](../../../docs/design/checkout-workload.md#add-an-ha-pair).
 
+## Inspect configured TLS findings
+
+Load the certificate file kind, both SSL profile kinds, their parents and any
+referenced custom cipher groups and rules. The two projections use the loaded
+view without sending requests. Readable entries retain their position in the
+certificate file. An SCF can name a file while leaving those details unread.
+
+```java
+var certificates = view.certificateFindings();
+var profiles = view.sslProfileFindings();
+```
+
+The result lists are immutable. An empty `Optional` for a profile's
+post-quantum groups means unresolved. A present empty list means no group.
+
 ## Read configured certificate expiry
 
 Load the certificate-file kind into a view and project its expiry without

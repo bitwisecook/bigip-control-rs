@@ -98,6 +98,8 @@ final class Native {
     static native Object[] viewVariable(long view, byte[][] key, int part);
     static native Object[] viewRefused(long view);
     static native Object[] viewCertificateExpiry(long view);
+    static native Object[] viewCertificateFindings(long view);
+    static native Object[] viewSslProfileFindings(long view);
     static native Object[] verifyTlsRollout(byte[][] request, long notBefore, long expires, long maxAge,
                                            byte[][][] required, byte[] scope, boolean complete,
                                            byte[][][] configured, long[] configuredTimes,

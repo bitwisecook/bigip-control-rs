@@ -7490,10 +7490,25 @@ source = "bindings/python/python/bigip_control/tls.py"
 fixture = "bindings/python/tests/adaptor/test_tls_findings.py"
 manual = "bindings/python/docs/reference/adaptor/index.html#inspect-configured-tls-findings"
 
+[parity_contract.bindings.swift]
+symbol = "View.certificateFindings and View.sslProfileFindings"
+source = "bindings/swift/Sources/BigipAdaptor/TLSFindings.swift"
+fixture = "bindings/swift/Examples/Consumer/Sources/TLSFindings/main.swift"
+manual = "bindings/swift/docs/getting-started.html#inspect-configured-tls-findings"
+
+[parity_contract.bindings.java]
+symbol = "View.certificateFindings and View.sslProfileFindings"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/View.java"
+fixture = "bindings/java/test/adaptor/TlsFindingsTest.java"
+manual = "bindings/java/docs/getting-started.html#inspect-configured-tls-findings"
+
+[parity_contract.bindings.kotlin]
+symbol = "View.certificateFindings and View.sslProfileFindings"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/TlsFindings.kt"
+fixture = "bindings/kotlin/test/adaptor/TlsFindingsTest.kt"
+manual = "bindings/kotlin/docs/getting-started.html#inspect-configured-tls-findings"
+
 [parity_contract.open]
-swift = "Bind the owned certificate and SSL profile findings."
-java = "Bind the owned certificate and SSL profile findings."
-kotlin = "Bind the owned certificate and SSL profile findings."
 ruby = "Bind the owned certificate and SSL profile findings."
 tcl = "Bind the owned certificate and SSL profile findings."
 javascript = "Bind the owned certificate and SSL profile findings."

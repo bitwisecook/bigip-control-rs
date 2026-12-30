@@ -623,6 +623,9 @@ findings. For independent serving evidence, use the listener observation.
 · [C++](../../bindings/cpp/docs/index.md#inspect-configured-tls-findings)
 · [Go](../../bindings/go/docs/reference/adaptor/index.md#inspect-configured-tls-findings)
 · [Python](../../bindings/python/docs/reference/adaptor/index.md#inspect-configured-tls-findings)
+· [Swift](../../bindings/swift/docs/getting-started.md#inspect-configured-tls-findings)
+· [Java](../../bindings/java/docs/getting-started.md#inspect-configured-tls-findings)
+· [Kotlin](../../bindings/kotlin/docs/getting-started.md#inspect-configured-tls-findings)
 
 ### Read configured expiry
 

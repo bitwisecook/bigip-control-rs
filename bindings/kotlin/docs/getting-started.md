@@ -74,6 +74,24 @@ Kotlin. [Prepare checked stages](estate-stages.md) for direct device
 participants. Use a binding with ConfigSync and DNS traffic stages for the
 [HA and DNS rehearsal](../../../docs/guides/estate-deployment.md).
 
+## Inspect configured TLS findings
+
+Load the certificate file kind, both SSL profile kinds, their parents and any
+referenced custom cipher groups and rules. The two projections use the loaded
+view without sending requests. Readable entries retain their position in the
+certificate file. An SCF can name a file while leaving those details unread.
+
+```kotlin
+import io.github.bitwisecook.bigip.kotlin.adaptor.certificateFindings
+import io.github.bitwisecook.bigip.kotlin.adaptor.sslProfileFindings
+
+val certificates = view.certificateFindings
+val profiles = view.sslProfileFindings
+```
+
+The findings are owned Kotlin values. A null `postQuantumGroups` means
+unresolved. A known empty list means no group.
+
 ## Read configured certificate expiry
 
 Use the certificate-expiry extension on a view returned by a suspending load.
