@@ -404,6 +404,6 @@ source even if no count of missed events is available.
 
 The installed reference consumer still needs to adopt this API, qualify its
 actual transport and reconnect behaviour, and verify rotation with scoped
-rereads. C and C++ expose the reader in process and return evidence that
-can outlive the reader. Other language projections and browser delivery
+rereads. C, C++, Go and Python expose the reader in process and return
+evidence that can outlive the reader. Other language projections and browser delivery
 through a trusted host remain open.

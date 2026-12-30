@@ -627,6 +627,30 @@ on a device. The example uses two simulated peers.
    bigip_control.release.FULL
    bigip_control.release.ReleaseRecord
 
+Read audit and LTM log evidence
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Use a reader for one provisioned device and log file. The host verifies the
+origin and supplies newline-framed bytes with a timezone-aware receipt time.
+Feed at most 16 KiB per call. Collect typed hints from each batch, then use a
+fresh observation to establish the state of the affected object.
+
+.. code-block:: python
+
+   from datetime import datetime, timezone
+   from bigip_control.adaptor.logs import LogOrigin, LogReader, LogSource
+
+   reader = LogReader(LogOrigin(LogSource.AUDIT, "site", "machineId:lab", "21.1.0.4", "0.0.3"))
+   batch = reader.push(chunk, received_at=datetime.now(timezone.utc))
+
+For transport loss or rotation that interrupts continuity, call
+:meth:`~bigip_control.adaptor.logs.LogReader.interrupted` and reconcile the
+affected source. Resume with bytes at the start of a fresh record. Earlier
+batches retain their origin and receipt time.
+
+.. autoclass:: bigip_control.adaptor.logs.LogReader
+   :members:
+
 iRule profiling
 ~~~~~~~~~~~~~~~
 

@@ -19,6 +19,7 @@ mod fixture;
 mod interface;
 mod key;
 mod logout;
+mod logs;
 mod node;
 mod objects;
 mod observation;
@@ -54,6 +55,7 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<endpoint::Endpoint>()?;
     module.add_function(wrap_pyfunction!(key::pool, module)?)?;
     module.add_class::<key::PyKey>()?;
+    module.add_class::<logs::PyLogReader>()?;
     module.add_class::<observation::PyFieldState>()?;
     module.add_class::<observation::PyObservation>()?;
     module.add_class::<fixture::PyFixture>()?;

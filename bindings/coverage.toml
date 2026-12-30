@@ -5950,8 +5950,6 @@ scope = "Decode bounded newline-framed audit and LTM bytes from a provisioned me
 owner = "SDK observation integration"
 
 [parity_contract.open]
-go = "Expose scoped ingestion, verified origin and received time."
-python = "Expose scoped ingestion and typed hints and gaps."
 swift = "Expose incremental ingestion with native evidence types."
 java = "Expose bounded native ingestion and typed evidence through JNI."
 kotlin = "Expose native evidence and stream discontinuities in Kotlin."
@@ -5978,3 +5976,15 @@ symbol = "LogReader::push"
 source = "bindings/cpp/bigip/logs.hpp"
 fixture = "bindings/cpp/tests/transport/driver_test.cpp"
 manual = "bindings/cpp/docs/read-a-snapshot.html#read-audit-and-ltm-log-evidence"
+
+[parity_contract.bindings.go]
+symbol = "LogReader.Push"
+source = "bindings/go/adaptor/native/logs.go"
+fixture = "bindings/go/adaptor/native/logs_test.go"
+manual = "bindings/go/docs/reference/adaptor/native.html#read-audit-and-ltm-log-evidence"
+
+[parity_contract.bindings.python]
+symbol = "LogReader.push"
+source = "bindings/python/python/bigip_control/adaptor/logs.py"
+fixture = "bindings/python/tests/adaptor/test_logs.py"
+manual = "python-api/index.html#read-audit-and-ltm-log-evidence"

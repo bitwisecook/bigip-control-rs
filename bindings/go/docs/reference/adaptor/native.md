@@ -599,3 +599,26 @@ A `TmctlDriver` can participate in the driver order alongside REST or tmsh.
 `model.Draft.ResultView` gives the projected view, including edits that fail
 validation. `model.Draft.Preview` gives ordered steps or the reason they are
 blocked. Both work offline with an archive-backed view.
+
+## Read audit and LTM log evidence
+
+Use `native.NewLogReader` with the verified origin of the native file the host
+follows. Feed chunks of at most 16 KiB. The result owns its origin, receipt
+time and evidence, so it remains valid after `Close`.
+
+```go
+logs, err := native.NewLogReader(native.LogOrigin{
+    Source: native.LogAudit, Authority: "site", Member: "machineId:lab",
+    Version: "21.1.0.4", Build: "0.0.3",
+})
+if err != nil {
+    return err
+}
+defer logs.Close()
+batch, err := logs.Push(chunk, time.Now())
+```
+
+Use a fresh device read to establish state. After a disconnect, use
+`logs.Interrupted` to discard the partial record and obtain a gap. Reconcile
+the affected source before resuming at the beginning of a record. Receipt
+times are reported in UTC at millisecond precision.
