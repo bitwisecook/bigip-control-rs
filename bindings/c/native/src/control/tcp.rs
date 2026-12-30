@@ -6,24 +6,30 @@
 use std::{
     collections::BTreeSet,
     ffi::{CString, c_char},
+    net::SocketAddr,
+    time::Duration,
 };
 
 use bigip_control::{
     Class, DeviceIdentity, Problem,
+    files::Digest,
     model::{Address, Endpoint},
     stats::tmsh::{
         TcpConnection, TcpListenerOwnership, TcpListenerScope, TcpMatch, TcpOwnerScope, TcpSample,
         TcpTuple, TmshSamples,
     },
+    tls::serving::{ListenerProbe, observe_listener},
 };
 
-use crate::ffi::{Out, array};
+use crate::ffi::{Bytes, Out, array};
 
 use super::{
     call::{CallHandle, with_call_budget},
     connection::{ConnectionHandle, ProvidersHandle, connection},
     error::{ErrorOut, Outcome, borrowed, invalid, status, text},
     tls::Timestamp,
+    tls_handshake::{Handshake, inputs, sni_mode},
+    tls_inspection::{InspectionSummary, SocketEndpoint},
     value::text_in,
 };
 
@@ -115,6 +121,21 @@ pub struct IdentityView {
     member: *const c_char,
     version: *const c_char,
     build: *const c_char,
+}
+
+impl IdentityView {
+    /// # Safety
+    /// The caller keeps all three identity strings readable.
+    unsafe fn input(&self) -> Outcome<DeviceIdentity> {
+        // SAFETY: the C caller keeps the physical identity strings readable.
+        unsafe {
+            Ok(DeviceIdentity {
+                member: text_in(self.member, "member identity")?.into(),
+                version: text_in(self.version, "TMOS version")?.into(),
+                build: text_in(self.build, "TMOS build")?.into(),
+            })
+        }
+    }
 }
 
 struct IdentityHandle {
@@ -329,11 +350,7 @@ pub unsafe extern "C" fn bigip_connection_read_tcp(
         // SAFETY: C keeps all selected input strings readable.
         let (expected, query, scope) = unsafe {
             (
-                DeviceIdentity {
-                    member: text_in(expected.member, "member identity")?.into(),
-                    version: text_in(expected.version, "TMOS version")?.into(),
-                    build: text_in(expected.build, "TMOS build")?.into(),
-                },
+                expected.input()?,
                 TcpTuple {
                     client: query.client.input()?,
                     listener: query.listener.input()?,
@@ -399,3 +416,129 @@ pub extern "C" fn bigip_tcp_sample_get_row(
 
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_tcp_sample_free(_: Option<Box<SampleHandle>>) {}
+
+#[repr(C)]
+pub struct ListenerProbeInput {
+    endpoint: *const c_char,
+    verification_name: *const c_char,
+    sni: u32,
+    route_domain: u32,
+    ca_pem: Bytes,
+    leaf_sha256: Bytes,
+    timeout_ms: u64,
+}
+
+pub struct ListenerHandle {
+    handshake: Handshake,
+    local: SocketAddr,
+    local_ip: CString,
+    peer: SocketAddr,
+    peer_ip: CString,
+    tcp: SampleHandle,
+}
+
+#[repr(C)]
+pub struct ListenerSummary<'a> {
+    tls: InspectionSummary,
+    tcp: &'a SampleHandle,
+}
+
+/// # Safety
+/// Keep the selected probe, identity and scope strings and arrays readable for
+/// this call, including both counted buffers.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_connection_observe_tls_listener(
+    handle: Option<&ConnectionHandle>,
+    providers: Option<&ProvidersHandle>,
+    expected: Option<&IdentityView>,
+    scope: Option<&ScopeInput<'_>>,
+    probe: Option<&ListenerProbeInput>,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<ListenerHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let has_output = out.is_some();
+    status(out, error, || {
+        if !has_output {
+            return Err(invalid("missing TLS listener observation output slot"));
+        }
+        let expected = expected.ok_or_else(|| invalid("missing expected physical identity"))?;
+        let scope = scope.ok_or_else(|| invalid("missing TCP listener scope"))?;
+        let probe = probe.ok_or_else(|| invalid("missing TLS listener probe"))?;
+        with_call_budget(call, "TLS listener observation", |budget| {
+            // SAFETY: all selected strings and buffers remain readable during the call.
+            let (expected, scope, (endpoint, verification_name, authorities), pin) = unsafe {
+                (
+                    expected.input()?,
+                    scope.input()?,
+                    inputs(probe.endpoint, probe.verification_name, &probe.ca_pem)?,
+                    probe
+                        .leaf_sha256
+                        .readable()
+                        .map_err(|error| invalid(error.to_string()))?,
+                )
+            };
+            let Scope::Listener(listener) = scope else {
+                return Err(invalid(
+                    "TLS attribution requires an exact named listener scope",
+                ));
+            };
+            let leaf_pin = if pin.is_empty() {
+                None
+            } else {
+                Some(Digest::from_sha256(<[u8; 32]>::try_from(pin).map_err(
+                    |_| invalid("expected an empty leaf pin or a 32-byte SHA-256 digest"),
+                )?))
+            };
+            let carrier = connection(handle)?;
+            if let Some(providers) = providers {
+                providers.0.configure_connection(&carrier);
+            }
+            let result = observe_listener(
+                budget,
+                carrier,
+                ListenerProbe {
+                    endpoint,
+                    verification_name,
+                    sni: sni_mode(probe.sni)?,
+                    authorities: &authorities,
+                    timeout: Duration::from_millis(probe.timeout_ms),
+                    leaf_pin: leaf_pin.as_ref(),
+                    route_domain: probe.route_domain,
+                    expected,
+                    listener: &listener,
+                },
+            )?;
+            Ok(ListenerHandle {
+                handshake: Handshake::from_observation(result.handshake, probe.sni)?,
+                local: result.local,
+                local_ip: text(&result.local.ip().to_string()),
+                peer: result.peer,
+                peer_ip: text(&result.peer.ip().to_string()),
+                tcp: SampleHandle::from_sample(result.sample)?,
+            })
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_tls_listener_sample_get_summary<'a>(
+    sample: Option<&'a ListenerHandle>,
+    out: Out<'_, ListenerSummary<'a>>,
+) -> bool {
+    let (Some(sample), Some(out)) = (sample, out) else {
+        return false;
+    };
+    out.write(ListenerSummary {
+        tls: InspectionSummary {
+            local: SocketEndpoint::new(sample.local, &sample.local_ip),
+            peer: SocketEndpoint::new(sample.peer, &sample.peer_ip),
+            handshake: sample.handshake.summary(),
+        },
+        tcp: &sample.tcp,
+    });
+    true
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_tls_listener_sample_free(_: Option<Box<ListenerHandle>>) {}

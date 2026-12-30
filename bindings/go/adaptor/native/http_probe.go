@@ -126,7 +126,7 @@ func ProbeHTTP(request HTTPProbeRequest) (HTTPProbeEvidence, error) {
 		vantage: text(request.Vantage), scope_revision: text(request.ScopeRevision),
 		endpoint: text(request.Endpoint.String()), authority: text(request.Authority),
 		resource: text(request.Resource), http_host: text(request.Host),
-		ca_pem:     copyHTTPProbeBytes(&args, request.Trust.CAPEM),
+		ca_pem:     copyProbeBytes(&args, request.Trust.CAPEM),
 		timeout_ms: C.uint64_t(request.Timeout.Milliseconds()), protocol: C.uint32_t(request.Protocol),
 		method: C.uint32_t(request.Method), trust: C.BIGIP_HTTP_PROBE_TLS,
 	}
@@ -134,7 +134,7 @@ func ProbeHTTP(request HTTPProbeRequest) (HTTPProbeEvidence, error) {
 		input.trust = C.BIGIP_HTTP_PROBE_PLAIN
 	}
 	if request.Trust.LeafSHA256 != nil {
-		input.leaf_sha256 = copyHTTPProbeBytes(&args, request.Trust.LeafSHA256[:])
+		input.leaf_sha256 = copyProbeBytes(&args, request.Trust.LeafSHA256[:])
 	}
 	if args.err != nil {
 		return HTTPProbeEvidence{}, args.err
@@ -149,7 +149,7 @@ func ProbeHTTP(request HTTPProbeRequest) (HTTPProbeEvidence, error) {
 }
 
 // Runs through a struct containing C pointers only, even under cgo pointer checking.
-func copyHTTPProbeBytes(args *memory, source []byte) C.bigip_bytes {
+func copyProbeBytes(args *memory, source []byte) C.bigip_bytes {
 	if len(source) == 0 {
 		return C.bigip_bytes{}
 	}

@@ -767,6 +767,24 @@ and redirect statuses are returned as evidence. Transport and verification
 failures throw the corresponding `bigip::error`. The client sends one request,
 and an HTTP/3 failure does not open a TCP connection.
 
+## Attribute a live TLS socket to a native listener
+
+Use the protected `bigip::stats::TcpSampler` with the enrolled member.
+Pass a `TlsListenerProbe` containing the literal endpoint, verification
+name, explicit root PEM, SNI mode, reviewed route domain and timeout. The
+probe can also carry a leaf SHA-256 pin.
+
+```cpp
+const TcpListenerScope listener{"/Common/checkout", "/Common/192.0.2.2", std::nullopt};
+const auto evidence = sampler.observe_tls_listener(probe, listener, options);
+const auto &row = std::get<TcpConnection>(evidence.sample.result);
+```
+
+The result owns its handshake and actual socket addresses. The SDK reads the
+row while the verified socket is still open and throws a typed SDK error
+when the match is absent or ambiguous. Supply the reviewed owner for a
+floating address.
+
 ## Probe a serving TLS listener
 
 ```cpp

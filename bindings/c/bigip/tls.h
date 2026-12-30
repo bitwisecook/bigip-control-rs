@@ -68,7 +68,7 @@ typedef struct {
     uint32_t scope_id; /**< IPv6 interface scope ID, if present. */
 } bigip_tls_socket_endpoint;
 
-/** Addresses and handshake evidence from one verified, still-open connection. */
+/** Addresses and handshake evidence captured while one verified connection was open. */
 typedef struct {
     bigip_tls_socket_endpoint local; /**< The source address used by the client. */
     bigip_tls_socket_endpoint peer; /**< The destination reached by the client. */

@@ -127,6 +127,30 @@ owns its headers and records the observed protocol, peer and status. Inspect
 transport and verification failures with `errors.Is`. The duration covers the
 connection and complete headers. HTTP/3 failure never opens a TCP connection.
 
+## Attribute a live TLS socket to a native listener
+
+Use the protected native tmsh driver, expected member and exact listener
+scope. Set `TLSListenerProbe` with the literal `netip.AddrPort`, the reviewed
+route domain and `TLSHandshakeOptions`. Optional `LeafSHA256` pins the served
+leaf, and `Owner` on the listener selects floating ownership.
+
+```go
+listener := native.TCPListenerScope{
+    VirtualServer: "/Common/checkout",
+    VirtualAddress: "/Common/192.0.2.2",
+}
+evidence, err := driver.ObserveTLSListener(ctx, providers, member, listener, probe)
+if err != nil {
+    return err
+}
+fmt.Println(evidence.Handshake.VerifiedName, evidence.Sample.Connection)
+```
+
+The handshake and management reads share the probe timeout and any earlier
+context deadline. Cancellation is checked before the probe and during the
+management reads. A successful result owns the actual socket addresses and
+unique TCP row.
+
 ## Probe a serving TLS listener
 
 Use `native.ProbeTLSHandshake` with a literal `netip.AddrPort` and an explicit

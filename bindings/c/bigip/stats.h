@@ -5,12 +5,16 @@
 #define BIGIP_BINDING_STATS_H
 
 #include "control.h"
+#include "tls.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/** @file Exact TCP connection evidence through the native tmsh carrier. */
+/**
+ * @file
+ * @brief Exact TCP and TLS listener evidence through the native tmsh carrier.
+ */
 
 /** A literal IPv4 or IPv6 address, a port and an optional BIG-IP route domain. */
 typedef struct {
@@ -106,6 +110,46 @@ bool bigip_tcp_sample_get_summary(const bigip_tcp_sample *sample, bigip_tcp_samp
 bool bigip_tcp_sample_get_row(const bigip_tcp_sample *sample, bigip_tcp_connection_row *out);
 /** Releases the sample. NULL is safe. */
 void bigip_tcp_sample_free(bigip_tcp_sample *sample);
+
+
+/** Parameters for a verified TLS handshake and same-socket listener read. */
+typedef struct {
+    const char *endpoint; /**< Literal IPv4 or bracketed IPv6 endpoint with port. */
+    const char *verification_name; /**< DNS name verified in either SNI mode. */
+    uint32_t sni; /**< A bigip_tls_sni_mode value. */
+    uint32_t route_domain; /**< The reviewed BIG-IP route domain. */
+    bigip_bytes ca_pem; /**< Explicit PEM CA roots. */
+    bigip_bytes leaf_sha256; /**< Empty or the expected 32-byte leaf digest. */
+    uint64_t timeout_ms; /**< Positive limit for both handshake and reads. */
+} bigip_tls_listener_probe;
+
+/** Owns the handshake, actual socket addresses and the unique TCP row. */
+typedef struct bigip_tls_listener_sample bigip_tls_listener_sample;
+
+/** Borrowed views owned by a TLS listener sample. */
+typedef struct {
+    bigip_tls_inspection_summary tls; /**< Addresses and handshake of the observed socket. */
+    const bigip_tcp_sample *tcp; /**< Borrowed TCP sample. */
+} bigip_tls_listener_summary;
+
+/**
+ * Match one exact native TCP row before closing the verified TLS socket.
+ * Use a protected carrier and a local-only or floating listener scope with
+ * both full paths. An absent or ambiguous row withholds the result.
+ * The probe sends no application data. A non-NULL call can cap or cancel
+ * the management reads. Free successful output with
+ * bigip_tls_listener_sample_free().
+ */
+bigip_result bigip_connection_observe_tls_listener(const bigip_connection *connection,
+    const bigip_providers *providers, const bigip_tcp_identity *expected,
+    const bigip_tcp_scope *scope, const bigip_tls_listener_probe *probe,
+    const bigip_call *call, bigip_tls_listener_sample **out, bigip_error **error);
+
+/** Copy the summary's borrowed views. Keep the parent observation alive while using them. */
+bool bigip_tls_listener_sample_get_summary(const bigip_tls_listener_sample *sample,
+    bigip_tls_listener_summary *out);
+/** Free the complete observation, including its TCP sample. NULL is safe. */
+void bigip_tls_listener_sample_free(bigip_tls_listener_sample *sample);
 
 #ifdef __cplusplus
 }

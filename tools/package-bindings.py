@@ -289,6 +289,8 @@ def c_package(package, scratch, env):
         check_fault_table(folder, binary, env=env)
         build(f"tests/adaptor/tcp_sample_test.{extension}")
         run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py", binary, env=env)
+        build(f"tests/adaptor/tls_listener_test.{extension}")
+        run(sys.executable, ROOT / "bindings/tests/test_tls_listener_attribution.py", binary, env=env)
         build(f"tests/transport/http_probe_test.{extension}")
         run(sys.executable, ROOT / "bindings/tests/test_http_probe.py", binary, env=env)
         build(f"tests/transport/tls_handshake_test.{extension}")
@@ -373,6 +375,10 @@ def go_package(package, scratch, env):
                       'CGO_CFLAGS="-DRUN=$$" exec go test -run HeadersOfAnotherVersion ./adaptor/native',
                       env=installed_env)
     run("go", "test", f"{GO_MODULE}/adaptor/native", cwd=consumer, env=installed_env)
+    listener = scratch / "go-tls-listener"
+    shutil.copytree(BINDING / "go/internal/test/tlslistener", consumer / "tlslistener")
+    run("go", "build", "-o", listener, "./tlslistener", cwd=consumer, env=installed_env)
+    run(sys.executable, ROOT / "bindings/tests/test_tls_listener_attribution.py", listener, env=env)
     client = scratch / "go-sdk-smoke"
     run("go", "build", "-o", client, ".", cwd=consumer, env=go_env)
     assert_response(run(client, request_file(scratch), cwd=consumer, env=dict(go_env, PATH=""), capture=True))

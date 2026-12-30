@@ -71,6 +71,25 @@ func (driver TmshDriver) readTCP(ctx context.Context, providers Providers, expec
 		return TCPSample{}, err
 	}
 	args := &memory{}
+	scope := args.tcpScope(selected, kind)
+	identity := args.tcpIdentity(expected)
+	tuple := C.bigip_tcp_tuple{
+		client:   args.tcpEndpoint(query.Client),
+		listener: args.tcpEndpoint(query.Listener),
+	}
+	raw, err := wait(ctx, nil, args, func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_connection_read_tcp((*C.bigip_connection)(connection), held, &identity, &tuple, &scope, call,
+			(**C.bigip_tcp_sample)(unsafe.Pointer(out)), problem)
+	})
+	if err != nil {
+		return TCPSample{}, err
+	}
+	sample := (*C.bigip_tcp_sample)(raw)
+	defer C.bigip_tcp_sample_free(sample)
+	return copyTCPSample(sample)
+}
+
+func (args *memory) tcpScope(selected TCPListenerScope, kind C.uint32_t) C.bigip_tcp_scope {
 	scope := C.bigip_tcp_scope{kind: kind}
 	if kind == C.BIGIP_TCP_SCOPE_LOCAL_LISTENER || kind == C.BIGIP_TCP_SCOPE_FLOATING_LISTENER {
 		scope.virtual_server = args.text(string(selected.VirtualServer), "virtual server")
@@ -89,25 +108,15 @@ func (driver TmshDriver) readTCP(ctx context.Context, providers Providers, expec
 			member_count: C.size_t(len(members)),
 		}
 	}
-	identity := C.bigip_tcp_identity{
+	return scope
+}
+
+func (args *memory) tcpIdentity(expected profile.DeviceIdentity) C.bigip_tcp_identity {
+	return C.bigip_tcp_identity{
 		member:  args.text(expected.Member, "physical member"),
 		version: args.text(expected.Version, "TMOS version"),
 		build:   args.text(expected.Build, "TMOS build"),
 	}
-	tuple := C.bigip_tcp_tuple{
-		client:   args.tcpEndpoint(query.Client),
-		listener: args.tcpEndpoint(query.Listener),
-	}
-	raw, err := wait(ctx, nil, args, func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
-		return C.bigip_connection_read_tcp((*C.bigip_connection)(connection), held, &identity, &tuple, &scope, call,
-			(**C.bigip_tcp_sample)(unsafe.Pointer(out)), problem)
-	})
-	if err != nil {
-		return TCPSample{}, err
-	}
-	sample := (*C.bigip_tcp_sample)(raw)
-	defer C.bigip_tcp_sample_free(sample)
-	return copyTCPSample(sample)
 }
 
 func (args *memory) tcpEndpoint(value model.Destination) C.bigip_tcp_endpoint {

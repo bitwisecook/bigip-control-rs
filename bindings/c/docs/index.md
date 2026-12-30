@@ -1007,6 +1007,31 @@ you need after freeing it. The call completes after response headers and
 preserves HTTP error and redirect statuses. It makes a single request and an
 HTTP/3 failure does not open a TCP connection.
 
+## Attribute a live TLS socket to a native listener
+
+Use `bigip_connection_observe_tls_listener` with a protected management
+connection, the expected physical member and a local-only or floating
+`bigip_tcp_scope`. Fill a `bigip_tls_listener_probe` with the literal endpoint,
+verification name, SNI mode, explicit CA roots, route domain, and timeout in
+milliseconds. The optional leaf pin is a 32-byte SHA-256 digest.
+
+```c
+bigip_tls_listener_sample *sample = NULL;
+if (bigip_connection_observe_tls_listener(connection, providers, &member,
+        &listener, &probe, call, &sample, &error) == BIGIP_SUCCEEDED) {
+    bigip_tls_listener_summary summary;
+    if (bigip_tls_listener_sample_get_summary(sample, &summary)) {
+        print_evidence(&summary.tls.handshake, summary.tcp);
+    }
+    bigip_tls_listener_sample_free(sample);
+}
+```
+
+The summary borrows the handshake, actual socket addresses and TCP sample
+from the observation. Free the parent after using those views. The SDK
+closes the socket before returning and withholds an observation if it cannot
+establish one exact row within the budget.
+
 ## Probe a serving TLS listener
 
 Call `bigip_tls_probe_handshake()` from `bigip/tls.h` with a literal socket

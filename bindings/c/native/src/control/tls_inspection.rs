@@ -30,14 +30,14 @@ const MAX_IO: usize = 64 * 1024;
 static NEXT_TOKEN: AtomicU64 = AtomicU64::new(1);
 
 #[repr(C)]
-struct SocketEndpoint {
+pub(super) struct SocketEndpoint {
     ip: *const c_char,
     port: u16,
     scope_id: u32,
 }
 
 impl SocketEndpoint {
-    fn new(address: SocketAddr, ip: &std::ffi::CStr) -> Self {
+    pub(super) fn new(address: SocketAddr, ip: &std::ffi::CStr) -> Self {
         Self {
             ip: ip.as_ptr(),
             port: address.port(),
@@ -51,9 +51,9 @@ impl SocketEndpoint {
 
 #[repr(C)]
 pub struct InspectionSummary {
-    local: SocketEndpoint,
-    peer: SocketEndpoint,
-    handshake: HandshakeSummary,
+    pub(super) local: SocketEndpoint,
+    pub(super) peer: SocketEndpoint,
+    pub(super) handshake: HandshakeSummary,
 }
 
 pub(super) type Inspect = unsafe extern "C" fn(*mut c_void, u64, *const InspectionSummary) -> bool;
