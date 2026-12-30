@@ -15,6 +15,25 @@ the error fields, an uncertain commit and a wait that stops.
 [para]
 [uri ../bindings/tcl/docs/getting-started.html {Run the offline Tcl exercises}]
 to read saved TLS evidence, recover a fixture commit and rehearse checkout publication.
+[section {Read audit and LTM log evidence}]
+Use a [uri LogReader.html {log reader}] for one verified member and native
+log file. Supply ordered chunks of up to 16 KiB from a binary channel.
+Use the host receipt time in Unix milliseconds.
+[example {
+set reader [::bigip::adaptor::LogReader new ltm $authority $member $version $build]
+try {
+    set batch [$reader push $bytes $receivedAtMs]
+} finally {
+    $reader destroy
+}
+}]
+The returned dictionary contains [const origin], [const received_at_ms]
+and a list of [const evidence] dictionaries. The entries retain their values
+after the reader is destroyed. Each entry has a [const kind] and may carry
+an exact pool path or member identifier.
+[para]
+Call [method interrupted] after losing continuity, reconcile the affected
+source, and resume at a fresh record boundary.
 [section {Front door}]
 Open an adaptor with [method open], then use [method device] to select the
 authority. [method load] reads objects into a view. A saved archive gives

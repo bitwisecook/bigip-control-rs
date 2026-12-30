@@ -404,7 +404,16 @@ source even if no count of missed events is available.
 
 The installed reference consumer still needs to adopt this API, qualify its
 actual transport and reconnect behaviour, and verify rotation with scoped
-rereads. C, C++, Go, Python, Node.js, Java, Kotlin, Swift and Ruby expose the
-reader in process. The portable Wasm reader parses bytes supplied by a
-trusted host. All retain owned evidence after closing the reader. The Tcl
-projection and qualification of live host delivery are open.
+rereads. C, C++, Go, Python, Node.js, Java, Kotlin, Swift, Ruby and Tcl expose
+the reader in process. The portable Wasm reader parses bytes supplied by a
+trusted host. All retain owned evidence after closing the reader. Live
+host delivery and rotation still need qualification.
+
+The [reference agent's log ingest](https://github.com/bitwisecook/bigip-agent/blob/1fe180cbed567f7b09c5e81fca5f479a3567228d/src/logs.rs)
+still accepts mixed audit and LTM files over SSH and framed syslog input.
+For adoption, bind each SDK reader to a verified member and a provisioned
+native file before feeding bytes. Keep syslog framing in the host, including
+octet counts, and carry malformed or discarded frames forward as gaps. Keep
+the agent's node and DNS health, failover, and configuration load and save
+signals available on their current paths. Verify that reconnect and rotation
+trigger reconciliation before cached health or configuration can be reused.

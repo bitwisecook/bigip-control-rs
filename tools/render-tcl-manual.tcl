@@ -81,6 +81,17 @@ foreach class [lsort -command {apply {{a b} {string compare [namespace tail $a] 
 [uri index.html {TclOO manual and examples}]
 } $name $class]
     switch -- $name {
+        LogReader {
+            append page {[para]
+Start at a fresh record boundary on the verified member. Pass ordered
+binary chunks to [method push]. A rejected chunk consumes no bytes.
+[para]
+A batch carries the verified origin, host receipt time and structured
+evidence. The returned dictionary is independent of the reader. Use
+[method interrupted] after losing continuity and reconcile the affected
+source. Use [method destroy] to release the native reader.
+}
+        }
         Device {
             append page {[para]
 Select an authority with [uri Adaptor.html#device {adaptor device}]. The lookup does no I/O.
@@ -206,6 +217,10 @@ stays available after the transaction is destroyed.
 [list_begin definitions]
 }
     switch -- $name {
+        LogReader {
+            append page {[call [cmd ::bigip::adaptor::LogReader] [method new] [arg source] [arg authority] [arg member] [arg version] [arg build]]
+}
+        }
         BashDriver {
             append page {[call [cmd ::bigip::BashDriver] [method new] [arg ssh]]
 }

@@ -22,6 +22,7 @@
 #include <string.h>
 
 #include "../../c/bigip/control.h"
+#include "../../c/bigip/logs.h"
 #include "../../c/bigip/model.h"
 
 #if TCL_MAJOR_VERSION < 9
@@ -30,7 +31,7 @@ typedef int Tcl_Size;
 
 #define STATE_KEY "bigip::adaptor"
 
-typedef enum { ADAPTOR, DEVICE, TRANSACTION, RUN, PREPARED, OUTCOME, FIXTURE, CONNECTION, DRIVER, VIEW, BASH_DRIVER } Type;
+typedef enum { ADAPTOR, DEVICE, TRANSACTION, RUN, PREPARED, OUTCOME, FIXTURE, CONNECTION, DRIVER, VIEW, BASH_DRIVER, LOG_READER } Type;
 
 typedef struct Handle {
     Type type;
@@ -146,6 +147,11 @@ Tcl_Obj *add_handle(State *state, Type type, void *pointer, Handle *parent);
 Handle *get_handle(Tcl_Interp *interp, State *state, Tcl_Obj *name, Type type);
 void delete_state(ClientData data, Tcl_Interp *interp);
 int cmd_free(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+
+/* Native log evidence, in logs.c. */
+int cmd_log_open(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_log_push(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_log_interrupted(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 
 /* Texts, values and keys, in value.c. */
 void *arena_alloc(Arena *arena, size_t size);

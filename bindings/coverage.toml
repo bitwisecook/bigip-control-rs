@@ -5949,9 +5949,6 @@ rust = "rust:logs::LogReader"
 scope = "Decode bounded newline-framed audit and LTM bytes from a provisioned member, produce structured hints and preserve stream gaps for reconciliation."
 owner = "SDK observation integration"
 
-[parity_contract.open]
-tcl = "Expose scoped incremental ingestion through the native package."
-
 [parity_contract.bindings.rust]
 symbol = "LogReader"
 source = "crates/adaptor/src/logs.rs"
@@ -6017,6 +6014,12 @@ symbol = "LogReader#push"
 source = "bindings/ruby/lib/bigip/adaptor/logs.rb"
 fixture = "bindings/ruby/test/adaptor/logs_test.rb"
 manual = "ruby-api/BigIP/Adaptor/LogReader.html"
+
+[parity_contract.bindings.tcl]
+symbol = "LogReader push"
+source = "bindings/tcl/adaptor/logs.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-logs.tcl"
+manual = "tcl-api/LogReader.html#push"
 
 [parity_contract.bindings.wasm]
 symbol = "openLogReader(origin, module)"
