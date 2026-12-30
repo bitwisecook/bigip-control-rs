@@ -13,6 +13,13 @@ from bigip_control.tls_rollout import ConfiguredInventory, HandshakeProof, Rollo
 
 def __getattr__(name: str) -> Any: ...
 
+_TCPRecord = tuple[
+    tuple[str, str, str], tuple[Endpoint, Endpoint], int, Literal["absent", "unique", "ambiguous"], int,
+    tuple[tuple[Endpoint, Endpoint], Endpoint | None, Endpoint | None] | None,
+]
+_TLSObservation = tuple[str, str, str, int, bytes, bytes]
+_SocketAddress = tuple[str, int, int]
+
 def read_tcp_connection(
     driver: TmshDriver,
     expected: tuple[str, str, str],
@@ -22,10 +29,23 @@ def read_tcp_connection(
     listener: tuple[str, str] | None = None,
     providers: Providers | None = None,
     timeout: float | None = None,
-) -> tuple[
-    tuple[str, str, str], tuple[Endpoint, Endpoint], int, Literal["absent", "unique", "ambiguous"], int,
-    tuple[tuple[Endpoint, Endpoint], Endpoint | None, Endpoint | None] | None,
-]: ...
+) -> _TCPRecord: ...
+
+def observe_tls_listener(
+    driver: TmshDriver,
+    expected: tuple[str, str, str],
+    listener: tuple[str, str],
+    *,
+    endpoint: str,
+    verification_name: str,
+    sni: str,
+    ca_pem: bytes,
+    timeout_ms: int,
+    route_domain: int,
+    owner: tuple[str, str, Sequence[str]] | None = None,
+    leaf_sha256: bytes | None = None,
+    providers: Providers | None = None,
+) -> tuple[_TLSObservation, _SocketAddress, _SocketAddress, _TCPRecord]: ...
 
 def inventory_rest(
     driver: Any, authority: str, kind: str, partition: str, fields: list[str], page_size: int,

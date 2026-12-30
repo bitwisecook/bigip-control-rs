@@ -7370,3 +7370,45 @@ symbol = "importHTTPProbeEvidence"
 source = "bindings/js/browser-http-probe.mts"
 fixture = "bindings/wasm/test/adaptor/http-probe.mjs"
 manual = "bindings/wasm/README.html#import-native-http-probe-evidence"
+
+[[parity_contract]]
+id = "adaptor.tls-listener-attribution"
+layer = "Adaptor"
+rust = "rust:tls::serving::observe_listener"
+scope = "Collect a verified handshake and one protected TCP row while the same TLS socket remains open, checking the reviewed physical member, listener and ownership."
+owner = "SDK transport integration"
+
+[parity_contract.bindings.rust]
+symbol = "tls::serving::observe_listener"
+source = "crates/control/src/tls/serving.rs"
+fixture = "bindings/tests/test_tls_listener_attribution.py"
+manual = "docs/design/agent-sdk-acceptance.html#verify-the-exact-listener-binding"
+
+[parity_contract.bindings.python]
+symbol = "bigip_control.adaptor.tcp.observe_tls_listener"
+source = "bindings/python/python/bigip_control/adaptor/tcp.py"
+fixture = "bindings/python/tests/adaptor/test_tls_listener_fixture.py"
+manual = "python-api/api/bigip_control.adaptor.tcp.observe_tls_listener.html#bigip_control.adaptor.tcp.observe_tls_listener"
+
+[parity_contract.bindings.javascript]
+symbol = "TmshDriver.captureTLSListener"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/installed/tls-listener-receipt.mjs"
+manual = "bindings/js/README.html#attribute-a-live-tls-socket-to-a-native-listener"
+
+[parity_contract.bindings.typescript]
+symbol = "TmshDriver.captureTLSListener"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/installed/tls-listener-receipt.mjs"
+manual = "bindings/js/README.html#attribute-a-live-tls-socket-to-a-native-listener"
+
+[parity_contract.open]
+c = "Expose same-socket observation through the existing native ABI."
+cpp = "Bind the typed native result, including owned certificate and TCP endpoints."
+go = "Bind the typed native result and propagate context cancellation."
+ruby = "Expose the native observation using Ruby types and SDK errors."
+swift = "Bind the native observation to a typed Swift result."
+java = "Expose and verify the native observation through JNI."
+kotlin = "Expose the JNI observation with coroutine cancellation."
+tcl = "Expose the native observation and projected receipt through the Tcl extension."
+wasm = "Native TLS sockets and tmsh collection require an authorized host. Import and verify its combined receipt with readHostedTLSListener."

@@ -262,6 +262,39 @@ SDK error. The optional timeout is the synchronous wait limit in seconds.
 [Native Python fixture client](../../../tests/adaptor/test_tcp_evidence.py) ·
 [Listener binding contract](../../../../../docs/design/agent-sdk-acceptance.md#verify-the-exact-listener-binding)
 
+## Attribute a live TLS socket to a native listener
+
+Call `observe_tls_listener` with the protected management driver, enrolled
+physical member and exact listener paths. The verified socket stays open
+through the TCP query and the surrounding identity and listener checks.
+The same timeout bounds the handshake and management reads.
+
+```python
+from datetime import timedelta
+from bigip_control.adaptor.tcp import TCPListenerScope, observe_tls_listener
+from bigip_control.transport.tls import SniMode
+
+observation = observe_tls_listener(
+    driver,
+    enrolled,
+    TCPListenerScope("/Common/checkout", "/Common/192.0.2.2"),
+    endpoint="192.0.2.2:443",
+    verification_name="checkout.example",
+    sni=SniMode.SEND,
+    ca_pem=serving_ca_pem,
+    timeout=timedelta(seconds=3),
+    route_domain=0,
+    providers=providers,
+)
+print(observation.handshake.verified_name, observation.sample.connection)
+```
+
+The result owns its TLS leaf, actual socket addresses and unique TCP row.
+Use `SniMode.OMIT` to exercise the default profile and keep an explicit
+verification name. Include the reviewed owner scope for a floating address.
+An absent or ambiguous tuple raises `IntegrityError`. Verify application
+selection separately if several virtuals use the same endpoint.
+
 ## Verify a fleet TLS rollout
 
 Use `bigip_control.tls_rollout.verify_rollout` with the reviewed issuance,

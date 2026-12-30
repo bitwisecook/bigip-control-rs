@@ -27,7 +27,7 @@ use crate::{
 };
 
 const MAX_IO: usize = 64 * 1024;
-type Address = (String, u16, u32);
+pub(super) type Address = (String, u16, u32);
 
 struct Active {
     connection: NonNull<c_void>,
@@ -158,7 +158,7 @@ fn io_problem(kind: io::ErrorKind) -> Error {
     }
 }
 
-fn address(socket: SocketAddr) -> Address {
+pub(super) fn address(socket: SocketAddr) -> Address {
     let scope = match socket {
         SocketAddr::V4(_) => 0,
         SocketAddr::V6(v6) => v6.scope_id(),

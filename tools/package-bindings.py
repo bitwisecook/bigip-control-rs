@@ -889,6 +889,8 @@ def python_package(package, scratch, env):
         BINDING / "python/tests/adaptor/test_tcp_evidence.py", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_tls_inspection.py", python,
         BINDING / "python/tests/transport/tls_inspection_fixture.py", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_tls_listener_attribution.py", python,
+        BINDING / "python/tests/adaptor/test_tls_listener_fixture.py", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_http_probe.py", python,
         BINDING / "python/tests/transport/http_probe_fixture.py", env=env)
 

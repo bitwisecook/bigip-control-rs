@@ -859,6 +859,19 @@ to check only the tuple and physical identity.
    bigip_control.adaptor.tcp.TCPMatch
    bigip_control.adaptor.tcp.TCPSample
 
+Associate a verified TLS handshake with the exact TCP row on the same socket
+using :func:`bigip_control.adaptor.tcp.observe_tls_listener`. Supply the
+physical member, reviewed listener, route domain and explicit TLS roots.
+The result holds the actual local and peer socket addresses and the owned
+sample. A single timeout covers the handshake and management evidence.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.adaptor.tcp.observe_tls_listener
+   bigip_control.adaptor.tcp.TLSListenerObservation
+
 Connection table
 ~~~~~~~~~~~~~~~~
 

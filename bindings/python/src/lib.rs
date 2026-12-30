@@ -120,6 +120,7 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     tls_inspection::register(module)?;
     http_probe::register(module)?;
     module.add_function(wrap_pyfunction!(tcp::read_tcp_connection, module)?)?;
+    module.add_function(wrap_pyfunction!(tcp::observe_tls_listener, module)?)?;
     tls_rollout::register(module)?;
     Ok(())
 }
