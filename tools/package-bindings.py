@@ -742,6 +742,8 @@ console.log(invoke({json.dumps(REQUEST)}));"""
             env=dict(env, PATH=""))
         run(Path(node_executable).resolve(), BINDING / "wasm/test/adaptor/tls-handshake.mjs", entry, browser,
             ROOT / "fixtures/tls/www.crt", env=dict(env, PATH=""))
+        run(Path(node_executable).resolve(), BINDING / "wasm/test/adaptor/tls-listener.mjs", entry, browser,
+            ROOT / "fixtures/tls/www.crt", env=dict(env, PATH=""))
         run("node", BINDING / "wasm/test/adaptor/commit.mjs", entry, env=env)
         estate_example = installed / "package/estate-example.mjs"
         shutil.copy(BINDING / "wasm/examples/estate/estate.mjs", estate_example)
@@ -799,6 +801,11 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         for mode in ("async", "sync"):
             run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", "--portable",
                 shutil.which("node"), handshake_receipt, mode, cwd=consumer, env=env)
+        listener_receipt = consumer / "tls-listener-receipt.mjs"
+        shutil.copy(BINDING / "js/test/installed/tls-listener-receipt.mjs", listener_receipt)
+        for mode in ("async", "sync"):
+            run(sys.executable, ROOT / "bindings/tests/test_tls_listener_attribution.py",
+                shutil.which("node"), listener_receipt, mode, cwd=consumer, env=env)
         inspection = consumer / "tls-inspection.mjs"
         shutil.copy(BINDING / "js/test/installed/tls-inspection.mjs", inspection)
         for mode in ("async", "sync"):

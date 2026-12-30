@@ -294,3 +294,8 @@ export type { HostedTLSHandshake, TLSHandshakeEvidence } from "./browser-tls-han
 export { reviewTLSHandshake } from "./transport/tls-handshake-receipt.mjs";
 export type { TLSHandshakeReceipt, TLSHandshakeReview, TLSHandshakeSelection, TLSHandshakeTarget }
   from "./transport/tls-handshake-receipt.mjs";
+
+export { reviewTLSListener } from "./driver/tls-listener-receipt.mjs";
+export type { TLSListenerBinding, TLSListenerReceipt, TLSListenerReview, TLSListenerSelection } from "./driver/tls-listener-receipt.mjs";
+export { importTLSListenerEvidence, readHostedTLSListener } from "./browser-tls-listener.mjs";
+export type { HostedTLSListener, TLSListenerEvidence } from "./browser-tls-listener.mjs";

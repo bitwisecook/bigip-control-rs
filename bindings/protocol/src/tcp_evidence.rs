@@ -13,12 +13,21 @@ use serde_json::Value;
 
 use crate::Failure;
 
-#[derive(Deserialize, PartialEq)]
+#[derive(Clone, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
-struct Identity {
+pub(crate) struct Identity {
     member: String,
     version: String,
     build: String,
+}
+
+impl Identity {
+    pub(crate) fn validate(&self) -> Result<(), Failure> {
+        for value in [&self.member, &self.version, &self.build] {
+            label(value)?;
+        }
+        Ok(())
+    }
 }
 
 impl From<Identity> for bigip_control::DeviceIdentity {
@@ -51,9 +60,9 @@ impl ExactEndpoint {
     }
 }
 
-#[derive(Deserialize, PartialEq)]
+#[derive(Deserialize, serde::Serialize, PartialEq)]
 #[serde(deny_unknown_fields)]
-struct Owner {
+pub(crate) struct Owner {
     group: String,
     local: String,
     members: Vec<String>,
@@ -74,7 +83,7 @@ impl Owner {
         Ok(scope)
     }
 
-    fn validate(&self) -> Result<TcpOwnerScope, Failure> {
+    pub(crate) fn validate(&self) -> Result<TcpOwnerScope, Failure> {
         label(&self.group)?;
         label(&self.local)?;
         if self.members.len() > 256 {
@@ -155,13 +164,7 @@ impl Request {
     }
 
     fn validate(&self) -> Result<TcpTuple, Failure> {
-        for value in [
-            &self.expected.member,
-            &self.expected.version,
-            &self.expected.build,
-        ] {
-            label(value)?;
-        }
+        self.expected.validate()?;
         let query = self.query();
         query.validate()?;
         match &self.scope {
@@ -238,7 +241,7 @@ enum Match {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Sample {
+pub(crate) struct Sample {
     device: Identity,
     query: RowTuple,
     observed_at_unix_ns: String,
@@ -325,35 +328,52 @@ pub(crate) fn verify(input: Value) -> Result<Value, Failure> {
             "the TCP receipt differs from the reviewed scope",
         ));
     }
-    let sample = receipt.sample;
-    if sample.device != selection.request.expected || sample.query.tuple()? != query {
-        return Err(mismatched(
-            "the sample differs from the reviewed physical member or tuple",
-        ));
+    receipt
+        .sample
+        .check(&selection.request.expected, query, window)?;
+    Ok(Value::Null)
+}
+
+impl Sample {
+    pub(crate) fn is_unique(&self) -> bool {
+        matches!(self.result, Match::Unique { count: 1, .. })
     }
-    if !window.contains(&time(&sample.observed_at_unix_ns)?) {
-        return Err(mismatched(
-            "the TCP sample is outside the reviewed time window",
-        ));
-    }
-    match sample.result {
-        Match::Absent { count: 0 } | Match::Ambiguous { count: 2..=65_536 } => {}
-        Match::Unique {
-            count: 1,
-            connection,
-        } if query.matches_row(connection.client_side.tuple()?) => {
-            if let Some(value) = connection.translated_source {
-                endpoint(&value)?;
-            }
-            if let Some(value) = connection.origin {
-                endpoint(&value)?;
-            }
-        }
-        _ => {
+
+    pub(crate) fn check(
+        self,
+        expected: &Identity,
+        query: TcpTuple,
+        window: std::ops::RangeInclusive<u128>,
+    ) -> Result<(), Failure> {
+        if &self.device != expected || self.query.tuple()? != query {
             return Err(mismatched(
-                "the TCP count or row does not confirm the sample",
+                "the sample differs from the reviewed physical member or tuple",
             ));
         }
+        if !window.contains(&time(&self.observed_at_unix_ns)?) {
+            return Err(mismatched(
+                "the TCP sample is outside the reviewed time window",
+            ));
+        }
+        match self.result {
+            Match::Absent { count: 0 } | Match::Ambiguous { count: 2..=65_536 } => {}
+            Match::Unique {
+                count: 1,
+                connection,
+            } if query.matches_row(connection.client_side.tuple()?) => {
+                if let Some(value) = connection.translated_source {
+                    endpoint(&value)?;
+                }
+                if let Some(value) = connection.origin {
+                    endpoint(&value)?;
+                }
+            }
+            _ => {
+                return Err(mismatched(
+                    "the TCP count or row does not confirm the sample",
+                ));
+            }
+        }
+        Ok(())
     }
-    Ok(Value::Null)
 }

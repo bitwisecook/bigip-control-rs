@@ -578,12 +578,22 @@ default. [F5 virtual server reference](https://docs.f5.com/cli/tmsh-reference/16
 [F5 virtual address reference](https://docs.f5.com/cli/tmsh-reference/16.0.0/modules/ltm/ltm_virtual-address/) ·
 [F5 partition reference](https://clouddocs.f5.com/cli/tmsh-reference/v16/modules/auth/auth_partition.html)
 
-The caller holds the verified TLS socket open, accounts for translation
-before BIG-IP, and verifies the selector separately. Several virtuals
-can share an endpoint and differ by source or ingress VLAN. The tuple
-alone cannot identify which of those virtuals handled the socket. The
-recorded fixtures use the scoped read carrier; actual TMOS response shapes
-and the Device Operations consumer transition still need live qualification.
+Use `bigip_control::tls::serving::observe_listener` to capture a verified
+handshake and a unique TCP row while the same socket stays open. It derives
+the client-side tuple from the socket endpoints and the reviewed route domain.
+Protected management reads check the named listener, physical member and
+ownership under the socket deadline and caller cancellation. The Node.js
+driver collects the combined receipt, and the browser SDK verifies it against
+the same reviewed scope.
+[Node.js collection](../../bindings/js/README.md#attribute-a-live-tls-socket-to-a-native-listener)
+· [Browser verification](../../bindings/wasm/README.md#attribute-a-verified-tls-socket-to-a-listener)
+
+Account for address translation before BIG-IP and verify the selector
+separately. Several virtuals can share an endpoint and differ by source or
+ingress VLAN. The tuple alone cannot identify which virtual handled the socket.
+The controlled fixture uses a real TLS socket with simulated management
+replies. Actual TMOS response shapes and the Device Operations consumer
+transition still need live qualification.
 
 ### Read configured expiry
 

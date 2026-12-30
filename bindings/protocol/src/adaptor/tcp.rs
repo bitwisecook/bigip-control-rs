@@ -22,7 +22,7 @@ fn tuple(value: TcpTuple) -> Value {
     json!({ "client": value.client.to_string(), "listener": value.listener.to_string() })
 }
 
-fn unix_nanos(time: SystemTime) -> String {
+pub(crate) fn unix_nanos(time: SystemTime) -> String {
     let magnitude = |duration: std::time::Duration| {
         i128::from(duration.as_secs()) * 1_000_000_000 + i128::from(duration.subsec_nanos())
     };
@@ -62,6 +62,10 @@ pub(crate) fn read(
         ReadScope::Owner(owner) => sample.owned_tcp_connection(call, query, &owner)?,
         ReadScope::Listener(listener) => sample.listener_tcp_connection(call, query, &listener)?,
     };
+    Ok(sample_value(answer))
+}
+
+pub(crate) fn sample_value(answer: bigip_control::stats::tmsh::TcpSample) -> Value {
     let result = match answer.result {
         TcpMatch::Absent => json!({ "match": "absent", "count": 0 }),
         TcpMatch::Ambiguous { count } => json!({ "match": "ambiguous", "count": count }),
@@ -75,12 +79,12 @@ pub(crate) fn read(
             },
         }),
     };
-    Ok(json!({
+    json!({
         "device": answer.device,
         "query": tuple(answer.query),
         "observed_at_unix_ns": unix_nanos(answer.observed_at),
         "result": result,
-    }))
+    })
 }
 
 #[cfg(test)]

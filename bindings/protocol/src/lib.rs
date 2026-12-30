@@ -51,6 +51,7 @@ pub use read_error::ReadError;
 pub mod run_review;
 pub mod secret;
 pub mod statistics;
+mod tls_attribution;
 mod tls_handshake;
 mod tls_rollout;
 pub mod workload_status;
@@ -371,6 +372,9 @@ pub fn invoke_over_driver(
                 operation == "tmsh_tcp_receipt",
             );
         }
+        if operation == "tmsh_tls_listener_receipt" {
+            return tls_attribution::capture(input, driver, providers, gate.read_call());
+        }
         let transport = match Wire::of(driver, providers, gate)? {
             Wire::Ssh(ssh, gate) => {
                 return driver::tmsh::over_ssh(
@@ -464,6 +468,8 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
     match operation {
         "endpoint_parse" => endpoint_projection(input),
         "tls_verify_rollout" => tls_rollout::verify(input),
+        "tls_listener_review" => tls_attribution::review(input),
+        "tls_listener_verify" => tls_attribution::verify(input),
         "tls_handshake_review" => tls_handshake::review(input),
         "tls_handshake_verify" => tls_handshake::verify(input),
         #[cfg(not(target_family = "wasm"))]
@@ -548,6 +554,7 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
         | "tmsh_read"
         | "tmsh_tcp_connection"
         | "tmsh_tcp_receipt"
+        | "tmsh_tls_listener_receipt"
         | "tmsh_change" => Err(Failure::invalid(format!("{operation} needs a driver"))),
         _ => Err(Failure::new(
             Code::UnknownOperation,

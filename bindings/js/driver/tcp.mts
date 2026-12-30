@@ -50,11 +50,11 @@ export interface TCPSample {
   readonly result: TCPMatch;
 }
 
-type WireOwner = { group: string; local: string; members: readonly string[] };
+export type TCPWireOwner = Readonly<{ group: string; local: string; members: readonly string[] }>;
 type WireScope =
   | { kind: "exact" }
-  | { kind: "owner"; owner: WireOwner }
-  | { kind: "listener"; virtual_server: string; virtual_address: string; owner: WireOwner | null };
+  | { kind: "owner"; owner: TCPWireOwner }
+  | { kind: "listener"; virtual_server: string; virtual_address: string; owner: TCPWireOwner | null };
 
 type WireEndpoint = Readonly<{ ip: string; route_domain: number; port: number }>;
 
@@ -66,7 +66,7 @@ export interface TCPWireRequest {
   readonly scope: WireScope;
 }
 
-const wireOwner = (scope: TCPOwnerScope): WireOwner => ({
+const wireOwner = (scope: TCPOwnerScope): TCPWireOwner => ({
   group: String(scope.group),
   local: String(scope.local),
   members: scope.members.map(String),
@@ -94,7 +94,7 @@ export function tcpRequest(expected: DeviceIdentity, query: TCPTuple, scope: Wir
 export const tcpOwnerScope = (owner: TCPOwnerScope): WireScope => ({ kind: "owner", owner: wireOwner(owner) });
 
 /** @internal */
-export const tcpListenerScope = (scope: TCPListenerScope): WireScope => ({
+export const tcpListenerScope = (scope: TCPListenerScope): Extract<WireScope, { kind: "listener" }> => ({
   kind: "listener",
   virtual_server: String(scope.virtualServer),
   virtual_address: String(scope.virtualAddress),

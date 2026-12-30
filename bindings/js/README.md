@@ -1452,6 +1452,21 @@ or a floating owner, and keeps absent and ambiguous results distinct.
 
 [Import TCP evidence in the browser SDK](../wasm/README.md#import-native-tcp-connection-evidence)
 
+### Attribute a live TLS socket to a native listener
+
+Use `reviewTLSListener` with the reviewed handshake, exact member and build,
+route domain and listener binding. The Node.js host calls
+`driver.captureTLSListener(review, caPem, options)` through its protected
+tmsh carrier. Both Node.js entry points keep the same verified socket open
+while the SDK reads the exact tuple and checks the listener before and after
+that read. A floating listener also needs the complete reviewed peer set.
+
+The result includes the handshake and one matching TCP row. Server-side
+endpoints are optional because they may not exist during a handshake-only
+probe. Application-level selector attribution remains separate.
+
+[Admit the receipt in the browser SDK](../wasm/README.md#attribute-a-verified-tls-socket-to-a-listener)
+
 ## Probe an application over HTTP
 
 Use `observeHTTP()` with a literal socket address, the application's HTTP

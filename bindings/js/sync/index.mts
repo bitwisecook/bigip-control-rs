@@ -116,3 +116,6 @@ export { captureTLSHandshakeSync as captureTLSHandshake } from "../transport/cap
 export { reviewTLSHandshake } from "../transport/tls-handshake-receipt.mjs";
 export type { TLSHandshakeReceipt, TLSHandshakeReview, TLSHandshakeSelection, TLSHandshakeTarget }
   from "../transport/tls-handshake-receipt.mjs";
+
+export { reviewTLSListener } from "../driver/tls-listener-receipt.mjs";
+export type { TLSListenerBinding, TLSListenerReceipt, TLSListenerReview, TLSListenerSelection } from "../driver/tls-listener-receipt.mjs";

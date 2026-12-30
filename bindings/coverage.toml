@@ -5958,7 +5958,7 @@ fixture = "bindings/tcl/tests/driver/test-tcp-evidence.tcl"
 manual = "bindings/tcl/docs/reference/adaptor/index.html#read-an-exact-tcp-connection"
 
 [parity_contract.open]
-wasm = "Native tmsh collection remains host-only. The browser checks authorized host receipts with importTCPConnectionEvidence or readHostedTCPConnection."
+wasm = "Native tmsh collection remains host-only. The browser verifies scoped TCP receipts and joined TLS listener evidence from the authorized host."
 
 [[parity_contract]]
 id = "transport.tmsh-over-bash"

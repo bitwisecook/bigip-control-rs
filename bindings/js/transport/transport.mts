@@ -19,6 +19,8 @@ import { routeOf } from "../driver/rest.mjs";
 import type { Route } from "../driver/rest.mjs";
 import { tmshQuery, writerOf } from "../driver/tmsh.mjs";
 import type { TmshOutput, TmshQuery, TmshWriter, WriterOptions } from "../driver/tmsh.mjs";
+import { tlsListenerRequest } from "../driver/tls-listener-receipt.mjs";
+import type { TLSListenerReceipt, TLSListenerReview } from "../driver/tls-listener-receipt.mjs";
 import { captureTCPReceipt, checkedTCPReview } from "../driver/tcp-receipt.mjs";
 import type { TCPConnectionReceipt, TCPConnectionReview } from "../driver/tcp-receipt.mjs";
 import type { RawTCPSample } from "../driver/tcp.mjs";
@@ -170,6 +172,11 @@ export class TmshDriver extends ConnectedDriver {
    */
   async read(query: TmshQuery, options?: DriverOptions): Promise<TmshOutput> {
     return waitDriver(this, "tmsh_read", { query: tmshQuery(query) }, options, frozen<TmshOutput>);
+  }
+
+  /** Inspect one verified TLS socket and attribute its live tuple over protected tmsh. */
+  async captureTLSListener(review: TLSListenerReview, caPem: string, options?: DriverOptions): Promise<TLSListenerReceipt> {
+    return waitDriver(this, "tmsh_tls_listener_receipt", tlsListenerRequest(review, caPem), options, frozen<TLSListenerReceipt>);
   }
 
   /** Run the exact reviewed native read and return its portable evidence. */

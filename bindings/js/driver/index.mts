@@ -28,3 +28,6 @@ export type { TCPConnection, TCPListenerScope, TCPMatch, TCPOwnerScope, TCPSampl
 
 export { reviewTCPConnection } from "./tcp-receipt.mjs";
 export type { TCPConnectionReceipt, TCPConnectionReview, TCPConnectionScope, TCPConnectionSelection } from "./tcp-receipt.mjs";
+
+export { reviewTLSListener } from "./tls-listener-receipt.mjs";
+export type { TLSListenerBinding, TLSListenerReceipt, TLSListenerReview, TLSListenerSelection } from "./tls-listener-receipt.mjs";

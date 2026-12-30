@@ -178,6 +178,16 @@ impl Call {
         call
     }
 
+    /// Shortens the deadline while retaining cancellation and the other call policies.
+    #[must_use]
+    pub fn capped_within(&self, limit: Duration) -> Self {
+        let mut call = self.clone();
+        if let Some(cap) = Instant::now().checked_add(limit) {
+            call.deadline = Some(call.deadline.map_or(cap, |existing| existing.min(cap)));
+        }
+        call
+    }
+
     /// This call, with a longer limit for one exchange. It is for a command
     /// that the device answers only when it is ready, such as a save.
     #[must_use]
@@ -994,6 +1004,20 @@ mod tests {
                 .remaining()
                 .is_some_and(|left| left <= Duration::from_secs(5))
         );
+    }
+
+    #[test]
+    fn a_call_cap_preserves_the_earlier_deadline_and_cancellation() {
+        let parent = Call::within(Duration::from_secs(300));
+        let short = parent.capped_within(Duration::from_secs(5));
+        assert!(short.deadline < parent.deadline);
+        assert_eq!(
+            parent.capped_within(Duration::from_secs(600)).deadline,
+            parent.deadline
+        );
+        assert!(Call::new().capped_within(Duration::ZERO).check().is_err());
+        parent.cancel();
+        assert_eq!(short.check().unwrap_err().code, "bigip.call.cancelled");
     }
 
     #[test]

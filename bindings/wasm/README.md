@@ -753,3 +753,39 @@ Use `importTLSHandshakeEvidence` to check a stored receipt offline. The
 caller authenticates the host and authorizes its vantage. For a shared address,
 use independently collected member and selector evidence for fleet rollout
 verification.
+
+## Attribute a verified TLS socket to a listener
+
+Use a listener review when you need both certificate evidence and proof
+of the native virtual and virtual-address binding. Supply the intended
+physical member and build, route domain, and exact listener paths.
+For a floating address, include the reviewed traffic group, local CM name
+and complete peer set.
+
+```ts
+const attribution = reviewTLSListener({
+  handshake: handshakeReview,
+  expected: member,
+  routeDomain: 7,
+  listener: {
+    virtualServer: "/Common/checkout-example",
+    virtualAddress: "/Common/checkout-example-ip",
+  },
+});
+const evidence = await readHostedTLSListener(attribution, collectFromAuthorizedHost, signal);
+console.log(evidence.sample.device.member, evidence.sample.result.connection.origin);
+```
+
+The authorized Node.js host calls
+`driver.captureTLSListener(attribution, caPem, { credentials, signal })`
+using a protected management carrier. The SDK keeps the verified socket
+open while it brackets the exact client-side tuple with fresh member,
+listener and ownership checks. It holds on absent or ambiguous rows.
+The management reads share the socket deadline and caller cancellation.
+
+The browser checks that the returned row belongs to the reviewed member,
+listener and route domain, and that its client-side endpoints match the
+verified socket's local and peer addresses. `importTLSListenerEvidence`
+checks a saved receipt offline. Authenticate the collector separately.
+Certificate-selector attribution on shared endpoints remains a separate
+step for fleet rollout verification.

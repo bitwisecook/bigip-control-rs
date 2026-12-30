@@ -25,9 +25,8 @@ export interface TLSHandshakeEvidence {
 const bytes = (hex: string): Uint8Array =>
   Uint8Array.from(hex.match(/../g)!, pair => parseInt(pair, 16));
 
-function admit(review: TLSHandshakeReview, captured: TLSHandshakeReceipt): TLSHandshakeEvidence {
-  const receipt = copyTLSWire(captured);
-  offline("tls_handshake_verify", { review, receipt });
+/** @internal Project a receipt after the SDK has verified it. */
+export function tlsHandshakeEvidenceOf(receipt: TLSHandshakeReceipt): TLSHandshakeEvidence {
   return Object.freeze({
     ...receipt,
     startedAtUnixNs: BigInt(receipt.startedAtUnixNs),
@@ -35,6 +34,12 @@ function admit(review: TLSHandshakeReview, captured: TLSHandshakeReceipt): TLSHa
     leafSHA256: bytes(receipt.leafSHA256),
     leafDER: bytes(receipt.leafDER),
   });
+}
+
+function admit(review: TLSHandshakeReview, captured: TLSHandshakeReceipt): TLSHandshakeEvidence {
+  const receipt = copyTLSWire(captured);
+  offline("tls_handshake_verify", { review, receipt });
+  return tlsHandshakeEvidenceOf(receipt);
 }
 
 /** Check a saved authorized-host receipt locally in Wasm. */

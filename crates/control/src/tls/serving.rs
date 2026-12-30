@@ -125,3 +125,134 @@ fn decode_leaf(der: &[u8]) -> io::Result<LeafIdentity> {
         sha256: Digest::of(der),
     })
 }
+
+/// Approved TLS target and the independently enrolled native listener scope.
+#[derive(Debug)]
+pub struct ListenerProbe<'a> {
+    pub endpoint: SocketAddr,
+    pub verification_name: &'a str,
+    pub sni: Sni,
+    pub authorities: &'a CaCertificates,
+    pub timeout: Duration,
+    pub leaf_pin: Option<&'a Digest>,
+    pub route_domain: u32,
+    pub expected: crate::DeviceIdentity,
+    pub listener: &'a crate::stats::tmsh::TcpListenerScope,
+}
+
+/// Evidence collected while a single verified TLS socket was open.
+#[derive(Debug)]
+pub struct ListenerObservation {
+    pub handshake: handshake::Observation,
+    pub local: SocketAddr,
+    pub peer: SocketAddr,
+    pub sample: crate::stats::tmsh::TcpSample,
+}
+
+/// Open one verified socket and attribute its actual tuple to a reviewed BIG-IP listener.
+///
+/// The protected management read checks the pinned member, listener binding, and
+/// ownership on both sides of the tuple query. The read shares the socket's
+/// remaining time and the caller's cancellation. This sends no TLS application data.
+///
+/// # Errors
+/// Refuses unprotected management carriers, invalid scope, failed handshakes,
+/// mismatched leaf pins, ambiguous or absent rows, and late or cancelled reads.
+pub fn observe_listener<C: crate::transport::TmshCarrier>(
+    call: &crate::Call,
+    management: C,
+    probe: ListenerProbe<'_>,
+) -> Result<ListenerObservation, crate::Problem> {
+    use crate::{
+        Class, Delivery, Problem,
+        stats::tmsh::{TcpMatch, TcpTuple, TmshSamples},
+    };
+
+    call.check()?;
+    probe.listener.validate()?;
+    if probe.endpoint.ip().is_unspecified()
+        || probe.endpoint.ip().is_multicast()
+        || probe.endpoint.port() == 0
+        || matches!(probe.endpoint, SocketAddr::V6(address) if address.scope_id() != 0)
+    {
+        return Err(Problem::new(
+            Class::Invalid,
+            "bigip.tls.probe-input",
+            "expected a concrete unscoped TLS listener",
+        ));
+    }
+
+    if !management.protects_replies() {
+        return Err(Problem::new(
+            Class::Integrity,
+            "bigip.connection.carrier",
+            "TLS listener attribution requires protected device replies",
+        )
+        .delivered(Delivery::NotSent));
+    }
+
+    fn expired() -> crate::Problem {
+        crate::Problem::new(
+            crate::Class::Deadline,
+            "bigip.tls.probe-timeout",
+            "TLS listener observation deadline passed",
+        )
+    }
+
+    let read = TmshSamples::pinned(management, probe.expected);
+    let timeout = call
+        .remaining()
+        .map_or(probe.timeout, |left| left.min(probe.timeout));
+    let (observed, (local, peer, sample)) = handshake::with_verified_connection(
+        probe.endpoint,
+        probe.verification_name,
+        probe.sni,
+        probe.authorities,
+        timeout,
+        |socket| {
+            let local = socket.local_addr();
+            let peer = socket.peer_addr();
+            if peer != probe.endpoint
+                || probe
+                    .leaf_pin
+                    .is_some_and(|pin| pin != &Digest::of(&socket.observation().leaf_der))
+            {
+                return Err(Problem::new(
+                    Class::Integrity,
+                    "bigip.tls.probe-evidence",
+                    "the TLS peer or serving leaf differs from the review",
+                ));
+            }
+            let query = TcpTuple::from_sockets(local, peer, probe.route_domain)?;
+            let scoped = call
+                .fresh()
+                .capped_within(socket.remaining().map_err(|_| expired())?);
+            let sample = read.listener_tcp_connection(&scoped, query, probe.listener)?;
+            if !matches!(sample.result, TcpMatch::Unique(_)) {
+                return Err(Problem::new(
+                    Class::Integrity,
+                    "bigip.connection.evidence",
+                    "the live socket did not match exactly one listener row",
+                ));
+            }
+            Ok((local, peer, sample))
+        },
+    )
+    .map_err(|error| match error {
+        InspectionError::Probe(cause) => cause.problem(),
+        InspectionError::Inspection(cause) => cause,
+        InspectionError::Deadline => expired(),
+        _ => Problem::new(
+            Class::Internal,
+            "bigip.protocol.internal",
+            "unknown TLS listener observation failure",
+        ),
+    })?;
+    call.check()?;
+    Ok(ListenerObservation {
+        handshake: observed,
+        local,
+        peer,
+        sample,
+    })
+}
