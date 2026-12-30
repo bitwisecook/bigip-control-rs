@@ -56,7 +56,7 @@ public enum TLSHandshake {
         }
     }
 
-    static func validatedTimeout(
+    package static func validatedTimeout(
         _ endpoint: String, verificationName: String, timeout: Duration
     ) throws(BigipError) -> UInt64 {
         guard !endpoint.utf8.contains(0), !verificationName.utf8.contains(0) else {

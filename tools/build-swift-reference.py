@@ -28,6 +28,9 @@ TOPICS = (
     "bigipadaptor/device/persistencecount(_:)",
     "bigipadaptor/inventorysnapshot/search(_:)",
     "bigipadaptor/tlsrollout/verify(_:inventory:handshakes:now:)",
+    "bigipadaptor/tlsrollout/observeserving(_:path:endpoint:capem:timeout:attribute:)",
+    "bigipadaptor/tlsrollout/servingtrustrevision(capem:)",
+    "bigipadaptor/tlsrollout/attribution",
     "bigiptransport/inspecttls",
 )
 

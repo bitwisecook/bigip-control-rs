@@ -84,6 +84,21 @@ the request and evidence types. The [fleet acceptance examples](../../../docs/de
 show why a listener can serve a fallback after the configuration shows the
 replacement.
 
+## Collect a fleet TLS receipt
+
+In `BigipAdaptor`, use `TLSRollout.servingTrustRevision(caPEM:)` when recording
+the approved CA roots. Await `TLSRollout.observeServing` with the reviewed
+rollout, path and enrolled listener address. The closure receives a
+`TLSHandshake.Connection` and returns a `TLSRollout.Attribution` with the
+independently observed member and selector digest. Give the appliance reads
+the remaining connection budget. Leave unproved fields nil.
+
+Supply the returned `TLSRollout.Handshake` and an independent configuration
+read to `TLSRollout.verify`.
+
+[Swift DocC manual](../../../swift-api/documentation/index.html) ·
+[Installed consumer](../Examples/Consumer/Sources/TLSServingProbe/main.swift)
+
 ## Commit and restore a pool member
 
 <a id="checked-pool-diagram"></a>

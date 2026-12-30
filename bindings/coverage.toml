@@ -7218,12 +7218,17 @@ source = "bindings/go/adaptor/native/tls_serving.go"
 fixture = "bindings/go/adaptor/native/tls_serving_test.go"
 manual = "bindings/go/docs/reference/adaptor/index.html#collect-a-fleet-tls-receipt"
 
+[parity_contract.bindings.swift]
+symbol = "TLSRollout.observeServing"
+source = "bindings/swift/Sources/BigipAdaptor/TLSRollout.swift"
+fixture = "bindings/swift/Examples/Consumer/Sources/TLSServingProbe/main.swift"
+manual = "bindings/swift/docs/getting-started.html#collect-a-fleet-tls-receipt"
+
 [parity_contract.open]
 java = "Expose the typed collector through the native socket callback."
 javascript = "Expose the typed collector through the native socket callback."
 kotlin = "Expose the typed collector through the native socket callback."
 ruby = "Expose the typed collector through the native socket callback."
-swift = "Expose the typed collector through the native socket callback."
 tcl = "Expose the typed collector through the native socket callback."
 typescript = "Expose the typed collector through the native socket callback."
 wasm = "Native TLS socket access is required. Browser clients can evaluate receipts through tls.verify-rollout."

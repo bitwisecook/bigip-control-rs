@@ -77,6 +77,20 @@ extension TLSHandshake {
             try await perform { token in try attempt { bigip_tls_inspection_flush(token, $0) } }
         }
 
+        package func setServingAttribution(member: String?, selectorDigest: String?) async throws {
+            guard member?.utf8.contains(0) != true, selectorDigest?.utf8.contains(0) != true else {
+                throw BigipError.argument("TLS serving attribution cannot contain NUL")
+            }
+            try await perform { token in
+                let arena = Arena()
+                let member = member.map { arena.cString($0) }
+                let digest = selectorDigest.map { arena.cString($0) }
+                try withExtendedLifetime(arena) {
+                    try attempt { bigip_tls_serving_set_attribution(token, member, digest, $0) }
+                }
+            }
+        }
+
         private func perform<Value: Sendable>(
             _ operation: @escaping @Sendable (UInt64) throws -> Value
         ) async throws -> Value {
@@ -108,12 +122,32 @@ extension TLSHandshake {
         _ inspect: @escaping @Sendable (Connection) async throws -> Value
     ) async throws -> Inspection<Value> {
         let milliseconds = try validatedTimeout(endpoint, verificationName: verificationName, timeout: timeout)
+        let (handshake, result) = try await inspectUsing(inspect) { callback, context in
+            let handle = try caPEM.withUnsafeBytes { buffer in
+                Result { () throws(BigipError) in
+                    let roots = bigip_bytes(data: buffer.bindMemory(to: UInt8.self).baseAddress, length: buffer.count)
+                    return try make {
+                        bigip_tls_inspect_handshake(endpoint, verificationName, sni.native, roots,
+                                                   milliseconds, callback, context, $0, $1)
+                    }
+                }
+            }.get()
+            defer { bigip_tls_handshake_free(handle) }
+            var summary = bigip_tls_handshake_summary()
+            guard bigip_tls_handshake_get_summary(handle, &summary) else { throw missingEvidence() }
+            return try copy(summary, sni: sni)
+        }
+        return Inspection(handshake: handshake, result: result)
+    }
+
+    /// The C entry point owns the socket. Read and free its result inside the native closure.
+    package static func inspectUsing<Value: Sendable, Output: Sendable>(
+        _ inspect: @escaping @Sendable (Connection) async throws -> Value,
+        native: @escaping @Sendable (bigip_tls_inspect_function, UnsafeMutableRawPointer) throws -> Output
+    ) async throws -> (Output, Value) {
         let scope = InspectionScope(inspect)
         return try await withTaskCancellationHandler {
-            try await offThePool {
-                try scope.run(endpoint, verificationName: verificationName, sni: sni, caPEM: caPEM,
-                              timeout: milliseconds)
-            }
+            try await offThePool { try scope.run(native) }
         } onCancel: {
             scope.cancel()
         }
@@ -195,10 +229,16 @@ private final class InspectionScope<Value: Sendable>: Sendable {
         if let refusal { request.reject(refusal) } else { changed.signal() }
     }
 
-    private func inspect(_ token: UInt64, _ raw: bigip_tls_inspection_summary, sni: TLSHandshake.SNI) -> Bool {
+    private func inspect(_ token: UInt64, _ raw: bigip_tls_inspection_summary) -> Bool {
         guard state.withLock({ $0.outcome == nil }) else { return false }
         let connection: TLSHandshake.Connection
         do {
+            let sni: TLSHandshake.SNI
+            switch raw.handshake.sni {
+            case BIGIP_TLS_SNI_SEND.rawValue: sni = .send
+            case BIGIP_TLS_SNI_OMIT.rawValue: sni = .omit
+            default: throw TLSHandshake.missingEvidence()
+            }
             connection = try TLSHandshake.Connection(handshake: TLSHandshake.copy(raw.handshake, sni: sni),
                                                      local: .init(raw.local), peer: .init(raw.peer), enqueue: enqueue)
         } catch {
@@ -242,37 +282,26 @@ private final class InspectionScope<Value: Sendable>: Sendable {
         }
     }
 
-    func run(
-        _ endpoint: String, verificationName: String, sni: TLSHandshake.SNI, caPEM: Data, timeout: UInt64
-    ) throws -> TLSHandshake.Inspection<Value> {
+    func run<Output>(
+        _ native: (bigip_tls_inspect_function, UnsafeMutableRawPointer) throws -> Output
+    ) throws -> (Output, Value) {
         if case .failure(let error)? = state.withLock({ $0.outcome }) { throw error }
-        let callback = InspectionCallback { token, summary in self.inspect(token, summary, sni: sni) }
-        let raw = withExtendedLifetime(callback) {
-            caPEM.withUnsafeBytes { buffer in
-                Result { () throws(BigipError) in
-                    let roots = bigip_bytes(data: buffer.bindMemory(to: UInt8.self).baseAddress, length: buffer.count)
-                    return try make {
-                        bigip_tls_inspect_handshake(endpoint, verificationName, sni.native, roots, timeout,
-                                                   { context, token, input in
-                            guard let context, let input else { return false }
-                            return Unmanaged<InspectionCallback>.fromOpaque(context).takeUnretainedValue()
-                                .inspect(token, input.pointee)
-                        }, Unmanaged.passUnretained(callback).toOpaque(), $0, $1)
-                    }
-                }
+        let callback = InspectionCallback { token, summary in self.inspect(token, summary) }
+        let result = Result {
+            try withExtendedLifetime(callback) {
+                try native({ context, token, input in
+                    guard let context, let input else { return false }
+                    return Unmanaged<InspectionCallback>.fromOpaque(context).takeUnretainedValue()
+                        .inspect(token, input.pointee)
+                }, Unmanaged.passUnretained(callback).toOpaque())
             }
         }
-
-        let handle = try raw.mapError { error -> any Error in
-            if case .failure(let original)? = state.withLock({ $0.outcome }) { return original }
+        let outcome = state.withLock { $0.outcome }
+        let output = try result.mapError { error -> any Error in
+            if case .failure(let original)? = outcome { return original }
             return error
         }.get()
-        defer { bigip_tls_handshake_free(handle) }
-        var summary = bigip_tls_handshake_summary()
-        guard bigip_tls_handshake_get_summary(handle, &summary),
-              let outcome = state.withLock({ $0.outcome }) else {
-            throw TLSHandshake.missingEvidence()
-        }
-        return try TLSHandshake.Inspection(handshake: TLSHandshake.copy(summary, sni: sni), result: outcome.get())
+        guard let outcome else { throw TLSHandshake.missingEvidence() }
+        return try (output, outcome.get())
     }
 }

@@ -31,6 +31,7 @@ let package = Package(
             .product(name: "BigipTransport", package: "BigipControl"),
         ]),
         .executableTarget(name: "TLSInspectionProbe", dependencies: layers),
+        .executableTarget(name: "TLSServingProbe", dependencies: layers),
         .executableTarget(name: "TCPEvidenceProbe", dependencies: [
             .product(name: "BigipAdaptor", package: "BigipControl"),
             .product(name: "BigipDriver", package: "BigipControl"),

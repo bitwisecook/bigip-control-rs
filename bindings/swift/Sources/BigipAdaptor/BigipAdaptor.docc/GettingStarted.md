@@ -86,6 +86,16 @@ ownership check throws a typed error and withholds the sample. Continue to
 verify the serving TLS selector separately when listening virtuals share an
 endpoint.
 
+## Collect a fleet TLS receipt
+
+Use ``TLSRollout/servingTrustRevision(caPEM:)`` to record the approved roots.
+Await ``TLSRollout/observeServing(_:path:endpoint:caPEM:timeout:attribute:)``
+with a reviewed serving path. The closure uses the still-open socket to
+attribute the physical member and read the selection revision. Return these
+values in ``TLSRollout/Attribution``, leaving unavailable values nil.
+The collector binds the observed leaf, verified name, root-set fingerprint and
+time into a ``TLSRollout/Handshake``. Configuration evidence remains a separate read.
+
 ## Run a checked change
 
 From the same directory, run the pool example.

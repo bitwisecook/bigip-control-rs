@@ -4,6 +4,7 @@
 import BigipErrors
 import BigipTransport
 import CBigip
+import Foundation
 
 /// Verify a fleet's configured leaf and independently observed served leaf.
 public enum TLSRollout {
@@ -138,6 +139,75 @@ public enum TLSRollout {
         }
     }
 
+    /// Independent evidence about the member and selector for the live socket.
+    public struct Attribution: Sendable, Hashable {
+        public let member: String?
+        public let selectorDigest: String?
+
+        public init(member: String? = nil, selectorDigest: String? = nil) {
+            self.member = member
+            self.selectorDigest = selectorDigest
+        }
+    }
+
+    /// The trust revision to record for the approved PEM CA certificates.
+    public static func servingTrustRevision(caPEM: Data) throws(BigipError) -> String {
+        try requireABI()
+        return try caPEM.withUnsafeBytes { buffer in
+            Result { () throws(BigipError) in
+                let roots = bigip_bytes(data: buffer.bindMemory(to: UInt8.self).baseAddress, length: buffer.count)
+                var out: UnsafeMutablePointer<CChar>?
+                try attempt { bigip_tls_serving_trust_revision(roots, &out, $0) }
+                guard let out else { throw invalidReceipt }
+                defer { bigip_text_free(out) }
+                return String(cString: out)
+            }
+        }.get()
+    }
+
+    /// Collect a receipt for a reviewed path at an enrolled literal listening address.
+    ///
+    /// The async closure supplies independently observed member and selector
+    /// evidence while the verified socket is still open. Leave unproved fields
+    /// nil. Use the remaining socket budget for appliance reads. The socket
+    /// closes on return, and closure errors propagate unchanged.
+    public static func observeServing(
+        _ request: Request, path: Path, endpoint: String, caPEM: Data, timeout: Duration,
+        attribute: @escaping @Sendable (TLSHandshake.Connection) async throws -> Attribution
+    ) async throws -> Handshake {
+        let milliseconds = try TLSHandshake.validatedTimeout(endpoint, verificationName: "", timeout: timeout)
+        let (proof, _) = try await TLSHandshake.inspectUsing({ connection in
+            let observed = try await attribute(connection)
+            try await connection.setServingAttribution(member: observed.member, selectorDigest: observed.selectorDigest)
+        }, native: { callback, context in
+            let arena = Arena()
+            var approval = try request.native(arena)
+            var selection = try path.native(arena)
+            return try withExtendedLifetime(arena) {
+                try caPEM.withUnsafeBytes { buffer in
+                    let roots = bigip_bytes(data: buffer.bindMemory(to: UInt8.self).baseAddress, length: buffer.count)
+                    let receipt = try make {
+                        bigip_tls_observe_serving(&approval, &selection, endpoint, roots,
+                                                  milliseconds, callback, context, $0, $1)
+                    }
+                    defer { bigip_tls_serving_receipt_free(receipt) }
+                    var proof = bigip_tls_handshake_proof()
+                    var leaf = bigip_tls_rollout_leaf()
+                    return try withUnsafeMutablePointer(to: &leaf) { leaf in
+                        guard bigip_tls_serving_receipt_get(receipt, &proof, leaf) else { throw invalidReceipt }
+                        return try Handshake(proof)
+                    }
+                }
+            }
+        })
+        return proof
+    }
+
+    fileprivate static var invalidReceipt: BigipError {
+        .internal(ErrorDetail(code: "bigip.swift.tls-rollout-receipt", errorClass: "internal",
+                              message: "the native collector did not supply the expected receipt fields"))
+    }
+
     /// A fleet-wide reason to withhold completion.
     public enum ScopeHold: Sendable, Hashable {
         case emptyScope, invalidScope, outsideValidity, incompleteInventory, scopeRevisionChanged, unexpectedSelection
@@ -240,12 +310,6 @@ public enum TLSRollout {
     public static func verify(_ request: Request, inventory: Inventory, handshakes: [Handshake],
                               now: UInt64) throws(BigipError) -> Verification {
         let arena = Arena()
-        let paths = try request.required.map { (item) throws(BigipError) in
-            try bigip_tls_required_selection(path: item.path.native(arena),
-                selector_digest: arena.rolloutString(item.selectorDigest),
-                verification_name: arena.rolloutString(item.verificationName),
-                trust_revision: arena.rolloutString(item.trustRevision))
-        }
         let selections = try inventory.selections.map { (item) throws(BigipError) in
             try bigip_tls_configured_selection(path: item.path.native(arena), observed_at: item.observedAt,
                 selector_digest: arena.rolloutOptionalString(item.selectorDigest), leaf: arena.rolloutLeaf(item.leaf))
@@ -259,10 +323,7 @@ public enum TLSRollout {
                 trust_revision: arena.rolloutOptionalString(item.trustRevision),
                 verified_name: arena.rolloutOptionalString(item.verifiedName))
         }
-        var approved = try bigip_tls_rollout_request(generation: arena.rolloutString(request.generation),
-            scope_revision: arena.rolloutString(request.scopeRevision), expected_leaf: request.expectedLeaf.native(arena),
-            evidence_not_before: request.evidenceNotBefore, leaf_expires_at: request.leafExpiresAt,
-            max_evidence_age: request.maxEvidenceAge, required: arena.buffer(paths), required_count: paths.count)
+        var approved = try request.native(arena)
         var observed = try bigip_tls_configured_inventory(scope_revision: arena.rolloutString(inventory.scopeRevision),
             complete: inventory.complete, selections: arena.buffer(selections), selection_count: selections.count)
         let proofRows = arena.buffer(proofs)
@@ -276,6 +337,43 @@ public enum TLSRollout {
     fileprivate static var invalidReport: BigipError {
         .internal(ErrorDetail(code: "bigip.swift.tls-rollout-report", errorClass: "internal",
                               message: "the native verifier did not supply the expected report fields"))
+    }
+}
+
+private extension TLSRollout.Request {
+    func native(_ arena: Arena) throws(BigipError) -> bigip_tls_rollout_request {
+        let paths = try required.map { (item) throws(BigipError) in
+            try bigip_tls_required_selection(path: item.path.native(arena),
+                selector_digest: arena.rolloutString(item.selectorDigest),
+                verification_name: arena.rolloutString(item.verificationName),
+                trust_revision: arena.rolloutString(item.trustRevision))
+        }
+        return try bigip_tls_rollout_request(generation: arena.rolloutString(generation),
+            scope_revision: arena.rolloutString(scopeRevision), expected_leaf: expectedLeaf.native(arena),
+            evidence_not_before: evidenceNotBefore, leaf_expires_at: leafExpiresAt,
+            max_evidence_age: maxEvidenceAge, required: arena.buffer(paths), required_count: paths.count)
+    }
+}
+
+private extension TLSRollout.Handshake {
+    init(_ raw: bigip_tls_handshake_proof) throws(BigipError) {
+        guard let generation = text(raw.generation), let scopeRevision = text(raw.scope_revision) else {
+            throw TLSRollout.invalidReceipt
+        }
+        let identity: TLSRollout.Leaf?
+        if let leaf = raw.leaf?.pointee {
+            guard let serial = text(leaf.serial), let sha256 = text(leaf.sha256) else {
+                throw TLSRollout.invalidReceipt
+            }
+            identity = TLSRollout.Leaf(serial: serial, sha256: sha256)
+        } else {
+            identity = nil
+        }
+        try self.init(generation: generation, scopeRevision: scopeRevision, path: .init(raw.path),
+                      servingMember: text(raw.serving_member), observedAt: raw.observed_at,
+                      freshHandshake: raw.fresh_handshake, leaf: identity, selectorDigest: text(raw.selector_digest),
+                      chainVerified: raw.chain_verified, trustRevision: text(raw.trust_revision),
+                      verifiedName: text(raw.verified_name))
     }
 }
 
