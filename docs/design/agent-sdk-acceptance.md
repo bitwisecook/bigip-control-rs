@@ -409,6 +409,12 @@ the reader in process. The portable Wasm reader parses bytes supplied by a
 trusted host. All retain owned evidence after closing the reader. Live
 host delivery and rotation still need qualification.
 
+The [shared decoder crate](../../crates/log-evidence/Cargo.toml) builds from
+a pinned SDK source checkout without sibling repositories. The adaptor uses
+the same decoder and attaches device identity, receipt time and typed pool
+keys. An independent Rust consumer can attach its own verified scope to the
+decoder's records in process.
+
 The [reference agent's log ingest](https://github.com/bitwisecook/bigip-agent/blob/1fe180cbed567f7b09c5e81fca5f479a3567228d/src/logs.rs)
 still accepts mixed audit and LTM files over SSH and framed syslog input.
 For adoption, bind each SDK reader to a verified member and a provisioned

@@ -22,6 +22,7 @@ ssh = ["dep:bigip-archive", "dep:bigip-transport-ssh"]
 
 [dependencies]
 bigip-call.workspace = true
+bigip-log-evidence.workspace = true
 bigip-conf-tree.workspace = true
 bigip-driver-archive.workspace = true
 bigip-application.workspace = true

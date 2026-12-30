@@ -179,6 +179,7 @@ dependencies = [
  "bigip-driver-tmsh",
  "bigip-driver-tmstat",
  "bigip-driver-tmui",
+ "bigip-log-evidence",
  "bigip-object",
  "bigip-planner",
  "bigip-profiler",
@@ -456,6 +457,10 @@ dependencies = [
  "thiserror",
  "zeroize",
 ]
+
+[[package]]
+name = "bigip-log-evidence"
+version = "0.1.0"
 
 [[package]]
 name = "bigip-object"
