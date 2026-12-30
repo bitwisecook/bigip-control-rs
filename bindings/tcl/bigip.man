@@ -144,6 +144,20 @@ an error, and never an empty list.
 [call [arg view] [method refused]]
 Return the object of a ref, the authority of the device, and a dictionary from each kind that the
 device refused to its error.
+[call [arg view] [method certificate_findings]]
+Returns a dictionary with [const certificates] and [const unread] from the loaded
+view. Each certificate has [const path], one-based [const position],
+[const subject], [const issuer], [const expires] and [const key]. Expiry carries
+signed Unix [const seconds] and [const nanoseconds]. The public key dictionary
+has [const algorithm], [const bits] and an optional [const curve]. Each unread
+file has [const path] and [const reason].
+[call [arg view] [method ssl_profile_findings]]
+Returns a list of profile dictionaries with [const path] and [const side].
+Resolved cipher settings give [const cipher_kind] ([const suites] or
+[const group]) and [const ciphers]. A known [const post_quantum_groups] list may
+be empty. Unknown groups omit the key. Include parent profiles and custom cipher
+groups and rules when loading the view. Both methods perform no device requests
+and their results remain usable after the view is destroyed.
 [call [arg view] [method certificate_expiry_inventory]]
 Projects configured certificate file expiry without making a device request.
 Returns a dictionary with [const authority], [const read_at], [const complete],

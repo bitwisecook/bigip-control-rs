@@ -341,6 +341,39 @@ module BigIP
     attr_reader others: Array[[String, Field]]
   end
 
+  class CertificateFindings
+    class PublicKey
+      attr_reader algorithm: String
+      attr_reader bits: Integer
+      attr_reader curve: String?
+    end
+
+    class Certificate
+      attr_reader path: String
+      attr_reader position: Integer
+      attr_reader subject: String
+      attr_reader issuer: String
+      attr_reader expires_at: Time
+      attr_reader key: PublicKey
+    end
+
+    class UnreadFile
+      attr_reader path: String
+      attr_reader reason: String
+    end
+
+    attr_reader certificates: Array[Certificate]
+    attr_reader unread: Array[UnreadFile]
+  end
+
+  class SSLProfileFinding
+    attr_reader path: String
+    attr_reader side: :clientside | :serverside
+    attr_reader cipher_kind: (:suites | :group)?
+    attr_reader ciphers: String?
+    attr_reader post_quantum_groups: Array[String]?
+  end
+
   class CertificateExpiryInventory
     class Refusal
       attr_reader error_class: String
@@ -382,6 +415,8 @@ module BigIP
              | [T, U] (Model::_Kind[T] type, ?String name) { () -> U } -> (T | U)
     def observation: (Model::target target) -> Adaptor::Observation?
     def refused: () -> Hash[String, Error]
+    def certificate_findings: () -> CertificateFindings
+    def ssl_profile_findings: () -> Array[SSLProfileFinding]
     def certificate_expiry_inventory: () -> CertificateExpiryInventory
     def each: () { (Model::KindObject object) -> void } -> self
             | () -> Enumerator[Model::KindObject, self]

@@ -321,6 +321,8 @@ static const Entry ENTRIES[] = {
     {"load_kept", cmd_load_kept, 8, "device kinds keys follow whole partial timeout max_age_ms"},
     {"view_authority", cmd_view_authority, 1, "view"},
     {"view_refused", cmd_view_refused, 1, "view"},
+    {"view_certificate_findings", cmd_view_certificate_findings, 1, "view"},
+    {"view_ssl_profile_findings", cmd_view_ssl_profile_findings, 1, "view"},
     {"view_certificate_expiry", cmd_view_certificate_expiry, 1, "view"},
     {"observe_tls_serving", cmd_observe_tls_serving, 6, "request path endpoint attribute ca_pem timeout"},
     {"tls_serving_trust_revision", cmd_tls_serving_trust_revision, 1, "ca_pem"},

@@ -991,6 +991,8 @@ def ruby_package(package, scratch, env):
         interpreter = executable
         run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py", *keep_path, interpreter, "-w",
             BINDING / "ruby/test/adaptor/tcp_evidence_fixture.rb", env=installed)
+        run(sys.executable, ROOT / "bindings/tests/test_tls_findings.py", interpreter, "-w",
+            BINDING / "ruby/test/adaptor/tls_findings_fixture.rb", env=installed)
         run(sys.executable, ROOT / "bindings/tests/test_tls_listener_attribution.py", *keep_path, interpreter, "-w",
             BINDING / "ruby/test/adaptor/tls_listener_fixture.rb", env=installed)
         run(sys.executable, ROOT / "bindings/tests/test_tls_inspection.py", *keep_path, interpreter, "-w",

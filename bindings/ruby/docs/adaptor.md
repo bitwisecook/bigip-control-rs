@@ -348,6 +348,26 @@ rescue BigIP::Error => error
 end
 ```
 
+## Inspect configured TLS findings
+
+Load the certificate files, SSL profiles and cipher settings into one view.
+Include the parent profiles and any custom cipher groups and rules.
+
+```ruby
+view = device.load("sys/file/ssl-cert", "ltm/profile/client-ssl", "ltm/profile/server-ssl",
+                   "ltm/cipher/group", "ltm/cipher/rule", whole: true, partial: true)
+report = view.certificate_findings
+report.certificates.each { |certificate| puts [certificate.path, certificate.position, certificate.expires_at].join(" ") }
+report.unread.each { |file| warn "#{file.path}: #{file.reason}" }
+view.ssl_profile_findings.each { |profile| puts [profile.path, profile.side, profile.cipher_kind, profile.ciphers].inspect }
+```
+
+Bundle positions start at one. Certificate expiry is a UTC `Time`.
+An unresolved `post_quantum_groups` value is `nil`. A known profile with
+no active post-quantum group returns an empty array. Both methods work from
+the loaded view. Check its coverage before drawing conclusions about the device
+and use a serving handshake to identify the certificate a listener presents.
+
 ## Read configured certificate expiry
 
 Load the certificate-file kind into a view, then read the expiry inventory

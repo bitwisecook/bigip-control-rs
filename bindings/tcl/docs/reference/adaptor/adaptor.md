@@ -279,6 +279,32 @@ gives the number of lock and token data groups.
 [bindings/tcl/tests/adaptor/test-adaptor.tcl](../../../tests/adaptor/test-adaptor.tcl)
 runs the tests that show each call.
 
+## Inspect configured TLS findings
+
+Load the certificate files, SSL profiles and cipher settings into one view.
+Include the parent profiles and any custom cipher groups and rules.
+
+```tcl
+set view [$device load -kinds {
+    sys/file/ssl-cert ltm/profile/client-ssl ltm/profile/server-ssl ltm/cipher/group ltm/cipher/rule
+} -whole 1 -partial 1]
+set certificates [$view certificate_findings]
+set profiles [$view ssl_profile_findings]
+foreach row [dict get $certificates certificates] {
+    puts [list [dict get $row path] [dict get $row position] [dict get $row expires seconds]]
+}
+foreach file [dict get $certificates unread] {
+    puts stderr [list [dict get $file path] [dict get $file reason]]
+}
+```
+
+Bundle positions start at one. Each expiry keeps signed Unix `seconds`
+and `nanoseconds`. Unresolved profile settings omit `cipher_kind`,
+`ciphers` or `post_quantum_groups` as applicable. A present empty list
+means the profile has no active post-quantum group. The result dictionaries
+survive the view. Check view coverage and use a serving handshake to identify
+the certificate a listener presents.
+
 ## Read configured certificate expiry
 
 Load the certificate-file kind into a view, then read the expiry inventory

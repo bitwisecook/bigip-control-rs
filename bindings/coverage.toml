@@ -7508,9 +7508,19 @@ source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/TlsFind
 fixture = "bindings/kotlin/test/adaptor/TlsFindingsTest.kt"
 manual = "bindings/kotlin/docs/getting-started.html#inspect-configured-tls-findings"
 
+[parity_contract.bindings.ruby]
+symbol = "View#certificate_findings and View#ssl_profile_findings"
+source = "bindings/ruby/lib/bigip/adaptor/view.rb"
+fixture = "bindings/ruby/test/adaptor/tls_findings_fixture.rb"
+manual = "bindings/ruby/docs/adaptor.html#inspect-configured-tls-findings"
+
+[parity_contract.bindings.tcl]
+symbol = "View certificate_findings and View ssl_profile_findings"
+source = "bindings/tcl/adaptor/view.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-tls-findings.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/adaptor.html#inspect-configured-tls-findings"
+
 [parity_contract.open]
-ruby = "Bind the owned certificate and SSL profile findings."
-tcl = "Bind the owned certificate and SSL profile findings."
 javascript = "Bind the owned certificate and SSL profile findings."
 typescript = "Declare the owned certificate and SSL profile findings."
 wasm = "Project the findings from a browser-hosted view without device I/O."
