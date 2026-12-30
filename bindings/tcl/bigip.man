@@ -1063,7 +1063,7 @@ verification name. Use [option -http_host] for an HTTP/1.x Host override.
 [option -method] accepts [const head] or [const get].
 [option -trust] defaults to [const tls]. [option -ca_pem] replaces the public roots
 and [option -leaf_sha256] pins the 32-byte serving fingerprint.
-Select [const plain] for explicit cleartext HTTP/1.x.
+Select [const plain] for cleartext HTTP/1.x or prior-knowledge HTTP/2.
 [option -timeout] is a positive deadline in milliseconds, defaulting to 5000.
 The owned dictionary includes socket identity, start and elapsed times, status,
 ordered header pairs and TLS trust evidence. The SDK finishes at complete response

@@ -14,8 +14,9 @@ module BigIP
                           :trust, :status, :headers, keyword_init: true)
 
     # Send a single HEAD or GET to a literal endpoint. In TLS mode authority is
-    # the verification name and SNI. An explicit ca_pem replaces the public
-    # roots. The optional leaf_sha256 is 32 binary bytes. Timeout is in seconds.
+    # the verification name. A DNS authority also supplies SNI. An explicit
+    # ca_pem replaces the public roots. The optional leaf_sha256 is 32 binary
+    # bytes. Timeout is in seconds.
     # Returns as soon as the bounded headers are complete, without reading the
     # response body, following redirects, retrying or changing protocols.
     def self.observe(endpoint, authority:, vantage:, scope_revision:, resource: "/", http_host: nil,

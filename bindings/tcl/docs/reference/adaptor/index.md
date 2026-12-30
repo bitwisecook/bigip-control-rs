@@ -81,7 +81,7 @@ The defaults are `-protocol http11`, `-method head`, `-trust tls` and a
 `http11`, `http2` or `http3`, and `head` or `get`. The authority is also the
 TLS verification name. Use `-http_host` to override the HTTP/1.x Host value.
 Explicit PEM roots replace the public roots. `-leaf_sha256` accepts a
-32-byte array. For explicitly cleartext HTTP/1.x, use `-trust plain`.
+32-byte array. For cleartext HTTP/1.x or prior-knowledge HTTP/2, use `-trust plain`.
 
 The result dictionary owns its peer, local socket if available, start and elapsed
 times, observed protocol, status, ordered header pairs and TLS fingerprints.

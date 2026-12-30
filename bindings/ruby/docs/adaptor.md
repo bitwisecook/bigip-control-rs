@@ -451,7 +451,7 @@ Choose `:http10`, `:http11`, `:http2` or `:http3` and `:head` or `:get`.
 The defaults are `:http11`, `:head`, `:tls` and a five-second timeout.
 TLS uses the public root set by default or the supplied PEM root set exclusively.
 An optional `leaf_sha256:` pins the served certificate with 32 binary bytes.
-Choose `trust: :plain` for explicitly cleartext HTTP/1.x.
+Choose `trust: :plain` for cleartext HTTP/1.x or prior-knowledge HTTP/2.
 
 The owned, frozen evidence includes the actual peer, local socket when available,
 UTC start time, elapsed seconds as a `Rational`, protocol, status, ordered retained
