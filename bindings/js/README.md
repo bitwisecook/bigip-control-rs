@@ -1334,6 +1334,32 @@ the HTTP status, the repeated headers and the exact bytes of the response.
 
 <!-- example: source bindings/js/examples/driver/inspect_rest.mjs -->
 
+## Inspect configured TLS findings
+
+Use the loaded view for certificate details and cipher settings. The results
+own their data and neither projection makes a device request.
+
+```javascript
+import { certificateFindings, sslProfileFindings } from "bigip-control";
+
+const view = await device.load({ kind: "sys/file/ssl-cert", whole: true, partial: true });
+const { certificates, unread } = certificateFindings(view);
+const profiles = await device.load({ keys: [
+  device.key("ltm/profile/client-ssl", "/Common/front"),
+  device.key("ltm/profile/client-ssl", "/Common/clientssl"),
+  device.key("ltm/cipher/group", "/Common/browser-ciphers"),
+  device.key("ltm/cipher/rule", "/Common/browser-ciphers"),
+] });
+const settings = sslProfileFindings(profiles);
+```
+
+Include the actual parent profiles and custom cipher groups and rules in the
+profile view. Bundle positions start at one and expiry uses signed Unix
+nanoseconds as `bigint`. A `null` group result means unresolved, while an
+empty list means the profile has no active post-quantum group. Use the same
+functions from `bigip-control/sync` with synchronous loads. Use a fresh
+handshake for the served certificate.
+
 ## Read configured certificate expiry
 
 Load the certificate-file kind into a view and project the file metadata

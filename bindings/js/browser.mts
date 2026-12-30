@@ -22,6 +22,10 @@ import { copiedObservation, viewOf } from "./adaptor/view.mjs";
 import type { ObservedObject, View } from "./adaptor/view.mjs";
 
 export { certificateExpiryInventory } from "./browser-certificate-expiry.mjs";
+export { certificateFindings, sslProfileFindings } from "./browser-tls-findings.mjs";
+export type {
+  CertificateFinding, CertificateFindings, SslCipherSetting, SslProfileFinding, UnreadCertificateFile,
+} from "./adaptor/tls-findings-types.mjs";
 export type {
   CertificateExpiryInventory, CertificateExpiryState, CertificateFileExpiry,
   CertificateInventoryRefusal, CertificateUnreadReason,
@@ -292,6 +296,7 @@ export type { TCPConnection, TCPListenerScope, TCPMatch, TCPOwnerScope, TCPSampl
 export { importTLSHandshakeEvidence, readHostedTLSHandshake } from "./browser-tls-handshake.mjs";
 export type { HostedTLSHandshake, TLSHandshakeEvidence } from "./browser-tls-handshake.mjs";
 export { reviewTLSHandshake } from "./transport/tls-handshake-receipt.mjs";
+export type { TLSSNIMode } from "./transport/tls-handshake.mjs";
 export type { TLSHandshakeReceipt, TLSHandshakeReview, TLSHandshakeSelection, TLSHandshakeTarget }
   from "./transport/tls-handshake-receipt.mjs";
 

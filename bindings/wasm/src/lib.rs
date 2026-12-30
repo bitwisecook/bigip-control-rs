@@ -10,6 +10,7 @@ mod inventory;
 mod logs;
 mod projected_inventory_read;
 mod rrd_archive;
+mod tls_findings;
 
 use bigip_control::Report;
 use wasm_bindgen::prelude::*;

@@ -52,7 +52,7 @@ that you use.
 | [stats](../crates/adaptor/src/stats.rs) | Statistics joined to objects in a configuration view, with diagnostics for rows that could not be joined or decoded | Rust, C, C++, Go, Java, Node.js JavaScript and TypeScript, Kotlin, Python, Ruby, Swift and Tcl expose the device statistics facet. WebAssembly joins saved tmstat segments to an offline view. |
 | [status](../crates/adaptor/src/status.rs) | The state that a device gives for each object of a workload | Rust, C, Go and Python. |
 | [transport::ssh](../crates/transports/ssh/src/lib.rs) | SSH and SFTP carrier | All native bindings can select the SSH carrier for reads. |
-| [tls](../crates/adaptor/src/tls.rs) | Findings on certificates, SSL profiles and ciphers, from the view of a device or an archive | Rust, C, C++, Go, Python, Swift, Java, Kotlin, Ruby and Tcl. |
+| [tls](../crates/adaptor/src/tls.rs) | Findings on certificates, SSL profiles and ciphers, from the view of a device or an archive | Rust, C, C++, Go, Python, Swift, Java, Kotlin, Ruby, Tcl, JavaScript, TypeScript and Wasm. |
 | [transport](../crates/transports/core/src/lib.rs) | HTTPS transport, credentials and delivery status | The REST connection options of each native binding select the HTTPS transport. Each native binding also accepts a REST driver that you write. |
 | [variable](../crates/adaptor/src/variable.rs) | A database variable in its own type, with its range, its default and its description | Rust and C. Node.js has `typedValue`, `typedDefault` and `permits` on `sys.Db`. The description is in Rust only. |
 

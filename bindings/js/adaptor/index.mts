@@ -6,6 +6,10 @@ import "./native.mjs";
 export { Adaptor } from "./adaptor.mjs";
 export type { AdaptorOptions } from "./adaptor.mjs";
 export { certificateExpiryInventory } from "./certificate-expiry.mjs";
+export { certificateFindings, sslProfileFindings } from "./tls-findings.mjs";
+export type {
+  CertificateFinding, CertificateFindings, SslCipherSetting, SslProfileFinding, UnreadCertificateFile,
+} from "./tls-findings-types.mjs";
 export type {
   CertificateExpiryInventory, CertificateExpiryState, CertificateFileExpiry, CertificateInventoryRefusal,
   CertificateUnreadReason,

@@ -441,6 +441,22 @@ impl NativeView {
         crate::certificate_expiry::inventory(self.0.view())
     }
 
+    /// Projects configured certificate facts and unread files without I/O.
+    #[wasm_bindgen(js_name = certificateFindings)]
+    #[must_use]
+    pub fn certificate_findings(&self) -> String {
+        crate::tls_findings::certificates(self.0.view())
+    }
+
+    /// Resolves SSL profile ciphers and post-quantum group settings from the retained data.
+    ///
+    /// # Errors
+    /// The view contains an invalid profile or cipher group path.
+    #[wasm_bindgen(js_name = sslProfileFindings)]
+    pub fn ssl_profile_findings(&self) -> Result<String, JsValue> {
+        js(crate::tls_findings::ssl_profiles(self.0.view()).map_err(invalid))
+    }
+
     /// Joins the saved segments' statistics for one catalogue kind to this view.
     /// The JSON preserves exact integers and records unjoined rows and refused values.
     ///
@@ -585,6 +601,22 @@ impl NativeProjectedSnapshot {
     #[must_use]
     pub fn certificate_expiry_inventory(&self) -> String {
         crate::certificate_expiry::inventory(self.0.snapshot().view())
+    }
+
+    /// Projects configured certificate facts and unread files without I/O.
+    #[wasm_bindgen(js_name = certificateFindings)]
+    #[must_use]
+    pub fn certificate_findings(&self) -> String {
+        crate::tls_findings::certificates(self.0.snapshot().view())
+    }
+
+    /// Resolves SSL profile ciphers and post-quantum group settings from the retained data.
+    ///
+    /// # Errors
+    /// The view contains an invalid profile or cipher group path.
+    #[wasm_bindgen(js_name = sslProfileFindings)]
+    pub fn ssl_profile_findings(&self) -> Result<String, JsValue> {
+        js(crate::tls_findings::ssl_profiles(self.0.snapshot().view()).map_err(invalid))
     }
 
     /// Resolve a direct catalogue link and return tagged local evidence as JSON.

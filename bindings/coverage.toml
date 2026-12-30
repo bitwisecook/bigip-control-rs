@@ -7520,7 +7520,20 @@ source = "bindings/tcl/adaptor/view.tcl"
 fixture = "bindings/tcl/tests/adaptor/test-tls-findings.tcl"
 manual = "bindings/tcl/docs/reference/adaptor/adaptor.html#inspect-configured-tls-findings"
 
-[parity_contract.open]
-javascript = "Bind the owned certificate and SSL profile findings."
-typescript = "Declare the owned certificate and SSL profile findings."
-wasm = "Project the findings from a browser-hosted view without device I/O."
+[parity_contract.bindings.javascript]
+symbol = "certificateFindings and sslProfileFindings"
+source = "bindings/js/adaptor/tls-findings.mts"
+fixture = "bindings/js/test/installed/tls-findings.mjs"
+manual = "bindings/js/README.html#inspect-configured-tls-findings"
+
+[parity_contract.bindings.typescript]
+symbol = "certificateFindings and sslProfileFindings"
+source = "bindings/js/adaptor/tls-findings.mts"
+fixture = "bindings/js/test/installed/tls-findings-types.mts"
+manual = "bindings/js/typescript.html#inspect-configured-tls-findings"
+
+[parity_contract.bindings.wasm]
+symbol = "certificateFindings and sslProfileFindings"
+source = "bindings/js/browser-tls-findings.mts"
+fixture = "bindings/wasm/test/adaptor/tls-findings.mjs"
+manual = "bindings/wasm/README.html#inspect-configured-tls-findings"

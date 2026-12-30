@@ -628,6 +628,9 @@ findings. For independent serving evidence, use the listener observation.
 · [Kotlin](../../bindings/kotlin/docs/getting-started.md#inspect-configured-tls-findings)
 · [Ruby](../../bindings/ruby/docs/adaptor.md#inspect-configured-tls-findings)
 · [Tcl](../../bindings/tcl/docs/reference/adaptor/adaptor.md#inspect-configured-tls-findings)
+· [JavaScript](../../bindings/js/README.md#inspect-configured-tls-findings)
+· [TypeScript](../../bindings/js/typescript.md#inspect-configured-tls-findings)
+· [Wasm](../../bindings/wasm/README.md#inspect-configured-tls-findings)
 
 ### Read configured expiry
 

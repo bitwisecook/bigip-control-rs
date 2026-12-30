@@ -21,7 +21,7 @@ pub(crate) fn inventory(view: &View) -> String {
     .to_string()
 }
 
-fn unix_nanoseconds(time: SystemTime) -> String {
+pub(crate) fn unix_nanoseconds(time: SystemTime) -> String {
     match time.duration_since(UNIX_EPOCH) {
         Ok(duration) => duration.as_nanos().to_string(),
         Err(error) => format!("-{}", error.duration().as_nanos()),
