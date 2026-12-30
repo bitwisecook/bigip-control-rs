@@ -729,6 +729,8 @@ console.log(invoke({json.dumps(REQUEST)}));"""
             env=dict(env, PATH=""))
         run("node", BINDING / "wasm/test/adaptor/certificate-expiry.mjs", entry, browser, env=env)
         run("node", BINDING / "wasm/test/adaptor/tls-rollout.mjs", entry, browser, ROOT / "fixtures", env=env)
+        run(Path(node_executable).resolve(), BINDING / "wasm/test/adaptor/http-probe.mjs", entry, browser,
+            env=dict(env, PATH=""))
         run("node", BINDING / "wasm/test/adaptor/commit.mjs", entry, env=env)
         estate_example = installed / "package/estate-example.mjs"
         shutil.copy(BINDING / "wasm/examples/estate/estate.mjs", estate_example)

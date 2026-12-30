@@ -250,6 +250,8 @@ dependencies = [
  "bigip-driver-rest",
  "bigip-object",
  "bigip-transport",
+ "hex",
+ "http",
  "serde",
  "serde_json",
  "thiserror",
@@ -451,6 +453,7 @@ version = "0.1.0"
 dependencies = [
  "bigip-call",
  "http",
+ "rustls-pki-types",
 ]
 
 [[package]]

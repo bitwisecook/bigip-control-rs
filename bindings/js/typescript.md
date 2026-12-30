@@ -826,6 +826,12 @@ does not open a TCP connection.
 The default entry runs the probe in a native job without blocking the event
 loop. The same API in `bigip-control/sync` blocks until the result is available.
 
+To send an observation over an authenticated host channel, pass it to
+`httpProbeReceipt` from `bigip-control/transport` or `bigip-control/sync`.
+The receipt represents timestamps as decimal strings and TLS fingerprints as
+hexadecimal. The [browser verifier](../wasm/README.md#import-native-http-probe-evidence)
+matches it against independently reviewed constraints.
+
 ## Probe a serving TLS listener
 
 ```ts

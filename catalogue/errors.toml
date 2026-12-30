@@ -2657,6 +2657,12 @@ facts = { class = "deadline", advice = "never", template = "HTTP probe deadline 
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.http.probe-evidence"
+facts = { class = "integrity", advice = "never", template = "HTTP probe evidence does not match the reviewed observation" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.http.probe-leaf"
 facts = { class = "integrity", advice = "never", template = "HTTP probe peer lacked the reviewed certificate" }
 

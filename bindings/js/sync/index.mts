@@ -70,6 +70,8 @@ export type {
 export { SecretToken } from "../secret/index.mjs";
 export { inspectTLSHandshakeSync as inspectTLSHandshake, probeTLSHandshakeSync as probeTLSHandshake } from "../transport/tls-handshake.mjs";
 export { observeHTTPSync as observeHTTP } from "../transport/http-probe.mjs";
+export { httpProbeReceipt } from "../transport/http-probe-receipt.mjs";
+export type { HTTPProbeReceipt, HTTPProbeTarget } from "../transport/http-probe-receipt.mjs";
 export type {
   HTTPProbeEvidence, HTTPProbeMethod, HTTPProbeProtocol, HTTPProbeRequest, HTTPProbeTrust, HTTPProbeVerifiedTrust,
 } from "../transport/http-probe.mjs";

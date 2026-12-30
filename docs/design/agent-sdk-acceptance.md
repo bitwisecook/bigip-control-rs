@@ -70,8 +70,10 @@ headers are returned.
 Compare HTTP/1.1 and HTTP/3 from the same probe host, then repeat at the
 backend vantage. On a disabled UDP listener the HTTP/3 call fails within its
 own deadline. Evaluate the TCP path with a separate request. Native socket
-access is host-side. A browser can consume the resulting evidence through its
-authorized host.
+access is host-side. Use the [browser HTTP receipt verifier](../../bindings/wasm/README.md#import-native-http-probe-evidence)
+to admit evidence from an authenticated, authorized host. Its portable
+checks bind the receipt to an independently reviewed request, start window,
+deadline and trust policy. It uses the collector's peer and TLS observations.
 
 
 The RC4 packaged probe verified HTTP/3 through the lab1 and lab2 client VLANs.

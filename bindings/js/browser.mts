@@ -26,6 +26,11 @@ export type {
   CertificateExpiryInventory, CertificateExpiryState, CertificateFileExpiry,
   CertificateInventoryRefusal, CertificateUnreadReason,
 } from "./adaptor/certificate-expiry.mjs";
+export { importHTTPProbeEvidence, readHostedHTTPProbe } from "./browser-http-probe.mjs";
+export type { HostedHTTPProbe, HTTPProbeSelection, HTTPProbeTrustPolicy } from "./browser-http-probe.mjs";
+export type { HTTPProbeReceipt, HTTPProbeTarget } from "./transport/http-probe-receipt.mjs";
+export type { HTTPProbeEvidence, HTTPProbeMethod, HTTPProbeProtocol, HTTPProbeVerifiedTrust }
+  from "./transport/http-probe.mjs";
 export { verifyTLSRollout } from "./browser-tls-rollout.mjs";
 export type {
   TLSConfiguredInventory, TLSConfiguredSelection, TLSHandshakeProof, TLSLeafIdentity, TLSRequiredSelection,

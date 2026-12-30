@@ -7,7 +7,7 @@ use std::{
     error::Error as StdError,
     future::poll_fn,
     io,
-    net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr},
+    net::{Ipv4Addr, Ipv6Addr, SocketAddr},
     sync::Arc,
     thread,
     time::{Duration, SystemTime},
@@ -17,9 +17,11 @@ use bigip_call::{
     Advice, Class, Delivery, Problem,
     clock::{Instant, wall_time},
 };
+use bigip_transport::http_probe::{self, REPORTED_HEADERS, REPORTED_VALUE_BYTES, Target};
+pub use bigip_transport::http_probe::{Protocol, Source, TrustEvidence, Verb};
 use bytes::Bytes;
 use http::{
-    HeaderMap, Method, Request as HttpRequest, StatusCode, Uri, Version,
+    HeaderMap, Request as HttpRequest, StatusCode, Uri, Version,
     header::HOST,
     uri::{Authority, PathAndQuery},
 };
@@ -40,69 +42,6 @@ use tokio_rustls::TlsConnector;
 use crate::{CaCertificates, handshake::trust_roots_fingerprint};
 
 const FIELD_LIMIT: u16 = u16::MAX;
-const REPORTED_HEADERS: usize = 32;
-const REPORTED_VALUE_BYTES: usize = 1024;
-
-/// Select the exact response protocol. The probe never tries another.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Protocol {
-    /// HTTP/1.0 over TCP.
-    Http10,
-    /// HTTP/1.1 over TCP.
-    Http11,
-    /// HTTP/2 using ALPN or prior knowledge on cleartext TCP.
-    Http2,
-    /// HTTP/3 over QUIC.
-    Http3,
-}
-
-impl Protocol {
-    const fn version(self) -> Version {
-        match self {
-            Self::Http10 => Version::HTTP_10,
-            Self::Http11 => Version::HTTP_11,
-            Self::Http2 => Version::HTTP_2,
-            Self::Http3 => Version::HTTP_3,
-        }
-    }
-
-    /// The observed wire spelling, for logging and binding projections.
-    #[must_use]
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Http10 => "HTTP/1.0",
-            Self::Http11 => "HTTP/1.1",
-            Self::Http2 => "HTTP/2",
-            Self::Http3 => "HTTP/3",
-        }
-    }
-
-    const fn alpn(self) -> &'static [u8] {
-        match self {
-            Self::Http10 | Self::Http11 => b"http/1.1",
-            Self::Http2 => b"h2",
-            Self::Http3 => b"h3",
-        }
-    }
-}
-
-/// A probe only requests response headers. A GET can still start a server response body.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Verb {
-    /// HEAD.
-    Head,
-    /// GET.
-    Get,
-}
-
-impl Verb {
-    const fn method(self) -> Method {
-        match self {
-            Self::Head => Method::HEAD,
-            Self::Get => Method::GET,
-        }
-    }
-}
 
 /// Transport and trust of the reviewed probe. There is no unverified TLS mode.
 #[derive(Clone, Debug)]
@@ -116,31 +55,6 @@ pub enum Trust {
         /// Optional exact leaf DER digest. Checked before any HTTP request.
         leaf_sha256: Option<[u8; 32]>,
     },
-}
-
-/// Verification actually applied to the socket that served the response.
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub enum TrustEvidence {
-    /// Cleartext HTTP.
-    Plain,
-    /// Certificate and name were verified on the live TLS or QUIC connection.
-    Verified {
-        /// Name or IP checked against the certificate.
-        name: String,
-        /// SHA-256 fingerprint of the presented DER leaf.
-        leaf_sha256: [u8; 32],
-        /// Fingerprint of the explicit root set, or absent for Web PKI roots.
-        roots_sha256: Option<[u8; 32]>,
-    },
-}
-
-/// Operator-provided names identifying the caller's vantage and approval scope.
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct Source {
-    /// The vantage selected by the host. The SDK also observes the local socket address.
-    pub vantage: String,
-    /// The reviewed scope associated with this request.
-    pub scope_revision: String,
 }
 
 /// A single pinned request. URI authority supplies the TLS verification name.
@@ -307,35 +221,7 @@ impl Error {
 /// # Errors
 /// Refuses absolute targets, authority-like paths, fragments and backslashes.
 pub fn origin_path(value: &str) -> Result<PathAndQuery, Error> {
-    if value.len() > 1024
-        || !value.starts_with('/')
-        || value.starts_with("//")
-        || value.contains(['#', '\\'])
-    {
-        return Err(Error::Invalid(
-            "HTTP probe requires an origin-form resource",
-        ));
-    }
-    value
-        .parse()
-        .map_err(|_| Error::Invalid("invalid HTTP probe resource"))
-}
-
-fn authority_name(authority: &Authority) -> Result<(String, ServerName<'static>), Error> {
-    let host = authority.host();
-    let name = host
-        .strip_prefix('[')
-        .and_then(|host| host.strip_suffix(']'))
-        .unwrap_or(host);
-    let suffix = authority.as_str().strip_prefix(host);
-    if authority.as_str().contains('@')
-        || suffix != Some("") && authority.port_u16().is_none_or(|port| port == 0)
-    {
-        return Err(Error::Invalid("invalid HTTP probe authority"));
-    }
-    let verify = ServerName::try_from(name.to_owned())
-        .map_err(|_| Error::Invalid("HTTP probe authority requires a DNS name or IP"))?;
-    Ok((name.into(), verify))
+    http_probe::origin_path(value).map_err(Error::Invalid)
 }
 
 struct Reviewed {
@@ -345,47 +231,27 @@ struct Reviewed {
 }
 
 fn review(input: &Request) -> Result<Reviewed, Error> {
-    let (name, verify) = authority_name(&input.authority)?;
-    if input.source.vantage.trim().is_empty() || input.source.scope_revision.trim().is_empty() {
-        return Err(Error::Invalid(
-            "HTTP probe requires a vantage and scope revision",
-        ));
-    }
-    if input.endpoint.port() == 0
-        || input.endpoint.ip().is_unspecified()
-        || input.endpoint.ip().is_multicast()
-        || input.endpoint.ip() == IpAddr::V4(Ipv4Addr::BROADCAST)
-        || input
-            .authority
-            .port_u16()
-            .is_some_and(|port| port != input.endpoint.port())
-        || name
-            .parse::<IpAddr>()
-            .is_ok_and(|ip| ip != input.endpoint.ip())
-    {
-        return Err(Error::Invalid(
-            "HTTP probe authority does not match the pinned endpoint",
-        ));
-    }
-    origin_path(input.resource.as_str())?;
-    let scheme = match (&input.trust, input.protocol) {
-        (Trust::Plain, Protocol::Http3) => return Err(Error::Invalid("HTTP/3 requires TLS")),
-        (Trust::Plain, _) => "http",
-        (Trust::Tls { .. }, _) => "https",
+    let cleartext = matches!(input.trust, Trust::Plain);
+    let target = Target {
+        source: &input.source,
+        endpoint: input.endpoint,
+        authority: &input.authority,
+        resource: &input.resource,
+        http_host: input.http_host.as_ref(),
+        protocol: input.protocol,
+        verb: input.verb,
     };
+    let (name, verify) = target.validate(cleartext).map_err(Error::Invalid)?;
+    let scheme = if cleartext { "http" } else { "https" };
     let mut request = HttpRequest::builder()
         .method(input.verb.method())
         .version(input.protocol.version());
     if matches!(input.protocol, Protocol::Http10 | Protocol::Http11) {
         let host = input.http_host.as_ref().unwrap_or(&input.authority);
-        authority_name(host)?;
         request = request
             .uri(Uri::from(input.resource.clone()))
             .header(HOST, host.as_str());
     } else {
-        if input.http_host.is_some() {
-            return Err(Error::Invalid("HTTP/2 and HTTP/3 use the target authority"));
-        }
         let uri = Uri::builder()
             .scheme(scheme)
             .authority(input.authority.clone())
@@ -399,8 +265,8 @@ fn review(input: &Request) -> Result<Reviewed, Error> {
         .map_err(|_| Error::Invalid("invalid HTTP probe request"))?;
     Ok(Reviewed {
         request,
-        name,
-        verify,
+        name: name.into(),
+        verify: verify.to_owned(),
     })
 }
 
@@ -624,19 +490,7 @@ async fn quic(
 fn safe_headers(headers: &HeaderMap) -> Vec<(String, String)> {
     headers
         .iter()
-        .filter(|(name, _)| {
-            matches!(
-                name.as_str(),
-                "alt-svc"
-                    | "cache-control"
-                    | "content-length"
-                    | "content-type"
-                    | "date"
-                    | "server"
-                    | "server-timing"
-                    | "vary"
-            )
-        })
+        .filter(|(name, _)| http_probe::reported_header(name.as_str()))
         .filter_map(|(name, value)| {
             value.to_str().ok().map(|value| {
                 (

@@ -7344,5 +7344,8 @@ source = "bindings/tcl/transport/http-probe.tcl"
 fixture = "bindings/tcl/tests/transport/test-http-probe.tcl"
 manual = "bindings/tcl/docs/reference/adaptor/index.html#probe-an-application-over-http"
 
-[parity_contract.open]
-wasm = "Host-owned TCP and QUIC vantage. Consume bounded evidence from an authorized native host."
+[parity_contract.bindings.wasm]
+symbol = "importHTTPProbeEvidence"
+source = "bindings/js/browser-http-probe.mts"
+fixture = "bindings/wasm/test/adaptor/http-probe.mjs"
+manual = "bindings/wasm/README.html#import-native-http-probe-evidence"

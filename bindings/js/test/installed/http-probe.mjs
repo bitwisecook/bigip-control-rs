@@ -46,6 +46,16 @@ const trust = evidence.verified;
 assert.equal(trust.name, "localhost");
 assert.equal(trust.leafSHA256.length, 32);
 assert.equal(trust.rootsSHA256.length, 32);
+const receipt = JSON.parse(JSON.stringify(api.httpProbeReceipt(evidence)));
+assert.equal(receipt.target.endpoint, endpoint);
+assert.equal(receipt.target.scopeRevision, request.scopeRevision);
+assert.equal(receipt.target.protocol, evidence.requestedProtocol);
+assert.equal(receipt.observedProtocol, evidence.observedProtocol);
+assert.equal(receipt.startedAtUnixNs, evidence.startedAtUnixNs.toString());
+assert.equal(receipt.headersElapsedNs, evidence.headersElapsedNs.toString());
+assert.equal(receipt.verified.leafSHA256, Buffer.from(trust.leafSHA256).toString("hex"));
+assert.equal(receipt.verified.rootsSHA256, Buffer.from(trust.rootsSHA256).toString("hex"));
+assert.deepEqual(receipt.headers, evidence.headers);
 
 const wrong = new Uint8Array(trust.leafSHA256);
 wrong[0] ^= 1;

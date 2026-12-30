@@ -36,6 +36,7 @@ use bigip_transport::HttpExchange;
 pub mod adaptor;
 mod document;
 pub mod driver;
+mod http_probe;
 pub mod inventory_search;
 pub mod logs;
 pub mod model;
@@ -454,6 +455,8 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
     match operation {
         "endpoint_parse" => endpoint_projection(input),
         "tls_verify_rollout" => tls_rollout::verify(input),
+        "http_probe_review" => http_probe::review(input),
+        "http_probe_verify" => http_probe::verify(input),
         "document_read" => document::read(input),
         "application_plan" => {
             application_preview(serde_json::from_value(input)?).map_err(refused_input)

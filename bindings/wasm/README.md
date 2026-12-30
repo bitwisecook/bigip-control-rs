@@ -410,6 +410,60 @@ east traffic to green. The next stage promotes the two sites.
 
 <!-- example: source bindings/wasm/examples/estate/estate.html -->
 
+## Import native HTTP probe evidence
+
+The browser accepts a receipt from an independently trusted host. The host
+makes the TCP or QUIC connection and verifies the certificate. The SDK
+checks the returned fields locally in Wasm against the exact target, method,
+scope, peer, protocol, trust settings, and timing that the caller reviewed.
+
+```javascript
+import init, { invoke } from "bigip-control-wasm";
+import { importHTTPProbeEvidence, readHostedHTTPProbe, useModule } from "bigip-control-wasm/browser";
+
+await init();
+useModule(invoke);
+
+const selection = {
+  target: {
+    endpoint: "192.0.2.42:443",
+    authority: "shop.example",
+    resource: "/health",
+    httpHost: null,
+    vantage: "edge-west",
+    scopeRevision: "shop-v3",
+    protocol: "HTTP/3",
+    method: "HEAD",
+  },
+  trust: { mode: "tls", rootsSHA256: null },
+  timeoutMs: 3000,
+  notBeforeUnixNs: approvedStartNs,
+  notAfterUnixNs: approvedEndNs,
+};
+
+const live = await readHostedHTTPProbe(selection, enrolledHostProbe, signal);
+const saved = importHTTPProbeEvidence(selection, savedReceipt);
+console.log(live.status, saved.observedProtocol);
+```
+
+Use a host channel that authenticates the collector and authorizes the target
+and vantage before dispatch. The callback runs once and receives the
+reviewed selection and optional abort signal. Cancellation discards a late
+receipt. The host must handle any cancellation of its own work.
+
+The start window is inclusive and uses the authorized host's wall clock.
+The receipt carries exact Unix and elapsed nanoseconds as decimal strings.
+The result exposes them as `bigint`. Set `rootsSHA256` to the independently
+reviewed private root-set fingerprint in hexadecimal, or to `null` for the
+public Web PKI bundle. A `leafSHA256` pin can also be required. The browser
+uses the host's trust observation and does not perform certificate validation
+or recover peer or ALPN details through browser fetch.
+
+A 302 or 503 is valid response evidence. Imported headers must match the
+native allowlist and size limits. The Wasm verifier makes no network requests.
+The Node host can export a JSON-safe receipt with
+[`httpProbeReceipt`](../js/README.md#probe-an-application-over-http).
+
 ## Verify a fleet TLS rollout
 
 After initialising Wasm and calling `useModule`, pass the approved rollout,

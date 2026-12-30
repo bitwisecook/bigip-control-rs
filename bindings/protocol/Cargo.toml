@@ -23,6 +23,8 @@ bigip-control = { workspace = true, features = ["document-types"] }
 bigip-driver-rest.workspace = true
 bigip-object.workspace = true
 bigip-transport.workspace = true
+hex.workspace = true
+http.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

@@ -9,6 +9,8 @@ export { Connection } from "./connection.mjs";
 export type { ConnectionKind, HttpsOptions } from "./connection.mjs";
 export { inspectTLSHandshake, probeTLSHandshake } from "./tls-handshake.mjs";
 export { observeHTTP } from "./http-probe.mjs";
+export { httpProbeReceipt } from "./http-probe-receipt.mjs";
+export type { HTTPProbeReceipt, HTTPProbeTarget } from "./http-probe-receipt.mjs";
 export type {
   HTTPProbeEvidence, HTTPProbeMethod, HTTPProbeProtocol, HTTPProbeRequest, HTTPProbeTrust, HTTPProbeVerifiedTrust,
 } from "./http-probe.mjs";
