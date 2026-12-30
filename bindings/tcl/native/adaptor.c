@@ -322,6 +322,8 @@ static const Entry ENTRIES[] = {
     {"view_authority", cmd_view_authority, 1, "view"},
     {"view_refused", cmd_view_refused, 1, "view"},
     {"view_certificate_expiry", cmd_view_certificate_expiry, 1, "view"},
+    {"observe_tls_serving", cmd_observe_tls_serving, 6, "request path endpoint attribute ca_pem timeout"},
+    {"tls_serving_trust_revision", cmd_tls_serving_trust_revision, 1, "ca_pem"},
     {"verify_tls_rollout", cmd_verify_tls_rollout, 4, "request inventory handshakes now"},
     {"probe_tls_handshake", cmd_probe_tls_handshake, 5, "endpoint verification_name sni ca_pem timeout"},
     {"inspect_tls_handshake", cmd_inspect_tls_handshake, 6, "endpoint verification_name sni ca_pem timeout inspector"},

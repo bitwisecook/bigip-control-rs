@@ -228,7 +228,13 @@ int cmd_view_authority(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_view_refused(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_view_certificate_expiry(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 
-/* TLS rollout verification, in tls-rollout.c. */
+/* TLS rollout verification and serving dictionaries, in tls-rollout.c. */
+int tls_serving_in(Tcl_Interp *interp, State *state, Arena *arena, Tcl_Obj *request_obj, Tcl_Obj *path_obj,
+                   bigip_tls_rollout_request *request, bigip_tls_serving_path *path);
+int tls_attribute(Tcl_Interp *interp, State *state, uint64_t token, Tcl_Obj *attributes);
+int tls_receipt_out(Tcl_Interp *interp, State *state, const bigip_tls_serving_receipt *receipt);
+int cmd_tls_serving_trust_revision(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_observe_tls_serving(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_verify_tls_rollout(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_probe_tls_handshake(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_inspect_tls_handshake(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

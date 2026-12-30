@@ -299,6 +299,28 @@ can be retained in a partial load and is recorded separately from per-file
 expiry. Times use signed Unix seconds and a nanosecond offset. The returned
 dictionary and file refs can outlive the view.
 
+## Collect a fleet TLS receipt
+
+Use the literal listener socket, an enrolled rollout path and PEM trust roots.
+The rollout's reviewed path determines the verified name and SNI. Compute the
+trust revision with `::bigip::Adaptor tls_serving_trust_revision $ca_pem` when
+reviewing the request.
+
+```tcl
+proc serving_attribution {socket evidence} {
+    set budget [$socket remaining]
+    return [read_serving_attribution [dict get $evidence local] [dict get $evidence peer] $budget]
+}
+set proof [::bigip::Adaptor observe_tls_serving $request $path 192.0.2.10:443 serving_attribution \
+    -ca_pem $ca_pem -timeout 3000]
+```
+
+The command prefix receives a temporary socket command and evidence about the
+same verified connection. Independently read the actual serving member and
+selector, and return a dictionary with `member` and `selector_digest` when
+known. The owned receipt uses integer Unix seconds and can be passed directly
+to `verify_tls_rollout`. The socket closes before the adaptor returns.
+
 ## Verify a fleet TLS rollout
 
 Use `::bigip::Adaptor verify_tls_rollout` with the approved request, observed

@@ -59,9 +59,25 @@ proc ::bigip::adaptor::verify_tls_rollout {request inventory handshakes now} {
     return [::bigip::_adaptor verify_tls_rollout $request $inventory $handshakes $now]
 }
 
+# Collect an owned proof using the approved path and a command prefix for independent readback.
+proc ::bigip::adaptor::observe_tls_serving {request path endpoint attribute args} {
+    set options [::bigip::_options $args {-ca_pem {} -timeout 3000}]
+    package require bigip::native 1.0
+    return [::bigip::_adaptor observe_tls_serving $request $path $endpoint $attribute \
+        [dict get $options -ca_pem] [dict get $options -timeout]]
+}
+
+# Fingerprint the PEM roots to pin in the reviewed rollout.
+proc ::bigip::adaptor::tls_serving_trust_revision {ca_pem} {
+    package require bigip::native 1.0
+    return [::bigip::_adaptor tls_serving_trust_revision $ca_pem]
+}
+
 namespace eval ::bigip::Adaptor {
     namespace ensemble create -map {
         open {::bigip::adaptor::Adaptor open}
         verify_tls_rollout ::bigip::adaptor::verify_tls_rollout
+        observe_tls_serving ::bigip::adaptor::observe_tls_serving
+        tls_serving_trust_revision ::bigip::adaptor::tls_serving_trust_revision
     }
 }

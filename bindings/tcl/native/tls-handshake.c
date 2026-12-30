@@ -82,6 +82,7 @@ typedef struct {
     Tcl_Command socket;
     uint64_t token;
     int status;
+    bool serving;
 } Inspection;
 
 enum { TLS_IO_LIMIT = 65536 };
@@ -212,7 +213,22 @@ inspect_here(void *opaque, uint64_t token, const bigip_tls_inspection_summary *s
      * Resolver and exchange callbacks of those reads still have the ordinary busy guard. */
     inspection->status = Tcl_EvalObjEx(interp, command, TCL_EVAL_GLOBAL | TCL_EVAL_DIRECT);
     Tcl_DecrRefCount(command);
+    if (inspection->status == TCL_OK && inspection->serving) {
+        inspection->status = tls_attribute(interp, state, token, Tcl_GetObjResult(interp));
+    }
     return inspection->status == TCL_OK;
+}
+
+static void
+retire_socket(Inspection *inspection)
+{
+    /* A callback may rename its handle or install deletion traces. Dispose of the exact
+     * command after native closure and preserve the original callback result and options. */
+    if (inspection->socket != NULL) {
+        Tcl_InterpState saved = Tcl_SaveInterpState(inspection->interp, inspection->status);
+        Tcl_DeleteCommandFromToken(inspection->interp, inspection->socket);
+        Tcl_RestoreInterpState(inspection->interp, saved);
+    }
 }
 
 int
@@ -238,13 +254,7 @@ cmd_inspect_tls_handshake(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[
     bigip_tls_handshake_free(observation);
     arena_free(&arena);
 
-    /* A callback may rename its handle or install deletion traces. Dispose of the exact
-     * command after native closure and preserve the original callback result and options. */
-    if (inspection.socket != NULL) {
-        Tcl_InterpState saved = Tcl_SaveInterpState(interp, inspection.status);
-        Tcl_DeleteCommandFromToken(interp, inspection.socket);
-        Tcl_RestoreInterpState(interp, saved);
-    }
+    retire_socket(&inspection);
     int code = inspection.status;
     if (code != TCL_OK) {
         bigip_error_free(error);
@@ -257,5 +267,76 @@ cmd_inspect_tls_handshake(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[
     }
     if (inspection.evidence != NULL) Tcl_DecrRefCount(inspection.evidence);
     Tcl_Release(interp);
+    return code;
+}
+
+
+int
+cmd_tls_serving_trust_revision(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Arena arena = {0};
+    size_t length;
+    const char *pem = arena_text_count(&arena, state, objv[0], &length);
+    bigip_error *error = NULL;
+    char *revision = NULL;
+    const bigip_result result = bigip_tls_serving_trust_revision(
+        (bigip_bytes) {(const uint8_t *) pem, length}, &revision, &error);
+    arena_free(&arena);
+    if (result != BIGIP_SUCCEEDED) {
+        bigip_text_free(revision);
+        return fail(interp, state, error);
+    }
+    Tcl_SetObjResult(interp, new_text(state, revision));
+    bigip_text_free(revision);
+    return TCL_OK;
+}
+
+int
+cmd_observe_tls_serving(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    uint32_t timeout;
+    if (busy(interp, state) || limit_in(interp, objv[5], &timeout) != TCL_OK) return TCL_ERROR;
+    if (timeout == 0) return invalid(interp, "TLS serving timeout must be positive");
+    Tcl_Size words;
+    if (Tcl_ListObjLength(NULL, objv[3], &words) != TCL_OK || words == 0) {
+        return invalid(interp, "TLS attribution must be a nonempty Tcl command prefix");
+    }
+
+    Arena arena = {0};
+    bigip_tls_rollout_request request = {0};
+    bigip_tls_serving_path path = {0};
+    int code = TCL_ERROR;
+    if (tls_serving_in(interp, state, &arena, objv[0], objv[1], &request, &path) != TCL_OK) goto done;
+    size_t endpoint_length, pem_length;
+    const char *endpoint = arena_text_count(&arena, state, objv[2], &endpoint_length);
+    const char *pem = arena_text_count(&arena, state, objv[4], &pem_length);
+    if (memchr(endpoint, 0, endpoint_length) != NULL) {
+        code = invalid(interp, "TLS endpoint must not contain NUL");
+        goto done;
+    }
+
+    Inspection inspection = {
+        .interp = interp, .state = state, .prefix = objv[3], .status = TCL_OK, .serving = true,
+    };
+    bigip_tls_serving_receipt *receipt = NULL;
+    bigip_error *error = NULL;
+    Tcl_Preserve(interp);
+    const bigip_result result = bigip_tls_observe_serving(&request, &path, endpoint,
+        (bigip_bytes) {(const uint8_t *) pem, pem_length}, timeout, inspect_here, &inspection, &receipt, &error);
+    retire_socket(&inspection);
+    code = inspection.status;
+    if (code != TCL_OK) {
+        bigip_error_free(error);
+    } else if (result != BIGIP_SUCCEEDED) {
+        code = fail(interp, state, error);
+    } else {
+        code = tls_receipt_out(interp, state, receipt);
+    }
+    bigip_tls_serving_receipt_free(receipt);
+    if (inspection.evidence != NULL) Tcl_DecrRefCount(inspection.evidence);
+    Tcl_Release(interp);
+
+done:
+    arena_free(&arena);
     return code;
 }

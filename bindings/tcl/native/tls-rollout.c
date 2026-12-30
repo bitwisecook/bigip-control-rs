@@ -9,7 +9,7 @@
 typedef struct {
     Tcl_Interp *interp;
     State *state;
-    Arena arena;
+    Arena *arena;
 } TlsInput;
 
 static int
@@ -35,7 +35,7 @@ text_field(TlsInput *input, Tcl_Obj *dict, const char *name, bool optional, cons
     *text = NULL;
     if (value != NULL) {
         size_t length;
-        *text = arena_text_count(&input->arena, input->state, value, &length);
+        *text = arena_text_count(input->arena, input->state, value, &length);
         if (strlen(*text) != length) return invalid(input->interp, "TLS rollout text cannot contain a NUL");
     }
     return TCL_OK;
@@ -66,12 +66,11 @@ bool_field(TlsInput *input, Tcl_Obj *dict, const char *name, bool *flag)
 static const char *const selectors[] = {"sni", "default-profile", "irule", "ltm-policy", NULL};
 
 static int
-path_in(TlsInput *input, Tcl_Obj *row, bigip_tls_serving_path *path)
+path_dict_in(TlsInput *input, Tcl_Obj *dict, bigip_tls_serving_path *path)
 {
-    Tcl_Obj *dict, *selector;
+    Tcl_Obj *selector;
     int index;
-    if (field(input, row, "path", false, &dict) != TCL_OK ||
-        field(input, dict, "selector", false, &selector) != TCL_OK) return TCL_ERROR;
+    if (field(input, dict, "selector", false, &selector) != TCL_OK) return TCL_ERROR;
     if (Tcl_GetIndexFromObj(input->interp, selector, selectors, "TLS selector", TCL_EXACT, &index) != TCL_OK)
         return invalid(input->interp, "unknown TLS rollout selector");
     path->selector = (uint32_t)index + 1;
@@ -80,6 +79,14 @@ path_in(TlsInput *input, Tcl_Obj *row, bigip_tls_serving_path *path)
         text_field(input, dict, "selector_object", true, &path->selector_object) != TCL_OK ||
         text_field(input, dict, "server_name", true, &path->server_name) != TCL_OK) return TCL_ERROR;
     return TCL_OK;
+}
+
+static int
+path_in(TlsInput *input, Tcl_Obj *row, bigip_tls_serving_path *path)
+{
+    Tcl_Obj *dict;
+    if (field(input, row, "path", false, &dict) != TCL_OK) return TCL_ERROR;
+    return path_dict_in(input, dict, path);
 }
 
 static int
@@ -97,7 +104,7 @@ optional_leaf(TlsInput *input, Tcl_Obj *row, const bigip_tls_rollout_leaf **leaf
     *leaf = NULL;
     if (field(input, row, "leaf", true, &dict) != TCL_OK) return TCL_ERROR;
     if (dict == NULL) return TCL_OK;
-    bigip_tls_rollout_leaf *result = arena_alloc(&input->arena, sizeof *result);
+    bigip_tls_rollout_leaf *result = arena_alloc(input->arena, sizeof *result);
     *leaf = result;
     return leaf_in(input, dict, result);
 }
@@ -155,7 +162,7 @@ rows_in(TlsInput *input, Tcl_Obj *list, size_t width, decoder read, const void *
     *count = (size_t)length;
     *data = NULL;
     if (length == 0) return TCL_OK;
-    unsigned char *records = arena_alloc(&input->arena, (size_t)length * width);
+    unsigned char *records = arena_alloc(input->arena, (size_t)length * width);
     for (Tcl_Size i = 0; i < length; ++i) {
         if (read(input, rows[i], records + (size_t)i * width) != TCL_OK) return TCL_ERROR;
     }
@@ -182,6 +189,44 @@ request_in(TlsInput *input, Tcl_Obj *dict, bigip_tls_rollout_request *request)
     return TCL_OK;
 }
 
+int
+tls_serving_in(Tcl_Interp *interp, State *state, Arena *arena, Tcl_Obj *request_obj, Tcl_Obj *path_obj,
+               bigip_tls_rollout_request *request, bigip_tls_serving_path *path)
+{
+    TlsInput input = {.interp = interp, .state = state, .arena = arena};
+    if (request_in(&input, request_obj, request) != TCL_OK) return TCL_ERROR;
+    return path_dict_in(&input, path_obj, path);
+}
+
+int
+tls_attribute(Tcl_Interp *interp, State *state, uint64_t token, Tcl_Obj *attributes)
+{
+    Arena arena = {0};
+    TlsInput input = {.interp = interp, .state = state, .arena = &arena};
+    Tcl_Size count;
+    const char *member, *selector;
+    int status = TCL_ERROR;
+    if (Tcl_DictObjSize(NULL, attributes, &count) != TCL_OK) {
+        return invalid(interp, "TLS attribution must be a dictionary");
+    }
+    if (text_field(&input, attributes, "member", true, &member) != TCL_OK ||
+        text_field(&input, attributes, "selector_digest", true, &selector) != TCL_OK) goto done;
+    if (count != (member != NULL) + (selector != NULL)) {
+        status = invalid(interp, "TLS attribution supports only member and selector_digest");
+        goto done;
+    }
+    bigip_error *error = NULL;
+    if (bigip_tls_serving_set_attribution(token, member, selector, &error) == BIGIP_SUCCEEDED) {
+        status = TCL_OK;
+    } else {
+        status = fail(interp, state, error);
+    }
+
+done:
+    arena_free(&arena);
+    return status;
+}
+
 static int
 inventory_in(TlsInput *input, Tcl_Obj *dict, bigip_tls_configured_inventory *inventory)
 {
@@ -206,6 +251,37 @@ path_out(State *state, bigip_tls_serving_path path)
     if (path.selector_object != NULL) put(dict, "selector_object", new_text(state, path.selector_object));
     if (path.server_name != NULL) put(dict, "server_name", new_text(state, path.server_name));
     return dict;
+}
+
+int
+tls_receipt_out(Tcl_Interp *interp, State *state, const bigip_tls_serving_receipt *receipt)
+{
+    bigip_tls_handshake_proof proof;
+    bigip_tls_rollout_leaf identity;
+    if (!bigip_tls_serving_receipt_get(receipt, &proof, &identity) ||
+        proof.path.selector == 0 || proof.path.selector >= sizeof selectors / sizeof selectors[0]) {
+        return refuse(interp, "internal", "bigip.tcl.native", "missing native TLS serving receipt");
+    }
+
+    Tcl_Obj *dict = Tcl_NewDictObj();
+    put(dict, "generation", new_text(state, proof.generation));
+    put(dict, "scope_revision", new_text(state, proof.scope_revision));
+    put(dict, "path", path_out(state, proof.path));
+    put(dict, "observed_at", new_revision(proof.observed_at));
+    put(dict, "fresh_handshake", Tcl_NewBooleanObj(proof.fresh_handshake));
+    put(dict, "chain_verified", Tcl_NewBooleanObj(proof.chain_verified));
+    if (proof.serving_member != NULL) put(dict, "serving_member", new_text(state, proof.serving_member));
+    if (proof.selector_digest != NULL) put(dict, "selector_digest", new_text(state, proof.selector_digest));
+    if (proof.trust_revision != NULL) put(dict, "trust_revision", new_text(state, proof.trust_revision));
+    if (proof.verified_name != NULL) put(dict, "verified_name", new_text(state, proof.verified_name));
+    if (proof.leaf != NULL) {
+        Tcl_Obj *leaf = Tcl_NewDictObj();
+        put(leaf, "serial", new_text(state, proof.leaf->serial));
+        put(leaf, "sha256", new_text(state, proof.leaf->sha256));
+        put(dict, "leaf", leaf);
+    }
+    Tcl_SetObjResult(interp, dict);
+    return TCL_OK;
 }
 
 static int
@@ -269,7 +345,8 @@ done:
 int
 cmd_verify_tls_rollout(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
-    TlsInput input = {.interp = interp, .state = state};
+    Arena arena = {0};
+    TlsInput input = {.interp = interp, .state = state, .arena = &arena};
     bigip_tls_rollout_request request = {0};
     bigip_tls_configured_inventory inventory = {0};
     bigip_tls_rollout_report *report = NULL;
@@ -291,6 +368,6 @@ cmd_verify_tls_rollout(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 
 done:
     bigip_tls_rollout_free(report);
-    arena_free(&input.arena);
+    arena_free(&arena);
     return status;
 }
