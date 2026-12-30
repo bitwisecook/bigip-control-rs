@@ -7314,9 +7314,19 @@ source = "bindings/js/transport/http-probe.mts"
 fixture = "bindings/js/test/installed/http-probe-types.mts"
 manual = "bindings/js/typescript.html#probe-an-application-over-http"
 
+[parity_contract.bindings.java]
+symbol = "HttpProbe.observe"
+source = "bindings/java/src/io/github/bitwisecook/bigip/transport/HttpProbe.java"
+fixture = "bindings/java/test/transport/HttpProbeTest.java"
+manual = "bindings/java/docs/getting-started.html#probe-an-application-over-http"
+
+[parity_contract.bindings.kotlin]
+symbol = "HttpProbe.observe"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/transport/HttpProbe.kt"
+fixture = "bindings/kotlin/test/transport/HttpProbeTest.kt"
+manual = "bindings/kotlin/docs/getting-started.html#probe-an-application-over-http"
+
 [parity_contract.open]
-java = "Expose the typed native application probe."
-kotlin = "Expose the typed native application probe."
 ruby = "Expose the typed native application probe."
 swift = "Expose the typed native application probe."
 tcl = "Expose the typed native application probe."

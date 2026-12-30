@@ -424,7 +424,7 @@ def java_package(package, scratch, env):
         BINDING / "java/test/adaptor/AdaptorTest.java", BINDING / "java/test/adaptor/CertificateExpiryTest.java",
         BINDING / "java/test/adaptor/TlsRolloutTest.java",
         BINDING / "java/test/transport/TlsHandshakeTest.java", BINDING / "java/test/transport/TlsInspectionTest.java",
-        BINDING / "java/test/transport/TlsServingTest.java",
+        BINDING / "java/test/transport/TlsServingTest.java", BINDING / "java/test/transport/HttpProbeTest.java",
         BINDING / "java/test/driver/TcpEvidenceTest.java",
         BINDING / "java/test/model/KindsTest.java",
         BINDING / "java/test/adaptor/RrdArchiveTest.java",
@@ -443,6 +443,7 @@ def java_package(package, scratch, env):
     run(java_executable, *java[1:], "RrdArchiveTest", env=offline_env)
     run(str(Path(java_executable).resolve()), *java[1:], "CertificateExpiryTest", env=offline_env)
     run(*client, "TlsRolloutTest", ROOT / "fixtures", env=offline_env)
+    run(sys.executable, ROOT / "bindings/tests/test_http_probe.py", *client, "HttpProbeTest", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", *client, "TlsHandshakeTest", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_tls_inspection.py", *client, "TlsInspectionTest", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", "--serving", *client, "TlsServingTest", env=env)
@@ -541,6 +542,8 @@ def kotlin_package(package, scratch, env):
     run(java_executable, *java[1:], "RrdArchiveTestKt", env=dict(env, PATH=""))
     run(java_executable, *java[1:], "CertificateExpiryTestKt", env=dict(env, PATH=""))
     run(java_executable, *java[1:], "TlsRolloutTestKt", ROOT / "fixtures", env=dict(env, PATH=""))
+    run(sys.executable, ROOT / "bindings/tests/test_http_probe.py",
+        Path(java_executable).resolve(), *java[1:], "HttpProbeTestKt", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py",
         Path(java_executable).resolve(), *java[1:], "TlsHandshakeTestKt", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_tls_inspection.py",

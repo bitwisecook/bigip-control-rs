@@ -129,6 +129,36 @@ nullable translated-source and origin endpoints, and the sample keeps exact
 wall time. Independently verify the serving TLS selector when sharing a
 listener endpoint.
 
+## Probe an application over HTTP
+
+In a coroutine, call `HttpProbe.observe` with a resolved literal socket
+address and an HTTP authority. The authority supplies the TLS verification
+name. HTTP/1.x also accepts a separate Host override.
+
+```kotlin
+import io.github.bitwisecook.bigip.kotlin.transport.HttpProbe
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import kotlin.time.Duration.Companion.seconds
+
+val endpoint = InetSocketAddress(
+    InetAddress.getByAddress(byteArrayOf(192.toByte(), 0, 2, 10)), 443)
+val evidence = HttpProbe.observe(HttpProbe.Request(
+    endpoint = endpoint, authority = "checkout.example", resource = "/health",
+    vantage = "support-eu1", scopeRevision = "checkout-v2",
+    protocol = HttpProbe.Protocol.HTTP_3, timeout = 2.seconds,
+))
+println("${evidence.status} from ${evidence.peer}")
+```
+
+TLS uses public Web PKI roots by default. Use `HttpProbe.Tls` to configure
+exclusive private roots or an exact leaf fingerprint. The result owns its
+timing, socket addresses and headers. `observe` uses the I/O dispatcher.
+Cancellation before dispatch prevents the connection. An in-flight probe
+retains its native deadline and a cancelled coroutine receives no result.
+Use `observeBlocking` when the caller owns the blocking thread. An HTTP/3
+failure does not open a TCP connection.
+
 ## Probe a serving TLS listener
 
 Call `TlsHandshake.probe` from a coroutine to collect the leaf actually served

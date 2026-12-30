@@ -250,7 +250,7 @@ public final class TlsHandshake {
         return NativeText.encode(pem, "trust roots");
     }
 
-    private static InetSocketAddress socketAddress(String ip, int port, int scope) {
+    static InetSocketAddress socketAddress(String ip, int port, int scope) {
         try {
             // Native supplies a numeric literal without a scope suffix.
             var literal = InetAddress.getByName(ip);
@@ -267,7 +267,7 @@ public final class TlsHandshake {
             }
             return new InetSocketAddress(literal, port);
         } catch (UnknownHostException malformed) {
-            throw new IllegalStateException("Invalid native TLS socket address", malformed);
+            throw new IllegalStateException("Invalid native socket address", malformed);
         }
     }
 

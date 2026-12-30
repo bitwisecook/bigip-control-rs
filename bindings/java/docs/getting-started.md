@@ -260,6 +260,34 @@ The future can cancel the native call. The exact `Instant` and match variant
 remain available after the native sample is freed. Independently verify the
 serving TLS selector when sharing a listener endpoint.
 
+## Probe an application over HTTP
+
+Use `HttpProbe.observe` with a resolved literal socket address and an HTTP
+authority. The authority supplies the TLS verification name. HTTP/1.x also
+accepts a separate Host override.
+
+```java
+import io.github.bitwisecook.bigip.transport.HttpProbe;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.time.Duration;
+
+var endpoint = new InetSocketAddress(
+    InetAddress.getByAddress(new byte[] {(byte) 192, 0, 2, 10}), 443);
+var evidence = HttpProbe.observe(new HttpProbe.Request(
+    endpoint, "support-eu1", "checkout-v2", "checkout.example",
+    "/health", null, HttpProbe.Protocol.HTTP_3, HttpProbe.Method.HEAD,
+    new HttpProbe.Tls(null, null), Duration.ofSeconds(2)));
+System.out.println(evidence.status() + " from " + evidence.peer());
+```
+
+TLS uses public Web PKI roots by default. Supply `CaCertificates` for
+exclusive private roots and an optional exact leaf fingerprint. Response
+statuses, timing, socket addresses and retained headers are returned in an
+owned record. Native failures raise typed SDK exceptions. This synchronous
+call returns after complete headers, and an HTTP/3 failure does not open a
+TCP connection.
+
 ## Probe a serving TLS listener
 
 Use `TlsHandshake.probe` to collect the leaf actually served on a fresh connection.
