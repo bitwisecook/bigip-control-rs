@@ -16,6 +16,10 @@ import io.github.bitwisecook.bigip.errors.NotFoundException
 import io.github.bitwisecook.bigip.errors.StaleException
 import io.github.bitwisecook.bigip.errors.InvalidException
 import io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor
+import io.github.bitwisecook.bigip.kotlin.adaptor.LogKind
+import io.github.bitwisecook.bigip.kotlin.adaptor.LogOrigin
+import io.github.bitwisecook.bigip.kotlin.adaptor.LogReader
+import io.github.bitwisecook.bigip.kotlin.adaptor.LogSource
 import io.github.bitwisecook.bigip.kotlin.adaptor.Providers
 import io.github.bitwisecook.bigip.kotlin.adaptor.Run
 import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
@@ -34,6 +38,7 @@ import io.github.bitwisecook.bigip.transport.FixtureDevice
 import io.github.bitwisecook.bigip.transport.RestResponse
 import java.nio.file.Files
 import java.nio.file.Path
+import java.time.Instant
 import java.util.Optional
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -612,7 +617,28 @@ private fun tmshOverBashRequiresNativeSsh() {
     check(refused.code() == "bigip.connection.carrier") { refused.code() }
 }
 
+private fun provisionedLogsKeepTypedEvidence() {
+    val origin = LogOrigin(LogSource.LTM, "site", "machineId:lab", "21.1.0.4", "0.0.3")
+    val at = Instant.ofEpochMilli(1766895270123)
+    val line = "Dec 24 03:55:37 foreign-host notice mcpd[4]: 01070638:5: " +
+        "Pool /Common/backend member 192.0.2.20:443 monitor status down.\n"
+    val bytes = line.toByteArray()
+    val split = line.indexOf("01070638")
+    val batch = LogReader(origin).use { logs ->
+        check(logs.push(bytes.copyOfRange(0, split), at).evidence.isEmpty())
+        val gap = logs.interrupted(at).evidence.single()
+        check(gap.kind == LogKind.INTERRUPTED && gap.code == null && gap.pool == null && gap.member == null)
+        check(logs.push(bytes.copyOfRange(split, bytes.size), at).evidence.isEmpty())
+        logs.push(bytes, at)
+    }
+    check(batch.origin == origin && batch.receivedAt == at)
+    val report = batch.evidence.single()
+    check(report.kind == LogKind.MONITOR_DOWN && report.code == "01070638")
+    check(report.pool == "/Common/backend" && report.member == "192.0.2.20:443")
+}
+
 fun main() = runBlocking {
+    provisionedLogsKeepTypedEvidence()
     anAs3DraftIsLocalAndComparisonNeedsAnAs3Route()
     aRestDriverProjectsRunningInventory()
     tmshOverBashRequiresNativeSsh()

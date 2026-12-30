@@ -3,12 +3,14 @@
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.atomic.AtomicInteger;
 import io.github.bitwisecook.bigip.adaptor.Estate;
+import io.github.bitwisecook.bigip.adaptor.LogReader;
 import io.github.bitwisecook.bigip.adaptor.Providers;
 import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.driver.InventoryRequest;
@@ -155,7 +157,54 @@ public class DriverTest {
             .code().equals("bigip.connection.carrier");
     }
 
+    private static void checkLogReader() {
+        var scope = new LogReader.Origin(LogReader.Source.AUDIT, "site", "machineId:lab", "21.1.0.4", "0.0.3");
+        var at = Instant.ofEpochSecond(100, 123456789);
+        var head = "Dec 28 04:14:30 foreign-host notice tmsh[4]: 01420002:5: AUDIT - pid=4 status=[Command OK] ";
+        var tail = "cmd_data=modify ltm pool /Common/backend description never-retained\n";
+        LogReader.Batch batch;
+        try (var reader = new LogReader(scope)) {
+            assert reader.push(head.getBytes(UTF_8), at).evidence().isEmpty();
+            try {
+                reader.push(new byte[16385], at);
+                throw new AssertionError("Oversized input was accepted");
+            } catch (IllegalArgumentException expected) {
+                assert expected.getMessage().contains("16 KiB");
+            }
+            try {
+                reader.push(tail.getBytes(UTF_8), Instant.EPOCH.minusNanos(1));
+                throw new AssertionError("Pre-epoch receipt time was accepted");
+            } catch (IllegalArgumentException expected) {
+                assert expected.getMessage().contains("Unix epoch");
+            }
+            batch = reader.push(tail.getBytes(UTF_8), at);
+            assert reader.push(head.getBytes(UTF_8), at).evidence().isEmpty();
+            var gap = reader.interrupted(at).evidence().getFirst();
+            assert gap.kind() == LogReader.Kind.INTERRUPTED && gap.code().isEmpty();
+            assert reader.push(tail.getBytes(UTF_8), at).evidence().isEmpty();
+            assert reader.push(new byte[16384], at).evidence().isEmpty();
+            assert reader.push("overflow\n".getBytes(UTF_8), at).evidence().getFirst().kind()
+                == LogReader.Kind.OVERSIZE_FRAME;
+            reader.close();
+            try {
+                reader.interrupted(at);
+                throw new AssertionError("Closed reader was used");
+            } catch (IllegalStateException expected) {
+                assert expected.getMessage().contains("closed");
+            }
+        }
+        assert batch.origin().equals(scope);
+        assert batch.receivedAt().equals(Instant.ofEpochMilli(100123));
+        assert batch.evidence().size() == 1;
+        var hint = batch.evidence().getFirst();
+        assert hint.kind() == LogReader.Kind.MODIFIED;
+        assert hint.code().orElseThrow().equals("01420002");
+        assert hint.pool().orElseThrow().equals("/Common/backend") && hint.member().isEmpty();
+        assert !batch.toString().contains("never-retained");
+    }
+
     public static void main(String[] args) {
+        checkLogReader();
         checkTmshOverBash();
         checkReads();
         checkInventory();

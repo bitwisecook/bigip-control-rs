@@ -116,3 +116,19 @@ The copied rows have typed fields and object generations. The result records
 the physical member, software version, build and capture time. Coroutine
 cancellation ends the native wait. Use the rows for discovery and obtain
 fresh adaptor evidence for checked changes.
+
+## Read audit and LTM log evidence
+
+Bind a reader to the verified member and a native log file provided by your
+transport. Pass ordered chunks of up to 16 KiB with the host's receipt time.
+
+```kotlin
+val origin = LogOrigin(LogSource.LTM, authority, member, version, build)
+val batch = LogReader(origin).use { it.push(bytes, receivedAt) }
+```
+
+Import `LogOrigin`, `LogReader` and `LogSource` from
+`io.github.bitwisecook.bigip.kotlin.adaptor`. The copied batch stays
+available after `use` closes the reader. Use its hints to scope a fresh
+observation. Call `interrupted(receivedAt)` when the transport loses
+continuity, reconcile that source, and resume at a known record boundary.

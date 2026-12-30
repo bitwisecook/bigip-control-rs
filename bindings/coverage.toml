@@ -5951,8 +5951,6 @@ owner = "SDK observation integration"
 
 [parity_contract.open]
 swift = "Expose incremental ingestion with native evidence types."
-java = "Expose bounded native ingestion and typed evidence through JNI."
-kotlin = "Expose native evidence and stream discontinuities in Kotlin."
 ruby = "Expose typed native hint and gap records."
 tcl = "Expose scoped incremental ingestion through the native package."
 
@@ -5997,6 +5995,18 @@ symbol = "openLogReader"
 source = "bindings/js/adaptor/node-logs.mts"
 fixture = "bindings/js/test/adaptor/logs.test.mjs"
 manual = "bindings/js/typescript.html#read-audit-and-ltm-log-evidence"
+
+[parity_contract.bindings.java]
+symbol = "LogReader.push"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/LogReader.java"
+fixture = "bindings/java/test/transport/DriverTest.java"
+manual = "bindings/java/docs/client.html#read-audit-and-ltm-log-evidence"
+
+[parity_contract.bindings.kotlin]
+symbol = "LogReader.push"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/LogReader.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+manual = "bindings/kotlin/docs/core-workflow.html#read-audit-and-ltm-log-evidence"
 
 [parity_contract.bindings.wasm]
 symbol = "openLogReader(origin, module)"

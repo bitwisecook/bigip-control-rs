@@ -19,6 +19,11 @@ final class Native {
     static native void callCancel(long call);
     static native void callFree(long call);
 
+    static native long logOpen(int source, byte[] authority, byte[] member, byte[] version, byte[] build);
+    static native void logFree(long reader);
+    static native Object[] logPush(long reader, byte[] bytes, long receivedAtMs);
+    static native Object[] logInterrupted(long reader, long receivedAtMs);
+
     static native long driversNew();
     static native void driversAdd(long drivers, byte[] authority, long driver);
     static native void driversFree(long drivers);

@@ -58,3 +58,24 @@ Java copies the observations out of the native result. The inventory includes
 the physical member, software version, build and capture time. The future
 can be cancelled while the operation is waiting. Use the rows for discovery
 and obtain fresh adaptor evidence for checked changes.
+
+## Read audit and LTM log evidence
+
+Bind a reader to the verified member and the native log file supplied by
+your transport. Feed it ordered chunks of up to 16 KiB with the host's
+receipt time.
+
+```java
+var origin = new LogReader.Origin(LogReader.Source.AUDIT, authority, member, version, build);
+try (var reader = new LogReader(origin)) {
+    var batch = reader.push(bytes, receivedAt);
+    for (var event : batch.evidence()) {
+        // Use event.kind() and any exact pool or member key to scope a fresh read.
+    }
+}
+```
+
+Import `io.github.bitwisecook.bigip.adaptor.LogReader`. Java owns the returned
+evidence after the reader closes. Call `interrupted(receivedAt)` when the
+transport loses continuity, reconcile the affected source, and resume at a
+known record boundary.

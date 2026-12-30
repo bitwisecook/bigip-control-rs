@@ -404,7 +404,7 @@ source even if no count of missed events is available.
 
 The installed reference consumer still needs to adopt this API, qualify its
 actual transport and reconnect behaviour, and verify rotation with scoped
-rereads. C, C++, Go, Python and Node.js expose the reader in process. The
-portable Wasm reader parses bytes supplied by a trusted host. Both retain
-owned evidence after closing the reader. The remaining language projections
-and qualification of live host delivery are open.
+rereads. C, C++, Go, Python, Node.js, Java and Kotlin expose the reader in
+process. The portable Wasm reader parses bytes supplied by a trusted host.
+All retain owned evidence after closing the reader. Swift, Ruby and Tcl
+projections and qualification of live host delivery are open.
