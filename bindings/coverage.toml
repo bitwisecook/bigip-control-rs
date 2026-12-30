@@ -5950,7 +5950,6 @@ scope = "Decode bounded newline-framed audit and LTM bytes from a provisioned me
 owner = "SDK observation integration"
 
 [parity_contract.open]
-swift = "Expose incremental ingestion with native evidence types."
 ruby = "Expose typed native hint and gap records."
 tcl = "Expose scoped incremental ingestion through the native package."
 
@@ -5995,6 +5994,12 @@ symbol = "openLogReader"
 source = "bindings/js/adaptor/node-logs.mts"
 fixture = "bindings/js/test/adaptor/logs.test.mjs"
 manual = "bindings/js/typescript.html#read-audit-and-ltm-log-evidence"
+
+[parity_contract.bindings.swift]
+symbol = "LogReader.push"
+source = "bindings/swift/Sources/BigipAdaptor/LogReader.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/LogReaderTests.swift"
+manual = "swift-api/documentation/bigipadaptor/logevidence/index.html"
 
 [parity_contract.bindings.java]
 symbol = "LogReader.push"
