@@ -364,6 +364,9 @@ wait_thread_body(Wait *wait)
                                             (char **) out, error);
         break;
     }
+    case OP_HTTP_PROBE:
+        wait->result = bigip_http_probe_observe(wait->argument, (bigip_http_probe_evidence **) out, error);
+        break;
     case OP_TLS_HANDSHAKE: {
         const TlsProbe *probe = wait->argument;
         wait->result = bigip_tls_probe_handshake(probe->endpoint, probe->name, probe->sni, probe->roots,
@@ -455,6 +458,7 @@ free_output(Operation op, void *out)
     case OP_RECOVER: bigip_run_statuses_free(out); break;
     case OP_ADOPT: case OP_RELINQUISH: bigip_claims_free(out); break;
     case OP_TLS_HANDSHAKE: bigip_tls_handshake_free(out); break;
+    case OP_HTTP_PROBE: bigip_http_probe_free(out); break;
     case OP_TX_LOAD: case OP_INVENTORY_SET_REFRESH: break;
     }
 }

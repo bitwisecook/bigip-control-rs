@@ -325,6 +325,8 @@ static const Entry ENTRIES[] = {
     {"observe_tls_serving", cmd_observe_tls_serving, 6, "request path endpoint attribute ca_pem timeout"},
     {"tls_serving_trust_revision", cmd_tls_serving_trust_revision, 1, "ca_pem"},
     {"verify_tls_rollout", cmd_verify_tls_rollout, 4, "request inventory handshakes now"},
+    {"observe_http_probe", cmd_observe_http_probe, 12,
+     "endpoint authority vantage scope_revision resource http_host leaf_sha256 protocol method trust timeout ca_pem"},
     {"probe_tls_handshake", cmd_probe_tls_handshake, 5, "endpoint verification_name sni ca_pem timeout"},
     {"inspect_tls_handshake", cmd_inspect_tls_handshake, 6, "endpoint verification_name sni ca_pem timeout inspector"},
     {"view_dict", cmd_view_dict, 1, "view"},

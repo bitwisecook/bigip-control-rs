@@ -231,6 +231,7 @@ void define_tls_rollout_methods(void);
 
 /* tls_handshake.c */
 void define_tls_handshake_methods(void);
+void define_http_probe_methods(void);
 
 /* claim.c */
 VALUE claims_value(bigip_claims *claims);

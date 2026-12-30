@@ -431,6 +431,37 @@ physical serving member when the socket address is shared.
 
 [Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
 
+## Probe an application over HTTP
+
+`BigIP::HTTPProbe.observe` uses this process's network and a literal socket
+address. The HTTP authority is also the TLS verification name. Use
+`http_host:` for an HTTP/1.x Host override when it differs from that authority.
+
+```ruby
+require "bigip"
+
+response = BigIP::HTTPProbe.observe(
+  "192.0.2.42:443", authority: "shop.example", vantage: "edge-west",
+  scope_revision: "shop-v3", resource: "/health", ca_pem: File.read("site-ca.pem")
+)
+puts response.status
+```
+
+Choose `:http10`, `:http11`, `:http2` or `:http3` and `:head` or `:get`.
+The defaults are `:http11`, `:head`, `:tls` and a five-second timeout.
+TLS uses the public root set by default or the supplied PEM root set exclusively.
+An optional `leaf_sha256:` pins the served certificate with 32 binary bytes.
+Choose `trust: :plain` for explicitly cleartext HTTP/1.x.
+
+The owned, frozen evidence includes the actual peer, local socket when available,
+UTC start time, elapsed seconds as a `Rational`, protocol, status, ordered retained
+headers and any verified TLS fingerprints. The SDK releases the VM lock while
+waiting. It finishes at the headers and makes one attempt with no redirects or
+protocol fallback. Protocol or trust failures raise the shared SDK error types.
+Collect physical-member and selector attribution separately when a listener is shared.
+
+[HTTP evidence contract](../../../docs/design/agent-sdk-acceptance.md#probe-an-exact-application-http-protocol)
+
 ## Inspect a verified TLS connection
 
 Use `BigIP::TLS.inspect_handshake` when the leaf and an exact TCP row must

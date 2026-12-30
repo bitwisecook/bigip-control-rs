@@ -1053,6 +1053,24 @@ unknown values. The receipt is owned by Tcl and can be passed directly to
 [list_end]
 [uri ../bindings/tcl/docs/reference/adaptor/adaptor.html#collect-a-fleet-tls-receipt {Fleet TLS receipt example}].
 
+[section {Probe an application over HTTP}]
+[list_begin definitions]
+[call [cmd ::bigip::http_probe] [method observe] [arg endpoint] [arg authority] [arg vantage] [arg scope_revision] [opt {options}]]
+Send one native HTTP request to a literal endpoint. The authority is the TLS
+verification name. Use [option -http_host] for an HTTP/1.x Host override.
+[option -resource] is an origin-form path with optional query.
+[option -protocol] accepts [const http10], [const http11], [const http2] or [const http3].
+[option -method] accepts [const head] or [const get].
+[option -trust] defaults to [const tls]. [option -ca_pem] replaces the public roots
+and [option -leaf_sha256] pins the 32-byte serving fingerprint.
+Select [const plain] for explicit cleartext HTTP/1.x.
+[option -timeout] is a positive deadline in milliseconds, defaulting to 5000.
+The owned dictionary includes socket identity, start and elapsed times, status,
+ordered header pairs and TLS trust evidence. The SDK finishes at complete response
+headers with no body collection, redirects, retries or protocol fallback.
+[uri ../bindings/tcl/docs/reference/adaptor/index.html#probe-an-application-over-http {HTTP probe example and evidence fields}]
+[list_end]
+
 [section {Inspect a verified TLS connection}]
 [cmd {::bigip::tls inspect_handshake}] [arg endpoint] [arg verification_name]
 [arg inspector] [option -ca_pem] [arg text] [opt {-sni named|omit}]

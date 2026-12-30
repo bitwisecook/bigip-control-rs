@@ -7332,7 +7332,17 @@ source = "bindings/swift/Sources/BigipTransport/HTTPProbe.swift"
 fixture = "bindings/swift/Examples/Consumer/Sources/HTTPProbeFixture/main.swift"
 manual = "bindings/swift/docs/getting-started.html#probe-an-application-over-http"
 
+[parity_contract.bindings.ruby]
+symbol = "BigIP::HTTPProbe.observe"
+source = "bindings/ruby/lib/bigip/transport/http_probe.rb"
+fixture = "bindings/ruby/test/transport/http_probe_test.rb"
+manual = "bindings/ruby/docs/adaptor.html#probe-an-application-over-http"
+
+[parity_contract.bindings.tcl]
+symbol = "::bigip::http_probe observe"
+source = "bindings/tcl/transport/http-probe.tcl"
+fixture = "bindings/tcl/tests/transport/test-http-probe.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/index.html#probe-an-application-over-http"
+
 [parity_contract.open]
-ruby = "Expose the typed native application probe."
-tcl = "Expose the typed native application probe."
 wasm = "Host-owned TCP and QUIC vantage. Consume bounded evidence from an authorized native host."

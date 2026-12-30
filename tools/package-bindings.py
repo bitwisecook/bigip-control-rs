@@ -936,6 +936,8 @@ def ruby_package(package, scratch, env):
             run(Path(executable).resolve(), "-w", rrd, env=dict(installed, PATH=""))
         run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", "--keep-path", executable, "-w",
             BINDING / "ruby/test/transport/tls_handshake_test.rb", env=installed)
+        run(sys.executable, ROOT / "bindings/tests/test_http_probe.py", *keep_path, executable, "-w",
+            BINDING / "ruby/test/transport/http_probe_test.rb", env=installed)
         interpreter = executable
         run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py", *keep_path, interpreter, "-w",
             BINDING / "ruby/test/adaptor/tcp_evidence_fixture.rb", env=installed)

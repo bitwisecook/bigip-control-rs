@@ -59,6 +59,39 @@ for the served leaf DER and trust-root-set fingerprint. Establish physical membe
 attribution separately before supplying an observation from a shared address to
 the fleet rollout verifier.
 
+## Probe an application over HTTP
+
+`::bigip::http_probe observe` uses a literal socket address from this process's
+network. Pass the authority, vantage and reviewed scope revision with the request.
+
+```tcl
+set ca [open site-ca.pem r]
+try {
+    set roots [read $ca]
+} finally {
+    close $ca
+}
+set response [::bigip::http_probe observe 192.0.2.42:443 shop.example edge-west shop-v3 \
+    -resource /health -ca_pem $roots -timeout 3000]
+puts [dict get $response status]
+```
+
+The defaults are `-protocol http11`, `-method head`, `-trust tls` and a
+5000-millisecond deadline through complete response headers. Select `http10`,
+`http11`, `http2` or `http3`, and `head` or `get`. The authority is also the
+TLS verification name. Use `-http_host` to override the HTTP/1.x Host value.
+Explicit PEM roots replace the public roots. `-leaf_sha256` accepts a
+32-byte array. For explicitly cleartext HTTP/1.x, use `-trust plain`.
+
+The result dictionary owns its peer, local socket if available, start and elapsed
+times, observed protocol, status, ordered header pairs and TLS fingerprints.
+The SDK makes one attempt through the response headers. It does not collect the
+body, follow redirects or switch protocols. Shared SDK errors carry
+`-errorcode` details. Collect physical-member and selector attribution
+separately when a listener is shared.
+
+[HTTP evidence contract](../../../../../docs/design/agent-sdk-acceptance.md#probe-an-exact-application-http-protocol)
+
 ## Inspect a verified TLS connection
 
 Use `::bigip::tls inspect_handshake` to capture an actual socket tuple or

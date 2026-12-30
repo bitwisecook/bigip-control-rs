@@ -25,6 +25,7 @@
 #include "../../c/bigip/logs.h"
 #include "../../c/bigip/model.h"
 #include "../../c/bigip/tls.h"
+#include "../../c/bigip/http_probe.h"
 #include "../../c/bigip/tls_rollout.h"
 
 #if TCL_MAJOR_VERSION < 9
@@ -94,7 +95,7 @@ typedef int Subcommand(Tcl_Interp *, State *, Tcl_Obj *const[]);
 typedef enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_STOP, OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
-    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_INVOKE, OP_INVOKE_DRIVERS, OP_BASH_CAPABILITIES, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SET, OP_INVENTORY_SET_REFRESH, OP_INVENTORY_SET_SNAPSHOT, OP_INVENTORY_SCAN, OP_INVENTORY_SEARCH, OP_INVENTORY_PAGE, OP_TLS_HANDSHAKE
+    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_INVOKE, OP_INVOKE_DRIVERS, OP_BASH_CAPABILITIES, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SET, OP_INVENTORY_SET_REFRESH, OP_INVENTORY_SET_SNAPSHOT, OP_INVENTORY_SCAN, OP_INVENTORY_SEARCH, OP_INVENTORY_PAGE, OP_TLS_HANDSHAKE, OP_HTTP_PROBE
 } Operation;
 
 typedef struct {
@@ -237,6 +238,7 @@ int cmd_tls_serving_trust_revision(Tcl_Interp *interp, State *state, Tcl_Obj *co
 int cmd_observe_tls_serving(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_verify_tls_rollout(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_probe_tls_handshake(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_observe_http_probe(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_inspect_tls_handshake(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_view_find(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_view_all(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
