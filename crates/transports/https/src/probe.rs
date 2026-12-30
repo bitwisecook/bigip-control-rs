@@ -12,7 +12,10 @@ use std::{
     time::{Duration, SystemTime},
 };
 
-use bigip_call::clock::{Instant, wall_time};
+use bigip_call::{
+    Advice, Class, Delivery, Problem,
+    clock::{Instant, wall_time},
+};
 use bytes::Bytes;
 use http::{
     HeaderMap, Method, Request as HttpRequest, StatusCode, Uri, Version,
@@ -231,6 +234,63 @@ pub enum Error {
     /// The HTTP exchange could not be collected.
     #[error("HTTP probe did not receive complete response headers")]
     Response(#[source] Box<dyn StdError + Send + Sync>),
+}
+
+impl Error {
+    /// The common SDK error record. Preserve uncertainty when a request might
+    /// already have been sent, even when no response evidence could be returned.
+    #[must_use]
+    pub fn problem(&self) -> Problem {
+        let (class, code, delivery) = match self {
+            Self::Invalid(_) => (
+                Class::Invalid,
+                "bigip.http.probe-argument",
+                Delivery::NotSent,
+            ),
+            Self::Deadline => (
+                Class::Deadline,
+                "bigip.http.probe-deadline",
+                Delivery::MaybeDelivered,
+            ),
+            Self::Connect(_) => (
+                Class::Unavailable,
+                "bigip.http.probe-connect",
+                Delivery::MaybeDelivered,
+            ),
+            Self::Tls(_) => (Class::Integrity, "bigip.http.probe-tls", Delivery::NotSent),
+            Self::Leaf | Self::MissingLeaf => {
+                (Class::Integrity, "bigip.http.probe-leaf", Delivery::NotSent)
+            }
+            Self::Quic(_) => (
+                Class::Unavailable,
+                "bigip.http.probe-quic",
+                Delivery::NotSent,
+            ),
+            Self::Protocol => (
+                Class::Integrity,
+                "bigip.http.probe-protocol",
+                Delivery::MaybeDelivered,
+            ),
+            Self::Peer => (
+                Class::Integrity,
+                "bigip.http.probe-peer",
+                Delivery::MaybeDelivered,
+            ),
+            Self::Response(_) => (
+                Class::Unavailable,
+                "bigip.http.probe-response",
+                Delivery::MaybeDelivered,
+            ),
+        };
+        let mut problem =
+            Problem::new(class, code, self.to_string()).operation("transport.http-probe");
+        problem.delivery = delivery;
+        problem.retry = Advice::Never;
+        if let Self::Connect(error) = self {
+            problem = problem.os_error(error.kind());
+        }
+        problem
+    }
 }
 
 /// Validate raw origin-form input before parsing a path and query.

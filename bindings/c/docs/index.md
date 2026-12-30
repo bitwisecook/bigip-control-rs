@@ -964,6 +964,49 @@ for the call. The report owns its data until `bigip_tls_rollout_free()`.
 [Runnable C test](../tests/adaptor/tls_rollout_test.c) ·
 [Fleet evidence contract](../../../docs/design/agent-sdk-acceptance.md#reconcile-the-fleet-tls-rollout)
 
+## Probe an application over HTTP
+
+Use `bigip_http_probe_observe()` from `c/bigip/http_probe.h` to collect
+headers over a specific HTTP protocol from the current host. Supply an
+operator-reviewed scope and vantage, a literal socket address with port,
+and the application's authority. The authority supplies the name for TLS
+verification. HTTP/1.x also accepts a separate Host override.
+
+```c
+#define SPAN(text) {(const uint8_t *)(text), sizeof(text) - 1}
+bigip_http_probe_request request = {
+    .vantage = SPAN("support-eu1"),
+    .scope_revision = SPAN("checkout-v2"),
+    .endpoint = SPAN("192.0.2.10:443"),
+    .authority = SPAN("checkout.example"),
+    .resource = SPAN("/health"),
+    .protocol = BIGIP_HTTP_PROBE_HTTP3,
+    .method = BIGIP_HTTP_PROBE_HEAD,
+    .trust = BIGIP_HTTP_PROBE_TLS,
+    .timeout_ms = 2000,
+};
+bigip_http_probe_evidence *evidence = NULL;
+bigip_error *error = NULL;
+if (bigip_http_probe_observe(&request, &evidence, &error) == 0) {
+    bigip_http_probe_summary summary;
+    if (bigip_http_probe_get_summary(evidence, &summary)) {
+        printf("HTTP status %u\n", (unsigned)summary.status);
+    }
+    bigip_http_probe_free(evidence);
+} else {
+    fprintf(stderr, "%s\n", bigip_error_message(error));
+    bigip_error_free(error);
+}
+#undef SPAN
+```
+
+TLS uses public Web PKI roots unless you specify an exclusive PEM bundle.
+Set `leaf_sha256` to require the exact reviewed leaf on the response socket.
+The result owns its time, peer and allowable headers. Copy any borrowed spans
+you need after freeing it. The call completes after response headers and
+preserves HTTP error and redirect statuses. It makes a single request and an
+HTTP/3 failure does not open a TCP connection.
+
 ## Probe a serving TLS listener
 
 Call `bigip_tls_probe_handshake()` from `bigip/tls.h` with a literal socket

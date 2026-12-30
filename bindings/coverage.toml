@@ -7278,9 +7278,19 @@ source = "crates/transports/https/src/probe.rs"
 fixture = "crates/transports/https/tests/http_probe.rs"
 manual = "docs/design/agent-sdk-acceptance.html#probe-an-exact-application-http-protocol"
 
+[parity_contract.bindings.c]
+symbol = "bigip_http_probe_observe"
+source = "bindings/c/bigip/http_probe.h"
+fixture = "bindings/c/tests/transport/http_probe_test.c"
+manual = "bindings/c/docs/index.html#probe-an-application-over-http"
+
+[parity_contract.bindings.cpp]
+symbol = "bigip::transport::http::observe"
+source = "bindings/cpp/bigip/http_probe.hpp"
+fixture = "bindings/cpp/tests/transport/http_probe_test.cpp"
+manual = "bindings/cpp/docs/index.html#probe-an-application-over-http"
+
 [parity_contract.open]
-c = "Expose the typed native application probe."
-cpp = "Expose the typed native application probe."
 go = "Expose the typed native application probe."
 java = "Expose the typed native application probe."
 javascript = "Expose the typed native Node application probe."

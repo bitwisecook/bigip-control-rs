@@ -740,6 +740,33 @@ the caller’s workflow state.
 [Runnable C++ test](../tests/adaptor/tls_rollout_test.cpp) ·
 [Fleet evidence contract](../../../docs/design/agent-sdk-acceptance.md#reconcile-the-fleet-tls-rollout)
 
+## Probe an application over HTTP
+
+Call `bigip::transport::http::observe()` with the reviewed scope and vantage,
+a literal socket address and the application authority. The authority supplies
+the name for TLS verification. HTTP/1.x also accepts a separate Host override.
+
+```cpp
+namespace http = bigip::transport::http;
+http::Request request;
+request.vantage = "support-eu1";
+request.scope_revision = "checkout-v2";
+request.endpoint = "192.0.2.10:443";
+request.authority = "checkout.example";
+request.resource = "/health";
+request.protocol = http::Protocol::http3;
+request.timeout = std::chrono::seconds(2);
+const auto result = http::observe(request);
+std::cout << result.status << " from " << result.peer << '\n';
+```
+
+The default TLS policy verifies against public Web PKI roots. For private
+trust use `http::Tls` with an exclusive CA bundle and, optionally, the expected
+leaf SHA-256. The result owns its peer, time and retained headers. HTTP error
+and redirect statuses are returned as evidence. Transport and verification
+failures throw the corresponding `bigip::error`. The client sends one request,
+and an HTTP/3 failure does not open a TCP connection.
+
 ## Probe a serving TLS listener
 
 ```cpp

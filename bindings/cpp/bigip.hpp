@@ -9,6 +9,7 @@
 #include "bigip/model.hpp"
 #include "bigip/secret.hpp"
 #include "bigip/transport.hpp"
+#include "bigip/http_probe.hpp"
 #include "bigip/control.hpp"
 #include "bigip/logs.hpp"
 #include "bigip/tls.hpp"

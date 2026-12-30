@@ -22,6 +22,7 @@ mod error;
 mod estate;
 mod fixture;
 mod generated;
+mod http_probe;
 mod inventory;
 mod key;
 mod lent;

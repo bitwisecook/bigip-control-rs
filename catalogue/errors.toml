@@ -2629,3 +2629,69 @@ part = "errors"
 record = "code"
 id = "bigip.inventory.reply"
 facts = { class = "integrity", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-argument"
+facts = { class = "invalid", advice = "never", template = "invalid HTTP probe request" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-clock"
+facts = { class = "internal", advice = "operator-action", template = "HTTP observation time is out of range" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-connect"
+facts = { class = "unavailable", advice = "never", template = "could not connect to the HTTP probe endpoint" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-deadline"
+facts = { class = "deadline", advice = "never", template = "HTTP probe deadline passed" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-leaf"
+facts = { class = "integrity", advice = "never", template = "HTTP probe peer lacked the reviewed certificate" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-peer"
+facts = { class = "integrity", advice = "never", template = "HTTP probe peer did not match the pinned endpoint" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-protocol"
+facts = { class = "integrity", advice = "never", template = "HTTP probe received a different protocol from the requested one" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-quic"
+facts = { class = "unavailable", advice = "never", template = "HTTP/3 probe could not establish QUIC" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-response"
+facts = { class = "unavailable", advice = "never", template = "HTTP probe did not receive complete response headers" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-runtime"
+facts = { class = "internal", advice = "operator-action", template = "could not run the HTTP probe" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-tls"
+facts = { class = "integrity", advice = "never", template = "HTTP probe could not establish TLS trust" }
