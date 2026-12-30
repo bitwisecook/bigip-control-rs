@@ -611,6 +611,9 @@ def swift_package(package, scratch, env):
         location = run("swift", "build", "--show-bin-path", cwd=folder, env=swift_env, capture=True)
         return Path(location.strip()) / name
 
+    run("swift", "build", "--product", "HTTPProbeFixture", cwd=consumer, env=swift_env)
+    run(sys.executable, ROOT / "bindings/tests/test_http_probe.py",
+        swift_executable(consumer, "HTTPProbeFixture"), env=swift_env)
     run("swift", "build", "--product", "TLSProbe", cwd=consumer, env=swift_env)
     run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py",
         swift_executable(consumer, "TLSProbe"), env=swift_env)

@@ -32,6 +32,9 @@ TOPICS = (
     "bigipadaptor/tlsrollout/servingtrustrevision(capem:)",
     "bigipadaptor/tlsrollout/attribution",
     "bigiptransport/inspecttls",
+    "bigiptransport/probehttp",
+    "bigiptransport/httpprobe/observe(_:)",
+    "bigiptransport/httpprobe/observeblocking(_:)",
 )
 
 

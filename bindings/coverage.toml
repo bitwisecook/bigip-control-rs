@@ -7326,8 +7326,13 @@ source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/transport/HttpP
 fixture = "bindings/kotlin/test/transport/HttpProbeTest.kt"
 manual = "bindings/kotlin/docs/getting-started.html#probe-an-application-over-http"
 
+[parity_contract.bindings.swift]
+symbol = "HTTPProbe.observe"
+source = "bindings/swift/Sources/BigipTransport/HTTPProbe.swift"
+fixture = "bindings/swift/Examples/Consumer/Sources/HTTPProbeFixture/main.swift"
+manual = "bindings/swift/docs/getting-started.html#probe-an-application-over-http"
+
 [parity_contract.open]
 ruby = "Expose the typed native application probe."
-swift = "Expose the typed native application probe."
 tcl = "Expose the typed native application probe."
 wasm = "Host-owned TCP and QUIC vantage. Consume bounded evidence from an authorized native host."

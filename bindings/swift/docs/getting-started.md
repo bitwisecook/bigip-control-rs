@@ -231,6 +231,35 @@ The fixture reads a synthetic wide IP with blue live and green idle, with zero
 writes. A second fixture checks the ConfigSync declaration and save-acceptance
 guard without sending requests. It does not simulate peer convergence.
 
+## Probe an application over HTTP
+
+Await `HTTPProbe.observe` with a literal socket address and an HTTP authority
+from `BigipTransport`. The authority supplies the TLS verification name.
+HTTP/1.x also accepts a separate Host override.
+
+```swift
+import BigipTransport
+
+if let endpoint = HTTPProbe.SocketAddress("192.0.2.10:443") {
+    let evidence = try await HTTPProbe.observe(.init(
+        endpoint: endpoint, authority: "checkout.example",
+        vantage: "support-eu1", scopeRevision: "checkout-v2",
+        resource: "/health", wireProtocol: .http3, timeout: .seconds(2)
+    ))
+    print(evidence.status, evidence.peer, evidence.headersElapsed)
+}
+```
+
+TLS uses public Web PKI roots by default. Configure `.tls(caPEM:leafSHA256:)`
+for exclusive private roots and an optional exact leaf fingerprint. Results
+own their network addresses, timing and retained headers. Cancellation before
+admission prevents dispatch. An admitted probe retains its deadline, and a
+cancelled task receives no evidence.
+
+Use `observeBlocking` when you own the blocking thread. The probe collects
+only response headers, including redirect and error statuses, and HTTP/3
+failure does not open a TCP connection.
+
 ## Probe a serving TLS listener
 
 ```swift
