@@ -1440,6 +1440,18 @@ milliseconds. These live reads require the native host package.
 [Installed TCP fixture](test/installed/tcp-evidence.mjs) ·
 [Listener binding contract](../../docs/design/agent-sdk-acceptance.md#verify-the-exact-listener-binding)
 
+### Capture a portable TCP receipt
+
+Use `reviewTCPConnection` to prepare a JSON-safe review before giving it to
+an authorized host. Its `vantage`, `scopeRevision`, time window, scope, physical
+member and query come from your policy. On the host, call
+`driver.captureTCPConnection(review, { credentials, signal })`. The async and
+sync entry points use the same protected-carrier and native read rules. The
+receipt includes the exact operation, including whether it checked a listener
+or a floating owner, and keeps absent and ambiguous results distinct.
+
+[Import TCP evidence in the browser SDK](../wasm/README.md#import-native-tcp-connection-evidence)
+
 ## Probe an application over HTTP
 
 Use `observeHTTP()` with a literal socket address, the application's HTTP

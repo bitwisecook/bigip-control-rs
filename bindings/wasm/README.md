@@ -670,3 +670,46 @@ that already provide a trusted HTTPS exchange. It receives only origin-relative
 GET targets and an optional abort signal. Keep one authenticated origin, reject
 redirects, enforce body limits before decoding, and pass the signal through to
 the exchange. The packaged browser helper applies those controls automatically.
+
+## Import native TCP connection evidence
+
+A protected native tmsh carrier can read an exact client-side tuple, check a
+floating traffic group, or verify a named listener and its virtual address.
+Use `reviewTCPConnection` to prepare a JSON-safe review from your own inventory
+and policy. It includes the physical member and running build, both endpoints
+and explicit route domains, the required ownership checks, a vantage and scope
+revision, and the inclusive window for the observation.
+
+```ts
+const review = reviewTCPConnection({
+  expected: member,
+  query: {
+    client: Endpoint.parse("192.0.2.1%0:51000"),
+    listener: Endpoint.parse("192.0.2.2%0:443"),
+  },
+  scope: { kind: "listener", listener: {
+    virtualServer: "/Common/public-https",
+    virtualAddress: "/Common/192.0.2.2",
+  } },
+  vantage: "production-east",
+  scopeRevision: "checkout-42",
+  notBeforeUnixNs,
+  notAfterUnixNs,
+});
+
+const sample = await readHostedTCPConnection(review, readFromAuthorizedHost, signal);
+console.log(sample.result.match);
+```
+
+On the authorized Node.js host, use `driver.captureTCPConnection(review, options)`
+to run the requested native read and return its receipt. Use
+`importTCPConnectionEvidence(review, receipt)` for a stored receipt. The browser
+performs the review and evidence checks in Wasm and makes no direct device
+requests.
+
+Authenticate the host and authorize the requested scope on that host. The
+receipt is a record from that host. It binds the result to the reviewed scope,
+time window, member and tuple. It does not declare which certificate selector
+served a connection. An exact-only query can see a mirrored row. Use the
+listener or owner scope when attribution depends on those native checks.
+An ambiguous result preserves its count and never selects a backend.

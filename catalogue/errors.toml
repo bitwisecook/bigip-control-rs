@@ -711,6 +711,12 @@ facts = { class = "invalid", advice = "never", template = "the certificate autho
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.connection.evidence"
+facts = { class = "integrity", advice = "never", template = "TCP connection evidence does not match the reviewed observation" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.connection.carrier"
 facts = { class = "unsupported", advice = "never", template = "a {kind} connection does not carry {carrier}" }
 

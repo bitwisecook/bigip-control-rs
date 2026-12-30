@@ -3,98 +3,20 @@
 
 //! Connection evidence over one retained native tmsh connection.
 
-use std::{collections::BTreeSet, net::IpAddr, time::SystemTime};
+use std::time::SystemTime;
 
 use bigip_control::{
-    Call, DeviceIdentity,
+    Call, Class, Delivery, Problem,
     blocking::Providers,
-    model::{Address, Endpoint},
-    stats::tmsh::{
-        TcpListenerOwnership, TcpListenerScope, TcpMatch, TcpOwnerScope, TcpTuple, TmshSamples,
-    },
+    stats::tmsh::{TcpMatch, TcpTuple, TmshSamples},
+    transport::TmshCarrier,
 };
-use serde::Deserialize;
 use serde_json::{Value, json};
 
-use crate::{ConnectedDriver, Failure};
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Identity {
-    member: String,
-    version: String,
-    build: String,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct ExactEndpoint {
-    ip: IpAddr,
-    route_domain: u32,
-    port: u16,
-}
-
-impl From<ExactEndpoint> for Endpoint {
-    fn from(value: ExactEndpoint) -> Self {
-        Self {
-            address: Address {
-                ip: value.ip,
-                route_domain: Some(value.route_domain),
-            },
-            port: value.port,
-        }
-    }
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct OwnerInput {
-    group: String,
-    local: String,
-    members: Vec<String>,
-}
-
-impl TryFrom<OwnerInput> for TcpOwnerScope {
-    type Error = Failure;
-
-    fn try_from(value: OwnerInput) -> Result<Self, Failure> {
-        let count = value.members.len();
-        let members: BTreeSet<_> = value.members.into_iter().collect();
-        if members.len() != count {
-            return Err(Failure::invalid(
-                "the reviewed member set contains a duplicate",
-            ));
-        }
-        Ok(Self {
-            group: value.group,
-            local: value.local,
-            members,
-        })
-    }
-}
-
-#[derive(Deserialize)]
-#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
-enum Scope {
-    Exact,
-    Owner {
-        owner: OwnerInput,
-    },
-    Listener {
-        virtual_server: String,
-        virtual_address: String,
-        owner: Option<OwnerInput>,
-    },
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Input {
-    expected: Identity,
-    client: ExactEndpoint,
-    listener: ExactEndpoint,
-    scope: Scope,
-}
+use crate::{
+    ConnectedDriver, Failure,
+    tcp_evidence::{ReadScope, Request},
+};
 
 fn tuple(value: TcpTuple) -> Value {
     json!({ "client": value.client.to_string(), "listener": value.listener.to_string() })
@@ -114,54 +36,31 @@ pub(crate) fn read(
     driver: &ConnectedDriver,
     providers: &Providers,
     call: &Call,
+    require_protected: bool,
 ) -> Result<Value, Failure> {
     let ConnectedDriver::Tmsh(connection) = driver else {
         return Err(Failure::invalid(
             "an exact TCP sample requires a native tmsh driver",
         ));
     };
-    let input: Input = serde_json::from_value(input)?;
-    let Identity {
-        member,
-        version,
-        build,
-    } = input.expected;
-    let query = TcpTuple {
-        client: input.client.into(),
-        listener: input.listener.into(),
-    };
+    let input: Request = serde_json::from_value(input)?;
     call.check()?;
+    if require_protected && !connection.protects_replies() {
+        return Err(Problem::new(
+            Class::Integrity,
+            "bigip.connection.carrier",
+            "TCP receipts require protected device replies",
+        )
+        .delivered(Delivery::NotSent)
+        .into());
+    }
+    let (expected, query, scope) = input.native()?;
     providers.configure_connection(connection);
-    let sample = TmshSamples::pinned(
-        connection.clone(),
-        DeviceIdentity {
-            member,
-            version,
-            build,
-        },
-    );
-    let answer = match input.scope {
-        Scope::Exact => sample.exact_tcp_connection(call, query)?,
-        Scope::Owner { owner } => sample.owned_tcp_connection(call, query, &owner.try_into()?)?,
-        Scope::Listener {
-            virtual_server,
-            virtual_address,
-            owner,
-        } => {
-            let ownership = match owner {
-                Some(owner) => TcpListenerOwnership::Floating(owner.try_into()?),
-                None => TcpListenerOwnership::LocalOnly,
-            };
-            sample.listener_tcp_connection(
-                call,
-                query,
-                &TcpListenerScope {
-                    virtual_server,
-                    virtual_address,
-                    ownership,
-                },
-            )?
-        }
+    let sample = TmshSamples::pinned(connection.clone(), expected);
+    let answer = match scope {
+        ReadScope::Exact => sample.exact_tcp_connection(call, query)?,
+        ReadScope::Owner(owner) => sample.owned_tcp_connection(call, query, &owner)?,
+        ReadScope::Listener(listener) => sample.listener_tcp_connection(call, query, &listener)?,
     };
     let result = match answer.result {
         TcpMatch::Absent => json!({ "match": "absent", "count": 0 }),
@@ -222,13 +121,31 @@ mod tests {
                 "members": ["/Common/local", "/Common/local"],
             },
         }));
-        let error = read(duplicates, &driver, &providers, &Call::new()).unwrap_err();
+        let error = read(duplicates, &driver, &providers, &Call::new(), false).unwrap_err();
         assert!(error.message.contains("duplicate"));
 
         let call = Call::new();
         call.cancel();
-        let error = read(input(&json!({"kind": "exact"})), &driver, &providers, &call).unwrap_err();
+        let error = read(
+            input(&json!({"kind": "exact"})),
+            &driver,
+            &providers,
+            &call,
+            false,
+        )
+        .unwrap_err();
         assert_eq!(error.record()["code"], "bigip.call.cancelled");
+
+        let error = read(
+            input(&json!({"kind": "exact"})),
+            &driver,
+            &providers,
+            &Call::new(),
+            true,
+        )
+        .unwrap_err();
+        assert_eq!(error.record()["code"], "bigip.connection.carrier");
+        assert_eq!(error.record()["delivery"], "not-sent");
     }
 
     #[test]

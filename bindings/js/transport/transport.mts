@@ -19,6 +19,9 @@ import { routeOf } from "../driver/rest.mjs";
 import type { Route } from "../driver/rest.mjs";
 import { tmshQuery, writerOf } from "../driver/tmsh.mjs";
 import type { TmshOutput, TmshQuery, TmshWriter, WriterOptions } from "../driver/tmsh.mjs";
+import { captureTCPReceipt, checkedTCPReview } from "../driver/tcp-receipt.mjs";
+import type { TCPConnectionReceipt, TCPConnectionReview } from "../driver/tcp-receipt.mjs";
+import type { RawTCPSample } from "../driver/tcp.mjs";
 import { tcpListenerScope, tcpOwnerScope, tcpRequest, tcpSampleOf } from "../driver/tcp.mjs";
 import type { TCPListenerScope, TCPOwnerScope, TCPSample, TCPTuple } from "../driver/tcp.mjs";
 import { frozen, optionsOf } from "../internal.mjs";
@@ -167,6 +170,13 @@ export class TmshDriver extends ConnectedDriver {
    */
   async read(query: TmshQuery, options?: DriverOptions): Promise<TmshOutput> {
     return waitDriver(this, "tmsh_read", { query: tmshQuery(query) }, options, frozen<TmshOutput>);
+  }
+
+  /** Run the exact reviewed native read and return its portable evidence. */
+  async captureTCPConnection(review: TCPConnectionReview, options?: DriverOptions): Promise<TCPConnectionReceipt> {
+    const approved = checkedTCPReview(review);
+    return waitDriver(this, "tmsh_tcp_receipt", approved.request, options,
+      (sample: RawTCPSample) => captureTCPReceipt(approved, sample));
   }
 
   /** Read an exact tuple and verify the physical member and running build. */

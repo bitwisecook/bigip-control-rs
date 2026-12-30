@@ -45,6 +45,7 @@ pub mod onboarding;
 pub mod projected_inventory;
 mod read_error;
 mod rrd;
+mod tcp_evidence;
 pub use read_error::ReadError;
 pub mod run_review;
 pub mod secret;
@@ -359,8 +360,14 @@ pub fn invoke_over_driver(
     use adaptor::raw::Wire;
 
     reply(request, |operation, input| {
-        if operation == "tmsh_tcp_connection" {
-            return adaptor::tcp::read(input, driver, providers, gate.read_call());
+        if matches!(operation, "tmsh_tcp_connection" | "tmsh_tcp_receipt") {
+            return adaptor::tcp::read(
+                input,
+                driver,
+                providers,
+                gate.read_call(),
+                operation == "tmsh_tcp_receipt",
+            );
         }
         let transport = match Wire::of(driver, providers, gate)? {
             Wire::Ssh(ssh, gate) => {
@@ -457,6 +464,8 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
         "tls_verify_rollout" => tls_rollout::verify(input),
         "http_probe_review" => http_probe::review(input),
         "http_probe_verify" => http_probe::verify(input),
+        "tcp_evidence_review" => tcp_evidence::review(input),
+        "tcp_evidence_verify" => tcp_evidence::verify(input),
         "document_read" => document::read(input),
         "application_plan" => {
             application_preview(serde_json::from_value(input)?).map_err(refused_input)
@@ -532,6 +541,7 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
         | "declared_check"
         | "tmsh_read"
         | "tmsh_tcp_connection"
+        | "tmsh_tcp_receipt"
         | "tmsh_change" => Err(Failure::invalid(format!("{operation} needs a driver"))),
         _ => Err(Failure::new(
             Code::UnknownOperation,

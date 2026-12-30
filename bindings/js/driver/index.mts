@@ -25,3 +25,6 @@ export { InventoryCursor, InventoryScan, InventorySet, InventorySnapshot } from 
 export type { InventoryLink, InventoryLinkReason, InventoryPage, InventoryQuery, InventoryRequest, InventoryScope, RestInventory } from "./inventory.mjs";
 
 export type { TCPConnection, TCPListenerScope, TCPMatch, TCPOwnerScope, TCPSample, TCPTuple } from "./tcp.mjs";
+
+export { reviewTCPConnection } from "./tcp-receipt.mjs";
+export type { TCPConnectionReceipt, TCPConnectionReview, TCPConnectionScope, TCPConnectionSelection } from "./tcp-receipt.mjs";

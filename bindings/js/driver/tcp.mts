@@ -56,13 +56,23 @@ type WireScope =
   | { kind: "owner"; owner: WireOwner }
   | { kind: "listener"; virtual_server: string; virtual_address: string; owner: WireOwner | null };
 
+type WireEndpoint = Readonly<{ ip: string; route_domain: number; port: number }>;
+
+/** The serialized exact tuple and the native operation to perform. */
+export interface TCPWireRequest {
+  readonly expected: Readonly<DeviceIdentity>;
+  readonly client: WireEndpoint;
+  readonly listener: WireEndpoint;
+  readonly scope: WireScope;
+}
+
 const wireOwner = (scope: TCPOwnerScope): WireOwner => ({
   group: String(scope.group),
   local: String(scope.local),
   members: scope.members.map(String),
 });
 
-function wireEndpoint(value: Endpoint) {
+function wireEndpoint(value: Endpoint): WireEndpoint {
   if (!(value instanceof Endpoint) || value.ip === null || value.folder !== null ||
       value.routeDomain === null || value.port === null || value.port === 0) {
     throw argumentError("the TCP endpoint requires a literal unqualified IP address, port and explicit route domain");
@@ -71,7 +81,7 @@ function wireEndpoint(value: Endpoint) {
 }
 
 /** @internal */
-export function tcpRequest(expected: DeviceIdentity, query: TCPTuple, scope: WireScope) {
+export function tcpRequest(expected: DeviceIdentity, query: TCPTuple, scope: WireScope): TCPWireRequest {
   return {
     expected: { member: expected.member, version: expected.version, build: expected.build },
     client: wireEndpoint(query.client),
@@ -92,7 +102,7 @@ export const tcpListenerScope = (scope: TCPListenerScope): WireScope => ({
 });
 
 interface RawTuple { readonly client: string; readonly listener: string }
-interface RawSample {
+export interface RawTCPSample {
   readonly device: DeviceIdentity;
   readonly query: RawTuple;
   readonly observed_at_unix_ns: string;
@@ -111,7 +121,7 @@ const tupleOf = (value: RawTuple): TCPTuple => ({
 });
 
 /** @internal */
-export function tcpSampleOf(raw: RawSample): TCPSample {
+export function tcpSampleOf(raw: RawTCPSample): TCPSample {
   const match = raw.result;
   const result: TCPMatch = match.match === "unique" ? {
     match: match.match,

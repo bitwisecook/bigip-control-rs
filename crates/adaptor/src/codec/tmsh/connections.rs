@@ -63,7 +63,11 @@ impl TcpTuple {
         Ok(tuple)
     }
 
-    fn validate(self) -> Result<(), Problem> {
+    /// Checks that both endpoints identify an exact TCP socket and route domain.
+    ///
+    /// # Errors
+    /// Rejects wildcard addresses, unspecified route domains and zero ports.
+    pub fn validate(self) -> Result<(), Problem> {
         if [self.client, self.listener]
             .into_iter()
             .all(|endpoint| concrete(endpoint) && endpoint.address.route_domain.is_some())
@@ -72,6 +76,12 @@ impl TcpTuple {
         } else {
             Err(invalid_tuple())
         }
+    }
+
+    /// Checks both reported client-side endpoints. TMOS can omit route domain zero.
+    #[must_use]
+    pub fn matches_row(self, row: Self) -> bool {
+        same_endpoint(self.client, row.client) && same_endpoint(self.listener, row.listener)
     }
 
     fn command(self) -> String {
@@ -133,7 +143,11 @@ pub struct TcpOwnerScope {
 }
 
 impl TcpOwnerScope {
-    fn validate(&self) -> Result<(), Problem> {
+    /// Checks the floating group and the complete named peer set.
+    ///
+    /// # Errors
+    /// Rejects unqualified names, the local-only group and a missing local member.
+    pub fn validate(&self) -> Result<(), Problem> {
         if ha::full_name(&self.group)
             && self.group != ha::LOCAL_ONLY
             && self.members.contains(&self.local)
@@ -165,6 +179,27 @@ pub struct TcpListenerScope {
     pub virtual_address: String,
     /// Expected traffic-group configuration and ownership.
     pub ownership: TcpListenerOwnership,
+}
+
+impl TcpListenerScope {
+    /// Checks the reviewed listener paths and ownership scope.
+    ///
+    /// # Errors
+    /// Rejects unqualified paths and invalid floating-group scopes.
+    pub fn validate(&self) -> Result<(), Problem> {
+        self.binding_paths().map(|_| ())
+    }
+
+    fn binding_paths(&self) -> Result<(ObjectPath, Folder), Problem> {
+        let address = virtual_address_folder(&self.virtual_address)
+            .ok_or_else(|| invalid_listener("expected a full virtual address path"))?;
+        let server = ObjectPath::parse_qualified(&self.virtual_server)
+            .map_err(|_| invalid_listener("expected a full virtual server path"))?;
+        if let TcpListenerOwnership::Floating(owner) = &self.ownership {
+            owner.validate()?;
+        }
+        Ok((server, address))
+    }
 }
 
 /// Exact TCP connection reads over a native tmsh carrier.
@@ -247,16 +282,10 @@ impl<C: TmshCarrier> TmshSamples<C> {
         scope: &TcpListenerScope,
     ) -> Result<TcpSample, Problem> {
         query.validate()?;
-        let address = virtual_address_folder(&scope.virtual_address)
-            .ok_or_else(|| invalid_listener("expected a full virtual address path"))?;
-        let server = ObjectPath::parse_qualified(&scope.virtual_server)
-            .map_err(|_| invalid_listener("expected a full virtual server path"))?;
+        let (server, address) = scope.binding_paths()?;
         let (group, floating) = match &scope.ownership {
             TcpListenerOwnership::LocalOnly => (ha::LOCAL_ONLY, None),
-            TcpListenerOwnership::Floating(owner) => {
-                owner.validate()?;
-                (owner.group.as_str(), Some(owner))
-            }
+            TcpListenerOwnership::Floating(owner) => (owner.group.as_str(), Some(owner)),
         };
         self.require_protected_carrier()?;
 
@@ -596,7 +625,7 @@ fn parse_row(line: &str, query: TcpTuple) -> Option<TcpConnection> {
     let mut columns = line.split_ascii_whitespace();
     let client = row_endpoint(columns.next()?)?;
     let listener = row_endpoint(columns.next()?)?;
-    if !same_endpoint(client, query.client) || !same_endpoint(listener, query.listener) {
+    if !query.matches_row(TcpTuple { client, listener }) {
         return None;
     }
     let translated_source = server_endpoint(columns.next()?).ok()?;

@@ -282,3 +282,9 @@ export function openLogReader(origin: LogOrigin, module: WasmLogModule): LogRead
     };
   });
 }
+
+export { reviewTCPConnection } from "./driver/tcp-receipt.mjs";
+export type { TCPConnectionReceipt, TCPConnectionReview, TCPConnectionScope, TCPConnectionSelection } from "./driver/tcp-receipt.mjs";
+export { importTCPConnectionEvidence, readHostedTCPConnection } from "./browser-tcp-evidence.mjs";
+export type { HostedTCPConnection, TCPConnectionEvidence } from "./browser-tcp-evidence.mjs";
+export type { TCPConnection, TCPListenerScope, TCPMatch, TCPOwnerScope, TCPSample, TCPTuple } from "./driver/tcp.mjs";

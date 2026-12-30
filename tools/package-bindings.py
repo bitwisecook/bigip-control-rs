@@ -738,6 +738,8 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         run("node", BINDING / "wasm/test/adaptor/tls-rollout.mjs", entry, browser, ROOT / "fixtures", env=env)
         run(Path(node_executable).resolve(), BINDING / "wasm/test/adaptor/http-probe.mjs", entry, browser,
             env=dict(env, PATH=""))
+        run(Path(node_executable).resolve(), BINDING / "wasm/test/adaptor/tcp-evidence.mjs", entry, browser,
+            env=dict(env, PATH=""))
         run("node", BINDING / "wasm/test/adaptor/commit.mjs", entry, env=env)
         estate_example = installed / "package/estate-example.mjs"
         shutil.copy(BINDING / "wasm/examples/estate/estate.mjs", estate_example)
@@ -800,11 +802,12 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         for mode in ("async", "sync"):
             run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", "--serving",
                 shutil.which("node"), serving, mode, cwd=consumer, env=env)
-        tcp = consumer / "tcp-evidence.mjs"
-        shutil.copy(BINDING / "js/test/installed/tcp-evidence.mjs", tcp)
-        for mode in ("async", "sync"):
-            run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py",
-                shutil.which("node"), "--no-warnings", tcp, mode, cwd=consumer, env=env)
+        for name in ("tcp-evidence.mjs", "tcp-receipt.mjs"):
+            tcp = consumer / name
+            shutil.copy(BINDING / "js/test/installed" / name, tcp)
+            for mode in ("async", "sync"):
+                run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py",
+                    shutil.which("node"), "--no-warnings", tcp, mode, cwd=consumer, env=env)
         check_old_library(package_dir, "dist/adaptor/native.mjs", "node", "--input-type=module", "--eval",
                           'import { FixtureDevice } from "./dist/adaptor/index.mjs";'
                           'try { FixtureDevice.withPool("/Common/web", []); }'

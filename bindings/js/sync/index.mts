@@ -108,3 +108,6 @@ export type { TCPConnection, TCPListenerScope, TCPMatch, TCPOwnerScope, TCPSampl
 
 export { observeTLSServingSync as observeTLSServing, tlsServingTrustRevision } from "../adaptor/tls-serving.mjs";
 export type { TLSServingAttribution, TLSServingOptions } from "../adaptor/tls-serving.mjs";
+
+export { reviewTCPConnection } from "../driver/tcp-receipt.mjs";
+export type { TCPConnectionReceipt, TCPConnectionReview, TCPConnectionScope, TCPConnectionSelection } from "../driver/tcp-receipt.mjs";
