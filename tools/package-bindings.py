@@ -406,6 +406,7 @@ def java_package(package, scratch, env):
     # The tests of the typed layer: lifecycle, secrets, cancellation, errors and durable outcomes.
     run("javac", "--release", "21", "-encoding", "UTF-8", "-cp", f"{jar}{os.pathsep}{example}", "-d", example,
         BINDING / "java/test/adaptor/AdaptorTest.java", BINDING / "java/test/model/KindsTest.java",
+        BINDING / "java/test/adaptor/RrdArchiveTest.java",
         BINDING / "java/test/adaptor/OnboardingTest.java",
         BINDING / "java/test/adaptor/EstateStageTest.java",
         BINDING / "java/test/model/LinksTest.java", BINDING / "java/test/model/VariablesTest.java",
@@ -418,6 +419,7 @@ def java_package(package, scratch, env):
                       '-Djava.library.path="$1" -cp "classes:$2" "$3"',
                       loader, package, jar, BINDING / "java/examples/model/BigipEndpoint.java", env=env)
     run(*java, "AdaptorTest", env=env)
+    run(java_executable, *java[1:], "RrdArchiveTest", env=offline_env)
     run(*java, "OnboardingTest", env=env)
     run(*java, "EstateStageTest", env=env)
     run(*java, "KindsTest", env=env)
@@ -508,6 +510,8 @@ def kotlin_package(package, scratch, env):
                       'javac --release 21 -d classes "$0" && cp="classes:$1" && shift && exec java -cp "$cp" "$@"',
                       loader, runtime, *options, "KindsTestKt", env=env)
     run(*java, "AdaptorTestKt", env=env)
+    java_executable = shutil.which("java", path=env["PATH"])
+    run(java_executable, *java[1:], "RrdArchiveTestKt", env=dict(env, PATH=""))
     run(*java, "OnboardingTestKt", env=env)
     run(*java, "EstateStageTestKt", env=env)
     run(*java, "KindsTestKt", env=env)
@@ -655,6 +659,12 @@ console.log(invoke({json.dumps(REQUEST)}));"""
             BINDING / "wasm/test/adaptor/archive.mjs", entry, browser, archive_example.as_uri(), env=env)
         run("node", BINDING / "wasm/test/adaptor/statistics.mjs", entry, browser, env=env)
         run("node", BINDING / "wasm/test/adaptor/logs.mjs", entry, browser, env=env)
+        run("node", BINDING / "wasm/test/adaptor/rrd-history.mjs", entry, browser, env=env)
+        node_executable = shutil.which("node", path=env["PATH"])
+        if node_executable is None:
+            raise RuntimeError("The Wasm SDK requires Node.js for installed package tests")
+        run(Path(node_executable).resolve(), BINDING / "wasm/test/adaptor/rrd-archive.mjs", entry, browser,
+            env=dict(env, PATH=""))
         run("node", BINDING / "wasm/test/adaptor/commit.mjs", entry, env=env)
         estate_example = installed / "package/estate-example.mjs"
         shutil.copy(BINDING / "wasm/examples/estate/estate.mjs", estate_example)
@@ -811,6 +821,11 @@ def ruby_package(package, scratch, env):
     run(sys.executable, ROOT / "bindings/tests/test_private_ca.py", "--", "ruby",
         source / "examples/driver/inspect_rest.rb", env=installed)
     for ruby in ruby_binding.rubies():
+        executable = shutil.which(ruby, path=env["PATH"])
+        if executable is None:
+            raise RuntimeError(f"Ruby interpreter unavailable: {ruby}")
+        run(Path(executable).resolve(), "-w", BINDING / "ruby/test/adaptor/rrd_archive_test.rb",
+            env=dict(installed, PATH=""))
         run(ruby, "-w", BINDING / "ruby/test/transport/driver_test.rb", env=installed)
         run(sys.executable, ROOT / "bindings/tests/test_tmsh_change.py", "--", ruby, "-w",
             BINDING / "ruby/test/driver/tmsh_change_test.rb", env=installed)

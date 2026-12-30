@@ -27,6 +27,12 @@ wait_body(void *data)
         self->result = bigip_device_load_kept(self->a, self->b, self->max_age_ms,
                                              (bigip_view **) &self->out, &self->error);
         break;
+    case OP_RRD_ARCHIVE: {
+        const rrd_archive_input *input = self->b;
+        self->result = bigip_device_rrd_archive(self->a, &input->expected, input->dataset, input->max_bytes,
+                                              &input->provider, call, (bigip_rrd_archive **) &self->out, &self->error);
+        break;
+    }
     case OP_STATISTICS: {
         const statistics_input *input = self->b;
         self->result = bigip_device_statistics(self->a, input->view, input->kind, call,
@@ -112,6 +118,7 @@ free_output(int op, void *out)
     switch (op) {
     case OP_OPEN: bigip_adaptor_free(out); break;
     case OP_LOAD: bigip_view_free(out); break;
+    case OP_RRD_ARCHIVE: bigip_rrd_archive_free(out); break;
     case OP_STATISTICS: case OP_PERSISTENCE_COUNT: case OP_IDENTITY: case OP_ACCESS: case OP_INVOKE: case OP_INVOKE_DRIVERS:
         bigip_text_free(out); break;
     case OP_QUALIFY: bigip_preview_free(out); break;

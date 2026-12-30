@@ -133,6 +133,29 @@ module BigIP
     attr_reader warning: String?
   end
 
+  class RrdQuery
+    DATASETS: Array[Symbol]
+    attr_reader dataset: Symbol
+    attr_reader start: Time
+    attr_reader finish: Time
+    attr_reader resolution_seconds: Integer
+    def initialize: (dataset: Symbol, start: Time, finish: Time, resolution_seconds: Integer) -> void
+  end
+
+  class RrdRow
+    attr_reader time: Time
+    attr_reader values: Array[Float?]
+  end
+
+  class RrdSample
+    attr_reader device: DeviceIdentity
+    attr_reader read_started_at: Time
+    attr_reader query: RrdQuery
+    attr_reader columns: Array[String]
+    attr_reader observed_step_seconds: Integer?
+    attr_reader rows: Array[RrdRow]
+  end
+
   class ConnectionSample
     attr_reader device: DeviceIdentity
     attr_reader table: ConnectionTable

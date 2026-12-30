@@ -4,10 +4,11 @@ import json
 import os
 import time
 import unittest
-from datetime import timezone
+from datetime import datetime, timedelta, timezone
 
 from bigip_control import Connection, InvalidError, Providers, RestDriver, TmshDriver
-from bigip_control.driver.rest import Response, Route, inventory
+from bigip_control.driver.rest import RRDDataset, RRDQuery, Response, Route, inventory, rrd_history
+from bigip_control.errors import IntegrityError
 from bigip_control.transport import Exchange
 
 
@@ -29,6 +30,43 @@ class Appliance(Exchange):
         self.requests.append((request.method, request.target))
         time.sleep(self.delay)
         return Response(200, (("set-cookie", "one"), ("set-cookie", "two")), b'{"ok":true}')
+
+
+class HistoryAppliance(Appliance):
+    verifies_tls = True
+    utility = "/mgmt/tm/util/bash"
+
+    def __init__(self, *, change_member=False, delay=0.0):
+        super().__init__(delay)
+        self.change_member = change_member
+        self.exchanges = 0
+
+    def send(self, request):
+        self.exchanges += 1
+        if request.target == self.utility:
+            self.requests.append((request.method, request.target))
+            command = b"rrdtool fetch /var/rrd/memory AVERAGE --resolution 30 --start 1700000000 --end 1700000110"
+            if command not in request.content:
+                raise ValueError("unexpected RRD command")
+            time.sleep(self.delay)
+            body = {
+                "kind": "tm:util:bash:runstate",
+                "commandResult": "Rtmmused Rtmmmemory\n1700000040: NaN 0\n1700000100: 25.25 90\n\n__bigip_shell_status=0\n",
+            }
+            return Response(200, (), json.dumps(body).encode())
+        if self.change_member and self.requests and request.target == "/mgmt/tm/cm/device":
+            return Response(200, (), b'{"items":[{"selfDevice":true,"machineId":"other"}]}')
+        return super().send(request)
+
+
+def memory_window():
+    zone = timezone(timedelta(hours=2))
+    return RRDQuery(
+        RRDDataset.MEMORY,
+        datetime.fromtimestamp(1_700_000_000, tz=zone),
+        datetime.fromtimestamp(1_700_000_110, tz=zone),
+        30,
+    )
 
 
 def route(device, template, **options):
@@ -98,6 +136,39 @@ class RestTests(unittest.TestCase):
         self.assertEqual((row.key.name, row.revision), ("/Common/probe", 9_007_199_254_740_993))
         self.assertEqual(row.field("interval").value, 5)
         self.assertEqual(peer.requests, [("GET", target)])
+
+    def test_rrd_history_owns_rows_and_preserves_zero_and_unknown(self):
+        peer = HistoryAppliance()
+        sample = rrd_history(RestDriver(Connection.exchange(peer)), memory_window())
+        self.assertEqual((sample.device.member, sample.device.version, sample.device.build),
+                         ("machineId:lab", "21.1.0.4", "0.0.3"))
+        self.assertEqual(sample.query, memory_window())
+        self.assertIs(sample.query.start.tzinfo, timezone.utc)
+        self.assertIs(sample.read_started_at.tzinfo, timezone.utc)
+        self.assertEqual(sample.columns, ("Rtmmmemory", "Rtmmused"))
+        self.assertEqual(sample.observed_step_seconds, 60)
+        self.assertEqual(tuple(row.time for row in sample.rows),
+                         tuple(datetime.fromtimestamp(when, tz=timezone.utc) for when in (1_700_000_040, 1_700_000_100)))
+        self.assertEqual(tuple(row.values for row in sample.rows), ((0.0, None), (90.0, 25.25)))
+        self.assertEqual(peer.requests, [("POST", peer.utility)])
+
+    def test_rrd_history_refuses_changed_members_and_invalid_times(self):
+        peer = HistoryAppliance(change_member=True)
+        driver = RestDriver(Connection.exchange(peer))
+        query = memory_window()
+        for start in (query.start.replace(tzinfo=None), query.start.replace(microsecond=1)):
+            with self.assertRaises(ValueError):
+                rrd_history(driver, RRDQuery(query.dataset, start, query.end, query.resolution_seconds))
+        self.assertEqual(peer.exchanges, 0)
+        with self.assertRaises(IntegrityError) as failure:
+            rrd_history(driver, query)
+        self.assertEqual(failure.exception.code, "bigip.device.identity-changed")
+        self.assertEqual(peer.requests, [("POST", peer.utility)])
+
+    def test_rrd_history_timeout_ends_the_wait(self):
+        driver = RestDriver(Connection.exchange(HistoryAppliance(delay=0.5)))
+        with self.assertRaises(TimeoutError):
+            rrd_history(driver, memory_window(), timeout=0.05)
 
     def test_the_limit_ends_the_wait(self):
         with self.assertRaises(TimeoutError):

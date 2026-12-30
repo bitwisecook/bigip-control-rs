@@ -127,6 +127,8 @@ have an address that is not resolved.
 
 ## Native binding entry points
 
+The browser binding exposes the offline RRD decoder through `decodeRrdHistory`.
+
 | Versioned operation | Tcl | Go | Python |
 | --- | --- | --- | --- |
 | `endpoint_parse` | `Endpoint` | `model.ParseEndpoint` | `Endpoint.parse` |
@@ -142,6 +144,8 @@ have an address that is not resolved.
 | `profile_disassemble` | `Profiler disassemble` | `profile.DisassembleProfile` | `profile.disassemble` |
 | `profile_timing_decode` | `Profiler parse_timing` | `profile.ParseRuleTiming` | `profile.parse_timing` |
 | `profile_timing_sample` | `RestDriver sample_timing` | `native.RestDriver.SampleRuleTiming` | `profile.sample_timing` |
+| `rrd_history_decode` | — | — | — |
+| `rrd_history` | `RestDriver rrd_history` | `native.RestDriver.RRDHistory` through the C ABI | `rest.rrd_history` through PyO3 |
 | `connection_sample` | `RestDriver sample_connections` | `native.RestDriver.SampleConnections` | `profile.connections.sample_connections` |
 | `connection_lookup` | No typed entry point yet | No typed entry point yet | `profile.connections.lookup_connections` |
 | `declared_plan` | `Application plan_declared` | `declared.PlanDeclared` | `declared.plan` |

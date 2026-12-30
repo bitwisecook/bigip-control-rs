@@ -417,3 +417,84 @@ Each chunk can contain up to 16 KiB of newline-framed log input. After the host
 reports a connection loss or rotation gap, call `logs.interrupted(receivedAtMs)`
 before resuming at a fresh record. The browser decodes evidence locally.
 The host manages transport, source authorization, and reconciliation after a gap.
+
+
+## Read RRD history
+
+Use `decodeRrdHistory` to chart a saved `rrdtool fetch … AVERAGE` response
+locally. The decoder uses the same bounded Rust parser as the native driver.
+The caller supplies the dataset and absolute window. Saved text provides no
+verified appliance identity or collection time.
+
+```javascript
+import init, { invoke, useBrowserClock } from "bigip-control-wasm";
+import { decodeRrdHistory, useModule } from "bigip-control-wasm/browser";
+
+await init();
+useBrowserClock();
+useModule(invoke);
+const query = {
+  dataset: "memory",
+  start: new Date("2026-12-29T07:00:00Z"),
+  end: new Date("2026-12-29T07:10:00Z"),
+  resolutionSeconds: 60,
+};
+if (savedFile.size > 32 * 1024) throw new RangeError("RRD export exceeds 32 KiB");
+const history = decodeRrdHistory(query, await savedFile.text());
+```
+
+Use `readHostedRrdHistory(query, expectedDevice, reader, signal)` for a live
+read through an application-managed trusted host. The `reader` callback
+receives the selected window, expected physical member and running build, and
+the optional `AbortSignal`. It returns an `RrdSample` with `Date` fields.
+A Node host can use its in-process `RestDriver.rrdHistory` for the approved
+device. Authenticate the caller and resolve the authorised driver on the
+host. Keep appliance credentials there. If the callback crosses HTTP, use an
+authenticated origin and revive the dates before returning the sample.
+
+The helper verifies the returned member, build, window, columns and rows
+before publishing a copy. Cancellation discards a late result. The host
+handles cancellation of its device request. The browser package makes no
+requests on its own and has no appliance-shell entry point. Unknown readings
+are `null`. The requested resolution and observed archive cadence are separate
+fields.
+
+## Import original RRD files
+
+Import an original database image and its evidence from an application-managed
+trusted host. Use an expected origin from the application's estate definition
+and current authenticated member information. It includes the authority,
+physical member, running version and build, and boot identifier. The host
+supplies observations from before and after the snapshot, the original
+binary bytes, and the snapshot receipt.
+
+```javascript
+import init, { invoke, verifyRrdArchive } from "bigip-control-wasm";
+import { importRrdArchive, readHostedRrdArchive, useModule } from "bigip-control-wasm/browser";
+
+await init();
+useModule(invoke, { verifyRrdArchive });
+const request = { dataset: "cpu", maxBytes: 2 * 1024 * 1024 };
+
+// For a saved trusted-host capture already held by the application.
+const archive = importRrdArchive(request, expectedOrigin, savedCapture);
+
+// For a current capture from the application's own authenticated host.
+const live = await readHostedRrdArchive(request, expectedOrigin, snapshotReader, signal);
+```
+
+The `snapshotReader` receives the frozen request, expected origin and optional
+abort signal. Return `{ before, after, receipt, data }`. The three source
+identities, including `receipt.origin`, must match the selected origin.
+The receipt names the dataset, consistency method, byte length and SHA-256.
+Return an unshared `Uint8Array` for `data` and enforce the byte ceiling on
+the host **before** transferring the image to the browser. The host must
+authenticate the caller, use the authorised physical appliance and establish
+an immutable or writer-coordinated snapshot. Keep appliance credentials there.
+
+Wasm verifies the original bytes with the Rust snapshot verifier, including
+the header, size and digest. The result owns a fresh binary array. The
+verification checks the host evidence against the selected origin and bytes.
+Appliance authentication and writer coordination are the host's responsibility.
+The helper makes no requests on its own. Aborting discards late captures,
+and the host owns cancellation of any acquisition it has started.

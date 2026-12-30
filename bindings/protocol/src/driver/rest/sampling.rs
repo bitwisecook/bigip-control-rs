@@ -1,18 +1,23 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+use std::time::SystemTime;
+
 use crate::ReadError;
 use bigip_control::{
     Call,
     profile::TimingSample,
-    stats::rest::{
-        ConnectionLookup, ConnectionLookupSample, ConnectionQuery, ConnectionSample, RestSamples,
-        Rule,
+    stats::{
+        rest::{
+            ConnectionLookup, ConnectionLookupSample, ConnectionQuery, ConnectionSample,
+            RestSamples, Rule,
+        },
+        rrd,
     },
 };
 use bigip_transport::HttpExchange;
 use serde::Deserialize;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::{
     Failure,
@@ -53,6 +58,26 @@ pub(crate) fn connections(input: Value, transport: impl HttpExchange) -> Result<
             .connections(&call, ConnectionQuery { listener_port })
             .map_err(rest_read_failure)?,
     )?)
+}
+
+pub(crate) fn rrd_history(
+    input: Value,
+    transport: impl HttpExchange + 'static,
+) -> Result<Value, Failure> {
+    let input: crate::rrd::Selection = serde_json::from_value(input)?;
+    let query = input.query()?;
+    let sample = Session::over(transport)
+        .and_then(|session| sample_rrd_history(&session, query))
+        .map_err(|error| rest_read_failure(error.into()))?;
+    let millis = sample
+        .read_started_at
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .map_or(0, |time| time.as_millis());
+    Ok(json!({
+        "device": sample.device,
+        "read_started_at_ms": millis,
+        "history": sample.history,
+    }))
 }
 
 pub(crate) fn connection_lookup(
@@ -97,6 +122,18 @@ pub fn sample_rule_timing(session: &Session, rule: &str) -> Result<TimingSample,
     read_pinned(session, "rule timing", name, |wire, identity, call| {
         RestSamples::pinned(wire, identity.clone()).rule_timing(call, &rule)
     })
+}
+
+/// Reads one RRD window on the original connection of a native binding.
+/// # Errors
+/// A transport, permission, shape or identity error.
+pub fn sample_rrd_history(session: &Session, query: rrd::Query) -> Result<rrd::Sample, ReadError> {
+    read_pinned(
+        session,
+        "RRD history",
+        "RRD history",
+        |wire, identity, call| RestSamples::pinned(wire, identity.clone()).rrd_history(call, query),
+    )
 }
 
 /// Samples the connections of a listener on the original native binding connection.

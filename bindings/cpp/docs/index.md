@@ -360,6 +360,29 @@ The observation owns its query and physical member identity, with an exact
 a member change throws `bigip::integrity_error`. Pass a `bigip::Call` to
 cancel the wait. [Shared persistence contract](../../protocol/docs/connection-sample.md#count-scoped-persistence-records)
 
+## Read RRD history
+
+Use a connected REST driver with access to the device utility. The request names
+one fixed dataset and a window of Unix seconds. The returned values own their
+storage and use `std::optional<double>` for samples the archive could not
+supply.
+
+```cpp
+const auto history = rest.rrd_history({
+    bigip::RrdDataset::connections, start_unix, end_unix, 60
+});
+for (const auto &row : history.rows) {
+    if (row.values[0]) {
+        std::cout << row.unix_seconds << ": " << *row.values[0] << '\n';
+    }
+}
+```
+
+The sample identifies the verified member and software build. Its two columns
+match the value order, and `observed_step_seconds` records the spacing the RRD
+returned when it can be established. Pass a `Call` through `RequestOptions`
+to bound or cancel the wait.
+
 ## Plan a declared application
 
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in one
@@ -624,3 +647,20 @@ Put query parameters after `--`, as `NAME=VALUE` pairs. The program prints the
 HTTP status, all the headers and the original bytes of the body.
 
 <!-- example: source bindings/cpp/examples/driver/inspect_rest.cpp -->
+
+## Export original RRD files
+
+Implement `bigip::RrdArchiveProvider` and pass it to `Device::rrd_archive`
+with the expected authority, appliance and boot and a byte ceiling.
+`RrdArchiveWriter` accepts raw chunks during the copy callback. Check
+`active()` during a long copy and stop when `append()` refuses a chunk.
+The provider runs on the calling thread. Provider exceptions become nested
+causes of typed SDK errors.
+
+The returned `RrdArchive` owns its original file bytes and receipt. It can
+outlive the device, provider and call.
+
+A qualified provider must resolve the fixed dataset on the verified build,
+open the canonical regular file without following a symlink, bound the read
+and prove a consistent snapshot. The SDK checks identity, boot, byte count,
+digest and header before exposing the image.

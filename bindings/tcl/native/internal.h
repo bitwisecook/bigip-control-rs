@@ -145,6 +145,7 @@ int cmd_raise(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 /* Handles, in handle.c. */
 Tcl_Obj *add_handle(State *state, Type type, void *pointer, Handle *parent);
 Handle *get_handle(Tcl_Interp *interp, State *state, Tcl_Obj *name, Type type);
+void release_handle(Handle *handle);
 void delete_state(ClientData data, Tcl_Interp *interp);
 int cmd_free(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 
@@ -230,6 +231,7 @@ int cmd_authority(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_key(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_load_kept(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_rrd_archive(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_statistics(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_persistence_count(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_transaction(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

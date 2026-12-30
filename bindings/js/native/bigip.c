@@ -73,6 +73,7 @@ static char *utf8(napi_env env, napi_value value) {
 #include "handle.c"
 #include "value.c"
 #include "callback.c"
+#include "archive.c"
 #include "job.c"
 #include "drivers.c"
 #include "adaptor.c"

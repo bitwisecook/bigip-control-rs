@@ -18,6 +18,7 @@ import { optionsOf } from "../internal.mjs";
 /** What Node.js gives to these modules. */
 export interface Host {
   native(): Native;
+  bindCallback<Args extends unknown[]>(callback: (...args: Args) => void): (...args: Args) => void;
   exchange(send: RestSender, sync: boolean): HostFunction;
   resolver(resolve: SecretResolverFunction, sync: boolean): HostFunction;
   credentials(password: CredentialsFunction, sync: boolean): HostFunction;

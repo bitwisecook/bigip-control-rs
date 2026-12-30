@@ -258,6 +258,43 @@ fully qualified pool, and port. The device needs a protected tmsh driver.
 The count retains the verified device, exact query and host read time.
 An incomplete reply raises BigIP::IntegrityError.
 
+=== Read RRD history
+
+Pass a BigIP::RrdQuery with +dataset:+, +start:+, +finish:+ and
++resolution_seconds:+ to BigIP::RestDriver#rrd_history. The four datasets are
++:cpu+, +:memory+, +:throughput+ and +:connections+. Use whole-second Time
+values. Start is exclusive and finish is inclusive. The login needs access to
+the REST shell utility.
+
+BigIP::RrdSample records the verified appliance identity and UTC start of
+the read. Its frozen rows use +nil+ for unknown readings, and
++observed_step_seconds+ gives the archive cadence when it can be determined.
+
+=== Export original RRD files
+
+Call BigIP::Device#rrd_archive with the physical origin, fixed dataset, byte
+limit and a qualified provider. The result is a frozen BigIP::RrdArchive
+with a binary String and a verified receipt.
+
+  archive = adaptor.device("east").rrd_archive(origin, dataset: :cpu,
+    max_bytes: 2 * 1024 * 1024, provider: snapshot_provider)
+  File.binwrite("cpu.rrd", archive.bytes)
+
+Use a symbol-keyed Hash for the origin with +:authority+, +:member+,
++:version+, +:build+ and +:boot_id+. The provider's +origin+ reads fresh
+identity from the same authenticated physical appliance. Its
++open(expected, dataset, max_bytes)+ opens a stable snapshot. The snapshot's
++read(limit)+ returns a binary String or nil at EOF. After EOF it supplies
++receipt+ with +:origin+, +:dataset+, +:consistency+, +:length+ and +:sha256+.
+Use +:immutable_snapshot+ or +:coordinated_read+ for verified snapshot
+acquisition. The SDK calls +close+ on an acquired snapshot, including after
+failure. Provider I/O needs finite deadlines.
+
+The native verifier checks the source before and after the copy, the quota,
+snapshot receipt, header and SHA-256. A deadline stops admission of more
+chunks once the current callback returns. The bytes are owned independently
+of the snapshot and can be read after the adaptor is collected.
+
 == Plan a declared application
 
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in one

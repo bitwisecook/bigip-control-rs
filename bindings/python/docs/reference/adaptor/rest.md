@@ -66,3 +66,56 @@ The snapshot carries the verified member, software version, build, and a
 UTC capture time. Each observation owns its native fields and generation.
 Use the rows for discovery and load fresh adaptor evidence for checked
 changes. A missing row does not establish absence.
+
+## Read RRD history
+
+Use `bigip_control.driver.rest.rrd_history(driver, query, providers=providers)`
+with an `RRDQuery` for CPU, TMM memory, throughput, or connections. Set
+timezone-aware, whole-second dates for the exclusive start and inclusive
+end, along with a requested archive resolution. Use a trusted REST
+connection and a login with access to the device's shell utility.
+
+The sample owns its rows and records the verified physical member, software
+build, UTC read start, and observed cadence where known. Each consolidated
+row has one value for each column. Unknown values are `None` and an observed
+zero is `0.0`. Set `timeout` in seconds to limit the wait.
+
+## Export original RRD files
+
+Use `Device.rrd_archive(expected, request, provider)` or await the same method
+on an `AsyncDevice`. Create an `RRDArchiveOrigin` holding the authority,
+physical identity and boot from a trusted observation. Choose an `RRDDataset`
+and a positive byte ceiling in an `RRDArchiveRequest`. The
+`bigip_control.profile.rrd_archive` types describe the provider, its receipt
+and the returned archive.
+
+```python
+from bigip_control.driver.rest import RRDDataset
+from bigip_control.profile.rrd_archive import RRDArchiveRequest
+
+request = RRDArchiveRequest(RRDDataset.CPU, max_bytes=8 * 1024 * 1024)
+archive = device.rrd_archive(expected, request, provider, timeout=10)
+print(archive.receipt.sha256, archive.receipt.length)
+```
+
+The provider owns the pinned authenticated connection and verifies the account
+can read the dataset. Resolve the file for the exact build, open a regular
+file without following a symlink, and check its size on the opened object.
+Supply either an immutable consistent snapshot or a descriptor protected by
+verified coordination with the writer. A generic download or a metadata
+comparison cannot establish consistency. The stock REST history reader
+returns consolidated rows. Raw file export requires this explicit provider.
+
+The SDK reads no more than 64 KiB per callback and requests a single sentinel
+byte at the ceiling to confirm EOF. The stream returns its receipt after EOF
+and is closed on success or failure. The SDK compares authority, member,
+build and boot before and after the transfer and verifies consistency,
+dataset, byte count, SHA-256 and the format marker before exposing
+`archive.data` as immutable `bytes`.
+
+Synchronous providers implement ordinary methods. With `AsyncDevice`, provider
+methods may also be coroutines, which run on the initiating asyncio loop.
+Synchronous callbacks can run on a worker thread. A cancelled wait or a
+synchronous timeout prevents publication and the SDK closes the stream once
+the active callback returns. Bound the provider's I/O and keep the asyncio
+loop running until asynchronous cleanup finishes.

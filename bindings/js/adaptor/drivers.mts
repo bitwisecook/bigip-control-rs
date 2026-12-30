@@ -5,6 +5,8 @@
 
 import { CachedDriver, ListDriver } from "../driver/composition.mjs";
 import type { DriverTree } from "../driver/composition.mjs";
+import { rrdSampleOf, rrdSelection } from "../driver/rrd.mjs";
+import type { RawRrdHistory, RawRrdQuery, RrdQuery, RrdSample } from "../driver/rrd.mjs";
 import { connectionOf } from "../transport/options.mjs";
 import type { ConnectedDriver, TmctlDriver } from "../transport/options.mjs";
 import { specOf } from "../transport/connection.mjs";
@@ -159,3 +161,25 @@ export const blockDriver = <T, R>(
   driver: ConnectedDriver, operation: string, input: unknown, options: (DriverSettings & SyncOptions) | undefined,
   finish: (value: T) => R,
 ): R => block(options, overDriver(driver, operation, input, options), reply(finish), SETTINGS);
+
+/** Starts the typed native RRD read. The selection owns the requested timestamps at dispatch. */
+function overRrdHistory(
+  driver: ConnectedDriver, selection: RawRrdQuery, options: DriverSettings | undefined,
+): Start<RawRrdHistory> {
+  return (sync, call) => native().driverRrdHistory(sync, call, nativeDriver(driver, sync),
+    ...nativeSettings(options, sync), selection);
+}
+
+export async function waitRrdHistory(
+  driver: ConnectedDriver, query: RrdQuery, options: DriverOptions | undefined,
+): Promise<RrdSample> {
+  const selection = rrdSelection(query);
+  return wait(options, overRrdHistory(driver, selection, options), history => rrdSampleOf(selection, history), SETTINGS);
+}
+
+export function blockRrdHistory(
+  driver: ConnectedDriver, query: RrdQuery, options: (DriverSettings & SyncOptions) | undefined,
+): RrdSample {
+  const selection = rrdSelection(query);
+  return block(options, overRrdHistory(driver, selection, options), history => rrdSampleOf(selection, history), SETTINGS);
+}

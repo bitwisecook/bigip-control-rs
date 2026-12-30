@@ -57,6 +57,11 @@
 
 namespace bigip {
 
+struct RrdArchiveOrigin;
+struct RrdArchiveRequest;
+struct RrdArchive;
+class RrdArchiveProvider;
+
 // ---------------------------------------------------------------------------------------------
 // Errors
 
@@ -1876,6 +1881,10 @@ struct Adoption {
  */
 class Device {
 public:
+    /** Reads one original, verified RRD image through a qualified synchronous provider. */
+    RrdArchive rrd_archive(const RrdArchiveOrigin &expected, const RrdArchiveRequest &request,
+                           RrdArchiveProvider &provider, const Call &call = Call::none()) const;
+
     std::string_view authority() const noexcept { return bigip_device_authority(device_.get()); }
     /** The key of an object of a catalogue kind, such as `ltm/pool`. No I/O. */
     Key key(std::string_view kind, std::string_view path) const {
@@ -2655,6 +2664,8 @@ class TmshWriter;
 struct ConnectionSample;
 struct ConnectionLookup;
 struct ConnectionLookupSample;
+struct RrdQuery;
+struct RrdSample;
 struct DeclaredApplicationRead;
 struct DeclaredApplications;
 struct DeclaredCheck;
@@ -2810,6 +2821,8 @@ public:
     ConnectionSample sample_connections(std::uint16_t listener_port, const RequestOptions &options = {}) const;
     /** Reads a bounded table matching endpoint selectors on either connection leg. */
     ConnectionLookupSample lookup_connections(const ConnectionLookup &query, const RequestOptions &options = {}) const;
+    /** Reads one bounded RRD window from this REST connection's verified member. */
+    RrdSample rrd_history(const RrdQuery &query, const RequestOptions &options = {}) const;
     /**
      * Reads the path of each application of the Declarative API through iControl REST. See
      * @ref cpp_declared_example.

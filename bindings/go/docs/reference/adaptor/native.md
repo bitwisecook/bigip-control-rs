@@ -593,6 +593,20 @@ retains its parent when it has one. Values use the same integer and text
 types as observations. `TimeUnixNS` and `Epoch` are nil when unknown.
 A `TmctlDriver` can participate in the driver order alongside REST or tmsh.
 
+## Read RRD history
+
+Use `RestDriver.RRDHistory(ctx, providers, query)` to sample device-wide
+CPU, TMM memory, throughput, or connections. Set `profile.RRDQuery.Start`
+and `End` to an absolute, whole-second window, with the start exclusive and
+the end inclusive. `ResolutionSeconds` requests an archive resolution.
+The result includes the observed interval when the returned rows establish
+one, the verified physical member and build, and the UTC read start time.
+
+The device login needs access to its REST shell utility. The context
+controls the wait. The result owns its rows and remains valid after the
+connection closes. A nil cell represents an unknown consolidated value.
+An observed zero has a non-nil cell with the value zero.
+
 ## Drafts of a typed model
 
 `View.Model` gives the typed objects of a view, with their links.
@@ -622,3 +636,18 @@ Use a fresh device read to establish state. After a disconnect, use
 `logs.Interrupted` to discard the partial record and obtain a gap. Reconcile
 the affected source before resuming at the beginning of a record. Receipt
 times are reported in UTC at millisecond precision.
+
+## Export original RRD files
+
+Call `Device.RRDArchive` with a `profile.RRDOrigin` containing the configured
+authority, appliance member, version, build and boot identifier. A
+`profile.RRDArchiveRequest` selects the dataset and maximum byte count.
+Implement `native.RRDArchiveProvider` with one qualified appliance connection.
+`Origin` observes that connection, and `Copy` writes the original file in
+bounded chunks and returns its consistency evidence and SHA-256 digest.
+
+The export returns owned bytes and a checked receipt. The wait honours
+context cancellation and closes the writer against late writes. The
+provider receives the context to stop its own I/O. It must open the
+canonical source, confirm stable snapshot semantics on the appliance, and
+stop on a write error. Use the REST history sampler for consolidated rows.

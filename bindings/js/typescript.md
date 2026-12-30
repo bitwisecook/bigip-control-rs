@@ -634,3 +634,51 @@ Supply up to 16 KiB per chunk in a `Uint8Array` backed by an ordinary
 exceeds the limit. Use `logs.interrupted(receivedAtMs)` after a transport loss.
 Reconcile the affected scope with a fresh observation. A log batch retains
 its origin, receipt time and evidence after the reader is closed.
+
+### Read RRD history
+
+Call RestDriver.rrdHistory with an RrdQuery for CPU, TMM memory, throughput,
+or connections. Give it whole-second Date values for the exclusive start
+and inclusive end, and a requested archive resolution in seconds. Use a
+trusted REST connection with access to the device's shell utility.
+
+The owned RrdSample includes the verified member and software build, the
+UTC read start, and the observed cadence if the returned rows establish
+one. Each row has two nullable readings in the reported column order.
+Null is an unknown value and zero is a measured value.
+
+The asynchronous driver accepts an AbortSignal. The synchronous Node.js
+entry accepts a timeout in milliseconds.
+The browser WebAssembly entry supports history through an explicit trusted host.
+
+### Export original RRD files
+
+Use a `RrdArchiveProvider` from `bigip-control/profile` with an observed
+`RrdArchiveOrigin` and an explicit byte ceiling. The provider owns the pinned
+authenticated connection, verifies read authority, resolves the canonical file
+for the exact build, opens a regular file without following a symlink, and
+checks the size on the opened object. Supply a consistent immutable snapshot
+or a descriptor protected by verified coordination with the writer.
+
+```typescript
+import type { RrdArchiveRequest } from "bigip-control/profile";
+
+const request: RrdArchiveRequest = { dataset: "cpu", maxBytes: 8 * 1024 * 1024 };
+const archive = await device.rrdArchive(request, expected, provider, { signal });
+console.log(archive.receipt.sha256, archive.data.byteLength);
+```
+
+The stream gives private `Uint8Array` chunks of at most the requested size.
+The SDK requests at most 64 KiB at a time and one sentinel byte at the
+ceiling to confirm EOF. It reads the receipt after EOF and closes any stream
+that opened, including on failure. The archive owns the original bytes and
+its receipt after the native handle is freed. The native SDK verifies
+authority, member, build and boot before and after the transfer and checks
+consistency, dataset, length, SHA-256 and the format marker before publication.
+
+The async entry accepts synchronous or asynchronous callbacks. Aborting
+rejects with `signal.reason`, suppresses late bytes, and closes the stream
+once the running provider callback settles. Bound the provider's own I/O.
+The sync entry accepts a `SyncRrdArchiveProvider` and a timeout in
+milliseconds. This export uses the Node.js native package. Raw archive
+import through an explicit trusted WebAssembly host has its own parity gate.

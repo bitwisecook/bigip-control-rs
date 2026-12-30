@@ -17,6 +17,7 @@ Run the command-line examples from the source checkout. They use the
 - [Profile disassembly](profile-disassemble.md)
 - [Rule timing](profile-timing.md)
 - [Connection table](connection-sample.md)
+- [RRD history](#rrd-history)
 - [Declared application](declared.md)
 - [Secrets of a plan](secrets.md)
 - [tmsh](tmsh.md)
@@ -59,9 +60,30 @@ a cancelled request, a transport error or a reply it cannot decode.
 The [estate deployment guide](../../../docs/guides/estate-deployment.md) describes
 `estate_preview_drivers` and `estate_rehearse`. `estate_rehearse` operates on all hosts.
 
-A raw operation (`rest_inspect`, `rest_inventory`, `profile_timing_sample`, `connection_sample`, the reads of a
+A raw operation (`rest_inspect`, `rest_inventory`, `profile_timing_sample`, `connection_sample`, `rrd_history`, the reads of a
 declared application, `tmsh_read` and `tmsh_change`) and `estate_preview_drivers` connect to a
 device. They operate only on a native host, on the drivers that the program gives to the call. A
 request never has the settings of a connection.
 The [coverage page](../../coverage.md#native-binding-entry-points) lists all the
 operations, with the function that each binding has for them.
+
+
+## RRD history
+
+The `rrd_history` operation takes `dataset` (`cpu`, `memory`, `throughput`
+or `connections`), `start` and `end` in positive Unix seconds, and a
+positive `resolution` in seconds. Rows fall in the interval `(start, end]`.
+The native driver validates the request before contacting the appliance and
+checks the physical member and running build before and after the read.
+
+The reply contains `device`, `read_started_at_ms` (Unix milliseconds), and
+`history`. The latter contains `query`, ordered `columns`,
+`observed_step_seconds` (or null), and `rows`. Each row has `unix_seconds`
+and `values` in column order. Unknown readings are null and zero is a
+measured value.
+
+
+For saved output, `rrd_history_decode` accepts the same selection as `query`
+and the decoded text of one AVERAGE fetch as `output`. It returns the
+`history` object without a device or read timestamp. It applies the same
+size, column, cadence and row checks and performs no I/O.

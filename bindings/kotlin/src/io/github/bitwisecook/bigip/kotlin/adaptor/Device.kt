@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.adaptor.Key
 import io.github.bitwisecook.bigip.adaptor.LoadOptions
 import io.github.bitwisecook.bigip.adaptor.OnboardingExtension
 import io.github.bitwisecook.bigip.adaptor.OnboardingTask
+import io.github.bitwisecook.bigip.adaptor.RrdArchive
 import io.github.bitwisecook.bigip.adaptor.View
 import io.github.bitwisecook.bigip.model.Kinds
 import io.github.bitwisecook.bigip.model.Target
@@ -117,6 +118,16 @@ class Device internal constructor(private val device: AsyncDevice) {
 
     /** Returns what the account of the driver can do, or null if the source has no account. */
     suspend fun access(): AccountAccess? = device.access().await().orElse(null)
+
+    /**
+     * Copies a verified original RRD image using [provider] on a native worker.
+     * Cancellation stops further copy admission. Provider I/O needs finite deadlines.
+     */
+    suspend fun rrdArchive(
+        expected: RrdArchive.Origin,
+        request: RrdArchive.Request,
+        provider: RrdArchive.Provider,
+    ): RrdArchive = device.rrdArchive(expected, request, provider).await()
 
     /** Returns a JSON statistics facet joined to [view], a view loaded from this device. */
     suspend fun statistics(view: View, kind: String): String = device.statistics(view, kind).await()

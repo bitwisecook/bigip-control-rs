@@ -7,13 +7,15 @@ use std::{collections::BTreeSet, num::NonZeroU32, time::SystemTime};
 
 use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem};
 use bigip_transport::{ShellCarrier, ShellRequest};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+
+pub mod archive;
 
 const MAX_BYTES: usize = 32 * 1024;
 const MAX_ROWS: usize = 512;
 
 /// The BIG-IP RRD datasets exercised by the appliance observer.
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Dataset {
     /// CPU ratio and idle time.
@@ -184,10 +186,19 @@ pub fn fetch(call: &Call, shell: &impl ShellCarrier, query: Query) -> Result<His
         )
         .delivered(Delivery::Answered));
     }
-    decode(call, query, &reply.stdout)
+    decode_history(call, query, &reply.stdout)
 }
 
-fn decode(call: &Call, query: Query, bytes: &[u8]) -> Result<History, Problem> {
+/// Decodes a saved AVERAGE fetch response using the same bounds and column rules as a live read.
+/// The result has no appliance identity or collection timestamp.
+///
+/// # Errors
+/// Invalid or oversized output, or an interrupted call.
+pub fn decode_history(call: &Call, query: Query, bytes: &[u8]) -> Result<History, Problem> {
+    call.check()?;
+    if bytes.len() > MAX_BYTES {
+        return Err(budget());
+    }
     let text = std::str::from_utf8(bytes).map_err(|_| invalid("invalid RRD reply encoding"))?;
     let mut lines = text.lines().filter(|line| !line.trim().is_empty());
     let header = lines
@@ -398,7 +409,7 @@ mod tests {
 1699999980: 0 99",
         ] {
             assert_eq!(
-                decode(&Call::new(), query(), malformed.as_bytes())
+                decode_history(&Call::new(), query(), malformed.as_bytes())
                     .unwrap_err()
                     .code,
                 "bigip.rrd.reply"

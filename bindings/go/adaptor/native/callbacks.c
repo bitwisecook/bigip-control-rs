@@ -34,3 +34,19 @@ const bigip_secret_resolver *bigip_go_secret_resolver(uintptr_t handle) {
 bool bigip_go_set_credentials(bigip_providers *providers, uintptr_t handle) {
     return bigip_providers_set_credentials(providers, credentials, (void *)handle, release);
 }
+
+static bool rrd_origin(void *context, bigip_rrd_origin_answer *answer) {
+    return bigipGoRRDOrigin((uintptr_t)context, answer);
+}
+
+static bool rrd_copy(void *context, const bigip_rrd_origin *expected, bigip_rrd_dataset dataset,
+                     size_t limit, bigip_rrd_transfer *transfer) {
+    return bigipGoRRDCopy((uintptr_t)context, (bigip_rrd_origin *)expected, dataset, limit, transfer);
+}
+
+bigip_result bigip_go_rrd_archive(const bigip_device *device, const bigip_rrd_origin *origin,
+    bigip_rrd_dataset dataset, size_t max_bytes, uintptr_t handle, const bigip_call *call,
+    bigip_rrd_archive **archive, bigip_error **error) {
+    const bigip_rrd_provider provider = {(void *)handle, rrd_origin, rrd_copy};
+    return bigip_device_rrd_archive(device, origin, dataset, max_bytes, &provider, call, archive, error);
+}

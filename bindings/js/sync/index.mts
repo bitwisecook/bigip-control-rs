@@ -80,3 +80,9 @@ export type { InventoryRequest, RestInventory } from "../driver/inventory.mjs";
 export { openLogReader } from "../adaptor/node-logs.mjs";
 export { logKinds } from "../adaptor/logs.mjs";
 export type { LogBatch, LogEvidence, LogKind, LogOrigin, LogReader } from "../adaptor/logs.mjs";
+export type { RrdDataset, RrdHistory, RrdQuery, RrdRow, RrdSample } from "../driver/rrd.mjs";
+
+export type {
+  RrdArchive, RrdArchiveConsistency, RrdArchiveOrigin, RrdArchiveReceipt, RrdArchiveRequest,
+  SyncRrdArchiveProvider, SyncRrdArchiveStream,
+} from "../profile/rrd-archive.mjs";

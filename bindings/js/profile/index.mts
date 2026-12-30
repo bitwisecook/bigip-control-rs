@@ -9,3 +9,8 @@ export type {
   ConnectionRow, ConnectionSample, ConnectionTable, DeviceIdentity, EndpointMatch, EventTiming, LegCounters,
   NativeInstruction, ReplayReport, TimingSample,
 } from "./profile.mjs";
+
+export type {
+  RrdArchive, RrdArchiveConsistency, RrdArchiveOrigin, RrdArchiveProvider, RrdArchiveReceipt, RrdArchiveRequest,
+  RrdArchiveStream, SyncRrdArchiveProvider, SyncRrdArchiveStream,
+} from "./rrd-archive.mjs";

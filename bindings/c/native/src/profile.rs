@@ -63,9 +63,9 @@ impl From<&EventTiming> for TimingEvent {
 
 #[repr(C)]
 pub struct ReadDevice {
-    member: Bytes,
-    version: Bytes,
-    build: Bytes,
+    pub(crate) member: Bytes,
+    pub(crate) version: Bytes,
+    pub(crate) build: Bytes,
 }
 
 impl From<&DeviceIdentity> for ReadDevice {

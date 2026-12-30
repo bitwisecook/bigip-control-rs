@@ -4,13 +4,14 @@
 // The connection and the drivers of the sync entry. Their raw operations wait, and take only sync functions.
 
 import { blockSteps } from "../adaptor/call.mjs";
-import { blockDriver } from "../adaptor/drivers.mjs";
+import { blockDriver, blockRrdHistory } from "../adaptor/drivers.mjs";
 import type { Credential, DriverSettings } from "../adaptor/drivers.mjs";
 import type { DriverTree } from "../driver/composition.mjs";
 import type { FixtureAnswer } from "../adaptor/fixture.mjs";
 import type { SyncOptions } from "../adaptor/run.mjs";
 import { inventoryOf, inventorySelection } from "../driver/inventory.mjs";
 import type { InventoryRequest, RestInventory } from "../driver/inventory.mjs";
+import type { RrdQuery, RrdSample } from "../driver/rrd.mjs";
 import { applicationsOf, checkOf, declaredPath, readOf } from "../driver/declared.mjs";
 import type {
   DeclaredApplicationRead, DeclaredApplications, DeclaredCheck, DeclaredPlan,
@@ -132,6 +133,11 @@ export class RestDriver extends ConnectedDriver {
   /** Read selected configuration fields and generations for discovery. */
   inventory(request: InventoryRequest, options?: SyncDriverOptions): RestInventory {
     return raw(this, "rest_inventory", inventorySelection(request), options, inventoryOf);
+  }
+
+  /** Reads owned RRD history from a verified member over trusted REST shell access. */
+  rrdHistory(query: RrdQuery, options?: SyncDriverOptions): RrdSample {
+    return blockRrdHistory(this, query, options);
   }
 
   /** Read the path of each application of the Declarative API. */

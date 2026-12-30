@@ -385,3 +385,47 @@ static napi_value claims_value(napi_env env, const bigip_claims *claims) {
     }
     return list;
 }
+
+static napi_value rrd_cell(napi_env env, bigip_rrd_value cell) {
+    napi_value value = NULL;
+    if (cell.present) napi_create_double(env, cell.value, &value);
+    else napi_get_null(env, &value);
+    return value;
+}
+
+/* Copies the history before the job releases its native sample. */
+static napi_value rrd_value(napi_env env, const bigip_rrd_sample *sample) {
+    bigip_rrd_info info;
+    napi_value tree, rows, at, step, texts[5];
+    if (!bigip_rrd_sample_info(sample, &info) ||
+        napi_create_array_with_length(env, 8, &tree) != napi_ok ||
+        napi_create_array_with_length(env, info.count, &rows) != napi_ok ||
+        napi_create_bigint_uint64(env, info.read_started_at_ms, &at) != napi_ok) return NULL;
+    const napi_status spaced = info.observed_step_seconds.present
+        ? napi_create_bigint_uint64(env, info.observed_step_seconds.value, &step)
+        : napi_get_null(env, &step);
+    if (spaced != napi_ok) return NULL;
+    const bigip_bytes labels[] = {info.device.member, info.device.version, info.device.build,
+                                  info.columns[0], info.columns[1]};
+    for (size_t i = 0; i < 5; ++i) {
+        if (napi_create_string_utf8(env, (const char *)labels[i].data, labels[i].length, &texts[i]) != napi_ok)
+            return NULL;
+    }
+    for (size_t i = 0; i < info.count; ++i) {
+        bigip_rrd_row row;
+        napi_value tuple, time;
+        if (!bigip_rrd_sample_row(sample, i, &row) ||
+            napi_create_array_with_length(env, 3, &tuple) != napi_ok ||
+            napi_create_bigint_uint64(env, row.unix_seconds, &time) != napi_ok) return NULL;
+        napi_value first = rrd_cell(env, row.values[0]), second = rrd_cell(env, row.values[1]);
+        if (first == NULL || second == NULL ||
+            napi_set_element(env, tuple, 0, time) != napi_ok ||
+            napi_set_element(env, tuple, 1, first) != napi_ok ||
+            napi_set_element(env, tuple, 2, second) != napi_ok ||
+            napi_set_element(env, rows, (uint32_t)i, tuple) != napi_ok) return NULL;
+    }
+    const napi_value parts[] = {texts[0], texts[1], texts[2], at, texts[3], texts[4], step, rows};
+    for (uint32_t i = 0; i < 8; ++i)
+        if (napi_set_element(env, tree, i, parts[i]) != napi_ok) return NULL;
+    return tree;
+}

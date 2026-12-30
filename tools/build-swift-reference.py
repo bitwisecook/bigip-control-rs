@@ -19,7 +19,8 @@ MODULES = (
     "BigipEstate", "BigipModel", "BigipSecret", "BigipTransport",
 )
 SYMBOL_TARGETS = ("BigipModel", "BigipApplication", "BigipEstate")
-GUIDES = ("gettingstarted", "estate", "workloads", "onboarding", "connectionlookups", "persistencecounts", "logevidence")
+GUIDES = ("gettingstarted", "estate", "workloads", "onboarding", "connectionlookups", "persistencecounts", "logevidence",
+          "rrdhistory", "rawrrdexport")
 TOPICS = (
     *(module.lower() for module in MODULES),
     *(f"bigipadaptor/{guide}" for guide in GUIDES),

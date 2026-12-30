@@ -6,6 +6,7 @@
 #undef NDEBUG
 #include <cassert>
 #include <functional>
+#include <thread>
 #include <type_traits>
 
 static const std::string secret = "sentinel-hunter2";
@@ -17,6 +18,7 @@ public:
     std::uint16_t status = 200;
     int lookups = 0;
     bool wrong_origin = false;
+    unsigned rrd_reads = 0;
     bool verifies = true; // the device is in this process
 
     bool verifies_tls() const override { return verifies; }
@@ -34,6 +36,13 @@ public:
         if (request.target == CONNECTION_LOOKUP_TARGET) {
             ++lookups;
             return answer(wrong_origin ? CONNECTION_LOOKUP_REPLY("8444") : CONNECTION_LOOKUP_REPLY("8443"));
+        }
+        if (request.target == "/mgmt/tm/util/bash") {
+            assert(request.method == "POST");
+            const std::string body(request.body.begin(), request.body.end());
+            assert(body.find("rrdtool fetch /var/rrd/throughput AVERAGE --resolution 60") != std::string::npos);
+            ++rrd_reads;
+            return answer(R"({"kind":"tm:util:bash:runstate","commandResult":"tput_bytes_in tput_bytes_out\n1700000040: 0 -nan\n1700000100: 1.5 2\n\n__bigip_shell_status=0\n"})");
         }
         if (request.target == "/mgmt/tm/ltm/monitor/http?"
             "%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition"
@@ -136,7 +145,90 @@ static void check_connection_lookup() {
     assert(refused && device->lookups == 2);
 }
 
+static void check_rrd_history() {
+    const auto device = std::make_shared<Device>();
+    const bigip::RrdQuery query{bigip::RrdDataset::throughput, 1700000000, 1700000110, 60};
+    const auto sample = [&] {
+        const auto driver = bigip::Driver::rest(bigip::transport::Connection::exchange(device));
+        unsigned requests = 0;
+        device->before_answer = [&] { ++requests; };
+        bool refused = false;
+        try {
+            driver.rrd_history({bigip::RrdDataset::throughput, 1700000110, 1700000000, 60});
+        } catch (const bigip::invalid_error &error) {
+            refused = error.code_text() == "bigip.rrd.query";
+        }
+        assert(refused && requests == 0);
+        auto result = driver.rrd_history(query);
+        device->before_answer = [] {};
+        return result;
+    }();
+    assert(device.use_count() == 1 && device->rrd_reads == 1);
+    assert(sample.device.member == "machineId:lab" && sample.device.version == "21.1.0.1");
+    assert(sample.query.dataset == query.dataset && sample.query.start == query.start && sample.query.end == query.end);
+    assert(sample.query.resolution == 60 && sample.read_started_at_ms > 0 && sample.observed_step_seconds == 60);
+    assert(sample.columns[0] == "tput_bytes_in" && sample.columns[1] == "tput_bytes_out");
+    assert(sample.rows.size() == 2 && sample.rows[0].unix_seconds == 1700000040);
+    assert(sample.rows[0].values[0] == 0 && !sample.rows[0].values[1]);
+    assert(sample.rows[1].values[0] == 1.5 && sample.rows[1].values[1] == 2);
+}
+
+struct Snapshot final : bigip::RrdArchiveProvider {
+    static constexpr char raw[] = "RRD\0" "0003\0snapshot";
+    bigip::RrdArchiveOrigin expected{"east", {"machineId:lab", "21.1.0.4", "0.0.3"}, "boot-1"};
+    std::thread::id thread = std::this_thread::get_id();
+    bool fail = false;
+    int observations = 0;
+    int copies = 0;
+
+    bigip::RrdArchiveOrigin origin() override {
+        assert(std::this_thread::get_id() == thread);
+        ++observations;
+        return expected;
+    }
+
+    bigip::RrdReceipt copy(const bigip::RrdArchiveOrigin &origin, const bigip::RrdArchiveRequest &request,
+                           bigip::RrdArchiveWriter &writer) override {
+        assert(std::this_thread::get_id() == thread);
+        ++copies;
+        if (fail) throw std::out_of_range(secret);
+        assert(origin.authority == expected.authority && origin.boot_id == expected.boot_id);
+        assert(request.dataset == bigip::RrdDataset::connections);
+        const auto size = sizeof(raw) - 1;
+        assert(request.max_bytes == size && writer.active());
+        assert(writer.append(reinterpret_cast<const std::uint8_t *>(raw), size));
+        return {origin, request.dataset, bigip::RrdConsistency::coordinated_read, size,
+                "bdded778bbdfb47a8e0576ce23a7f72a84694d1b01f50071820b93d3594a7426"};
+    }
+};
+
+static void check_raw_rrd_archive() {
+    const auto rest = std::make_shared<Device>();
+    rest->before_answer = [] { assert(false && "archive should use the snapshot provider"); };
+    auto archive = [&] {
+        bigip::Drivers drivers;
+        drivers.add("east", bigip::Driver::rest(bigip::transport::Connection::exchange(rest)));
+        const auto adaptor = bigip::Adaptor::open(drivers);
+        const auto device = adaptor.device("east");
+        Snapshot source;
+        const bigip::RrdArchiveRequest request{bigip::RrdDataset::connections, sizeof(Snapshot::raw) - 1};
+        source.fail = true;
+        assert(cause<std::out_of_range>([&] { device.rrd_archive(source.expected, request, source); }) == secret);
+        source.fail = false;
+        const bigip::Call call;
+        auto found = device.rrd_archive(source.expected, request, source, call);
+        assert(source.observations == 3 && source.copies == 2);
+        return found;
+    }();
+    assert(archive.receipt.origin.device.member == "machineId:lab");
+    assert(archive.receipt.consistency == bigip::RrdConsistency::coordinated_read);
+    assert(archive.bytes.size() == sizeof(Snapshot::raw) - 1);
+    assert(std::equal(archive.bytes.begin(), archive.bytes.end(), Snapshot::raw));
+}
+
 int main() {
+    check_rrd_history();
+    check_raw_rrd_archive();
     check_log_evidence();
     check_connection_lookup();
     using bigip::transport::Connection;

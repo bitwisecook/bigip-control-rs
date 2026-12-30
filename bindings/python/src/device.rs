@@ -15,6 +15,7 @@ use pyo3::prelude::*;
 use crate::call::wait;
 use crate::error::core;
 use crate::key::{KindName, Kinds, PyKey};
+use crate::rrd_archive;
 use crate::statistics::PyStatistics;
 use crate::transaction::{PyTransaction, audit_policy, shared};
 use crate::view::PyView;
@@ -220,6 +221,34 @@ impl PyDevice {
         let caller = device.place() == CorePlace::Caller;
         let work = move |call: &Call| device.identity(call);
         wait(py, timeout, caller, || None, work).map(PyDeviceIdentity)
+    }
+
+    /// Exports verified original RRD bytes from an explicitly qualified provider.
+    #[pyo3(signature = (expected, request, provider, *, timeout = None))]
+    fn rrd_archive(
+        &self,
+        py: Python<'_>,
+        expected: &Bound<'_, PyAny>,
+        request: &Bound<'_, PyAny>,
+        provider: Py<PyAny>,
+        timeout: Option<f64>,
+    ) -> PyResult<Py<PyAny>> {
+        let (expected, request) = rrd_archive::arguments(expected, request)?;
+        for name in ["origin", "open"] {
+            if crate::call::is_async(provider.bind(py), name)? {
+                return Err(crate::call::async_in_sync(py));
+            }
+        }
+        let device = self.0.clone();
+        let provider = rrd_archive::PythonProvider(provider);
+        let archive = wait(
+            py,
+            timeout,
+            false,
+            || None,
+            move |call| device.rrd_archive_with(call, &expected, request, &provider),
+        )?;
+        rrd_archive::result(py, &archive)
     }
 
     /// What the account of the first connection can see, or `None` for a device

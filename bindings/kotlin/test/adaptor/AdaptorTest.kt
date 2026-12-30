@@ -30,6 +30,8 @@ import io.github.bitwisecook.bigip.kotlin.driver.ArchiveDriver
 import io.github.bitwisecook.bigip.kotlin.driver.Driver
 import io.github.bitwisecook.bigip.kotlin.driver.InventoryRequest
 import io.github.bitwisecook.bigip.kotlin.driver.RestDriver
+import io.github.bitwisecook.bigip.kotlin.driver.RrdDataset
+import io.github.bitwisecook.bigip.kotlin.driver.RrdQuery
 import io.github.bitwisecook.bigip.kotlin.driver.TmctlDriver
 import io.github.bitwisecook.bigip.kotlin.driver.TmshDriver
 import io.github.bitwisecook.bigip.kotlin.profile.ConnectionEnd
@@ -621,6 +623,59 @@ suspend fun aRestDriverProjectsRunningInventory() {
         row.value("interval").orElseThrow() == Value.Number(5))
 }
 
+/** The Kotlin values are owned, and cancellation reaches the native wait. */
+private suspend fun aRestDriverReadsRrdHistory() = coroutineScope {
+    val started = CompletableDeferred<Unit>()
+    val release = CompletableDeferred<Unit>()
+    val reads = AtomicInteger()
+    val hold = AtomicBoolean()
+    val driver = RestDriver(Connection.exchange(Exchange { request ->
+        val body = when (request.target()) {
+            "/mgmt/tm/sys/version" -> """
+                {"entries":{"version":{"nestedStats":{"entries":{
+                    "Version":{"description":"21.1.0.1"},"Build":{"description":"0.0.26"}}}}}}
+            """.trimIndent()
+            "/mgmt/tm/cm/device" -> """{"items":[{"selfDevice":true,"machineId":"lab"}]}"""
+            "/mgmt/tm/util/bash" -> {
+                check(request.method() == "POST")
+                check(request.body().decodeToString().contains(
+                    "rrdtool fetch /var/rrd/memory AVERAGE --resolution 30 --start 1700000000 --end 1700000110"))
+                reads.incrementAndGet()
+                if (hold.get()) {
+                    started.complete(Unit)
+                    release.await()
+                }
+                """{"kind":"tm:util:bash:runstate","commandResult":"Rtmmused Rtmmmemory\n1700000040: NaN 0\n1700000100: 25.25 90\n\n__bigip_shell_status=0\n"}"""
+            }
+            else -> error("Unexpected route " + request.target())
+        }
+        RestResponse.of(200, mapOf("Content-Type" to listOf("application/json")), body.toByteArray())
+    }, verifiesTls = true))
+    val query = RrdQuery(RrdDataset.MEMORY, Instant.ofEpochSecond(1_700_000_000),
+        Instant.ofEpochSecond(1_700_000_110), 30)
+    val sample = driver.rrdHistory(query)
+    check(sample.member == "machineId:lab" && sample.version == "21.1.0.1" && sample.build == "0.0.26")
+    check(sample.query == query && sample.readStartedAt.toEpochMilli() > 0)
+    check(sample.columns == listOf("Rtmmmemory", "Rtmmused") && sample.observedStepSeconds == 60L)
+    check(sample.rows.map { it.time } == listOf(Instant.ofEpochSecond(1_700_000_040), Instant.ofEpochSecond(1_700_000_100)))
+    check(sample.rows.map { it.first to it.second } == listOf(0.0 to null, 90.0 to 25.25))
+    check(reads.get() == 1)
+    hold.set(true)
+    val reading = launch {
+        driver.rrdHistory(query)
+        error("Cancelled RRD request returned a result")
+    }
+    try {
+        withTimeout(5_000) {
+            started.await()
+            reading.cancelAndJoin()
+        }
+        check(reading.isCancelled && reads.get() == 2)
+    } finally {
+        release.complete(Unit)
+    }
+}
+
 private fun tmshOverBashRequiresNativeSsh() {
     val ssh = Connection.ssh("bigip.invalid", "admin", Path.of("known_hosts"))
     TmshDriver(Connection.tmshOverBash(ssh))
@@ -763,6 +818,7 @@ fun main() = runBlocking {
     provisionedLogsKeepTypedEvidence()
     anAs3DraftIsLocalAndComparisonNeedsAnAs3Route()
     aRestDriverProjectsRunningInventory()
+    aRestDriverReadsRrdHistory()
     tmshOverBashRequiresNativeSsh()
     filteredConnectionsUseNativeRest()
     scopedPersistenceUsesTheProtectedDriver()

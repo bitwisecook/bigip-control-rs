@@ -27,6 +27,7 @@ from bigip_control.extension import (
     Allocator, Authorities, Binding, Candidates, Facts, NameBinding, NamingPolicy, Proposal, Query,
     Reservation,
 )
+from bigip_control.profile.rrd_archive import RRDArchive, RRDArchiveOrigin, RRDArchiveProvider, RRDArchiveRequest
 from bigip_control.release import ReleaseRecord, TrafficControl, TrafficScopes, TrafficStage
 from bigip_control.transport.fixture import FixtureDevice
 from bigip_control.secret import SecretSource, SecretToken, SecretValue
@@ -596,6 +597,10 @@ class Device:
     def key(self, kind: str, path: str) -> Key[Any]: ...
     def identity(self, *, timeout: float | None = None) -> DeviceIdentity:
         """The version and the build. It is one small read, so it also shows if the device answers."""
+    def rrd_archive(
+        self, expected: RRDArchiveOrigin, request: RRDArchiveRequest,
+        provider: RRDArchiveProvider, *, timeout: float | None = None,
+    ) -> RRDArchive: ...
     def access(self, *, timeout: float | None = None) -> Access | None:
         """What the account can see, or ``None`` for a device without an account, such as an archive."""
     def load(
@@ -986,6 +991,9 @@ class AsyncDevice:
     @overload
     def key(self, kind: str, path: str) -> Key[Any]: ...
     async def identity(self) -> DeviceIdentity: ...
+    async def rrd_archive(
+        self, expected: RRDArchiveOrigin, request: RRDArchiveRequest, provider: RRDArchiveProvider,
+    ) -> RRDArchive: ...
     async def access(self) -> Access | None: ...
     async def load(
         self,

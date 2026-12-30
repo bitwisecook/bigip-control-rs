@@ -8,6 +8,7 @@ import type { Baseline } from "../baseline/baseline.mjs";
 import { nonNegativeInteger } from "../driver/composition.mjs";
 import { made, onlyLibrary, optionsOf } from "../internal.mjs";
 import type { KindName } from "../model/_catalogue.mjs";
+import type { RrdArchive, RrdArchiveOrigin, RrdArchiveProvider, RrdArchiveRequest } from "../profile/rrd-archive.mjs";
 import { workloadsOf } from "../workload/workload.mjs";
 import type { Workloads } from "../workload/workload.mjs";
 import { native, path, unwrap, wait } from "./call.mjs";
@@ -22,6 +23,7 @@ import { persistenceCountOf, persistenceRead } from "./persistence.mjs";
 import type { PersistenceCount, PersistenceQuery } from "./persistence.mjs";
 import type { StoredPreview } from "./preview.mjs";
 import type { WaitOptions } from "./run.mjs";
+import { rrdArchiveOf, startRrdArchive } from "./rrd-archive.mjs";
 import { statisticsFacet } from "./statistics.mjs";
 import type { Statistics } from "./statistics.mjs";
 import { draftOf, transactionOf } from "./transaction.mjs";
@@ -192,6 +194,13 @@ export class Device {
   async loadKept(options: KeptLoadOptions & WaitOptions): Promise<View> {
     const maxAge = nonNegativeInteger(options?.maxAgeMilliseconds, "maxAgeMilliseconds");
     return wait(options, calls.load(this.#handle, options, maxAge), viewOf, names.loadKept);
+  }
+
+  /** Exports verified original RRD bytes from an explicitly qualified provider. */
+  async rrdArchive(
+    request: RrdArchiveRequest, expected: RrdArchiveOrigin, provider: RrdArchiveProvider, options?: WaitOptions,
+  ): Promise<RrdArchive> {
+    return wait(options, startRrdArchive(this.#handle, request, expected, provider), rrdArchiveOf);
   }
 
   /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */

@@ -10,6 +10,7 @@ mod logs;
 
 pub use inventory::NativeInventoryScan;
 pub use logs::NativeLogReader;
+mod rrd_archive;
 
 use bigip_control::Report;
 use wasm_bindgen::prelude::*;
@@ -19,6 +20,8 @@ pub use front::{
     NativeAdaptor, NativeDevice, NativeDriver, NativeDrivers, NativeFixture, NativeKey,
     NativeOutcome, NativeRun, NativeTransaction, NativeView, SavedTmstat, use_browser_clock,
 };
+
+pub use rrd_archive::verify_rrd_archive;
 
 fn js_error(error: impl std::error::Error) -> JsError {
     JsError::new(&Report::new(&error).to_string())

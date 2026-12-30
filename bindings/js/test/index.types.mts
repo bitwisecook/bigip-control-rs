@@ -5,9 +5,15 @@ import {
   Exchange, MonitorPolicy, RestDriver, SecretAgent, BigipError, SecretMap, SecretToken, TmshDriver,
   estateSecrets, planRelease,
   type ConnectionLookup, type ConnectionLookupSample, type DesiredManifest, type Ingress, type Key, type ReleasePlan, type SecretLookup, type SecretResolver,
-  type SecretResolverFunction, type TmshCommand, type TmshOutput, type TmshWriter, type Transaction,
+  type RrdQuery, type RrdSample, type SecretResolverFunction, type TmshCommand, type TmshOutput, type TmshWriter,
+  type Transaction,
 } from "bigip-control";
 import { RestDriver as SyncRestDriver, TmshDriver as SyncTmshDriver } from "bigip-control/sync";
+import type { Device as AsyncDevice } from "bigip-control/adaptor";
+import type { Device as SyncDevice } from "bigip-control/sync";
+import type {
+  RrdArchive, RrdArchiveOrigin, RrdArchiveProvider, RrdArchiveRequest, SyncRrdArchiveProvider,
+} from "bigip-control/profile";
 
 export const routeDomain: number | null = Endpoint.parse("/Common/App/[2001:db8::1%0]:any").routeDomain;
 export const monitorPath: string = MonitorPolicy.parse("min 1 of { /Common/tcp /Common/https }").monitors[0].folder.path;
@@ -87,6 +93,21 @@ export const scopedBytes = (): bigint | null => new SyncRestDriver(https).lookup
 void (() => rest.lookupConnections({ endpoints: { client: { routeDomain: 7 } }, maxRows: 25 }));
 // @ts-expect-error: the sync lookup takes no signal.
 void (() => new SyncRestDriver(https).lookupConnections(flow, { signal: AbortSignal.timeout(1) }));
+const historyQuery: RrdQuery = {
+  dataset: "connections", start: new Date(1_700_000_000_000),
+  end: new Date(1_700_000_110_000), resolutionSeconds: 30,
+};
+export async function readHistory(signal: AbortSignal): Promise<number | null | undefined> {
+  const sample: RrdSample = await rest.rrdHistory(historyQuery, { ...settings, signal });
+  return sample.rows[0]?.values[0];
+}
+export function readHistoryWithoutPromises(): RrdSample {
+  return new SyncRestDriver(https).rrdHistory(historyQuery, { ...syncSettings, timeout: 500 });
+}
+// @ts-expect-error: an RRD dataset is one of the fixed BIG-IP datasets.
+void (() => rest.rrdHistory({ ...historyQuery, dataset: "/var/rrd/custom" }));
+// @ts-expect-error: the synchronous read takes a timeout instead of a signal.
+void (() => new SyncRestDriver(https).rrdHistory(historyQuery, { signal: AbortSignal.timeout(1) }));
 
 const custom = new RestDriver(Connection.exchange(new Exchange(({ method, target, headers, body }) =>
   fetch(new URL(target, "https://bigip"), { method, headers: { ...headers, authorization: "fixture" }, body }))));
@@ -151,4 +172,24 @@ export function persistenceTypes(device: import("bigip-control").Device, blockin
   void (() => blocking.persistenceCount(query, { signal: AbortSignal.timeout(100) }));
   const records: bigint = result.records;
   return { asynchronous, records };
+}
+
+export function exportArchive(
+  device: AsyncDevice, origin: RrdArchiveOrigin, request: RrdArchiveRequest, provider: RrdArchiveProvider,
+  signal: AbortSignal,
+): Promise<RrdArchive> {
+  return device.rrdArchive(request, origin, provider, { signal });
+}
+
+export function exportSyncArchive(
+  device: SyncDevice, origin: RrdArchiveOrigin, request: RrdArchiveRequest, provider: SyncRrdArchiveProvider,
+): RrdArchive {
+  return device.rrdArchive(request, origin, provider, { timeout: 500 });
+}
+
+export function checkArchiveEntryTypes(
+  device: SyncDevice, origin: RrdArchiveOrigin, request: RrdArchiveRequest, provider: RrdArchiveProvider,
+): void {
+  // @ts-expect-error: a blocking device requires a synchronous provider.
+  void device.rrdArchive(request, origin, provider);
 }

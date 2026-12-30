@@ -65,3 +65,14 @@ oo::define ::bigip::RestDriver method lookup_connections {endpoints maxRows args
     set query [dict create endpoints $selectors max_rows $maxRows]
     return [my own ::bigip::ConnectionLookupSample [my Invoke connection_lookup connection_lookup $query $args]]
 }
+
+# Reads a bounded absolute interval and verifies the appliance before and after the read.
+oo::define ::bigip::RestDriver method rrd_history {dataset start end resolution args} {
+    set input [dict create dataset $dataset start $start end $end resolution $resolution]
+    return [my own ::bigip::RrdSample [my Invoke rrd_history rrd_history $input $args]]
+}
+
+# Unknown values use an empty element, as in other optional Tcl fields.
+oo::define ::bigip::RrdRow method values {} {
+    return [lmap value [my read values -] {expr {$value eq "null" ? {} : $value}}]
+}

@@ -181,6 +181,31 @@ public final class AsyncDevice {
     }
 
     /**
+     * Copies one original RRD image using the qualified provider on a native-call worker.
+     * Cancelling the future stops further copy admission. Provider I/O must have finite deadlines.
+     *
+     * @param expected required physical source including boot identity
+     * @param request fixed dataset and byte limit
+     * @param provider a stable snapshot provider tied to the same authenticated appliance
+     * @return a future for the verified archive and receipt
+     */
+    public BigipFuture<RrdArchive> rrdArchive(RrdArchive.Origin expected, RrdArchive.Request request,
+                                            RrdArchive.Provider provider) {
+        var bridge = new RrdArchive.Bridge(provider, request);
+        var origin = expected.encode();
+        return NativeCall.start(executor, call -> {
+            try {
+                return new RrdArchive(handle.use(pointer -> Native.deviceRrdArchive(pointer, origin,
+                    RrdArchive.datasetCode(request.dataset()), request.maxBytes(), bridge, call)));
+            } catch (RuntimeException refused) {
+                throw bridge.withCause(refused);
+            } finally {
+                Reference.reachabilityFence(this);
+            }
+        });
+    }
+
+    /**
      * Reads statistics joined to a loaded view of this device.
      *
      * @param view view returned by a load of this device

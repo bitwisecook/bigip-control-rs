@@ -61,6 +61,13 @@ final class Native {
                                           boolean whole, boolean partial, long maxAgeMillis, long call);
     static native byte[] deviceIdentity(long device, long call);
     static native byte[] deviceAccess(long device, long call);
+    static native Object[] deviceRrdArchive(long device, byte[][] origin, int dataset, int maxBytes,
+        RrdArchive.Bridge provider, long call);
+    static native boolean rrdTransferActive(long transfer);
+    static native boolean rrdTransferWrite(long transfer, byte[] bytes, int count);
+    static native boolean rrdTransferFinish(long transfer, byte[][] origin, int dataset, int consistency,
+        long length, byte[] digest);
+
     static native byte[] deviceStatistics(long device, long view, byte[] kind, long call);
     static native byte[] devicePersistenceCount(long device, byte[] query, long call);
     static native long deviceTransaction(long device, byte[] requestId);

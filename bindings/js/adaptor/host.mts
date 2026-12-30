@@ -4,6 +4,8 @@
 // What the native module gives: its functions, and the values as they come from it. The package does not export this
 // module.
 
+import type { RawRrdHistory, RawRrdQuery } from "../driver/rrd.mjs";
+import type { RawRrdArchive } from "./rrd-archive.mjs";
 import type { NativeError } from "./errors.mjs";
 import type { RawLogEvidence } from "./logs.mjs";
 import type { RunState } from "./run.mjs";
@@ -162,6 +164,11 @@ export interface Native {
   logOpen(source: number, authority: string, member: string, version: string, build: string): Result<LogHandle>;
   logPush(reader: LogHandle, bytes: Uint8Array, receivedAtMs: number): Result<readonly RawLogEvidence[]>;
   logInterrupted(reader: LogHandle, receivedAtMs: number): Result<readonly RawLogEvidence[]>;
+  driverRrdHistory: Io<[driver: RawLeafDriver, resolver: HostFunction | null, credentials: HostFunction | null,
+    query: RawRrdQuery], RawRrdHistory>;
+  deviceRrdArchive: Io<[DeviceHandle, readonly [string, string, string, string, string], number, number,
+    HostFunction], RawRrdArchive>;
+  slotRrdAnswer(slot: SlotHandle, ...parts: readonly (string | number | Uint8Array)[]): boolean;
   adaptorOpen: Io<[drivers: readonly (readonly [string, RawDriver])[], journal: string | null,
     resolver: HostFunction | null, credentials: HostFunction | null], AdaptorHandle>;
   adaptorDevice(adaptor: AdaptorHandle, authority: string): Result<DeviceHandle>;

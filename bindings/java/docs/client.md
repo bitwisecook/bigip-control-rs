@@ -79,3 +79,42 @@ Import `io.github.bitwisecook.bigip.adaptor.LogReader`. Java owns the returned
 evidence after the reader closes. Call `interrupted(receivedAt)` when the
 transport loses continuity, reconcile the affected source, and resume at a
 known record boundary.
+
+## Read RRD history
+
+Use RestDriver.rrdHistory with an RrdQuery for CPU, TMM memory, throughput,
+or connections. Give it whole-second Instant values for the exclusive
+start and inclusive end, and a requested archive resolution in seconds.
+The trusted REST connection must have access to the device's shell utility.
+
+The future returns an immutable RrdSample with the verified physical
+member, software build, read start time, and observed cadence where known.
+Each row has two OptionalDouble readings in the reported column order.
+An empty reading is unknown. An observed zero is present.
+Cancelling the future cancels the native wait.
+
+## Export original RRD files
+
+Use the adaptor's `Device.rrdArchive` for the original database image.
+`AsyncDevice.rrdArchive` returns a cancellable future with the same result.
+
+```java
+var request = new RrdArchive.Request(RrdDataset.CPU, 2 * 1024 * 1024);
+var archive = adaptor.device("east").rrdArchive(origin, request, provider);
+ByteBuffer original = archive.bytes();
+RrdArchive.Receipt evidence = archive.receipt();
+```
+
+Supply an `RrdArchive.Origin` with the authority, physical member, version,
+build and boot identifier. The `RrdArchive.Provider` must use the same
+authenticated member, open a verified immutable or coordinated snapshot,
+and return a receipt after the stream reaches EOF. Close the stream and
+release snapshot resources in `Snapshot.close()`. Callbacks run on a native
+worker. Use finite deadlines so a cancelled copy can release the snapshot
+when the current callback returns.
+
+The SDK checks physical identity before and after the copy, the byte limit,
+snapshot evidence, header and SHA-256. The result owns its bytes independently
+of the snapshot and adaptor. Each `bytes()` call gives a read-only buffer
+with an independent position. A live provider must prove snapshot consistency
+for its transport and appliance. For sampled values, use [Read RRD history](#read-rrd-history).

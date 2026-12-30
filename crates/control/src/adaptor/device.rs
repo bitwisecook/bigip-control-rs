@@ -104,6 +104,27 @@ impl Device {
         pool::run(move || device.rrd_history(&call, query)).await
     }
 
+    /// Exports one original RRD image on this device's configured worker.
+    ///
+    /// # Errors
+    /// The authority or snapshot could not be verified.
+    pub async fn rrd_archive_with(
+        &self,
+        call: &Call,
+        expected: &crate::stats::rrd::archive::Origin,
+        request: crate::stats::rrd::archive::Request,
+        provider: Arc<dyn crate::stats::rrd::archive::Provider>,
+    ) -> Result<crate::stats::rrd::archive::Archive, Error> {
+        if self.0.place() == Place::Caller {
+            return self
+                .0
+                .rrd_archive_with(call, expected, request, provider.as_ref());
+        }
+        let (device, call, expected) = (self.0.clone(), call.clone(), expected.clone());
+        pool::run(move || device.rrd_archive_with(&call, &expected, request, provider.as_ref()))
+            .await
+    }
+
     /// Reads the capabilities of the file carrier attached to this device.
     ///
     /// # Errors

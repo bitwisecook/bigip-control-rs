@@ -25,6 +25,7 @@ mod objects;
 mod observation;
 mod persistence;
 mod preview;
+mod rrd_archive;
 mod run;
 mod secret;
 mod source;
@@ -51,6 +52,7 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(document::view_named, module)?)?;
     module.add_function(wrap_pyfunction!(driver::invoke_driver, module)?)?;
     module.add_function(wrap_pyfunction!(driver::inventory_rest, module)?)?;
+    module.add_function(wrap_pyfunction!(driver::rrd_history_rest, module)?)?;
     module.add_class::<objects::ObjectView>()?;
     module.add_class::<objects::ObjectDraft>()?;
     module.add_class::<endpoint::Endpoint>()?;

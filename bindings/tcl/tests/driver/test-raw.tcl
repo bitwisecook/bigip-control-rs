@@ -49,6 +49,12 @@ proc raw_test::send {name request} {
             {"name":"probe","fullPath":"/Common/probe","partition":"Common","generation":9007199254740993,"interval":5}
         ]}}}
     }
+    if {$path eq "/mgmt/tm/util/bash"} {
+        same [dict get $request method] POST
+        same [string match {*rrdtool fetch /var/rrd/memory AVERAGE --resolution 30 --start 1700000000 --end 1700000110*} \
+            [dict get $request body]] 1
+        return {status 200 body {{"kind":"tm:util:bash:runstate","commandResult":"Rtmmused Rtmmmemory\n1700000040: NaN 0\n1700000100: 25.25 90\n\n__bigip_shell_status=0\n"}}}
+    }
     if {[dict exists $identity $path]} {
         return [dict create status 200 headers $headers body [dict get $identity $path]]
     }
@@ -237,6 +243,50 @@ proc raw_test::a_driver_projects_running_fields {} {
     }
 }
 
+proc raw_test::a_driver_reads_rrd_history {} {
+    variable identity
+    variable before
+    variable paths
+    set original $identity
+    set exchange [::bigip::Exchange new {::raw_test::send {two words}} -verify_tls 1]
+    set connection [::bigip::Connection exchange $exchange]
+    set driver [::bigip::RestDriver new $connection]
+    try {
+        set paths {}
+        set sample [$driver rrd_history memory 1700000000 1700000110 30]
+        set member [$sample device]
+        same [list [$member member] [$member version] [$member build]] {machineId:lab 21.1.0.1 0.0.26}
+        same [expr {[$sample read_started_at_ms] > 0}] 1
+        set history [$sample history]
+        same [$history columns] {Rtmmmemory Rtmmused}
+        same [$history observed_step_seconds] 60
+        lassign [$history rows] first second
+        same [list [$first unix_seconds] [$second unix_seconds]] {1700000040 1700000100}
+        lassign [$first values] zero unknown
+        same [list [expr {$zero == 0.0}] $unknown] {1 {}}
+        lassign [$second values] capacity used
+        same [expr {$capacity == 90.0 && $used == 25.25}] 1
+        same [llength [lsearch -all -exact $paths /mgmt/tm/util/bash]] 1
+        set paths {}
+        refused {BIGIP INVALID bigip.protocol.invalid-request} {$driver rrd_history arbitrary 1700000000 1700000110 30}
+        same $paths {}
+        set before {
+            if {$path eq "/mgmt/tm/util/bash"} {
+                dict set identity /mgmt/tm/cm/device {{"items":[{"selfDevice":true,"machineId":"other"}]}}
+            }
+        }
+        refused {BIGIP INTEGRITY bigip.device.identity-changed} {$driver rrd_history memory 1700000000 1700000110 30}
+        same [llength [lsearch -all -exact $paths /mgmt/tm/util/bash]] 1
+    } finally {
+        set before {}
+        set identity $original
+        $driver destroy
+        $connection destroy
+        $exchange destroy
+    }
+}
+
+raw_test::a_driver_reads_rrd_history
 raw_test::a_driver_projects_running_fields
 raw_test::an_exchange_carries_a_route
 raw_test::a_scoped_lookup_preserves_both_legs

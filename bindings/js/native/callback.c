@@ -40,7 +40,15 @@ static hub *hub_of(napi_env env) {
 }
 
 /* A function of the program: an exchange (DRIVER), a resolver or a credentials function. */
-enum { DRIVER = 1, RESOLVER, CREDENTIALS };
+enum { DRIVER = 1, RESOLVER, CREDENTIALS, RRD_ARCHIVE };
+enum { RRD_ORIGIN = 1, RRD_OPEN, RRD_READ, RRD_RECEIPT, RRD_CLOSE };
+
+typedef struct {
+    arena texts;
+    bigip_rrd_receipt receipt;
+    uint8_t *bytes;
+    size_t limit, length;
+} archive_reply;
 
 typedef struct {
     hub *hub;
@@ -98,6 +106,8 @@ struct slot {
     const bigip_secret_lookup *lookup;
     const char *authority, *account; /* CREDENTIALS */
     bigip_secret_answer *secret;
+    int archive_phase;
+    archive_reply *archive;
     pthread_mutex_t lock;
     pthread_cond_t changed;
     enum { S_WAITS, S_ANSWERED, S_FAILED } state;
@@ -129,7 +139,9 @@ static void slot_end(slot *self, bool answered) {
 static void finalize_slot(napi_env env, void *data, void *hint) {
     (void)env;
     (void)hint;
-    slot_release(data);
+    slot *self = data;
+    if (self->archive_phase != 0) slot_end(self, false);
+    slot_release(self);
 }
 
 static napi_value lookup_value(napi_env env, const bigip_secret_lookup *lookup) {
@@ -194,6 +206,14 @@ static void deliver(napi_env env, napi_value function, slot *self) {
         count = 3;
         if (napi_create_string_utf8(env, self->authority, NAPI_AUTO_LENGTH, &args[1]) != napi_ok ||
             napi_create_string_utf8(env, self->account, NAPI_AUTO_LENGTH, &args[2]) != napi_ok) {
+            slot_end(self, false);
+            return;
+        }
+    } else if (self->callback->kind == RRD_ARCHIVE) {
+        static const char *const phases[] = {"", "origin", "open", "read", "receipt", "close"};
+        count = 3;
+        if (napi_create_string_utf8(env, phases[self->archive_phase], NAPI_AUTO_LENGTH, &args[1]) != napi_ok ||
+            napi_create_double(env, (double)self->archive->limit, &args[2]) != napi_ok) {
             slot_end(self, false);
             return;
         }
@@ -357,7 +377,8 @@ static callback *new_callback(napi_env env, napi_value function, int kind, bool 
     self->kind = kind;
     self->sync_only = sync_only;
     self->refs = 2;
-    const char *const names[] = {"", "bigip-control exchange", "bigip-control resolver", "bigip-control credentials"};
+    const char *const names[] = {"", "bigip-control exchange", "bigip-control resolver", "bigip-control credentials",
+                                 "bigip-control RRD archive"};
     if (napi_create_string_utf8(env, names[kind], NAPI_AUTO_LENGTH, &name) != napi_ok ||
         napi_create_reference(env, function, 1, &self->function) != napi_ok ||
         napi_create_threadsafe_function(env, function, NULL, name, 0, 1, self, queue_closed, NULL, queue_call,

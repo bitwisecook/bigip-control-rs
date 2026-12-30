@@ -94,3 +94,14 @@ The result holds immutable observations and a UTC capture time, physical
 member, version and build. An over-budget collection raises an SDK error.
 Use the rows for discovery and load fresh adaptor evidence for checked
 changes.
+
+## Read RRD history
+
+Pass a BigIP::RrdQuery to BigIP::RestDriver#rrd_history. Choose :cpu, :memory,
+:throughput or :connections and specify whole-second Time values and a
+positive resolution in seconds. Start is exclusive and finish is inclusive.
+The login needs access to the REST shell utility.
+
+The returned BigIP::RrdSample contains the verified appliance, UTC read start,
+columns and frozen timestamped rows. Unknown readings are nil. The archive's
+observed cadence can differ from the requested resolution.

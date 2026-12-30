@@ -16,10 +16,11 @@ PROJECTED = "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterva
 
 # A device in memory that has one monitor.
 class Device
-  attr_accessor :before_answer, :status, :headers, :shown
+  attr_accessor :before_answer, :status, :headers, :shown, :member
   attr_reader :changes, :requests
 
   def initialize
+    @member = "lab"
     @headers = HEADERS
     @shown = "$M$ab$sealed"
     @changes = []
@@ -33,7 +34,15 @@ class Device
     before_answer&.call(request)
     case request.target
     when "/mgmt/tm/sys/version" then answer(200, VERSION)
-    when "/mgmt/tm/cm/device" then answer(200, JSON.generate(items: [{ selfDevice: true, machineId: "lab" }]))
+    when "/mgmt/tm/cm/device" then answer(200, JSON.generate(items: [{ selfDevice: true, machineId: member }]))
+    when "/mgmt/tm/util/bash"
+      command = "rrdtool fetch /var/rrd/memory AVERAGE --resolution 30 --start 1700000000 --end 1700000110"
+      unless request.method == "POST" && request.body.include?(command) && request.body.include?("unset RRDCACHED_ADDRESS")
+        raise "unexpected RRD command"
+      end
+
+      answer(200, JSON.generate(kind: "tm:util:bash:runstate", commandResult:
+        "Rtmmused Rtmmmemory\n1700000040: NaN 0\n1700000100: 25.25 90\n\n__bigip_shell_status=0\n"))
     when PROJECTED
       answer(200, JSON.generate(kind: "tm:ltm:monitor:http:httpcollectionstate", totalItems: 1, items: [
         { name: "probe", partition: "Common", fullPath: "/Common/probe", generation: 9_007_199_254_740_993, interval: 5 }
@@ -90,6 +99,37 @@ row, = inventory.observations
 same([row.key.name, row.revision, row.field("interval").value], ["/Common/probe", 9_007_199_254_740_993, 5])
 same(row.field("interval").type, :integer)
 same(device.requests.count { |request| request.target == PROJECTED && request.method == "GET" }, 1)
+
+# The native RRD result survives the driver and distinguishes unknown from zero.
+rrd_device = Device.new
+rrd_driver = BigIP::RestDriver.new(BigIP::Connection.exchange(rrd_device, verifies_tls: true))
+query = BigIP::RrdQuery.new(dataset: :memory, start: Time.at(1_700_000_000),
+                            finish: Time.at(1_700_000_110), resolution_seconds: 30)
+sample = rrd_driver.rrd_history(query)
+same(sample.query, query)
+same([sample.device.member, sample.device.version, sample.device.build], ["machineId:lab", "21.1.0.1", "0.0.26"])
+same(sample.read_started_at.utc?, true)
+same(sample.columns, %w[Rtmmmemory Rtmmused])
+same(sample.observed_step_seconds, 60)
+same(sample.rows.map { |row| [row.time, row.values] },
+     [[Time.at(1_700_000_040).utc, [0.0, nil]], [Time.at(1_700_000_100).utc, [90.0, 25.25]]])
+same(sample.rows.all? { |row| row.time.utc? && row.values.frozen? }, true)
+utility = "/mgmt/tm/util/bash"
+same(rrd_device.requests.count { |request| request.target == utility }, 1)
+rrd_device.requests.clear
+fails(ArgumentError) do
+  BigIP::RrdQuery.new(dataset: :memory, start: Time.at(1_700_000_000, 1),
+                     finish: query.finish, resolution_seconds: 30)
+end
+same(rrd_device.requests, [])
+rrd_device.before_answer = ->(request) { rrd_device.member = "other" if request.target == utility }
+same(fails(BigIP::BindingError) { rrd_driver.rrd_history(query) }.code, "bigip.device.identity-changed")
+same(rrd_device.requests.count { |request| request.target == utility }, 1)
+rrd_device.member = "lab"
+rrd_device.requests.clear
+rrd_device.before_answer = ->(request) { sleep if request.target == utility }
+fails(BigIP::WaitTimeoutError) { rrd_driver.rrd_history(query, timeout: 0.1) }
+same(rrd_device.requests.count { |request| request.target == utility }, 1)
 
 # The exception of the driver is the cause, and its text is not in the message.
 offline = IOError.new(SECRET)

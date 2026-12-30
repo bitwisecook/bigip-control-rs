@@ -7,12 +7,14 @@ use std::collections::BTreeMap;
 use std::num::NonZeroUsize;
 use std::time::SystemTime;
 
+use bigip_control::stats::rrd;
 use bigip_control::{
     Class, Delivery, Kind, Problem, blocking::Providers, managed::InventoryRequest,
 };
 use bigip_control_protocol::{
     ConnectedDriver, Failure,
     adaptor::raw::{Gate, session},
+    driver::rest::sample_rrd_history,
 };
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
@@ -177,6 +179,88 @@ pub(crate) fn inventory_rest(
         result.identity.build,
         time,
         result.observations.into_iter().map(PyObservation).collect(),
+    ))
+}
+
+type RrdRow = (u64, (Option<f64>, Option<f64>));
+type RrdHistory = (
+    (String, String, String),
+    u64,
+    (String, String),
+    Option<u64>,
+    Vec<RrdRow>,
+);
+
+/// Reads one verified RRD window with the native REST reader.
+#[pyfunction]
+#[pyo3(signature = (driver, dataset, start, end, resolution, providers=None, timeout=None))]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the arguments describe the selection and native call"
+)]
+pub(crate) fn rrd_history_rest(
+    py: Python<'_>,
+    driver: &PyRestDriver,
+    dataset: &str,
+    start: u64,
+    end: u64,
+    resolution: u32,
+    providers: Option<&PyProviders>,
+    timeout: Option<f64>,
+) -> PyResult<RrdHistory> {
+    let connection = driver.primary_connection();
+    if connection.1 || providers.is_some_and(|p| p.1) {
+        return Err(async_in_sync(py));
+    }
+    let dataset = match dataset {
+        "cpu" => rrd::Dataset::Cpu,
+        "memory" => rrd::Dataset::Memory,
+        "throughput" => rrd::Dataset::Throughput,
+        "connections" => rrd::Dataset::Connections,
+        _ => return Err(PyValueError::new_err("unknown RRD dataset")),
+    };
+    let query = rrd::Query::new(dataset, start, end, resolution)
+        .map_err(|problem| crate::error::raise(py, &problem.into()))?;
+    let driver = ConnectedDriver::Rest(connection.0.clone());
+    let providers = shared(providers);
+    let (result, raised) = wait(
+        py,
+        timeout,
+        false,
+        || None,
+        move |call| {
+            let gate = Gate::new(call.clone(), call.clone());
+            Ok(capture(|| {
+                sample_rrd_history(&session(&driver, &providers, &gate)?, query)
+                    .map_err(|error| Failure::from(Problem::from(error)))
+            }))
+        },
+    )?;
+    let result = result.map_err(|failure| {
+        let error = raise_record(py, &failure.record().to_string());
+        if let Some(raised) = raised {
+            error.set_cause(py, Some(raised));
+        }
+        error
+    })?;
+    let started = result
+        .read_started_at
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .map_or(0, |time| {
+            u64::try_from(time.as_millis()).unwrap_or(u64::MAX)
+        });
+    let [first, second] = result.history.columns;
+    let rows = result.history.rows.into_iter().map(|row| {
+        let [first, second] = row.values;
+        (row.unix_seconds, (first, second))
+    });
+    let device = result.device;
+    Ok((
+        (device.member, device.version, device.build),
+        started,
+        (first.into(), second.into()),
+        result.history.observed_step_seconds,
+        rows.collect(),
     ))
 }
 

@@ -286,6 +286,11 @@ public struct DeviceIdentity: Sendable, Hashable, Decodable {
     public let version: String
     /// The build, such as `0.0.3`.
     public let build: String
+
+    public init(version: String, build: String) {
+        self.version = version
+        self.build = build
+    }
 }
 
 /// What the account of a connection can see.

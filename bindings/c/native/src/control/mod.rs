@@ -31,6 +31,7 @@ mod logs;
 mod persistence;
 mod preview;
 pub(crate) mod raw;
+mod rrd_archive;
 mod run;
 mod transaction;
 mod value;

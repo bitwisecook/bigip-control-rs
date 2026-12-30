@@ -1701,6 +1701,30 @@ facts = { class = "invalid", advice = "never", template = "name one partition or
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.rrd.archive-origin"
+facts = { class = "invalid", advice = "never", template = "raw RRD requires the authority, physical member, build and boot" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.archive-provider"
+facts = { class = "unavailable", advice = "never", template = "the RRD snapshot provider did not return complete evidence" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.archive-receipt"
+facts = { class = "integrity", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.archive-size"
+facts = { class = "exhausted", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.rrd.budget"
 facts = { class = "exhausted", advice = "after-delay", template = "RRD history exceeded the response budget" }
 
