@@ -765,6 +765,9 @@ locally and returns the fleet holds and per-selection outcomes.
    :nosignatures:
 
    bigip_control.tls_rollout.verify_rollout
+   bigip_control.tls_rollout.observe_serving
+   bigip_control.tls_rollout.serving_trust_revision
+   bigip_control.tls_rollout.Attribution
    bigip_control.tls_rollout.Rollout
    bigip_control.tls_rollout.ServingPath
    bigip_control.tls_rollout.Selector

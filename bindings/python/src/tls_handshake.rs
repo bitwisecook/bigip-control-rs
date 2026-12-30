@@ -25,22 +25,30 @@ pub(super) fn inputs(
     sni: &str,
     timeout_ms: i64,
 ) -> Result<(SocketAddr, Sni, Duration), Error> {
-    let endpoint = endpoint
-        .parse::<SocketAddr>()
-        .ok()
-        .filter(|address| address.port() != 0)
-        .ok_or_else(|| invalid("expected a literal TLS socket address and nonzero port"))?;
+    let (endpoint, timeout) = endpoint_and_timeout(endpoint, timeout_ms)?;
     let mode = match sni {
         "send" => Sni::Send,
         "omit" => Sni::Omit,
         _ => return Err(invalid("invalid TLS SNI mode")),
     };
+    Ok((endpoint, mode, timeout))
+}
+
+pub(super) fn endpoint_and_timeout(
+    endpoint: &str,
+    timeout_ms: i64,
+) -> Result<(SocketAddr, Duration), Error> {
+    let endpoint = endpoint
+        .parse::<SocketAddr>()
+        .ok()
+        .filter(|address| address.port() != 0)
+        .ok_or_else(|| invalid("expected a literal TLS socket address and nonzero port"))?;
     let timeout = u64::try_from(timeout_ms)
         .ok()
         .filter(|&value| value != 0)
         .map(Duration::from_millis)
         .ok_or_else(|| invalid("the TLS timeout must be at least one millisecond"))?;
-    Ok((endpoint, mode, timeout))
+    Ok((endpoint, timeout))
 }
 
 #[pyfunction]

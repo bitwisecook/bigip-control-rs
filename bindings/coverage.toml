@@ -7180,3 +7180,35 @@ symbol = "openLogReader(origin, module)"
 source = "bindings/js/browser.mts"
 fixture = "bindings/wasm/test/adaptor/logs.mjs"
 manual = "bindings/wasm/README.html#read-audit-and-ltm-log-evidence"
+
+[[parity_contract]]
+id = "tls.observe-serving"
+layer = "Adaptor"
+rust = "rust:tls::serving::observe"
+scope = "Collect a typed fleet rollout receipt from a verified live socket and independent member and selector evidence."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.rust]
+symbol = "tls::serving::observe"
+source = "crates/control/src/tls/serving.rs"
+fixture = "crates/control/tests/tls_serving.rs"
+manual = "docs/design/agent-sdk-acceptance.html#collect-native-serving-evidence"
+
+[parity_contract.bindings.python]
+symbol = "bigip_control.tls_rollout.observe_serving"
+source = "bindings/python/python/bigip_control/tls_rollout.py"
+fixture = "bindings/python/tests/transport/test_tls.py"
+manual = "bindings/python/docs/reference/adaptor/index.html#collect-a-fleet-tls-receipt"
+
+[parity_contract.open]
+c = "Expose the typed collector through the native socket callback."
+cpp = "Expose the typed collector through the native socket callback."
+go = "Expose the typed collector through the native socket callback."
+java = "Expose the typed collector through the native socket callback."
+javascript = "Expose the typed collector through the native socket callback."
+kotlin = "Expose the typed collector through the native socket callback."
+ruby = "Expose the typed collector through the native socket callback."
+swift = "Expose the typed collector through the native socket callback."
+tcl = "Expose the typed collector through the native socket callback."
+typescript = "Expose the typed collector through the native socket callback."
+wasm = "Native TLS socket access is required. Browser clients can evaluate receipts through tls.verify-rollout."

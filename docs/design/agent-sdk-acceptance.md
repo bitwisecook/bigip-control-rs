@@ -426,7 +426,7 @@ approved roots. The callback supplies the independently observed physical
 member and selector digest. Return an unknown field if the required read
 does not establish it. Configuration evidence for `verify_rollout` still
 comes from a separate scoped inventory read. The convenience collector is
-currently exposed in Rust. Other native bindings expose the verified socket
+currently exposed in Rust and Python. Other native bindings expose the verified socket
 inspection and portable evaluator as separate operations.
 
 The native bindings expose the same scoped inspection in process. Installed

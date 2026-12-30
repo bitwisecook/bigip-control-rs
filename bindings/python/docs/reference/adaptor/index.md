@@ -314,6 +314,16 @@ raises `DeadlineError`.
 
 [Serving evidence contract](../../../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
 
+## Collect a fleet TLS receipt
+
+For a fleet rollout receipt, call `bigip_control.tls_rollout.observe_serving`
+with the reviewed rollout, path, enrolled literal endpoint and a synchronous
+callback. The callback receives a `TLSConnection` and returns
+`Attribution(member=..., selector_digest=...)` from independent appliance reads.
+Use `serving_trust_revision(ca_pem)` when recording the approved trust roots.
+Pass the returned `HandshakeProof` and a separate configuration read to
+`verify_rollout`. An unknown member or selector remains unknown in the receipt.
+
 ## Inspect a verified TLS connection
 
 Use `inspect_handshake` to match the verified leaf to the exact TCP flow

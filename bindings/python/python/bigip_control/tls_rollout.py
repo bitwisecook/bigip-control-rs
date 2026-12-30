@@ -3,13 +3,16 @@
 
 """Verify configured and independently served certificate evidence."""
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from datetime import timedelta
 from enum import StrEnum
 
 from bigip_control import _native
+from bigip_control.transport.tls import TLSConnection, _inspection_callback
 
 __all__ = [
+    "Attribution",
     "ConfiguredInventory",
     "ConfiguredSelection",
     "HandshakeProof",
@@ -22,6 +25,8 @@ __all__ = [
     "SelectionVerification",
     "Selector",
     "ServingPath",
+    "observe_serving",
+    "serving_trust_revision",
     "verify_rollout",
 ]
 
@@ -127,6 +132,51 @@ class HandshakeProof:
     serving_member: str | None = None
     trust_revision: str | None = None
     verified_name: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Attribution:
+    """Independent member and selector evidence for the live socket."""
+
+    member: str | None = None
+    selector_digest: str | None = None
+
+
+def serving_trust_revision(ca_pem: bytes) -> str:
+    """Return the SHA-256 trust revision for the supplied PEM CA roots."""
+    return _native.tls_serving_trust_revision(ca_pem)
+
+
+def observe_serving(
+    request: Rollout,
+    path: ServingPath,
+    endpoint: str,
+    attribute: Callable[[TLSConnection], Attribution],
+    *,
+    ca_pem: bytes,
+    timeout: timedelta,
+) -> HandshakeProof:
+    """Collect a rollout receipt from a verified connection to an enrolled listener.
+
+    The synchronous callback reads independent member and selector evidence
+    while the socket is open. Leave unproved fields at None. The SDK binds the
+    verified chain, name, actual trust roots, leaf and observation time to the
+    reviewed selection. Supply the separate configuration read to
+    :func:`verify_rollout`. Callback exceptions propagate to the caller.
+    """
+    generation, revision, raw_path, observed, fresh, chain, leaf, digest, member, trust, name = (
+        _native.observe_tls_serving(
+            request, path, endpoint, ca_pem, timeout // timedelta(milliseconds=1),
+            _inspection_callback(attribute),
+        )
+    )
+    device, listener, selector, selector_object, server_name = raw_path
+    return HandshakeProof(
+        generation, revision,
+        ServingPath(device, listener, Selector(selector), selector_object, server_name),
+        observed, fresh, chain, LeafIdentity(*leaf) if leaf is not None else None,
+        digest, member, trust, name,
+    )
 
 
 class ScopeHold(StrEnum):

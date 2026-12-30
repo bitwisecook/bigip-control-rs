@@ -3,19 +3,25 @@
 
 //! Transfer typed fleet TLS rollout evidence to the native verifier.
 
+use std::io;
+
 use bigip_conf_tree::value::ObjectPath;
 use bigip_control::{
     Class, Error, Problem,
     files::Digest,
-    tls::rollout::{
-        ConfiguredInventory, ConfiguredSelection, HandshakeProof, LeafIdentity, RequiredSelection,
-        Rollout, RolloutVerification, ScopeHold, SelectionStatus, Selector, ServingPath,
-        verify_rollout,
+    tls::{
+        rollout::{
+            ConfiguredInventory, ConfiguredSelection, HandshakeProof, LeafIdentity,
+            RequiredSelection, Rollout, RolloutVerification, ScopeHold, SelectionStatus, Selector,
+            ServingPath, verify_rollout,
+        },
+        serving::{self, Attribution},
     },
+    transport::https::{CaCertificates, handshake::InspectionError},
 };
-use pyo3::prelude::*;
+use pyo3::{prelude::*, types::PyBytes};
 
-use crate::error::core;
+use crate::{error::core, tls_handshake::endpoint_and_timeout, tls_inspection};
 
 type Outcome<T> = Result<T, Error>;
 
@@ -302,6 +308,124 @@ fn verify_tls_rollout(
     )
 }
 
+type HandshakeRecord = (
+    String,
+    String,
+    PathRecord,
+    u64,
+    bool,
+    bool,
+    Option<(String, String)>,
+    Option<String>,
+    Option<String>,
+    Option<String>,
+    Option<String>,
+);
+
+#[derive(FromPyObject)]
+struct AttributionInput {
+    member: Option<String>,
+    selector_digest: Option<String>,
+}
+
+fn handshake_out(proof: HandshakeProof) -> HandshakeRecord {
+    (
+        proof.generation,
+        proof.scope_revision.to_string(),
+        path_out(proof.path),
+        proof.observed_at,
+        proof.fresh_handshake,
+        proof.chain_verified,
+        proof
+            .leaf
+            .map(|leaf| (leaf.serial, leaf.sha256.to_string())),
+        proof.selector_digest.map(|digest| digest.to_string()),
+        proof.serving_member,
+        proof.trust_revision.map(|digest| digest.to_string()),
+        proof.verified_name,
+    )
+}
+
+#[pyfunction]
+fn tls_serving_trust_revision(py: Python<'_>, ca_pem: &Bound<'_, PyBytes>) -> PyResult<String> {
+    let pem = ca_pem.as_bytes();
+    core(
+        py,
+        py.detach(|| {
+            let roots = CaCertificates::from_pem(pem).map_err(|error| error.problem())?;
+            Ok(serving::trust_revision(&roots).to_string())
+        }),
+    )
+}
+
+#[pyfunction]
+fn observe_tls_serving(
+    py: Python<'_>,
+    request: RolloutInput,
+    path: PathInput,
+    endpoint: &str,
+    ca_pem: &Bound<'_, PyBytes>,
+    timeout_ms: i64,
+    callback: &Bound<'_, PyAny>,
+) -> PyResult<HandshakeRecord> {
+    let (endpoint, timeout) = core(py, endpoint_and_timeout(endpoint, timeout_ms))?;
+    let request = core(py, request.into_core())?;
+    let path = core(py, path.into_core())?;
+    let pem = ca_pem.as_bytes();
+    let roots = core(
+        py,
+        py.detach(|| CaCertificates::from_pem(pem).map_err(|error| error.problem().into())),
+    )?;
+    let callback = callback.clone().unbind();
+    let mut callback_error = None;
+    let result = py.detach(|| {
+        serving::observe(&request, &path, endpoint, &roots, timeout, |connection| {
+            let value = tls_inspection::run(connection, &callback).and_then(|value| {
+                Python::attach(|py| {
+                    let input: AttributionInput = value.extract(py)?;
+                    let selector_digest = core(
+                        py,
+                        optional_digest(
+                            input.selector_digest.as_deref(),
+                            "observed selector digest",
+                        ),
+                    )?;
+                    Ok(Attribution {
+                        member: input.member,
+                        selector_digest,
+                    })
+                })
+            });
+            value.map_err(|error| {
+                callback_error = Some(error);
+                io::Error::other("Python TLS attribution callback failed")
+            })
+        })
+    });
+    if let Some(error) = callback_error {
+        return Err(error);
+    }
+    match result {
+        Ok(proof) => Ok(handshake_out(proof)),
+        Err(InspectionError::Probe(error)) => core(py, Err(error.problem().into())),
+        Err(InspectionError::Deadline) => core(py, Err(tls_inspection::deadline())),
+        Err(InspectionError::Inspection(error)) if error.kind() == io::ErrorKind::InvalidInput => {
+            core(py, Err(invalid(error.to_string())))
+        }
+        Err(error) => core(
+            py,
+            Err(Problem::new(
+                Class::Integrity,
+                "bigip.tls.probe-no-fresh-leaf",
+                error.to_string(),
+            )
+            .into()),
+        ),
+    }
+}
+
 pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
-    module.add_function(wrap_pyfunction!(verify_tls_rollout, module)?)
+    module.add_function(wrap_pyfunction!(verify_tls_rollout, module)?)?;
+    module.add_function(wrap_pyfunction!(tls_serving_trust_revision, module)?)?;
+    module.add_function(wrap_pyfunction!(observe_tls_serving, module)?)
 }

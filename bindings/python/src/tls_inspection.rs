@@ -136,7 +136,7 @@ fn inactive() -> Error {
     .into()
 }
 
-fn deadline() -> Error {
+pub(super) fn deadline() -> Error {
     Problem::new(
         Class::Deadline,
         "bigip.tls.inspection-deadline",
@@ -166,7 +166,10 @@ fn address(socket: SocketAddr) -> Address {
     (socket.ip().to_string(), socket.port(), scope)
 }
 
-fn run(connection: &mut LiveConnection<'_>, callback: &Py<PyAny>) -> PyResult<Py<PyAny>> {
+pub(super) fn run(
+    connection: &mut LiveConnection<'_>,
+    callback: &Py<PyAny>,
+) -> PyResult<Py<PyAny>> {
     Python::attach(|py| {
         let observation = record(py, connection.observation());
         let local = address(connection.local_addr());

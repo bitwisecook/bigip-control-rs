@@ -141,6 +141,14 @@ def inspect_handshake(
     A trust failure skips the callback. A successful callback that returns
     after the deadline yields no handshake observation.
     """
+    observation, result = _native.inspect_tls_handshake(
+        endpoint, verification_name, sni, ca_pem,
+        timeout // timedelta(milliseconds=1), _inspection_callback(callback),
+    )
+    return _observation(observation), result
+
+
+def _inspection_callback(callback: Callable[[TLSConnection], _T]) -> Callable[..., _T]:
     if not callable(callback) or is_async(callback):
         raise TypeError("a synchronous TLS inspection callback is required")
 
@@ -162,8 +170,4 @@ def inspect_handshake(
             raise TypeError("the TLS inspection callback must return synchronously")
         return result
 
-    observation, result = _native.inspect_tls_handshake(
-        endpoint, verification_name, sni, ca_pem,
-        timeout // timedelta(milliseconds=1), inspect_connection,
-    )
-    return _observation(observation), result
+    return inspect_connection
