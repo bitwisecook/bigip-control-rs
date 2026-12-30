@@ -350,6 +350,8 @@ def go_package(package, scratch, env):
     installed_env = dict(go_env, GOENV="off", GOFLAGS="", CGO_CPPFLAGS="", CGO_CFLAGS="",
                          CGO_LDFLAGS="", CPATH="", C_INCLUDE_PATH="",
                          BIGIP_FIXTURES=str(ROOT / "fixtures"))
+    # Let Go validate the distributable archive before the extracted-module tests.
+    run("go", "mod", "download", GO_MODULE, cwd=consumer, env=installed_env)
     # All the tests of the module, with the fixtures at the places that they expect.
     layout = scratch / "go-module"
     (layout / "bindings").mkdir(parents=True)
@@ -368,7 +370,6 @@ def go_package(package, scratch, env):
     check_old_library(module, "adaptor/native/bigip/call.h", "sh", "-c",
                       'CGO_CFLAGS="-DRUN=$$" exec go test -run HeadersOfAnotherVersion ./adaptor/native',
                       env=installed_env)
-    run("go", "mod", "download", GO_MODULE, cwd=consumer, env=installed_env)
     run("go", "test", f"{GO_MODULE}/adaptor/native", cwd=consumer, env=installed_env)
     client = scratch / "go-sdk-smoke"
     run("go", "build", "-o", client, ".", cwd=consumer, env=go_env)
