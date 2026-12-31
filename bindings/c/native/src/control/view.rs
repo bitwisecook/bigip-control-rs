@@ -603,8 +603,8 @@ pub extern "C" fn bigip_observation_classification(
 ) -> CClassification {
     observation
         .and_then(|observation| observation.classification.as_ref())
-        .map_or_else(
-            || CClassification {
+        .map_or(
+            CClassification {
                 kind: ClassificationKind::Unknown,
                 field: std::ptr::null(),
                 source: std::ptr::null(),
