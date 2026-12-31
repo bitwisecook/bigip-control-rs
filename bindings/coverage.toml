@@ -6654,6 +6654,20 @@ manual = "swift-api/documentation/bigipadaptor/workloads/index.html"
 
 
 [[parity_contract]]
+id = "adaptor.object-classification"
+layer = "Adaptor"
+rust = "rust:inventory::Classification::of"
+rust_companions = ["rust:inventory::Row::classification"]
+scope = "Classify a security log profile from its explicit and unconflicted built-in marker, retaining the field's observed source. Unknown evidence remains unknown."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.rust]
+symbol = "Classification::of"
+source = "crates/adaptor/src/inventory/classification.rs"
+fixture = "crates/adaptor/src/inventory.rs"
+manual = "docs/design/api/adaptor.html#identify-system-objects"
+
+[[parity_contract]]
 id = "adaptor.projected-inventory"
 layer = "Adaptor"
 rust = "rust:managed::ManagedReads::inventory"

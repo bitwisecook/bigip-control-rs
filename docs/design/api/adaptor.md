@@ -164,6 +164,18 @@ capture lacks coverage. The revision identifies this in-process view.
 Different collection requests can finish at different times, so it
 carries no device-wide consistency or proof of absence.
 
+### Identify system objects
+
+Use `inventory::Row::classification()` on a pinned inventory row or
+`inventory::Classification::of(&observation)` on a full record. Both
+return `System`, `User`, or `Unknown`. A classified record carries the
+marker's catalogue field, source and observed revision. A row can return
+the classification even if its displayed fields omit the marker.
+
+The SDK currently uses the explicit `built-in` flag on security log
+profiles. Other kinds, unread markers, defaulted values and conflicting
+sources yield `Unknown`. Object classification does not establish write
+permission or workload ownership.
 
 ### Refresh selected inventory collections
 

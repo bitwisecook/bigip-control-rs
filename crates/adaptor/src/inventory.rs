@@ -23,7 +23,10 @@ use bigip_planner::baseline::file_objects::{FileObject, KIND as FILE_KIND};
 
 use crate::{View, codec::rest::ProjectedInventory};
 
+mod classification;
 mod refresh;
+
+pub use classification::{Classification, Evidence};
 
 pub use refresh::{InventoryScope, ProjectedInventorySet};
 mod search;
@@ -305,6 +308,15 @@ impl<'a> Row<'a> {
         &self.observation.provenance
     }
 
+    /// Classifies this row using evidence in the pinned observation.
+    ///
+    /// The classification is available even when the field projection omits
+    /// the marker. It reflects the same revision as the row.
+    #[must_use]
+    pub fn classification(self) -> Classification<'a> {
+        Classification::of(self.observation)
+    }
+
     /// Copies the selected fields, presence and provenance for an owning consumer.
     /// Child observations and blocks are available through separate queries.
     #[must_use]
@@ -320,6 +332,9 @@ impl<'a> Row<'a> {
             result.fields.insert(name.into(), state.clone());
             if let Some(source) = record.sources.get(name) {
                 result.sources.insert(name.into(), source.clone());
+            }
+            if let Some(differences) = record.differences.get(name) {
+                result.differences.insert(name.into(), differences.clone());
             }
         }
         result
@@ -707,6 +722,85 @@ mod tests {
             partition: Some("Shop".into()),
             fields: Some(["description".into()].into()),
         }
+    }
+
+    #[test]
+    fn classification_uses_only_unconflicted_explicit_markers() {
+        let kind = Kind::new("security/log/profile");
+        let key = ObjectRef::new(kind.clone(), "/Common/logger");
+        let mut record = observation("edge", key);
+        let source = Provenance {
+            source: "tmsh".into(),
+            revision: Some(19),
+            complete: false,
+        };
+        record.sources.insert("built-in".into(), source.clone());
+
+        for state in [
+            FieldState::default_value(false, "21.1"),
+            FieldState::Opaque("enabled".into()),
+            FieldState::Unset,
+            FieldState::ExplicitNull,
+        ] {
+            record.fields.insert("built-in".into(), state);
+            assert_eq!(Classification::of(&record), Classification::Unknown);
+        }
+        record.fields.remove("built-in");
+        assert_eq!(Classification::of(&record), Classification::Unknown);
+        record
+            .fields
+            .insert("built-in".into(), FieldState::explicit(false));
+        let Classification::User(evidence) = Classification::of(&record) else {
+            panic!("an explicit false marker identifies a user object");
+        };
+        assert_eq!(evidence.field(), "built-in");
+        assert_eq!(evidence.provenance(), &source);
+
+        record
+            .fields
+            .insert("built-in".into(), FieldState::explicit(true));
+        let reference = view("edge", Coverage::Everything, vec![record.clone()]);
+        let call = Call::new();
+        let selection = Query {
+            kind: kind.clone(),
+            partition: Some("Common".into()),
+            fields: Some(BTreeSet::new()),
+        };
+        let inventory = Inventory::new(&call, &reference, selection.clone()).unwrap();
+        let page = inventory.page(&call, NonZeroUsize::MIN, None).unwrap();
+        assert_eq!(page.rows[0].fields().count(), 0);
+        assert!(matches!(
+            page.rows[0].classification(),
+            Classification::System(_)
+        ));
+
+        record.differences.insert(
+            "built-in".into(),
+            vec![(record.provenance.clone(), FieldState::explicit(false))],
+        );
+        let conflict = view("edge", Coverage::Everything, vec![record.clone()]);
+        let inventory = Inventory::new(
+            &call,
+            &conflict,
+            Query {
+                fields: Some(["built-in".into()].into()),
+                ..selection
+            },
+        )
+        .unwrap();
+        let page = inventory.page(&call, NonZeroUsize::MIN, None).unwrap();
+        assert_eq!(page.rows[0].classification(), Classification::Unknown);
+        assert_eq!(
+            Classification::of(&page.rows[0].to_observation()),
+            Classification::Unknown,
+        );
+
+        record.differences.clear();
+        record.presence = Presence::Absent;
+        assert_eq!(Classification::of(&record), Classification::Unknown);
+        record.presence = Presence::Present;
+        record.key = ObjectRef::new(Kind::new("ltm/pool"), "/Common/logger");
+        assert_eq!(Classification::of(&record), Classification::Unknown);
     }
 
     #[test]
