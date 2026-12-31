@@ -10,6 +10,7 @@
 #include "bigip/transport.h"
 #include "bigip/driver.h"
 #include "bigip/control.h"
+#include "bigip/tls.h"
 #include "bigip/profile.h"
 #include "bigip/application.h"
 #include "bigip/estate.h"
@@ -40,7 +41,7 @@ extern "C" {
  * The memory of an output must not overlap the memory of another argument.
  *
  * The declarations are in the folder bigip, in one header for each layer: model.h, secret.h,
- * transport.h, driver.h, control.h, profile.h, application.h and estate.h. call.h has the types
+ * transport.h, driver.h, control.h, tls.h, profile.h, application.h and estate.h. call.h has the types
  * that all the layers use. This header includes all of them, and declares bigip_invoke().
  */
 

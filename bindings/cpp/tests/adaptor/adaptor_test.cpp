@@ -865,10 +865,58 @@ static void an_estate_stage_prepares_stops_and_commits() {
     assert(estate.recover() == "[]");
 }
 
+static void certificate_expiry_owns_typed_evidence() {
+    unsigned reads = 0;
+    const auto inventory = [&] {
+        const auto connection = bigip::transport::Connection::exchange([&](const bigip::RestMessage &request) -> bigip::RestAnswer {
+            assert(request.method == "GET" && request.body.empty());
+            assert(request.target.find("/mgmt/tm/sys/file/ssl-cert") == 0);
+            ++reads;
+            return {200, {}, R"({"items":[
+                {"name":"expiry.crt","partition":"Common","fullPath":"/Common/expiry.crt","expirationDate":2147483648},
+                {"name":"missing.crt","partition":"Common","fullPath":"/Common/missing.crt"}
+            ]})"};
+        });
+        bigip::Drivers drivers;
+        drivers.add("east-a", bigip::Driver::rest(connection));
+        const auto device = device_of(bigip::Adaptor::open(drivers));
+        bigip::LoadOptions options;
+        options.kinds = {"sys/file/ssl-cert"};
+        options.whole = true;
+        const auto view = device.load(options);
+        const auto before = reads;
+        auto found = bigip::tls::certificate_expiry_inventory(view);
+        assert(reads == before && reads != 0);
+        return found;
+    }();
+    assert(inventory.authority == "east-a" && inventory.complete && !inventory.refusal);
+    assert(inventory.files.size() == 2);
+    assert(inventory.read_at && inventory.read_at->seconds > 0);
+    assert(inventory.files[0].key.name() == "/Common/expiry.crt");
+    const auto expiry = std::get<bigip::tls::Timestamp>(inventory.files[0].expires);
+    assert(expiry.seconds == INT64_C(2147483648) && expiry.nanoseconds == 0);
+    const auto &unavailable = std::get<bigip::tls::ExpiryUnavailable>(inventory.files[1].expires);
+    assert(inventory.files[1].key.name() == "/Common/missing.crt");
+    assert(unavailable.state == bigip::tls::ExpiryState::missing && !unavailable.unread_reason);
+
+    const auto connection = bigip::transport::Connection::bytes("saved.scf",
+        "sys file ssl-cert /Common/saved.crt {\n    revision 1\n}\n");
+    bigip::Drivers drivers;
+    drivers.add("east-a", bigip::Driver::archive(connection));
+    const auto device = device_of(bigip::Adaptor::open(drivers));
+    bigip::LoadOptions options;
+    options.kinds = {"sys/file/ssl-cert"};
+    const auto saved = bigip::tls::certificate_expiry_inventory(device.load(options));
+    assert(saved.files.size() == 1 && saved.files[0].key.name() == "/Common/saved.crt");
+    const auto &unread = std::get<bigip::tls::ExpiryUnavailable>(saved.files[0].expires);
+    assert(unread.state == bigip::tls::ExpiryState::unread && unread.unread_reason);
+}
+
 int main() {
     workload_constructors_return_unadmitted_drafts();
     onboarding_refuses_invalid_or_unavailable_inputs_without_writes();
     onboarding_results_own_their_values();
+    certificate_expiry_owns_typed_evidence();
     an_estate_stage_prepares_stops_and_commits();
     a_composition_owns_its_drivers();
     a_load_gives_a_typed_view();

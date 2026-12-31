@@ -810,3 +810,14 @@ Put query parameters after `--`, as `NAME=VALUE` pairs. The program prints the
 HTTP status, all the headers and the original bytes of the body.
 
 <!-- example: source bindings/c/examples/driver/inspect_rest.c -->
+
+## Read configured certificate expiry
+
+Load `sys/file/ssl-cert` into a device view, then call `bigip_view_certificate_expiry()`
+from `bigip/tls.h`. The projection reads the view in memory. Call `bigip_certificate_expiry_free()` to release the inventory. Row pointers belong to the result.
+
+The inventory carries the view authority, observation time if known, and
+whether the read covered all certificate files. An empty complete inventory
+means the view established absence. A limited or refused read retains its
+coverage separately from each file’s expiry. A key, bundle detail, or TLS
+handshake is outside this projection. The expiry describes the configured file.
