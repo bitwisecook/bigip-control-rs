@@ -6715,6 +6715,12 @@ source = "bindings/wasm/src/front.rs"
 fixture = "bindings/wasm/test/adaptor/projected-inventory.mjs"
 manual = "docs/design/api/adaptor.html#identify-system-objects"
 
+[parity_contract.bindings.python]
+symbol = "Observation.classification"
+source = "bindings/python/src/observation.rs"
+fixture = "bindings/python/tests/adaptor/test_classification.py"
+manual = "docs/design/api/adaptor.html#identify-system-objects"
+
 [[parity_contract]]
 id = "adaptor.projected-inventory"
 layer = "Adaptor"

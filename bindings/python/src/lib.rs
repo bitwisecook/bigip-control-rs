@@ -76,6 +76,7 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<logs::PyLogReader>()?;
     module.add_class::<observation::PyFieldState>()?;
     module.add_class::<observation::PyObservation>()?;
+    module.add_class::<observation::PyObjectClassification>()?;
     module.add_class::<fixture::PyFixture>()?;
     module.add_class::<connection::PyConnection>()?;
     module.add_class::<connection::PyRestDriver>()?;

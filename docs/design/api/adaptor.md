@@ -180,6 +180,9 @@ readable after the view closes. Swift exposes an owned
 `Observation.classification` with marker evidence on the `.system` and
 `.user` cases. Ruby's native observations expose a frozen
 `Observation#classification` with a symbol kind and copied evidence.
+Python exposes an immutable `ObjectClassification` on
+`View.observation(key).classification` and on inventory observations,
+with a string kind and optional marker provenance.
 In Node.js, the async and sync `ObservedObject.classification` values
 use the same discriminated union, with exact `bigint` revisions in known
 classifications and decimal strings in JSON.

@@ -98,7 +98,7 @@ impl PyView {
     /// The facts of the load about a key, or `None`.
     #[expect(clippy::needless_pass_by_value, reason = "a key arrives by value")]
     fn observation(&self, key: PyKey) -> Option<PyObservation> {
-        self.0.observation(&key.0).cloned().map(PyObservation)
+        self.0.observation(&key.0).cloned().map(PyObservation::from)
     }
 
     /// Every key that the load asked for or found.

@@ -14,6 +14,7 @@ from bigip_control import (
     Device as Device,
     FieldState as FieldState,
     Key as Key,
+    ObjectClassification as ObjectClassification,
     Observation as Observation,
     Pending as Pending,
     Prepared as Prepared,

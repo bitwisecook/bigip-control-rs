@@ -152,6 +152,7 @@ program awaits those operations.
    bigip_control.adaptor.Providers
    bigip_control.adaptor.View
    bigip_control.adaptor.Observation
+   bigip_control.adaptor.ObjectClassification
    bigip_control.adaptor.FieldState
    bigip_control.adaptor.Key
    bigip_control.adaptor.Pending
@@ -204,6 +205,7 @@ Adaptor and drivers
    bigip_control.View
    bigip_control.SourceDifference
    bigip_control.Observation
+   bigip_control.ObjectClassification
    bigip_control.FieldState
    bigip_control.Key
    bigip_control.Providers

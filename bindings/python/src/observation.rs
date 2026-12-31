@@ -5,6 +5,7 @@
 
 use std::collections::BTreeMap;
 
+use bigip_control::inventory::{Classification, Evidence};
 use bigip_control::{
     FieldState as CoreState, Observation as CoreObservation, Origin, Presence, Provenance,
     UnreadReason,
@@ -120,10 +121,64 @@ fn reason_of(text: &str) -> UnreadReason {
     }
 }
 
+/// Object classification and any marker evidence from the source.
+#[pyclass(
+    frozen,
+    eq,
+    module = "bigip_control._native",
+    name = "ObjectClassification"
+)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct PyObjectClassification {
+    /// The observed class: `system`, `user` or `unknown`.
+    #[pyo3(get)]
+    kind: &'static str,
+    /// Catalogue name of the marker, when classified.
+    #[pyo3(get)]
+    field: Option<&'static str>,
+    /// Source of the marker, when classified.
+    #[pyo3(get)]
+    source: Option<String>,
+    /// Observed marker revision, when reported by that source.
+    #[pyo3(get)]
+    revision: Option<u64>,
+}
+
+impl From<Classification<'_>> for PyObjectClassification {
+    fn from(classification: Classification<'_>) -> Self {
+        let (kind, evidence) = match classification {
+            Classification::System(evidence) => ("system", Some(evidence)),
+            Classification::User(evidence) => ("user", Some(evidence)),
+            _ => ("unknown", None),
+        };
+        Self {
+            kind,
+            field: evidence.map(Evidence::field),
+            source: evidence.map(|evidence| evidence.provenance().source.to_string()),
+            revision: evidence.and_then(|evidence| evidence.provenance().revision),
+        }
+    }
+}
+
 /// The canonical observation of one object, in the form of the catalogue.
 #[pyclass(from_py_object, module = "bigip_control._native", name = "Observation")]
 #[derive(Clone)]
-pub(crate) struct PyObservation(pub(crate) CoreObservation);
+pub(crate) struct PyObservation(pub(crate) CoreObservation, Option<PyObjectClassification>);
+
+impl From<CoreObservation> for PyObservation {
+    fn from(observation: CoreObservation) -> Self {
+        Self(observation, None)
+    }
+}
+
+impl PyObservation {
+    pub(crate) fn projected(
+        observation: CoreObservation,
+        classification: Classification<'_>,
+    ) -> Self {
+        Self(observation, Some(classification.into()))
+    }
+}
 
 #[pymethods]
 impl PyObservation {
@@ -156,7 +211,7 @@ impl PyObservation {
                 )));
             }
         };
-        Ok(Self(observation))
+        Ok(Self::from(observation))
     }
 
     #[getter]
@@ -188,6 +243,14 @@ impl PyObservation {
         self.0.provenance.complete
     }
 
+    /// Classification from the pinned observation, also on projected inventory rows.
+    #[getter]
+    fn classification(&self) -> PyObjectClassification {
+        self.1
+            .clone()
+            .unwrap_or_else(|| Classification::of(&self.0).into())
+    }
+
     /// The fields, by name.
     #[getter]
     fn fields(&self) -> BTreeMap<String, PyFieldState> {
@@ -204,7 +267,7 @@ impl PyObservation {
         self.0
             .parts
             .iter()
-            .map(|(k, v)| (k.to_string(), Self(v.clone())))
+            .map(|(k, v)| (k.to_string(), Self::from(v.clone())))
             .collect()
     }
 
@@ -249,6 +312,9 @@ impl PyObservation {
     /// Sets the state of a field.
     fn set(&mut self, name: &str, state: &PyFieldState) {
         self.0.fields.insert(name.into(), state.0.clone());
+        if name == "built-in" {
+            self.1 = None;
+        }
     }
 
     /// Adds a part. Its name is the name of its key.

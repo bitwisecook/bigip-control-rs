@@ -166,7 +166,11 @@ fn inventory_reply(result: ProjectedInventory) -> InventoryReply {
         result.identity.version,
         result.identity.build,
         inventory_time(result.read_at),
-        result.observations.into_iter().map(PyObservation).collect(),
+        result
+            .observations
+            .into_iter()
+            .map(PyObservation::from)
+            .collect(),
     )
 }
 
@@ -391,7 +395,10 @@ impl PyInventoryScan {
                 let mut rows = Vec::with_capacity(page.rows.len());
                 for row in page.rows {
                     call.check()?;
-                    rows.push(PyObservation(row.to_observation()));
+                    rows.push(PyObservation::projected(
+                        row.to_observation(),
+                        row.classification(),
+                    ));
                 }
                 call.check()?;
                 Ok((rows, page.next))
