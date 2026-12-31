@@ -97,7 +97,7 @@ pub(crate) fn transfer_call(timeout: Option<f64>) -> PyResult<Call> {
     let limit = Duration::try_from_secs_f64(seconds).map_err(|_| {
         PyValueError::new_err("timeout must be a finite nonnegative number of seconds")
     })?;
-    Ok(call.capped_within(limit))
+    Ok(call.or_within(limit))
 }
 
 /// Keeps the original writer exception out of the transport error and logs.
