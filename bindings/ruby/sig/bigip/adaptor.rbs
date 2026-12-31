@@ -210,7 +210,31 @@ module BigIP
 
   type load_target = singleton(Model::KindObject) | String | Model::target
 
+  interface _UCSStaging
+    def write: (String bytes) -> Integer
+    def flush: () -> untyped
+  end
+
+  class EncryptedUCSRequest
+    def initialize: (member: String, version: String, build: String, name: String, size: Integer, sha256: String) -> void
+    attr_reader member: String
+    attr_reader version: String
+    attr_reader build: String
+    attr_reader name: String
+    attr_reader size: Integer
+    attr_reader sha256: String
+  end
+
+  class EncryptedUCSReceipt
+    attr_reader member: String
+    attr_reader version: String
+    attr_reader build: String
+    attr_reader size: Integer
+    attr_reader sha256: String
+  end
+
   class Device
+    def download_encrypted_ucs: (EncryptedUCSRequest request, _UCSStaging staging, max_bytes: Integer, ?timeout: Numeric?) -> EncryptedUCSReceipt
     attr_reader authority: String
 
     def key: (String | singleton(Model::KindObject) kind, ?String name) -> Adaptor::Key

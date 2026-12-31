@@ -5986,9 +5986,14 @@ source = "bindings/python/python/bigip_control/__init__.pyi"
 fixture = "bindings/python/tests/adaptor/test_encrypted_ucs.py"
 manual = "bindings/python/docs/reference/adaptor/index.html#stream-a-verified-encrypted-ucs"
 
+[parity_contract.bindings.ruby]
+symbol = "Device#download_encrypted_ucs"
+source = "bindings/ruby/sig/bigip/adaptor.rbs"
+fixture = "bindings/ruby/test/adaptor/encrypted_ucs_test.rb"
+manual = "bindings/ruby/docs/adaptor.html#stream-a-verified-encrypted-ucs"
+
 [parity_contract.open]
 tcl = "Expose the verified stream to a staged Tcl channel through the native binding."
-ruby = "Expose the verified stream to a staged Ruby IO through the native binding."
 java = "Expose the verified stream to a staged output through JNI."
 kotlin = "Expose the verified stream to a staged output through the native binding."
 javascript = "Expose the verified staged stream through native Node-API."

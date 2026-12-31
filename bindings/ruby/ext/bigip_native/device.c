@@ -278,6 +278,7 @@ define_device_methods(void)
     rb_define_private_method(cDevice, "native_load", device_load, 7);
     rb_define_private_method(cDevice, "native_identity", device_identity, 1);
     rb_define_private_method(cDevice, "native_access", device_access, 1);
+    rb_define_private_method(cDevice, "native_download_encrypted_ucs", device_download_encrypted_ucs, 4);
     rb_define_private_method(cDevice, "native_statistics", device_statistics, 3);
     rb_define_private_method(cDevice, "native_transaction", device_transaction, 1);
     rb_define_private_method(cDevice, "native_declared_workload", device_declared_workload, 3);

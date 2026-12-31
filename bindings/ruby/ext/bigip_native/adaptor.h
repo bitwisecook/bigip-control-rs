@@ -77,7 +77,7 @@ typedef struct exchange {
 enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_OUTCOME, OP_RUN_STOP, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
-    OP_ADOPT, OP_STATISTICS, OP_IDENTITY, OP_ACCESS, OP_INVOKE, OP_INVOKE_DRIVERS
+    OP_ADOPT, OP_STATISTICS, OP_IDENTITY, OP_ACCESS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_DOWNLOAD_ENCRYPTED_UCS
 };
 
 typedef struct {
@@ -85,6 +85,13 @@ typedef struct {
     const char *kind;
 } statistics_input;
 
+typedef struct {
+    bigip_encrypted_ucs_request request;
+    bigip_ucs_writer writer;
+    uint64_t max_bytes;
+} ucs_download_input;
+
+VALUE device_download_encrypted_ucs(VALUE self, VALUE fields, VALUE staging, VALUE max_bytes, VALUE timeout);
 /* The input of an adoption. */
 typedef struct {
     const bigip_key *const *keys;

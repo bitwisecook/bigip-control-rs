@@ -27,6 +27,12 @@ wait_body(void *data)
         self->result = bigip_device_load_kept(self->a, self->b, self->max_age_ms,
                                              (bigip_view **) &self->out, &self->error);
         break;
+    case OP_DOWNLOAD_ENCRYPTED_UCS: {
+        const ucs_download_input *input = self->b;
+        self->result = bigip_device_download_encrypted_ucs(self->a, &input->request, input->max_bytes,
+            &input->writer, call, (bigip_ucs_receipt **) &self->out, &self->error);
+        break;
+    }
     case OP_STATISTICS: {
         const statistics_input *input = self->b;
         self->result = bigip_device_statistics(self->a, input->view, input->kind, call,
@@ -109,6 +115,7 @@ free_output(int op, void *out)
     switch (op) {
     case OP_OPEN: bigip_adaptor_free(out); break;
     case OP_LOAD: bigip_view_free(out); break;
+    case OP_DOWNLOAD_ENCRYPTED_UCS: bigip_ucs_receipt_free(out); break;
     case OP_STATISTICS: case OP_IDENTITY: case OP_ACCESS: case OP_INVOKE: case OP_INVOKE_DRIVERS:
         bigip_text_free(out); break;
     case OP_QUALIFY: bigip_preview_free(out); break;
