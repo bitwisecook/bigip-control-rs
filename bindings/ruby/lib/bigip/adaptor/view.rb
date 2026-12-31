@@ -91,6 +91,11 @@ module BigIP
   #
   #   :include: adaptor/archive_evidence.rb
   class Observation
+    # Object classification and any marker evidence. Kind is :system, :user, or :unknown.
+    Classification = Struct.new(:kind, :field, :source, :revision)
+    UNKNOWN_CLASSIFICATION = Classification.new(:unknown).freeze
+    private_constant :UNKNOWN_CLASSIFICATION
+
     # The Key.
     attr_reader :key
     # The source of the facts, such as "rest" or "archive".
@@ -110,7 +115,10 @@ module BigIP
     # of [driver, Field]. The field keeps the value of the first driver in the order of the profile.
     attr_reader :differences
 
-    def initialize(key, source, presence, revision, fields, parts, sources, differences)
+    # Frozen Classification from the pinned observation, also on projected inventory rows.
+    attr_reader :classification
+
+    def initialize(key, source, presence, revision, fields, parts, sources, differences, evidence = nil)
       @key = key
       @source = source
       @presence = presence
@@ -119,6 +127,7 @@ module BigIP
       @parts = parts
       @sources = sources
       @differences = differences
+      @classification = evidence ? Classification.new(*evidence).freeze : UNKNOWN_CLASSIFICATION
       freeze
     end
     private_class_method :new

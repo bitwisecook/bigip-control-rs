@@ -74,6 +74,14 @@ observation_value(const bigip_observation *observation, const bigip_view *view, 
     }
     int32_t presence = bigip_observation_presence(observation);
     uint64_t revision = 0;
+    const bigip_classification classification = bigip_observation_classification(observation);
+    VALUE evidence = Qnil;
+    if (classification.kind == BIGIP_CLASSIFICATION_SYSTEM || classification.kind == BIGIP_CLASSIFICATION_USER) {
+        const char *kind = classification.kind == BIGIP_CLASSIFICATION_SYSTEM ? "system" : "user";
+        evidence = rb_ary_new_from_args(4, ID2SYM(rb_intern(kind)), str(classification.field),
+                                        str(classification.source),
+                                        classification.has_revision ? ULL2NUM(classification.revision) : Qnil);
+    }
     VALUE arguments[] = {
         key_value(key, false, owner),
         str(source),
@@ -83,8 +91,9 @@ observation_value(const bigip_observation *observation, const bigip_view *view, 
         rb_obj_freeze(parts),
         rb_obj_freeze(sources),
         rb_obj_freeze(differences),
+        evidence,
     };
-    return rb_funcallv(cObservation, id_new, 8, arguments);
+    return rb_funcallv(cObservation, id_new, 9, arguments);
 }
 
 /* Each difference of the view: [key, field, kept source, kept Field or nil, source, Field]. */

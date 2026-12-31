@@ -178,7 +178,8 @@ and `Observation.Classification()` respectively. The C and C++ evidence
 strings borrow the observation. Go copies the evidence and keeps it
 readable after the view closes. Swift exposes an owned
 `Observation.classification` with marker evidence on the `.system` and
-`.user` cases.
+`.user` cases. Ruby's native observations expose a frozen
+`Observation#classification` with a symbol kind and copied evidence.
 
 The SDK currently uses the explicit `built-in` marker on security log
 profiles. It accepts known Boolean markers or the catalogue's
