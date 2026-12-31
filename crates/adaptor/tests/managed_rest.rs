@@ -414,10 +414,9 @@ fn named_collection(partition: &str, rows: &[(&str, u64)]) -> (u16, Value) {
     (200, collection(Value::Array(items), rows.len()))
 }
 
-#[test]
-fn scoped_inventory_refresh_handles_create_rename_and_delete_without_widening() {
+fn inventory_lifecycle_fixture() -> Fixture {
     let initial = [("backend", 15), ("other", 7)];
-    let fixture = Fixture {
+    Fixture {
         replies: Mutex::new(VecDeque::from([
             named_collection("Shared", &[("stable", 4)]),
             named_collection("Tenant", &initial),
@@ -432,7 +431,12 @@ fn scoped_inventory_refresh_handles_create_rename_and_delete_without_widening() 
             named_collection("Tenant", &initial),
         ])),
         ..Fixture::default()
-    };
+    }
+}
+
+#[test]
+fn scoped_inventory_refresh_handles_create_rename_and_delete_without_widening() {
+    let fixture = inventory_lifecycle_fixture();
     let call = Call::new();
     let reader = ManagedReads::connect(&call, &fixture).unwrap();
     let (shared, tenant) = scopes();
