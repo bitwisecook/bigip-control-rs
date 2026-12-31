@@ -254,15 +254,29 @@ impl Certificates {
     }
 }
 
+async fn shared_port(config: quinn::ServerConfig) -> (TcpListener, quinn::Endpoint) {
+    // The TCP listener detects fallback at the exact QUIC destination.
+    // Kernels allocate ephemeral ports separately for TCP and UDP.
+    for _ in 0..16 {
+        let tcp = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = tcp.local_addr().unwrap();
+        match quinn::Endpoint::server(config.clone(), address) {
+            Ok(endpoint) => return (tcp, endpoint),
+            Err(error) if error.kind() == std::io::ErrorKind::AddrInUse => {}
+            Err(error) => panic!("cannot bind the HTTP/3 fixture at {address}: {error}"),
+        }
+    }
+    panic!("cannot reserve a loopback port for both HTTP/3 and its TCP fallback check");
+}
+
 #[tokio::test]
 async fn verified_http3_evidence_and_no_tcp_fallback() {
     let cert = Certificates::new();
     let config = quinn::ServerConfig::with_crypto(Arc::new(
         quinn::crypto::rustls::QuicServerConfig::try_from(cert.server(b"h3")).unwrap(),
     ));
-    let endpoint = quinn::Endpoint::server(config, "127.0.0.1:0".parse().unwrap()).unwrap();
+    let (tcp, endpoint) = shared_port(config).await;
     let address = endpoint.local_addr().unwrap();
-    let tcp = TcpListener::bind(address).await.unwrap();
     let server = tokio::spawn(async move {
         let incoming = endpoint.accept().await.unwrap();
         let conn = incoming.await.unwrap();
