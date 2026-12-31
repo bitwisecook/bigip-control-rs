@@ -384,14 +384,12 @@ static void execute(job *self) {
 /* Frees what the job holds. Without an environment, the references stay. */
 static void job_free(napi_env env, job *self) {
     if (self->subject != NULL) {
-        if (env != NULL) {
-            release_use(self->subject);
-            napi_delete_reference(env, self->subject_ref);
-        }
+        end_handle(self->subject, END_JOB);
+        if (env != NULL) napi_delete_reference(env, self->subject_ref);
     }
-    if (self->view != NULL && env != NULL) {
-        release_use(self->view);
-        napi_delete_reference(env, self->view_ref);
+    if (self->view != NULL) {
+        end_handle(self->view, END_JOB);
+        if (env != NULL) napi_delete_reference(env, self->view_ref);
     }
     for (size_t i = 0; i < self->key_count; ++i) bigip_key_free(self->keys[i]);
     wait_call_release(self->call);
@@ -712,7 +710,7 @@ static job *new_job(napi_env env, int op, napi_value subject, uint32_t type) {
             free(self);
             return NULL;
         }
-        ++held->busy;
+        retain_use(held);
         self->subject = held;
     }
     return self;
@@ -721,7 +719,7 @@ static job *new_job(napi_env env, int op, napi_value subject, uint32_t type) {
 static bool job_view(napi_env env, job *self, napi_value value) {
     handle *view = handle_of(env, value, H_VIEW);
     if (view == NULL || napi_create_reference(env, value, 1, &self->view_ref) != napi_ok) return false;
-    ++view->busy;
+    retain_use(view);
     self->view = view;
     return true;
 }

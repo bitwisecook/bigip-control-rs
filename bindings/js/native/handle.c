@@ -42,8 +42,10 @@ static const bigip_call *call_of(const wait_call *self) { return self != NULL ? 
 typedef struct {
     uint32_t type;
     void *ptr;
+    pthread_mutex_t lock;
     unsigned busy; /* jobs that use the handle now */
-    bool closed;   /* JavaScript closed it, and the last job frees it */
+    bool closed;   /* JavaScript closed it, and the last job frees the pointer */
+    bool finalized; /* the JavaScript value no longer owns the handle */
 } handle;
 
 static void free_pointer(uint32_t type, void *ptr) {
@@ -66,12 +68,34 @@ static void free_pointer(uint32_t type, void *ptr) {
     }
 }
 
+enum handle_end { END_JOB, CLOSE_HANDLE, FINALIZE_HANDLE };
+
+/* Environment teardown can finalize an external even while a native job holds
+ * it. Leave both the handle and its pointer alive until the last job returns. */
+static void end_handle(handle *self, enum handle_end event) {
+    pthread_mutex_lock(&self->lock);
+    if (event == END_JOB) --self->busy;
+    else self->closed = true;
+    if (event == FINALIZE_HANDLE) self->finalized = true;
+    const bool destroy = self->finalized && self->busy == 0;
+    const uint32_t type = self->type;
+    void *pointer = NULL;
+    if (self->closed && self->busy == 0) {
+        pointer = self->ptr;
+        self->ptr = NULL;
+    }
+    pthread_mutex_unlock(&self->lock);
+    if (pointer != NULL) free_pointer(type, pointer);
+    if (destroy) {
+        pthread_mutex_destroy(&self->lock);
+        free(self);
+    }
+}
+
 static void finalize_handle(napi_env env, void *data, void *hint) {
     (void)env;
     (void)hint;
-    handle *self = data;
-    if (self->ptr != NULL) free_pointer(self->type, self->ptr);
-    free(self);
+    end_handle(data, FINALIZE_HANDLE);
 }
 
 static napi_value wrap(napi_env env, uint32_t type, void *ptr) {
@@ -80,6 +104,12 @@ static napi_value wrap(napi_env env, uint32_t type, void *ptr) {
     if (self == NULL) {
         free_pointer(type, ptr);
         napi_throw_error(env, NULL, "there is not sufficient memory");
+        return NULL;
+    }
+    if (pthread_mutex_init(&self->lock, NULL) != 0) {
+        free_pointer(type, ptr);
+        free(self);
+        napi_throw_error(env, NULL, "could not initialize a native handle");
         return NULL;
     }
     self->type = type;
@@ -102,18 +132,20 @@ static handle *handle_of(napi_env env, napi_value value, uint32_t type) {
         return NULL;
     }
     handle *self = data;
-    if (self->ptr == NULL || self->closed) {
+    pthread_mutex_lock(&self->lock);
+    const bool closed = self->ptr == NULL || self->closed;
+    pthread_mutex_unlock(&self->lock);
+    if (closed) {
         napi_throw_error(env, "ERR_BIGIP_CLOSED", "the object is closed");
         return NULL;
     }
     return self;
 }
 
-static void release_use(handle *self) {
-    if (--self->busy == 0 && self->closed && self->ptr != NULL) {
-        free_pointer(self->type, self->ptr);
-        self->ptr = NULL;
-    }
+static void retain_use(handle *self) {
+    pthread_mutex_lock(&self->lock);
+    ++self->busy;
+    pthread_mutex_unlock(&self->lock);
 }
 
 /* close(handle): frees it now, or after the last job that uses it. */
@@ -126,11 +158,6 @@ static napi_value close_handle(napi_env env, napi_callback_info info) {
         napi_throw_type_error(env, NULL, "expected a handle");
         return NULL;
     }
-    handle *self = data;
-    self->closed = true;
-    if (self->busy == 0 && self->ptr != NULL) {
-        free_pointer(self->type, self->ptr);
-        self->ptr = NULL;
-    }
+    end_handle(data, CLOSE_HANDLE);
     return NULL;
 }

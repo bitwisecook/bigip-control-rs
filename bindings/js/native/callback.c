@@ -169,7 +169,7 @@ static void finalize_slot(napi_env env, void *data, void *hint) {
     (void)env;
     (void)hint;
     slot *self = data;
-    if (self->archive_phase != 0 || self->association != NULL) slot_end(self, false);
+    slot_end(self, false); /* The program can no longer answer this callback. */
     slot_release(self);
 }
 
