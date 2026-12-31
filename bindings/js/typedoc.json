@@ -20,9 +20,11 @@
     "ErrorRecord",
     "Facts",
     "Part",
+    "RawTCPSample",
     "Root",
     "RootJson",
     "Scope",
+    "TCPWireRequest",
     "Word"
   ]
 }

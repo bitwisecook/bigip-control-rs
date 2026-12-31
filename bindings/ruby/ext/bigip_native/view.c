@@ -411,6 +411,96 @@ view_certificate_expiry(VALUE self)
     return rb_ensure(certificate_expiry_body, (VALUE) report, certificate_expiry_free, (VALUE) report);
 }
 
+static VALUE
+certificate_findings_body(VALUE data)
+{
+    bigip_certificate_findings *report = (bigip_certificate_findings *) data;
+    const size_t count = bigip_certificate_findings_count(report);
+    VALUE certificates = rb_ary_new_capa((long) count);
+    for (size_t i = 0; i < count; ++i) {
+        bigip_certificate_finding row;
+        if (!bigip_certificate_findings_at(report, i, &row)) {
+            rb_raise(rb_eRuntimeError, "Invalid native certificate finding");
+        }
+        VALUE key = rb_ary_new_from_args(3, str(row.key_algorithm), UINT2NUM(row.key_bits), str(row.key_curve));
+        rb_ary_push(certificates, rb_ary_new_from_args(6, str(row.path), SIZET2NUM(row.position),
+            str(row.subject), str(row.issuer), certificate_timestamp(row.expires), key));
+    }
+
+    const size_t unread_count = bigip_certificate_findings_unread_count(report);
+    VALUE unread = rb_ary_new_capa((long) unread_count);
+    for (size_t i = 0; i < unread_count; ++i) {
+        bigip_certificate_unread row;
+        if (!bigip_certificate_findings_unread_at(report, i, &row)) {
+            rb_raise(rb_eRuntimeError, "Invalid native unread certificate");
+        }
+        rb_ary_push(unread, rb_assoc_new(str(row.path), str(row.reason)));
+    }
+    return rb_assoc_new(certificates, unread);
+}
+
+static VALUE
+certificate_findings_free(VALUE data)
+{
+    bigip_certificate_findings_free((bigip_certificate_findings *) data);
+    return Qnil;
+}
+
+static VALUE
+view_certificate_findings(VALUE self)
+{
+    bigip_certificate_findings *report = NULL;
+    bigip_error *error = NULL;
+    CHECK(bigip_view_certificate_findings(VIEW(self), &report, &error));
+    return rb_ensure(certificate_findings_body, (VALUE) report, certificate_findings_free, (VALUE) report);
+}
+
+static VALUE
+ssl_profile_findings_body(VALUE data)
+{
+    bigip_ssl_profile_findings *report = (bigip_ssl_profile_findings *) data;
+    const size_t count = bigip_ssl_profile_findings_count(report);
+    VALUE profiles = rb_ary_new_capa((long) count);
+    for (size_t i = 0; i < count; ++i) {
+        bigip_ssl_profile_finding row;
+        if (!bigip_ssl_profile_findings_at(report, i, &row)) {
+            rb_raise(rb_eRuntimeError, "Invalid native SSL profile finding");
+        }
+        VALUE groups = Qnil;
+        if (row.post_quantum_known) {
+            groups = rb_ary_new_capa((long) row.post_quantum_count);
+            for (size_t group = 0; group < row.post_quantum_count; ++group) {
+                const char *name = bigip_ssl_profile_findings_group(report, i, group);
+                if (name == NULL) rb_raise(rb_eRuntimeError, "Missing native SSL profile group");
+                rb_ary_push(groups, str(name));
+            }
+            rb_obj_freeze(groups);
+        }
+        VALUE side = ID2SYM(rb_intern(row.side == BIGIP_SSL_SERVERSIDE ? "serverside" : "clientside"));
+        VALUE kind = Qnil;
+        if (row.cipher_kind == BIGIP_SSL_CIPHER_SUITES) kind = ID2SYM(rb_intern("suites"));
+        if (row.cipher_kind == BIGIP_SSL_CIPHER_GROUP) kind = ID2SYM(rb_intern("group"));
+        rb_ary_push(profiles, rb_ary_new_from_args(5, str(row.path), side, kind, str(row.ciphers), groups));
+    }
+    return profiles;
+}
+
+static VALUE
+ssl_profile_findings_free(VALUE data)
+{
+    bigip_ssl_profile_findings_free((bigip_ssl_profile_findings *) data);
+    return Qnil;
+}
+
+static VALUE
+view_ssl_profile_findings(VALUE self)
+{
+    bigip_ssl_profile_findings *report = NULL;
+    bigip_error *error = NULL;
+    CHECK(bigip_view_ssl_profile_findings(VIEW(self), &report, &error));
+    return rb_ensure(ssl_profile_findings_body, (VALUE) report, ssl_profile_findings_free, (VALUE) report);
+}
+
 void
 define_view_methods(void)
 {
@@ -423,6 +513,8 @@ define_view_methods(void)
     rb_define_method(cViewHandle, "pair?", view_is_pair, 3);
     rb_define_method(cViewHandle, "refused", view_refused, 0);
     rb_define_method(cViewHandle, "certificate_expiry", view_certificate_expiry, 0);
+    rb_define_method(cViewHandle, "certificate_findings", view_certificate_findings, 0);
+    rb_define_method(cViewHandle, "ssl_profile_findings", view_ssl_profile_findings, 0);
     rb_define_method(cViewHandle, "variable", view_variable, 2);
     rb_define_method(cViewHandle, "permits", view_permits, 1);
 }

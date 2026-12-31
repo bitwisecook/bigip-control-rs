@@ -353,6 +353,32 @@ bundler. The `archive-objects.scf` example has `/Tenant/App/checkout`.
 
 <!-- example: source bindings/wasm/examples/adaptor/archive.html -->
 
+## Inspect configured TLS findings
+
+Use `certificateFindings(view)` and `sslProfileFindings(view)` from
+`bigip-control-wasm/browser` on a retained archive view or on a pinned REST
+inventory snapshot. For the latter, include certificate detail fields and the
+profiles, their parents and custom cipher groups and rules when capturing the
+inventory.
+
+```javascript
+import { certificateFindings, sslProfileFindings } from "bigip-control-wasm/browser";
+
+let report, profiles;
+try {
+  report = certificateFindings(snapshot);
+  profiles = sslProfileFindings(snapshot);
+} finally {
+  snapshot.free();
+}
+console.log(report.certificates, report.unread, profiles);
+```
+
+Both results own their data. Expiry is signed Unix nanoseconds as `bigint`.
+An unresolved field is `null` and an empty group list means the profile has
+no active post-quantum group. The browser projection operates on the
+recorded view. Handshake evidence remains a separate input.
+
 ## Read configured certificate expiry
 
 Use the native archive device to load the certificate file kind, then copy

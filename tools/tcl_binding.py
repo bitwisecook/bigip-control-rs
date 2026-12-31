@@ -196,6 +196,8 @@ def test(root, package, env, abi):
                        root / "bindings/tcl/tests/transport/test-tls-serving.tcl"],
                       ["test_tcp_sample.py", Path(shell).absolute(),
                        root / "bindings/tcl/tests/driver/test-tcp-evidence.tcl"],
+                      ["test_tls_findings.py", Path(shell).absolute(),
+                       root / "bindings/tcl/tests/adaptor/test-tls-findings.tcl"],
                       ["test_tls_listener_attribution.py", Path(shell).absolute(),
                        root / "bindings/tcl/tests/driver/test-tls-listener.tcl"]):
             subprocess.run([sys.executable, root / "bindings/tests" / check[0], *check[1:]], cwd=root, env=test_env,

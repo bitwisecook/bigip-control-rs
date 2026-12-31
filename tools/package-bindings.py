@@ -769,6 +769,13 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         run(Path(node_executable).resolve(), BINDING / "wasm/test/adaptor/rrd-archive.mjs", entry, browser,
             env=dict(env, PATH=""))
         run("node", BINDING / "wasm/test/adaptor/certificate-expiry.mjs", entry, browser, env=env)
+        run(sys.executable, BINDING / "tests/test_tls_findings.py", Path(node_executable).resolve(),
+            BINDING / "wasm/test/adaptor/tls-findings.mjs", entry, browser,
+            BINDING / "tests/tls_findings.mjs", env=dict(env, PATH=""))
+        finding_types = installed / "package/tls-findings-types.mts"
+        shutil.copy(BINDING / "wasm/test/adaptor/tls-findings-types.mts", finding_types)
+        run("node", BINDING / "js/node_modules/typescript/bin/tsc",
+            "--module", "NodeNext", "--strict", "--noEmit", finding_types, env=env)
         run("node", BINDING / "wasm/test/adaptor/tls-rollout.mjs", entry, browser, ROOT / "fixtures", env=env)
         run(Path(node_executable).resolve(), BINDING / "wasm/test/adaptor/http-probe.mjs", entry, browser,
             env=dict(env, PATH=""))
@@ -831,6 +838,16 @@ console.log(invoke({json.dumps(REQUEST)}));"""
             "--module", "NodeNext", "--strict", "--noEmit",
             "--typeRoots", BINDING / "js/node_modules/@types", "--types", "node",
             type_probe, cwd=consumer, env=env)
+        findings = consumer / "tls-findings.mjs"
+        shutil.copy(BINDING / "js/test/installed/tls-findings.mjs", findings)
+        run(sys.executable, BINDING / "tests/test_tls_findings.py", Path(shutil.which("node")).resolve(),
+            findings, BINDING / "tests/tls_findings.mjs", cwd=consumer, env=dict(env, PATH=""))
+        finding_types = consumer / "tls-findings-types.mts"
+        shutil.copy(BINDING / "js/test/installed/tls-findings-types.mts", finding_types)
+        run("node", BINDING / "js/node_modules/typescript/bin/tsc",
+            "--module", "NodeNext", "--strict", "--noEmit",
+            "--typeRoots", BINDING / "js/node_modules/@types", "--types", "node",
+            finding_types, cwd=consumer, env=env)
         handshake = consumer / "tls-handshake.mjs"
         shutil.copy(BINDING / "js/test/installed/tls-handshake.mjs", handshake)
         for mode in ("async", "sync"):
@@ -1009,6 +1026,8 @@ def ruby_package(package, scratch, env):
         interpreter = executable
         run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py", *keep_path, interpreter, "-w",
             BINDING / "ruby/test/adaptor/tcp_evidence_fixture.rb", env=installed)
+        run(sys.executable, ROOT / "bindings/tests/test_tls_findings.py", interpreter, "-w",
+            BINDING / "ruby/test/adaptor/tls_findings_fixture.rb", env=installed)
         run(sys.executable, ROOT / "bindings/tests/test_tls_listener_attribution.py", *keep_path, interpreter, "-w",
             BINDING / "ruby/test/adaptor/tls_listener_fixture.rb", env=installed)
         run(sys.executable, ROOT / "bindings/tests/test_tls_inspection.py", *keep_path, interpreter, "-w",

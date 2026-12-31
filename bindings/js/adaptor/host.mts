@@ -13,6 +13,7 @@ import type { RawLogEvidence } from "./logs.mjs";
 import type { RunState } from "./run.mjs";
 import type { Change, OrderedGroup } from "./preview.mjs";
 import type { RawTLSHandshakeProof, RawTLSRolloutVerification, TLSConfiguredInventory, TLSHandshakeProof, TLSRollout, TLSServingPath } from "./tls-rollout.mjs";
+import type { CertificateFinding, SslProfileFinding, UnreadCertificateFile } from "./tls-findings-types.mjs";
 import type { Field, Value } from "./view.mjs";
 
 declare const kind: unique symbol;
@@ -391,6 +392,11 @@ export interface Native {
   verifyTLSRollout(rollout: TLSRollout, inventory: TLSConfiguredInventory, proofs: readonly TLSHandshakeProof[],
     now: bigint): Result<RawTLSRolloutVerification>;
   viewCertificateExpiry(view: ViewHandle): Result<RawCertificateExpiry>;
+  viewCertificateFindings(view: ViewHandle): Result<{
+    readonly certificates: readonly (Omit<CertificateFinding, "expiresUnixNs"> & { readonly expires: RawCertificateTimestamp })[];
+    readonly unread: readonly UnreadCertificateFile[];
+  }>;
+  viewSslProfileFindings(view: ViewHandle): Result<readonly SslProfileFinding[]>;
   viewCheckKind(view: ViewHandle, kind: string): Result<null>;
   viewVariable(view: ViewHandle, at: ObjectIndex, isDefault: boolean): Result<RawVariable>;
   viewVariableRange(view: ViewHandle, at: ObjectIndex): Result<RawVariableRange>;

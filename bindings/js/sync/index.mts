@@ -45,12 +45,13 @@ export {
   InDoubtError, IntegrityError, InternalError, InvalidError, InvalidRangeError, Key, LostRaceError, MissingInputError,
   NotFoundError, NotLoadedError, ObservedObject, PartialError, Pending, RefusedError, StaleError,
   UnauthenticatedError, UnavailableError, UnknownBigipError, UnsupportedError, View, WaitTimeoutError, isBigipError,
-  certificateExpiryInventory, isRetryable, verifyTLSRollout,
+  certificateExpiryInventory, certificateFindings, isRetryable, sslProfileFindings, verifyTLSRollout,
 } from "../adaptor/index.mjs";
 export type {
   Activation, AdoptOptions, AnyBigipError, AttemptRecord, BigipErrorFields, BlockedPreview, Change, ConvergeOptions,
   CertificateExpiryInventory, CertificateExpiryState, CertificateFileExpiry, CertificateInventoryRefusal,
-  CertificateUnreadReason, Credential, Delivery, DeviceRef, Edits, ErrorClass, ErrorKind, Field, FieldInput, FieldPath, FieldRecord,
+  CertificateUnreadReason, CertificateFinding, CertificateFindings, SslCipherSetting, SslProfileFinding,
+  UnreadCertificateFile, Credential, Delivery, DeviceRef, Edits, ErrorClass, ErrorKind, Field, FieldInput, FieldPath, FieldRecord,
   FixtureAnswer, InPlaceOwner, IrreversibleStep, KeptLoadOptions, KeyRecord, LastAttempt, LoadOptions, LoadScope, NativeDetail, ObservedObjectRecord,
   PersistenceCount, PersistenceQuery,
   OperationRef, OrderedGroup, Preview, PreviewWarning, ReadyPreview, RelinquishOptions, RequestIdentity, RetryAdvice,
