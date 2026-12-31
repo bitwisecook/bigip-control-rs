@@ -149,3 +149,23 @@ ordered estate steps.
   peer and check the serving path before publication on the GTM writer.
   See [ConfigSync preview](../../../go-api/adaptor/native/Estate.html#PreviewConfigSync)
   and the [grouped design](../../../docs/design/checkout-workload.md#add-an-ha-pair).
+
+## Stream a verified encrypted UCS
+
+Use a `native.EncryptedUCSRequest` containing the reviewed physical member ID,
+TMOS version and build, and the acknowledged archive basename, size and
+SHA-256 digest. Pass a private staging `io.Writer` and an explicit byte ceiling.
+
+```go
+receipt, err := device.DownloadEncryptedUCS(ctx, request, maxBytes, staging)
+if err != nil {
+    return err
+}
+// Publish the private output after closing it successfully.
+_ = receipt
+```
+
+A staging writer with `Flush() error` is flushed after verification.
+Use the context to cancel between writes. Dispose of private staging on
+failure and use the returned receipt to identify the verified bytes. See the
+[Adaptor transfer contract](../../../docs/design/api/adaptor.md#stream-a-verified-encrypted-ucs).

@@ -5956,12 +5956,27 @@ source = "crates/control/src/blocking.rs"
 fixture = "crates/control/tests/device_files.rs"
 manual = "docs/design/api/adaptor.html#stream-a-verified-encrypted-ucs"
 
+[parity_contract.bindings.c]
+symbol = "bigip_device_download_encrypted_ucs / bigip_ucs_receipt_get_info / bigip_ucs_receipt_free"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/adaptor/adaptor_test.c"
+manual = "bindings/c/docs/index.html#stream-a-verified-encrypted-ucs"
+
+[parity_contract.bindings.cpp]
+symbol = "adaptor::Device::download_encrypted_ucs"
+source = "bindings/cpp/bigip/control.hpp"
+fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
+manual = "bindings/cpp/docs/index.html#stream-a-verified-encrypted-ucs"
+
+[parity_contract.bindings.go]
+symbol = "Device.DownloadEncryptedUCS"
+source = "bindings/go/adaptor/native/ucs_download.go"
+fixture = "bindings/go/adaptor/native/ucs_download_test.go"
+manual = "bindings/go/docs/getting-started.html#stream-a-verified-encrypted-ucs"
+
 [parity_contract.open]
 python = "Expose the verified stream to a caller-owned staged writer through the native binding."
-go = "Expose the verified stream to an io.Writer through the native binding."
 tcl = "Expose the verified stream to a staged Tcl channel through the native binding."
-c = "Expose a checked staged byte callback and the verified receipt through the shared ABI."
-cpp = "Expose the native staged stream and its verified receipt."
 ruby = "Expose the verified stream to a staged Ruby IO through the native binding."
 java = "Expose the verified stream to a staged output through JNI."
 kotlin = "Expose the verified stream to a staged output through the native binding."

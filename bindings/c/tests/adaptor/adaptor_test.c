@@ -15,6 +15,7 @@
 #include <string.h>
 #include <pthread.h>
 #include <time.h>
+#include "../../../tests/encrypted_ucs_fixture.h"
 
 static const char POOL[] = "/P/checkout";
 static const char WEB1[] = "/P/web1:8443";
@@ -2092,7 +2093,126 @@ static void a_database_variable_has_its_own_type(void) {
     bigip_connection_free(file);
 }
 
+static bool ucs_stream_reply(void *context, const bigip_rest_message *request, bigip_rest_answer *answer) {
+    assert(strcmp(request->method, "GET") == 0);
+    const char *range = NULL;
+    char range_text[64];
+    for (size_t index = 0; index < request->header_count; index++) {
+        const bigip_rest_header header = request->headers[index];
+        const char *key = "content-range";
+        if (header.name.length == strlen(key) && memcmp(header.name.data, key, header.name.length) == 0) {
+            assert(range == NULL && header.value.length < sizeof range_text);
+            memcpy(range_text, header.value.data, header.value.length);
+            range_text[header.value.length] = '\0';
+            range = range_text;
+        }
+    }
+    UcsStreamReply reply;
+    ucs_fixture_read(context, request->target, range, &reply);
+    return bigip_rest_answer_set_status(answer, 200) &&
+           (!reply.range || bigip_rest_answer_add_header(answer, "Content-Range", reply.range)) &&
+           bigip_rest_answer_add_body(answer, reply.body, reply.size);
+}
+
+typedef struct {
+    pthread_t caller;
+    unsigned writes;
+    unsigned flushes;
+    bool refuse;
+} UcsStage;
+
+static bool ucs_stage_write(void *context, bigip_bytes part) {
+    UcsStage *stage = context;
+    assert(pthread_equal(stage->caller, pthread_self()));
+    if (stage->writes++ == 0) {
+        assert(part.length == UCS_TEST_FIRST && memcmp(part.data, UCS_TEST_BODY, part.length) == 0);
+    } else {
+        assert(stage->writes == 2 && part.length == 5);
+    }
+    return !stage->refuse;
+}
+
+static bool ucs_stage_flush(void *context) {
+    UcsStage *stage = context;
+    assert(pthread_equal(stage->caller, pthread_self()));
+    assert(stage->writes == 2);
+    ++stage->flushes;
+    return true;
+}
+
+static bigip_bytes ucs_text(const char *text) {
+    return (bigip_bytes){(const uint8_t *)text, strlen(text)};
+}
+
+static void streamed_encrypted_ucs_checks_c_staging_and_receipt(void) {
+    UcsStreamFixture fixture = {0};
+    const bigip_exchange *exchange = bigip_exchange_new(ucs_stream_reply, &fixture, NULL, NULL);
+    assert(exchange);
+    bigip_exchange_set_verifies_tls(exchange, true);
+    bigip_connection *base = driver_connection(exchange);
+    bigip_connection *login = NULL;
+    assert(bigip_connection_with_account(base, "ucs-reader", &login, NULL) == BIGIP_SUCCEEDED);
+    bigip_exchange_free(exchange);
+    bigip_connection_free(base);
+    bigip_drivers *drivers = bigip_drivers_new();
+    add_driver(drivers, "east-a", login, bigip_driver_rest);
+    bigip_adaptor *adaptor = open_drivers(drivers, NULL);
+    bigip_device *device = device_of(adaptor);
+    const bigip_encrypted_ucs_request request = {
+        {ucs_text(UCS_TEST_MEMBER), ucs_text(UCS_TEST_VERSION), ucs_text(UCS_TEST_BUILD)},
+        "reviewed.ucs", UCS_TEST_SHA256, UCS_TEST_SIZE,
+    };
+    UcsStage stage = {.caller = pthread_self()};
+    const bigip_ucs_writer writer = {&stage, ucs_stage_write, ucs_stage_flush};
+    bigip_ucs_receipt *receipt = NULL;
+    bigip_error *error = NULL;
+
+    assert(bigip_device_download_encrypted_ucs(device, &request, UCS_TEST_SIZE, &writer, NULL,
+                                                NULL, &error) == BIGIP_FAILED);
+    expect_code(error, "bigip.c.argument");
+    bigip_ucs_writer incomplete = writer;
+    incomplete.flush = NULL;
+    assert(bigip_device_download_encrypted_ucs(device, &request, UCS_TEST_SIZE, &incomplete, NULL,
+                                                &receipt, &error) == BIGIP_FAILED);
+    assert(receipt == NULL && fixture.downloads == 0);
+    expect_code(error, "bigip.c.argument");
+
+    bigip_call *call = bigip_call_new(5000);
+    assert(bigip_device_download_encrypted_ucs(device, &request, UCS_TEST_SIZE, &writer, call,
+                                                &receipt, NULL) == BIGIP_SUCCEEDED);
+    bigip_call_free(call);
+    bigip_ucs_receipt_info info;
+    assert(bigip_ucs_receipt_get_info(receipt, &info));
+    assert(info.size == UCS_TEST_SIZE && info.sha256.length == 64);
+    assert(memcmp(info.sha256.data, UCS_TEST_SHA256, 64) == 0);
+    assert(info.device.member.length == strlen(UCS_TEST_MEMBER));
+    assert(memcmp(info.device.member.data, UCS_TEST_MEMBER, info.device.member.length) == 0);
+    assert(fixture.downloads == 2 && stage.writes == 2 && stage.flushes == 1);
+
+    fixture.downloads = stage.writes = stage.flushes = 0;
+    stage.refuse = true;
+    bigip_ucs_receipt *failed = receipt;
+    assert(bigip_device_download_encrypted_ucs(device, &request, UCS_TEST_SIZE, &writer, NULL,
+                                                &failed, &error) == BIGIP_FAILED);
+    assert(failed == NULL && fixture.downloads == 1 && stage.writes == 1 && stage.flushes == 0);
+    expect_code(error, "bigip.file.sink");
+
+    fixture.downloads = stage.writes = 0;
+    stage.refuse = false;
+    fixture.changed = true;
+    assert(bigip_device_download_encrypted_ucs(device, &request, UCS_TEST_SIZE, &writer, NULL,
+                                                &failed, &error) == BIGIP_FAILED);
+    assert(failed == NULL && fixture.downloads == 2 && stage.writes == 2 && stage.flushes == 0);
+    expect_code(error, "bigip.file.digest");
+
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    assert(bigip_ucs_receipt_get_info(receipt, &info) && info.size == UCS_TEST_SIZE);
+    bigip_ucs_receipt_free(receipt);
+}
+
 int main(void) {
+    streamed_encrypted_ucs_checks_c_staging_and_receipt();
     the_library_refuses_headers_of_another_version();
     private_authorities_need_a_certificate_and_verification();
     a_load_gives_a_typed_view();

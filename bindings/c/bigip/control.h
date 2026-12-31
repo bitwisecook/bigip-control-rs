@@ -530,6 +530,51 @@ void bigip_run_statuses_free(bigip_run_statuses *statuses);
 void bigip_device_free(bigip_device *device);
 const char *bigip_device_authority(const bigip_device *device);
 /**
+ * A reviewed encrypted UCS and the expected REST member. */
+typedef struct {
+    bigip_read_device device;
+    const char *name; /**< NUL-terminated UCS basename in the catalogue area. */
+    const char *sha256; /**< Reviewed NUL-terminated SHA-256 digest in hexadecimal. */
+    uint64_t size; /**< Reviewed file length. */
+} bigip_encrypted_ucs_request;
+
+/** Caller-owned staging callbacks. Return false to stop; no receipt is returned.
+ *  The write callback accepts the whole span on success. Its bytes are borrowed
+ *  until it returns. Use flush to check completion of the staged output. */
+typedef struct {
+    void *context;
+    bool (*write)(void *context, bigip_bytes part);
+    bool (*flush)(void *context);
+} bigip_ucs_writer;
+
+/** Owns the evidence of a complete encrypted UCS download. */
+typedef struct bigip_ucs_receipt bigip_ucs_receipt;
+
+/** Borrowed receipt fields. Each span remains valid until receipt disposal. */
+typedef struct {
+    bigip_read_device device;
+    uint64_t size;
+    bigip_bytes sha256;
+} bigip_ucs_receipt_info;
+
+/**
+ * Streams an existing encrypted UCS to private staging on the verified REST
+ * session. The caller publishes only after getting a receipt, and discards
+ * any unverified bytes on failure. The writer callbacks run synchronously
+ * on the calling thread, even with a call budget. They must return and may
+ * not unwind across this interface. The input spans, strings and context
+ * remain live until the call returns. No callback or byte span is retained.
+ */
+bigip_result bigip_device_download_encrypted_ucs(const bigip_device *device,
+    const bigip_encrypted_ucs_request *request, uint64_t max_bytes, const bigip_ucs_writer *writer,
+    const bigip_call *call, bigip_ucs_receipt **out, bigip_error **error);
+
+/** Lends the verified receipt fields. */
+bool bigip_ucs_receipt_get_info(const bigip_ucs_receipt *receipt, bigip_ucs_receipt_info *out);
+/** Frees the local receipt. */
+void bigip_ucs_receipt_free(bigip_ucs_receipt *receipt);
+
+/**
  * The key of an object of a catalogue kind, such as `ltm/pool`. The name of the only object of its
  * kind is empty. No I/O.
  */

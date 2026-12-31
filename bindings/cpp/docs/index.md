@@ -607,3 +607,18 @@ Put query parameters after `--`, as `NAME=VALUE` pairs. The program prints the
 HTTP status, all the headers and the original bytes of the body.
 
 <!-- example: source bindings/cpp/examples/driver/inspect_rest.cpp -->
+
+## Stream a verified encrypted UCS
+
+Construct a `bigip::adaptor::EncryptedUcsRequest` with the reviewed physical
+member ID, TMOS version and build, and the acknowledged archive basename,
+size and SHA-256 digest. Supply a private staging stream with a byte ceiling.
+
+```cpp
+const auto receipt = device.download_encrypted_ucs(request, max_bytes, staging, call);
+```
+
+Publish staging once this call returns the verified receipt and the caller has
+finished closing the output. Dispose of staging if a
+`bigip::error` or stream failure occurs. See the [Adaptor transfer
+contract](../../../docs/design/api/adaptor.md#stream-a-verified-encrypted-ucs).
