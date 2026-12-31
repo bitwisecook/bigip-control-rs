@@ -380,6 +380,25 @@ The observation owns its query and physical member identity, with an exact
 a member change throws `bigip::integrity_error`. Pass a `bigip::Call` to
 cancel the wait. [Shared persistence contract](../../protocol/docs/connection-sample.md#count-scoped-persistence-records)
 
+## Find workload associations
+
+Call `Estate::workload_associations` with a `WorkloadId` to look up its objects,
+or with an `AssociationObject` to find workloads related to an
+authority-qualified `Key`. A part key preserves the parent, so two members
+with the same name in different pools remain distinct.
+
+Pass an `AssociationResolver` lambda that returns a collection of
+`AssociationSource` values. It executes on the calling thread and can check
+`AssociationProgress::active()` while it reads names, descriptions or a
+registry. A resolver exception is nested in the typed SDK exception. The
+returned `AssociationReport` owns the original selector, source observations,
+keys and strings.
+
+Each source reports its revision, any coverage gap, and its own relationships.
+A partial source with no rows can have an unknown revision. Distinct definite
+relationships can coexist. An ambiguous row instead carries its own reason.
+The report gives evidence for navigation and never grants write authority.
+
 ## Read RRD history
 
 Use a connected REST driver with access to the device utility. The request names

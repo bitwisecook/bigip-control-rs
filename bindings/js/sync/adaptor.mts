@@ -9,6 +9,7 @@ import { nativeDrivers, nativeSettings } from "../adaptor/drivers.mjs";
 import { statusesOf } from "../adaptor/run.mjs";
 import type { RunStatus, SyncOptions } from "../adaptor/run.mjs";
 import { made, onlyLibrary } from "../internal.mjs";
+import { SyncConnectedEstate } from "../adaptor/association.mjs";
 import { deviceOf } from "./device.mjs";
 import type { Device } from "./device.mjs";
 import type { Drivers, SyncDriverOptions } from "./drivers.mjs";
@@ -46,6 +47,9 @@ export class Adaptor implements Disposable {
     return block(options, (sync, call) => native().adaptorOpen(sync, call, list, options?.journal ?? null, ...settings),
       handle => new Adaptor(made, new Opened(handle)), OPEN_NAMES);
   }
+
+  /** The connected estate across this adaptor's authorities. No I/O. */
+  estate(): SyncConnectedEstate { return new SyncConnectedEstate(made, this.#open); }
 
   /** The device of an authority. No I/O. */
   device(authority: string): Device {

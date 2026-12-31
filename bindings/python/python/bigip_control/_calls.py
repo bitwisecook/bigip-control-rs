@@ -60,8 +60,15 @@ def settle(future: asyncio.Future[Any], ok: bool, value: Any) -> None:
         future.set_exception(value)
 
 
-def call(function: Callable[..., Any], *arguments: Any, caller: bool = False) -> Any:
+def call(
+    function: Callable[..., Any],
+    *arguments: Any,
+    caller: bool = False,
+    active: Callable[[], bool] | None = None,
+) -> Any:
     """Calls a function of the program from a thread of the core."""
+    if active is not None and not active():
+        raise concurrent.futures.CancelledError
     loop: asyncio.AbstractEventLoop | None = getattr(_local, "loop", None)
     if loop is None:
         result = function(*arguments)
@@ -74,7 +81,7 @@ def call(function: Callable[..., Any], *arguments: Any, caller: bool = False) ->
         return _on_loop(loop, function, arguments)
     result = function(*arguments)
     if inspect.isawaitable(result):
-        return _wait(loop, asyncio.run_coroutine_threadsafe(_await(result), loop))
+        return _wait(loop, asyncio.run_coroutine_threadsafe(_await(result), loop), active)
     return result
 
 
@@ -112,12 +119,21 @@ def _on_loop(
     return _wait(loop, done)
 
 
-def _wait(loop: asyncio.AbstractEventLoop, done: concurrent.futures.Future[Any]) -> Any:
+def _wait(
+    loop: asyncio.AbstractEventLoop,
+    done: concurrent.futures.Future[Any],
+    active: Callable[[], bool] | None = None,
+) -> Any:
     # A loop that closes never runs the call, so the thread of the core stops waiting.
     while True:
+        if active is not None and not active():
+            done.cancel()
+            raise concurrent.futures.CancelledError
         try:
             return done.result(timeout=_TICK)
         except concurrent.futures.TimeoutError:
+            if done.done():
+                return done.result()
             if loop.is_closed():
                 done.cancel()
                 raise RuntimeError("the event loop of the call closed") from None

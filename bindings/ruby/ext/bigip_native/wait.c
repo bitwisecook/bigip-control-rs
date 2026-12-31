@@ -33,6 +33,18 @@ wait_body(void *data)
                                               &input->provider, call, (bigip_rrd_archive **) &self->out, &self->error);
         break;
     }
+    case OP_WORKLOAD_ASSOCIATIONS: {
+        const association_input *input = self->b;
+        bigip_estate *estate = NULL;
+        self->result = bigip_estate_open(self->a, NULL, 0, &estate, &self->error);
+        if (self->result == BIGIP_SUCCEEDED) {
+            self->result = bigip_estate_workload_associations(
+                estate, &input->lookup, &input->resolver, call,
+                (bigip_association_report **) &self->out, &self->error);
+        }
+        bigip_estate_free(estate);
+        break;
+    }
     case OP_STATISTICS: {
         const statistics_input *input = self->b;
         self->result = bigip_device_statistics(self->a, input->view, input->kind, call,
@@ -161,6 +173,7 @@ free_output(int op, void *out)
     case OP_INVENTORY_SET_SNAPSHOT: case OP_INVENTORY_SNAPSHOT: bigip_inventory_snapshot_free(out); break;
     case OP_INVENTORY_SCAN: case OP_INVENTORY_SEARCH: bigip_inventory_scan_free(out); break;
     case OP_INVENTORY_PAGE: bigip_inventory_page_free(out); break;
+    case OP_WORKLOAD_ASSOCIATIONS: bigip_association_report_free(out); break;
     case OP_STATISTICS: case OP_PERSISTENCE_COUNT: case OP_IDENTITY: case OP_ACCESS: case OP_INVOKE: case OP_INVOKE_DRIVERS:
         bigip_text_free(out); break;
     case OP_QUALIFY: bigip_preview_free(out); break;

@@ -28,4 +28,8 @@ bigip_result bigip_go_tls_observe_serving(const bigip_tls_rollout_request *reque
     const bigip_tls_serving_path *path, const char *endpoint, bigip_bytes roots, uint64_t timeout,
     uintptr_t handle, bigip_tls_serving_receipt **out, bigip_error **error);
 
+/* Calls one estate lookup with a Go-owned association resolver handle. */
+bigip_result bigip_go_workload_associations(const bigip_estate *estate, const bigip_association_lookup *lookup,
+    uintptr_t handle, const bigip_call *call, bigip_association_report **report, bigip_error **error);
+
 #endif

@@ -283,6 +283,11 @@ def c_package(package, scratch, env):
         for test in ("adaptor/adaptor_test", "model/kinds_test", "secret/secrets_test", "transport/driver_test"):
             build(f"tests/{test}.{extension}")
             run(binary, env=offline_env if test == "transport/driver_test" else env)
+        run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
+            "-Wall", "-Wextra", "-Werror", "-I", native / "include",
+            BINDING / folder / f"tests/adaptor/workload_association_test.{extension}",
+            library, *native_links, "-o", binary)
+        run(binary, env=offline_env)
         build(f"tests/errors/errors_test.{extension}")
         check_error_table(folder, binary, env=env)
         build(f"tests/driver/error_matrix.{extension}")
@@ -438,6 +443,7 @@ def java_package(package, scratch, env):
         BINDING / "java/test/driver/TlsListenerTest.java",
         BINDING / "java/test/model/KindsTest.java",
         BINDING / "java/test/adaptor/RrdArchiveTest.java",
+        BINDING / "java/test/adaptor/WorkloadAssociationsTest.java",
         BINDING / "java/test/adaptor/OnboardingTest.java",
         BINDING / "java/test/adaptor/EstateStageTest.java",
         BINDING / "java/test/model/LinksTest.java", BINDING / "java/test/model/VariablesTest.java",
@@ -460,6 +466,7 @@ def java_package(package, scratch, env):
     run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", "--serving", *client, "TlsServingTest", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py", *client, "TcpEvidenceTest", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_tls_listener_attribution.py", *client, "TlsListenerTest", env=env)
+    run(java_executable, *java[1:], "WorkloadAssociationsTest", env=offline_env)
     run(*java, "OnboardingTest", env=env)
     run(*java, "EstateStageTest", env=env)
     run(*java, "KindsTest", env=env)
@@ -570,6 +577,7 @@ def kotlin_package(package, scratch, env):
         Path(java_executable).resolve(), *java[1:], "TcpEvidenceTestKt", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_tls_listener_attribution.py",
         Path(java_executable).resolve(), *java[1:], "TlsListenerTestKt", env=env)
+    run(java_executable, *java[1:], "WorkloadAssociationsTestKt", env=dict(env, PATH=""))
     run(*java, "OnboardingTestKt", env=env)
     run(*java, "EstateStageTestKt", env=env)
     run(*java, "KindsTestKt", env=env)
@@ -661,6 +669,10 @@ def swift_package(package, scratch, env):
                  cwd=consumer, env=swift_env, capture=True)
     assert "Application checkout" in estate and "Stage 2 promotion" in estate, estate
     assert "no driver for this authority" in estate, estate
+    run("swift", "build", "--product", "WorkloadLookup", cwd=consumer, env=swift_env)
+    bin_path = run("swift", "build", "--show-bin-path", cwd=consumer, env=swift_env, capture=True).strip()
+    observed = run(Path(bin_path) / "WorkloadLookup", cwd=consumer, env=dict(swift_env, PATH=""), capture=True)
+    assert observed.strip() == "registry r7 /Tenant/checkout", observed
     client = root / "swift/Tests/ErrorMatrix"
     run("swift", "build", cwd=client, env=swift_env)
     check_fault_table("swift", swift_executable(client, "ErrorMatrix"), env=swift_env)
@@ -766,6 +778,8 @@ console.log(invoke({json.dumps(REQUEST)}));"""
             ROOT / "fixtures/tls/www.crt", env=dict(env, PATH=""))
         run(Path(node_executable).resolve(), BINDING / "wasm/test/adaptor/tls-listener.mjs", entry, browser,
             ROOT / "fixtures/tls/www.crt", env=dict(env, PATH=""))
+        run(Path(node_executable).resolve(), BINDING / "wasm/test/estate/workload-associations.mjs", entry, browser,
+            env=dict(env, PATH=""))
         run("node", BINDING / "wasm/test/adaptor/commit.mjs", entry, env=env)
         run("node", BINDING / "wasm/test/adaptor/as3-workload.mjs", entry, env=env)
         native_sdk = scratch / "unpacked-js/consumer/node_modules/bigip-control/dist/sync/index.mjs"
@@ -1001,6 +1015,11 @@ def ruby_package(package, scratch, env):
             BINDING / "ruby/test/transport/tls_inspection_fixture.rb", env=installed)
         run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", *keep_path, "--serving",
             executable, "-w", BINDING / "ruby/test/transport/tls_serving_fixture.rb", env=installed)
+        association = BINDING / "ruby/test/adaptor/workload_association_test.rb"
+        if system_ruby:
+            run(executable, "-w", "-e", 'ENV["PATH"] = ""; load ARGV.shift', association, env=installed)
+        else:
+            run(Path(executable).resolve(), "-w", association, env=dict(installed, PATH=""))
         run(ruby, "-w", BINDING / "ruby/test/transport/driver_test.rb", env=installed)
         run(sys.executable, ROOT / "bindings/tests/test_tmsh_change.py", "--", ruby, "-w",
             BINDING / "ruby/test/driver/tmsh_change_test.rb", env=installed)

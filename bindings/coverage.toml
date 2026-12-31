@@ -7667,22 +7667,80 @@ rust = "rust:blocking::Estate::workload_associations"
 scope = "Resolve workloads and authority-qualified objects in both directions with per-source revision, coverage and ambiguous candidates. Association evidence grants no write authority."
 owner = "SDK observation integration"
 
-[parity_contract.open]
-c = "Bind the resolver and attributed lookup receipt in the native C ABI."
-cpp = "Expose typed workload and object selectors with a native resolver."
-go = "Expose context-aware lookup and attributed matches."
-python = "Expose blocking and async lookup with typed results."
-swift = "Expose the qualified keys and resolver as native Swift types."
-javascript = "Expose the native callback and typed lookup receipt."
-typescript = "Expose typed selectors and scoped association evidence."
-java = "Expose qualified keys and asynchronous resolver through JNI."
-kotlin = "Expose a suspending lookup with attributed matches."
-ruby = "Expose the native resolver and attributed lookup."
-tcl = "Expose a resolver command prefix and typed association dictionaries."
-wasm = "Expose offline snapshot lookup and explicit host-supplied evidence."
-
 [parity_contract.bindings.rust]
 symbol = "Estate::workload_associations and Estate::workload_associations_async"
 source = "crates/control/src/adaptor/estate.rs"
 fixture = "crates/control/tests/workload_association.rs"
 manual = "docs/design/checkout-workload.html#find-workload-associations"
+
+[parity_contract.bindings.c]
+symbol = "bigip_estate_workload_associations"
+source = "bindings/c/bigip/association.h"
+fixture = "bindings/c/tests/adaptor/workload_association_test.c"
+manual = "bindings/c/docs/index.html#find-workload-associations"
+
+[parity_contract.bindings.cpp]
+symbol = "Estate::workload_associations"
+source = "bindings/cpp/bigip/estate.hpp"
+fixture = "bindings/cpp/tests/adaptor/workload_association_test.cpp"
+manual = "bindings/cpp/docs/index.html#find-workload-associations"
+
+[parity_contract.bindings.go]
+symbol = "Estate.WorkloadAssociations"
+source = "bindings/go/adaptor/native/association.go"
+fixture = "bindings/go/adaptor/native/association_test.go"
+manual = "bindings/go/docs/reference/adaptor/native.html#find-workload-associations"
+
+[parity_contract.bindings.python]
+symbol = "Estate.workload_associations and AsyncEstate.workload_associations"
+source = "bindings/python/src/association.rs"
+fixture = "bindings/python/tests/adaptor/test_association.py"
+manual = "bindings/python/docs/reference/adaptor/index.html#find-workload-associations"
+
+[parity_contract.bindings.javascript]
+symbol = "ConnectedEstate.workloadAssociations"
+source = "bindings/js/adaptor/association.mts"
+fixture = "bindings/js/test/adaptor/association.test.mjs"
+manual = "bindings/js/README.html#find-workload-associations"
+
+[parity_contract.bindings.typescript]
+symbol = "ConnectedEstate.workloadAssociations"
+source = "bindings/js/adaptor/association.mts"
+fixture = "bindings/js/test/adaptor/association.types.mts"
+manual = "bindings/js/typescript.html#find-workload-associations"
+
+[parity_contract.bindings.ruby]
+symbol = "ConnectedEstate#workload_associations"
+source = "bindings/ruby/lib/bigip/adaptor/association.rb"
+fixture = "bindings/ruby/test/adaptor/workload_association_test.rb"
+manual = "bindings/ruby/docs/adaptor.html#find-workload-associations"
+
+[parity_contract.bindings.tcl]
+symbol = "ConnectedEstate workload_associations"
+source = "bindings/tcl/adaptor/association.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-workload-associations.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/adaptor.html#find-workload-associations"
+
+[parity_contract.bindings.java]
+symbol = "CheckedEstate.workloadAssociations and AsyncEstate.workloadAssociations"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/AsyncEstate.java"
+fixture = "bindings/java/test/adaptor/WorkloadAssociationsTest.java"
+manual = "bindings/java/docs/estate-stages.html#find-workload-associations"
+
+[parity_contract.bindings.kotlin]
+symbol = "CheckedEstate.workloadAssociations"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/CheckedEstate.kt"
+fixture = "bindings/kotlin/test/adaptor/WorkloadAssociationsTest.kt"
+manual = "bindings/kotlin/docs/estate-stages.html#find-workload-associations"
+
+[parity_contract.bindings.swift]
+symbol = "CheckedEstate.workloadAssociations"
+source = "bindings/swift/Sources/BigipEstate/CheckedEstate.swift"
+fixture = "bindings/swift/Tests/BigipEstateTests/WorkloadAssociationTests.swift"
+manual = "swift-api/documentation/bigipestate/checkedestate/workloadassociations(_:resolver:)/index.html"
+
+[parity_contract.bindings.wasm]
+symbol = "AssociationEstate.workloadAssociations and WorkloadAssociationIndex.workloadAssociations"
+source = "bindings/js/browser-association.mts"
+fixture = "bindings/wasm/test/estate/workload-associations.mjs"
+manual = "bindings/wasm/README.html#find-workload-associations"

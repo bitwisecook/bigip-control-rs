@@ -69,3 +69,14 @@ bigip_result bigip_go_tls_observe_serving(const bigip_tls_rollout_request *reque
     return bigip_tls_observe_serving(request, path, endpoint, roots, timeout, inspect_tls,
         (void *)handle, out, error);
 }
+
+static bool observe_associations(void *context, const bigip_association_lookup *lookup,
+                                 bigip_association_answer *answer) {
+    return bigipGoWorkloadAssociations((uintptr_t)context, (bigip_association_lookup *)lookup, answer);
+}
+
+bigip_result bigip_go_workload_associations(const bigip_estate *estate, const bigip_association_lookup *lookup,
+    uintptr_t handle, const bigip_call *call, bigip_association_report **report, bigip_error **error) {
+    const bigip_association_resolver resolver = {(void *)handle, observe_associations};
+    return bigip_estate_workload_associations(estate, lookup, &resolver, call, report, error);
+}

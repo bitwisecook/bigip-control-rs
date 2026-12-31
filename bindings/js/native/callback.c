@@ -11,6 +11,7 @@
  * can come after the environment closes.
  */
 typedef struct slot slot;
+typedef struct association_reply association_reply;
 
 typedef struct {
     pthread_mutex_t lock;
@@ -40,7 +41,7 @@ static hub *hub_of(napi_env env) {
 }
 
 /* A function of the program: an exchange (DRIVER), a resolver or a credentials function. */
-enum { DRIVER = 1, RESOLVER, CREDENTIALS, RRD_ARCHIVE, TLS_INSPECTION };
+enum { DRIVER = 1, RESOLVER, CREDENTIALS, RRD_ARCHIVE, TLS_INSPECTION, ASSOCIATION };
 enum { RRD_ORIGIN = 1, RRD_OPEN, RRD_READ, RRD_RECEIPT, RRD_CLOSE };
 
 typedef struct {
@@ -126,6 +127,7 @@ struct slot {
     bigip_secret_answer *secret;
     int archive_phase;
     archive_reply *archive;
+    association_reply *association;
     pthread_mutex_t lock;
     pthread_cond_t changed;
     enum { S_WAITS, S_ANSWERED, S_FAILED } state;
@@ -166,7 +168,7 @@ static void finalize_slot(napi_env env, void *data, void *hint) {
     (void)env;
     (void)hint;
     slot *self = data;
-    if (self->archive_phase != 0) slot_end(self, false);
+    if (self->archive_phase != 0 || self->association != NULL) slot_end(self, false);
     slot_release(self);
 }
 
@@ -249,6 +251,8 @@ static void deliver(napi_env env, napi_value function, slot *self) {
             slot_end(self, false);
             return;
         }
+    } else if (self->callback->kind == ASSOCIATION) {
+        count = 1;
     } else {
         count = 2;
         args[1] = lookup_value(env, self->lookup);
@@ -443,6 +447,7 @@ static callback *new_callback(napi_env env, napi_value function, int kind, bool 
     const char *const names[] = {
         "", "bigip-control exchange", "bigip-control resolver", "bigip-control credentials",
         "bigip-control RRD archive", "bigip-control TLS inspection",
+        "bigip-control workload association",
     };
     if (napi_create_string_utf8(env, names[kind], NAPI_AUTO_LENGTH, &name) != napi_ok ||
         napi_create_reference(env, function, 1, &self->function) != napi_ok ||

@@ -214,6 +214,34 @@ impl AsyncAdaptor {
     }
 }
 
+/// A native estate for asynchronous lookups across the adaptor's authorities.
+#[pyclass(frozen, module = "bigip_control._native", name = "AsyncEstate")]
+pub(crate) struct AsyncEstate(blocking::Estate);
+
+#[pymethods]
+impl AsyncEstate {
+    #[new]
+    fn new(adaptor: &AsyncAdaptor) -> Self {
+        Self(blocking::Estate::new(adaptor.0.clone(), Vec::new()))
+    }
+
+    /// Looks up an object or workload. The resolver may be a sync function or a coroutine.
+    fn workload_associations<'py>(
+        &self,
+        py: Python<'py>,
+        lookup: &Bound<'py, PyAny>,
+        resolver: Py<PyAny>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let lookup = crate::association::lookup(lookup)?;
+        let estate = self.0.clone();
+        spawn(
+            py,
+            move |call| Ok(crate::association::resolve(&estate, call, lookup, resolver)),
+            crate::association::result,
+        )
+    }
+}
+
 /// The device of an authority in the async form.
 #[pyclass(frozen, module = "bigip_control._native", name = "AsyncDevice")]
 pub(crate) struct AsyncDevice(blocking::Device);
@@ -1072,6 +1100,7 @@ impl AsyncOutcome {
 
 pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<AsyncAdaptor>()?;
+    module.add_class::<AsyncEstate>()?;
     module.add_class::<AsyncDevice>()?;
     module.add_class::<AsyncTransaction>()?;
     module.add_class::<AsyncRun>()?;

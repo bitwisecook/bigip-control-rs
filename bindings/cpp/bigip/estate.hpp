@@ -4,6 +4,7 @@
 #ifndef TCL_LSP_BIGIP_BINDING_ESTATE_HPP
 #define TCL_LSP_BIGIP_BINDING_ESTATE_HPP
 
+#include "association.hpp"
 #include "control.hpp"
 #include "../../c/bigip/estate.h"
 
@@ -228,6 +229,26 @@ public:
             return bigip_estate_open(adaptor.adaptor_.get(), native.data(), native.size(), &estate, error);
         });
         return Estate(estate);
+    }
+
+    /** Resolves a workload or a native object in this estate without granting ownership.
+     * Invokes the resolver synchronously and returns an owned report. A resolver exception is
+     * nested in the typed SDK error.
+     */
+    AssociationReport workload_associations(const AssociationLookup &lookup,
+                                             const AssociationResolver &resolver,
+                                             const Call &call = Call::none()) const {
+        detail::NativeValues values;
+        const auto input = detail::association_lookup(values, lookup);
+        detail::AssociationCallback context{resolver};
+        const bigip_association_resolver callbacks{&context, detail::AssociationCallback::observe};
+        bigip_association_report *report = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_estate_workload_associations(estate_.get(), &input, &callbacks,
+                                                      call.native(), &report, error);
+        });
+        const detail::Owned<bigip_association_report, bigip_association_report_free> owned(report);
+        return detail::association_report(owned.get());
     }
 
     /** Starts a draft for the named stage and its ordered authorities. No I/O. */

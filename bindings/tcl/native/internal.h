@@ -34,7 +34,7 @@ typedef int Tcl_Size;
 
 #define STATE_KEY "bigip::adaptor"
 
-typedef enum { ADAPTOR, DEVICE, TRANSACTION, RUN, PREPARED, OUTCOME, FIXTURE, CONNECTION, DRIVER, VIEW, BASH_DRIVER, LOG_READER, INVENTORY_SNAPSHOT, INVENTORY_SCAN, INVENTORY_CURSOR, INVENTORY_SET } Type;
+typedef enum { ADAPTOR, DEVICE, TRANSACTION, RUN, PREPARED, OUTCOME, FIXTURE, CONNECTION, DRIVER, VIEW, BASH_DRIVER, LOG_READER, INVENTORY_SNAPSHOT, INVENTORY_SCAN, INVENTORY_CURSOR, INVENTORY_SET, ESTATE } Type;
 
 typedef struct Handle {
     Type type;
@@ -279,6 +279,8 @@ int cmd_key(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_load_kept(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_rrd_archive(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_connected_estate(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_workload_associations(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_statistics(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_persistence_count(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_transaction(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

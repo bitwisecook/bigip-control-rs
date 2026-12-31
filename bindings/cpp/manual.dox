@@ -41,6 +41,14 @@
  * includes the C header of its layer. The examples are in folders with the same names as
  * the layers.
  *
+ * @section cpp_workload_associations Find workload associations
+ *
+ * @ref bigip::Estate::workload_associations takes a WorkloadId or an AssociationObject and a
+ * caller-provided resolver. It runs the resolver on the caller's thread and returns owned
+ * source observations with revisions, partial coverage and reasons for ambiguous matches.
+ * Use @ref bigip::AssociationProgress::active to check the call budget. Resolver exceptions
+ * are nested inside the typed SDK error. The lookup grants no write authority.
+ *
  * @section cpp_compose_drivers Compose drivers for one authority
  *
  * Give the adaptor one driver for each authority. The ordered driver selects the route.

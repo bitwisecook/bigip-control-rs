@@ -3,6 +3,7 @@
 
 //! BIG-IP operations for a browser.
 
+mod association;
 mod certificate_expiry;
 mod connection_lookup;
 mod front;
@@ -15,6 +16,8 @@ use bigip_control::Report;
 use wasm_bindgen::prelude::*;
 
 pub use connection_lookup::{lookup_connections, persistence_count};
+pub use association::{NativeAssociationIndex, verify_workload_associations};
+
 pub use front::{
     NativeAdaptor, NativeDevice, NativeDriver, NativeDrivers, NativeFixture, NativeInventoryCursor,
     NativeInventoryPage, NativeInventoryScan, NativeKey, NativeOutcome, NativeProjectedSnapshot,

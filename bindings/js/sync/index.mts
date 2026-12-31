@@ -119,3 +119,9 @@ export type { TLSHandshakeReceipt, TLSHandshakeReview, TLSHandshakeSelection, TL
 
 export { reviewTLSListener } from "../driver/tls-listener-receipt.mjs";
 export type { TLSListenerBinding, TLSListenerReceipt, TLSListenerReview, TLSListenerSelection } from "../driver/tls-listener-receipt.mjs";
+
+export { SyncConnectedEstate as ConnectedEstate } from "../adaptor/association.mjs";
+export type {
+  AssociationLookup, AssociationObject, AssociationReport, AssociationSource,
+  SyncAssociationResolver as AssociationResolver, WorkloadAssociation, WorkloadId,
+} from "../adaptor/association.mjs";

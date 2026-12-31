@@ -6,6 +6,7 @@ require_relative "../transport/connection"
 require_relative "../driver/drivers"
 require_relative "providers"
 require_relative "device"
+require_relative "association"
 require_relative "key"
 require_relative "../model/kinds"
 require_relative "view"
@@ -24,7 +25,7 @@ module BigIP
   # through its registered driver. A Device retains the adaptor and its native state.
   #
   # A blocking SDK call waits on the caller thread. Other Ruby threads can run
-  # while it waits. Exchange, resolver and credential callbacks run in Ruby
+  # while it waits. Exchange, secret resolver and credential callbacks run in Ruby
   # threads managed by the binding. A +timeout:+ is in seconds. If the wait ends
   # after admission, the run can still finish.
   #
@@ -40,6 +41,8 @@ module BigIP
   #
   # * {BigIP::Adaptor::Device}[rdoc-ref:BigIP::Device] selects a source.
   #   Its key identifies one object as a {BigIP::Adaptor::Key}[rdoc-ref:BigIP::Key].
+  # * {BigIP::Adaptor::ConnectedEstate}[rdoc-ref:BigIP::ConnectedEstate] scopes
+  #   workload association lookups across the registered authorities.
   # * {BigIP::Adaptor::View}[rdoc-ref:BigIP::View] and
   #   {BigIP::Adaptor::Observation}[rdoc-ref:BigIP::Observation] hold the evidence from a load.
   # * {BigIP::Adaptor::Transaction}[rdoc-ref:BigIP::Transaction],
@@ -75,6 +78,9 @@ module BigIP
   # {Read a saved listener}[link:../bindings/ruby/docs/getting-started.html#read-a-saved-listener-and-tls-association]
   # for the command and fixture.
   class Adaptor
+    # BigIP::ConnectedEstate returned by #estate.
+    ConnectedEstate = BigIP::ConnectedEstate
+
     # BigIP::Device returned by #device.
     Device = BigIP::Device
     # Selector for Device#persistence_count.
@@ -141,6 +147,12 @@ module BigIP
     # Use Error#code to read the stable code.
     def device(authority)
       native_device(authority.to_s)
+    end
+
+    # Returns a ConnectedEstate scoped to the registered device authorities.
+    # Creating the handle makes no device request.
+    def estate
+      ConnectedEstate.new { |lookup, resolver, timeout| native_workload_associations(lookup, resolver, timeout) }
     end
 
     # Looks up one Run by its run ID. It waits for the journal and makes no

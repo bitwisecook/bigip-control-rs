@@ -20,6 +20,7 @@ from bigip_control._native import (
 from bigip_control._native import (
     Access,
     Allocations,
+    AsyncEstate,
     ArchiveDriver,
     BaselineReadiness,
     LicenseStatus,
@@ -105,6 +106,7 @@ __all__ = [
     "ArchiveDriver",
     "AsyncAdaptor",
     "AsyncDevice",
+    "AsyncEstate",
     "AsyncOutcome",
     "AsyncPrepared",
     "AsyncRun",

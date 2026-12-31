@@ -29,7 +29,7 @@ enum {
     OP_FIND_RUN, OP_RUN_FOR_REQUEST,
     OP_WORKLOAD_STATUS, OP_READINESS, OP_LICENSE, OP_FIRST_CONTACT, OP_NETWORK, OP_SOFTWARE,
     OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE, OP_RRD_HISTORY, OP_RRD_ARCHIVE,
-    OP_TLS_HANDSHAKE, OP_TLS_SERVING, OP_TLS_IO, OP_HTTP_PROBE
+    OP_TLS_HANDSHAKE, OP_TLS_SERVING, OP_TLS_IO, OP_HTTP_PROBE, OP_ASSOCIATION
 };
 
 /*
@@ -65,6 +65,8 @@ typedef struct {
     bigip_rest_inventory_request *inventory_requests;
     size_t inventory_count;
     bigip_inventory_scope *inventory_scopes;
+    bigip_association_lookup association_lookup;
+    callback *association_resolver;
     /* OP_LOAD */
     bigip_load_options load;
     uint64_t max_age_ms;
@@ -165,6 +167,16 @@ static void execute(job *self) {
         self->result =
             bigip_adaptor_open(self->drivers, providers, call, (bigip_adaptor **)&self->out, error);
         bigip_providers_free(providers);
+        break;
+    }
+    case OP_ASSOCIATION: {
+        bigip_estate *estate = NULL;
+        self->result = bigip_estate_open(subject, NULL, 0, &estate, error);
+        if (self->result != BIGIP_SUCCEEDED) break;
+        const bigip_association_resolver resolver = {self->association_resolver, observe_association};
+        self->result = bigip_estate_workload_associations(estate, &self->association_lookup, &resolver, call,
+                                                         (bigip_association_report **)&self->out, error);
+        bigip_estate_free(estate);
         break;
     }
     case OP_RRD_ARCHIVE: {
@@ -382,6 +394,11 @@ static void job_free(napi_env env, job *self) {
     if (gives_text(self->op)) bigip_text_free(self->out);
     if (self->op == OP_RRD_HISTORY) bigip_rrd_sample_free(self->out);
     if (self->archive_provider != NULL) library_release(self->archive_provider);
+    if (self->association_resolver != NULL) library_release(self->association_resolver);
+    if (self->op == OP_ASSOCIATION) {
+        bigip_key_free((bigip_key *)self->association_lookup.object.key);
+        bigip_association_report_free(self->out);
+    }
     if (self->op == OP_RRD_ARCHIVE) bigip_rrd_archive_free(self->out);
     if (self->op == OP_INVENTORY_SNAPSHOT) bigip_inventory_snapshot_free(self->out);
     if (self->op == OP_INVENTORY_SET) bigip_inventory_set_free(self->out);
@@ -426,6 +443,11 @@ static napi_value job_value(napi_env env, job *self) {
     }
     switch (self->op) {
     case OP_OPEN: value = wrap(env, H_ADAPTOR, out); break;
+    case OP_ASSOCIATION:
+        value = association_report_value(env, out);
+        bigip_association_report_free(out);
+        if (value == NULL) return pair(env, refusal_value(env, "the native association lookup has no result"), NULL);
+        break;
     case OP_RRD_ARCHIVE:
         value = archive_value(env, out);
         bigip_rrd_archive_free(out);

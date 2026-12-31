@@ -38,6 +38,7 @@
 #include <string.h>
 #include <unistd.h>
 #include "bigip.h"
+#include "bigip/association.h"
 
 /* Memory for the arguments of one call. The GC frees it if a conversion raises. */
 typedef struct {
@@ -77,7 +78,8 @@ typedef struct exchange {
 enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_TX_COMPARE, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_OUTCOME, OP_RUN_STOP, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
-    OP_ADOPT, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_IDENTITY, OP_ACCESS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SET, OP_INVENTORY_SET_REFRESH, OP_INVENTORY_SET_SNAPSHOT, OP_INVENTORY_SCAN, OP_INVENTORY_SEARCH, OP_INVENTORY_PAGE, OP_RRD_ARCHIVE
+    OP_ADOPT, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_IDENTITY, OP_ACCESS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SET, OP_INVENTORY_SET_REFRESH, OP_INVENTORY_SET_SNAPSHOT, OP_INVENTORY_SCAN, OP_INVENTORY_SEARCH, OP_INVENTORY_PAGE, OP_RRD_ARCHIVE,
+    OP_WORKLOAD_ASSOCIATIONS
 };
 
 typedef struct {
@@ -93,6 +95,13 @@ typedef struct {
 } rrd_archive_input;
 
 VALUE device_rrd_archive(VALUE self, VALUE expected, VALUE dataset, VALUE max_bytes, VALUE provider, VALUE timeout);
+
+typedef struct {
+    bigip_association_lookup lookup;
+    bigip_association_resolver resolver;
+} association_input;
+
+VALUE adaptor_workload_associations(VALUE self, VALUE lookup, VALUE resolver, VALUE timeout);
 
 /* The input of an adoption. */
 typedef struct {

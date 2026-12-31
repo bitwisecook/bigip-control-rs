@@ -11,6 +11,38 @@ with `adaptor.estate()`. The estate shares the adaptor's drivers and journal.
 Name the authorities in switch order. They can switch at different times.
 This API opens an estate without a DNS traffic switch.
 
+## Find workload associations
+
+Use the connected estate to find the objects for a workload or the workloads
+associated with an authority-qualified object. The resolver suspends in the
+caller's coroutine scope and returns one observation for each source.
+
+```kotlin
+import io.github.bitwisecook.bigip.kotlin.adaptor.WorkloadAssociations.Match
+import io.github.bitwisecook.bigip.kotlin.adaptor.WorkloadAssociations.ObjectId
+import io.github.bitwisecook.bigip.kotlin.adaptor.WorkloadAssociations.Source
+import io.github.bitwisecook.bigip.kotlin.adaptor.WorkloadAssociations.WorkloadId
+import kotlinx.coroutines.withTimeout
+
+val workload = WorkloadId("registry", "checkout")
+val objectId = ObjectId("east", adaptor.device("east").key("ltm/pool", "/Tenant/checkout"))
+val source = Source("registry", listOf(Match(workload, objectId)), revision = "r7")
+adaptor.estate().use { estate ->
+    val report = withTimeout(1_000) {
+        estate.workloadAssociations(workload) { selected ->
+            check(selected == workload)
+            listOf(source)
+        }
+    }
+    println(report.sources)
+}
+```
+
+Pass `objectId` for the reverse lookup and return only matches for that
+object. Use `partialReason` for incomplete coverage, `ambiguity` for a
+candidate, and an empty list for no source coverage. Cancelling the call
+cancels the resolver coroutine. The resulting evidence grants no write authority.
+
 ## Preview and prepare
 
 Creating an estate stage and copying unsubmitted device drafts into it are

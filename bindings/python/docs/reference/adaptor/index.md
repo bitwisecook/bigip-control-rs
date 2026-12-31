@@ -54,6 +54,34 @@ rule. Neither parse reads or changes a device.
 Follow [the onboarding design](../../../../../docs/design/device-onboarding.md#follow-the-declaration-into-native-objects)
 and review the connected prerequisites before drafting an onboarding change.
 
+## Find workload associations
+
+Use `Estate.workload_associations` to find objects for a provider-qualified
+workload or workloads for an authority-qualified key. Select a child key to
+keep its parent in the query, for example when looking up a pool member.
+
+```python
+from bigip_control import Estate
+from bigip_control.application.association import WorkloadId
+
+report = Estate(adaptor).workload_associations(
+    WorkloadId("registry", "checkout"), observe_registry, timeout=2
+)
+```
+
+The resolver receives the exact selector and returns an attributed
+`AssociationSource` for each consulted registry, naming rule or description
+reader. The report retains the original selector, source revisions, partial
+coverage and any ambiguity reasons. Multiple definite matches can coexist.
+A partial source with no rows may lack a revision. The lookup grants no write
+authority.
+
+For asyncio, use `await AsyncEstate(async_adaptor).workload_associations(lookup,
+observe_registry)`. A coroutine resolver runs on the event loop and an
+ordinary callable runs on a worker. Cancellation of the lookup cancels a
+pending coroutine and discards late results from an ordinary callable.
+Resolver failures retain the original exception as their cause.
+
 ## Plan onboarding and workloads
 
 `device.first_contact_password(current, replacement, request_id)` drafts an expired management

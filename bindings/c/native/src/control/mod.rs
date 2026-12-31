@@ -13,6 +13,7 @@
 mod abi;
 mod account;
 mod adaptor;
+mod association;
 mod call;
 mod claim;
 mod connection;

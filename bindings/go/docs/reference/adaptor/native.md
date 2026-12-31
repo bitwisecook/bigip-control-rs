@@ -217,6 +217,33 @@ stable request ID. Reuse that request after an uncertain result to recover
 by readback. `ConfigSyncStatus` reads the persisted record. The operation
 requires a durable journal and a qualified shared software build.
 
+### Find workload associations
+
+Use `Estate.WorkloadAssociations` with `native.LookupWorkload` to find
+objects linked to a provider-qualified workload, or `native.LookupObject`
+to find workloads linked to a native key on one estate authority. Use a
+part key to retain the parent when looking up a pool member.
+
+```go
+lookup := native.LookupWorkload(native.WorkloadID{
+    Provider: "registry",
+    Name:     "checkout",
+})
+report, err := site.WorkloadAssociations(ctx, lookup, observeRegistry)
+```
+
+Supply an `AssociationResolver` such as `observeRegistry` to read your
+registry, naming rules, or observed object descriptions. It receives the
+exact lookup and the caller's context. Honour the context to stop provider
+I/O. Cancellation releases the SDK wait even if a resolver returns later.
+Resolver failures retain their cause for `errors.Is` and `errors.As`.
+
+The report owns the original selector and source observations. Each source
+has its own revision and optional partial-coverage reason. A partial source
+with no rows may lack a revision. Each row has an optional ambiguity
+reason. Multiple definite matches are possible. Association evidence gives
+navigation context without granting write authority.
+
 ### Review and commit an estate stage
 
 `estate.Stage(options)` creates a stage for existing transaction drafts.

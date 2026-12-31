@@ -202,3 +202,31 @@ static napi_value invoke(napi_env env, napi_callback_info info) {
     bigip_text_free(reply);
     return pair(env, NULL, value);
 }
+
+/* adaptorWorkloadAssociations(sync, call, adaptor, by, selectorParts, dispatch) */
+static napi_value adaptor_workload_associations(napi_env env, napi_callback_info info) {
+    ARGS(6)
+    bool sync;
+    wait_call *call;
+    uint32_t by;
+    napi_value parts[2];
+    if (!form_of(env, args, &sync, &call) || !association_tuple(env, args[4], 2, parts)) return NULL;
+    if (napi_get_value_uint32(env, args[3], &by) != napi_ok ||
+        (by != BIGIP_ASSOCIATION_BY_WORKLOAD && by != BIGIP_ASSOCIATION_BY_OBJECT)) {
+        napi_throw_type_error(env, NULL, "expected a workload association selector");
+        return NULL;
+    }
+    job *self = new_job(env, OP_ASSOCIATION, args[2], H_ADAPTOR);
+    if (self == NULL) return NULL;
+    self->call = wait_call_retain(call);
+    self->association_lookup.by = by;
+    const bool selected = by == BIGIP_ASSOCIATION_BY_WORKLOAD
+        ? association_workload_arg(env, parts, &self->texts, &self->association_lookup.workload)
+        : association_object_arg(env, parts, &self->texts, &self->association_lookup.object);
+    if (selected) self->association_resolver = new_callback(env, args[5], ASSOCIATION, sync);
+    if (self->association_resolver == NULL) {
+        job_free(env, self);
+        return NULL;
+    }
+    return run_job(env, self, sync);
+}

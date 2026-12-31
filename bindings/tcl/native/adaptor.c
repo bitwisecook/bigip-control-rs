@@ -341,6 +341,8 @@ static const Entry ENTRIES[] = {
     {"object_pair", cmd_object_pair, 4, "view ref view ref"},
     {"object_variable", cmd_object_variable, 3, "view ref part"},
     {"rrd_archive", cmd_rrd_archive, 6, "device origin dataset max_bytes provider timeout"},
+    {"connected_estate", cmd_connected_estate, 1, "adaptor"},
+    {"workload_associations", cmd_workload_associations, 4, "estate lookup resolver timeout"},
     {"statistics", cmd_statistics, 4, "device view kind timeout"},
     {"persistence_count", cmd_persistence_count, 3, "device query timeout"},
     {"transaction", cmd_transaction, 2, "device requestId"},

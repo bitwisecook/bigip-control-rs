@@ -1,6 +1,7 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
+from asyncio import Future
 from collections.abc import Awaitable, Callable, Iterable, Iterator, Mapping, Sequence
 from enum import Enum
 from datetime import datetime
@@ -8,6 +9,9 @@ from ipaddress import IPv4Address, IPv6Address
 from os import PathLike
 from typing import Any, Generic, Literal, Protocol, Self, TypeVar, overload
 
+from bigip_control.application.association import (
+    AssociationLookup, AssociationReport, AssociationResolver, AsyncAssociationResolver,
+)
 from bigip_control.driver import CachedDriver, ListDriver
 from bigip_control.transport import Exchange as ProgramExchange
 from bigip_control.errors import (
@@ -810,6 +814,9 @@ class Estate:
         *,
         serving: list[ServingPath] | None = None,
     ) -> None: ...
+    def workload_associations(
+        self, lookup: AssociationLookup, resolver: AssociationResolver, *, timeout: float | None = None,
+    ) -> AssociationReport: ...
     def load(
         self,
         kind: Kinds | None = None,
@@ -1124,6 +1131,12 @@ class AsyncDevice:
     ) -> list[Claim]: ...
     def claims(self, keys: Sequence[Key[Object]]) -> list[Claim | None]: ...
     def relinquish(self, keys: Sequence[Key[Object]], *, owner: str, actor: str, approval: str) -> list[Claim]: ...
+
+class AsyncEstate:
+    def __init__(self, adaptor: AsyncAdaptor) -> None: ...
+    def workload_associations(
+        self, lookup: AssociationLookup, resolver: AssociationResolver | AsyncAssociationResolver,
+    ) -> Future[AssociationReport]: ...
 
 class AsyncAdaptor:
     """The async form of ``Adaptor``, for asyncio. A driver, a source or a resolver can be async."""

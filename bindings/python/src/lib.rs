@@ -5,6 +5,7 @@ use pyo3::prelude::*;
 
 mod adaptor;
 mod aio;
+mod association;
 mod call;
 mod connection;
 mod device;

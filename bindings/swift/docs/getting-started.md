@@ -161,6 +161,19 @@ to finish. For grouped writes, peer convergence and DNS publication, follow
 the [deployment rehearsal](../../../docs/guides/estate-deployment.md) in a
 binding with an estate executor.
 
+## Find workload associations
+
+Use the connected estate and a suspending resolver to look up a workload's
+objects or an object's workloads. Each source supplies its own revision,
+matches and coverage. The SDK preserves partial coverage and ambiguous
+matches in the typed result.
+
+The [native estate reference](../../../swift-api/documentation/bigipestate/index.html)
+describes the resolver contract and cancellation. The
+[WorkloadLookup consumer](../Examples/Consumer/Sources/WorkloadLookup/main.swift)
+exercises both directions. From the consumer package, run
+`swift run WorkloadLookup` and expect `registry r7 /Tenant/checkout`.
+
 <a id="checked-estate-stage"></a>
 
 ## Rehearse a checked estate stage

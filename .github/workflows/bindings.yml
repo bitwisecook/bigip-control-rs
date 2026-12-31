@@ -580,6 +580,7 @@ jobs:
         run: |
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
           python tools/ruby_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
+          ruby -w -I bindings/ruby/lib bindings/ruby/test/adaptor/workload_association_test.rb
           ruby -I bindings/ruby/lib bindings/ruby/test/model/types_test.rb
           ruby -I bindings/ruby/lib bindings/ruby/test/adaptor/drivers_test.rb --name "/explicit_and_legacy|cached_reads|composed_drivers/"
           ruby -I bindings/ruby/lib bindings/ruby/test/driver/declared_test.rb
@@ -617,6 +618,7 @@ jobs:
         run: |
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
           python tools/ruby_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
+          ruby -w -I bindings/ruby/lib bindings/ruby/test/adaptor/workload_association_test.rb
           ruby -I bindings/ruby/lib bindings/ruby/test/model/types_test.rb
           ruby -I bindings/ruby/lib bindings/ruby/test/adaptor/drivers_test.rb --name "/explicit_and_legacy|cached_reads|composed_drivers/"
           ruby -I bindings/ruby/lib bindings/ruby/test/driver/declared_test.rb
@@ -654,6 +656,7 @@ jobs:
         run: |
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
           python tools/ruby_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
+          ruby -w -I bindings/ruby/lib bindings/ruby/test/adaptor/workload_association_test.rb
           ruby -I bindings/ruby/lib bindings/ruby/test/estate/estate_test.rb fixtures/estate/checkout-rehearsal.json
           ruby -I bindings/ruby/lib bindings/ruby/test/application/application_test.rb fixtures/estate/checkout-two-site-release.json
           python bindings/tests/test_rest_fixture.py -- ruby -I bindings/ruby/lib bindings/ruby/test/driver/rest_fixture_test.rb

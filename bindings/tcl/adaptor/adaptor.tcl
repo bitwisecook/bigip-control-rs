@@ -5,6 +5,7 @@
 oo::class create ::bigip::adaptor::Adaptor {
     superclass ::bigip::adaptor::Handle
     variable devices
+    variable estate
 
     # Opens an adaptor. The drivers dictionary maps each authority to one driver or composition.
     # A legacy list keeps its ordering. A live list can contain REST and tmsh drivers with tmctl
@@ -37,6 +38,14 @@ oo::class create ::bigip::adaptor::Adaptor {
             dict set devices $authority [my own ::bigip::adaptor::Device [my Native device $authority]]
         }
         return [dict get $devices $authority]
+    }
+
+    # A connected estate scoped to the registered device authorities. No I/O.
+    method estate {} {
+        if {![info exists estate] || ![info object isa object $estate]} {
+            set estate [my own ::bigip::adaptor::ConnectedEstate [my Native connected_estate]]
+        }
+        return $estate
     }
 
     # Finds a run by its ID, from this or another process.

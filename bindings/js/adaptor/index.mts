@@ -61,3 +61,9 @@ export type { LogBatch, LogEvidence, LogKind, LogOrigin, LogReader } from "./log
 
 export { observeTLSServing, tlsServingTrustRevision } from "./tls-serving.mjs";
 export type { TLSServingAttribution, TLSServingOptions } from "./tls-serving.mjs";
+
+export { ConnectedEstate } from "./association.mjs";
+export type {
+  AssociationLookup, AssociationObject, AssociationReport, AssociationResolver,
+  AssociationSource, WorkloadAssociation, WorkloadId,
+} from "./association.mjs";
