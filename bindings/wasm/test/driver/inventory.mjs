@@ -77,6 +77,26 @@ await assert.rejects(run([[versionPath, "denied", 403]]),
 await assert.rejects(run([[versionPath, () => new Response(new Uint8Array(16 * 1024 * 1024 + 1))]]),
   matches("bigip.inventory.budget"));
 
+const logProfileKind = "security/log/profile";
+const logProfilesPath = "/mgmt/tm/security/log/profile?%24select=builtIn%2CfullPath%2Cgeneration%2Cname%2Cpartition"
+  + "&%24filter=partition%20eq%20Common&%24top=4&%24skip=0";
+const logProfiles = await run([
+  [versionPath, version],
+  [memberPath, member],
+  [logProfilesPath, `{"kind":"tm:security:log:profile:profilecollectionstate","totalItems":3,"items":[
+    {"name":"system","fullPath":"/Common/system","partition":"Common","generation":9007199254740993,"builtIn":"enabled"},
+    {"name":"unread","fullPath":"/Common/unread","partition":"Common","generation":13},
+    {"name":"user","fullPath":"/Common/user","partition":"Common","generation":14,"builtIn":"disabled"}
+  ]}`],
+  [versionPath, version],
+  [memberPath, member],
+], { ...selection, kind: logProfileKind, fields: ["built-in"], pageSize: 4, maxRows: 4 });
+assert.deepEqual(logProfiles.observations.map(row => row.classification), [
+  { kind: "system", field: "built-in", source: "rest", revision: 9007199254740993n },
+  { kind: "unknown" },
+  { kind: "user", field: "built-in", source: "rest", revision: 14n },
+]);
+
 const abort = new AbortController();
 await assert.rejects(run([[versionPath, () => { abort.abort(); return new Response(version); }]],
   selection, { signal: abort.signal }), { name: "AbortError" });

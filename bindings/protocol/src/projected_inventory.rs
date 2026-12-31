@@ -50,6 +50,9 @@ struct Row {
     source: String,
     presence: String,
     revision: Option<String>,
+    // This is a derived display value. Imported observations use the marker itself.
+    #[serde(rename = "classification")]
+    _classification: Option<serde::de::IgnoredAny>,
     fields: BTreeMap<Box<str>, Slot>,
     parts: Vec<Json>,
 }

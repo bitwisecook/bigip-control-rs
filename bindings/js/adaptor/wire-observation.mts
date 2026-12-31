@@ -4,7 +4,7 @@
 // Typed copies of observation records from the native protocol and Wasm.
 
 import type { RawKey, RawObject } from "./host.mjs";
-import type { Field, Value } from "./view.mjs";
+import type { Field, ObjectClassification, Value } from "./view.mjs";
 
 type WireValue =
   | { readonly type: "integer"; readonly value: string }
@@ -21,6 +21,7 @@ export interface WireObject {
   readonly source: string;
   readonly presence: RawObject["presence"];
   readonly revision: string | null;
+  readonly classification?: ObjectClassification<string>;
   readonly fields: Readonly<Record<string, WireField>>;
   readonly parts: readonly (readonly [string, WireObject])[];
 }
@@ -41,9 +42,12 @@ function field([name, raw]: [string, WireField]): Field {
   }
 }
 
-export function observation({ key, source, presence, revision, fields, parts }: WireObject): RawObject {
+export function observation({ key, source, presence, revision, classification, fields, parts }: WireObject): RawObject {
   return {
     key, source, presence, revision: revision === null ? null : BigInt(revision),
+    classification: classification && classification.kind !== "unknown"
+      ? { ...classification, revision: classification.revision === null ? null : BigInt(classification.revision) }
+      : { kind: "unknown" },
     fields: Object.entries(fields).map(field), parts: parts.map(([name, part]) => [name, observation(part)]),
   };
 }

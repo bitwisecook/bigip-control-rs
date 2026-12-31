@@ -92,7 +92,7 @@ export type { InventorySearchCriterion, InventorySearchQuery, InventorySearchVal
 export type { InventoryLink, InventoryLinkReason } from "./driver/inventory.mjs";
 export type { Key, KeyRecord } from "./adaptor/key.mjs";
 export type {
-  Field, FieldRecord, ObservedObject, ObservedObjectRecord, Value, ValueRecord, View, ViewRecord,
+  Field, FieldRecord, ObjectClassification, ObservedObject, ObservedObjectRecord, Value, ValueRecord, View, ViewRecord,
 } from "./adaptor/view.mjs";
 
 /** Management drivers that the browser package has. */

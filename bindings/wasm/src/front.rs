@@ -26,7 +26,10 @@ use bigip_control::inventory::{
 use bigip_control::stats::{Facet, Reading, SourceId};
 use bigip_control::transport::{Connection, file::Bytes};
 use bigip_control::{Call, Class, Desired, Error, Kind, ObjectRef, Problem, Read, Value, View};
-use bigip_control_protocol::{observation::observation_out, projected_inventory::read_document};
+use bigip_control_protocol::{
+    observation::{observation_out, observation_with_classification},
+    projected_inventory::read_document,
+};
 use serde_json::{Value as Json, json};
 use wasm_bindgen::prelude::*;
 
@@ -731,7 +734,7 @@ impl NativeInventoryScan {
         let rows: Vec<_> = page
             .rows
             .iter()
-            .map(|row| observation_out(&row.to_observation()))
+            .map(|row| observation_with_classification(&row.to_observation(), row.classification()))
             .collect();
         Ok(NativeInventoryPage {
             rows: Json::Array(rows).to_string(),

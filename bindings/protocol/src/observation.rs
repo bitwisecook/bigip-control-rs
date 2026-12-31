@@ -3,6 +3,7 @@
 
 //! Typed field values and exact revision numbers for JSON clients.
 
+use bigip_control::inventory::Classification;
 use bigip_control::{FieldState, ObjectRef, Observation, Presence, Value};
 use serde_json::{Map, Value as Json, json};
 
@@ -29,6 +30,34 @@ fn key_out(key: &ObjectRef) -> Json {
 /// Encode the key, presence, source, revision and fields of an observation.
 #[must_use]
 pub fn observation_out(observation: &Observation) -> Json {
+    observation_with_classification(observation, Classification::of(observation))
+}
+
+/// Encode a projected observation with the classification of the pinned row.
+///
+/// The row projection can omit the marker field while retaining its evidence.
+#[must_use]
+pub fn observation_with_classification(
+    observation: &Observation,
+    classification: Classification<'_>,
+) -> Json {
+    let (kind, evidence) = match classification {
+        Classification::System(evidence) => ("system", Some(evidence)),
+        Classification::User(evidence) => ("user", Some(evidence)),
+        _ => ("unknown", None),
+    };
+    let classification = evidence.map_or_else(
+        || json!({"kind": kind}),
+        |evidence| {
+            let provenance = evidence.provenance();
+            json!({
+                "kind": kind,
+                "field": evidence.field(),
+                "source": provenance.source,
+                "revision": provenance.revision.map(|revision| revision.to_string()),
+            })
+        },
+    );
     let fields: Map<String, Json> = observation
         .fields
         .iter()
@@ -54,6 +83,7 @@ pub fn observation_out(observation: &Observation) -> Json {
             Presence::Unknown(_) => "unknown",
         },
         "revision": observation.provenance.revision.map(|r| r.to_string()),
+        "classification": classification,
         "fields": fields,
         "parts": observation
             .parts

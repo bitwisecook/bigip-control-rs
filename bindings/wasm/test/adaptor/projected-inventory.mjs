@@ -131,3 +131,27 @@ wrongDomain.free();
 assert.throws(() => searchInventory(typed, { criteria: [{ type: "address", ip: "unknown" }] }),
   error => JSON.parse(error).code === "bigip.inventory.search");
 typed.free();
+
+const logProfiles = "security/log/profile";
+const classificationCapture = capture(100, [
+  row(logProfiles, "system", "9007199254740993", { "built-in": known("text", "enabled") }),
+  { ...row(logProfiles, "unread", "13", { "built-in": { state: "unread" } }),
+    classification: { kind: "system", field: "built-in", source: "rest", revision: "13" } },
+  row(logProfiles, "user", "14", { "built-in": known("flag", false) }),
+]);
+const classified = NativeProjectedSnapshot.fromDocuments([JSON.stringify(classificationCapture)]);
+const expectedClassifications = [
+  { kind: "system", field: "built-in", source: "rest", revision: 9007199254740993n },
+  { kind: "unknown" },
+  { kind: "user", field: "built-in", source: "rest", revision: 14n },
+];
+assert.deepEqual([...loadedView(classified)].map(row => row.classification), expectedClassifications);
+const classificationScan = classified.scan(logProfiles, "Common", "[]");
+classified.free();
+const classificationPage = classificationScan.page(3);
+const classifiedRows = inventoryRows(classificationPage);
+classificationPage.free();
+classificationScan.free();
+assert.deepEqual(classifiedRows.map(row => row.classification), expectedClassifications);
+assert.ok(classifiedRows.every(row => row.fields.size === 0 && Object.isFrozen(row.classification)));
+assert.equal(classifiedRows[0].toJSON().classification.revision, "9007199254740993");

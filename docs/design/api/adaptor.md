@@ -184,6 +184,12 @@ In Node.js, the async and sync `ObservedObject.classification` values
 use the same discriminated union, with exact `bigint` revisions in known
 classifications and decimal strings in JSON.
 
+The browser SDK uses the same value on hosted REST projections, loaded
+views and local inventory pages. On capture import, the SDK derives the
+classification again from the marker in the supplied observation. The
+import can validate the document's format, and the caller supplies its
+source trust.
+
 The SDK currently uses the explicit `built-in` marker on security log
 profiles. It accepts known Boolean markers or the catalogue's
 `enabled` and `disabled` text values. Other kinds, unread markers,
