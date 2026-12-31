@@ -4,7 +4,7 @@
 use std::{
     collections::VecDeque,
     io::{Read, Write},
-    net::TcpListener,
+    net::{SocketAddr, TcpListener},
     sync::{Arc, Mutex, mpsc},
     time::Duration,
 };
@@ -289,29 +289,7 @@ fn live_listener_attribution(ambiguous: bool) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let destination = listener.local_addr().unwrap();
     let (observed, server_tuple) = mpsc::channel();
-    let server = std::thread::spawn(move || {
-        let (tcp, client) = listener.accept().unwrap();
-        tcp.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
-        tcp.set_write_timeout(Some(Duration::from_secs(3))).unwrap();
-        observed.send((client, destination)).unwrap();
-        let mut tls = rustls::StreamOwned::new(rustls::ServerConnection::new(config).unwrap(), tcp);
-        let mut trigger = [0];
-        tls.read_exact(&mut trigger).unwrap();
-        assert_eq!(trigger, [b'Q']);
-        tls.write_all(b"R").unwrap();
-        tls.flush().unwrap();
-        let mut confirmed = [0];
-        if ambiguous {
-            match tls.read(&mut confirmed) {
-                Ok(0) => {}
-                Err(error) if error.kind() == std::io::ErrorKind::UnexpectedEof => {}
-                other => panic!("the rejected socket remained usable: {other:?}"),
-            }
-        } else {
-            tls.read_exact(&mut confirmed).unwrap();
-            assert_eq!(confirmed, [b'Y']);
-        }
-    });
+    let server = listener_attribution_server(listener, config, observed, ambiguous);
 
     let observation = handshake::with_verified_connection(
         destination,
@@ -391,6 +369,38 @@ fn live_listener_attribution(ambiguous: bool) {
         assert_eq!(observation.unwrap().1.device, expected());
     }
     server.join().unwrap();
+}
+
+fn listener_attribution_server(
+    listener: TcpListener,
+    config: Arc<rustls::ServerConfig>,
+    observed: mpsc::Sender<(SocketAddr, SocketAddr)>,
+    ambiguous: bool,
+) -> std::thread::JoinHandle<()> {
+    let destination = listener.local_addr().unwrap();
+    std::thread::spawn(move || {
+        let (tcp, client) = listener.accept().unwrap();
+        tcp.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
+        tcp.set_write_timeout(Some(Duration::from_secs(3))).unwrap();
+        observed.send((client, destination)).unwrap();
+        let mut tls = rustls::StreamOwned::new(rustls::ServerConnection::new(config).unwrap(), tcp);
+        let mut trigger = [0];
+        tls.read_exact(&mut trigger).unwrap();
+        assert_eq!(trigger, [b'Q']);
+        tls.write_all(b"R").unwrap();
+        tls.flush().unwrap();
+        let mut confirmed = [0];
+        if ambiguous {
+            match tls.read(&mut confirmed) {
+                Ok(0) => {}
+                Err(error) if error.kind() == std::io::ErrorKind::UnexpectedEof => {}
+                other => panic!("the rejected socket remained usable: {other:?}"),
+            }
+        } else {
+            tls.read_exact(&mut confirmed).unwrap();
+            assert_eq!(confirmed, [b'Y']);
+        }
+    })
 }
 
 const GROUP: &str = "/Common/test-traffic-group";
