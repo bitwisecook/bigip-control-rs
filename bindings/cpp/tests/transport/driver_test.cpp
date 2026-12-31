@@ -15,6 +15,7 @@ class Device : public bigip::Exchange {
 public:
     std::function<void()> before_answer = [] {};
     std::uint16_t status = 200;
+    unsigned rrd_reads = 0;
     int lookups = 0;
     bool wrong_origin = false;
     bool verifies = true; // the device is in this process
@@ -30,6 +31,13 @@ public:
         }
         if (request.target == "/mgmt/tm/cm/device") {
             return answer(R"({"items":[{"selfDevice":true,"machineId":"lab"}]})");
+        }
+        if (request.target == "/mgmt/tm/util/bash") {
+            assert(request.method == "POST");
+            const std::string body(request.body.begin(), request.body.end());
+            assert(body.find("rrdtool fetch /var/rrd/throughput AVERAGE --resolution 60") != std::string::npos);
+            ++rrd_reads;
+            return answer(R"({"kind":"tm:util:bash:runstate","commandResult":"tput_bytes_in tput_bytes_out\n1700000040: 0 -nan\n1700000100: 1.5 2\n\n__bigip_shell_status=0\n"})");
         }
         if (request.target == CONNECTION_LOOKUP_TARGET) {
             ++lookups;
@@ -75,6 +83,34 @@ static std::string cookies(const bigip::Driver &driver) {
     return text;
 }
 
+static void check_rrd_history() {
+    const auto device = std::make_shared<Device>();
+    const bigip::RrdQuery query{bigip::RrdDataset::throughput, 1700000000, 1700000110, 60};
+    const auto sample = [&] {
+        const auto driver = bigip::Driver::rest(bigip::transport::Connection::exchange(device));
+        unsigned requests = 0;
+        device->before_answer = [&] { ++requests; };
+        bool refused = false;
+        try {
+            driver.rrd_history({bigip::RrdDataset::throughput, 1700000110, 1700000000, 60});
+        } catch (const bigip::invalid_error &error) {
+            refused = error.code_text() == "bigip.rrd.query";
+        }
+        assert(refused && requests == 0);
+        auto result = driver.rrd_history(query);
+        device->before_answer = [] {};
+        return result;
+    }();
+    assert(device.use_count() == 1 && device->rrd_reads == 1);
+    assert(sample.device.member == "machineId:lab" && sample.device.version == "21.1.0.1");
+    assert(sample.query.dataset == query.dataset && sample.query.start == query.start && sample.query.end == query.end);
+    assert(sample.query.resolution == 60 && sample.read_started_at_ms > 0 && sample.observed_step_seconds == 60);
+    assert(sample.columns[0] == "tput_bytes_in" && sample.columns[1] == "tput_bytes_out");
+    assert(sample.rows.size() == 2 && sample.rows[0].unix_seconds == 1700000040);
+    assert(sample.rows[0].values[0] == 0 && !sample.rows[0].values[1]);
+    assert(sample.rows[1].values[0] == 1.5 && sample.rows[1].values[1] == 2);
+}
+
 static void check_connection_lookup() {
     const auto device = std::make_shared<Device>();
     const auto driver = bigip::Driver::rest(bigip::transport::Connection::exchange(device));
@@ -106,6 +142,7 @@ static void check_connection_lookup() {
 }
 
 int main() {
+    check_rrd_history();
     check_connection_lookup();
     using bigip::transport::Connection;
     static_assert(std::is_abstract_v<bigip::Exchange>);

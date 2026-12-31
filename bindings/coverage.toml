@@ -5933,8 +5933,6 @@ scope = "Read a bounded window from a fixed RRD dataset, verify the physical mem
 owner = "SDK observation integration"
 
 [parity_contract.open]
-c = "Expose the dataset, window, member and owned history rows through the C ABI."
-cpp = "Wrap the native history sample and row ownership."
 go = "Expose history with a context-aware wait and typed timestamped rows."
 java = "Expose typed history and cancellation through JNI."
 kotlin = "Expose typed history through the native JNI binding."
@@ -5951,3 +5949,15 @@ symbol = "RestSamples::rrd_history"
 source = "crates/adaptor/src/stats/rest.rs"
 fixture = "crates/adaptor/src/stats/rest/tests.rs"
 manual = "docs/design/api/adaptor.html#read-rrd-history"
+
+[parity_contract.bindings.c]
+symbol = "bigip_driver_rrd_history"
+source = "bindings/c/bigip/profile.h"
+fixture = "bindings/c/tests/transport/driver_test.c"
+manual = "bindings/c/docs/index.html#read-rrd-history"
+
+[parity_contract.bindings.cpp]
+symbol = "Driver::rrd_history"
+source = "bindings/cpp/bigip/profile.hpp"
+fixture = "bindings/cpp/tests/transport/driver_test.cpp"
+manual = "bindings/cpp/docs/index.html#read-rrd-history"
