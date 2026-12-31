@@ -391,7 +391,7 @@ fn field(object: Object<'_>, key: &str, options: &Options) -> Option<Value> {
         "members" if kind == "ltm pool" => {
             let members: Option<Vec<_>> = object
                 .parts()
-                .map(|member| Endpoint::parse(member.name()?).ok())
+                .map(|member| host_endpoint(member.name()?))
                 .collect();
             Some(json!(members?))
         }
@@ -434,6 +434,13 @@ fn block_names(object: Object<'_>, name: &str) -> Option<Value> {
         .map(|block| block.header.trim().to_owned())
         .collect();
     (complete && !names.is_empty()).then(|| json!(names))
+}
+
+/// An endpoint with an IP address or a host name. A bare object name is neither.
+fn host_endpoint(text: &str) -> Option<Endpoint> {
+    Endpoint::parse(text)
+        .ok()
+        .filter(|endpoint| matches!(endpoint.address, Address::Ip(_) | Address::Fqdn(_)))
 }
 
 fn member_endpoint(member: Object<'_>) -> Option<Endpoint> {

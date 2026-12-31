@@ -21,7 +21,7 @@ impl Endpoint {
     fn parts(&self) -> (Option<&Folder>, String, Option<u32>, Option<u16>) {
         let host = match &self.0.address {
             Address::Ip(ip) => ip.addr.to_string(),
-            Address::Fqdn(name) => name.to_string(),
+            name => name.to_string(),
         };
         (
             self.0.folder.as_ref(),
@@ -67,7 +67,7 @@ impl Endpoint {
         let mut address = self.0.address.clone();
         let scoped_domain = match &mut address {
             Address::Ip(ip) => ip.route_domain.take().map(RouteDomain::new),
-            Address::Fqdn(_) => None,
+            _ => None,
         };
         NativeEndpoint {
             address,
@@ -84,7 +84,7 @@ impl Endpoint {
             Address::Ip(ip) => py
                 .import("ipaddress")?
                 .call_method1("ip_address", (ip.addr.to_string(),)),
-            Address::Fqdn(name) => Ok(PyString::new(py, &name.to_string()).into_any()),
+            name => Ok(PyString::new(py, &name.to_string()).into_any()),
         }
     }
 
@@ -92,7 +92,7 @@ impl Endpoint {
     fn ip<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyAny>>> {
         match &self.0.address {
             Address::Ip(_) => self.address(py).map(Some),
-            Address::Fqdn(_) => Ok(None),
+            _ => Ok(None),
         }
     }
 
@@ -100,7 +100,7 @@ impl Endpoint {
     fn hostname(&self) -> Option<String> {
         match &self.0.address {
             Address::Ip(_) => None,
-            Address::Fqdn(name) => Some(name.to_string()),
+            name => Some(name.to_string()),
         }
     }
 
@@ -108,7 +108,7 @@ impl Endpoint {
     fn route_domain(&self) -> Option<u32> {
         let scoped_domain = match &self.0.address {
             Address::Ip(ip) => ip.route_domain,
-            Address::Fqdn(_) => None,
+            _ => None,
         };
         scoped_domain.or_else(|| self.0.route_domain.as_ref().map(|domain| domain.id))
     }
