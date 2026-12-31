@@ -15,7 +15,7 @@ import type { RunState } from "./run.mjs";
 import type { Change, OrderedGroup } from "./preview.mjs";
 import type { RawTLSHandshakeProof, RawTLSRolloutVerification, TLSConfiguredInventory, TLSHandshakeProof, TLSRollout, TLSServingPath } from "./tls-rollout.mjs";
 import type { CertificateFinding, SslProfileFinding, UnreadCertificateFile } from "./tls-findings-types.mjs";
-import type { Field, Value } from "./view.mjs";
+import type { Field, ObjectClassification, Value } from "./view.mjs";
 
 declare const kind: unique symbol;
 
@@ -71,6 +71,7 @@ export interface RawObject {
   readonly source: string;
   readonly presence: "present" | "absent" | "unknown";
   readonly revision: bigint | null;
+  readonly classification?: ObjectClassification;
   readonly fields: readonly Field[];
   readonly parts: readonly (readonly [string, RawObject])[];
   readonly sources?: readonly (readonly [string, string])[];

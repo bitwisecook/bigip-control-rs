@@ -180,6 +180,9 @@ readable after the view closes. Swift exposes an owned
 `Observation.classification` with marker evidence on the `.system` and
 `.user` cases. Ruby's native observations expose a frozen
 `Observation#classification` with a symbol kind and copied evidence.
+In Node.js, the async and sync `ObservedObject.classification` values
+use the same discriminated union, with exact `bigint` revisions in known
+classifications and decimal strings in JSON.
 
 The SDK currently uses the explicit `built-in` marker on security log
 profiles. It accepts known Boolean markers or the catalogue's

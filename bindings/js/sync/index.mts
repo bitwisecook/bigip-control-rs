@@ -53,7 +53,7 @@ export type {
   CertificateExpiryInventory, CertificateExpiryState, CertificateFileExpiry, CertificateInventoryRefusal,
   CertificateUnreadReason, CertificateFinding, CertificateFindings, SslCipherSetting, SslProfileFinding,
   UnreadCertificateFile, Credential, Delivery, DeviceRef, Edits, ErrorClass, ErrorKind, Field, FieldInput, FieldPath, FieldRecord,
-  FixtureAnswer, InPlaceOwner, IrreversibleStep, KeptLoadOptions, KeyRecord, LastAttempt, LoadOptions, LoadScope, NativeDetail, ObservedObjectRecord,
+  FixtureAnswer, InPlaceOwner, IrreversibleStep, KeptLoadOptions, KeyRecord, LastAttempt, LoadOptions, LoadScope, NativeDetail, ObjectClassification, ObservedObjectRecord,
   PersistenceCount, PersistenceQuery,
   OperationRef, OrderedGroup, Preview, PreviewWarning, ReadyPreview, RelinquishOptions, RequestIdentity, RetryAdvice,
   RunClosure, RunDecision, RunRef, RunReview, RunState, RunStatus, Scalar, SourceDifference, SourceValue,

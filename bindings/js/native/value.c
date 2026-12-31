@@ -164,6 +164,24 @@ static napi_value key_value(napi_env env, const bigip_key *key) {
     return object;
 }
 
+static napi_value classification_value(napi_env env, const bigip_observation *observed) {
+    const bigip_classification classification = bigip_observation_classification(observed);
+    napi_value value;
+    napi_create_object(env, &value);
+    const char *kind = classification.kind == BIGIP_CLASSIFICATION_SYSTEM ? "system"
+        : classification.kind == BIGIP_CLASSIFICATION_USER ? "user" : NULL;
+    set_text(env, value, "kind", kind == NULL ? "unknown" : kind);
+    if (kind != NULL) {
+        set_text(env, value, "field", classification.field);
+        set_text(env, value, "source", classification.source);
+        napi_value revision;
+        if (classification.has_revision) napi_create_bigint_uint64(env, classification.revision, &revision);
+        else napi_get_null(env, &revision);
+        napi_set_named_property(env, value, "revision", revision);
+    }
+    return value;
+}
+
 static napi_value observation_value(napi_env env, const bigip_observation *observed) {
     napi_value object, fields, sources, parts, revision;
     const bigip_key *key = bigip_observation_key(observed);
@@ -176,6 +194,7 @@ static napi_value observation_value(napi_env env, const bigip_observation *obser
     if (bigip_observation_revision(observed, &number)) napi_create_bigint_uint64(env, number, &revision);
     else napi_get_null(env, &revision);
     napi_set_named_property(env, object, "revision", revision);
+    napi_set_named_property(env, object, "classification", classification_value(env, observed));
     const size_t field_count = bigip_observation_field_count(observed);
     const char *own = bigip_observation_source(observed);
     uint32_t given = 0;

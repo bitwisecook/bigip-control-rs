@@ -57,7 +57,7 @@ export type {
 export type { EncryptedUCSOptions, EncryptedUCSReceipt, EncryptedUCSRequest, UCSStaging } from "./ucs-download.mjs";
 export { ObservedObject, View } from "./view.mjs";
 export type {
-  Field, FieldRecord, ObservedObjectRecord, SourceDifference, SourceValue, Value, ValueRecord, ViewRecord,
+  Field, FieldRecord, ObjectClassification, ObservedObjectRecord, SourceDifference, SourceValue, Value, ValueRecord, ViewRecord,
 } from "./view.mjs";
 
 export { openLogReader } from "./node-logs.mjs";

@@ -6697,6 +6697,18 @@ source = "bindings/ruby/lib/bigip/adaptor/view.rb"
 fixture = "bindings/ruby/test/adaptor/classification_test.rb"
 manual = "docs/design/api/adaptor.html#identify-system-objects"
 
+[parity_contract.bindings.javascript]
+symbol = "ObservedObject.classification"
+source = "bindings/js/adaptor/view.mts"
+fixture = "bindings/js/test/adaptor/classification.test.mjs"
+manual = "docs/design/api/adaptor.html#identify-system-objects"
+
+[parity_contract.bindings.typescript]
+symbol = "ObservedObject.classification"
+source = "bindings/js/adaptor/view.mts"
+fixture = "bindings/js/test/adaptor/classification.types.mts"
+manual = "docs/design/api/adaptor.html#identify-system-objects"
+
 [[parity_contract]]
 id = "adaptor.projected-inventory"
 layer = "Adaptor"
