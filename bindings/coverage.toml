@@ -6685,6 +6685,12 @@ source = "bindings/go/adaptor/native/values.go"
 fixture = "bindings/go/adaptor/native/classification_test.go"
 manual = "docs/design/api/adaptor.html#identify-system-objects"
 
+[parity_contract.bindings.swift]
+symbol = "Observation.classification"
+source = "bindings/swift/Sources/BigipAdaptor/Observation.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/ClassificationTests.swift"
+manual = "docs/design/api/adaptor.html#identify-system-objects"
+
 [[parity_contract]]
 id = "adaptor.projected-inventory"
 layer = "Adaptor"
