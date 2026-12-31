@@ -881,6 +881,21 @@ enum class Presence : std::int32_t {
     unknown = -1 /**< No source can tell. */
 };
 
+/** Object classification from observed evidence. */
+enum class ClassificationKind : std::uint32_t {
+    unknown = BIGIP_CLASSIFICATION_UNKNOWN,
+    system = BIGIP_CLASSIFICATION_SYSTEM,
+    user = BIGIP_CLASSIFICATION_USER
+};
+
+/** Classification and marker provenance. The strings borrow the observation. */
+struct Classification {
+    ClassificationKind kind = ClassificationKind::unknown;
+    std::string_view field;
+    std::string_view source;
+    std::optional<std::uint64_t> revision;
+};
+
 /** The facts about one object from one source. Valid while the owning View or RestInventory lives. */
 class Observation {
 public:
@@ -919,6 +934,13 @@ public:
         std::uint64_t revision = 0;
         if (!bigip_observation_revision(observation_, &revision)) return std::nullopt;
         return revision;
+    }
+    /** Returns the observed classification and its source without I/O. */
+    Classification classification() const noexcept {
+        const auto evidence = bigip_observation_classification(observation_);
+        if (!evidence.field) return {};
+        return {static_cast<ClassificationKind>(evidence.kind), evidence.field, evidence.source,
+                evidence.has_revision ? std::optional<std::uint64_t>(evidence.revision) : std::nullopt};
     }
     /** Each field, in name order. */
     std::vector<Field> fields() const {

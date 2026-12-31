@@ -2208,6 +2208,55 @@ static bigip_certificate_expiry *load_certificate_expiry(certificate_reply *repl
     return inventory;
 }
 
+static bool read_log_profiles(void *context, const bigip_rest_message *request,
+                              bigip_rest_answer *answer) {
+    (void)context;
+    const char path[] = "/mgmt/tm/security/log/profile";
+    assert(strcmp(request->method, "GET") == 0 && request->body.length == 0);
+    assert(strncmp(request->target, path, sizeof path - 1) == 0);
+    assert(request->target[sizeof path - 1] == '\0' || request->target[sizeof path - 1] == '?');
+    const char body[] = "{\"items\":["
+        "{\"name\":\"system\",\"partition\":\"Common\",\"fullPath\":\"/Common/system\",\"builtIn\":\"enabled\",\"generation\":12},"
+        "{\"name\":\"user\",\"partition\":\"Common\",\"fullPath\":\"/Common/user\",\"builtIn\":\"disabled\",\"generation\":14},"
+        "{\"name\":\"unread\",\"partition\":\"Common\",\"fullPath\":\"/Common/unread\"}]}";
+    return bigip_rest_answer_set_status(answer, 200) &&
+        bigip_rest_answer_add_body(answer, body, sizeof body - 1);
+}
+
+static void log_profiles_classify_observed_markers(void) {
+    const bigip_exchange *exchange = bigip_exchange_new(read_log_profiles, NULL, NULL, NULL);
+    bigip_adaptor *adaptor = open_driver(exchange, NULL);
+    bigip_exchange_free(exchange);
+    bigip_device *device = device_of(adaptor);
+    const char *const kinds[] = {"security/log/profile"};
+    bigip_load_options options = {.kinds = kinds, .kind_count = 1, .whole = true};
+    bigip_view *view = NULL;
+    assert(bigip_device_load(device, &options, &view, NULL) == BIGIP_SUCCEEDED);
+    const char *const names[] = {"/Common/system", "/Common/user", "/Common/unread"};
+    const bigip_classification_kind expected[] = {
+        BIGIP_CLASSIFICATION_SYSTEM, BIGIP_CLASSIFICATION_USER, BIGIP_CLASSIFICATION_UNKNOWN,
+    };
+    for (size_t i = 0; i < 3; ++i) {
+        bigip_key *key = NULL;
+        assert(bigip_device_key(device, kinds[0], names[i], &key, NULL) == BIGIP_SUCCEEDED);
+        const bigip_observation *observation = bigip_view_get(view, key);
+        assert(observation != NULL);
+        const bigip_classification actual = bigip_observation_classification(observation);
+        assert(actual.kind == expected[i]);
+        if (actual.kind == BIGIP_CLASSIFICATION_UNKNOWN) {
+            assert(actual.field == NULL && actual.source == NULL && !actual.has_revision);
+        } else {
+            assert(strcmp(actual.field, "built-in") == 0 && strcmp(actual.source, "rest") == 0);
+            assert(actual.has_revision && actual.revision == (i == 0 ? 12 : 14));
+        }
+        bigip_key_free(key);
+    }
+    assert(bigip_observation_classification(NULL).kind == BIGIP_CLASSIFICATION_UNKNOWN);
+    bigip_view_free(view);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+}
+
 static void certificate_expiry_preserves_file_state_and_inventory_coverage(void) {
     certificate_reply reply = {0, 200,
         "{\"items\":[{\"name\":\"valid.crt\",\"partition\":\"Common\",\"fullPath\":\"/Common/valid.crt\","
@@ -2382,6 +2431,7 @@ int main(void) {
     an_onboarding_error_gives_no_report_and_shows_no_document();
     onboarding_results_lend_fields_and_keep_json_available();
     certificate_expiry_preserves_file_state_and_inventory_coverage();
+    log_profiles_classify_observed_markers();
     a_transaction_commits_and_reverts();
     a_named_entry_is_added_or_deleted();
     edits_converge_pending_and_a_stored_preview();

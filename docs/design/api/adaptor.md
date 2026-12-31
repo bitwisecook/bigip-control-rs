@@ -172,10 +172,17 @@ return `System`, `User`, or `Unknown`. A classified record carries the
 marker's catalogue field, source and observed revision. A row can return
 the classification even if its displayed fields omit the marker.
 
-The SDK currently uses the explicit `built-in` flag on security log
-profiles. Other kinds, unread markers, defaulted values and conflicting
-sources yield `Unknown`. Object classification does not establish write
-permission or workload ownership.
+The native C, C++ and Go observations expose the same result through
+`bigip_observation_classification`, `Observation::classification()`
+and `Observation.Classification()` respectively. The C and C++ evidence
+strings borrow the observation. Go copies the evidence and keeps it
+readable after the view closes.
+
+The SDK currently uses the explicit `built-in` marker on security log
+profiles. It accepts known Boolean markers or the catalogue's
+`enabled` and `disabled` text values. Other kinds, unread markers,
+defaulted values and conflicting sources yield `Unknown`. Object
+classification does not establish write permission or workload ownership.
 
 ### Refresh selected inventory collections
 

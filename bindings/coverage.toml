@@ -6667,6 +6667,24 @@ source = "crates/adaptor/src/inventory/classification.rs"
 fixture = "crates/adaptor/src/inventory.rs"
 manual = "docs/design/api/adaptor.html#identify-system-objects"
 
+[parity_contract.bindings.c]
+symbol = "bigip_observation_classification"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/adaptor/adaptor_test.c"
+manual = "docs/design/api/adaptor.html#identify-system-objects"
+
+[parity_contract.bindings.cpp]
+symbol = "Observation::classification"
+source = "bindings/cpp/bigip/control.hpp"
+fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
+manual = "docs/design/api/adaptor.html#identify-system-objects"
+
+[parity_contract.bindings.go]
+symbol = "Observation.Classification"
+source = "bindings/go/adaptor/native/values.go"
+fixture = "bindings/go/adaptor/native/classification_test.go"
+manual = "docs/design/api/adaptor.html#identify-system-objects"
+
 [[parity_contract]]
 id = "adaptor.projected-inventory"
 layer = "Adaptor"

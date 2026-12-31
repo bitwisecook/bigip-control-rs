@@ -78,17 +78,23 @@ impl<'a> Classification<'a> {
             return Self::Unknown;
         }
         let Some(FieldState::Known {
-            value: Value::Flag(built_in),
+            value,
             origin: Origin::Explicit,
         }) = record.fields.get(field)
         else {
             return Self::Unknown;
         };
+        let built_in = match value {
+            Value::Flag(built_in) => *built_in,
+            Value::Text(marker) if &**marker == "enabled" => true,
+            Value::Text(marker) if &**marker == "disabled" => false,
+            _ => return Self::Unknown,
+        };
         let evidence = Evidence {
             field,
             provenance: record.source_of(field),
         };
-        if *built_in {
+        if built_in {
             Self::System(evidence)
         } else {
             Self::User(evidence)

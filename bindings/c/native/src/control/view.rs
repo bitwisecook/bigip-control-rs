@@ -7,6 +7,7 @@ use std::collections::BTreeMap;
 use std::ffi::{CString, c_char};
 
 use bigip_control::application::declared::document_view;
+use bigip_control::inventory::Classification;
 use bigip_control::model::{NativeObjects, dynamic, native_objects};
 use bigip_control::{FieldState, ObjectRef, Observation, Presence, Problem};
 use bigip_control_protocol::model::ViewMessage;
@@ -41,6 +42,58 @@ struct FieldHandle {
     _value: OwnedValue,
 }
 
+#[derive(Clone, Copy)]
+#[repr(u32)]
+enum ClassificationKind {
+    Unknown = 0,
+    System = 1,
+    User = 2,
+}
+
+/// Object classification with evidence lent by the observation.
+#[repr(C)]
+pub struct CClassification {
+    kind: ClassificationKind,
+    field: *const c_char,
+    source: *const c_char,
+    revision: u64,
+    has_revision: bool,
+}
+
+struct ClassificationHandle {
+    kind: ClassificationKind,
+    field: CString,
+    source: CString,
+    revision: Option<u64>,
+}
+
+impl ClassificationHandle {
+    fn new(classification: Classification<'_>) -> Option<Self> {
+        let (kind, evidence) = match classification {
+            Classification::System(evidence) => (ClassificationKind::System, evidence),
+            Classification::User(evidence) => (ClassificationKind::User, evidence),
+            _ => return None,
+        };
+        let provenance = evidence.provenance();
+        Some(Self {
+            kind,
+            field: text(evidence.field()),
+            source: text(&provenance.source),
+            revision: provenance.revision,
+        })
+    }
+
+    fn lend(&self) -> CClassification {
+        CClassification {
+            kind: self.kind,
+            field: self.field.as_ptr(),
+            source: self.source.as_ptr(),
+            revision: self.revision.unwrap_or_default(),
+            has_revision: self.revision.is_some(),
+        }
+    }
+}
+
 /// The facts about one object from one source.
 pub struct ObservationHandle {
     key: KeyHandle,
@@ -48,6 +101,7 @@ pub struct ObservationHandle {
     present: bool,
     absent: bool,
     revision: Option<u64>,
+    classification: Option<ClassificationHandle>,
     fields: Vec<FieldHandle>,
     parts: Vec<(CString, ObservationHandle)>,
     /// The source of each field that another driver gave.
@@ -79,6 +133,13 @@ impl FieldHandle {
 
 impl ObservationHandle {
     pub(super) fn new(observation: &Observation) -> Self {
+        Self::with_classification(observation, Classification::of(observation))
+    }
+
+    pub(super) fn with_classification(
+        observation: &Observation,
+        classification: Classification<'_>,
+    ) -> Self {
         let fields = observation
             .fields
             .iter()
@@ -95,6 +156,7 @@ impl ObservationHandle {
             present: observation.presence == Presence::Present,
             absent: observation.presence == Presence::Absent,
             revision: observation.provenance.revision,
+            classification: ClassificationHandle::new(classification),
             fields,
             parts: observation
                 .parts
@@ -535,6 +597,24 @@ pub extern "C" fn bigip_observation_revision(
 }
 
 /// The number of fields.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_observation_classification(
+    observation: Option<&ObservationHandle>,
+) -> CClassification {
+    observation
+        .and_then(|observation| observation.classification.as_ref())
+        .map_or_else(
+            || CClassification {
+                kind: ClassificationKind::Unknown,
+                field: std::ptr::null(),
+                source: std::ptr::null(),
+                revision: 0,
+                has_revision: false,
+            },
+            ClassificationHandle::lend,
+        )
+}
+
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_observation_field_count(observation: Option<&ObservationHandle>) -> usize {
     observation.map_or(0, |o| o.fields.len())

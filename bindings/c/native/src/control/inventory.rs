@@ -855,7 +855,10 @@ pub extern "C" fn bigip_inventory_scan_page(
             let mut observations = Vec::with_capacity(page.rows.len());
             for row in page.rows {
                 call.check()?;
-                observations.push(ObservationHandle::new(&row.to_observation()));
+                observations.push(ObservationHandle::with_classification(
+                    &row.to_observation(),
+                    row.classification(),
+                ));
             }
             call.check()?;
             Ok(InventoryPageHandle {

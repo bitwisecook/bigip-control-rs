@@ -1269,6 +1269,25 @@ const char *bigip_observation_source(const bigip_observation *observation);
 int32_t bigip_observation_presence(const bigip_observation *observation);
 /** Revision of the object, if the source gives one. */
 bool bigip_observation_revision(const bigip_observation *observation, uint64_t *revision);
+/** Object classification from observed evidence. */
+typedef uint32_t bigip_classification_kind;
+enum {
+    BIGIP_CLASSIFICATION_UNKNOWN = 0, /**< The evidence does not establish a class. */
+    BIGIP_CLASSIFICATION_SYSTEM, /**< The marker identifies a system object. */
+    BIGIP_CLASSIFICATION_USER /**< The marker identifies an object outside the system set. */
+};
+
+/** Classification and its evidence. Strings, when present, borrow the observation. */
+typedef struct {
+    bigip_classification_kind kind;
+    const char *field; /**< Catalogue name of the marker, or NULL if unknown. */
+    const char *source; /**< Source of the marker, or NULL if unknown. */
+    uint64_t revision; /**< Observed marker revision, valid if has_revision is true. */
+    bool has_revision;
+} bigip_classification;
+
+/** Classifies an observation without I/O. A NULL observation gives UNKNOWN. */
+bigip_classification bigip_observation_classification(const bigip_observation *observation);
 size_t bigip_observation_field_count(const bigip_observation *observation);
 /** Field by index, in name order, or NULL. */
 const bigip_field *bigip_observation_field_at(const bigip_observation *observation, size_t index);

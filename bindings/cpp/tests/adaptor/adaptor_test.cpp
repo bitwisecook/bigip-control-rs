@@ -951,6 +951,29 @@ static void an_estate_stage_prepares_stops_and_commits() {
     assert(estate.recover() == "[]");
 }
 
+static void log_profile_classification_carries_marker_evidence() {
+    const auto connection = bigip::transport::Connection::exchange([](const bigip::RestMessage &request) -> bigip::RestAnswer {
+        assert(request.method == "GET" && request.target.find("/mgmt/tm/security/log/profile") == 0);
+        return {200, {}, R"({"items":[
+            {"name":"system","partition":"Common","fullPath":"/Common/system","builtIn":"enabled","generation":12},
+            {"name":"unread","partition":"Common","fullPath":"/Common/unread"}
+        ]})"};
+    });
+    bigip::Drivers drivers;
+    drivers.add("east-a", bigip::Driver::rest(connection));
+    const auto device = device_of(bigip::Adaptor::open(drivers));
+    bigip::LoadOptions options;
+    options.kinds = {"security/log/profile"};
+    options.whole = true;
+    const auto view = device.load(options);
+    const auto system = view.at(device.key("security/log/profile", "/Common/system")).classification();
+    assert(system.kind == bigip::ClassificationKind::system && system.field == "built-in");
+    assert(system.source == "rest" && system.revision == 12);
+    const auto unread = view.at(device.key("security/log/profile", "/Common/unread")).classification();
+    assert(unread.kind == bigip::ClassificationKind::unknown && unread.field.empty());
+    assert(unread.source.empty() && !unread.revision);
+}
+
 static void certificate_expiry_owns_typed_evidence() {
     unsigned reads = 0;
     const auto inventory = [&] {
@@ -1040,6 +1063,7 @@ int main() {
     onboarding_refuses_invalid_or_unavailable_inputs_without_writes();
     onboarding_results_own_their_values();
     certificate_expiry_owns_typed_evidence();
+    log_profile_classification_carries_marker_evidence();
     an_estate_stage_prepares_stops_and_commits();
     a_composition_owns_its_drivers();
     a_load_gives_a_typed_view();

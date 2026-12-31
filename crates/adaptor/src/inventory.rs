@@ -739,6 +739,7 @@ mod tests {
         for state in [
             FieldState::default_value(false, "21.1"),
             FieldState::Opaque("enabled".into()),
+            FieldState::explicit("unexpected"),
             FieldState::Unset,
             FieldState::ExplicitNull,
         ] {
@@ -749,7 +750,7 @@ mod tests {
         assert_eq!(Classification::of(&record), Classification::Unknown);
         record
             .fields
-            .insert("built-in".into(), FieldState::explicit(false));
+            .insert("built-in".into(), FieldState::explicit("disabled"));
         let Classification::User(evidence) = Classification::of(&record) else {
             panic!("an explicit false marker identifies a user object");
         };
