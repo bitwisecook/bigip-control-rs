@@ -529,8 +529,7 @@ void bigip_run_statuses_free(bigip_run_statuses *statuses);
 /** Releases the caller's device handle returned by bigip_adaptor_device(). Accepts NULL. */
 void bigip_device_free(bigip_device *device);
 const char *bigip_device_authority(const bigip_device *device);
-/**
- * A reviewed encrypted UCS and the expected REST member. */
+/** A reviewed encrypted UCS and the expected REST member. */
 typedef struct {
     bigip_read_device device;
     const char *name; /**< NUL-terminated UCS basename in the catalogue area. */

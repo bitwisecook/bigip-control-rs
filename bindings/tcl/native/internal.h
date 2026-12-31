@@ -151,6 +151,7 @@ int invalid(Tcl_Interp *interp, const char *message);
 int cmd_raise(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 
 /* Handles, in handle.c. */
+void release_handle(Handle *handle);
 Tcl_Obj *add_handle(State *state, Type type, void *pointer, Handle *parent);
 Handle *get_handle(Tcl_Interp *interp, State *state, Tcl_Obj *name, Type type);
 void delete_state(ClientData data, Tcl_Interp *interp);
@@ -161,6 +162,7 @@ void *arena_alloc(Arena *arena, size_t size);
 void arena_free(Arena *arena);
 Tcl_Obj *new_revision(uint64_t revision);
 const char *arena_text(Arena *arena, State *state, Tcl_Obj *value);
+const char *arena_text_count(Arena *arena, State *state, Tcl_Obj *value, size_t *count);
 Tcl_Obj *new_text(State *state, const char *text);
 Tcl_Obj *new_bytes(bigip_bytes bytes);
 void put(Tcl_Obj *dict, const char *key, Tcl_Obj *value);

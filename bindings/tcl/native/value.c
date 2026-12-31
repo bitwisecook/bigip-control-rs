@@ -34,7 +34,7 @@ arena_free(Arena *arena)
 }
 
 const char *
-arena_text(Arena *arena, State *state, Tcl_Obj *value)
+arena_text_count(Arena *arena, State *state, Tcl_Obj *value, size_t *count)
 {
     Tcl_Size size;
     const char *text = Tcl_GetStringFromObj(value, &size);
@@ -44,7 +44,16 @@ arena_text(Arena *arena, State *state, Tcl_Obj *value)
     char *copy = arena_alloc(arena, length + 1);
     memcpy(copy, Tcl_DStringValue(&converted), length);
     Tcl_DStringFree(&converted);
+    if (count != NULL) {
+        *count = length;
+    }
     return copy;
+}
+
+const char *
+arena_text(Arena *arena, State *state, Tcl_Obj *value)
+{
+    return arena_text_count(arena, state, value, NULL);
 }
 
 /* A wide integer has a sign, and a revision can be larger. */
