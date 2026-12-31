@@ -10,8 +10,12 @@ test("the browser package gives each request to the WebAssembly module, and expo
   assert.equal("inspectTLSHandshake" in exported, false);
   assert.equal(typeof exported.verifyTLSRollout, "function");
   assert.equal(typeof exported.BrowserRestDriver, "function");
+  // The TCP helpers only review and verify captured evidence or call a supplied host.
+  // BrowserRestDriver remains the only exported device driver.
   assert.deepEqual(Object.keys(exported).filter(name =>
-    name !== "BrowserRestDriver" && /Resolver|Agent|SecretValue|resolve|Driver|Adaptor|Connection/.test(name)), []);
+    /Resolver|Agent|SecretValue|resolve|Driver|Adaptor|Connection/.test(name)).sort(), [
+    "BrowserRestDriver", "importTCPConnectionEvidence", "readHostedTCPConnection", "reviewTCPConnection",
+  ]);
   assert.throws(() => MonitorPolicy.parse("/Common/tcp"), { code: "bigip.call.no-native" });
   assert.throws(() => useModule({}), TypeError);
 
