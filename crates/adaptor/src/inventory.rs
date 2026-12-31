@@ -21,6 +21,10 @@ use bigip_planner::baseline::file_objects::{FileObject, KIND as FILE_KIND};
 
 use crate::{View, codec::rest::ProjectedInventory};
 
+mod refresh;
+
+pub use refresh::{InventoryScope, ProjectedInventorySet};
+
 /// One concrete kind, optionally restricted to a partition and selected fields.
 #[derive(Clone, Debug)]
 pub struct Query {

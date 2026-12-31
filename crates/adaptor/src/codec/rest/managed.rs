@@ -49,6 +49,13 @@ impl<E: HttpExchange> ManagedReads<E> {
         &self.identity.member
     }
 
+    /// The physical member and running build recorded when this reader was pinned.
+    /// Each device operation verifies that the carrier still reaches this identity.
+    #[must_use]
+    pub fn identity(&self) -> &DeviceIdentity {
+        &self.identity
+    }
+
     pub(super) fn bound_driver(&self) -> (&bigip_driver_rest::RestDriver<E>, &DeviceIdentity) {
         (self.codec.driver(), &self.identity)
     }

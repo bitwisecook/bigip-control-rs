@@ -36,7 +36,7 @@ pub struct InventoryRequest {
 }
 
 /// Projected running configuration and the member/build verified around its read.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct ProjectedInventory {
     /// The verified appliance identity.
     pub identity: DeviceIdentity,

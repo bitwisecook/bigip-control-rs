@@ -151,6 +151,45 @@ Different collection requests can finish at different times, so it
 carries no device-wide consistency or proof of absence.
 
 
+### Refresh selected inventory collections
+
+Keep a `ProjectedInventorySet` when a long-running observer tracks a fixed
+plan of collections. Resolve device audit hints to the plan's exact kind and
+partition before asking for a refresh. For a move between partitions, include
+both scopes in the same call.
+
+```rust
+use bigip_control::inventory::{InventoryScope, ProjectedInventorySet};
+
+let affected = InventoryScope::from(&pool_request);
+let mut inventory = ProjectedInventorySet::capture(
+    &call, &managed_reader, [pool_request, virtual_request],
+)?;
+inventory.refresh(&call, &managed_reader, &[affected])?;
+let refreshed = inventory.snapshot(&call)?;
+let snapshot = refreshed.snapshot();
+```
+
+The refresh reuses the captured field selection and row budget, deduplicates
+scopes, and verifies the pinned identity on every selected collection read.
+All replacements publish together under one new discovery revision. A
+failed refresh leaves the previous captures and their revision available with
+their original ages. Report the refresh failure as part of the caller's
+coverage. If the running member or build changes, capture a new plan against
+the newly verified reader.
+
+Use `projection` to replace only an affected collection in a consumer index.
+Use `snapshot` for joins that need the combined view. Repeated lookups share
+that view until the next successful refresh. Each collection retains its
+capture time and the view records the oldest one. A removed row disappears
+from the updated discovery view. A missing row still carries no proof of
+device-wide absence.
+
+Control Offsite exercised create, rename and delete through native audit
+streams with periodic scans disabled. Use the same sequence when qualifying
+an SDK-backed observer. [Audit refresh evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/d474102880fb46128b7ddd2bf02bd53e27e85b35/docs/lab-validation.md#audit-driven-search-refresh)
+
+
 A customer can implement only `ObservationSource`, or a user driver, as the [two entries](../layers.md#sources) say. Its `scan` can read a single key instead, or it can return an explicit unsupported outcome. A batch read can use a bounded number of `observe` calls instead. Direct reads and previews do not use an executor.
 
 A live write goes through a transaction, and always has a durable journal: the journal of the adaptor, or the durable execution ports of a host behind it. Another process finds the same run with `adaptor.run(id)`. An object has no implicit `save()`. These are three separate decisions:
