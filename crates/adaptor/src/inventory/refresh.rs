@@ -159,7 +159,7 @@ impl ProjectedInventorySet {
     }
 
     /// Refreshes selected scopes over an asynchronous carrier with the same
-    /// identity, projection and atomic publication rules as [Self::refresh].
+    /// identity, projection and atomic publication rules as [`Self::refresh`].
     ///
     /// # Errors
     /// Unknown scope, unverified member or build, failed exchange or cancelled call.
