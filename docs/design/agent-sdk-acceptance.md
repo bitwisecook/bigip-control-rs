@@ -20,7 +20,7 @@ consumer to use the published SDK entry point for the matching case.
 | Native and declared effects | Use typed engine footprints, capability checks, protected inputs and independent readback. Distinguish the saved declaration from realised objects. Preserve uncertain delivery across restart. | Route one native and one AS3 change through the checked submission and inspection API and verify the same outcomes when a reply is lost. |
 | Distributed execution | Define versioned plans, receipts, atomic admission, scoped reservations, assignment epochs and durable submit permits. Provide conformance tests for replaceable workers and stores. | Replace a worker and coordinator after a possible send. Refuse an expired or duplicate permit before dispatch and preserve inspection evidence. |
 | HA, ConfigSync and maintenance | Establish current ownership and peer evidence per traffic group. Check replacement readiness, scoped sync, drain and entry separately. | Verify a replacement before draining, and verify all affected traffic groups independently for an active/active maintenance case. |
-| TLS proof | Resolve inherited profiles and configured SNI or reviewed dynamic selection. Require fresh served proof for each applicable member and selection path. | Reconcile configured serial and fingerprint with fresh served evidence. Withhold completion for missing members or a changed selection rule. |
+| TLS proof | Resolve effective bindings and require fresh, attributable serving evidence for each physical member and selector at the approved inventory revision. Keep certificate expiry inventory independently usable. | On one recovered issuance order, hold when one selector serves a fallback even if configuration agrees everywhere. Reconcile all selectors with fresh evidence before completing. |
 | Encrypted UCS | Pin the archive and restore operation to a physical member. Use a protected streaming sink and independent inspection after a lost reply. Qualify same-appliance and replacement restore separately. | Verify the archive digest and restore effect through a reference consumer using host-supplied storage and secret references. |
 | Native bindings | Inventory every applicable Rust public contract. Expose native types, errors, lifecycle, cancellation and recovery in each binding. Native packages call the library in process. WebAssembly covers portable contracts and uses an explicit trusted host for privileged operations. | Run installed consumer tests with no SDK bridge executable available. Compare dispatch counts, exact integers, refusal types, receipt state and cancellation effects. |
 | Structured logs and OpenTelemetry | Reuse the [telemetry provider contracts](api/operations.md#telemetry-without-coupling). Expose structured events and optional host-configured OpenTelemetry logs, traces and metrics. Keep stable run and attempt IDs independent of sampling. | Correlate an SDK call and its queued work across restart. Verify redaction, bounded metric labels and unchanged execution with export disabled or unavailable. |
@@ -140,6 +140,39 @@ as such, leave ambiguous candidates unlinked, and keep direct results,
 observed translations and packet capture independently attributable. The
 internal reset cause remains unproved.
 [Lab3 local endpoint and repeat evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/91249c88ce12f55fd12dd431e309848f818d8ba5/docs/lab3-local-endpoint-evidence.json)
+
+## Shared TLS renewal across physical members
+
+The reference rollout reused one Pebble DNS-01 order across lab1 and lab2.
+It scoped verification to four selectors, one SNI listener and one reviewed
+iRule listener on each member. All four configuration reads reported the
+replacement serial. A fresh handshake on the lab2 iRule listener returned
+the fallback leaf, so the rollout stayed on hold even with all four rows
+present. After the selector was restored, fresh evidence for all four paths
+matched the replacement within the same inventory revision. An independent
+client checked hostname and trust chain on each path.
+[Selector evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/f2bad985985006f4276c95e129e649d274f69ae3/docs/fleet-renewal-evidence.json)
+
+Use the same sequence in the SDK consumer check.
+
+1. Pin the issuance generation, expected public leaf identity and exact
+   inventory revision. Key observations by physical member, virtual server
+   and selector. Preserve configured and served identity independently,
+   including observation time and probe attribution.
+2. Return the exact mismatched selector and hold completion and retirement
+   even when inventory coverage is full and configuration agrees. Keep
+   missing, stale and mismatched observations distinguishable.
+3. Reconcile with fresh evidence for all four paths on the same issuance
+   order. Exercise a changed inventory revision separately and require
+   verification against the new scope before counting its selectors.
+
+The separate read-only expiry pass returned numeric expiry for all 17
+configured certificate objects across lab1, lab2 and lab3. It ran no serving
+handshakes. The SDK consumer should expose inventory coverage and expiry
+without requiring issuance, private key access, or a reachable TLS listener.
+The Pebble run qualifies the reference paths. Published SDK consumer
+conformance and qualification for other CAs and selection paths remain open.
+[Expiry evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/f2bad985985006f4276c95e129e649d274f69ae3/docs/lab123-expiry-evidence.json)
 
 ## Encrypted UCS recovery across worker restarts
 

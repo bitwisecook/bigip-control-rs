@@ -331,3 +331,43 @@ of the native objects an installed extension will create.
 
 [Engine comparison and ownership](layers.md#engines)
 · [Review native write evidence](acceptance-evidence.md)
+
+## Find workload associations
+
+Use `application::association` to navigate existing configuration. A
+`WorkloadId` combines the assigning provider and its workload name. An
+`ObjectId` combines a configuration authority and a model key, including any
+parent. For example, two pools with the same path on different devices have
+different object IDs.
+
+```rust
+use bigip_control::application::association::{Lookup, WorkloadId};
+use bigip_control::ObjectId;
+
+let workload = WorkloadId::new("service-registry", "checkout");
+let objects = estate.workload_associations(&call, Lookup::Workload(workload), &resolver)?;
+let pool = ObjectId::new("east", "ltm/pool", "/Shop/backend");
+let workloads = estate.workload_associations(&call, Lookup::Object(pool), &resolver)?;
+```
+
+Supply a `Resolver` for naming rules, configuration descriptions, an external
+registry, or several sources together. Use `Index` for an immutable set of
+snapshots with indexed lookups in both directions. Each source reports its
+revision, its coverage, and the associations it can substantiate. A partial
+source explains what it could not observe. A source that could not be reached
+can report partial coverage with no known revision and no matches. Several matched workloads can
+share one object. Mark a candidate as ambiguous when its interpretation is
+uncertain and retain the reason for review.
+
+The estate verifies that the reply matches the selected endpoint and that
+each object belongs to a configured authority. Use the result as discovery
+evidence. A checked change requires its own observations, claims, and
+admission. The async estate runs a blocking resolver on SDK workers and
+offers `workload_associations_async` for a provider with its own async I/O.
+Providers receive the read's cancellation and deadline through `Call`.
+
+The [Control Offsite SDK review](https://github.com/bitwisecook/bigip-estate-reference/blob/b8dc6f3e7b704ba7111146fbec9428f62894c577/docs/mock-scale-report.html#sdk)
+describes the naming, description and registry acceptance cases. The
+[Rust estate fixture](../../crates/control/tests/workload_association.rs)
+uses the same lookup contract for all three and verifies that the
+relationship evidence leaves claims and device configuration alone.

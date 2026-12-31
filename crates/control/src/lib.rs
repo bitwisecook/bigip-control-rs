@@ -305,6 +305,7 @@ pub mod journal {
 pub use bigip_planner::order::{self, DraftPreview};
 /// Workload documents and release planning.
 pub mod application {
+    pub use bigip_application::association;
     /// Native workload documents and their checked device placement.
     pub mod native {
         pub use crate::workload_content::Artefacts;
