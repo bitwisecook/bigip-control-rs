@@ -1650,6 +1650,10 @@ public:
     void load(const Call &call = Call::none()) {
         detail::control_call([&](bigip_error **error) { return bigip_transaction_load(tx_.get(), call.native(), error); });
     }
+    /** Runs AS3 comparison and loads the baseline. AS3 can record state on the device. Requires write permission. */
+    void compare(const Call &call = Call::none()) {
+        detail::control_call([&](bigip_error **error) { return bigip_transaction_compare(tx_.get(), call.native(), error); });
+    }
     /**
      * Returns an owning @ref bigip::Preview of the current draft and baseline. No I/O.
      * An unread baseline can give `ready() == false` with an empty blocker list. Read the
@@ -2167,6 +2171,20 @@ public:
         detail::control_call([&](bigip_error **error) {
             return bigip_device_declared_workload(device_.get(), text.c_str(), name.c_str(),
                                                   request_id ? id.c_str() : nullptr, &tx, error);
+        });
+        return Transaction(tx);
+    }
+    /** Drafts deployment for one AS3 tenant from JSON. The declaration owns the entire tenant partition. No I/O. */
+    Transaction as3_workload(std::string_view document, std::string_view tenant, std::string_view owner,
+                             std::optional<std::string_view> request_id = std::nullopt) const {
+        const auto text = detail::c_text(document);
+        const auto scope = detail::c_text(tenant);
+        const auto name = detail::c_text(owner);
+        const auto id = detail::c_text(request_id.value_or(""));
+        bigip_transaction *tx = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_as3_workload(device_.get(), text.c_str(), scope.c_str(), name.c_str(),
+                                            request_id ? id.c_str() : nullptr, &tx, error);
         });
         return Transaction(tx);
     }

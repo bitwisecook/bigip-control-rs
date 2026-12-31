@@ -668,6 +668,14 @@ for (const status of await device.workloads.status(shop, { placement })) {
   `SecretToken`. The resolver in `secrets` gives the value.
 - `device.restore(stored)` also gives a `Draft`.
 
+### Review an AS3 tenant
+
+`device.workloads.as3(document, { tenant: "Shop", owner: "payments", requestId: "shop" })` drafts deployment for the entire named tenant partition. Drafting
+performs no device I/O. Use the draft's `compare` method to run AS3 comparison
+and load the baseline, then review its preview before admitting a run.
+Comparison requires write permission because AS3 can record state on the
+device.
+
 ### The sync entry
 
 For a Node.js script, import `bigip-control/sync`. It has

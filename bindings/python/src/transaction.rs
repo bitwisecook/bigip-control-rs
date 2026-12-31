@@ -261,6 +261,13 @@ draft_methods!(PyTransaction {
         self.io(py, timeout, |tx, call| with_draft(tx, call, blocking::Transaction::load))
     }
 
+    /// Runs AS3 comparison and loads the baseline. AS3 can record state on the device.
+    /// Requires write permission.
+    #[pyo3(signature = (*, timeout = None))]
+    fn compare(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<()> {
+        self.io(py, timeout, |tx, call| with_draft(tx, call, blocking::Transaction::compare))
+    }
+
     /// Reads the footprint again and checks it. No effect.
     #[pyo3(signature = (*, timeout = None))]
     fn qualify(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<PyPreview> {

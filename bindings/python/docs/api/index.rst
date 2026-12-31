@@ -1153,6 +1153,16 @@ through the transaction.
    bigip_control.driver.declared.rehearse
    bigip_control.driver.declared.Fault
 
+Review an AS3 tenant
+~~~~~~~~~~~~~~~~~~~~
+
+``Device.as3_workload(document, tenant="Shop", owner="payments")`` drafts
+deployment for the entire named tenant. Drafting makes no device request.
+Call ``transaction.compare()`` to run AS3 comparison and load the baseline,
+then review ``transaction.preview()``. Comparison requires write permission
+because AS3 can record comparison state on the device. It leaves the draft
+unadmitted. The asynchronous adaptor uses ``await transaction.compare()``.
+
 Use any tmsh component
 ~~~~~~~~~~~~~~~~~~~~~~
 

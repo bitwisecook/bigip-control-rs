@@ -326,6 +326,20 @@ from the staged filename, reviewed SHA-256 digest and inactive boot volume.
 Review the effects before submission. A capability record and durable journal
 are required to apply.
 
+### Review an AS3 tenant
+
+Use `bigip_device_as3_workload` to draft changes for one named AS3 tenant
+from an ADC JSON declaration. This creates a transaction without device I/O.
+AS3 owns the tenant's entire partition. Check the tenant name against the
+reviewed declaration before drafting.
+
+Run `bigip_transaction_compare` with a bounded call to fetch the baseline
+and ask AS3 to compare the desired tenant. The operation requires a role
+with write permission because AS3 can record comparison state. Review the
+result with `bigip_transaction_preview`. Comparison leaves the transaction
+unadmitted. Free the preview with `bigip_preview_free` and the draft with
+`bigip_transaction_free` when you finish.
+
 ## Read device statistics
 
 Call `bigip_device_statistics` with a loaded view of the same device and an

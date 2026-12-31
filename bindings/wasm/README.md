@@ -209,6 +209,70 @@ configuration. Installed fixture verification covers the browser path.
 Qualify utility availability and response format on your appliance build
 before using the count in operational decisions.
 
+## Draft an AS3 tenant
+
+The browser compiles one AS3 tenant into the same local transaction as the
+native SDK. The AS3 declaration owns the selected tenant's whole partition.
+Supply the exact tenant and workload owner before sharing the draft for review.
+
+```js
+import init, {
+  NativeAdaptor, NativeDrivers, NativeFixture, useBrowserClock,
+} from "bigip-control-wasm";
+
+await init();
+useBrowserClock();
+const fixture = NativeFixture.withPool("/Shop/App/web", "[]");
+const drivers = new NativeDrivers();
+drivers.addFixture("site", fixture);
+const adaptor = NativeAdaptor.open(drivers);
+const device = adaptor.device("site");
+const draft = device.as3Workload(JSON.stringify({
+  class: "ADC", schemaVersion: "3.50.0",
+  Shop: {
+    class: "Tenant",
+    App: { class: "Application", web: { class: "Pool", members: [] } },
+  },
+}), "Shop", "payments", "shop-review");
+try {
+  const request = JSON.parse(draft.stored());
+  console.log(request.owner, request.request_id);
+} finally {
+  draft.free();
+  device.free();
+  adaptor.free();
+  drivers.free();
+  fixture.free();
+}
+```
+
+Drafting performs no device request and admits no run. Save the JSON
+returned by `draft.stored()` before freeing the draft. Pass that JSON to the
+connected operator for review.
+
+On a host with the native SDK, open the reviewed authority with its authorised
+AS3 carrier. Restore the JSON on that same authority, run the comparison,
+and review the preview. For example, with the synchronous Node binding:
+
+```js
+const draft = connectedAdaptor.device("site").restore(storedDraftJson);
+try {
+  draft.compare();
+  const preview = draft.preview();
+  console.log(preview.units, preview.warnings, preview.blockers);
+} finally {
+  draft.close();
+}
+```
+
+The native restore checks the stored format, authority and preview digest.
+Review the desired tenant and generated effects on the connected host before
+any approval. Comparison performs an authorised AS3 dry-run. It can change
+AS3's comparison state and leaves admission as a separate step. The browser
+package has no connected comparison carrier.
+See the [shared workload engine guide](../../docs/design/checkout-workload.md#as3)
+for the transaction lifecycle and qualification.
+
 ## Preview a REST request target
 
 Call `Route.requestTarget` with a v21 template, path keys and optional

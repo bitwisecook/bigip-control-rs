@@ -284,6 +284,14 @@ the `reason`, and a `DeclaredApplyError` has the `outcome`.
 
 [Ruby API reference](../../../ruby-api/BigIP/RestDriver.html#method-i-check_declared) · [Rules and limits](../../protocol/docs/declared.md)
 
+### Review an AS3 tenant
+
+`device.as3_workload(document, tenant: "Shop", owner: "payments")` drafts deployment for the entire named tenant partition. Drafting
+performs no device I/O. Use the draft's `compare` method to run AS3 comparison
+and load the baseline, then review its preview before admitting a run.
+Comparison requires write permission because AS3 can record state on the
+device.
+
 ## Use secrets
 
 Give the durable journal a resolver with `Providers.journal`. Stage a

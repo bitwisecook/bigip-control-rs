@@ -9,6 +9,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -320,5 +321,101 @@ func TestDeclaredWorkloadCreatesAndRetiresThroughTheJournal(t *testing.T) {
 	defer outcomeRun.Close()
 	if retirementRun.ID() != outcomeRun.ID() {
 		t.Fatalf("journal run = %s, outcome run = %s", retirementRun.ID(), outcomeRun.ID())
+	}
+}
+
+func TestAS3WorkloadComparesNativeEffectsWithoutAdmission(t *testing.T) {
+	const tenant = "/mgmt/shared/appsvcs/declare/Shop"
+	const document = `{"class":"ADC","schemaVersion":"3.50.0","Shop":{"class":"Tenant","A1":{
+		"class":"Application","web":{"class":"Pool","members":[{"servicePort":81,"serverAddresses":["192.0.2.11"]}]}
+	}}}`
+	var reads, comparisons atomic.Int32
+	exchange := transport.ExchangeFunc(func(_ context.Context, request *transport.Request) (*transport.Response, error) {
+		reply := func(status int, body string) (*transport.Response, error) {
+			return &transport.Response{Status: status, Body: []byte(body)}, nil
+		}
+		if request.Method == "POST" && request.Target == tenant {
+			var submitted struct {
+				Action      string          `json:"action"`
+				Declaration json.RawMessage `json:"declaration"`
+			}
+			step := comparisons.Add(1)
+			wantPort := int32(79) + step
+			if err := json.Unmarshal(request.Body, &submitted); err != nil || submitted.Action != "dry-run" ||
+				step > 2 || !strings.Contains(string(submitted.Declaration), fmt.Sprintf(`"servicePort":%d`, wantPort)) {
+				t.Errorf("unexpected AS3 comparison envelope: %v, action %q, declaration %s", err, submitted.Action, submitted.Declaration)
+				return nil, fmt.Errorf("expected a dry-run for the exact tenant and pool")
+			}
+			if step == 1 {
+				return reply(200, `{"results":[{"code":200,"message":"no change","dryRun":true,"tenant":"Shop"}],
+					"traces":{"ShopDiff":[]}}`)
+			}
+			return reply(200, `{"results":[{"code":200,"message":"success","dryRun":true,"tenant":"Shop"}],
+				"traces":{"ShopDiff":[{"kind":"E","path":["/Shop/A1/web","properties","members"],"command":"ltm pool"}]}}`)
+		}
+		if request.Method != "GET" || len(request.Body) != 0 {
+			t.Errorf("unexpected AS3 operation %s %s", request.Method, request.Target)
+			return nil, fmt.Errorf("unexpected AS3 operation")
+		}
+		reads.Add(1)
+		switch {
+		case request.Target == "/mgmt/tm/sys/version":
+			return reply(200, `{"entries":{"version":{"nestedStats":{"entries":{
+				"Version":{"description":"21.1.0.4"},"Build":{"description":"0.0.3"}
+			}}}}}`)
+		case strings.HasPrefix(request.Target, "/mgmt/tm/cm/device"):
+			return reply(200, `{"items":[{"selfDevice":true,"machineId":"fixture"}]}`)
+		case request.Target == "/mgmt/shared/appsvcs/info":
+			return reply(200, `{"version":"3.56.0","release":"10","schemaCurrent":"3.56.0","schemaMinimum":"3.0.0"}`)
+		case request.Target == "/mgmt/tm/auth/partition/Shop":
+			return reply(200, `{"name":"Shop"}`)
+		case strings.HasPrefix(request.Target, "/mgmt/tm/sys/folder/~Common~appsvcs"):
+			return reply(200, `{"name":"appsvcs","partition":"Common","fullPath":"/Common/appsvcs"}`)
+		case strings.HasPrefix(request.Target, "/mgmt/tm/sys/folder/~Shop"):
+			return reply(200, `{"name":"Shop","fullPath":"/Shop"}`)
+		case request.Target == tenant+"?showHash=true":
+			return reply(200, fmt.Sprintf(`{"class":"ADC","id":"run-%d","Shop":{"class":"Tenant","optimisticLockKey":"key-1",
+				"A1":{"class":"Application","web":{"class":"Pool","members":[{"servicePort":80,"serverAddresses":["192.0.2.11"]}]}}}}`,
+				comparisons.Load()))
+		default:
+			t.Errorf("unexpected AS3 route %s", request.Target)
+			return nil, fmt.Errorf("unexpected AS3 route")
+		}
+	})
+	_, device := open(t, native.Drivers{
+		"east-a": {rest(t)(native.Exchange(exchange, true))},
+	}, native.Providers{Journal: t.TempDir()})
+	before := reads.Load()
+	tx, err := device.AS3Workload([]byte(document), "Shop", "payments", "shop-as3")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Close()
+	if tx.RequestID() != "shop-as3" || reads.Load() != before || comparisons.Load() != 0 {
+		t.Fatal("drafting did not preserve the request ID or zero-I/O boundary")
+	}
+	_, err = device.AS3Workload([]byte(document), "Other", "payments", "")
+	expectCode(t, err, "bigip.preview.path")
+	if err := tx.Compare(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	preview, err := tx.Preview()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var plan struct {
+		Blockers []string
+		Units    []struct{ Footprint []string }
+	}
+	if err := json.Unmarshal(preview.JSON(), &plan); err != nil {
+		t.Fatal(err)
+	}
+	if comparisons.Load() != 2 || len(plan.Units) != 1 ||
+		!slices.Contains(plan.Units[0].Footprint, "/Shop/A1/web") ||
+		!slices.Contains(plan.Blockers, "bigip.qualify.capability") {
+		t.Fatalf("comparisons = %d, preview = %s", comparisons.Load(), preview.JSON())
+	}
+	if _, admitted := tx.Run(); admitted {
+		t.Fatal("comparison admitted a run")
 	}
 }

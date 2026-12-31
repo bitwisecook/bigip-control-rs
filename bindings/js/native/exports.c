@@ -44,7 +44,7 @@ static bool adaptor_init(napi_env env, napi_value exports) {
         {"txClear", tx_clear}, {"txPending", tx_pending}, {"txAdd", tx_add}, {"txDelete", tx_delete},
         {"txActivation", tx_activation},
         {"txConverge", tx_converge}, {"txSecret", tx_secret}, {"txStored", tx_stored}, {"txPreview", tx_preview},
-        {"txCheck", tx_check}, {"txRun", tx_run}, {"txLoad", tx_load}, {"txQualify", tx_qualify},
+        {"txCheck", tx_check}, {"txRun", tx_run}, {"txLoad", tx_load}, {"txCompare", tx_compare}, {"txQualify", tx_qualify},
         {"txFindRun", tx_find_run}, {"txSubmit", tx_submit}, {"txCommit", tx_commit}, {"txPrepare", tx_prepare},
         {"txSetHoldLimit", tx_set_hold_limit}, {"preparedCommit", prepared_commit}, {"preparedStop", prepared_stop},
         {"runStatus", run_status},

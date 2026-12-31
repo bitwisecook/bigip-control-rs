@@ -93,7 +93,7 @@ typedef struct Queue Queue;
 typedef int Subcommand(Tcl_Interp *, State *, Tcl_Obj *const[]);
 
 typedef enum {
-    OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
+    OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_TX_COMPARE, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_STOP, OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
     OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_INVOKE, OP_INVOKE_DRIVERS, OP_BASH_CAPABILITIES, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SET, OP_INVENTORY_SET_REFRESH, OP_INVENTORY_SET_SNAPSHOT, OP_INVENTORY_SCAN, OP_INVENTORY_SEARCH, OP_INVENTORY_PAGE, OP_TLS_HANDSHAKE, OP_HTTP_PROBE
 } Operation;
@@ -283,6 +283,7 @@ int cmd_statistics(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_persistence_count(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_transaction(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_declared_workload(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_as3_workload(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_restore(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_adopt(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_relinquish(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
@@ -301,6 +302,7 @@ int cmd_converge(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_secret(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_stored(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_tx_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_tx_compare(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_preview(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_check(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_qualify(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

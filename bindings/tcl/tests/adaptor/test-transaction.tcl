@@ -17,6 +17,15 @@ proc ::adaptor_test::a_transaction_commits_and_reverts {} {
         set draft [$device declared_workload $document payments -request-id shop]
         same [$draft request_id] shop "declared request ID"
         $draft destroy
+        set as3 {{"class":"ADC","schemaVersion":"3.50.0","Shop":{"class":"Tenant","Web":{"class":"Application","template":"generic"}}}}
+        set draft [$device as3_workload $as3 Shop payments -request-id shop-as3]
+        same [$draft request_id] shop-as3 "AS3 request ID"
+        same [dict get [$draft preview] ready] 0 "AS3 before comparison"
+        refused {BIGIP INVALID bigip.preview.path} {$device as3_workload $as3 Other payments}
+        refused {BIGIP} {$draft compare -timeout 2000}
+        same [$draft run] {} "AS3 run before admission"
+        same [$lab writes] 0 "writes on unsupported AS3 device"
+        $draft destroy
         set tx [$device transaction -request-id change-1]
         same [$tx request_id] change-1 "request ID"
         $tx set $key [list members $web1 ratio] 5

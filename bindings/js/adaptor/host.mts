@@ -318,6 +318,7 @@ export interface Native {
   txCheck(tx: DraftHandle): Result<readonly NativeError[]>;
   txRun(tx: DraftHandle): RawRun | null;
   txLoad: Io<[DraftHandle], unknown>;
+  txCompare: Io<[DraftHandle], unknown>;
   txQualify: Io<[DraftHandle], RawPreview>;
   txFindRun: Io<[DraftHandle], RawRun | null>;
   txSubmit: Io<[DraftHandle], RawRun>;

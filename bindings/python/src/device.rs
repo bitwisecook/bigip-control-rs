@@ -710,6 +710,20 @@ impl PyDevice {
             .map(|tx| PyTransaction(shared(tx)))
     }
 
+    /// Drafts deployment for one AS3 tenant. The declaration owns the entire tenant partition. No I/O.
+    #[pyo3(signature = (document, *, tenant, owner, request_id = None))]
+    fn as3_workload(
+        &self,
+        py: Python<'_>,
+        document: &str,
+        tenant: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> PyResult<PyTransaction> {
+        crate::device::as3_workload(py, &self.0, document, tenant, owner, request_id)
+            .map(|tx| PyTransaction(shared(tx)))
+    }
+
     /// Plans a native workload in YAML or JSON with explicit role placement.
     /// The document supplies the workload owner. No I/O.
     #[pyo3(signature = (document, *, placement = None, request_id = None))]
@@ -1146,6 +1160,33 @@ pub(crate) fn declared_workload(
     core(
         py,
         device.declared_workload(&declaration, owner, request_id),
+    )
+}
+
+pub(crate) fn as3_workload(
+    py: Python<'_>,
+    device: &blocking::Device,
+    document: &str,
+    tenant: &str,
+    owner: &str,
+    request_id: Option<&str>,
+) -> PyResult<blocking::Transaction> {
+    let invalid = |message| {
+        bigip_control::Problem::new(bigip_control::Class::Invalid, "bigip.preview.as3", message)
+            .into()
+    };
+    let json = core(
+        py,
+        serde_json::from_str(document).map_err(|_| invalid("invalid AS3 JSON")),
+    )?;
+    let declaration = core(
+        py,
+        bigip_control::application::as3::Declaration::from_json(json)
+            .map_err(|_| invalid("invalid AS3 declaration")),
+    )?;
+    core(
+        py,
+        device.as3_workload(&declaration, tenant, owner, request_id),
     )
 }
 

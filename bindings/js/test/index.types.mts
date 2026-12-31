@@ -213,3 +213,15 @@ export function checkArchiveEntryTypes(
   // @ts-expect-error: a blocking device requires a synchronous provider.
   void device.rrdArchive(request, origin, provider);
 }
+
+export function compareShop(device: import("bigip-control").Device, document: string): Promise<void> {
+  const draft: import("bigip-control").Draft = device.workloads.as3(document, { tenant: "Shop", owner: "payments", requestId: "shop" });
+  // @ts-expect-error: an AS3 draft requires the exact tenant.
+  void (() => device.workloads.as3(document, { owner: "payments", requestId: "shop" }));
+  return draft.compare();
+}
+
+export function compareShopSync(device: import("bigip-control/sync").Device, document: string): void {
+  using draft = device.workloads.as3(document, { tenant: "Shop", owner: "payments", requestId: "shop" });
+  draft.compare({ timeout: 500 });
+}

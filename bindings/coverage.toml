@@ -6378,21 +6378,166 @@ rust_feature = "document-types"
 scope = "Compile a named AS3 tenant into a checked workload transaction."
 owner = "SDK engine integration"
 
+[parity_contract.bindings.wasm]
+symbol = "NativeDevice.as3Workload"
+source = "bindings/wasm/src/front.rs"
+fixture = "bindings/wasm/test/adaptor/as3-workload.mjs"
+manual = "bindings/wasm/README.html#draft-an-as3-tenant"
+
+[parity_contract.bindings.rust]
+symbol = "blocking::Device::as3_workload"
+source = "crates/control/src/blocking.rs"
+fixture = "crates/control/tests/as3_workload.rs"
+manual = "docs/design/api/adaptor.html#review-an-as3-tenant"
+
 [parity_contract.bindings.c]
 symbol = "bigip_device_as3_workload"
 source = "bindings/c/bigip/control.h"
 fixture = "bindings/c/tests/adaptor/adaptor_test.c"
+manual = "bindings/c/docs/index.html#review-an-as3-tenant"
+
+[parity_contract.bindings.cpp]
+symbol = "Device::as3_workload"
+source = "bindings/cpp/bigip/control.hpp"
+fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
+manual = "bindings/cpp/docs/index.html#review-an-as3-tenant"
+
+[parity_contract.bindings.go]
+symbol = "Device.AS3Workload"
+source = "bindings/go/adaptor/native/device.go"
+fixture = "bindings/go/adaptor/native/baseline_test.go"
+manual = "bindings/go/docs/reference/adaptor/native.html#review-an-as3-tenant"
+
+[parity_contract.bindings.python]
+symbol = "Device.as3_workload"
+source = "bindings/python/src/device.rs"
+fixture = "bindings/python/tests/adaptor/test_adaptor.py"
+manual = "python-api/index.html#review-an-as3-tenant"
+
+[parity_contract.bindings.javascript]
+symbol = "Workloads.as3"
+source = "bindings/js/workload/workload.mts"
+fixture = "bindings/js/test/adaptor/workload.test.mjs"
+manual = "bindings/js/README.html#review-an-as3-tenant"
+
+[parity_contract.bindings.typescript]
+symbol = "Workloads.as3"
+source = "bindings/js/workload/workload.mts"
+fixture = "bindings/js/test/index.types.mts"
+manual = "bindings/js/README.html#review-an-as3-tenant"
+
+[parity_contract.bindings.ruby]
+symbol = "Device#as3_workload"
+source = "bindings/ruby/lib/bigip/adaptor/device.rb"
+fixture = "bindings/ruby/test/adaptor/transaction_test.rb"
+manual = "bindings/ruby/docs/index.html#review-an-as3-tenant"
+
+[parity_contract.bindings.tcl]
+symbol = "Device as3_workload"
+source = "bindings/tcl/adaptor/device.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-transaction.tcl"
+manual = "bindings/tcl/docs/index.html#review-an-as3-tenant"
+
+[parity_contract.bindings.java]
+symbol = "Device.as3Workload"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/Device.java"
+fixture = "bindings/java/test/adaptor/AdaptorTest.java"
+manual = "bindings/java/docs/index.html#review-an-as3-tenant"
 
 [parity_contract.bindings.swift]
 symbol = "Device.as3Workload"
 source = "bindings/swift/Sources/BigipAdaptor/DeviceWorkloads.swift"
 fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
+manual = "swift-api/documentation/bigipadaptor/workloads/index.html"
 
 [parity_contract.bindings.kotlin]
 symbol = "Device.as3Workload"
 source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
 fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
 manual = "bindings/kotlin/docs/application-and-estate.html#review-an-as3-tenant"
+
+[[parity_contract]]
+id = "engine.as3-comparison"
+layer = "Workload engine"
+rust = "rust:blocking::Transaction::compare"
+scope = "Compare a tenant through its negotiated AS3 carrier before preview and qualification, preserving the unadmitted draft."
+owner = "SDK engine integration"
+
+[parity_contract.open]
+wasm = "Direct browser comparison requires a carrier approved for AS3 dry-runs. The installed handoff transfers an offline draft to an authorised native SDK for comparison."
+
+[parity_contract.bindings.rust]
+symbol = "blocking::Transaction::compare"
+source = "crates/control/src/blocking.rs"
+fixture = "crates/control/tests/as3_workload.rs"
+manual = "docs/design/api/adaptor.html#review-an-as3-tenant"
+
+[parity_contract.bindings.c]
+symbol = "bigip_transaction_compare"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/adaptor/adaptor_test.c"
+manual = "bindings/c/docs/index.html#review-an-as3-tenant"
+
+[parity_contract.bindings.cpp]
+symbol = "Transaction::compare"
+source = "bindings/cpp/bigip/control.hpp"
+fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
+manual = "bindings/cpp/docs/index.html#review-an-as3-tenant"
+
+[parity_contract.bindings.go]
+symbol = "Transaction.Compare"
+source = "bindings/go/adaptor/native/transaction.go"
+fixture = "bindings/go/adaptor/native/baseline_test.go"
+manual = "bindings/go/docs/reference/adaptor/native.html#review-an-as3-tenant"
+
+[parity_contract.bindings.python]
+symbol = "Transaction.compare"
+source = "bindings/python/src/transaction.rs"
+fixture = "bindings/python/tests/adaptor/test_adaptor.py"
+manual = "python-api/index.html#review-an-as3-tenant"
+
+[parity_contract.bindings.javascript]
+symbol = "Transaction.compare"
+source = "bindings/js/adaptor/transaction.mts"
+fixture = "bindings/js/test/adaptor/workload.test.mjs"
+manual = "bindings/js/README.html#review-an-as3-tenant"
+
+[parity_contract.bindings.typescript]
+symbol = "Transaction.compare"
+source = "bindings/js/adaptor/transaction.mts"
+fixture = "bindings/js/test/adaptor/workload.test.mjs"
+manual = "bindings/js/README.html#review-an-as3-tenant"
+
+[parity_contract.bindings.ruby]
+symbol = "Transaction#compare"
+source = "bindings/ruby/lib/bigip/adaptor/transaction.rb"
+fixture = "bindings/ruby/test/adaptor/transaction_test.rb"
+manual = "bindings/ruby/docs/index.html#review-an-as3-tenant"
+
+[parity_contract.bindings.tcl]
+symbol = "Transaction compare"
+source = "bindings/tcl/adaptor/transaction.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-transaction.tcl"
+manual = "bindings/tcl/docs/index.html#review-an-as3-tenant"
+
+[parity_contract.bindings.java]
+symbol = "Transaction.compare"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/Transaction.java"
+fixture = "bindings/java/test/adaptor/AdaptorTest.java"
+manual = "bindings/java/docs/index.html#review-an-as3-tenant"
+
+[parity_contract.bindings.kotlin]
+symbol = "Transaction.compare"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Transaction.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+manual = "bindings/kotlin/docs/application-and-estate.html#review-an-as3-tenant"
+
+[parity_contract.bindings.swift]
+symbol = "Transaction.compare"
+source = "bindings/swift/Sources/BigipAdaptor/Transaction.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
+manual = "swift-api/documentation/bigipadaptor/workloads/index.html"
+
 
 [[parity_contract]]
 id = "adaptor.projected-inventory"

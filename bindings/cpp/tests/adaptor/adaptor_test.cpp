@@ -147,6 +147,24 @@ static void a_load_gives_a_typed_view() {
     }
 }
 
+static void as3_drafting_and_comparison_are_separate() {
+    const auto lab = fixture();
+    const auto adaptor = open_fixture(lab);
+    const auto device = device_of(adaptor);
+    const auto document = R"({"class":"ADC","schemaVersion":"3.50.0","Shop":{"class":"Tenant",
+        "Web":{"class":"Application","template":"generic"}}})";
+    auto draft = device.as3_workload(document, "Shop", "payments", "shop");
+    assert(draft.request_id() == "shop" && !draft.run() && !draft.preview().ready());
+    expect<bigip::invalid_error>([&] { (void)device.as3_workload(document, "Other", "payments"); }, "bigip.preview.path");
+    expect<bigip::invalid_error>([&] { (void)device.as3_workload("{", "Shop", "payments"); }, "bigip.c.argument");
+    try {
+        draft.compare();
+        assert(false);
+    } catch (const bigip::error &) {
+        assert(lab.writes() == 0 && !draft.run());
+    }
+}
+
 static void a_transaction_commits_and_reverts() {
     const auto lab = fixture();
     const auto adaptor = open_fixture(lab);
@@ -980,6 +998,7 @@ static void certificate_expiry_owns_typed_evidence() {
 
 int main() {
     workload_constructors_return_unadmitted_drafts();
+    as3_drafting_and_comparison_are_separate();
     onboarding_refuses_invalid_or_unavailable_inputs_without_writes();
     onboarding_results_own_their_values();
     certificate_expiry_owns_typed_evidence();

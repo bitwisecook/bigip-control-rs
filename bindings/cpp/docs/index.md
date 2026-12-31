@@ -423,6 +423,18 @@ outcome.
 
 [C++ declared application reference](../../../c-family-api/cpp_declared_example.html) · [Rules and limits](../../protocol/docs/declared.md)
 
+### Review an AS3 tenant
+
+The declaration owns the entire named tenant partition. Drafting performs no
+device I/O. Comparison requires write permission because AS3 can record its
+comparison state on the device. Review the preview before admitting a run.
+
+```cpp
+auto draft = device.as3_workload(document, "Shop", "payments");
+draft.compare();
+const auto preview = draft.preview();
+```
+
 ## Use secrets
 
 Give the adaptor a secret resolver through `bigip::Providers::secrets`. Pass a
