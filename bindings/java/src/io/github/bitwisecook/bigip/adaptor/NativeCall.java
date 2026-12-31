@@ -3,6 +3,7 @@
 
 package io.github.bitwisecook.bigip.adaptor;
 
+import java.time.Duration;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
@@ -32,8 +33,8 @@ final class NativeCall {
 
     private long pointer;
 
-    private NativeCall() {
-        pointer = Native.callNew();
+    private NativeCall(long timeoutMillis) {
+        pointer = timeoutMillis == 0 ? Native.callNew() : Native.callNewFor(timeoutMillis);
         if (pointer == 0) throw new IllegalStateException("The native library gave no call");
     }
 
@@ -63,9 +64,21 @@ final class NativeCall {
 
     /** Releases an owned result if cancellation or timeout won the race to complete the future. */
     static <T> BigipFuture<T> start(Executor completion, LongFunction<T> work, Consumer<T> discard) {
+        return start(completion, work, discard, new NativeCall(0), true);
+    }
+
+    static UcsDownload startUcs(Executor completion, Duration timeout, LongFunction<EncryptedUcsReceipt> work) {
+        if (timeout.isNegative() || timeout.compareTo(Duration.ofMillis(0xffff_ffffL)) > 0) {
+            throw new IllegalArgumentException("The UCS timeout is outside the native millisecond range");
+        }
+        var call = new NativeCall(timeout.isZero() ? 0 : Math.max(1, timeout.toMillis()));
+        return new UcsDownload(start(completion, work, value -> {}, call, false), call);
+    }
+
+    private static <T> BigipFuture<T> start(Executor completion, LongFunction<T> work, Consumer<T> discard,
+                                           NativeCall call, boolean cancelOnCompletion) {
         var future = new BigipFuture<T>(completion);
-        var call = new NativeCall();
-        future.whenComplete((value, failure) -> call.cancel());
+        if (cancelOnCompletion) future.whenComplete((value, failure) -> call.cancel());
         WORKERS.execute(() -> {
             T value = null;
             Throwable failure = null;
