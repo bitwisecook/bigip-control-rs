@@ -4,6 +4,7 @@
 
 import argparse
 from collections import Counter
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -323,7 +324,8 @@ def rust_operation_inventory(items, contracts):
     """
     contract_layers = {}
     for contract in contracts.values():
-        contract_layers.setdefault(contract["rust"], set()).add(contract["layer"])
+        for path in (contract["rust"], *contract.get("rust_companions", ())):
+            contract_layers.setdefault(path, set()).add(contract["layer"])
 
     def layer_of(key, parts):
         if layers := contract_layers.get(key):
@@ -392,6 +394,10 @@ def parity_inventory(items, settings, site):
                 or not layer.strip() or not rust.startswith("rust:") or rust == "rust:"
                 or not contract["scope"].strip() or not contract["owner"].strip()):
             raise ValueError(f"invalid or duplicate parity contract: {key}")
+        companions = contract.get("rust_companions", [])
+        if (not isinstance(companions, list) or not all(isinstance(name, str) and name.startswith("rust:")
+                and name != "rust:" for name in companions) or len({rust, *companions}) != len(companions) + 1):
+            raise ValueError(f"invalid Rust companion exports: {key}")
         bindings = contract.get("bindings", {})
         gaps = contract.get("open", {})
         if (bindings.keys() | gaps.keys()) - languages.keys():
@@ -401,6 +407,7 @@ def parity_inventory(items, settings, site):
         report = {
             "layer": layer, "rust": rust, "scope": contract["scope"], "owner": contract["owner"],
             "rust_inventory": "listed" if rust in items else "not enumerated",
+            "rust_companions": companions,
             "rust_feature": contract.get("rust_feature"),
             "bindings": {},
         }
@@ -443,6 +450,64 @@ def parity_inventory(items, settings, site):
         "summary_by_layer": summary,
         "rust_operations": rust_operation_inventory(items, contracts),
     }
+
+
+def add_parity_evidence(report, receipts, revision):
+    """Attach explicit, revision-bound proof records without inferring results from source links."""
+    if not re.fullmatch(r"[a-f0-9]{64}", revision):
+        raise ValueError("parity evidence requires a full SHA-256 source revision")
+    if "evidence_revision" in report:
+        raise ValueError("collect parity evidence for a report in one pass")
+    subjects = {"installed": "fixture", "connected": "symbol", "published_docs": "manual"}
+    fields = {"contract", "language", "kind", "subject", "scope", "artifact", "sha256"}
+    seen = set()
+    hashes = {}
+    accepted = []
+    for path in receipts:
+        location = path.resolve()
+        raw = location.read_bytes()
+        receipt = json.loads(raw)
+        receipt_digest = hashlib.sha256(raw).hexdigest()
+        if (not isinstance(receipt, dict) or set(receipt) != {"version", "revision", "proof"}
+                or type(receipt["version"]) is not int or receipt["version"] != 1
+                or receipt["revision"] != revision or not isinstance(receipt["proof"], list)
+                or not receipt["proof"]):
+            raise ValueError(f"invalid parity receipt or source revision: {path}")
+        for entry in receipt["proof"]:
+            if (not isinstance(entry, dict) or entry.keys() != fields
+                    or not all(isinstance(value, str) and value.strip() for value in entry.values())):
+                raise ValueError(f"invalid parity proof record: {path}")
+            contract = report["contracts"].get(entry["contract"])
+            language, kind = entry["language"], entry["kind"]
+            binding = contract and contract["bindings"].get(language)
+            expected = binding and kind in subjects and binding.get(subjects[kind])
+            if not expected or binding["public_api"] != "present" or entry["subject"] != expected:
+                raise ValueError(f"parity proof has no matching public API and subject: "
+                                 f"{entry['contract']} {language} {kind}")
+            key = (entry["contract"], language, kind, entry["scope"])
+            if key in seen:
+                raise ValueError(f"duplicate parity proof scope: {key}")
+            seen.add(key)
+            relative = Path(entry["artifact"])
+            artifact = (location.parent / relative).resolve()
+            if relative.is_absolute() or not artifact.is_relative_to(location.parent) or not artifact.is_file():
+                raise ValueError(f"parity proof artifact must be a file beside its receipt: {entry['artifact']}")
+            if artifact not in hashes:
+                with artifact.open("rb") as stream:
+                    hashes[artifact] = hashlib.file_digest(stream, "sha256").hexdigest()
+            if hashes[artifact] != entry["sha256"]:
+                raise ValueError(f"parity proof artifact digest differs: {entry['artifact']}")
+            accepted.append((contract, binding, {
+                **entry, "receipt": path.name, "receipt_sha256": receipt_digest,
+            }))
+    for contract, binding, entry in accepted:
+        kind = entry["kind"]
+        if binding[kind] == "unrecorded":
+            report["summary_by_layer"][entry["language"]][contract["layer"]][kind] += 1
+        binding[kind] = "recorded"
+        binding.setdefault("evidence", []).append(entry)
+    report["evidence_revision"] = revision
+    return len(accepted)
 
 
 def audit(rustdoc, settings, site=None, read=lambda _name: None):
@@ -582,6 +647,9 @@ def main():
     parser.add_argument("--out", type=Path)
     parser.add_argument("--parity-source", action="store_true",
                         help="verify the reviewed parity entries without a Rustdoc build")
+    parser.add_argument("--parity-evidence", type=Path, action="append", default=[],
+                        help="attach an exact-revision proof receipt (repeatable)")
+    parser.add_argument("--parity-revision", help="full source revision evaluated by the proof receipts")
     parser.add_argument("--site", type=Path, help="verify the native documentation targets")
     parser.add_argument("--rest-requests", type=Path, help="verify the scripted Rust REST request report")
     parser.add_argument("--rest-https-requests", type=Path, action="append", default=[],
@@ -591,6 +659,10 @@ def main():
     parser.add_argument("--require-rest-https-matrix", action="store_true",
                         help="fail if any configured REST HTTPS runtime report is missing")
     args = parser.parse_args()
+    if bool(args.parity_evidence) != bool(args.parity_revision):
+        parser.error("--parity-evidence and --parity-revision must be used together")
+    if args.parity_evidence and not (args.parity_source or args.rustdoc):
+        parser.error("supply --parity-source or Rustdoc JSON for parity evidence")
     if args.parity_source:
         if any((args.rustdoc, args.rest_requests, args.rest_https_requests,
                 args.require_complete, args.require_rest_https_matrix)):
@@ -598,6 +670,9 @@ def main():
         settings = tomllib.loads(EVIDENCE.read_text())
         result = parity_inventory({}, settings, args.site)
         result["rust_operations"] = None
+        if args.parity_evidence:
+            count = add_parity_evidence(result, args.parity_evidence, args.parity_revision)
+            print(f"Recorded {count} scoped parity proofs for {args.parity_revision}")
         if args.out:
             args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
@@ -612,6 +687,8 @@ def main():
             raise SystemExit(1)
         return
     result = load_inventory(args.rustdoc, args.site, args.rest_requests, args.rest_https_requests)
+    if args.parity_evidence:
+        add_parity_evidence(result["parity"], args.parity_evidence, args.parity_revision)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
