@@ -17,6 +17,7 @@ use crate::error::core;
 use crate::key::{KindName, Kinds, PyKey};
 use crate::statistics::PyStatistics;
 use crate::transaction::{PyTransaction, audit_policy, shared};
+use crate::ucs_download::{self, Receipt, Request, Staging};
 use crate::view::PyView;
 
 /// The version of a device, as the device gave it.
@@ -220,6 +221,27 @@ impl PyDevice {
         let caller = device.place() == CorePlace::Caller;
         let work = move |call: &Call| device.identity(call);
         wait(py, timeout, caller, || None, work).map(PyDeviceIdentity)
+    }
+
+    /// Streams an acknowledged encrypted UCS into caller-owned private staging.
+    #[pyo3(signature = (request, staging, *, max_bytes, timeout = None))]
+    fn download_encrypted_ucs(
+        &self,
+        py: Python<'_>,
+        request: &Request,
+        staging: &Bound<'_, PyAny>,
+        max_bytes: u64,
+        timeout: Option<f64>,
+    ) -> PyResult<Receipt> {
+        crate::call::refuse_in_loop(py)?;
+        let call = ucs_download::transfer_call(timeout)?;
+        let staging = Staging::new(staging)?;
+        let work = || staging.download(&self.0, &call, request, max_bytes);
+        if self.0.place() == CorePlace::Caller {
+            work()
+        } else {
+            py.detach(work)
+        }
     }
 
     /// What the account of the first connection can see, or `None` for a device

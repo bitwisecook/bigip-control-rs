@@ -21,6 +21,8 @@ from bigip_control import (
     Providers as Providers,
     Run as Run,
     RunStatus as RunStatus,
+    EncryptedUCSReceipt as EncryptedUCSReceipt,
+    EncryptedUCSRequest as EncryptedUCSRequest,
     SourceDifference as SourceDifference,
     Transaction as Transaction,
     View as View,

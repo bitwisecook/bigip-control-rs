@@ -5980,8 +5980,13 @@ source = "bindings/swift/Sources/BigipAdaptor/EncryptedUCS.swift"
 fixture = "bindings/swift/Tests/BigipAdaptorTests/EncryptedUCSTests.swift"
 manual = "swift-api/documentation/bigipadaptor/encrypteducstransfers/index.html"
 
+[parity_contract.bindings.python]
+symbol = "Device.download_encrypted_ucs / AsyncDevice.download_encrypted_ucs"
+source = "bindings/python/python/bigip_control/__init__.pyi"
+fixture = "bindings/python/tests/adaptor/test_encrypted_ucs.py"
+manual = "bindings/python/docs/reference/adaptor/index.html#stream-a-verified-encrypted-ucs"
+
 [parity_contract.open]
-python = "Expose the verified stream to a caller-owned staged writer through the native binding."
 tcl = "Expose the verified stream to a staged Tcl channel through the native binding."
 ruby = "Expose the verified stream to a staged Ruby IO through the native binding."
 java = "Expose the verified stream to a staged output through JNI."
