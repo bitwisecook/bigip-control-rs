@@ -99,12 +99,22 @@ def call(
         return _on_loop(loop, function, arguments)
     result = function(*arguments)
     if inspect.isawaitable(result):
-        return _wait(loop, asyncio.run_coroutine_threadsafe(_await(result), loop), active)
+        value, error = _wait(loop, asyncio.run_coroutine_threadsafe(_await(result), loop), active)
+        if error is not None:
+            raise error
+        return value
     return result
 
 
-async def _await(awaitable: Any) -> Any:
-    return await awaitable
+async def _await(awaitable: Any) -> tuple[Any, BaseException | None]:
+    # The asyncio bridge copies some exception types when it completes a
+    # concurrent future. Return the callback's exception as data instead.
+    try:
+        return await awaitable, None
+    except asyncio.CancelledError:
+        raise
+    except BaseException as error:  # noqa: BLE001 - repeat it on the caller's thread
+        return None, error
 
 
 def _on_loop(
