@@ -6001,7 +6001,8 @@ fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
 id = "adaptor.load"
 layer = "Adaptor"
 rust = "rust:blocking::Device::load"
-scope = "Load selected observations into a fresh view."
+rust_companions = ["rust:Device::load"]
+scope = "Load selected observations into a fresh view from the configured source, including portable archive or fixture sources in Wasm."
 owner = "SDK adaptor integration"
 
 [parity_contract.bindings.swift]
@@ -6016,10 +6017,67 @@ source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.
 fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
 manual = "bindings/kotlin/docs/core-workflow.html#read-a-pool-member"
 
+[parity_contract.bindings.rust]
+symbol = "Device::load"
+source = "crates/control/src/adaptor/device.rs"
+
+[parity_contract.bindings.c]
+symbol = "bigip_device_load"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/adaptor/adaptor_test.c"
+
+[parity_contract.bindings.cpp]
+symbol = "Device::load"
+source = "bindings/cpp/bigip/control.hpp"
+fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
+
+[parity_contract.bindings.go]
+symbol = "Device.Load"
+source = "bindings/go/adaptor/native/device.go"
+fixture = "bindings/go/adaptor/native/drivers_test.go"
+
+[parity_contract.bindings.python]
+symbol = "Device.load"
+source = "bindings/python/src/device.rs"
+fixture = "bindings/python/tests/adaptor/test_adaptor.py"
+
+[parity_contract.bindings.ruby]
+symbol = "Device#load"
+source = "bindings/ruby/lib/bigip/adaptor/device.rb"
+fixture = "bindings/ruby/test/adaptor/drivers_test.rb"
+manual = "bindings/ruby/docs/adaptor.html#compose-drivers-and-choose-read-freshness"
+
+[parity_contract.bindings.tcl]
+symbol = "Device load"
+source = "bindings/tcl/adaptor/device.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-adaptor.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/adaptor.html#compose-drivers-and-permit-cached-reads"
+
+[parity_contract.bindings.java]
+symbol = "Device.load"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/Device.java"
+fixture = "bindings/java/test/adaptor/AdaptorTest.java"
+
+[parity_contract.bindings.javascript]
+symbol = "Device.load"
+source = "bindings/js/adaptor/device.mts"
+fixture = "bindings/js/test/adaptor/composition.test.mjs"
+
+[parity_contract.bindings.typescript]
+symbol = "Device.load"
+source = "bindings/js/adaptor/device.mts"
+fixture = "bindings/js/test/adaptor/adaptor.types.mts"
+
+[parity_contract.bindings.wasm]
+symbol = "NativeDevice.loadView"
+source = "bindings/wasm/src/front.rs"
+fixture = "bindings/wasm/test/adaptor/commit.mjs"
+
 [[parity_contract]]
 id = "adaptor.load-kept"
 layer = "Adaptor"
 rust = "rust:blocking::Device::load_kept"
+rust_companions = ["rust:Device::load_kept"]
 scope = "Read with an explicit maximum age for kept configuration."
 owner = "SDK adaptor integration"
 
@@ -6032,6 +6090,62 @@ fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
 symbol = "Device.loadKept"
 source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
 fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+
+[parity_contract.bindings.rust]
+symbol = "Device::load_kept"
+source = "crates/control/src/adaptor/device.rs"
+
+[parity_contract.bindings.c]
+symbol = "bigip_device_load_kept"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/adaptor/adaptor_test.c"
+
+[parity_contract.bindings.cpp]
+symbol = "Device::load_kept"
+source = "bindings/cpp/bigip/control.hpp"
+fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
+
+[parity_contract.bindings.go]
+symbol = "Device.LoadKept"
+source = "bindings/go/adaptor/native/device.go"
+fixture = "bindings/go/adaptor/native/drivers_test.go"
+
+[parity_contract.bindings.python]
+symbol = "Device.load_kept"
+source = "bindings/python/src/device.rs"
+fixture = "bindings/python/tests/adaptor/test_adaptor.py"
+
+[parity_contract.bindings.ruby]
+symbol = "Device#load_kept"
+source = "bindings/ruby/lib/bigip/adaptor/device.rb"
+fixture = "bindings/ruby/test/adaptor/drivers_test.rb"
+manual = "bindings/ruby/docs/adaptor.html#compose-drivers-and-choose-read-freshness"
+
+[parity_contract.bindings.tcl]
+symbol = "Device load_kept"
+source = "bindings/tcl/adaptor/device.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-adaptor.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/adaptor.html#compose-drivers-and-permit-cached-reads"
+
+[parity_contract.bindings.java]
+symbol = "Device.loadKept"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/Device.java"
+fixture = "bindings/java/test/adaptor/AdaptorTest.java"
+
+[parity_contract.bindings.javascript]
+symbol = "Device.loadKept"
+source = "bindings/js/adaptor/device.mts"
+fixture = "bindings/js/test/adaptor/composition.test.mjs"
+
+[parity_contract.bindings.typescript]
+symbol = "Device.loadKept"
+source = "bindings/js/adaptor/device.mts"
+fixture = "bindings/js/test/adaptor/adaptor.types.mts"
+
+[parity_contract.bindings.wasm]
+symbol = "NativeDevice.loadViewKept"
+source = "bindings/wasm/src/front.rs"
+fixture = "bindings/wasm/test/adaptor/commit.mjs"
 
 [[parity_contract]]
 id = "model.certificate-pair"
