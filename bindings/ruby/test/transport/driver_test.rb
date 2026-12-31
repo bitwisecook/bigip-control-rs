@@ -196,10 +196,10 @@ held = Queue.new
 refresh_device.before_answer = ->(request) do
   if request.target == PROJECTED
     held << true
-    sleep(0.3)
+    sleep(3)
   end
 end
-fails(BigIP::WaitTimeoutError) { set.refresh([scope], timeout: 0.1) }
+fails(BigIP::WaitTimeoutError) { set.refresh([scope], timeout: 1) }
 same(held.size, 1)
 same(previous.shares_revision?(set.snapshot.scan(scope.kind)), true)
 refresh_device.before_answer = nil
