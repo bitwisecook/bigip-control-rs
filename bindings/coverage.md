@@ -158,13 +158,32 @@ The browser binding exposes the offline RRD decoder through `decodeRrdHistory`.
 | `secret_map` | `SecretMap` | `secret.ParseSecretMap` | `SecretMap.loads` |
 | `secret_lookup` | `SecretMap lookup` | `SecretMap.Lookup` | `SecretMap.lookup` |
 | `tmsh_read` | `TmshDriver read` | `native.TmshDriver.Read` | `tmsh.read` |
-| `tmsh_tcp_connection` | Not available | `native.TmshDriver` exact, owner-checked and listener reads through the C ABI | `adaptor.tcp` through PyO3 |
+| `tmsh_tcp_connection` | `TmshDriver tcp_connection` | `native.TmshDriver` exact, owner-checked and listener reads through the C ABI | `adaptor.tcp` through PyO3 |
+| `tmsh_tcp_receipt` | — | — | — |
+| `tmsh_tls_listener_receipt` | `TmshDriver observe_tls_listener` | — | — |
+| `tcp_evidence_review` | — | — | — |
+| `tcp_evidence_verify` | — | — | — |
+| `tls_listener_review` | — | — | — |
+| `tls_listener_verify` | — | — | — |
+| `tls_handshake_prepare` | — | — | — |
+| `tls_handshake_review` | — | — | — |
+| `tls_handshake_verify` | — | — | — |
+| `http_probe_review` | — | — | — |
+| `http_probe_verify` | — | — | — |
 | `tls_verify_rollout` | `Adaptor verify_tls_rollout` | `native.VerifyTLSRollout` through the C ABI | `tls_rollout.verify_rollout` through PyO3 |
 | `tmsh_change` | `TmshWriter` | `native.TmshWriter` | `tmsh.Writer` |
 | `estate_secrets` | `Estate secrets` | `estate.EstateSecrets` | `estate.secrets` |
 | `rest_bind` | `RestCatalogue request_target` | `rest.RESTRequestTarget` | `rest.request_target` |
 | `rest_inspect` | `RestDriver route` with `get/head/options` | `native.RestDriver.Inspect` | `rest.Route` with `get/head/options` |
 | `rest_inventory` | `RestDriver.inventory` | `native.RestDriver.Inventory` through the C ABI | `rest.inventory` through PyO3 |
+
+A dash means that language has no wrapper for the exact protocol operation.
+JavaScript uses the TCP receipt operations for review and verification of
+connection evidence and the TLS listener operations for listener attribution.
+The Node TLS handshake capture prepares the reviewed policy before opening
+the connection and verifies the returned receipt. The browser HTTP probe
+API reviews and verifies observations from a caller-supplied host. See the
+[JavaScript driver and transport reference](js/README.md).
 
 The table gives the shared binding protocol. For the layered Go SDK, use
 `native.Open`, `Adaptor.Device` and `Device.Load`. A loaded view owns its
