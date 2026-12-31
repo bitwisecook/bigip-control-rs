@@ -77,10 +77,10 @@ fn live_monitor_and_session_signals_require_the_provisioned_source_and_app() {
     let now = SystemTime::UNIX_EPOCH;
     let mut events = Vec::new();
     reader(LogSource::Audit).push(now, LTM, |event| events.push(event));
-    assert!(events.is_empty());
+    assert_eq!(events, [] as [LogEvidence; 0]);
     let mut ltm = reader(LogSource::Ltm);
     ltm.push(now, AUDIT, |event| events.push(event));
-    assert!(events.is_empty());
+    assert_eq!(events, [] as [LogEvidence; 0]);
     ltm.push(now, LTM, |event| events.push(event));
     ltm.push(now, SESSION, |event| events.push(event));
     assert_eq!(events.len(), 3);
@@ -129,7 +129,7 @@ fn interruption_and_oversize_frames_discard_partial_records() {
     assert_eq!(events[0].signal, LogSignal::Gap(LogGap::Interrupted));
     assert_eq!(events[0].code, None);
     reader.push(now, &vec![b'a'; MAX_FRAME_BYTES], |event| {
-        events.push(event)
+        events.push(event);
     });
     assert_eq!(events.len(), 1);
     reader.push(now, beginning, |event| events.push(event));
