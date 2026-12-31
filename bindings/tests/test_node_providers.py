@@ -31,7 +31,10 @@ await assert.rejects(async () => open(api), expected);
 assert.throws(() => open(sync), expected);
 """
 
-STUB = """#include <bigip/control.h>
+STUB = """#if !defined(__APPLE__) && !defined(_POSIX_C_SOURCE)
+#define _POSIX_C_SOURCE 200809L
+#endif
+#include <bigip/control.h>
 static inline bool refuse(bigip_providers *providers, ...) { return providers == NULL; }
 #define FUNCTION(...) refuse(__VA_ARGS__)
 """
