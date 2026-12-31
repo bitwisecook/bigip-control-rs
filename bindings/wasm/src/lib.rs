@@ -16,8 +16,8 @@ mod tls_findings;
 use bigip_control::Report;
 use wasm_bindgen::prelude::*;
 
-pub use connection_lookup::{lookup_connections, persistence_count};
 pub use association::{NativeAssociationIndex, verify_workload_associations};
+pub use connection_lookup::{lookup_connections, persistence_count};
 
 pub use front::{
     NativeAdaptor, NativeDevice, NativeDriver, NativeDrivers, NativeFixture, NativeInventoryCursor,
