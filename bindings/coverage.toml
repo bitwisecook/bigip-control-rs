@@ -5992,8 +5992,13 @@ source = "bindings/ruby/sig/bigip/adaptor.rbs"
 fixture = "bindings/ruby/test/adaptor/encrypted_ucs_test.rb"
 manual = "bindings/ruby/docs/adaptor.html#stream-a-verified-encrypted-ucs"
 
+[parity_contract.bindings.tcl]
+symbol = "Device download_encrypted_ucs"
+source = "bindings/tcl/adaptor/device.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-encrypted-ucs.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/adaptor.html#stream-a-verified-encrypted-ucs"
+
 [parity_contract.open]
-tcl = "Expose the verified stream to a staged Tcl channel through the native binding."
 java = "Expose the verified stream to a staged output through JNI."
 kotlin = "Expose the verified stream to a staged output through the native binding."
 javascript = "Expose the verified staged stream through native Node-API."

@@ -77,6 +77,28 @@ serve_job(Job *job)
     Tcl_ConditionNotify(&job->ready);
 }
 
+/* With jobLock. Refuse a callback belonging to the cancelled wait so its
+ * worker can return and join. Leave other calls' jobs on the queue. */
+static bool
+refuse_worker_job(Queue *queue, Tcl_ThreadId worker)
+{
+    Job *prior = NULL;
+    for (Job *job = queue->head; job != NULL; prior = job, job = job->next) {
+        if (job->sender != worker) continue;
+        if (prior == NULL) {
+            queue->head = job->next;
+        } else {
+            prior->next = job->next;
+        }
+        if (queue->tail == job) queue->tail = prior;
+        job->result = false;
+        job->done = true;
+        Tcl_ConditionNotify(&job->ready);
+        return true;
+    }
+    return false;
+}
+
 /* With jobLock: the queue of a thread, or NULL after the thread ends. */
 static Queue *
 find_queue(Tcl_ThreadId thread)
@@ -199,6 +221,7 @@ run_job(Job *job)
     if (Tcl_GetCurrentThread() == job->callback->thread) {
         return job_here(job);
     }
+    job->sender = Tcl_GetCurrentThread();
     job->result = false;
     job->done = false;
     job->ready = NULL;
@@ -291,6 +314,12 @@ wait_thread_body(Wait *wait)
     case OP_OPEN:
         wait->result = bigip_adaptor_open(wait->subject, wait->argument, call, (bigip_adaptor **) out, error);
         break;
+    case OP_DOWNLOAD_ENCRYPTED_UCS: {
+        const UcsDownload *input = wait->argument;
+        wait->result = bigip_device_download_encrypted_ucs(wait->subject, &input->request, input->max_bytes,
+            &input->writer, call, (bigip_ucs_receipt **) out, error);
+        break;
+    }
     case OP_LOAD: {
         Load request = *(const Load *) wait->argument;
         request.options.call = call;
@@ -390,6 +419,7 @@ free_output(Operation op, void *out)
     }
     switch (op) {
     case OP_OPEN: bigip_adaptor_free(out); break;
+    case OP_DOWNLOAD_ENCRYPTED_UCS: bigip_ucs_receipt_free(out); break;
     case OP_LOAD: bigip_view_free(out); break;
     case OP_STATISTICS: case OP_INVOKE: case OP_INVOKE_DRIVERS: case OP_BASH_CAPABILITIES: bigip_text_free(out); break;
     case OP_QUALIFY: bigip_preview_free(out); break;
@@ -451,6 +481,9 @@ wait_for(Tcl_Interp *interp, State *state, Wait *wait, uint32_t limit)
     Tcl_InterpState interruption = NULL;
     Tcl_MutexLock(&jobLock);
     while (!wait->done) {
+        if (code != TCL_OK && wait->op == OP_DOWNLOAD_ENCRYPTED_UCS && refuse_worker_job(wait->queue, helper)) {
+            continue;
+        }
         /* After a cancel, a callback waits for the event loop or the next wait: here, the cancel
          * of the interpreter would end it with no answer. */
         Job *job = code == TCL_OK ? take_job(wait->queue) : NULL;

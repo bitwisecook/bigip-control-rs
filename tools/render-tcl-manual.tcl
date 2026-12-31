@@ -224,10 +224,14 @@ stays available after the transaction is destroyed.
         }
     }
     set methods [lsort [info class methods $class -all]]
-    if {$name eq "Device" && "load_kept" in $methods} {
+    if {$name eq "Device"} {
         # Keep the existing numeric doctools method anchors on their original calls.
-        set methods [lsearch -all -inline -not -exact $methods load_kept]
-        lappend methods load_kept
+        foreach added {load_kept download_encrypted_ucs} {
+            if {$added in $methods} {
+                set methods [lsearch -all -inline -not -exact $methods $added]
+                lappend methods $added
+            }
+        }
     }
     foreach method $methods {
         if {$method eq "destroy"} {continue}
