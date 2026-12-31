@@ -659,6 +659,12 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "node",
             BINDING / "wasm/test/adaptor/archive.mjs", entry, browser, archive_example.as_uri(), env=env)
         run("node", BINDING / "wasm/test/adaptor/statistics.mjs", entry, browser, env=env)
+        run(Path(shutil.which("node")).resolve(), BINDING / "wasm/test/adaptor/encrypted-ucs.mjs", browser,
+            env=dict(env, PATH=""))
+        ucs_types = installed / "package/encrypted-ucs-types.mts"
+        shutil.copy(BINDING / "wasm/test/adaptor/encrypted-ucs-types.mts", ucs_types)
+        run("node", BINDING / "js/node_modules/typescript/bin/tsc", "--module", "NodeNext", "--strict",
+            "--noEmit", ucs_types, env=env)
         run("node", BINDING / "wasm/test/adaptor/commit.mjs", entry, env=env)
         estate_example = installed / "package/estate-example.mjs"
         shutil.copy(BINDING / "wasm/examples/estate/estate.mjs", estate_example)

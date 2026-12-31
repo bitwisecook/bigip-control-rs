@@ -18,6 +18,11 @@ export { planRelease } from "./application/application.mjs";
 export { Declaration, DeclaredPlan } from "./driver/declared.mjs";
 export { Route } from "./driver/rest.mjs";
 export { BigipError, isBigipError } from "./adaptor/errors.mjs";
+export { importEncryptedUCSReceipt, readHostedEncryptedUCS } from "./browser-ucs.mjs";
+export type { EncryptedUCSReceipt, EncryptedUCSRequest } from "./adaptor/ucs-download.mjs";
+export type {
+  EncryptedUCSEvidence, EncryptedUCSReview, HostedEncryptedUCSReader, HostedEncryptedUCSReceipt, HostedEncryptedUCSRequest,
+} from "./browser-ucs.mjs";
 export { EstateFixture, EstateObjectId, estateSecrets } from "./estate/estate.mjs";
 export { Endpoint, Folder, MonitorPolicy, ObjectPath } from "./model/_values.mjs";
 export { DecodedBytecode, RuleTiming, disassemble, replay } from "./profile/profile.mjs";

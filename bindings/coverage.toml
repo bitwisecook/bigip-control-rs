@@ -6032,5 +6032,8 @@ source = "bindings/js/adaptor/ucs-download.mts"
 fixture = "bindings/js/test/installed/encrypted-ucs-types.mts"
 manual = "bindings/js/typescript.html#stream-a-verified-encrypted-ucs"
 
-[parity_contract.open]
-wasm = "Use an enrolled native host to stream into protected storage and project only the verified receipt."
+[parity_contract.bindings.wasm]
+symbol = "importEncryptedUCSReceipt and readHostedEncryptedUCS"
+source = "bindings/js/browser-ucs.mts"
+fixture = "bindings/wasm/test/adaptor/encrypted-ucs.mjs"
+manual = "bindings/wasm/README.html#read-an-encrypted-ucs-receipt-from-a-host"

@@ -320,6 +320,9 @@ let receipt = device.fetch_encrypted_ucs_to(
 )?;
 ```
 
+A browser can request the [checked receipt from an enrolled host](../../../bindings/wasm/README.md#read-an-encrypted-ucs-receipt-from-a-host).
+The enrolled host retains the archive in private staging.
+
 Archive creation, remote cleanup and restore have separate permissions and
 receipts. This entry only downloads an existing encrypted UCS.
 
