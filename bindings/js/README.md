@@ -1325,6 +1325,35 @@ revision. To use tmsh over HTTPS, add `--tmsh`.
 
 <!-- example: source bindings/js/examples/adaptor/virtual_configuration.mjs -->
 
+## Stream a verified encrypted UCS
+
+Pass the reviewed member identity, archive basename, byte count and SHA-256 to
+`device.downloadEncryptedUCS`. The adaptor verifies the physical REST member
+before and after the read and streams each part into private staging. Set an
+independent `maxBytes` limit. Each staging write accepts the whole part or
+throws. After verification, the adaptor flushes staging and returns an
+immutable receipt with the exact byte count as a `bigint`.
+
+```js
+import { open } from "node:fs/promises";
+
+const output = await open(privateStagingPath, "wx", 0o600);
+let receipt;
+try {
+  receipt = await device.downloadEncryptedUCS(reviewed, {
+    async write(bytes) { await output.writeFile(bytes); },
+    async flush() { await output.sync(); },
+  }, { maxBytes: archiveBudget, signal });
+} finally {
+  await output.close();
+}
+```
+
+Publish the staging file after the call returns a receipt and the file closes.
+Discard it if either operation fails. Aborting waits for an active write or
+flush to settle so the caller can then close staging. The sync entry takes
+synchronous `write` and `flush` methods and an optional millisecond `timeout`.
+
 ## Inspect a catalogue route
 
 [Browse iControl REST routes and their methods](../../reference/javascript/rest/index.html).

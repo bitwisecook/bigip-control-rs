@@ -173,3 +173,26 @@ try (var snapshot = rest.inventorySnapshot(List.of(
 Import `InventorySearch` from the adaptor package and `Optional` from
 `java.util`. Read each continuation while its owning page is open. Search
 exhaustion and collection coverage are separate results.
+
+## Stream a verified encrypted UCS
+
+Use `Device.downloadEncryptedUcs` with a reviewed `EncryptedUcsRequest`, a byte limit,
+and an `OutputStream` opened on a private staging file. The request names the exact
+physical REST member, its version and build, the UCS basename, expected length and
+SHA-256 digest. The SDK streams bounded chunks, verifies the member and digest, and
+flushes staging before returning an `EncryptedUcsReceipt`.
+
+```java
+var request = new EncryptedUcsRequest(member, software, basename, expectedBytes, sha256);
+EncryptedUcsReceipt receipt;
+try (var staging = Files.newOutputStream(privateStage)) {
+    receipt = device.downloadEncryptedUcs(request, expectedBytes, staging, Duration.ofMinutes(2));
+}
+```
+
+Publish the temporary file only after receipt and successful close. Discard it on failure.
+For an asynchronous transfer, call `AsyncDevice.downloadEncryptedUcs` and await the
+returned `UcsDownload.completion()` stage. `requestCancellation()` asks the native
+transfer to stop. Wait for completion before closing or discarding staging, including
+when a write or flush is already in progress. A staging `IOException` retains its
+original cause through the JNI call.

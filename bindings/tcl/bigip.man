@@ -1152,4 +1152,24 @@ The deadline includes the handshake and the inspection. Bound outside work
 using the remaining time. A late callback result yields a deadline error.
 [para]
 [uri ../bindings/tcl/docs/reference/adaptor/index.html#inspect-a-verified-tls-connection {Scoped TLS example and ownership}]
+
+[section {Stream a verified encrypted UCS}]
+
+Pass the reviewed physical member ID, TMOS version and build, and the
+acknowledged archive's basename, size and SHA-256 digest in the request
+dictionary. Set the private writable staging channel to binary translation.
+Supply a byte ceiling and optionally a [option -timeout] in milliseconds.
+
+[example {
+fconfigure $stage -translation binary
+set receipt [$device download_encrypted_ucs $request $stage $archiveBudget -timeout 60000]
+close $stage
+}]
+
+Publish the staged file only after the method returns and closing the channel
+succeeds. The receipt contains [const member], [const version], [const build],
+[const size] and [const sha256]. Discard staging on errors or cancellation.
+The SDK flushes staged writes after verifying the archive and REST member.
+Use a blocking channel with bounded writes of its own.
+
 [manpage_end]

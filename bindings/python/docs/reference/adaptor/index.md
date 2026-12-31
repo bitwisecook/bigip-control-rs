@@ -469,3 +469,27 @@ call ends, including after a callback exception. Keep application I/O on the
 callback thread and use a synchronous callback.
 
 [Serving evidence contract](../../../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Stream a verified encrypted UCS
+
+Construct an `EncryptedUCSRequest` with the reviewed physical member ID,
+TMOS version and build, and the acknowledged archive's basename, size
+and SHA-256 digest. Supply a private binary writer and a byte ceiling.
+
+```python
+with private_staging.open("wb") as output:
+    receipt = device.download_encrypted_ucs(request, output, max_bytes=archive_budget)
+
+# Publish the private staging file only after the call and close succeed.
+```
+
+With `AsyncDevice`, await `download_encrypted_ucs` before closing the staging
+file. Cancellation waits for the active write to finish, then stops the
+transfer. Use bounded writer I/O because neither cancellation nor the transfer
+timeout can interrupt writer code already running. A writer must return the
+number of bytes it accepted and provide a `flush()` method. Keep staging
+private until success and discard it after any error.
+
+The [Adaptor transfer
+contract](../../../../../docs/design/api/adaptor.md#stream-a-verified-encrypted-ucs)
+describes the verified REST route and transfer checks.

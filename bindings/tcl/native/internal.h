@@ -66,13 +66,16 @@ typedef struct {
     size_t capacity;
 } Arena;
 
-typedef enum { JOB_DRIVER, JOB_RESOLVER, JOB_CREDENTIALS, JOB_RELEASE } JobKind;
+typedef enum { JOB_DRIVER, JOB_RESOLVER, JOB_CREDENTIALS, JOB_UCS_STAGE, JOB_RELEASE } JobKind;
 
 /* One callback for the thread of its interpreter. The thread of the library that posts an exchange,
  * a resolver or a credentials command waits on `ready` until `done`. The thread frees a release. */
 typedef struct Job {
     JobKind kind;
     Callback *callback;
+    Tcl_ThreadId sender;
+    Tcl_Channel channel;       /* The retained channel of a UCS staging callback. */
+    const bigip_bytes *part;   /* NULL requests a flush. */
     const bigip_rest_message *request;
     bigip_rest_answer *answer;
     const bigip_secret_lookup *lookup;
@@ -95,7 +98,7 @@ typedef int Subcommand(Tcl_Interp *, State *, Tcl_Obj *const[]);
 typedef enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_TX_COMPARE, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_STOP, OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
-    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_INVOKE, OP_INVOKE_DRIVERS, OP_BASH_CAPABILITIES, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SET, OP_INVENTORY_SET_REFRESH, OP_INVENTORY_SET_SNAPSHOT, OP_INVENTORY_SCAN, OP_INVENTORY_SEARCH, OP_INVENTORY_PAGE, OP_TLS_HANDSHAKE, OP_HTTP_PROBE
+    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_INVOKE, OP_INVOKE_DRIVERS, OP_BASH_CAPABILITIES, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SET, OP_INVENTORY_SET_REFRESH, OP_INVENTORY_SET_SNAPSHOT, OP_INVENTORY_SCAN, OP_INVENTORY_SEARCH, OP_INVENTORY_PAGE, OP_TLS_HANDSHAKE, OP_HTTP_PROBE, OP_DOWNLOAD_ENCRYPTED_UCS
 } Operation;
 
 typedef struct {
@@ -147,6 +150,12 @@ typedef struct {
 } Ownership;
 
 typedef struct {
+    bigip_encrypted_ucs_request request;
+    bigip_ucs_writer writer;
+    uint64_t max_bytes;
+} UcsDownload;
+
+typedef struct {
     Operation op;
     void *subject;        /* the handle of the call: the drivers of an open */
     const void *argument; /* the providers of an open, the options of a load, or an ID */
@@ -171,6 +180,7 @@ int invalid(Tcl_Interp *interp, const char *message);
 int cmd_raise(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 
 /* Handles, in handle.c. */
+void release_handle(Handle *handle);
 Tcl_Obj *add_handle(State *state, Type type, void *pointer, Handle *parent);
 Handle *get_handle(Tcl_Interp *interp, State *state, Tcl_Obj *name, Type type);
 void release_handle(Handle *handle);
@@ -283,6 +293,8 @@ int cmd_load_kept(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_rrd_archive(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_connected_estate(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_workload_associations(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+bool ucs_stage_here(Job *job);
+Subcommand cmd_download_encrypted_ucs;
 int cmd_statistics(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_persistence_count(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_transaction(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

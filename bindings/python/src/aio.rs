@@ -20,6 +20,7 @@ use bigip_control::Error as CoreError;
 use bigip_control::blocking;
 use bigip_control::logout;
 use pyo3::prelude::*;
+use pyo3::types::{PyCFunction, PyDict, PyTuple};
 
 use crate::connection::{PyProviders, drivers_of};
 use crate::device::{PyClaim, read_of};
@@ -31,6 +32,7 @@ use crate::run::PyRunStatus;
 use crate::source::{PyPlace, add_source};
 use crate::statistics::PyStatistics;
 use crate::transaction::{PyPrepared, Shared, draft_methods, run_of, shared, submit, with_draft};
+use crate::ucs_download::{self, Request, Staging};
 use crate::view::PyView;
 
 /// Cancels the call of a future that the program cancels. Work before an
@@ -40,6 +42,10 @@ struct Canceller(Call);
 
 #[pymethods]
 impl Canceller {
+    fn cancel(&self) {
+        self.0.cancel();
+    }
+
     fn __call__(&self, future: &Bound<'_, PyAny>) -> PyResult<()> {
         if future.call_method0("cancelled")?.extract::<bool>()? {
             self.0.cancel();
@@ -57,9 +63,17 @@ where
     W: FnOnce(&Call) -> Result<T, CoreError> + Send + 'static,
     A: FnOnce(Python<'_>, T) -> PyResult<Py<PyAny>> + Send + 'static,
 {
+    spawn_on(py, Call::new(), work, answer)
+}
+
+fn spawn_on<T, W, A>(py: Python<'_>, call: Call, work: W, answer: A) -> PyResult<Bound<'_, PyAny>>
+where
+    T: Send + 'static,
+    W: FnOnce(&Call) -> Result<T, CoreError> + Send + 'static,
+    A: FnOnce(Python<'_>, T) -> PyResult<Py<PyAny>> + Send + 'static,
+{
     let event_loop = py.import("asyncio")?.call_method0("get_running_loop")?;
     let future = event_loop.call_method0("create_future")?;
-    let call = Call::new();
     future.call_method1("add_done_callback", (Canceller(call.clone()),))?;
     let (bound_loop, waiter) = (event_loop.unbind(), future.clone().unbind());
     thread::Builder::new()
@@ -286,6 +300,49 @@ impl AsyncDevice {
             move |call| device.rrd_archive_with(call, &expected, request, &provider),
             |py, archive| rrd_archive::result(py, &archive),
         )
+    }
+
+    /// Streams an acknowledged encrypted UCS into caller-owned private staging.
+    /// Cancelling the await joins the transfer before returning to the caller.
+    #[pyo3(signature = (request, staging, *, max_bytes, timeout = None))]
+    fn download_encrypted_ucs<'py>(
+        &self,
+        py: Python<'py>,
+        request: &Request,
+        staging: &Bound<'_, PyAny>,
+        max_bytes: u64,
+        timeout: Option<f64>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let device = self.0.clone();
+        let request = request.clone();
+        let staging = staging.clone().unbind();
+        let start = PyCFunction::new_closure(
+            py,
+            None,
+            None,
+            move |args: &Bound<'_, PyTuple>, _: Option<&Bound<'_, PyDict>>| {
+                let py = args.py();
+                let call = ucs_download::transfer_call(timeout)?;
+                let cancel = Py::new(py, Canceller(call.clone()))?;
+                let output = Staging::new(staging.bind(py))?;
+                let request = request.clone();
+                let device = device.clone();
+                let future = if device.place() == blocking::Place::Caller {
+                    let result = output.download(&device, &call, &request, max_bytes)?;
+                    ready(py, object(py, result)?)?
+                } else {
+                    spawn_on(
+                        py,
+                        call,
+                        move |call| Ok(output.download(&device, call, &request, max_bytes)),
+                        |py, result| object(py, result?),
+                    )?
+                };
+                Ok::<_, PyErr>((future.unbind(), cancel))
+            },
+        )?;
+        py.import("bigip_control._calls")?
+            .call_method1("_complete_staging", (start,))
     }
 
     /// What the account of the first connection can see, or `None`.

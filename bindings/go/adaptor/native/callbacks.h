@@ -32,4 +32,8 @@ bigip_result bigip_go_tls_observe_serving(const bigip_tls_rollout_request *reque
 bigip_result bigip_go_workload_associations(const bigip_estate *estate, const bigip_association_lookup *lookup,
     uintptr_t handle, const bigip_call *call, bigip_association_report **report, bigip_error **error);
 
+/* Streams a UCS through synchronous Go staging callbacks. */
+bigip_result bigip_go_download_encrypted_ucs(const bigip_device *device,
+    const bigip_encrypted_ucs_request *request, uint64_t max_bytes, uintptr_t handle,
+    const bigip_call *call, bigip_ucs_receipt **receipt, bigip_error **error);
 #endif

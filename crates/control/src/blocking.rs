@@ -26,13 +26,14 @@
 //! ```
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::io::Write;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError, RwLock};
 use std::time::Duration;
 
 use bigip_adaptor::access::Access;
 use bigip_adaptor::files::{
-    Fetched, Permit, Transfer,
+    EncryptedUcsReceipt, Fetched, Permit, Transfer,
     artefact::{self, Artefact, ArtefactRef},
 };
 use bigip_adaptor::port::{Guarantee, Unit};
@@ -855,6 +856,27 @@ impl Device {
         limit: u64,
     ) -> Result<Fetched, Error> {
         Ok(artefact::fetch(call, &self.files(call)?, reference, limit)?)
+    }
+
+    /// Streams an encrypted UCS from the reviewed REST member into a staged writer.
+    ///
+    /// Callers publish the staged output only after the returned receipt verifies
+    /// size, digest and member identity.
+    ///
+    /// # Errors
+    /// As [`Transfer::download_encrypted_ucs_to`], or if no file session can be opened.
+    pub fn fetch_encrypted_ucs_to(
+        &self,
+        call: &Call,
+        expected: &bigip_call::DeviceIdentity,
+        reference: &ArtefactRef,
+        limit: u64,
+        output: &mut dyn Write,
+    ) -> Result<EncryptedUcsReceipt, Error> {
+        call.check()?;
+        Ok(self
+            .files(call)?
+            .download_encrypted_ucs_to(call, expected, reference, limit, output)?)
     }
 
     /// Fetches a verified snapshot and makes a read-only archive source for it.

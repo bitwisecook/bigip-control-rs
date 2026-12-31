@@ -53,6 +53,11 @@ oo::class create ::bigip::adaptor::Device {
         return [my Native rrd_archive $origin $dataset $max_bytes $provider [dict get $options -timeout]]
     }
 
+    # Streams a verified encrypted UCS into a private binary channel.
+    method download_encrypted_ucs {request channel max_bytes args} {
+        return [my Native download_encrypted_ucs $request $channel $max_bytes [my Timeout $args]]
+    }
+
     # Joins device statistics to a view from load. Returns a dictionary with samples and diagnostics.
     method statistics {view class args} {
         set options [::bigip::_options $args {-timeout 0}]

@@ -8,6 +8,8 @@ import io.github.bitwisecook.bigip.adaptor.Adoption
 import io.github.bitwisecook.bigip.adaptor.AsyncDevice
 import io.github.bitwisecook.bigip.adaptor.Claim
 import io.github.bitwisecook.bigip.adaptor.DeviceIdentity
+import io.github.bitwisecook.bigip.adaptor.EncryptedUcsReceipt
+import io.github.bitwisecook.bigip.adaptor.EncryptedUcsRequest
 import io.github.bitwisecook.bigip.adaptor.Key
 import io.github.bitwisecook.bigip.adaptor.LoadOptions
 import io.github.bitwisecook.bigip.adaptor.OnboardingExtension
@@ -18,7 +20,11 @@ import io.github.bitwisecook.bigip.model.Kinds
 import io.github.bitwisecook.bigip.model.Target
 import io.github.bitwisecook.bigip.model.TypedObject
 import io.github.bitwisecook.bigip.secret.SecretToken
+import java.io.OutputStream
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.future.await
+import kotlinx.coroutines.withContext
 import java.util.Optional
 import kotlin.reflect.KClass
 import kotlin.time.Duration
@@ -115,6 +121,30 @@ class Device internal constructor(private val device: AsyncDevice) {
 
     /** Returns the version of the device, from one read. An archive throws `UnsupportedException`. */
     suspend fun identity(): DeviceIdentity = device.identity().await()
+
+    /**
+     * Streams an existing encrypted UCS to private [staging] and returns its verified receipt.
+     * A cancelled coroutine requests cancellation and waits for an active write or flush to finish.
+     * Close staging successfully before publishing, and discard it after failure.
+     */
+    suspend fun downloadEncryptedUcs(
+        request: EncryptedUcsRequest,
+        maxBytes: Long,
+        staging: OutputStream,
+        timeout: Duration = Duration.ZERO,
+    ): EncryptedUcsReceipt {
+        require(timeout.isFinite() && !timeout.isNegative()) { "UCS timeout must be finite and non-negative" }
+        val transfer = device.downloadEncryptedUcs(request, maxBytes, staging, timeout.toJavaDuration())
+        return try {
+            transfer.completion().await()
+        } catch (cancelled: CancellationException) {
+            transfer.requestCancellation()
+            withContext(NonCancellable) {
+                runCatching { transfer.completion().await() }
+            }
+            throw cancelled
+        }
+    }
 
     /** Returns what the account of the driver can do, or null if the source has no account. */
     suspend fun access(): AccountAccess? = device.access().await().orElse(null)

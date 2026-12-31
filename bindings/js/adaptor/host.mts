@@ -8,6 +8,7 @@ import type { RawRrdHistory, RawRrdQuery } from "../driver/rrd.mjs";
 import type { TLSServingAttribution } from "./tls-serving.mjs";
 import type { AssociationInput, RawAssociationReport, SelectorParts } from "./association.mjs";
 import type { RawRrdArchive } from "./rrd-archive.mjs";
+import type { EncryptedUCSReceipt } from "./ucs-download.mjs";
 import type { NativeError } from "./errors.mjs";
 import type { RawLogEvidence } from "./logs.mjs";
 import type { RunState } from "./run.mjs";
@@ -24,6 +25,7 @@ export interface Handle<K extends string> { readonly [kind]: K }
 export type AdaptorHandle = Handle<"adaptor">;
 export type CallHandle = Handle<"call">;
 export type DeviceHandle = Handle<"device">;
+
 export type DraftHandle = Handle<"draft">;
 export type FixtureHandle = Handle<"fixture">;
 export type OutcomeHandle = Handle<"outcome">;
@@ -295,6 +297,9 @@ export interface Native {
     whole: boolean, maxAgeMilliseconds: number, partial: boolean], RawView>;
   deviceStatistics: Io<[DeviceHandle, ViewHandle, kind: string], string>;
   devicePersistenceCount: Io<[DeviceHandle, query: string], string>;
+  deviceDownloadEncryptedUCS: Io<[DeviceHandle, member: string, version: string, build: string,
+    name: string, size: number | bigint, sha256: string, maxBytes: number | bigint, staging: HostFunction],
+    EncryptedUCSReceipt>;
   deviceTransaction(device: DeviceHandle, requestId: string | null): Result<RawDraft>;
   deviceDraft(device: DeviceHandle, name: string, texts: readonly string[], generation: number | bigint | null,
     tokens: readonly TokenTexts[]): Result<RawDraft>;
@@ -349,6 +354,7 @@ export interface Native {
   slotAnswer(slot: SlotHandle, status?: number, headers?: readonly string[], body?: Uint8Array): boolean;
   slotSecret(slot: SlotHandle, secret: Uint8Array | null): void;
   /** Fails the slot, and gives the number of the call that it serves. */
+  slotStaged(slot: SlotHandle): void;
   slotFail(slot: SlotHandle): number;
   fixturePool(pool: string, members: readonly (readonly [string, number | bigint])[]): Result<FixtureHandle>;
   fixtureVerified(fixture: FixtureHandle): FixtureHandle;

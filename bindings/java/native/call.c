@@ -6,18 +6,24 @@
 
 // The call of one wait.
 
-JNIEXPORT jlong NATIVE(callNew)(JNIEnv *env, jclass type) {
-    (void)type;
-    bigip_call *call = bigip_call_new(0);
+static jlong new_call(JNIEnv *env, uint32_t timeout_ms) {
+    bigip_call *call = bigip_call_new(timeout_ms);
     if (call == NULL) jni_throw(env, "java/lang/OutOfMemoryError", "BIG-IP call");
     return HANDLE(call);
 }
 
-JNIEXPORT jlong NATIVE(callNewWithTimeout)(JNIEnv *env, jclass type, jint timeout_ms) {
+JNIEXPORT jlong NATIVE(callNew)(JNIEnv *env, jclass type) {
     (void)type;
-    bigip_call *call = bigip_call_new((uint32_t)timeout_ms);
-    if (call == NULL) jni_throw(env, "java/lang/OutOfMemoryError", "BIG-IP call");
-    return HANDLE(call);
+    return new_call(env, 0);
+}
+
+JNIEXPORT jlong NATIVE(callNewFor)(JNIEnv *env, jclass type, jlong timeout_ms) {
+    (void)type;
+    if (timeout_ms < 0 || timeout_ms > UINT32_MAX) {
+        jni_throw(env, "java/lang/IllegalArgumentException", "Invalid BIG-IP call timeout");
+        return 0;
+    }
+    return new_call(env, (uint32_t)timeout_ms);
 }
 
 JNIEXPORT void NATIVE(callCancel)(JNIEnv *env, jclass type, jlong call) {

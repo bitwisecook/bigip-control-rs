@@ -3,6 +3,8 @@
 
 // A device of an adaptor.
 
+import { downloadUCS, ucsOptionNames, ucsReceipt } from "./ucs-download.mjs";
+import type { EncryptedUCSOptions, EncryptedUCSReceipt, EncryptedUCSRequest, UCSStaging } from "./ucs-download.mjs";
 import { baselineOf } from "../baseline/baseline.mjs";
 import type { Baseline } from "../baseline/baseline.mjs";
 import { nonNegativeInteger } from "../driver/composition.mjs";
@@ -203,6 +205,12 @@ export class Device {
     request: RrdArchiveRequest, expected: RrdArchiveOrigin, provider: RrdArchiveProvider, options?: WaitOptions,
   ): Promise<RrdArchive> {
     return wait(options, startRrdArchive(this.#handle, request, expected, provider), rrdArchiveOf);
+  }
+
+  /** Streams a verified encrypted UCS into private staging. Abort waits for an active write to finish. */
+  async downloadEncryptedUCS(request: EncryptedUCSRequest, staging: UCSStaging,
+    options: EncryptedUCSOptions & WaitOptions): Promise<EncryptedUCSReceipt> {
+    return wait(options, downloadUCS(this.#handle, request, staging, options?.maxBytes), ucsReceipt, ucsOptionNames, "join");
   }
 
   /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */

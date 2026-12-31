@@ -99,6 +99,36 @@ static napi_value load_device(napi_env env, napi_callback_info info, bool kept) 
 static napi_value device_load(napi_env env, napi_callback_info info) { return load_device(env, info, false); }
 static napi_value device_load_kept(napi_env env, napi_callback_info info) { return load_device(env, info, true); }
 
+/* deviceDownloadEncryptedUCS(sync, call, device, member, version, build, name, size, digest, limit, stage). */
+static napi_value device_download_encrypted_ucs(napi_env env, napi_callback_info info) {
+    ARGS(11)
+    bool sync;
+    wait_call *call;
+    if (!form_of(env, args, &sync, &call)) return NULL;
+    job *self = new_job(env, OP_ENCRYPTED_UCS, args[2], H_DEVICE);
+    if (self == NULL) return NULL;
+    self->call = wait_call_retain(call);
+    bigip_bytes *identity[] = {&self->ucs.device.member, &self->ucs.device.version, &self->ucs.device.build};
+    for (size_t i = 0; i < sizeof identity / sizeof *identity; ++i) {
+        const char *text = text_arg(env, args[i + 3], &self->texts);
+        if (text == NULL) {
+            job_free(env, self);
+            return NULL;
+        }
+        *identity[i] = (bigip_bytes){(const uint8_t *)text, strlen(text)};
+    }
+    self->ucs.name = text_arg(env, args[6], &self->texts);
+    if (self->ucs.name == NULL ||
+        !count_arg(env, args[7], &self->ucs.size, "expected a non-negative reviewed UCS size") ||
+        (self->ucs.sha256 = text_arg(env, args[8], &self->texts)) == NULL ||
+        !count_arg(env, args[9], &self->max_ucs_bytes, "expected a non-negative UCS byte limit") ||
+        (self->staging = new_callback(env, args[10], STAGING, sync)) == NULL) {
+        job_free(env, self);
+        return NULL;
+    }
+    return run_job(env, self, sync);
+}
+
 /* deviceStatistics(sync, call, device, view, kind) gives the facet as tagged JSON. */
 static napi_value device_statistics(napi_env env, napi_callback_info info) {
     ARGS(5)

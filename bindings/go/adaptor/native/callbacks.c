@@ -80,3 +80,18 @@ bigip_result bigip_go_workload_associations(const bigip_estate *estate, const bi
     const bigip_association_resolver resolver = {(void *)handle, observe_associations};
     return bigip_estate_workload_associations(estate, lookup, &resolver, call, report, error);
 }
+
+static bool ucs_write(void *context, bigip_bytes part) {
+    return bigipGoUCSWrite((uintptr_t)context, part);
+}
+
+static bool ucs_flush(void *context) {
+    return bigipGoUCSFlush((uintptr_t)context);
+}
+
+bigip_result bigip_go_download_encrypted_ucs(const bigip_device *device,
+    const bigip_encrypted_ucs_request *request, uint64_t max_bytes, uintptr_t handle,
+    const bigip_call *call, bigip_ucs_receipt **receipt, bigip_error **error) {
+    const bigip_ucs_writer writer = {(void *)handle, ucs_write, ucs_flush};
+    return bigip_device_download_encrypted_ucs(device, request, max_bytes, &writer, call, receipt, error);
+}

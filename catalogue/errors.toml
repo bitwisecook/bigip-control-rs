@@ -1113,6 +1113,12 @@ facts = { class = "integrity", advice = "operator-action", template = "the reply
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.file.sink"
+facts = { class = "unavailable", advice = "never", template = "the staged output could not be written" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.file.remove"
 facts = { class = "denied", advice = "never", template = "" }
 

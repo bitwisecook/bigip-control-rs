@@ -353,6 +353,32 @@ A temporary failure at run time is not a reason. It has its own problem record. 
 - An alternative read adds provenance. A write on another route needs equivalent semantics, authority and evidence of effect, and a new qualification.
 - When a codec must replace a container, the footprint of the edit widens to it before admission. A replace that would discard unknown or unowned content is blocked.
 
+## Stream a verified encrypted UCS
+
+Pass the acknowledged UCS artefact reference and the enrolled physical
+member and build to `Device::fetch_encrypted_ucs_to`. This streaming entry
+uses the verified iControl REST route and reads the archive in requests of
+at most 1 MiB. It checks the encrypted prefix before writing any bytes.
+After all parts arrive, it verifies the byte count, SHA-256 digest and
+device identity before returning a receipt.
+
+Use a caller-owned private staged writer. A failed transfer can leave
+partial bytes in that writer. Publish the staged output only after the SDK
+returns a receipt, then apply the host's durability and retention policy.
+The async entry takes ownership of the writer and returns the same receipt.
+
+```rust
+let receipt = device.fetch_encrypted_ucs_to(
+    &call, &enrolled_member, &archive_reference, byte_limit, &mut staged_writer,
+)?;
+```
+
+A browser can request the [checked receipt from an enrolled host](../../../bindings/wasm/README.md#read-an-encrypted-ucs-receipt-from-a-host).
+The enrolled host retains the archive in private staging.
+
+Archive creation, remote cleanup and restore have separate permissions and
+receipts. This entry only downloads an existing encrypted UCS.
+
 ## Operations and their effects
 
 A draft of a resource is one form of intent. The adaptor also has typed calls for operations that are not an edit of fields: install an artefact, publish a revision, drain a member, save the configuration, start a diagnostic capture. Some have an object key. Others address a collection, a scope, a job or a group. They all qualify and record their effects through the same executor contract. The native API keeps driver inspection and raw requests. To compose an operation that only the native API has, add a versioned semantic action and a binding with bounded effects and recovery.

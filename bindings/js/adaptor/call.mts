@@ -9,6 +9,7 @@ import type { FixtureAnswer } from "./fixture.mjs";
 import type { SyncOptions, WaitOptions } from "./run.mjs";
 import type { CallHandle, FixtureHandle, HostFunction, Native, Result, Started } from "./host.mjs";
 import type { CredentialsFunction } from "./drivers.mjs";
+import type { UCSStaging } from "./ucs-download.mjs";
 import type { RestRequest, RestSender } from "../transport/index.mjs";
 import type { SecretResolverFunction } from "../secret/index.mjs";
 import { argumentError, localError, makeError, rangeError } from "./errors.mjs";
@@ -22,6 +23,7 @@ export interface Host {
   exchange(send: RestSender, sync: boolean): HostFunction;
   resolver(resolve: SecretResolverFunction, sync: boolean): HostFunction;
   credentials(password: CredentialsFunction, sync: boolean): HostFunction;
+  staging(destination: UCSStaging, sync: boolean): HostFunction;
   fixtureSend(fixture: FixtureHandle, request: RestRequest): FixtureAnswer;
 }
 
@@ -113,6 +115,7 @@ export type Finish<T, R> = (value: T, failure: ProgramFailure | null) => R;
  */
 export async function wait<T, R>(
   options: WaitOptions | null | undefined, start: Start<T>, finish: Finish<T, R>, names: readonly string[] = [],
+  abortMode: "immediate" | "join" = "immediate",
 ): Promise<R> {
   const { signal } = optionsOf(options, [...names, "signal"]);
   if (signal?.aborted) throw signal.reason;
@@ -134,10 +137,15 @@ export async function wait<T, R>(
   return new Promise<R>((resolve, reject) => {
     const abort = (): void => {
       native().callCancel(call);
-      reject(signal.reason);
+      if (abortMode === "immediate") reject(signal.reason);
     };
     signal.addEventListener("abort", abort, { once: true });
-    settled.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
+    if (signal.aborted) abort();
+    settled.then(value => {
+      if (signal.aborted) reject(signal.reason);
+      else resolve(value);
+    }, error => reject(signal.aborted ? signal.reason : error))
+      .finally(() => signal.removeEventListener("abort", abort));
   });
 }
 

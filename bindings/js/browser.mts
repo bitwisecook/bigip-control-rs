@@ -78,6 +78,11 @@ export { Route } from "./driver/rest.mjs";
 export { readProjectedInventory } from "./driver/browser-inventory.mjs";
 export type { BrowserInventoryOptions, InventoryAppliance, InventoryExchange, WasmInventoryModule } from "./driver/browser-inventory.mjs";
 export { BigipError, InvalidError, InvalidRangeError, isBigipError } from "./adaptor/errors.mjs";
+export { importEncryptedUCSReceipt, readHostedEncryptedUCS } from "./browser-ucs.mjs";
+export type { EncryptedUCSReceipt, EncryptedUCSRequest } from "./adaptor/ucs-download.mjs";
+export type {
+  EncryptedUCSEvidence, EncryptedUCSReview, HostedEncryptedUCSReader, HostedEncryptedUCSReceipt, HostedEncryptedUCSRequest,
+} from "./browser-ucs.mjs";
 export { EstateFixture, EstateObjectId, estateSecrets } from "./estate/estate.mjs";
 export { Endpoint, Folder, MonitorPolicy, ObjectPath } from "./model/_values.mjs";
 export { DecodedBytecode, RuleTiming, disassemble, replay } from "./profile/profile.mjs";

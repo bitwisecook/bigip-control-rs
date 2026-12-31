@@ -3,6 +3,7 @@
 
 package io.github.bitwisecook.bigip.adaptor;
 
+import java.io.OutputStream;
 import io.github.bitwisecook.bigip.NativeLibrary;
 import io.github.bitwisecook.bigip.errors.BigipException;
 
@@ -16,7 +17,7 @@ final class Native {
     private static RuntimeException error(byte[] record) { return BigipException.of(FromNative.details(record)); }
 
     static native long callNew();
-    static native long callNewWithTimeout(int timeoutMilliseconds);
+    static native long callNewFor(long timeoutMillis);
     static native void callCancel(long call);
     static native void callFree(long call);
 
@@ -65,6 +66,8 @@ final class Native {
     static native Object[] deviceLoadKept(long device, byte[][] kinds, byte[][][] keys, byte[][] follow,
                                           boolean whole, boolean partial, long maxAgeMillis, long call);
     static native byte[] deviceIdentity(long device, long call);
+    static native Object[] deviceDownloadEncryptedUcs(long device, byte[][] request, long size,
+                                                      long maxBytes, OutputStream staging, long call);
     static native byte[] deviceAccess(long device, long call);
     static native Object[] deviceRrdArchive(long device, byte[][] origin, int dataset, int maxBytes,
         RrdArchive.Bridge provider, long call);

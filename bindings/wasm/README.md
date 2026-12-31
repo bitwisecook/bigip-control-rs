@@ -579,6 +579,36 @@ evidence through an appropriate connected host.
 
 [Versioned TLS evidence operation](../protocol/docs/tls-verify-rollout.md).
 
+## Read an encrypted UCS receipt from a host
+
+Use `readHostedEncryptedUCS` with an authenticated callback to an enrolled
+native host. The host checks authorization, streams the archive into private
+storage with the [native SDK](../../docs/design/api/adaptor.md#stream-a-verified-encrypted-ucs)
+and associates the completed receipt with the exact request. Keep the UCS and
+device credentials on the host.
+
+```js
+import { readHostedEncryptedUCS } from "bigip-control-wasm/browser";
+
+const evidence = await readHostedEncryptedUCS({
+  authority, requestId, request: reviewedArchive, maxBytes: archiveBudget,
+}, requestReceiptFromEnrolledHost, signal);
+console.log(evidence.size, evidence.sha256);
+```
+
+The callback receives a frozen review with the size and limit encoded as base-10
+strings. It returns a `HostedEncryptedUCSReceipt` with `version: 1`, the same
+`authority`, `requestId` and archive `name`, and the SDK `receipt` with its
+`size` encoded as a base-10 string. The browser checks the request, archive,
+physical member, build, size and digest independently against the review.
+It returns immutable metadata with a `bigint` size. Use
+`importEncryptedUCSReceipt` when an authenticated receipt has already arrived.
+
+Use a new request ID for each transfer that needs distinct evidence. Receipt
+authenticity comes from the caller's authenticated host channel. Aborting
+ends the browser wait and passes the signal to the host. The host reports
+its own completion or cancellation and retains custody of staged bytes.
+
 ## API reference
 
 - [Module initialisation](#big-ip-browser-webassembly)

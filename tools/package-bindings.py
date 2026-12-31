@@ -444,6 +444,7 @@ def java_package(package, scratch, env):
         BINDING / "java/test/model/KindsTest.java",
         BINDING / "java/test/adaptor/RrdArchiveTest.java",
         BINDING / "java/test/adaptor/WorkloadAssociationsTest.java",
+        BINDING / "java/test/adaptor/EncryptedUcsTest.java",
         BINDING / "java/test/adaptor/OnboardingTest.java",
         BINDING / "java/test/adaptor/EstateStageTest.java",
         BINDING / "java/test/model/LinksTest.java", BINDING / "java/test/model/VariablesTest.java",
@@ -467,6 +468,7 @@ def java_package(package, scratch, env):
     run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py", *client, "TcpEvidenceTest", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_tls_listener_attribution.py", *client, "TlsListenerTest", env=env)
     run(java_executable, *java[1:], "WorkloadAssociationsTest", env=offline_env)
+    run(Path(java_executable).resolve(), *java[1:], "EncryptedUcsTest", env=dict(env, PATH=""))
     run(*java, "OnboardingTest", env=env)
     run(*java, "EstateStageTest", env=env)
     run(*java, "KindsTest", env=env)
@@ -546,9 +548,11 @@ def kotlin_package(package, scratch, env):
     run("jar", "--update", "--file", jar, "-C", ROOT, "LICENSE")
     tests = scratch / "kotlin-tests"
     classpath = os.pathsep.join(map(str, (java_jar, jar, coroutines)))
+    run("javac", "--release", "21", "-cp", java_jar, "-d", tests,
+        BINDING / "java/test/adaptor/EncryptedUcsTest.java")
     # The tests are separate programs that use some names two times.
     for test in sorted((BINDING / "kotlin/test").rglob("*.kt")):
-        run("kotlinc", "-jvm-target", "21", "-cp", classpath, "-d", tests, test)
+        run("kotlinc", "-jvm-target", "21", "-cp", os.pathsep.join((classpath, str(tests))), "-d", tests, test)
     runtime = os.pathsep.join((classpath, str(tests), str(libraries / "kotlin-stdlib.jar")))
     options = ("--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}")
     java = ("java", *options, "-cp", runtime)
@@ -578,6 +582,7 @@ def kotlin_package(package, scratch, env):
     run(sys.executable, ROOT / "bindings/tests/test_tls_listener_attribution.py",
         Path(java_executable).resolve(), *java[1:], "TlsListenerTestKt", env=env)
     run(java_executable, *java[1:], "WorkloadAssociationsTestKt", env=dict(env, PATH=""))
+    run(Path(java_executable).resolve(), *java[1:], "EncryptedUcsKotlinTestKt", env=dict(env, PATH=""))
     run(*java, "OnboardingTestKt", env=env)
     run(*java, "EstateStageTestKt", env=env)
     run(*java, "KindsTestKt", env=env)
@@ -787,6 +792,12 @@ console.log(invoke({json.dumps(REQUEST)}));"""
             ROOT / "fixtures/tls/www.crt", env=dict(env, PATH=""))
         run(Path(node_executable).resolve(), BINDING / "wasm/test/estate/workload-associations.mjs", entry, browser,
             env=dict(env, PATH=""))
+        run(Path(node_executable).resolve(), BINDING / "wasm/test/adaptor/encrypted-ucs.mjs", browser,
+            env=dict(env, PATH=""))
+        ucs_types = installed / "package/encrypted-ucs-types.mts"
+        shutil.copy(BINDING / "wasm/test/adaptor/encrypted-ucs-types.mts", ucs_types)
+        run("node", BINDING / "js/node_modules/typescript/bin/tsc", "--module", "NodeNext", "--strict",
+            "--noEmit", ucs_types, env=env)
         run("node", BINDING / "wasm/test/adaptor/commit.mjs", entry, env=env)
         run("node", BINDING / "wasm/test/adaptor/as3-workload.mjs", entry, env=env)
         native_sdk = scratch / "unpacked-js/consumer/node_modules/bigip-control/dist/sync/index.mjs"
@@ -883,6 +894,14 @@ console.log(invoke({json.dumps(REQUEST)}));"""
                           'import { FixtureDevice } from "./dist/adaptor/index.mjs";'
                           'try { FixtureDevice.withPool("/Common/web", []); }'
                           "catch (error) { throw `${error.code}: ${error}`; }", env=env)
+        ucs = consumer / "encrypted-ucs.mjs"
+        shutil.copy(BINDING / "js/test/installed/encrypted-ucs.mjs", ucs)
+        run(Path(shutil.which("node")).resolve(), "--test", ucs, cwd=consumer, env=dict(env, PATH=""))
+        ucs_types = consumer / "encrypted-ucs-types.mts"
+        shutil.copy(BINDING / "js/test/installed/encrypted-ucs-types.mts", ucs_types)
+        run("node", BINDING / "js/node_modules/typescript/bin/tsc", "--module", "NodeNext", "--strict",
+            "--noEmit", "--typeRoots", BINDING / "js/node_modules/@types", "--types", "node", ucs_types,
+            cwd=consumer, env=env)
         # The tests of the typed layer, beside the installed files that they import: lifecycle, secrets,
         # cancellation, errors and durable outcomes.
         shutil.copytree(BINDING / "js/test/adaptor", package_dir / "test/adaptor")
@@ -1039,6 +1058,8 @@ def ruby_package(package, scratch, env):
             run(executable, "-w", "-e", 'ENV["PATH"] = ""; load ARGV.shift', association, env=installed)
         else:
             run(Path(executable).resolve(), "-w", association, env=dict(installed, PATH=""))
+        run(executable, "-w", "-e", 'ENV["PATH"] = ""; load ARGV.shift',
+            BINDING / "ruby/test/adaptor/encrypted_ucs_test.rb", env=installed)
         run(ruby, "-w", BINDING / "ruby/test/transport/driver_test.rb", env=installed)
         run(sys.executable, ROOT / "bindings/tests/test_tmsh_change.py", "--", ruby, "-w",
             BINDING / "ruby/test/driver/tmsh_change_test.rb", env=installed)

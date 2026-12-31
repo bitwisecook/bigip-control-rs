@@ -411,3 +411,20 @@ The report contains `generation`, `reviewed_scope_revision`,
 `selections` in approved path order. A matching configured leaf can still
 produce `wrong-served-leaf` when the listener serves a fallback.
 Check `complete` before completing the rollout.
+
+## Stream a verified encrypted UCS
+
+Pass a request dictionary containing the reviewed physical `member`, TMOS
+`version` and `build`, and the acknowledged archive's `name`, `size` and
+`sha256`. Use a private blocking writable channel with binary translation.
+
+```tcl
+fconfigure $stage -translation binary
+set receipt [$device download_encrypted_ucs $request $stage $archiveBudget -timeout 60000]
+close $stage
+```
+
+Publish staging once the call returns a verified receipt and the channel
+closes successfully. Discard staging on failure or cancellation. Use the
+[Adaptor transfer contract](../../../../../docs/design/api/adaptor.md#stream-a-verified-encrypted-ucs)
+for the REST carrier and transfer checks.

@@ -32,6 +32,9 @@ use crate::variable::Description;
 
 pub mod artefact;
 mod export;
+mod ucs_download;
+
+pub use ucs_download::EncryptedUcsReceipt;
 #[cfg(not(target_family = "wasm"))]
 mod local;
 #[cfg(not(target_family = "wasm"))]

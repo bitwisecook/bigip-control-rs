@@ -176,6 +176,13 @@ conformance and qualification for other CAs and selection paths remain open.
 
 ## Encrypted UCS recovery across worker restarts
 
+The [Rust streaming entry](api/adaptor.md#stream-a-verified-encrypted-ucs)
+checks the enrolled REST member and the encrypted archive's exact reference
+while streaming bounded parts into a caller-owned staged writer. The local
+public SDK fixture checks two-part delivery, a changed member or digest,
+cancellation, sink refusal and withholding the receipt on incomplete output.
+Binding and live appliance qualification remain open for this entry.
+
 Start with a fresh private journal on durable storage. Publish one encrypted
 archive, interrupt cleanup, and restart the worker with the same journal.
 Require the same window and archive receipt after restart, successful retirement

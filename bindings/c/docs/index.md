@@ -1136,3 +1136,28 @@ with `bigip_tls_serving_receipt_free()` when verification is done.
 
 [Installed C fixture](../tests/transport/tls_serving_test.c) ·
 [Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Stream a verified encrypted UCS
+
+Pass the acknowledged archive's basename, size and SHA-256 digest in a
+`bigip_encrypted_ucs_request`. Its `device` field identifies the reviewed physical
+member using the member ID, TMOS version and build. Use a staged `bigip_ucs_writer`
+whose write callback consumes the entire borrowed span before returning. Both
+callbacks run synchronously. The flush callback runs after verification.
+
+```c
+bigip_ucs_receipt *receipt = NULL;
+bigip_result status = bigip_device_download_encrypted_ucs(
+    device, &request, max_bytes, &staging, call, &receipt, &error);
+if (status == BIGIP_SUCCEEDED) {
+    bigip_ucs_receipt_info info;
+    if (bigip_ucs_receipt_get_info(receipt, &info)) {
+        /* Publish the staged output using the verified member, digest and size. */
+    }
+    bigip_ucs_receipt_free(receipt);
+}
+```
+
+Dispose of private staging on failure. The [Adaptor transfer
+contract](../../../docs/design/api/adaptor.md#stream-a-verified-encrypted-ucs)
+describes the verified REST route and transfer checks.

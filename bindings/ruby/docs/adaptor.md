@@ -567,3 +567,23 @@ block. Check the count after each write and bound management lookups with
 exceptions or nonlocal exits.
 
 [Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Stream a verified encrypted UCS
+
+Construct a `BigIP::EncryptedUCSRequest` with the reviewed physical member
+ID, TMOS version and build, and the acknowledged archive's basename, size
+and SHA-256 digest. Pass private binary staging and a byte ceiling.
+
+```ruby
+receipt = File.open(private_staging, "wb", 0o600) do |output|
+  device.download_encrypted_ucs(request, output, max_bytes: archive_budget)
+end
+# Publish staging after the call and close succeed.
+```
+
+A staging object implements `write(bytes)` and `flush`. Each write must
+consume the entire binary string or raise. Callbacks run on the calling
+Ruby thread. Flush runs after archive and device verification. Close and
+discard staging on failure or interruption. Use the
+[Adaptor transfer contract](../../../docs/design/api/adaptor.md#stream-a-verified-encrypted-ucs)
+for the REST carrier and transfer checks.

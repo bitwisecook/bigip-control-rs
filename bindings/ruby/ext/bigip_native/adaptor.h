@@ -79,7 +79,7 @@ enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_TX_COMPARE, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_OUTCOME, OP_RUN_STOP, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
     OP_ADOPT, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_IDENTITY, OP_ACCESS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SET, OP_INVENTORY_SET_REFRESH, OP_INVENTORY_SET_SNAPSHOT, OP_INVENTORY_SCAN, OP_INVENTORY_SEARCH, OP_INVENTORY_PAGE, OP_RRD_ARCHIVE,
-    OP_WORKLOAD_ASSOCIATIONS
+    OP_WORKLOAD_ASSOCIATIONS, OP_DOWNLOAD_ENCRYPTED_UCS
 };
 
 typedef struct {
@@ -103,6 +103,13 @@ typedef struct {
 
 VALUE adaptor_workload_associations(VALUE self, VALUE lookup, VALUE resolver, VALUE timeout);
 
+typedef struct {
+    bigip_encrypted_ucs_request request;
+    bigip_ucs_writer writer;
+    uint64_t max_bytes;
+} ucs_download_input;
+
+VALUE device_download_encrypted_ucs(VALUE self, VALUE fields, VALUE staging, VALUE max_bytes, VALUE timeout);
 /* The input of an adoption. */
 typedef struct {
     const bigip_key *const *keys;

@@ -309,6 +309,24 @@ function expected(monitor: as3.AnyMonitor): string | null {
 - The interfaces take only the preferred form. DO also accepts `"4094"` for a number, and `parse`
   reads it, but `VlanJson` asks for a number or a pointer.
 
+## Stream a verified encrypted UCS
+
+`EncryptedUCSRequest` holds the reviewed device identity, archive basename,
+size and digest. `UCSStaging` accepts full `Uint8Array` parts and can flush
+synchronously or asynchronously. Use `UCSStaging<void | undefined>` for the
+sync entry. `EncryptedUCSReceipt.size` is a `bigint`.
+
+```ts
+import type { Device, EncryptedUCSReceipt, EncryptedUCSRequest, UCSStaging } from "bigip-control";
+
+export function stage(device: Device, request: EncryptedUCSRequest,
+  output: UCSStaging, maxBytes: bigint): Promise<EncryptedUCSReceipt> {
+  return device.downloadEncryptedUCS(request, output, { maxBytes });
+}
+```
+
+See the [Node staging example](README.md#stream-a-verified-encrypted-ucs).
+
 ## Examples
 
 Run each program from the repository root. Each section has a link to its explanation in

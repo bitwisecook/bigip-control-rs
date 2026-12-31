@@ -542,6 +542,31 @@ class PersistenceCount:
     @property
     def records(self) -> int: ...
 
+class EncryptedUCSRequest:
+    def __init__(
+        self, *, member: str, version: str, build: str, name: str, size: int, sha256: str,
+    ) -> None: ...
+
+class EncryptedUCSReceipt:
+    @property
+    def member(self) -> str: ...
+    @property
+    def version(self) -> str: ...
+    @property
+    def build(self) -> str: ...
+    @property
+    def size(self) -> int: ...
+    @property
+    def sha256(self) -> str: ...
+
+class _UCSStaging(Protocol):
+    def write(self, data: bytes, /) -> int: ...
+    def flush(self) -> None: ...
+
+class _AsyncUCSStaging(Protocol):
+    async def write(self, data: bytes, /) -> int: ...
+    async def flush(self) -> None: ...
+
 class DeviceIdentity:
     """The version of a device, as the device gave it."""
 
@@ -616,6 +641,10 @@ class Device:
         self, expected: RRDArchiveOrigin, request: RRDArchiveRequest,
         provider: RRDArchiveProvider, *, timeout: float | None = None,
     ) -> RRDArchive: ...
+    def download_encrypted_ucs(
+        self, request: EncryptedUCSRequest, staging: _UCSStaging, *,
+        max_bytes: int, timeout: float | None = None,
+    ) -> EncryptedUCSReceipt: ...
     def access(self, *, timeout: float | None = None) -> Access | None:
         """What the account can see, or ``None`` for a device without an account, such as an archive."""
     def load(
@@ -1016,6 +1045,10 @@ class AsyncDevice:
     async def rrd_archive(
         self, expected: RRDArchiveOrigin, request: RRDArchiveRequest, provider: RRDArchiveProvider,
     ) -> RRDArchive: ...
+    async def download_encrypted_ucs(
+        self, request: EncryptedUCSRequest, staging: _UCSStaging | _AsyncUCSStaging, *,
+        max_bytes: int, timeout: float | None = None,
+    ) -> EncryptedUCSReceipt: ...
     async def access(self) -> Access | None: ...
     async def load(
         self,

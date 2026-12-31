@@ -29,7 +29,7 @@ enum {
     OP_FIND_RUN, OP_RUN_FOR_REQUEST,
     OP_WORKLOAD_STATUS, OP_READINESS, OP_LICENSE, OP_FIRST_CONTACT, OP_NETWORK, OP_SOFTWARE,
     OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE, OP_RRD_HISTORY, OP_RRD_ARCHIVE,
-    OP_TLS_HANDSHAKE, OP_TLS_SERVING, OP_TLS_IO, OP_HTTP_PROBE, OP_ASSOCIATION
+    OP_TLS_HANDSHAKE, OP_TLS_SERVING, OP_TLS_IO, OP_HTTP_PROBE, OP_ASSOCIATION, OP_ENCRYPTED_UCS
 };
 
 /*
@@ -85,6 +85,10 @@ typedef struct {
     /* OP_FIRST_CONTACT and OP_NETWORK */
     bigip_secret_token token;
     const char *service;
+    /* OP_ENCRYPTED_UCS */
+    bigip_encrypted_ucs_request ucs;
+    uint64_t max_ucs_bytes;
+    callback *staging;
     /* OP_ADOPT and OP_STATISTICS share the retained view. */
     bigip_adoption adoption;
     const char *statistics_kind;
@@ -253,6 +257,12 @@ static void execute(job *self) {
             self->refused = "the TLS inspection is inactive or already has an operation in flight";
         }
         break;
+    case OP_ENCRYPTED_UCS: {
+        const bigip_ucs_writer writer = {self->staging, stage_part, flush_staging};
+        self->result = bigip_device_download_encrypted_ucs(subject, &self->ucs, self->max_ucs_bytes,
+                                                          &writer, call, (bigip_ucs_receipt **)&self->out, error);
+        break;
+    }
     case OP_STATISTICS:
         self->result = bigip_device_statistics_tagged(subject, self->view->ptr, self->statistics_kind, call,
                                                      (char **)&self->out, error);
@@ -389,6 +399,8 @@ static void job_free(napi_env env, job *self) {
     bigip_driver_free(self->driver);
     free_text(self->request);
     if (self->credentials != NULL) library_release(self->credentials);
+    if (self->staging != NULL) library_release(self->staging);
+    if (self->op == OP_ENCRYPTED_UCS) bigip_ucs_receipt_free(self->out);
     bigip_secret_resolver_free(self->resolver);
     bigip_error_free(self->error);
     if (gives_text(self->op)) bigip_text_free(self->out);
@@ -475,6 +487,10 @@ static napi_value job_value(napi_env env, job *self) {
         bigip_tls_serving_receipt_free(out);
         break;
     case OP_TLS_IO: value = tls_io_value(env, &self->tls_io); break;
+    case OP_ENCRYPTED_UCS:
+        value = ucs_receipt_value(env, out);
+        bigip_ucs_receipt_free(out);
+        break;
     case OP_LOAD: {
         /* The view keeps the native view for later operations against it. */
         value = view_value(env, out);

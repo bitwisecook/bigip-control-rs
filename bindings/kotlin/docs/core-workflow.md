@@ -315,3 +315,21 @@ snapshot.search(query).use { matches ->
 Import `InventorySearch` from `io.github.bitwisecook.bigip.kotlin.adaptor`.
 Continue with `page.next` on the same scan while the owning page is open.
 Consult `matches.hasCoverage` before using exhaustion to infer absence.
+
+## Stream a verified encrypted UCS
+
+Supply the reviewed encrypted UCS and exact REST member in an `EncryptedUcsRequest`.
+Use a private `OutputStream` and pass the maximum permitted bytes. The suspend function
+runs the native transfer off the coroutine dispatcher and returns an `EncryptedUcsReceipt`
+after the source checks, digest verification and flush complete.
+
+```kotlin
+val request = EncryptedUcsRequest(member, software, basename, expectedBytes, sha256)
+val receipt = Files.newOutputStream(privateStage).use { staging ->
+    device.downloadEncryptedUcs(request, expectedBytes, staging, 2.minutes)
+}
+```
+
+Publish only after a receipt and successful close. Discard staging on failure.
+When coroutine cancellation stops a transfer, the SDK waits for an active write or
+flush to finish before unwinding `use`.

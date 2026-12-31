@@ -17,11 +17,13 @@
 #include <iterator>
 #include <memory>
 #include <optional>
+#include <sstream>
 #include <string>
 #include <thread>
 #include <tuple>
 #include <type_traits>
 #include <vector>
+#include "../../../tests/encrypted_ucs_fixture.h"
 
 using namespace std::chrono_literals;
 
@@ -996,7 +998,43 @@ static void certificate_expiry_owns_typed_evidence() {
     assert(unread.state == bigip::tls::ExpiryState::unread && unread.unread_reason);
 }
 
+static void encrypted_ucs_streams_into_cpp_staging() {
+    UcsStreamFixture fixture{};
+    const auto connection = bigip::transport::Connection::exchange([&](const bigip::RestMessage &request) {
+        assert(request.method == "GET");
+        const auto header = std::find_if(request.headers.begin(), request.headers.end(),
+            [](const auto &field) { return field.first == "content-range"; });
+        const auto range = header == request.headers.end() ? std::string{} : std::string(header->second);
+        const std::string path(request.target);
+        UcsStreamReply reply{};
+        ucs_fixture_read(&fixture, path.c_str(), range.empty() ? nullptr : range.c_str(), &reply);
+        bigip::RestAnswer answer{200, {}, std::string(reply.body, reply.size)};
+        if (reply.range) answer.headers.emplace_back("Content-Range", reply.range);
+        return answer;
+    }, true).with_account("ucs-reader");
+    bigip::Drivers drivers;
+    drivers.add("east-a", bigip::Driver::rest(connection));
+    const auto adaptor = bigip::Adaptor::open(drivers);
+    const auto device = device_of(adaptor);
+    const bigip::adaptor::EncryptedUcsRequest request{
+        {UCS_TEST_MEMBER, UCS_TEST_VERSION, UCS_TEST_BUILD}, "reviewed.ucs", UCS_TEST_SHA256, UCS_TEST_SIZE,
+    };
+
+    std::ostringstream staged;
+    const bigip::adaptor::EncryptedUcsReceipt receipt = device.download_encrypted_ucs(request, UCS_TEST_SIZE, staged);
+    assert(fixture.downloads == 2 && staged.str() == UCS_TEST_BODY);
+    assert(receipt.size == UCS_TEST_SIZE && receipt.sha256 == UCS_TEST_SHA256);
+    assert(receipt.device.member == UCS_TEST_MEMBER && receipt.device.build == UCS_TEST_BUILD);
+
+    fixture.downloads = 0;
+    std::ostream refuse(nullptr);
+    expect<bigip::unavailable_error>([&] { (void)device.download_encrypted_ucs(request, UCS_TEST_SIZE, refuse); },
+                                     "bigip.file.sink");
+    assert(fixture.downloads == 1);
+}
+
 int main() {
+    encrypted_ucs_streams_into_cpp_staging();
     workload_constructors_return_unadmitted_drafts();
     as3_drafting_and_comparison_are_separate();
     onboarding_refuses_invalid_or_unavailable_inputs_without_writes();

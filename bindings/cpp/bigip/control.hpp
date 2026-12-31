@@ -23,6 +23,7 @@
 #include <memory>
 #include <new>
 #include <optional>
+#include <ostream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -1866,6 +1867,21 @@ struct Adoption {
     const Call *call = nullptr; /**< The call of the wait, or nullptr for none. */
 };
 
+/** The reviewed member and the encrypted UCS to stream from it. */
+struct EncryptedUcsRequest {
+    DeviceIdentity device;
+    std::string name;
+    std::string sha256;
+    std::uint64_t size;
+};
+
+/** The verified member, streamed byte count and SHA-256 digest. */
+struct EncryptedUcsReceipt {
+    DeviceIdentity device;
+    std::uint64_t size;
+    std::string sha256;
+};
+
 /**
  * Owns the native handle for one authority. @ref bigip::Adaptor::device "Adaptor::device()"
  * selects it without I/O. Move the Device to transfer ownership. It stays usable after its
@@ -1892,6 +1908,59 @@ public:
     /** Reads one original, verified RRD image through a qualified synchronous provider. */
     RrdArchive rrd_archive(const RrdArchiveOrigin &expected, const RrdArchiveRequest &request,
                            RrdArchiveProvider &provider, const Call &call = Call::none()) const;
+
+    /**
+     * Streams an acknowledged encrypted UCS into a private staged stream.
+     * Publish it only after this call returns a receipt. The stream can hold
+     * unverified or partial bytes if an exception is thrown.
+     */
+    EncryptedUcsReceipt download_encrypted_ucs(const EncryptedUcsRequest &request,
+                                                std::uint64_t max_bytes, std::ostream &staged,
+                                                const Call &call = Call::none()) const {
+        const auto span = [](std::string_view text) -> bigip_bytes {
+            return {reinterpret_cast<const std::uint8_t *>(text.data()), text.size()};
+        };
+        const auto name = detail::c_text(request.name);
+        const auto sha256 = detail::c_text(request.sha256);
+        const bigip_encrypted_ucs_request native{
+            {span(request.device.member), span(request.device.version), span(request.device.build)},
+            name.c_str(), sha256.c_str(), request.size,
+        };
+        const bigip_ucs_writer writer{
+            &staged,
+            [](void *context, bigip_bytes part) noexcept {
+                try {
+                    // The native download gives at most one REST part at once.
+                    auto &stream = *static_cast<std::ostream *>(context);
+                    stream.write(reinterpret_cast<const char *>(part.data), static_cast<std::streamsize>(part.length));
+                    return static_cast<bool>(stream);
+                } catch (...) {
+                    detail::callback_exception() = std::current_exception();
+                    return false;
+                }
+            },
+            [](void *context) noexcept {
+                try {
+                    auto &stream = *static_cast<std::ostream *>(context);
+                    return static_cast<bool>(stream.flush());
+                } catch (...) {
+                    detail::callback_exception() = std::current_exception();
+                    return false;
+                }
+            },
+        };
+        bigip_ucs_receipt *handle = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_download_encrypted_ucs(device_.get(), &native, max_bytes, &writer,
+                                                       call.native(), &handle, error);
+        });
+        const detail::Owned<bigip_ucs_receipt, bigip_ucs_receipt_free> owned(handle);
+        bigip_ucs_receipt_info receipt{};
+        if (!bigip_ucs_receipt_get_info(owned.get(), &receipt))
+            throw internal_error(detail::argument_record("The C library did not supply a UCS receipt"));
+        return {{detail::read_text(receipt.device.member), detail::read_text(receipt.device.version),
+                 detail::read_text(receipt.device.build)}, receipt.size, detail::read_text(receipt.sha256)};
+    }
 
     std::string_view authority() const noexcept { return bigip_device_authority(device_.get()); }
     /** The key of an object of a catalogue kind, such as `ltm/pool`. No I/O. */
@@ -3105,6 +3174,8 @@ private:
 
 /** The handles owned by the adaptor layer. The root names denote the same types. */
 namespace adaptor {
+using ::bigip::EncryptedUcsReceipt;
+using ::bigip::EncryptedUcsRequest;
 using Adaptor = ::bigip::Adaptor;
 using Device = ::bigip::Device;
 using PersistenceClient = ::bigip::PersistenceClient;

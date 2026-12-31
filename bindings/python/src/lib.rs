@@ -38,6 +38,7 @@ mod tls_handshake;
 mod tls_inspection;
 mod tls_rollout;
 mod transaction;
+mod ucs_download;
 mod value;
 mod view;
 
@@ -90,6 +91,8 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<adaptor::PyAdaptor>()?;
     module.add_class::<device::PyBaselineReadiness>()?;
     module.add_class::<device::PyDeviceIdentity>()?;
+    module.add_class::<ucs_download::Request>()?;
+    module.add_class::<ucs_download::Receipt>()?;
     module.add_class::<device::PyAccess>()?;
     module.add_class::<device::PyLicenseStatus>()?;
     module.add_class::<device::PyObjectStatus>()?;

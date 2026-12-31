@@ -60,6 +60,24 @@ def settle(future: asyncio.Future[Any], ok: bool, value: Any) -> None:
         future.set_exception(value)
 
 
+async def _complete_staging(start: Callable[[], tuple[asyncio.Future[Any], Any]]) -> Any:
+    """Drain a cancelled transfer before the caller can close its staging."""
+    transfer, control = start()
+    try:
+        return await asyncio.shield(transfer)
+    except asyncio.CancelledError:
+        control.cancel()
+        while not transfer.done():
+            try:
+                await asyncio.wait((transfer,))
+            except asyncio.CancelledError:
+                # A second caller cancellation still cannot release the writer.
+                continue
+        if not transfer.cancelled():
+            transfer.exception()
+        raise
+
+
 def call(
     function: Callable[..., Any],
     *arguments: Any,

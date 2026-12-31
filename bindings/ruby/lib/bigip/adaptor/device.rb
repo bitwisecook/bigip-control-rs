@@ -6,6 +6,7 @@ require_relative "native"
 require_relative "persistence"
 require_relative "../profile/timing"
 require_relative "rrd_archive"
+require_relative "encrypted_ucs"
 
 module BigIP
   # What the account of a connection can see. Device#access gives it.
@@ -67,6 +68,20 @@ module BigIP
     def rrd_archive(origin, dataset:, max_bytes:, provider:, timeout: nil)
       bytes, receipt = native_rrd_archive(origin, dataset, max_bytes, provider, AdaptorNative.milliseconds(timeout))
       RrdArchive.new(bytes, receipt)
+    end
+
+    # Streams an acknowledged encrypted UCS into private binary staging.
+    # Publish it after the receipt is returned and the staging file is closed.
+    def download_encrypted_ucs(request, staging, max_bytes:, timeout: nil)
+      unless request.is_a?(EncryptedUCSRequest)
+        raise TypeError, "request must be an EncryptedUCSRequest"
+      end
+      unless staging.respond_to?(:write) && staging.respond_to?(:flush)
+        raise TypeError, "staging must respond to write and flush"
+      end
+      fields = [request.member, request.version, request.build, request.name, request.size, request.sha256]
+      receipt = native_download_encrypted_ucs(fields, staging, max_bytes, AdaptorNative.milliseconds(timeout))
+      EncryptedUCSReceipt.new(*receipt)
     end
 
     # The Key of an object, from its kind or its class and its full name. No I/O. Raises
