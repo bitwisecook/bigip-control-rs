@@ -5941,3 +5941,31 @@ symbol = "RestSamples::rrd_history"
 source = "crates/adaptor/src/stats/rest.rs"
 fixture = "crates/adaptor/src/stats/rest/tests.rs"
 manual = "docs/design/api/adaptor.html#read-rrd-history"
+
+[[parity_contract]]
+id = "adaptor.encrypted-ucs-download"
+layer = "Adaptor"
+rust = "rust:blocking::Device::fetch_encrypted_ucs_to"
+rust_companions = ["rust:Device::fetch_encrypted_ucs_to"]
+scope = "Stream an acknowledged encrypted UCS on the verified REST member into a staged writer with a byte ceiling, streamed digest and before and after physical identity checks."
+owner = "SDK file transfer"
+
+[parity_contract.bindings.rust]
+symbol = "blocking::Device::fetch_encrypted_ucs_to, Device::fetch_encrypted_ucs_to"
+source = "crates/control/src/blocking.rs"
+fixture = "crates/control/tests/device_files.rs"
+manual = "docs/design/api/adaptor.html#stream-a-verified-encrypted-ucs"
+
+[parity_contract.open]
+python = "Expose the verified stream to a caller-owned staged writer through the native binding."
+go = "Expose the verified stream to an io.Writer through the native binding."
+tcl = "Expose the verified stream to a staged Tcl channel through the native binding."
+c = "Expose a checked staged byte callback and the verified receipt through the shared ABI."
+cpp = "Expose the native staged stream and its verified receipt."
+ruby = "Expose the verified stream to a staged Ruby IO through the native binding."
+java = "Expose the verified stream to a staged output through JNI."
+kotlin = "Expose the verified stream to a staged output through the native binding."
+swift = "Expose the verified stream and receipt through the native adaptor."
+javascript = "Expose the verified staged stream through native Node-API."
+typescript = "Expose typed input and receipt for the native staged output."
+wasm = "Use an enrolled native host to stream into protected storage and project only the verified receipt."

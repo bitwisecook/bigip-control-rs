@@ -1,6 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+use std::io::{self, Write};
 use std::sync::{
     Arc, Mutex,
     atomic::{AtomicUsize, Ordering},
@@ -12,11 +13,12 @@ use bigip_control::blocking::{Adaptor, CacheOptions, Device, Driver, Providers};
 use bigip_control::driver::archive::{Format, Open};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::files::{
-    Area, Bytes, Carrier, Digest, FileName, FileTransfer, Permit, Verified, artefact::Artefact,
+    Area, Bytes, Carrier, Digest, FileName, FileTransfer, Permit, Verified,
+    artefact::{Artefact, ArtefactRef},
 };
 use bigip_control::secret::{SecretLookup, SecretResolver, SecretToken, SecretValue};
 use bigip_control::transport::Connection;
-use bigip_control::{Call, Class, Delivery, Problem, Read};
+use bigip_control::{Call, Class, Delivery, DeviceIdentity, Problem, Read};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use serde_json::{Value as Json, json};
 
@@ -53,6 +55,7 @@ struct Disk {
     /// The sockets of `gpg-agent` on the device.
     sockets: &'static str,
     verified: bool,
+    ucs_downloads: Vec<String>,
 }
 
 struct Exchange(Mutex<Disk>);
@@ -97,7 +100,9 @@ impl HttpExchange for Exchange {
             }
             ("GET", "/mgmt/tm/sys/db/security.commoncriteria") => json!({"value": "false"}),
             ("GET", "/mgmt/tm/cm/device") => {
-                let peer = if disk.saves > 0 && disk.ucs_reply == UcsReply::PeerChanged {
+                let peer = if (disk.saves > 0 || !disk.ucs_downloads.is_empty())
+                    && disk.ucs_reply == UcsReply::PeerChanged
+                {
                     "west"
                 } else {
                     "east"
@@ -105,6 +110,25 @@ impl HttpExchange for Exchange {
                 json!({"items": [{"selfDevice": true, "machineId": peer}]})
             }
             ("GET", path) if path.starts_with("/mgmt/tm/ltm/pool?") => json!({"items": []}),
+            ("GET", "/mgmt/shared/file-transfer/ucs-downloads/checkout.ucs") => {
+                let range = request.header_value("Content-Range").unwrap();
+                disk.ucs_downloads.push(range.to_owned());
+                let (span, "0") = range.split_once('/').unwrap() else {
+                    panic!("expected request range")
+                };
+                let (start, end) = span.split_once('-').unwrap();
+                let start: usize = start.parse().unwrap();
+                let end: usize = end.parse().unwrap();
+                let part = &disk.bytes[start..=end];
+                return Ok(HttpReply {
+                    status: 200,
+                    headers: vec![(
+                        "Content-Range".into(),
+                        format!("{start}-{end}/{}", disk.bytes.len()),
+                    )],
+                    body: part.to_vec(),
+                });
+            }
             ("POST", "/mgmt/tm/sys/ucs") => {
                 assert_eq!(
                     serde_json::from_slice::<Json>(&request.body).unwrap(),
@@ -284,6 +308,7 @@ fn fixture_with(
         ucs_reply,
         sockets: "",
         verified,
+        ucs_downloads: Vec::new(),
     })));
     let connection = Connection::exchange(Arc::clone(&disk)).with_account("fixture-user");
     let cache = CacheOptions::new(Duration::from_mins(5));
@@ -633,4 +658,182 @@ fn a_save_names_its_partitions_and_goes_once() {
     let error = device.save_partitions(&call, &["tenant-a"]).unwrap_err();
     assert_eq!(error.problem().delivery, Delivery::MaybeDelivered);
     assert_eq!(exchange.0.lock().unwrap().saves, 1);
+}
+
+const UCS_PART: usize = 1_048_576;
+const UCS_STREAM_SIZE: usize = 1_048_593;
+
+fn ucs_stream_fixture() -> (Device, Arc<Exchange>, DeviceIdentity, ArtefactRef, Vec<u8>) {
+    let (device, wire) = fixture("admin");
+    let file = device
+        .files(&Call::new())
+        .unwrap()
+        .file(&Area::new("ucs"), &FileName::new("checkout.ucs").unwrap())
+        .unwrap();
+    // A synthetic encrypted-format prefix. There is no key or real archive in this fixture.
+    let mut bytes = vec![0x11; UCS_STREAM_SIZE];
+    bytes[0] = 0x8c;
+    wire.0.lock().unwrap().bytes.clone_from(&bytes);
+    let identity = DeviceIdentity {
+        member: "machineId:east".into(),
+        version: "21.1.0.4".into(),
+        build: "0.0.3".into(),
+    };
+    let reference = ArtefactRef {
+        file,
+        size: UCS_STREAM_SIZE as u64,
+        digest: Digest::of(&bytes),
+        warnings: vec![],
+        unencrypted_export: false,
+    };
+    (device, wire, identity, reference, bytes)
+}
+
+#[derive(Default)]
+struct StagedOutput {
+    bytes: Vec<u8>,
+    chunks: Vec<usize>,
+    flushed: bool,
+    cancel: Option<Call>,
+    refuse: bool,
+}
+
+impl Write for StagedOutput {
+    fn write(&mut self, data: &[u8]) -> io::Result<usize> {
+        if self.refuse {
+            return Err(io::Error::other("private output path"));
+        }
+        self.chunks.push(data.len());
+        self.bytes.extend_from_slice(data);
+        if let Some(call) = &self.cancel {
+            call.cancel();
+        }
+        Ok(data.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.flushed = true;
+        Ok(())
+    }
+}
+
+#[test]
+fn an_encrypted_ucs_streams_in_bounded_parts_before_receiving_a_receipt() {
+    let (device, wire, identity, reference, bytes) = ucs_stream_fixture();
+    let mut output = StagedOutput::default();
+    let verified = device
+        .fetch_encrypted_ucs_to(
+            &Call::new(),
+            &identity,
+            &reference,
+            reference.size,
+            &mut output,
+        )
+        .unwrap();
+    assert_eq!(verified.device, identity);
+    assert_eq!(verified.size, 1_048_593);
+    assert_eq!(verified.digest, reference.digest);
+    assert_eq!(output.bytes, bytes);
+    assert_eq!(output.chunks, [UCS_PART, 17]);
+    assert!(output.flushed);
+    let disk = wire.0.lock().unwrap();
+    assert_eq!(disk.ucs_downloads, ["0-1048575/0", "1048576-1048592/0"]);
+    assert_eq!((disk.saves, disk.commands), (0, 0));
+}
+
+#[test]
+fn an_encrypted_ucs_checks_limit_and_member_before_downloading() {
+    let (device, wire, mut identity, reference, _) = ucs_stream_fixture();
+    let mut output = StagedOutput::default();
+    let call = Call::new();
+    let too_large = device
+        .fetch_encrypted_ucs_to(
+            &call,
+            &identity,
+            &reference,
+            reference.size - 1,
+            &mut output,
+        )
+        .unwrap_err();
+    assert_eq!(too_large.problem().code, "bigip.file.limit");
+    assert_eq!(too_large.problem().delivery, Delivery::NotSent);
+    wire.0.lock().unwrap().verified = false;
+    let unverified = device
+        .fetch_encrypted_ucs_to(&call, &identity, &reference, reference.size, &mut output)
+        .unwrap_err();
+    assert_eq!(unverified.problem().code, "bigip.secret.not-allowed");
+    assert_eq!(unverified.problem().delivery, Delivery::NotSent);
+    wire.0.lock().unwrap().verified = true;
+    identity.member = "machineId:other".into();
+    let wrong_member = device
+        .fetch_encrypted_ucs_to(&call, &identity, &reference, reference.size, &mut output)
+        .unwrap_err();
+    assert_eq!(wrong_member.problem().code, "bigip.device.identity-changed");
+    assert!(wire.0.lock().unwrap().ucs_downloads.is_empty());
+    assert!(output.bytes.is_empty());
+    assert!(!output.flushed);
+}
+
+#[test]
+fn an_encrypted_ucs_refuses_plaintext_before_writing() {
+    let (device, wire, identity, reference, _) = ucs_stream_fixture();
+    wire.0.lock().unwrap().bytes[0] = b'A';
+    let mut output = StagedOutput::default();
+    let refused = device
+        .fetch_encrypted_ucs_to(
+            &Call::new(),
+            &identity,
+            &reference,
+            reference.size,
+            &mut output,
+        )
+        .unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.artefact.unencrypted");
+    assert_eq!(wire.0.lock().unwrap().ucs_downloads, ["0-1048575/0"]);
+    assert!(output.bytes.is_empty());
+    assert!(!output.flushed);
+}
+
+#[test]
+fn a_partial_or_changed_download_has_no_verified_ucs_receipt() {
+    for case in ["cancel", "sink", "size", "digest", "peer"] {
+        let (device, wire, identity, mut reference, _) = ucs_stream_fixture();
+        let call = Call::new();
+        let mut output = StagedOutput::default();
+        let expected = match case {
+            "cancel" => {
+                output.cancel = Some(call.clone());
+                ("bigip.call.cancelled", UCS_PART, 1)
+            }
+            "sink" => {
+                output.refuse = true;
+                ("bigip.file.sink", 0, 1)
+            }
+            "size" => {
+                reference.size += 1;
+                ("bigip.file.range", 0, 1)
+            }
+            "digest" => {
+                *wire.0.lock().unwrap().bytes.last_mut().unwrap() = 0xaa;
+                ("bigip.file.digest", UCS_STREAM_SIZE, 2)
+            }
+            "peer" => {
+                wire.0.lock().unwrap().ucs_reply = UcsReply::PeerChanged;
+                ("bigip.device.identity-changed", UCS_STREAM_SIZE, 2)
+            }
+            _ => unreachable!("each case is listed above"),
+        };
+        let refused = device
+            .fetch_encrypted_ucs_to(&call, &identity, &reference, reference.size, &mut output)
+            .unwrap_err();
+        assert_eq!(refused.problem().code, expected.0, "{case}");
+        assert_eq!(output.bytes.len(), expected.1, "{case}");
+        assert_eq!(
+            wire.0.lock().unwrap().ucs_downloads.len(),
+            expected.2,
+            "{case}"
+        );
+        assert!(!output.flushed, "{case}");
+        assert!(!refused.to_string().contains("private output path"));
+    }
 }
