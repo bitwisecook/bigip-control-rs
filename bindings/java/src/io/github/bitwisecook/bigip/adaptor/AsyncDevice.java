@@ -3,6 +3,7 @@
 
 package io.github.bitwisecook.bigip.adaptor;
 
+import java.io.OutputStream;
 import java.lang.ref.Cleaner;
 import java.lang.ref.Reference;
 import java.time.Duration;
@@ -164,6 +165,40 @@ public final class AsyncDevice {
     public BigipFuture<DeviceIdentity> identity() {
         return report(Native::deviceIdentity, fields ->
             new DeviceIdentity((String) fields.get("version"), (String) fields.get("build")));
+    }
+
+    /**
+     * Streams an existing encrypted UCS into caller-owned private staging on the verified REST member.
+     * The SDK flushes the output before returning a receipt. Close it successfully before publishing.
+     * Discard staged bytes after a failure, once the completion stage has settled.
+     * @param request the reviewed archive and expected appliance
+     * @param maxBytes the maximum bytes permitted for the transfer
+     * @param staging the output, kept exclusively for this transfer until completion
+     * @param timeout overall native deadline, or zero to use the configured transport limits
+     * @return the staged transfer and its cancellation control
+     */
+    public UcsDownload downloadEncryptedUcs(EncryptedUcsRequest request, long maxBytes,
+                                           OutputStream staging, Duration timeout) {
+        Objects.requireNonNull(staging, "staging");
+        if (maxBytes < 0) throw new IllegalArgumentException("The UCS byte limit cannot be negative");
+        byte[][] texts = {
+            NativeText.encode(request.member(), "member"),
+            NativeText.encode(request.software().version(), "version"),
+            NativeText.encode(request.software().build(), "build"),
+            NativeText.encode(request.name(), "UCS name"),
+            NativeText.encode(request.sha256(), "UCS digest"),
+        };
+        return NativeCall.startUcs(executor, timeout, call -> {
+            try {
+                var receipt = handle.use(pointer -> Native.deviceDownloadEncryptedUcs(
+                    pointer, texts, request.size(), maxBytes, staging, call));
+                return new EncryptedUcsReceipt(FromNative.text(receipt[0]),
+                    new DeviceIdentity(FromNative.text(receipt[1]), FromNative.text(receipt[2])),
+                    (long) receipt[3], FromNative.text(receipt[4]));
+            } finally {
+                Reference.reachabilityFence(this);
+            }
+        });
     }
 
     /**

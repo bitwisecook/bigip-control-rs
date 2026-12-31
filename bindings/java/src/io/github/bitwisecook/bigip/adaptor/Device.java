@@ -3,6 +3,8 @@
 
 package io.github.bitwisecook.bigip.adaptor;
 
+import java.io.IOException;
+import java.io.OutputStream;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
@@ -128,6 +130,21 @@ public final class Device {
      * @throws io.github.bitwisecook.bigip.errors.UnsupportedException for an archive
      */
     public DeviceIdentity identity() { return NativeCall.await(device.identity()); }
+
+    /**
+     * Streams a reviewed encrypted UCS into private staging and waits for its verified receipt.
+     * Publish only after successfully closing the output. Discard staged bytes after failure.
+     * @param request the reviewed archive and expected appliance
+     * @param maxBytes the maximum bytes permitted for the transfer
+     * @param staging the caller-owned output
+     * @param timeout overall native deadline, or zero to use the configured transport limits
+     * @return the verified receipt
+     * @throws IOException if the staging output refused a write or flush
+     */
+    public EncryptedUcsReceipt downloadEncryptedUcs(EncryptedUcsRequest request, long maxBytes,
+                                                    OutputStream staging, Duration timeout) throws IOException {
+        return device.downloadEncryptedUcs(request, maxBytes, staging, timeout).await();
+    }
 
     /**
      * Reads what the account of the first connection can see.

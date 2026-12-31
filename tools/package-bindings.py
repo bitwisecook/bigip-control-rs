@@ -406,6 +406,7 @@ def java_package(package, scratch, env):
     # The tests of the typed layer: lifecycle, secrets, cancellation, errors and durable outcomes.
     run("javac", "--release", "21", "-encoding", "UTF-8", "-cp", f"{jar}{os.pathsep}{example}", "-d", example,
         BINDING / "java/test/adaptor/AdaptorTest.java", BINDING / "java/test/model/KindsTest.java",
+        BINDING / "java/test/adaptor/EncryptedUcsTest.java",
         BINDING / "java/test/adaptor/OnboardingTest.java",
         BINDING / "java/test/adaptor/EstateStageTest.java",
         BINDING / "java/test/model/LinksTest.java", BINDING / "java/test/model/VariablesTest.java",
@@ -418,6 +419,7 @@ def java_package(package, scratch, env):
                       '-Djava.library.path="$1" -cp "classes:$2" "$3"',
                       loader, package, jar, BINDING / "java/examples/model/BigipEndpoint.java", env=env)
     run(*java, "AdaptorTest", env=env)
+    run(*java, "EncryptedUcsTest", env=env)
     run(*java, "OnboardingTest", env=env)
     run(*java, "EstateStageTest", env=env)
     run(*java, "KindsTest", env=env)
@@ -497,9 +499,11 @@ def kotlin_package(package, scratch, env):
     run("jar", "--update", "--file", jar, "-C", ROOT, "LICENSE")
     tests = scratch / "kotlin-tests"
     classpath = os.pathsep.join(map(str, (java_jar, jar, coroutines)))
+    run("javac", "--release", "21", "-cp", java_jar, "-d", tests,
+        BINDING / "java/test/adaptor/EncryptedUcsTest.java")
     # The tests are separate programs that use some names two times.
     for test in sorted((BINDING / "kotlin/test").rglob("*.kt")):
-        run("kotlinc", "-jvm-target", "21", "-cp", classpath, "-d", tests, test)
+        run("kotlinc", "-jvm-target", "21", "-cp", os.pathsep.join((classpath, str(tests))), "-d", tests, test)
     runtime = os.pathsep.join((classpath, str(tests), str(libraries / "kotlin-stdlib.jar")))
     options = ("--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}")
     java = ("java", *options, "-cp", runtime)
@@ -508,6 +512,7 @@ def kotlin_package(package, scratch, env):
                       'javac --release 21 -d classes "$0" && cp="classes:$1" && shift && exec java -cp "$cp" "$@"',
                       loader, runtime, *options, "KindsTestKt", env=env)
     run(*java, "AdaptorTestKt", env=env)
+    run(*java, "EncryptedUcsKotlinTestKt", env=env)
     run(*java, "OnboardingTestKt", env=env)
     run(*java, "EstateStageTestKt", env=env)
     run(*java, "KindsTestKt", env=env)

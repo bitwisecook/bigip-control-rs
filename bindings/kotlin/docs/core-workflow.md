@@ -116,3 +116,21 @@ The copied rows have typed fields and object generations. The result records
 the physical member, software version, build and capture time. Coroutine
 cancellation ends the native wait. Use the rows for discovery and obtain
 fresh adaptor evidence for checked changes.
+
+## Stream a verified encrypted UCS
+
+Supply the reviewed encrypted UCS and exact REST member in an `EncryptedUcsRequest`.
+Use a private `OutputStream` and pass the maximum permitted bytes. The suspend function
+runs the native transfer off the coroutine dispatcher and returns an `EncryptedUcsReceipt`
+after the source checks, digest verification and flush complete.
+
+```kotlin
+val request = EncryptedUcsRequest(member, software, basename, expectedBytes, sha256)
+val receipt = Files.newOutputStream(privateStage).use { staging ->
+    device.downloadEncryptedUcs(request, expectedBytes, staging, 2.minutes)
+}
+```
+
+Publish only after a receipt and successful close. Discard staging on failure.
+When coroutine cancellation stops a transfer, the SDK waits for an active write or
+flush to finish before unwinding `use`.
