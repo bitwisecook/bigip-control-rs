@@ -49,4 +49,3 @@ bigip_result bigip_go_download_encrypted_ucs(const bigip_device *device,
     const bigip_ucs_writer writer = {(void *)handle, ucs_write, ucs_flush};
     return bigip_device_download_encrypted_ucs(device, request, max_bytes, &writer, call, receipt, error);
 }
-

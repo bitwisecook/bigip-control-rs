@@ -5974,13 +5974,18 @@ source = "bindings/go/adaptor/native/ucs_download.go"
 fixture = "bindings/go/adaptor/native/ucs_download_test.go"
 manual = "bindings/go/docs/getting-started.html#stream-a-verified-encrypted-ucs"
 
+[parity_contract.bindings.swift]
+symbol = "Device.downloadEncryptedUCS"
+source = "bindings/swift/Sources/BigipAdaptor/EncryptedUCS.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/EncryptedUCSTests.swift"
+manual = "swift-api/documentation/bigipadaptor/encrypteducstransfers/index.html"
+
 [parity_contract.open]
 python = "Expose the verified stream to a caller-owned staged writer through the native binding."
 tcl = "Expose the verified stream to a staged Tcl channel through the native binding."
 ruby = "Expose the verified stream to a staged Ruby IO through the native binding."
 java = "Expose the verified stream to a staged output through JNI."
 kotlin = "Expose the verified stream to a staged output through the native binding."
-swift = "Expose the verified stream and receipt through the native adaptor."
 javascript = "Expose the verified staged stream through native Node-API."
 typescript = "Expose typed input and receipt for the native staged output."
 wasm = "Use an enrolled native host to stream into protected storage and project only the verified receipt."

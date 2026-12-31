@@ -19,7 +19,7 @@ MODULES = (
     "BigipEstate", "BigipModel", "BigipSecret", "BigipTransport",
 )
 SYMBOL_TARGETS = ("BigipModel", "BigipApplication", "BigipEstate")
-GUIDES = ("gettingstarted", "estate", "workloads", "onboarding")
+GUIDES = ("gettingstarted", "estate", "workloads", "onboarding", "encrypteducstransfers")
 
 
 def build(destination, hosting_base):

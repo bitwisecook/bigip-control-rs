@@ -11,6 +11,7 @@ Open an adaptor, select a device and run checked changes for one authority at a 
 - <doc:Workloads>
 - <doc:Onboarding>
 - <doc:ProjectedInventory>
+- <doc:EncryptedUCSTransfers>
 
 ### Core types
 
