@@ -12,6 +12,22 @@ static napi_value string_or_null(napi_env env, const char *text) {
     return value;
 }
 
+static napi_value ucs_receipt_value(napi_env env, const bigip_ucs_receipt *receipt) {
+    bigip_ucs_receipt_info info;
+    napi_value object, size;
+    if (!bigip_ucs_receipt_get_info(receipt, &info) || napi_create_object(env, &object) != napi_ok ||
+        napi_create_bigint_uint64(env, info.size, &size) != napi_ok ||
+        napi_set_named_property(env, object, "size", size) != napi_ok) return NULL;
+    const bigip_bytes texts[] = {info.device.member, info.device.version, info.device.build, info.sha256};
+    const char *const names[] = {"member", "version", "build", "sha256"};
+    for (size_t i = 0; i < sizeof texts / sizeof *texts; ++i) {
+        napi_value text;
+        if (napi_create_string_utf8(env, (const char *)texts[i].data, texts[i].length, &text) != napi_ok ||
+            napi_set_named_property(env, object, names[i], text) != napi_ok) return NULL;
+    }
+    return object;
+}
+
 static void set_text(napi_env env, napi_value object, const char *name, const char *text) {
     napi_set_named_property(env, object, name, string_or_null(env, text));
 }

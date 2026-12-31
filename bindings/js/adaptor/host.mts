@@ -4,6 +4,7 @@
 // What the native module gives: its functions, and the values as they come from it. The package does not export this
 // module.
 
+import type { EncryptedUCSReceipt } from "./ucs-download.mjs";
 import type { NativeError } from "./errors.mjs";
 import type { RunState } from "./run.mjs";
 import type { Change, OrderedGroup } from "./preview.mjs";
@@ -17,6 +18,7 @@ export interface Handle<K extends string> { readonly [kind]: K }
 export type AdaptorHandle = Handle<"adaptor">;
 export type CallHandle = Handle<"call">;
 export type DeviceHandle = Handle<"device">;
+
 export type DraftHandle = Handle<"draft">;
 export type FixtureHandle = Handle<"fixture">;
 export type OutcomeHandle = Handle<"outcome">;
@@ -172,6 +174,9 @@ export interface Native {
   deviceLoadKept: Io<[DeviceHandle, kind: string | null, keys: readonly KeyTexts[], follow: readonly string[],
     whole: boolean, maxAgeMilliseconds: number], RawView>;
   deviceStatistics: Io<[DeviceHandle, ViewHandle, kind: string], string>;
+  deviceDownloadEncryptedUCS: Io<[DeviceHandle, member: string, version: string, build: string,
+    name: string, size: number | bigint, sha256: string, maxBytes: number | bigint, staging: HostFunction],
+    EncryptedUCSReceipt>;
   deviceTransaction(device: DeviceHandle, requestId: string | null): Result<RawDraft>;
   deviceDraft(device: DeviceHandle, name: string, texts: readonly string[], generation: number | bigint | null,
     tokens: readonly TokenTexts[]): Result<RawDraft>;
@@ -223,6 +228,7 @@ export interface Native {
   slotAnswer(slot: SlotHandle, status?: number, headers?: readonly string[], body?: Uint8Array): boolean;
   slotSecret(slot: SlotHandle, secret: Uint8Array | null): void;
   /** Fails the slot, and gives the number of the call that it serves. */
+  slotStaged(slot: SlotHandle): void;
   slotFail(slot: SlotHandle): number;
   fixturePool(pool: string, members: readonly (readonly [string, number | bigint])[]): Result<FixtureHandle>;
   fixtureVerified(fixture: FixtureHandle): FixtureHandle;

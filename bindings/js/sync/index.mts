@@ -39,6 +39,7 @@ export type {
 export { Run } from "./run.mjs";
 export type { Outcome, OutcomeActions } from "./run.mjs";
 export { Draft, Prepared, Transaction } from "./transaction.mjs";
+export type { EncryptedUCSOptions, EncryptedUCSReceipt, EncryptedUCSRequest, UCSStaging } from "../adaptor/ucs-download.mjs";
 export type { SyncOptions } from "../adaptor/run.mjs";
 export {
   BigipError, CancelledError, Claim, ConflictError, DeadlineError, DeniedError, ExhaustedError, FixtureDevice,

@@ -12,6 +12,7 @@ import { requestOf } from "../transport/exchange.mjs";
 import type { ExchangeAnswer, RestAnswer, RestRequest, RestSender } from "../transport/exchange.mjs";
 import { asyncInSync, bindHost, isThenable, programFailed } from "./call.mjs";
 import type { CredentialsFunction } from "./drivers.mjs";
+import type { UCSStaging } from "./ucs-download.mjs";
 import { argumentError, makeError } from "./errors.mjs";
 import type { FixtureAnswer } from "./fixture.mjs";
 import type { FixtureHandle, HostFunction, Native, SlotHandle } from "./host.mjs";
@@ -187,4 +188,31 @@ function fixtureSend(fixture: FixtureHandle, request: RestRequest): FixtureAnswe
   return answered;
 }
 
-bindHost({ native: load, exchange, resolver, credentials, fixtureSend });
+/** Completes each borrowed write before the next range can be fetched. */
+function staging(destination: UCSStaging, sync: boolean): HostFunction {
+  return AsyncResource.bind((slot: SlotHandle, bytes: Uint8Array | null): void => {
+    const adaptor = load();
+    const fail = (error: unknown): void => programFailed(adaptor.slotFail(slot), "bigip.file.sink", error);
+    const done = (result: unknown): void => {
+      if (result !== undefined) throw argumentError("UCS staging must accept the whole part or throw");
+      adaptor.slotStaged(slot);
+    };
+    try {
+      const result = bytes === null ? destination.flush() : destination.write(bytes);
+      if (isThenable(result)) {
+        if (sync) {
+          Promise.resolve(result).catch(() => {});
+          fail(argumentError("the sync entry needs a synchronous UCS staging writer"));
+        } else {
+          Promise.resolve(result).then(done).catch(fail);
+        }
+      } else {
+        done(result);
+      }
+    } catch (error) {
+      fail(error);
+    }
+  });
+}
+
+bindHost({ native: load, exchange, resolver, credentials, fixtureSend, staging });

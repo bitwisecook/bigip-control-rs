@@ -38,6 +38,7 @@ export { Draft, Pending, Prepared, Transaction } from "./transaction.mjs";
 export type {
   Activation, ConvergeOptions, Edits, FieldInput, FieldPath, RequestIdentity, Scalar, TransactionOptions,
 } from "./transaction.mjs";
+export type { EncryptedUCSOptions, EncryptedUCSReceipt, EncryptedUCSRequest, UCSStaging } from "./ucs-download.mjs";
 export { ObservedObject, View } from "./view.mjs";
 export type {
   Field, FieldRecord, ObservedObjectRecord, SourceDifference, SourceValue, Value, ValueRecord, ViewRecord,

@@ -40,7 +40,7 @@ static hub *hub_of(napi_env env) {
 }
 
 /* A function of the program: an exchange (DRIVER), a resolver or a credentials function. */
-enum { DRIVER = 1, RESOLVER, CREDENTIALS };
+enum { DRIVER = 1, RESOLVER, CREDENTIALS, STAGING };
 
 typedef struct {
     hub *hub;
@@ -96,6 +96,7 @@ struct slot {
     bigip_rest_answer *answer;
     const bigip_rest_response *fixture; /* the reply of a fixture, until the program returns it */
     const bigip_secret_lookup *lookup;
+    const bigip_bytes *part; /* STAGING: NULL requests a flush. */
     const char *authority, *account; /* CREDENTIALS */
     bigip_secret_answer *secret;
     pthread_mutex_t lock;
@@ -194,6 +195,14 @@ static void deliver(napi_env env, napi_value function, slot *self) {
         count = 3;
         if (napi_create_string_utf8(env, self->authority, NAPI_AUTO_LENGTH, &args[1]) != napi_ok ||
             napi_create_string_utf8(env, self->account, NAPI_AUTO_LENGTH, &args[2]) != napi_ok) {
+            slot_end(self, false);
+            return;
+        }
+    } else if (self->callback->kind == STAGING) {
+        count = 2;
+        const napi_status status = self->part == NULL ? napi_get_null(env, &args[1]) :
+            napi_create_buffer_copy(env, self->part->length, self->part->data, NULL, &args[1]);
+        if (status != napi_ok) {
             slot_end(self, false);
             return;
         }
@@ -344,6 +353,18 @@ static bool program_credentials(void *context, const char *authority, const char
     return call_program(self);
 }
 
+static bool stage_part(void *context, bigip_bytes part) {
+    slot *self = new_slot(context);
+    if (self == NULL) return false;
+    self->part = &part;
+    return call_program(self);
+}
+
+static bool flush_staging(void *context) {
+    slot *self = new_slot(context);
+    return self != NULL && call_program(self);
+}
+
 /* A callback for a dispatch function of JavaScript. */
 static callback *new_callback(napi_env env, napi_value function, int kind, bool sync_only) {
     napi_value name;
@@ -357,7 +378,8 @@ static callback *new_callback(napi_env env, napi_value function, int kind, bool 
     self->kind = kind;
     self->sync_only = sync_only;
     self->refs = 2;
-    const char *const names[] = {"", "bigip-control exchange", "bigip-control resolver", "bigip-control credentials"};
+    const char *const names[] = {"", "bigip-control exchange", "bigip-control resolver",
+                                 "bigip-control credentials", "bigip-control staging writer"};
     if (napi_create_string_utf8(env, names[kind], NAPI_AUTO_LENGTH, &name) != napi_ok ||
         napi_create_reference(env, function, 1, &self->function) != napi_ok ||
         napi_create_threadsafe_function(env, function, NULL, name, 0, 1, self, queue_closed, NULL, queue_call,
@@ -457,6 +479,17 @@ static napi_value slot_secret(napi_env env, napi_callback_info info) {
     pthread_mutex_unlock(&self->lock);
     napi_get_boolean(env, done, &result);
     return result;
+}
+
+/* slotStaged(slot): the program accepted the entire part or completed its flush. */
+static napi_value slot_staged(napi_env env, napi_callback_info info) {
+    size_t count = 1;
+    napi_value args[1];
+    if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < 1) return NULL;
+    slot *self = slot_of(env, args[0]);
+    if (self == NULL) return NULL;
+    slot_end(self, true);
+    return NULL;
 }
 
 /* slotFail(slot): the function failed, or has no answer. It gives the number of the call that it serves, or 0. */

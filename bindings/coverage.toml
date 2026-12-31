@@ -6008,9 +6008,19 @@ source = "bindings/tcl/adaptor/device.tcl"
 fixture = "bindings/tcl/tests/adaptor/test-encrypted-ucs.tcl"
 manual = "bindings/tcl/docs/reference/adaptor/adaptor.html#stream-a-verified-encrypted-ucs"
 
+[parity_contract.bindings.javascript]
+symbol = "Device.downloadEncryptedUCS in the async and sync entries"
+source = "bindings/js/adaptor/device.mts"
+fixture = "bindings/js/test/installed/encrypted-ucs.mjs"
+manual = "bindings/js/README.html#stream-a-verified-encrypted-ucs"
+
+[parity_contract.bindings.typescript]
+symbol = "Device.downloadEncryptedUCS, EncryptedUCSReceipt and UCSStaging"
+source = "bindings/js/adaptor/ucs-download.mts"
+fixture = "bindings/js/test/installed/encrypted-ucs-types.mts"
+manual = "bindings/js/typescript.html#stream-a-verified-encrypted-ucs"
+
 [parity_contract.open]
 java = "Expose the verified stream to a staged output through JNI."
 kotlin = "Expose the verified stream to a staged output through the native binding."
-javascript = "Expose the verified staged stream through native Node-API."
-typescript = "Expose typed input and receipt for the native staged output."
 wasm = "Use an enrolled native host to stream into protected storage and project only the verified receipt."

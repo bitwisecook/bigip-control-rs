@@ -690,6 +690,14 @@ console.log(invoke({json.dumps(REQUEST)}));"""
                           'import { FixtureDevice } from "./dist/adaptor/index.mjs";'
                           'try { FixtureDevice.withPool("/Common/web", []); }'
                           "catch (error) { throw `${error.code}: ${error}`; }", env=env)
+        ucs = consumer / "encrypted-ucs.mjs"
+        shutil.copy(BINDING / "js/test/installed/encrypted-ucs.mjs", ucs)
+        run(Path(shutil.which("node")).resolve(), "--test", ucs, cwd=consumer, env=dict(env, PATH=""))
+        ucs_types = consumer / "encrypted-ucs-types.mts"
+        shutil.copy(BINDING / "js/test/installed/encrypted-ucs-types.mts", ucs_types)
+        run("node", BINDING / "js/node_modules/typescript/bin/tsc", "--module", "NodeNext", "--strict",
+            "--noEmit", "--typeRoots", BINDING / "js/node_modules/@types", "--types", "node", ucs_types,
+            cwd=consumer, env=env)
         # The tests of the typed layer, beside the installed files that they import: lifecycle, secrets,
         # cancellation, errors and durable outcomes.
         shutil.copytree(BINDING / "js/test/adaptor", package_dir / "test/adaptor")

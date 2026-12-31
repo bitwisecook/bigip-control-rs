@@ -3,6 +3,8 @@
 
 // A device of an adaptor.
 
+import { downloadUCS, ucsOptionNames, ucsReceipt } from "./ucs-download.mjs";
+import type { EncryptedUCSOptions, EncryptedUCSReceipt, EncryptedUCSRequest, UCSStaging } from "./ucs-download.mjs";
 import { baselineOf } from "../baseline/baseline.mjs";
 import type { Baseline } from "../baseline/baseline.mjs";
 import { nonNegativeInteger } from "../driver/composition.mjs";
@@ -190,6 +192,12 @@ export class Device {
   async loadKept(options: KeptLoadOptions & WaitOptions): Promise<View> {
     const maxAge = nonNegativeInteger(options?.maxAgeMilliseconds, "maxAgeMilliseconds");
     return wait(options, calls.load(this.#handle, options, maxAge), viewOf, names.loadKept);
+  }
+
+  /** Streams a verified encrypted UCS into private staging. Abort waits for an active write to finish. */
+  async downloadEncryptedUCS(request: EncryptedUCSRequest, staging: UCSStaging,
+    options: EncryptedUCSOptions & WaitOptions): Promise<EncryptedUCSReceipt> {
+    return wait(options, downloadUCS(this.#handle, request, staging, options?.maxBytes), ucsReceipt, ucsOptionNames, "join");
   }
 
   /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */
