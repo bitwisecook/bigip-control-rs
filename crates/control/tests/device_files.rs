@@ -100,34 +100,11 @@ impl HttpExchange for Exchange {
             }
             ("GET", "/mgmt/tm/sys/db/security.commoncriteria") => json!({"value": "false"}),
             ("GET", "/mgmt/tm/cm/device") => {
-                let peer = if (disk.saves > 0 || !disk.ucs_downloads.is_empty())
-                    && disk.ucs_reply == UcsReply::PeerChanged
-                {
-                    "west"
-                } else {
-                    "east"
-                };
-                json!({"items": [{"selfDevice": true, "machineId": peer}]})
+                json!({"items": [{"selfDevice": true, "machineId": disk.current_peer()}]})
             }
             ("GET", path) if path.starts_with("/mgmt/tm/ltm/pool?") => json!({"items": []}),
             ("GET", "/mgmt/shared/file-transfer/ucs-downloads/checkout.ucs") => {
-                let range = request.header_value("Content-Range").unwrap();
-                disk.ucs_downloads.push(range.to_owned());
-                let (span, "0") = range.split_once('/').unwrap() else {
-                    panic!("expected request range")
-                };
-                let (start, end) = span.split_once('-').unwrap();
-                let start: usize = start.parse().unwrap();
-                let end: usize = end.parse().unwrap();
-                let part = &disk.bytes[start..=end];
-                return Ok(HttpReply {
-                    status: 200,
-                    headers: vec![(
-                        "Content-Range".into(),
-                        format!("{start}-{end}/{}", disk.bytes.len()),
-                    )],
-                    body: part.to_vec(),
-                });
+                return Ok(disk.download_ucs(request));
             }
             ("POST", "/mgmt/tm/sys/ucs") => {
                 assert_eq!(
@@ -204,6 +181,36 @@ impl HttpExchange for Exchange {
 }
 
 impl Disk {
+    fn current_peer(&self) -> &'static str {
+        if (self.saves > 0 || !self.ucs_downloads.is_empty())
+            && self.ucs_reply == UcsReply::PeerChanged
+        {
+            "west"
+        } else {
+            "east"
+        }
+    }
+
+    fn download_ucs(&mut self, request: &HttpRequest) -> HttpReply {
+        let range = request.header_value("Content-Range").unwrap();
+        self.ucs_downloads.push(range.to_owned());
+        let (span, "0") = range.split_once('/').unwrap() else {
+            panic!("expected request range")
+        };
+        let (start, end) = span.split_once('-').unwrap();
+        let start: usize = start.parse().unwrap();
+        let end: usize = end.parse().unwrap();
+        let part = &self.bytes[start..=end];
+        HttpReply {
+            status: 200,
+            headers: vec![(
+                "Content-Range".into(),
+                format!("{start}-{end}/{}", self.bytes.len()),
+            )],
+            body: part.to_vec(),
+        }
+    }
+
     fn shell(&mut self, script: &str) -> (String, u32) {
         if script.contains("| base64 -d | tmsh -q") {
             let input = script
@@ -769,8 +776,8 @@ fn an_encrypted_ucs_checks_limit_and_member_before_downloading() {
         .fetch_encrypted_ucs_to(&call, &identity, &reference, reference.size, &mut output)
         .unwrap_err();
     assert_eq!(wrong_member.problem().code, "bigip.device.identity-changed");
-    assert!(wire.0.lock().unwrap().ucs_downloads.is_empty());
-    assert!(output.bytes.is_empty());
+    assert_eq!(wire.0.lock().unwrap().ucs_downloads, [] as [String; 0]);
+    assert_eq!(output.bytes, [] as [u8; 0]);
     assert!(!output.flushed);
 }
 
@@ -790,7 +797,7 @@ fn an_encrypted_ucs_refuses_plaintext_before_writing() {
         .unwrap_err();
     assert_eq!(refused.problem().code, "bigip.artefact.unencrypted");
     assert_eq!(wire.0.lock().unwrap().ucs_downloads, ["0-1048575/0"]);
-    assert!(output.bytes.is_empty());
+    assert_eq!(output.bytes, [] as [u8; 0]);
     assert!(!output.flushed);
 }
 
