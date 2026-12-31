@@ -16,5 +16,6 @@ mod policy;
 mod profile;
 mod resolver;
 mod rest;
+mod rrd;
 mod secrets;
 mod tmsh;

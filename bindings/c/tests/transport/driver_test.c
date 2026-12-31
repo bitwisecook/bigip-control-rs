@@ -24,6 +24,8 @@ typedef struct {
     behaviour behaviour;
     int calls;
     int releases;
+    int rrd_reads;
+    bool change_after_rrd;
 } device;
 
 static void release_device(void *context) {
@@ -53,7 +55,24 @@ static bool send_request(void *context, const bigip_rest_message *request, bigip
     if (lab->behaviour == GIVES_NO_STATUS) return true;
     assert(bigip_rest_answer_set_status(answer, 200));
     if (strcmp(request->target, "/mgmt/tm/sys/version") == 0) return add_text(answer, VERSION);
-    if (strcmp(request->target, "/mgmt/tm/cm/device") == 0) return add_text(answer, MACHINE);
+    if (strcmp(request->target, "/mgmt/tm/cm/device") == 0) {
+        if (lab->change_after_rrd && lab->rrd_reads != 0) {
+            return add_text(answer, "{\"items\":[{\"selfDevice\":true,\"machineId\":\"other\"}]}");
+        }
+        return add_text(answer, MACHINE);
+    }
+    if (strcmp(request->target, "/mgmt/tm/util/bash") == 0) {
+        static const char command[] = "rrdtool fetch /var/rrd/memory AVERAGE --resolution 30 --start 1700000000 --end 1700000110";
+        char body[1024];
+        assert(strcmp(request->method, "POST") == 0 && request->body.length < sizeof(body));
+        memcpy(body, request->body.data, request->body.length);
+        body[request->body.length] = '\0';
+        assert(strstr(body, command) && strstr(body, "unset RRDCACHED_ADDRESS"));
+        ++lab->rrd_reads;
+        return add_text(answer, "{\"kind\":\"tm:util:bash:runstate\",\"commandResult\":"
+            "\"Rtmmused Rtmmmemory\\n1700000040: NaN 0\\n1700000100: 25.25 90\\n"
+            "\\n__bigip_shell_status=0\\n\"}");
+    }
     if (strcmp(request->target, INVENTORY) == 0) {
         assert(strcmp(request->method, "GET") == 0 && request->body.length == 0);
         return add_text(answer, "{\"kind\":\"tm:ltm:monitor:http:httpcollectionstate\","
@@ -176,9 +195,63 @@ static void check_requests(void) {
     assert(lab.releases == 1);
 }
 
+static void check_rrd_history(void) {
+    device lab = {0};
+    const bigip_exchange *exchange = bigip_exchange_new(send_request, &lab, release_device, NULL);
+    assert(exchange);
+    bigip_driver *driver = rest_driver(exchange);
+    bigip_exchange_free(exchange);
+
+    const bigip_rrd_query query = {BIGIP_RRD_MEMORY, 1700000000, 1700000110, 30};
+    bigip_rrd_query invalid = query;
+    invalid.dataset = 99;
+    bigip_rrd_sample *sample = NULL;
+    bigip_error *error = NULL;
+    assert(bigip_driver_rrd_history(driver, NULL, &invalid, NULL, &sample, &error) == BIGIP_FAILED);
+    check_message(&error, "unknown RRD dataset");
+    assert(!sample && lab.calls == 0);
+
+    const int reads = lab.calls;
+    bigip_call *call = bigip_call_new(0);
+    bigip_call_cancel(call);
+    assert(bigip_driver_rrd_history(driver, NULL, &query, call, &sample, &error) == BIGIP_FAILED);
+    check_message(&error, "bigip.wait.cancelled");
+    assert(!sample && lab.calls == reads);
+    bigip_call_free(call);
+
+    lab.change_after_rrd = true;
+    assert(bigip_driver_rrd_history(driver, NULL, &query, NULL, &sample, &error) == BIGIP_FAILED);
+    check_message(&error, "bigip.device.identity-changed");
+    assert(!sample && lab.rrd_reads == 1);
+
+    lab.change_after_rrd = false;
+    assert(bigip_driver_rrd_history(driver, NULL, &query, NULL, &sample, &error) == BIGIP_SUCCEEDED);
+    assert(sample && !error && lab.rrd_reads == 2);
+    bigip_driver_free(driver);
+    assert(lab.releases == 1);
+
+    bigip_rrd_info info;
+    bigip_rrd_row row;
+    assert(!bigip_rrd_sample_info(NULL, &info) && !bigip_rrd_sample_info(sample, NULL));
+    assert(bigip_rrd_sample_info(sample, &info) && info.count == 2);
+    assert(info.device.member.length == 13 && memcmp(info.device.member.data, "machineId:lab", 13) == 0);
+    assert(info.columns[0].length == 10 && memcmp(info.columns[0].data, "Rtmmmemory", 10) == 0);
+    assert(info.query.dataset == BIGIP_RRD_MEMORY && info.query.start == query.start && info.query.end == query.end);
+    assert(info.query.resolution == 30 && info.read_started_at_ms > 0);
+    assert(info.observed_step_seconds.present && info.observed_step_seconds.value == 60);
+    assert(!bigip_rrd_sample_row(sample, info.count, &row) && !bigip_rrd_sample_row(sample, 0, NULL));
+    assert(bigip_rrd_sample_row(sample, 0, &row) && row.unix_seconds == 1700000040);
+    assert(row.values[0].present && row.values[0].value == 0 && !row.values[1].present);
+    assert(bigip_rrd_sample_row(sample, 1, &row));
+    bigip_rrd_sample_free(sample);
+    bigip_rrd_sample_free(NULL);
+    assert(row.unix_seconds == 1700000100 && row.values[0].value == 90 && row.values[1].value == 25.25);
+}
+
 int main(void) {
     check_driver();
     check_requests();
+    check_rrd_history();
 
     device lab = {.behaviour = IS_OFFLINE};
     char *problem = NULL;
