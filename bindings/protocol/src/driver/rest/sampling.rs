@@ -5,9 +5,12 @@ use crate::ReadError;
 use bigip_control::{
     Call,
     profile::TimingSample,
-    stats::rest::{
-        ConnectionLookup, ConnectionLookupSample, ConnectionQuery, ConnectionSample, RestSamples,
-        Rule,
+    stats::{
+        rest::{
+            ConnectionLookup, ConnectionLookupSample, ConnectionQuery, ConnectionSample,
+            RestSamples, Rule,
+        },
+        rrd,
     },
 };
 use bigip_transport::HttpExchange;
@@ -97,6 +100,18 @@ pub fn sample_rule_timing(session: &Session, rule: &str) -> Result<TimingSample,
     read_pinned(session, "rule timing", name, |wire, identity, call| {
         RestSamples::pinned(wire, identity.clone()).rule_timing(call, &rule)
     })
+}
+
+/// Reads one RRD window on the original connection of a native binding.
+/// # Errors
+/// A transport, permission, shape or identity error.
+pub fn sample_rrd_history(session: &Session, query: rrd::Query) -> Result<rrd::Sample, ReadError> {
+    read_pinned(
+        session,
+        "RRD history",
+        "RRD history",
+        |wire, identity, call| RestSamples::pinned(wire, identity.clone()).rrd_history(call, query),
+    )
 }
 
 /// Samples the connections of a listener on the original native binding connection.

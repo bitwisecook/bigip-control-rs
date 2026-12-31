@@ -147,6 +147,64 @@ bool bigip_connection_sample_info(const bigip_connection_sample *sample, bigip_c
 bool bigip_connection_sample_row(
     const bigip_connection_sample *sample, size_t index, bigip_connection_row *output);
 
+/** One fixed BIG-IP round-robin database (RRD) dataset. */
+typedef uint32_t bigip_rrd_dataset;
+enum {
+    BIGIP_RRD_CPU = 0, /**< CPU ratio and idle time. */
+    BIGIP_RRD_MEMORY = 1, /**< TMM memory size and use. */
+    BIGIP_RRD_THROUGHPUT = 2, /**< Inbound and outbound throughput. */
+    BIGIP_RRD_CONNECTIONS = 3, /**< Client- and server-side connections. */
+};
+
+/** One bounded AVERAGE history request. All times are Unix seconds. */
+typedef struct {
+    bigip_rrd_dataset dataset; /**< Fixed dataset. */
+    uint64_t start; /**< Exclusive lower timestamp. */
+    uint64_t end; /**< Inclusive upper timestamp. */
+    uint32_t resolution; /**< Requested spacing in seconds. Must be positive. */
+} bigip_rrd_query;
+
+/** An owned history returned by the native statistics reader. */
+typedef struct bigip_rrd_sample bigip_rrd_sample;
+
+/** The verified member and requested and observed history scope. */
+typedef struct {
+    bigip_read_device device; /**< Device that supplied the history. */
+    bigip_rrd_query query; /**< Original request. */
+    uint64_t read_started_at_ms; /**< Start of member verification in Unix milliseconds. */
+    bigip_bytes columns[2]; /**< Column names in row value order. */
+    bigip_optional_counter observed_step_seconds; /**< Observed spacing, if known. */
+    size_t count; /**< Number of available rows. */
+} bigip_rrd_info;
+
+/** A recorded number or an unknown value. */
+typedef struct {
+    double value; /**< Value, if present is true. */
+    bool present; /**< False if RRD reported an unknown value. */
+} bigip_rrd_value;
+
+/** One consolidated interval. The row owns its numeric values. */
+typedef struct {
+    uint64_t unix_seconds; /**< End of the interval. */
+    bigip_rrd_value values[2]; /**< Values in column order. */
+} bigip_rrd_row;
+
+/**
+ * Reads one bounded RRD history over the REST utility. The connection must
+ * have utility access. The SDK verifies the member and build before and after
+ * the read. Providers and call are optional. Free the result with
+ * bigip_rrd_sample_free().
+ */
+bigip_result bigip_driver_rrd_history(const bigip_driver *driver, const bigip_providers *providers,
+                                     const bigip_rrd_query *query, const bigip_call *call,
+                                     bigip_rrd_sample **sample, bigip_error **error);
+/** Frees the sample and its text. NULL is safe. */
+void bigip_rrd_sample_free(const bigip_rrd_sample *sample);
+/** Copies metadata. The strings remain valid as long as the sample is alive. */
+bool bigip_rrd_sample_info(const bigip_rrd_sample *sample, bigip_rrd_info *output);
+/** Copies an indexed row. Returns false if the sample or row is missing. */
+bool bigip_rrd_sample_row(const bigip_rrd_sample *sample, size_t index, bigip_rrd_row *output);
+
 #ifdef __cplusplus
 }
 #endif
