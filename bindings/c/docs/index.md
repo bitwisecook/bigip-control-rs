@@ -415,6 +415,11 @@ coordinator, reopen the adaptor with the same journal and call
 epoch and phase of each participant. Commit results name the participant
 runs in switch order. Free the JSON outputs with `bigip_text_free`.
 
+Read these JSON outputs as structs with the parsers of
+[`bigip/report.h`](../bigip/report.h). `bigip_stage_preview_read` gives the preview
+of a stage with the full `bigip_preview` of each device. See
+[Read a report as a struct](#read-a-report-as-a-struct).
+
 A revert stops when another writer changed the device after the switch. The
 stage then stays `decided` and keeps its devices reserved. Call
 `bigip_estate_recover` once more, read each device and decide which value is
@@ -425,6 +430,59 @@ the person, the reason and the time in `closed`. The call fails with
 decided stage. A stage without a decision can end while a device does not
 answer: `first_failure` then names that device, and each device that keeps a
 change, with the objects.
+
+## Read a report as a struct
+
+Some functions give their report as JSON text. Each report has a parser in
+[`bigip/report.h`](../bigip/report.h). The parser does no I/O, so it also reads a
+text that the program stored:
+
+| JSON from | Parser |
+|---|---|
+| `bigip_estate_status`, `bigip_estate_recover`, `bigip_estate_close`, `bigip_prepared_estate_stop` and the status of a scoped workload | `bigip_stages_parse` |
+| Each function that commits a stage | `bigip_stage_outcomes_parse` |
+| `bigip_estate_transaction_cohorts` | `bigip_stage_paths_parse` |
+| `bigip_device_config_sync_group` | `bigip_config_sync_group_parse` |
+| `bigip_estate_config_sync_preview` | `bigip_config_sync_preview_parse` |
+| `bigip_estate_config_sync_apply` and `bigip_estate_config_sync_status` | `bigip_config_sync_record_parse` |
+| `bigip_estate_transaction_sync_preview` | `bigip_config_sync_writers_parse` |
+| `bigip_device_onboarding_preview` | `bigip_onboarding_preview_parse` |
+| `bigip_device_onboarding_changes` | `bigip_onboarding_changes_parse` |
+| `bigip_device_first_contact` | `bigip_first_contact_parse` |
+| `bigip_device_baseline_readiness` | `bigip_baseline_readiness_parse` |
+| `bigip_device_license_status` | `bigip_license_status_parse` |
+| `bigip_device_network_settings` | `bigip_network_settings_parse` |
+| `bigip_device_software_inventory` | `bigip_software_inventory_parse` |
+| `bigip_run_review` | `bigip_run_evidence_parse` |
+| `bigip_run_status_closed` | `bigip_run_closure_parse` |
+| `bigip_outcome_audit` | `bigip_commit_audit_parse` |
+| `bigip_device_workload_status` | `bigip_workload_status_parse` |
+| `bigip_device_statistics` | `bigip_statistics_parse` |
+
+```c
+// Read the status of a stage, and print the phase of each device.
+char *json = NULL;
+bigip_stages *found = NULL;
+if (bigip_estate_status(estate, id, call, &json, &error) == BIGIP_SUCCEEDED &&
+    bigip_stages_parse(json, &found, &error) == BIGIP_SUCCEEDED) {
+    const bigip_stage *stage = &found->stages[0];
+    for (size_t i = 0; i < stage->participant_count; i++) {
+        printf("%s: %s\n", stage->participants[i].name, stage->participants[i].phase);
+    }
+}
+// The report lends each text until this call. It does not use the JSON any more.
+bigip_stages_free(found);
+bigip_text_free(json);
+```
+
+A text that is not the JSON of its report gives `bigip.c.argument`. A push of a
+device group goes the other way: fill a `bigip_config_sync_intent`, and
+`bigip_config_sync_intent_json` gives the JSON for
+`bigip_estate_config_sync_preview`. `bigip_config_sync_target_json` does the same
+for `bigip_estate_transaction_sync_group`, and `bigip_network_settings_json` for
+`bigip_device_network_baseline`.
+
+[C fixture](../tests/adaptor/adaptor_test.c)
 
 ## Adopt objects for an owner
 

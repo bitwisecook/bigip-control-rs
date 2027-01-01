@@ -6,6 +6,7 @@
 
 #include "association.hpp"
 #include "control.hpp"
+#include "report.hpp"
 #include "../../c/bigip/estate.h"
 
 #include <array>
@@ -53,13 +54,44 @@ struct EstateServingPath {
     std::array<EstateCohort, 2> cohorts;
 };
 
+/** A serving path of a stage, with its two cohorts. */
+struct StagePath {
+    std::string path; /**< Name of the path. */
+    std::string dns; /**< Authority of the DNS device. */
+    EstateCohort live; /**< The cohort that gets the traffic. */
+    EstateCohort idle; /**< The cohort that gets no traffic, and that the stage changes. */
+
+    /** Reads the JSON of EstateTransaction::cohorts_json(). */
+    static std::vector<StagePath> parse(std::string_view json) {
+        const auto cohort = [](const bigip_stage_cohort &read) {
+            return EstateCohort{detail::report_text(read.pool),
+                                detail::report_items(read.listeners, read.listener_count, [](const auto &one) {
+                                    return EstateListener{detail::report_text(one.authority),
+                                                          detail::report_text(one.virtual_server)};
+                                })};
+        };
+        return detail::report_parse<bigip_stage_paths_parse, bigip_stage_paths_free, bigip_stage_paths>(
+            json, [&](const auto *read) {
+                return detail::report_items(read->paths, read->path_count, [&](const auto &one) {
+                    return StagePath{detail::report_text(one.path), detail::report_text(one.dns), cohort(one.live),
+                                     cohort(one.idle)};
+                });
+            });
+    }
+};
+
 namespace detail {
-template<class Function>
-std::string estate_json(Function operation) {
-    char *result = nullptr;
-    control_call([&](bigip_error **error) { return operation(&result, error); });
-    const Owned<char, bigip_text_free> owned(result);
-    return std::string(owned.get());
+/** The status of a call that always gives one stage. */
+inline StageStatus one_stage(std::string_view json) {
+    auto stages = StageStatus::parse(json);
+    if (stages.empty()) throw std::logic_error("Missing BIG-IP stage status");
+    return std::move(stages.front());
+}
+
+/** The status of a stage that the journal can have. */
+inline std::optional<StageStatus> maybe_stage(std::string_view json) {
+    auto stages = StageStatus::parse(json);
+    return stages.empty() ? std::nullopt : std::optional(std::move(stages.front()));
 }
 }
 
@@ -69,16 +101,26 @@ public:
     /** Returns the stage ID, which can be used after the handle closes. */
     std::string id() const { return bigip_prepared_estate_id(prepared_.get()); }
 
-    /** Records the decision and switches the participants. Returns the outcomes as JSON. */
-    std::string commit(const Call &call = Call::none()) {
-        return detail::estate_json([&](char **out, bigip_error **error) {
+    /** Records the decision and switches the participants. Gives the result of each device in switch order. */
+    std::vector<StageOutcome> commit(const Call &call = Call::none()) {
+        return StageOutcome::parse(commit_json(call));
+    }
+
+    /** As commit(), as JSON. */
+    std::string commit_json(const Call &call = Call::none()) {
+        return detail::report_json([&](char **out, bigip_error **error) {
             return bigip_prepared_estate_commit(prepared_.get(), call.native(), out, error);
         });
     }
 
-    /** Aborts before the decision. Returns the status as JSON. */
-    std::string stop(const Call &call = Call::none()) {
-        return detail::estate_json([&](char **out, bigip_error **error) {
+    /** Aborts before the decision, and gives the status of the stage. */
+    StageStatus stop(const Call &call = Call::none()) {
+        return detail::one_stage(stop_json(call));
+    }
+
+    /** As stop(), as JSON. */
+    std::string stop_json(const Call &call = Call::none()) {
+        return detail::report_json([&](char **out, bigip_error **error) {
             return bigip_prepared_estate_stop(prepared_.get(), call.native(), out, error);
         });
     }
@@ -125,45 +167,88 @@ public:
     }
 
     /** Commits a scoped workload approved by its reviewed preview digest. */
-    std::string commit_approved_workload(std::string_view approval, const Call &call = Call::none()) {
+    std::vector<StageOutcome> commit_approved_workload(std::string_view approval, const Call &call = Call::none()) {
+        return StageOutcome::parse(commit_approved_workload_json(approval, call));
+    }
+
+    /** As commit_approved_workload(), as JSON. */
+    std::string commit_approved_workload_json(std::string_view approval, const Call &call = Call::none()) {
         const auto digest = detail::c_text(approval);
-        return detail::estate_json([&](char **out, bigip_error **error) {
+        return detail::report_json([&](char **out, bigip_error **error) {
             return bigip_estate_transaction_commit_approved_workload(tx_.get(), digest.c_str(),
                                                                     call.native(), out, error);
         });
     }
 
-    /** Reads the matching scoped workload stage. Returns JSON null if it is absent. */
-    std::string workload_status() {
-        return detail::estate_json([&](char **out, bigip_error **error) {
+    /** Reads the matching scoped workload stage. It is empty if the journal does not have it. */
+    std::optional<StageStatus> workload_status() {
+        return detail::maybe_stage(workload_status_json());
+    }
+
+    /** As workload_status(), as JSON. */
+    std::string workload_status_json() {
+        return detail::report_json([&](char **out, bigip_error **error) {
             return bigip_estate_transaction_workload_status(tx_.get(), out, error);
         });
     }
 
-    /** Continues only the matching scoped workload stage. */
-    std::string recover_workload(const Call &call = Call::none()) {
-        return detail::estate_json([&](char **out, bigip_error **error) {
+    /** Continues only the matching scoped workload stage. It is empty if the journal does not have it. */
+    std::optional<StageStatus> recover_workload(const Call &call = Call::none()) {
+        return detail::maybe_stage(recover_workload_json(call));
+    }
+
+    /** As recover_workload(), as JSON. */
+    std::string recover_workload_json(const Call &call = Call::none()) {
+        return detail::report_json([&](char **out, bigip_error **error) {
             return bigip_estate_transaction_recover_workload(tx_.get(), call.native(), out, error);
         });
     }
 
-    /** Reads the participants and returns the previews and traffic guarantee as JSON. */
-    std::string preview(const Call &call = Call::none()) {
-        return detail::estate_json([&](char **out, bigip_error **error) {
+    /** Reads the participants, and gives the preview of each one and the traffic guarantee. */
+    StagePreview preview(const Call &call = Call::none()) {
+        bigip_stage_preview *read = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_stage_preview_read(tx_.get(), call.native(), &read, error);
+        });
+        const std::shared_ptr<bigip_stage_preview> owned(read, bigip_stage_preview_free);
+        StagePreview made{detail::report_text(read->guarantee), detail::report_texts(read->names, read->name_count), {},
+                          detail::report_maybe(read->approval),
+                          detail::sync_writers(read->writers, read->writer_count)};
+        made.participants = detail::report_items(read->participants, read->participant_count, [&](const auto &one) {
+            return StageParticipantPreview{detail::report_text(one.name),
+                                           Preview(std::shared_ptr<const bigip_preview>(owned, one.preview))};
+        });
+        return made;
+    }
+
+    /** As preview(), as JSON. */
+    std::string preview_json(const Call &call = Call::none()) {
+        return detail::report_json([&](char **out, bigip_error **error) {
             return bigip_estate_transaction_preview(tx_.get(), call.native(), out, error);
         });
     }
 
-    /** Reads the live and idle cohorts as JSON. */
-    std::string cohorts(const Call &call = Call::none()) const {
-        return detail::estate_json([&](char **out, bigip_error **error) {
+    /** Reads the live and the idle cohort of each serving path. */
+    std::vector<StagePath> cohorts(const Call &call = Call::none()) const {
+        return StagePath::parse(cohorts_json(call));
+    }
+
+    /** As cohorts(), as JSON. */
+    std::string cohorts_json(const Call &call = Call::none()) const {
+        return detail::report_json([&](char **out, bigip_error **error) {
             return bigip_estate_transaction_cohorts(tx_.get(), call.native(), out, error);
         });
     }
 
-    /** Sets the grouped writer and its reviewed prior audit. No device write. */
-    void sync_group(std::string_view writer, std::string_view prior_audit, bool accept_receiving_save,
+    /** Sets the grouped writer, and the group with the reviewed commit of its peers. No device write. */
+    void sync_group(std::string_view writer, const ConfigSyncTarget &before, bool accept_receiving_save,
                     std::optional<std::string_view> traffic_group = std::nullopt) {
+        sync_group_json(writer, before.json(), accept_receiving_save, traffic_group);
+    }
+
+    /** As sync_group(), with the JSON of the group. */
+    void sync_group_json(std::string_view writer, std::string_view prior_audit, bool accept_receiving_save,
+                         std::optional<std::string_view> traffic_group = std::nullopt) {
         detail::NativeValues values;
         const auto *name = values.text(writer);
         const auto *audit = values.text(prior_audit);
@@ -174,9 +259,17 @@ public:
         });
     }
 
-    /** Reads the prior ConfigSync evidence as JSON. */
-    std::string sync_preview(const Call &call = Call::none()) const {
-        return detail::estate_json([&](char **out, bigip_error **error) {
+    /** Reads what the peers of each grouped writer report before the stage. */
+    std::map<std::string, ConfigSyncEvidence> sync_preview(const Call &call = Call::none()) const {
+        return detail::report_parse<bigip_config_sync_writers_parse, bigip_config_sync_writers_free,
+                                    bigip_config_sync_writers>(sync_preview_json(call), [](const auto *read) {
+            return detail::sync_writers(read->writers, read->writer_count);
+        });
+    }
+
+    /** As sync_preview(), as JSON. */
+    std::string sync_preview_json(const Call &call = Call::none()) const {
+        return detail::report_json([&](char **out, bigip_error **error) {
             return bigip_estate_transaction_sync_preview(tx_.get(), call.native(), out, error);
         });
     }
@@ -190,9 +283,14 @@ public:
         return PreparedEstate(prepared);
     }
 
-    /** Prepares and commits the stage. Returns participant outcomes as JSON. */
-    std::string commit(const Call &call = Call::none()) {
-        return detail::estate_json([&](char **out, bigip_error **error) {
+    /** Prepares and commits the stage. Gives the result of each device in switch order. */
+    std::vector<StageOutcome> commit(const Call &call = Call::none()) {
+        return StageOutcome::parse(commit_json(call));
+    }
+
+    /** As commit(), as JSON. */
+    std::string commit_json(const Call &call = Call::none()) {
+        return detail::report_json([&](char **out, bigip_error **error) {
             return bigip_estate_transaction_commit(tx_.get(), call.native(), out, error);
         });
     }
@@ -306,56 +404,88 @@ public:
         return EstateTransaction(transaction);
     }
 
-    /** Reads the prior evidence for a manual ConfigSync intent. */
-    std::string config_sync_preview(std::string_view intent, const Call &call = Call::none()) const {
+    /** Reads whether a manual ConfigSync push can start. */
+    ConfigSyncPreview config_sync_preview(const ConfigSyncIntent &intent, const Call &call = Call::none()) const {
+        return ConfigSyncPreview::parse(config_sync_preview_json(intent.json(), call));
+    }
+
+    /** As config_sync_preview(), as JSON. */
+    std::string config_sync_preview_json(std::string_view intent, const Call &call = Call::none()) const {
         const auto document = detail::c_text(intent);
-        return detail::estate_json([&](char **out, bigip_error **error) {
+        return detail::report_json([&](char **out, bigip_error **error) {
             return bigip_estate_config_sync_preview(estate_.get(), document.c_str(), call.native(), out, error);
         });
     }
 
     /** Applies or resumes a manual ConfigSync request. */
-    std::string config_sync_apply(std::string_view request_id, std::string_view intent,
-                                  bool accept_receiving_save, const Call &call = Call::none()) const {
+    ConfigSyncRecord config_sync_apply(std::string_view request_id, const ConfigSyncIntent &intent,
+                                       bool accept_receiving_save, const Call &call = Call::none()) const {
+        return ConfigSyncRecord::parse(config_sync_apply_json(request_id, intent.json(), accept_receiving_save, call)).value();
+    }
+
+    /** As config_sync_apply(), as JSON. */
+    std::string config_sync_apply_json(std::string_view request_id, std::string_view intent,
+                                       bool accept_receiving_save, const Call &call = Call::none()) const {
         const auto request = detail::c_text(request_id);
         const auto document = detail::c_text(intent);
-        return detail::estate_json([&](char **out, bigip_error **error) {
+        return detail::report_json([&](char **out, bigip_error **error) {
             return bigip_estate_config_sync_apply(estate_.get(), request.c_str(), document.c_str(),
                                                  accept_receiving_save, call.native(), out, error);
         });
     }
 
-    /** Reads the journalled ConfigSync request. Returns JSON null if it is absent. */
-    std::string config_sync_status(std::string_view request_id, const Call &call = Call::none()) const {
+    /** Reads the journalled ConfigSync request. It is empty if the journal does not have it. */
+    std::optional<ConfigSyncRecord> config_sync_status(std::string_view request_id, const Call &call = Call::none()) const {
+        return ConfigSyncRecord::parse(config_sync_status_json(request_id, call));
+    }
+
+    /** As config_sync_status(), as JSON. */
+    std::string config_sync_status_json(std::string_view request_id, const Call &call = Call::none()) const {
         const auto request = detail::c_text(request_id);
-        return detail::estate_json([&](char **out, bigip_error **error) {
+        return detail::report_json([&](char **out, bigip_error **error) {
             return bigip_estate_config_sync_status(estate_.get(), request.c_str(), call.native(), out, error);
         });
     }
 
-    /** Reads the journalled status as JSON. An unknown ID gives a not-found error. */
-    std::string status(std::string_view id, const Call &call = Call::none()) const {
+    /** Reads what the journal knows about a stage. An unknown ID gives a not-found error. */
+    StageStatus status(std::string_view id, const Call &call = Call::none()) const {
+        return detail::one_stage(status_json(id, call));
+    }
+
+    /** As status(), as JSON. */
+    std::string status_json(std::string_view id, const Call &call = Call::none()) const {
         const auto name = detail::c_text(id);
-        return detail::estate_json([&](char **out, bigip_error **error) {
+        return detail::report_json([&](char **out, bigip_error **error) {
             return bigip_estate_status(estate_.get(), name.c_str(), call.native(), out, error);
         });
     }
 
-    /** Continues unfinished stages from the same journal. Returns statuses as a JSON array. */
-    std::string recover(const Call &call = Call::none()) const {
-        return detail::estate_json([&](char **out, bigip_error **error) {
+    /** Continues unfinished stages from the same journal, and gives the status of each one. */
+    std::vector<StageStatus> recover(const Call &call = Call::none()) const {
+        return StageStatus::parse(recover_json(call));
+    }
+
+    /** As recover(), as JSON. */
+    std::string recover_json(const Call &call = Call::none()) const {
+        return detail::report_json([&](char **out, bigip_error **error) {
             return bigip_estate_recover(estate_.get(), call.native(), out, error);
         });
     }
 
     /** Ends a stage that recovery cannot finish, recording the operator and reason. */
-    std::string close_stage(std::string_view id, std::string_view actor, std::string_view reason,
+    StageStatus close_stage(std::string_view id, std::string_view actor, std::string_view reason,
                             const Call &call = Call::none()) const {
+        return detail::one_stage(close_stage_json(id, actor, reason, call));
+    }
+
+    /** As close_stage(), as JSON. */
+    std::string close_stage_json(std::string_view id, std::string_view actor, std::string_view reason,
+                                 const Call &call = Call::none()) const {
         detail::NativeValues values;
         const auto *name = values.text(id);
         const auto *operator_name = values.text(actor);
         const auto *details = values.text(reason);
-        return detail::estate_json([&](char **out, bigip_error **error) {
+        return detail::report_json([&](char **out, bigip_error **error) {
             return bigip_estate_close(estate_.get(), name, operator_name, details, call.native(), out, error);
         });
     }

@@ -11,6 +11,7 @@
 #include "bigip/transport.hpp"
 #include "bigip/http_probe.hpp"
 #include "bigip/control.hpp"
+#include "bigip/report.hpp"
 #include "bigip/as3.hpp"
 #include "bigip/logs.hpp"
 #include "bigip/tls.hpp"

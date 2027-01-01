@@ -192,10 +192,10 @@ try {
   has the same for a revert. `Driver::tmsh(Connection::fixture(device))` gives
   tmsh of the fixture device, for tests.
 - `device.statistics(view, "ltm/virtual")` reads statistics against an existing view of that device.
-  It returns JSON with the full object key, exact numeric values, and diagnostics for unmatched
-  rows and rejected fields. Use an integer-capable JSON parser to preserve large counters.
+  `bigip::Statistics` has a sample for each object, with its key and its exact values, and
+  diagnostics for unmatched rows and rejected fields.
   Add `Driver::tmctl(shell)` alongside a REST or tmsh configuration driver to select tmctl in
-  statistics driver order. Time and counter epoch are `null` until the source can prove them.
+  statistics driver order. Time and counter epoch are empty until the source can prove them.
 - When two drivers give a field differently, the first driver in the order of
   the drivers wins. `Observation::source_of(name)` and `sources()` give the
   driver of a field. `Observation::differences()` and `View::differences()`
@@ -664,7 +664,8 @@ map. Use `declared_workload()` for the built-in Declarative API. Use
 `iapp_creation()` or `iapps_lx_creation()` to draft those workload types
 with reviewed templates and protected input tokens. These methods return a
 device transaction. Load and review its preview before you admit a run.
-Use `workload_status()` to read device-reported state for a native workload.
+Use `workload_status()` to read device-reported state for a native workload. It
+gives an `ObjectStatus` for each object and entry that the workload writes.
 
 [Workload engine design](../../../docs/design/layers.md#engines)
 · [Draft fixture](../tests/adaptor/adaptor_test.cpp)
@@ -685,11 +686,48 @@ if (task.state == bigip::OnboardingTaskState::failed && task.result_code) {
 }
 ```
 
-Use `onboarding_extension_json()` and `onboarding_task_json()` when you need
-the serialised reports. Use `onboarding_preview()` to review the scope and
-`onboarding_changes()` to compare native fields. Both review methods return
-JSON. Use `onboarding()` with the reviewed document and a versioned
-`SecretToken` to draft a checked device transaction.
+Use `onboarding_preview()` to review the scope and `onboarding_changes()` to
+compare native fields:
+
+```cpp
+// Show what the deployment would change outside the document.
+for (const auto &effect : device.onboarding_preview(document).side_effects) {
+    std::cout << effect.text << '\n';
+}
+// Show each native field that the deployment would change. A secret has no values.
+for (const auto &field : device.onboarding_changes(document).fields) {
+    if (field.effect == "change" && field.key) {
+        std::cout << field.key->name() << ' ' << field.field << '\n';
+    }
+}
+```
+
+Use `onboarding()` with the reviewed document and a versioned `SecretToken` to
+draft a checked device transaction.
+
+### Read and change the baseline
+
+These methods do not need Declarative Onboarding:
+
+```cpp
+// Wait until the device can take a change.
+if (!device.baseline_readiness().configuration_ready) return;
+// Show the DNS servers. Empty means that the device did not give the list.
+for (const auto &server : device.dns_settings().name_servers.value_or(std::vector<std::string>())) {
+    std::cout << server << '\n';
+}
+// Change the DNS servers only. The search domains stay as they are.
+bigip::DnsSettings settings;
+settings.name_servers = {"192.0.2.53", "192.0.2.54"};
+auto change = device.network_baseline(settings);
+// Read the device, then look at the preview before the commit.
+change.load();
+if (change.preview().ready()) change.commit();
+```
+
+`license_status()` and `software_inventory()` read the licence, the images and the
+boot volumes. `provisioning()`, `software_install()` and `extension_install()` draft
+the other changes of the baseline.
 
 [Onboarding and baseline design](../../../docs/design/device-onboarding.md#configure-the-device-with-declarative-onboarding)
 · [C++ fixture](../tests/adaptor/adaptor_test.cpp)
@@ -703,13 +741,43 @@ device drafts with `use_draft()` or compile a native workload with
 
 `prepare()` stops before the durable decision. Use `commit()` to record the
 decision and switch the participants, or `stop()` to abort before the
-decision. The preview, outcomes and journal status use the shared JSON
-records. Keep the stage ID and reopen the same journal before using
+decision. Keep the stage ID and reopen the same journal before using
 `status()` or `recover()` after a lost reply. The implementation uses the same
 Rust coordinator as the C API.
 
+```cpp
+// Show the preview of each device before the change.
+for (const auto &[name, preview] : stage.preview().participants) {
+    std::cout << name << ": " << preview.changes().size() << " changes\n";
+}
+// Switch the devices, and show the result of each one in the order of the switches.
+for (const auto &outcome : stage.commit()) {
+    std::cout << outcome.name << (outcome.committed ? " committed\n" : " not committed\n");
+}
+// Read the stage from the journal. A new process can do this with the same ID.
+const auto status = estate.status(id);
+if (status.first_failure) std::cout << status.first_failure->message << '\n';
+```
+
+`config_sync_preview()` and `config_sync_apply()` take a `ConfigSyncIntent`: the
+writer, the commit that the peers have, and the group with its new commit.
+`ConfigSyncPreview::blocked` names each peer that stops the push, and the reason.
+
+### Store a report
+
+Each report of `bigip/report.hpp` owns its data. To store one, use the method with
+`_json` at the end of its name, such as `status_json()`. The `parse()` of the
+report reads that text later, without a device:
+
+```cpp
+// Keep the status as text, and read it again.
+const std::string stored = estate.status_json(id);
+const auto stages = bigip::StageStatus::parse(stored);
+```
+
 [Estate transaction design](../../../docs/design/layers.md#estate-transactions)
 · [Two-participant fixture](../tests/adaptor/adaptor_test.cpp)
+· [ConfigSync and report fixture](../tests/adaptor/report_test.cpp)
 
 ## Rehearse an estate transaction
 

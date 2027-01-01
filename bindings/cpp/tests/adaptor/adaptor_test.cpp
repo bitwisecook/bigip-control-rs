@@ -646,13 +646,15 @@ static void statistics_use_the_retained_view_and_the_configured_tmctl_driver() {
     const auto other = adaptor.device("east-b");
     expect<bigip::invalid_error>([&] { other.statistics(view, "ltm/virtual"); }, "bigip.key.invalid");
     assert(shell_calls == 0);
-    const auto json = device.statistics(view, "ltm/virtual");
-    assert(json.find(R"("source":"tmctl")") != std::string::npos);
-    assert(json.find("9007199254740993") != std::string::npos);
-    assert(json.find(R"("time_unix_ns":null)") != std::string::npos);
-    assert(json.find(R"("epoch":null)") != std::string::npos);
-    assert(json.find("/P/unseen") != std::string::npos);
-    assert(json.find(R"("text":"bad")") != std::string::npos && shell_calls == 1);
+    const auto statistics = device.statistics(view, "ltm/virtual");
+    assert(shell_calls == 1 && statistics.authority == "east-a");
+    const auto &sample = statistics.samples.at(0);
+    assert(sample.key.name() == "/P/service" && sample.source == "tmctl" && !sample.time && !sample.epoch);
+    bool exact = false;
+    for (const auto &[id, value] : sample.values) exact |= value == bigip::Value(std::int64_t{9007199254740993});
+    assert(exact);
+    assert(statistics.unjoined.at(0).keys.begin()->second == "/P/unseen" && statistics.unjoined[0].matches.empty());
+    assert(statistics.refused.at(0).text == "bad" && statistics.refused[0].key.name() == "/P/service");
 }
 
 static void persistence_counts_match_the_typed_scope_and_verified_device() {
@@ -947,23 +949,26 @@ static void an_estate_stage_prepares_stops_and_commits() {
             stage.use_draft(draft);
         }
         const auto preview = stage.preview();
-        assert(preview.find("east-a") != std::string::npos && preview.find("west-a") != std::string::npos);
+        assert(preview.guarantee == "mixed-versions" && (preview.names == std::vector<std::string>{"east-a", "west-a"}));
+        assert(preview.participants.size() == 2 && preview.participants[1].name == "west-a");
+        assert(preview.participants[1].preview.ready() && preview.participants[1].preview.changes().size() == 1);
+        assert(!preview.approval && preview.config_sync.empty() && stage.cohorts().empty());
         auto prepared = stage.prepare();
         assert(prepared.id() == id);
-        auto status = estate.status(id);
-        assert(status.find("\"state\":\"prepared\"") != std::string::npos);
-        assert(status.find("\"decided\":false") != std::string::npos);
+        const auto status = estate.status(id);
+        assert(status.id == id && status.state == "prepared" && !status.decided && !status.closed);
         assert(ratio(east, WEB1) == 2 && ratio(west, WEB1) == 2);
         if (stop) {
-            assert(prepared.stop().find("\"state\":\"aborted\"") != std::string::npos);
+            assert(prepared.stop().state == "aborted");
             assert(ratio(east, WEB1) == 2 && ratio(west, WEB1) == 2);
         } else {
             const auto outcomes = prepared.commit();
-            assert(outcomes.find("east-a") != std::string::npos && outcomes.find("west-a") != std::string::npos);
+            assert(outcomes.size() == 2 && outcomes[0].name == "east-a" && outcomes[1].name == "west-a");
+            assert(outcomes[0].committed && !outcomes[0].run.empty());
             assert(ratio(east, WEB1) == 6 && ratio(west, WEB1) == 6);
         }
     }
-    assert(estate.recover() == "[]");
+    assert(estate.recover().empty());
 }
 
 static void log_profile_classification_carries_marker_evidence() {
