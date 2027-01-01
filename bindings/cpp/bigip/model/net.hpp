@@ -502,9 +502,9 @@ class BwcPolicy : public ::bigip::model::Typed<BwcPolicy> {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** dynamic. Default: `disabled`. */
     ::std::optional<bool> dynamic() const { return flag_("dynamic"); }
-    /** ip-tos. Default: `255`. */
+    /** ip-tos. Default: `pass-through`. */
     ::std::optional<::bigip::model::NumberOrWord> ip_tos() const { return number_("ip-tos"); }
-    /** link-qos. Default: `255`. */
+    /** link-qos. Default: `pass-through`. */
     ::std::optional<::bigip::model::NumberOrWord> link_qos() const { return number_("link-qos"); }
     /** log-period. Default: `2048`. */
     ::std::optional<::std::int64_t> log_period() const { return integer_("log-period"); }
@@ -1568,7 +1568,7 @@ class Interface : public ::bigip::model::Typed<Interface> {
     }
     /** if-alias. */
     ::std::optional<::std::string> if_alias() const { return text_("if-alias"); }
-    /** if-index. Default: `0`. */
+    /** if-index. Default: `0`. The device sets it. */
     ::std::optional<::std::int64_t> if_index() const { return integer_("if-index"); }
     /** lldp-admin. Default: `txonly`. */
     ::std::optional<::bigip::model::Word<InterfaceLldpAdmin>> lldp_admin() const {
@@ -1576,17 +1576,17 @@ class Interface : public ::bigip::model::Typed<Interface> {
     }
     /** lldp-tlvmap. Default: `130943`. */
     ::std::optional<::std::int64_t> lldp_tlvmap() const { return integer_("lldp-tlvmap"); }
-    /** mac-address. */
+    /** mac-address. The device sets it. */
     ::std::optional<::std::string> mac_address() const { return text_("mac-address"); }
     /** media. Default: `none`. */
     ::std::optional<::std::string> media() const { return text_("media"); }
-    /** media-active. Default: `none`. */
+    /** media-active. Default: `none`. The device sets it. */
     ::std::optional<::std::string> media_active() const { return text_("media-active"); }
     /** media-fixed. Default: `auto`. */
     ::std::optional<::bigip::model::Word<InterfaceMediaFixed>> media_fixed() const {
         return word_<InterfaceMediaFixed>("media-fixed");
     }
-    /** media-max. Default: `none`. */
+    /** media-max. Default: `none`. The device sets it. */
     ::std::optional<::std::string> media_max() const { return text_("media-max"); }
     /** media-sfp. Default: `auto`. */
     ::std::optional<::bigip::model::Word<InterfaceMediaSfp>> media_sfp() const {
@@ -1594,7 +1594,7 @@ class Interface : public ::bigip::model::Typed<Interface> {
     }
     /** module-description. */
     ::std::optional<::std::string> module_description() const { return text_("module-description"); }
-    /** mtu. Default: `1500`. */
+    /** mtu. Default: `1500`. The device sets it. */
     ::std::optional<::std::int64_t> mtu() const { return integer_("mtu"); }
     /** port-fwd-mode. Default: `l3`. */
     ::std::optional<::bigip::model::Word<InterfacePortFwdMode>> port_fwd_mode() const {
@@ -5091,7 +5091,7 @@ class RouterAdvertisement : public ::bigip::model::Typed<RouterAdvertisement> {
     ::std::optional<::std::int64_t> reachable_time() const { return integer_("reachable-time"); }
     /** retransmit-timer. Default: `0`. */
     ::std::optional<::std::int64_t> retransmit_timer() const { return integer_("retransmit-timer"); }
-    /** router-lifetime. Default: `65535`. */
+    /** router-lifetime. Default: `default`. */
     ::std::optional<::bigip::model::NumberOrWord> router_lifetime() const { return number_("router-lifetime"); }
     /** unmanaged. Default: `false`. */
     ::std::optional<bool> unmanaged() const { return flag_("unmanaged"); }
@@ -5171,6 +5171,17 @@ class RoutingAccessList : public ::bigip::model::Typed<RoutingAccessList> {
     }
 };
 
+/** The words of `action` of `net/routing/access-list/entries`. A field gives them as a bigip::model::Word. */
+enum class RoutingAccessListEntryAction {
+    deny,        /**< `deny` */
+    permit,      /**< `permit` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(RoutingAccessListEntryAction) noexcept {
+    return {{"deny", "permit"}};
+}
+
 /**
  * net/routing/access-list/entries.
  *
@@ -5186,10 +5197,12 @@ class RoutingAccessListEntry : public ::bigip::model::Typed<RoutingAccessListEnt
     RoutingAccessListEntry(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingAccessListEntry>(::std::move(view), observation) {}
     /** action. */
-    ::std::optional<::std::string> action() const { return text_("action"); }
+    ::std::optional<::bigip::model::Word<RoutingAccessListEntryAction>> action() const {
+        return word_<RoutingAccessListEntryAction>("action");
+    }
     /** destination. */
     ::std::optional<::bigip::Address> destination() const { return address_("destination"); }
-    /** exact-match. */
+    /** exact-match. Default: `disabled`. */
     ::std::optional<bool> exact_match() const { return flag_("exact-match"); }
     /** source. */
     ::std::optional<::bigip::Address> source() const { return address_("source"); }
@@ -5225,6 +5238,17 @@ class RoutingAsPath : public ::bigip::model::Typed<RoutingAsPath> {
     }
 };
 
+/** The words of `action` of `net/routing/as-path/entries`. A field gives them as a bigip::model::Word. */
+enum class RoutingAsPathEntryAction {
+    deny,        /**< `deny` */
+    permit,      /**< `permit` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(RoutingAsPathEntryAction) noexcept {
+    return {{"deny", "permit"}};
+}
+
 /**
  * net/routing/as-path/entries.
  *
@@ -5240,7 +5264,9 @@ class RoutingAsPathEntry : public ::bigip::model::Typed<RoutingAsPathEntry> {
     RoutingAsPathEntry(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingAsPathEntry>(::std::move(view), observation) {}
     /** action. */
-    ::std::optional<::std::string> action() const { return text_("action"); }
+    ::std::optional<::bigip::model::Word<RoutingAsPathEntryAction>> action() const {
+        return word_<RoutingAsPathEntryAction>("action");
+    }
     /** regex. */
     ::std::optional<::std::string> regex() const { return text_("regex"); }
 };
@@ -5299,11 +5325,11 @@ class RoutingBfdMultihopPeer : public ::bigip::model::Typed<RoutingBfdMultihopPe
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     RoutingBfdMultihopPeer(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingBfdMultihopPeer>(::std::move(view), observation) {}
-    /** interval. */
+    /** interval. Default: `50`. */
     ::std::optional<::std::string> interval() const { return text_("interval"); }
-    /** minrx. */
+    /** minrx. Default: `50`. */
     ::std::optional<::std::string> minrx() const { return text_("minrx"); }
-    /** multiplier. */
+    /** multiplier. Default: `10`. */
     ::std::optional<::std::string> multiplier() const { return text_("multiplier"); }
 };
 
@@ -5321,13 +5347,13 @@ class RoutingBfdVlan : public ::bigip::model::Typed<RoutingBfdVlan> {
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     RoutingBfdVlan(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingBfdVlan>(::std::move(view), observation) {}
-    /** enabled. */
+    /** enabled. Default: `true`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** interval. */
+    /** interval. Default: `50`. */
     ::std::optional<::std::string> interval() const { return text_("interval"); }
-    /** minrx. */
+    /** minrx. Default: `50`. */
     ::std::optional<::std::string> minrx() const { return text_("minrx"); }
-    /** multiplier. */
+    /** multiplier. Default: `10`. */
     ::std::optional<::std::string> multiplier() const { return text_("multiplier"); }
 };
 
@@ -5454,7 +5480,7 @@ class RoutingBgpAddressFamily : public ::bigip::model::Typed<RoutingBgpAddressFa
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     RoutingBgpAddressFamily(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingBgpAddressFamily>(::std::move(view), observation) {}
-    /** auto-summary. */
+    /** auto-summary. Default: `disabled`. */
     ::std::optional<bool> auto_summary() const { return flag_("auto-summary"); }
     /** network-synchronization. */
     ::std::optional<bool> network_synchronization() const { return flag_("network-synchronization"); }
@@ -5509,11 +5535,11 @@ class RoutingBgpAddressFamilyDistance : public ::bigip::model::Typed<RoutingBgpA
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     RoutingBgpAddressFamilyDistance(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingBgpAddressFamilyDistance>(::std::move(view), observation) {}
-    /** external. */
+    /** external. Default: `20`. */
     ::std::optional<::std::int64_t> external() const { return integer_("external"); }
-    /** internal. */
+    /** internal. Default: `200`. */
     ::std::optional<::std::int64_t> internal() const { return integer_("internal"); }
-    /** local. */
+    /** local. Default: `200`. */
     ::std::optional<::std::int64_t> local() const { return integer_("local"); }
 };
 
@@ -5661,7 +5687,7 @@ class RoutingBgpDistance : public ::bigip::model::Typed<RoutingBgpDistance> {
     ::bigip::model::Link<::bigip::model::net::RoutingAccessList> access_list() const {
         return link_<::bigip::model::net::RoutingAccessList>("access-list");
     }
-    /** distance. */
+    /** distance. Default: `1`. */
     ::std::optional<::std::int64_t> distance() const { return integer_("distance"); }
 };
 
@@ -5709,6 +5735,18 @@ class RoutingBgpGracefulShutdown : public ::bigip::model::Typed<RoutingBgpGracef
     ::std::optional<bool> mode() const { return flag_("mode"); }
 };
 
+/** The words of `fall-over` of `net/routing/bgp/neighbor`. A field gives them as a bigip::model::Word. */
+enum class RoutingBgpNeighborFallOver {
+    bfd,          /**< `bfd` */
+    bfd_multihop, /**< `bfd-multihop` */
+    none,         /**< `none` */
+    unrecognised  /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(RoutingBgpNeighborFallOver) noexcept {
+    return {{"bfd", "bfd-multihop", "none"}};
+}
+
 /**
  * net/routing/bgp/neighbor.
  *
@@ -5725,43 +5763,45 @@ class RoutingBgpNeighbor : public ::bigip::model::Typed<RoutingBgpNeighbor> {
         : ::bigip::model::Typed<RoutingBgpNeighbor>(::std::move(view), observation) {}
     /** advertisement-interval. */
     ::std::optional<::std::int64_t> advertisement_interval() const { return integer_("advertisement-interval"); }
-    /** allow-infinite-hold-time. */
+    /** allow-infinite-hold-time. Default: `enabled`. */
     ::std::optional<bool> allow_infinite_hold_time() const { return flag_("allow-infinite-hold-time"); }
     /** as-origination-interval. */
     ::std::optional<::std::int64_t> as_origination_interval() const { return integer_("as-origination-interval"); }
     /** collide-established. */
     ::std::optional<bool> collide_established() const { return flag_("collide-established"); }
-    /** connect-timer. */
+    /** connect-timer. Default: `0`. */
     ::std::optional<::std::int64_t> connect_timer() const { return integer_("connect-timer"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** ebgp-multihop. */
+    /** ebgp-multihop. Default: `1`. */
     ::std::optional<::std::int64_t> ebgp_multihop() const { return integer_("ebgp-multihop"); }
-    /** enabled. */
+    /** enabled. Default: `true`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** enforce-multihop. */
+    /** enforce-multihop. Default: `disabled`. */
     ::std::optional<bool> enforce_multihop() const { return flag_("enforce-multihop"); }
     /** fall-over. */
-    ::std::optional<::std::string> fall_over() const { return text_("fall-over"); }
-    /** hold-time. */
+    ::std::optional<::bigip::model::Word<RoutingBgpNeighborFallOver>> fall_over() const {
+        return word_<RoutingBgpNeighborFallOver>("fall-over");
+    }
+    /** hold-time. Default: `90`. */
     ::std::optional<::std::int64_t> hold_time() const { return integer_("hold-time"); }
-    /** keep-alive. */
+    /** keep-alive. Default: `30`. */
     ::std::optional<::std::int64_t> keep_alive() const { return integer_("keep-alive"); }
     /** local-as. */
     ::std::optional<::std::int64_t> local_as() const { return integer_("local-as"); }
-    /** passive. */
+    /** passive. Default: `disabled`. */
     ::std::optional<bool> passive() const { return flag_("passive"); }
     /** peer-group. */
     ::std::optional<::std::string> peer_group() const { return text_("peer-group"); }
-    /** port. */
+    /** port. Default: `179`. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
     /** remote-as. */
     ::std::optional<::std::int64_t> remote_as() const { return integer_("remote-as"); }
-    /** restart-time. */
+    /** restart-time. Default: `1`. */
     ::std::optional<::std::int64_t> restart_time() const { return integer_("restart-time"); }
     /** update-source. */
     ::std::optional<::std::string> update_source() const { return text_("update-source"); }
-    /** version. */
+    /** version. Default: `4`. */
     ::std::optional<::std::int64_t> version() const { return integer_("version"); }
     /** vlan. */
     ::bigip::model::Link<::bigip::model::net::Vlan> vlan() const { return link_<::bigip::model::net::Vlan>("vlan"); }
@@ -5787,6 +5827,20 @@ class RoutingBgpNeighbor : public ::bigip::model::Typed<RoutingBgpNeighbor> {
     }
 };
 
+/** The words of `send-community` of `net/routing/bgp/neighbor/address-family`. A field gives them as a
+ * bigip::model::Word. */
+enum class RoutingBgpNeighborAddressFamilySendCommunity {
+    both,        /**< `both` */
+    extended,    /**< `extended` */
+    none,        /**< `none` */
+    standard,    /**< `standard` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(RoutingBgpNeighborAddressFamilySendCommunity) noexcept {
+    return {{"both", "extended", "none", "standard"}};
+}
+
 /**
  * net/routing/bgp/neighbor/address-family.
  *
@@ -5801,28 +5855,32 @@ class RoutingBgpNeighborAddressFamily : public ::bigip::model::Typed<RoutingBgpN
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     RoutingBgpNeighborAddressFamily(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingBgpNeighborAddressFamily>(::std::move(view), observation) {}
-    /** activate. */
+    /** activate. Default: `enabled`. */
     ::std::optional<bool> activate() const { return flag_("activate"); }
     /** allow-as-in. */
-    ::std::optional<::std::string> allow_as_in() const { return text_("allow-as-in"); }
+    ::std::optional<::std::int64_t> allow_as_in() const { return integer_("allow-as-in"); }
     /** as-override. */
     ::std::optional<bool> as_override() const { return flag_("as-override"); }
-    /** next-hop-self. */
+    /** next-hop-self. Default: `disabled`. */
     ::std::optional<bool> next_hop_self() const { return flag_("next-hop-self"); }
     /** remove-private-as. */
     ::std::optional<bool> remove_private_as() const { return flag_("remove-private-as"); }
-    /** route-reflector-client. */
+    /** route-reflector-client. Default: `disabled`. */
     ::std::optional<bool> route_reflector_client() const { return flag_("route-reflector-client"); }
-    /** route-server-client. */
+    /** route-server-client. Default: `disabled`. */
     ::std::optional<bool> route_server_client() const { return flag_("route-server-client"); }
-    /** soft-reconfiguration-inbound. */
+    /** send-community. */
+    ::std::optional<::bigip::model::Word<RoutingBgpNeighborAddressFamilySendCommunity>> send_community() const {
+        return word_<RoutingBgpNeighborAddressFamilySendCommunity>("send-community");
+    }
+    /** soft-reconfiguration-inbound. Default: `disabled`. */
     ::std::optional<bool> soft_reconfiguration_inbound() const { return flag_("soft-reconfiguration-inbound"); }
     /** unsuppress-map. */
     ::bigip::model::Link<::bigip::model::net::RoutingRouteMap> unsuppress_map() const {
         return link_<::bigip::model::net::RoutingRouteMap>("unsuppress-map");
     }
     /** weight. */
-    ::std::optional<::std::string> weight() const { return text_("weight"); }
+    ::std::optional<::std::int64_t> weight() const { return integer_("weight"); }
     /** attribute-unchanged. */
     ::bigip::model::Block<::bigip::model::net::RoutingBgpNeighborAddressFamilyAttributeUnchanged>
     attribute_unchanged() const {
@@ -5905,7 +5963,7 @@ class RoutingBgpNeighborAddressFamilyCapability
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     RoutingBgpNeighborAddressFamilyCapability(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingBgpNeighborAddressFamilyCapability>(::std::move(view), observation) {}
-    /** graceful-restart. */
+    /** graceful-restart. Default: `enabled`. */
     ::std::optional<bool> graceful_restart() const { return flag_("graceful-restart"); }
     /** orf. */
     ::bigip::model::Block<::bigip::model::net::RoutingBgpNeighborAddressFamilyCapabilityOrf> orf() const {
@@ -5913,6 +5971,21 @@ class RoutingBgpNeighborAddressFamilyCapability
             "orf", "net/routing/bgp/neighbor/address-family/capability/orf");
     }
 };
+
+/** The words of `prefix-list` of `net/routing/bgp/neighbor/address-family/capability/orf`. A field gives them as a
+ * bigip::model::Word. */
+enum class RoutingBgpNeighborAddressFamilyCapabilityOrfPrefixList {
+    both,        /**< `both` */
+    disabled,    /**< `disabled` */
+    receive,     /**< `receive` */
+    send,        /**< `send` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4>
+catalogue_words(RoutingBgpNeighborAddressFamilyCapabilityOrfPrefixList) noexcept {
+    return {{"both", "disabled", "receive", "send"}};
+}
 
 /**
  * net/routing/bgp/neighbor/address-family/capability/orf.
@@ -5929,8 +6002,10 @@ class RoutingBgpNeighborAddressFamilyCapabilityOrf
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     RoutingBgpNeighborAddressFamilyCapabilityOrf(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingBgpNeighborAddressFamilyCapabilityOrf>(::std::move(view), observation) {}
-    /** prefix-list. */
-    ::std::optional<::std::string> prefix_list() const { return text_("prefix-list"); }
+    /** prefix-list. Default: `disabled`. */
+    ::std::optional<::bigip::model::Word<RoutingBgpNeighborAddressFamilyCapabilityOrfPrefixList>> prefix_list() const {
+        return word_<RoutingBgpNeighborAddressFamilyCapabilityOrfPrefixList>("prefix-list");
+    }
 };
 
 /**
@@ -5952,7 +6027,7 @@ class RoutingBgpNeighborAddressFamilyDefaultOriginate
     ::bigip::model::Link<::bigip::model::net::RoutingRouteMap> route_map() const {
         return link_<::bigip::model::net::RoutingRouteMap>("route-map");
     }
-    /** state. */
+    /** state. Default: `disabled`. */
     ::std::optional<bool> state() const { return flag_("state"); }
 };
 
@@ -5997,9 +6072,13 @@ class RoutingBgpNeighborAddressFamilyFilterList
     RoutingBgpNeighborAddressFamilyFilterList(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingBgpNeighborAddressFamilyFilterList>(::std::move(view), observation) {}
     /** in. */
-    ::std::optional<::std::string> in() const { return text_("in"); }
+    ::bigip::model::Link<::bigip::model::net::RoutingAccessList> in() const {
+        return link_<::bigip::model::net::RoutingAccessList>("in");
+    }
     /** out. */
-    ::std::optional<::std::string> out() const { return text_("out"); }
+    ::bigip::model::Link<::bigip::model::net::RoutingAccessList> out() const {
+        return link_<::bigip::model::net::RoutingAccessList>("out");
+    }
 };
 
 /**
@@ -6017,11 +6096,11 @@ class RoutingBgpNeighborAddressFamilyMaximumPrefix
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     RoutingBgpNeighborAddressFamilyMaximumPrefix(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingBgpNeighborAddressFamilyMaximumPrefix>(::std::move(view), observation) {}
-    /** threshold. */
-    ::std::optional<::std::string> threshold() const { return text_("threshold"); }
-    /** value. */
+    /** threshold. Default: `1`. */
+    ::std::optional<::std::int64_t> threshold() const { return integer_("threshold"); }
+    /** value. Default: `0`. */
     ::std::optional<::std::int64_t> value() const { return integer_("value"); }
-    /** warning-only. */
+    /** warning-only. Default: `enabled`. */
     ::std::optional<bool> warning_only() const { return flag_("warning-only"); }
 };
 
@@ -6186,43 +6265,43 @@ class RoutingBgpPeerGroup : public ::bigip::model::Typed<RoutingBgpPeerGroup> {
         : ::bigip::model::Typed<RoutingBgpPeerGroup>(::std::move(view), observation) {}
     /** advertisement-interval. */
     ::std::optional<::std::int64_t> advertisement_interval() const { return integer_("advertisement-interval"); }
-    /** allow-infinite-hold-time. */
+    /** allow-infinite-hold-time. Default: `enabled`. */
     ::std::optional<bool> allow_infinite_hold_time() const { return flag_("allow-infinite-hold-time"); }
     /** as-origination-interval. */
     ::std::optional<::std::int64_t> as_origination_interval() const { return integer_("as-origination-interval"); }
     /** collide-established. */
     ::std::optional<bool> collide_established() const { return flag_("collide-established"); }
-    /** connect-timer. */
+    /** connect-timer. Default: `0`. */
     ::std::optional<::std::int64_t> connect_timer() const { return integer_("connect-timer"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** ebgp-multihop. */
+    /** ebgp-multihop. Default: `1`. */
     ::std::optional<::std::int64_t> ebgp_multihop() const { return integer_("ebgp-multihop"); }
-    /** enabled. */
+    /** enabled. Default: `true`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** enforce-multihop. */
+    /** enforce-multihop. Default: `disabled`. */
     ::std::optional<bool> enforce_multihop() const { return flag_("enforce-multihop"); }
     /** fall-over. */
     ::std::optional<::bigip::model::Word<RoutingBgpPeerGroupFallOver>> fall_over() const {
         return word_<RoutingBgpPeerGroupFallOver>("fall-over");
     }
-    /** hold-time. */
+    /** hold-time. Default: `90`. */
     ::std::optional<::std::int64_t> hold_time() const { return integer_("hold-time"); }
-    /** keep-alive. */
+    /** keep-alive. Default: `30`. */
     ::std::optional<::std::int64_t> keep_alive() const { return integer_("keep-alive"); }
     /** local-as. */
     ::std::optional<::std::int64_t> local_as() const { return integer_("local-as"); }
-    /** passive. */
+    /** passive. Default: `disabled`. */
     ::std::optional<bool> passive() const { return flag_("passive"); }
-    /** port. */
+    /** port. Default: `179`. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
     /** remote-as. */
     ::std::optional<::std::int64_t> remote_as() const { return integer_("remote-as"); }
-    /** restart-time. */
+    /** restart-time. Default: `1`. */
     ::std::optional<::std::int64_t> restart_time() const { return integer_("restart-time"); }
     /** update-source. */
     ::std::optional<::std::string> update_source() const { return text_("update-source"); }
-    /** version. */
+    /** version. Default: `4`. */
     ::std::optional<::std::int64_t> version() const { return integer_("version"); }
     /** address-family. */
     ::bigip::model::Parts<::bigip::model::net::RoutingBgpPeerGroupAddressFamily> address_family() const {
@@ -6246,6 +6325,20 @@ class RoutingBgpPeerGroup : public ::bigip::model::Typed<RoutingBgpPeerGroup> {
     }
 };
 
+/** The words of `send-community` of `net/routing/bgp/peer-group/address-family`. A field gives them as a
+ * bigip::model::Word. */
+enum class RoutingBgpPeerGroupAddressFamilySendCommunity {
+    both,        /**< `both` */
+    extended,    /**< `extended` */
+    none,        /**< `none` */
+    standard,    /**< `standard` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(RoutingBgpPeerGroupAddressFamilySendCommunity) noexcept {
+    return {{"both", "extended", "none", "standard"}};
+}
+
 /**
  * net/routing/bgp/peer-group/address-family.
  *
@@ -6260,28 +6353,32 @@ class RoutingBgpPeerGroupAddressFamily : public ::bigip::model::Typed<RoutingBgp
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     RoutingBgpPeerGroupAddressFamily(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamily>(::std::move(view), observation) {}
-    /** activate. */
+    /** activate. Default: `enabled`. */
     ::std::optional<bool> activate() const { return flag_("activate"); }
     /** allow-as-in. */
-    ::std::optional<::std::string> allow_as_in() const { return text_("allow-as-in"); }
+    ::std::optional<::std::int64_t> allow_as_in() const { return integer_("allow-as-in"); }
     /** as-override. */
     ::std::optional<bool> as_override() const { return flag_("as-override"); }
-    /** next-hop-self. */
+    /** next-hop-self. Default: `disabled`. */
     ::std::optional<bool> next_hop_self() const { return flag_("next-hop-self"); }
     /** remove-private-as. */
     ::std::optional<bool> remove_private_as() const { return flag_("remove-private-as"); }
-    /** route-reflector-client. */
+    /** route-reflector-client. Default: `disabled`. */
     ::std::optional<bool> route_reflector_client() const { return flag_("route-reflector-client"); }
-    /** route-server-client. */
+    /** route-server-client. Default: `disabled`. */
     ::std::optional<bool> route_server_client() const { return flag_("route-server-client"); }
-    /** soft-reconfiguration-inbound. */
+    /** send-community. */
+    ::std::optional<::bigip::model::Word<RoutingBgpPeerGroupAddressFamilySendCommunity>> send_community() const {
+        return word_<RoutingBgpPeerGroupAddressFamilySendCommunity>("send-community");
+    }
+    /** soft-reconfiguration-inbound. Default: `disabled`. */
     ::std::optional<bool> soft_reconfiguration_inbound() const { return flag_("soft-reconfiguration-inbound"); }
     /** unsuppress-map. */
     ::bigip::model::Link<::bigip::model::net::RoutingRouteMap> unsuppress_map() const {
         return link_<::bigip::model::net::RoutingRouteMap>("unsuppress-map");
     }
     /** weight. */
-    ::std::optional<::std::string> weight() const { return text_("weight"); }
+    ::std::optional<::std::int64_t> weight() const { return integer_("weight"); }
     /** attribute-unchanged. */
     ::bigip::model::Block<::bigip::model::net::RoutingBgpPeerGroupAddressFamilyAttributeUnchanged>
     attribute_unchanged() const {
@@ -6364,7 +6461,7 @@ class RoutingBgpPeerGroupAddressFamilyCapability
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     RoutingBgpPeerGroupAddressFamilyCapability(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamilyCapability>(::std::move(view), observation) {}
-    /** graceful-restart. */
+    /** graceful-restart. Default: `enabled`. */
     ::std::optional<bool> graceful_restart() const { return flag_("graceful-restart"); }
     /** orf. */
     ::bigip::model::Block<::bigip::model::net::RoutingBgpPeerGroupAddressFamilyCapabilityOrf> orf() const {
@@ -6372,6 +6469,21 @@ class RoutingBgpPeerGroupAddressFamilyCapability
             "orf", "net/routing/bgp/peer-group/address-family/capability/orf");
     }
 };
+
+/** The words of `prefix-list` of `net/routing/bgp/peer-group/address-family/capability/orf`. A field gives them as a
+ * bigip::model::Word. */
+enum class RoutingBgpPeerGroupAddressFamilyCapabilityOrfPrefixList {
+    both,        /**< `both` */
+    disabled,    /**< `disabled` */
+    receive,     /**< `receive` */
+    send,        /**< `send` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4>
+catalogue_words(RoutingBgpPeerGroupAddressFamilyCapabilityOrfPrefixList) noexcept {
+    return {{"both", "disabled", "receive", "send"}};
+}
 
 /**
  * net/routing/bgp/peer-group/address-family/capability/orf.
@@ -6388,8 +6500,10 @@ class RoutingBgpPeerGroupAddressFamilyCapabilityOrf
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     RoutingBgpPeerGroupAddressFamilyCapabilityOrf(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamilyCapabilityOrf>(::std::move(view), observation) {}
-    /** prefix-list. */
-    ::std::optional<::std::string> prefix_list() const { return text_("prefix-list"); }
+    /** prefix-list. Default: `disabled`. */
+    ::std::optional<::bigip::model::Word<RoutingBgpPeerGroupAddressFamilyCapabilityOrfPrefixList>> prefix_list() const {
+        return word_<RoutingBgpPeerGroupAddressFamilyCapabilityOrfPrefixList>("prefix-list");
+    }
 };
 
 /**
@@ -6411,7 +6525,7 @@ class RoutingBgpPeerGroupAddressFamilyDefaultOriginate
     ::bigip::model::Link<::bigip::model::net::RoutingRouteMap> route_map() const {
         return link_<::bigip::model::net::RoutingRouteMap>("route-map");
     }
-    /** state. */
+    /** state. Default: `disabled`. */
     ::std::optional<bool> state() const { return flag_("state"); }
 };
 
@@ -6456,9 +6570,13 @@ class RoutingBgpPeerGroupAddressFamilyFilterList
     RoutingBgpPeerGroupAddressFamilyFilterList(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamilyFilterList>(::std::move(view), observation) {}
     /** in. */
-    ::std::optional<::std::string> in() const { return text_("in"); }
+    ::bigip::model::Link<::bigip::model::net::RoutingAccessList> in() const {
+        return link_<::bigip::model::net::RoutingAccessList>("in");
+    }
     /** out. */
-    ::std::optional<::std::string> out() const { return text_("out"); }
+    ::bigip::model::Link<::bigip::model::net::RoutingAccessList> out() const {
+        return link_<::bigip::model::net::RoutingAccessList>("out");
+    }
 };
 
 /**
@@ -6476,11 +6594,11 @@ class RoutingBgpPeerGroupAddressFamilyMaximumPrefix
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     RoutingBgpPeerGroupAddressFamilyMaximumPrefix(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingBgpPeerGroupAddressFamilyMaximumPrefix>(::std::move(view), observation) {}
-    /** threshold. */
-    ::std::optional<::std::string> threshold() const { return text_("threshold"); }
-    /** value. */
+    /** threshold. Default: `1`. */
+    ::std::optional<::std::int64_t> threshold() const { return integer_("threshold"); }
+    /** value. Default: `0`. */
     ::std::optional<::std::int64_t> value() const { return integer_("value"); }
-    /** warning-only. */
+    /** warning-only. Default: `enabled`. */
     ::std::optional<bool> warning_only() const { return flag_("warning-only"); }
 };
 
@@ -6548,9 +6666,9 @@ class RoutingBgpPeerGroupCapability : public ::bigip::model::Typed<RoutingBgpPee
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     RoutingBgpPeerGroupCapability(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingBgpPeerGroupCapability>(::std::move(view), observation) {}
-    /** dynamic. */
+    /** dynamic. Default: `disabled`. */
     ::std::optional<bool> dynamic() const { return flag_("dynamic"); }
-    /** route-refresh. */
+    /** route-refresh. Default: `enabled`. */
     ::std::optional<bool> route_refresh() const { return flag_("route-refresh"); }
 };
 
@@ -6568,11 +6686,11 @@ class RoutingBgpPeerGroupCapabilityNegotiate : public ::bigip::model::Typed<Rout
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     RoutingBgpPeerGroupCapabilityNegotiate(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingBgpPeerGroupCapabilityNegotiate>(::std::move(view), observation) {}
-    /** override. */
+    /** override. Default: `disabled`. */
     ::std::optional<bool> override() const { return flag_("override"); }
-    /** state. */
+    /** state. Default: `enabled`. */
     ::std::optional<bool> state() const { return flag_("state"); }
-    /** strict-match. */
+    /** strict-match. Default: `disabled`. */
     ::std::optional<bool> strict_match() const { return flag_("strict-match"); }
 };
 
@@ -6590,9 +6708,9 @@ class RoutingBgpPeerGroupGracefulShutdown : public ::bigip::model::Typed<Routing
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     RoutingBgpPeerGroupGracefulShutdown(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingBgpPeerGroupGracefulShutdown>(::std::move(view), observation) {}
-    /** mode. */
+    /** mode. Default: `disabled`. */
     ::std::optional<bool> mode() const { return flag_("mode"); }
-    /** timer. */
+    /** timer. Default: `60`. */
     ::std::optional<::std::int64_t> timer() const { return integer_("timer"); }
 };
 
@@ -6641,6 +6759,17 @@ class RoutingCommunityList : public ::bigip::model::Typed<RoutingCommunityList> 
     }
 };
 
+/** The words of `action` of `net/routing/community-list/entries`. A field gives them as a bigip::model::Word. */
+enum class RoutingCommunityListEntryAction {
+    deny,        /**< `deny` */
+    permit,      /**< `permit` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(RoutingCommunityListEntryAction) noexcept {
+    return {{"deny", "permit"}};
+}
+
 /**
  * net/routing/community-list/entries.
  *
@@ -6656,7 +6785,11 @@ class RoutingCommunityListEntry : public ::bigip::model::Typed<RoutingCommunityL
     RoutingCommunityListEntry(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingCommunityListEntry>(::std::move(view), observation) {}
     /** action. */
-    ::std::optional<::std::string> action() const { return text_("action"); }
+    ::std::optional<::bigip::model::Word<RoutingCommunityListEntryAction>> action() const {
+        return word_<RoutingCommunityListEntryAction>("action");
+    }
+    /** community. */
+    ::std::optional<::std::vector<::std::string>> community() const { return list_<::std::string>("community"); }
     /** regex. */
     ::std::optional<::std::string> regex() const { return text_("regex"); }
 };
@@ -6801,6 +6934,17 @@ class RoutingExtcommunityList : public ::bigip::model::Typed<RoutingExtcommunity
     }
 };
 
+/** The words of `action` of `net/routing/extcommunity-list/entries`. A field gives them as a bigip::model::Word. */
+enum class RoutingExtcommunityListEntryAction {
+    deny,        /**< `deny` */
+    permit,      /**< `permit` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(RoutingExtcommunityListEntryAction) noexcept {
+    return {{"deny", "permit"}};
+}
+
 /**
  * net/routing/extcommunity-list/entries.
  *
@@ -6816,7 +6960,9 @@ class RoutingExtcommunityListEntry : public ::bigip::model::Typed<RoutingExtcomm
     RoutingExtcommunityListEntry(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingExtcommunityListEntry>(::std::move(view), observation) {}
     /** action. */
-    ::std::optional<::std::string> action() const { return text_("action"); }
+    ::std::optional<::bigip::model::Word<RoutingExtcommunityListEntryAction>> action() const {
+        return word_<RoutingExtcommunityListEntryAction>("action");
+    }
     /** regex. */
     ::std::optional<::std::string> regex() const { return text_("regex"); }
     /** rt. */
@@ -6855,6 +7001,17 @@ class RoutingPrefixList : public ::bigip::model::Typed<RoutingPrefixList> {
     }
 };
 
+/** The words of `action` of `net/routing/prefix-list/entries`. A field gives them as a bigip::model::Word. */
+enum class RoutingPrefixListEntryAction {
+    deny,        /**< `deny` */
+    permit,      /**< `permit` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(RoutingPrefixListEntryAction) noexcept {
+    return {{"deny", "permit"}};
+}
+
 /**
  * net/routing/prefix-list/entries.
  *
@@ -6870,7 +7027,9 @@ class RoutingPrefixListEntry : public ::bigip::model::Typed<RoutingPrefixListEnt
     RoutingPrefixListEntry(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingPrefixListEntry>(::std::move(view), observation) {}
     /** action. */
-    ::std::optional<::std::string> action() const { return text_("action"); }
+    ::std::optional<::bigip::model::Word<RoutingPrefixListEntryAction>> action() const {
+        return word_<RoutingPrefixListEntryAction>("action");
+    }
     /** prefix. */
     ::std::optional<::bigip::Address> prefix() const { return address_("prefix"); }
     /** prefix-len-range. */
@@ -7018,6 +7177,17 @@ class RoutingRouteMap : public ::bigip::model::Typed<RoutingRouteMap> {
     }
 };
 
+/** The words of `action` of `net/routing/route-map/entries`. A field gives them as a bigip::model::Word. */
+enum class RoutingRouteMapEntryAction {
+    deny,        /**< `deny` */
+    permit,      /**< `permit` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(RoutingRouteMapEntryAction) noexcept {
+    return {{"deny", "permit"}};
+}
+
 /**
  * net/routing/route-map/entries.
  *
@@ -7033,7 +7203,9 @@ class RoutingRouteMapEntry : public ::bigip::model::Typed<RoutingRouteMapEntry> 
     RoutingRouteMapEntry(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingRouteMapEntry>(::std::move(view), observation) {}
     /** action. */
-    ::std::optional<::std::string> action() const { return text_("action"); }
+    ::std::optional<::bigip::model::Word<RoutingRouteMapEntryAction>> action() const {
+        return word_<RoutingRouteMapEntryAction>("action");
+    }
     /** match. */
     ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntryMatch> match() const {
         return block_<::bigip::model::net::RoutingRouteMapEntryMatch>("match", "net/routing/route-map/entries/match");
@@ -7087,8 +7259,8 @@ class RoutingRouteMapEntryMatch : public ::bigip::model::Typed<RoutingRouteMapEn
     ::bigip::model::Link<::bigip::model::net::RoutingAsPath> as_path() const {
         return link_<::bigip::model::net::RoutingAsPath>("as-path");
     }
-    /** metric. */
-    ::std::optional<::std::int64_t> metric() const { return integer_("metric"); }
+    /** metric. Default: `unset`. */
+    ::std::optional<::bigip::model::NumberOrWord> metric() const { return number_("metric"); }
     /** origin. */
     ::std::optional<::bigip::model::Word<RoutingRouteMapEntryMatchOrigin>> origin() const {
         return word_<RoutingRouteMapEntryMatchOrigin>("origin");
@@ -7097,8 +7269,8 @@ class RoutingRouteMapEntryMatch : public ::bigip::model::Typed<RoutingRouteMapEn
     ::std::optional<::bigip::model::Word<RoutingRouteMapEntryMatchRouteType>> route_type() const {
         return word_<RoutingRouteMapEntryMatchRouteType>("route-type");
     }
-    /** tag. */
-    ::std::optional<::std::int64_t> tag() const { return integer_("tag"); }
+    /** tag. Default: `unset`. */
+    ::std::optional<::bigip::model::NumberOrWord> tag() const { return number_("tag"); }
     /** vlan. */
     ::bigip::model::Link<::bigip::model::Object> vlan() const { return link_<::bigip::model::Object>("vlan"); }
     /** community. */
@@ -7123,6 +7295,19 @@ class RoutingRouteMapEntryMatch : public ::bigip::model::Typed<RoutingRouteMapEn
     }
 };
 
+/** The words of `exact-match` of `net/routing/route-map/entries/match/community`. A field gives them as a
+ * bigip::model::Word. */
+enum class RoutingRouteMapEntryMatchCommunityExactMatch {
+    false_,      /**< `false` */
+    true_,       /**< `true` */
+    unset,       /**< `unset` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(RoutingRouteMapEntryMatchCommunityExactMatch) noexcept {
+    return {{"false", "true", "unset"}};
+}
+
 /**
  * net/routing/route-map/entries/match/community.
  *
@@ -7138,12 +7323,28 @@ class RoutingRouteMapEntryMatchCommunity : public ::bigip::model::Typed<RoutingR
     RoutingRouteMapEntryMatchCommunity(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingRouteMapEntryMatchCommunity>(::std::move(view), observation) {}
     /** exact-match. */
-    ::std::optional<::std::string> exact_match() const { return text_("exact-match"); }
+    ::std::optional<::bigip::model::Word<RoutingRouteMapEntryMatchCommunityExactMatch>> exact_match() const {
+        return word_<RoutingRouteMapEntryMatchCommunityExactMatch>("exact-match");
+    }
     /** list. */
     ::bigip::model::Link<::bigip::model::net::RoutingCommunityList> list() const {
         return link_<::bigip::model::net::RoutingCommunityList>("list");
     }
 };
+
+/** The words of `exact-match` of `net/routing/route-map/entries/match/extcommunity`. A field gives them as a
+ * bigip::model::Word. */
+enum class RoutingRouteMapEntryMatchExtcommunityExactMatch {
+    false_,      /**< `false` */
+    true_,       /**< `true` */
+    unset,       /**< `unset` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3>
+catalogue_words(RoutingRouteMapEntryMatchExtcommunityExactMatch) noexcept {
+    return {{"false", "true", "unset"}};
+}
 
 /**
  * net/routing/route-map/entries/match/extcommunity.
@@ -7160,7 +7361,9 @@ class RoutingRouteMapEntryMatchExtcommunity : public ::bigip::model::Typed<Routi
     RoutingRouteMapEntryMatchExtcommunity(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingRouteMapEntryMatchExtcommunity>(::std::move(view), observation) {}
     /** exact-match. */
-    ::std::optional<::std::string> exact_match() const { return text_("exact-match"); }
+    ::std::optional<::bigip::model::Word<RoutingRouteMapEntryMatchExtcommunityExactMatch>> exact_match() const {
+        return word_<RoutingRouteMapEntryMatchExtcommunityExactMatch>("exact-match");
+    }
     /** list. */
     ::bigip::model::Link<::bigip::model::net::RoutingExtcommunityList> list() const {
         return link_<::bigip::model::net::RoutingExtcommunityList>("list");
@@ -7365,6 +7568,19 @@ class RoutingRouteMapEntryMatchIpv6Peer : public ::bigip::model::Typed<RoutingRo
     }
 };
 
+/** The words of `atomic-aggregate` of `net/routing/route-map/entries/set`. A field gives them as a bigip::model::Word.
+ */
+enum class RoutingRouteMapEntrySetAtomicAggregate {
+    false_,      /**< `false` */
+    true_,       /**< `true` */
+    unset,       /**< `unset` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(RoutingRouteMapEntrySetAtomicAggregate) noexcept {
+    return {{"false", "true", "unset"}};
+}
+
 /** The words of `level` of `net/routing/route-map/entries/set`. A field gives them as a bigip::model::Word. */
 enum class RoutingRouteMapEntrySetLevel {
     level_1,     /**< `level-1` */
@@ -7407,24 +7623,26 @@ class RoutingRouteMapEntrySet : public ::bigip::model::Typed<RoutingRouteMapEntr
         : ::bigip::model::Typed<RoutingRouteMapEntrySet>(::std::move(view), observation) {}
     /** as-path-prepend. */
     ::std::optional<::std::int64_t> as_path_prepend() const { return integer_("as-path-prepend"); }
-    /** atomic-aggregate. */
-    ::std::optional<::std::string> atomic_aggregate() const { return text_("atomic-aggregate"); }
+    /** atomic-aggregate. Default: `unset`. */
+    ::std::optional<::bigip::model::Word<RoutingRouteMapEntrySetAtomicAggregate>> atomic_aggregate() const {
+        return word_<RoutingRouteMapEntrySetAtomicAggregate>("atomic-aggregate");
+    }
     /** level. */
     ::std::optional<::bigip::model::Word<RoutingRouteMapEntrySetLevel>> level() const {
         return word_<RoutingRouteMapEntrySetLevel>("level");
     }
-    /** local-preference. */
-    ::std::optional<::std::int64_t> local_preference() const { return integer_("local-preference"); }
+    /** local-preference. Default: `unset`. */
+    ::std::optional<::bigip::model::NumberOrWord> local_preference() const { return number_("local-preference"); }
     /** origin. */
     ::std::optional<::bigip::model::Word<RoutingRouteMapEntrySetOrigin>> origin() const {
         return word_<RoutingRouteMapEntrySetOrigin>("origin");
     }
     /** originator-id. */
     ::std::optional<::bigip::Address> originator_id() const { return address_("originator-id"); }
-    /** tag. */
-    ::std::optional<::std::int64_t> tag() const { return integer_("tag"); }
-    /** weight. */
-    ::std::optional<::std::int64_t> weight() const { return integer_("weight"); }
+    /** tag. Default: `unset`. */
+    ::std::optional<::bigip::model::NumberOrWord> tag() const { return number_("tag"); }
+    /** weight. Default: `unset`. */
+    ::std::optional<::bigip::model::NumberOrWord> weight() const { return number_("weight"); }
     /** aggregator. */
     ::bigip::model::Block<::bigip::model::net::RoutingRouteMapEntrySetAggregator> aggregator() const {
         return block_<::bigip::model::net::RoutingRouteMapEntrySetAggregator>(
@@ -7477,9 +7695,35 @@ class RoutingRouteMapEntrySetAggregator : public ::bigip::model::Typed<RoutingRo
         : ::bigip::model::Typed<RoutingRouteMapEntrySetAggregator>(::std::move(view), observation) {}
     /** address. */
     ::std::optional<::bigip::Address> address() const { return address_("address"); }
-    /** as. */
-    ::std::optional<::std::int64_t> as_value() const { return integer_("as"); }
+    /** as. Default: `unset`. */
+    ::std::optional<::bigip::model::NumberOrWord> as_value() const { return number_("as"); }
 };
+
+/** The words of `additive` of `net/routing/route-map/entries/set/community`. A field gives them as a
+ * bigip::model::Word. */
+enum class RoutingRouteMapEntrySetCommunityAdditive {
+    false_,      /**< `false` */
+    true_,       /**< `true` */
+    unset,       /**< `unset` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(RoutingRouteMapEntrySetCommunityAdditive) noexcept {
+    return {{"false", "true", "unset"}};
+}
+
+/** The words of `exact-set` of `net/routing/route-map/entries/set/community`. A field gives them as a
+ * bigip::model::Word. */
+enum class RoutingRouteMapEntrySetCommunityExactSet {
+    false_,      /**< `false` */
+    true_,       /**< `true` */
+    unset,       /**< `unset` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(RoutingRouteMapEntrySetCommunityExactSet) noexcept {
+    return {{"false", "true", "unset"}};
+}
 
 /**
  * net/routing/route-map/entries/set/community.
@@ -7496,11 +7740,19 @@ class RoutingRouteMapEntrySetCommunity : public ::bigip::model::Typed<RoutingRou
     RoutingRouteMapEntrySetCommunity(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingRouteMapEntrySetCommunity>(::std::move(view), observation) {}
     /** additive. */
-    ::std::optional<::std::string> additive() const { return text_("additive"); }
+    ::std::optional<::bigip::model::Word<RoutingRouteMapEntrySetCommunityAdditive>> additive() const {
+        return word_<RoutingRouteMapEntrySetCommunityAdditive>("additive");
+    }
     /** exact-set. */
-    ::std::optional<::std::string> exact_set() const { return text_("exact-set"); }
+    ::std::optional<::bigip::model::Word<RoutingRouteMapEntrySetCommunityExactSet>> exact_set() const {
+        return word_<RoutingRouteMapEntrySetCommunityExactSet>("exact-set");
+    }
+    /** list. */
+    ::bigip::model::Link<::bigip::model::net::RoutingCommunityList> list() const {
+        return link_<::bigip::model::net::RoutingCommunityList>("list");
+    }
     /** value. */
-    ::std::optional<::std::string> value() const { return text_("value"); }
+    ::std::optional<::std::vector<::std::string>> value() const { return list_<::std::string>("value"); }
 };
 
 /**
@@ -7517,15 +7769,15 @@ class RoutingRouteMapEntrySetDampening : public ::bigip::model::Typed<RoutingRou
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     RoutingRouteMapEntrySetDampening(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingRouteMapEntrySetDampening>(::std::move(view), observation) {}
-    /** reachability-half-life. */
+    /** reachability-half-life. Default: `15`. */
     ::std::optional<::std::int64_t> reachability_half_life() const { return integer_("reachability-half-life"); }
-    /** reuse. */
+    /** reuse. Default: `750`. */
     ::std::optional<::std::int64_t> reuse() const { return integer_("reuse"); }
-    /** suppress. */
+    /** suppress. Default: `2000`. */
     ::std::optional<::std::int64_t> suppress() const { return integer_("suppress"); }
-    /** suppress-max. */
+    /** suppress-max. Default: `60`. */
     ::std::optional<::std::int64_t> suppress_max() const { return integer_("suppress-max"); }
-    /** unreachability-half-life. */
+    /** unreachability-half-life. Default: `1`. */
     ::std::optional<::std::int64_t> unreachability_half_life() const { return integer_("unreachability-half-life"); }
 };
 
@@ -7544,9 +7796,9 @@ class RoutingRouteMapEntrySetExtcommunity : public ::bigip::model::Typed<Routing
     RoutingRouteMapEntrySetExtcommunity(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingRouteMapEntrySetExtcommunity>(::std::move(view), observation) {}
     /** rt. */
-    ::std::optional<::std::string> rt() const { return text_("rt"); }
+    ::std::optional<::std::vector<::std::string>> rt() const { return list_<::std::string>("rt"); }
     /** soo. */
-    ::std::optional<::std::string> soo() const { return text_("soo"); }
+    ::std::optional<::std::vector<::std::string>> soo() const { return list_<::std::string>("soo"); }
 };
 
 /**
@@ -7584,7 +7836,7 @@ class RoutingRouteMapEntrySetIpNextHop : public ::bigip::model::Typed<RoutingRou
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     RoutingRouteMapEntrySetIpNextHop(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingRouteMapEntrySetIpNextHop>(::std::move(view), observation) {}
-    /** address. */
+    /** address. Default: `255.255.255.255`. */
     ::std::optional<::bigip::Address> address() const { return address_("address"); }
 };
 
@@ -7623,9 +7875,9 @@ class RoutingRouteMapEntrySetIpv6NextHop : public ::bigip::model::Typed<RoutingR
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     RoutingRouteMapEntrySetIpv6NextHop(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RoutingRouteMapEntrySetIpv6NextHop>(::std::move(view), observation) {}
-    /** address. */
+    /** address. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
     ::std::optional<::bigip::Address> address() const { return address_("address"); }
-    /** local. */
+    /** local. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
     ::std::optional<::bigip::Address> local() const { return address_("local"); }
 };
 
@@ -7718,7 +7970,7 @@ class Self : public ::bigip::model::Typed<Self> {
     }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** floating. */
+    /** floating. The device sets it. */
     ::std::optional<::std::string> floating() const { return text_("floating"); }
     /** fw-enforced-policy. */
     ::bigip::model::Link<::bigip::model::security::FirewallPolicy> fw_enforced_policy() const {
@@ -7728,7 +7980,7 @@ class Self : public ::bigip::model::Typed<Self> {
     ::bigip::model::Link<::bigip::model::security::FirewallPolicy> fw_staged_policy() const {
         return link_<::bigip::model::security::FirewallPolicy>("fw-staged-policy");
     }
-    /** inherited-traffic-group. */
+    /** inherited-traffic-group. The device sets it. */
     ::std::optional<::std::string> inherited_traffic_group() const { return text_("inherited-traffic-group"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
@@ -7742,7 +7994,7 @@ class Self : public ::bigip::model::Typed<Self> {
     ::bigip::model::Link<::bigip::model::cm::TrafficGroup> traffic_group() const {
         return link_<::bigip::model::cm::TrafficGroup>("traffic-group");
     }
-    /** unit. */
+    /** unit. The device sets it. */
     ::std::optional<::std::int64_t> unit() const { return integer_("unit"); }
     /** vlan. */
     ::bigip::model::Link<::bigip::model::Object> vlan() const { return link_<::bigip::model::Object>("vlan"); }
@@ -9690,7 +9942,7 @@ class Trunk : public ::bigip::model::Typed<Trunk> {
     }
     /** bandwidth. Default: `0`. */
     ::std::optional<::std::int64_t> bandwidth() const { return integer_("bandwidth"); }
-    /** cfg-mbr-count. Default: `0`. */
+    /** cfg-mbr-count. Default: `0`. The device sets it. */
     ::std::optional<::std::int64_t> cfg_mbr_count() const { return integer_("cfg-mbr-count"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
@@ -9698,7 +9950,7 @@ class Trunk : public ::bigip::model::Typed<Trunk> {
     ::std::optional<::bigip::model::Word<TrunkDistributionHash>> distribution_hash() const {
         return word_<TrunkDistributionHash>("distribution-hash");
     }
-    /** id. Default: `65535`. */
+    /** id. Default: `65535`. The device sets it. */
     ::std::optional<::std::int64_t> id() const { return integer_("id"); }
     /** lacp. Default: `disabled`. */
     ::std::optional<bool> lacp() const { return flag_("lacp"); }
@@ -9714,7 +9966,7 @@ class Trunk : public ::bigip::model::Typed<Trunk> {
     }
     /** mac-address. */
     ::std::optional<::std::string> mac_address() const { return text_("mac-address"); }
-    /** media. Default: `none`. */
+    /** media. Default: `none`. The device sets it. */
     ::std::optional<::std::string> media() const { return text_("media"); }
     /** qinq-ethertype. Default: `0x8100`. */
     ::std::optional<::std::string> qinq_ethertype() const { return text_("qinq-ethertype"); }
@@ -9724,7 +9976,7 @@ class Trunk : public ::bigip::model::Typed<Trunk> {
     ::std::optional<bool> stp_reset() const { return flag_("stp-reset"); }
     /** type. Default: `normal`. */
     ::std::optional<::std::string> type() const { return text_("type"); }
-    /** working-mbr-count. Default: `0`. */
+    /** working-mbr-count. Default: `0`. The device sets it. */
     ::std::optional<::std::int64_t> working_mbr_count() const { return integer_("working-mbr-count"); }
     /** interfaces. */
     ::bigip::model::Links<::bigip::model::net::Interface> interfaces() const {
@@ -10273,11 +10525,11 @@ class TunnelsTunnel : public ::bigip::model::Typed<TunnelsTunnel> {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** idle-timeout. Default: `300`. */
     ::std::optional<::std::int64_t> idle_timeout() const { return integer_("idle-timeout"); }
-    /** if-index. Default: `0`. */
+    /** if-index. Default: `0`. The device sets it. */
     ::std::optional<::std::int64_t> if_index() const { return integer_("if-index"); }
     /** key. Default: `0`. */
     ::std::optional<::std::int64_t> key() const { return integer_("key"); }
-    /** local-address. */
+    /** local-address. Default: `any6`. */
     ::std::optional<::bigip::Address> local_address() const { return address_("local-address"); }
     /** mode. Default: `bidirectional`. */
     ::std::optional<::bigip::model::Word<TunnelsTunnelMode>> mode() const { return word_<TunnelsTunnelMode>("mode"); }
@@ -10289,11 +10541,11 @@ class TunnelsTunnel : public ::bigip::model::Typed<TunnelsTunnel> {
     }
     /** profile. */
     ::bigip::model::Link<::bigip::model::Object> profile() const { return link_<::bigip::model::Object>("profile"); }
-    /** remote-address. */
+    /** remote-address. Default: `any6`. */
     ::std::optional<::bigip::Address> remote_address() const { return address_("remote-address"); }
-    /** secondary-address. */
+    /** secondary-address. Default: `any6`. */
     ::std::optional<::bigip::Address> secondary_address() const { return address_("secondary-address"); }
-    /** tos. Default: `65535`. */
+    /** tos. Default: `preserve`. */
     ::std::optional<::bigip::model::NumberOrWord> tos() const { return number_("tos"); }
     /** traffic-group. */
     ::bigip::model::Link<::bigip::model::cm::TrafficGroup> traffic_group() const {
@@ -10359,16 +10611,6 @@ class TunnelsTunnelEdit : public ::bigip::model::Edit {
         unset_("idle-timeout");
         return *this;
     }
-    /** if-index. Default: `0`. */
-    TunnelsTunnelEdit &if_index(::std::int64_t value) {
-        assign_("if-index", ::bigip::Value(value));
-        return *this;
-    }
-    /** Gives `if-index` back its default. */
-    TunnelsTunnelEdit &clear_if_index() {
-        unset_("if-index");
-        return *this;
-    }
     /** key. Default: `0`. */
     TunnelsTunnelEdit &key(::std::int64_t value) {
         assign_("key", ::bigip::Value(value));
@@ -10379,7 +10621,7 @@ class TunnelsTunnelEdit : public ::bigip::model::Edit {
         unset_("key");
         return *this;
     }
-    /** local-address. */
+    /** local-address. Default: `any6`. */
     TunnelsTunnelEdit &local_address(const ::bigip::Address &value) {
         assign_("local-address", ::bigip::Value(::bigip::AddressText{to_string(value)}));
         return *this;
@@ -10433,7 +10675,7 @@ class TunnelsTunnelEdit : public ::bigip::model::Edit {
         unset_("profile");
         return *this;
     }
-    /** remote-address. */
+    /** remote-address. Default: `any6`. */
     TunnelsTunnelEdit &remote_address(const ::bigip::Address &value) {
         assign_("remote-address", ::bigip::Value(::bigip::AddressText{to_string(value)}));
         return *this;
@@ -10443,7 +10685,7 @@ class TunnelsTunnelEdit : public ::bigip::model::Edit {
         unset_("remote-address");
         return *this;
     }
-    /** secondary-address. */
+    /** secondary-address. Default: `any6`. */
     TunnelsTunnelEdit &secondary_address(const ::bigip::Address &value) {
         assign_("secondary-address", ::bigip::Value(::bigip::AddressText{to_string(value)}));
         return *this;
@@ -10453,7 +10695,7 @@ class TunnelsTunnelEdit : public ::bigip::model::Edit {
         unset_("secondary-address");
         return *this;
     }
-    /** tos. Default: `65535`. */
+    /** tos. Default: `preserve`. */
     TunnelsTunnelEdit &tos(const ::bigip::model::NumberOrWord &value) {
         number_("tos", value);
         return *this;
@@ -10775,7 +11017,7 @@ class Vlan : public ::bigip::model::Typed<Vlan> {
     ::std::optional<::std::int64_t> failsafe_timeout() const { return integer_("failsafe-timeout"); }
     /** hardware-syncookie. Default: `disabled`. */
     ::std::optional<bool> hardware_syncookie() const { return flag_("hardware-syncookie"); }
-    /** if-index. Default: `0`. */
+    /** if-index. Default: `0`. The device sets it. */
     ::std::optional<::std::int64_t> if_index() const { return integer_("if-index"); }
     /** learning. Default: `enable-forward`. */
     ::std::optional<::bigip::model::Word<VlanLearning>> learning() const { return word_<VlanLearning>("learning"); }
@@ -10801,7 +11043,7 @@ class Vlan : public ::bigip::model::Typed<Vlan> {
     ::std::optional<::bigip::model::Word<VlanDagAdjustment>> dag_adjustment() const {
         return word_<VlanDagAdjustment>("dag-adjustment");
     }
-    /** fwd-mode. */
+    /** fwd-mode. The device sets it. */
     ::std::optional<::bigip::model::Word<VlanFwdMode>> fwd_mode() const { return word_<VlanFwdMode>("fwd-mode"); }
     /** ipv6-prefix-len. Default: `128`. */
     ::std::optional<::std::int64_t> ipv6_prefix_len() const { return integer_("ipv6-prefix-len"); }
@@ -10895,7 +11137,7 @@ class VlanGroup : public ::bigip::model::Typed<VlanGroup> {
     ::std::optional<bool> bridge_traffic() const { return flag_("bridge-traffic"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** if-index. Default: `0`. */
+    /** if-index. Default: `0`. The device sets it. */
     ::std::optional<::std::int64_t> if_index() const { return integer_("if-index"); }
     /** migration-keepalive. Default: `disabled`. */
     ::std::optional<bool> migration_keepalive() const { return flag_("migration-keepalive"); }

@@ -66,7 +66,7 @@ public final class TrafficGroup extends TypedObject implements Named<TrafficGrou
     }
 
     /**
-     * auto-failback-enabled.
+     * auto-failback-enabled. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -154,7 +154,7 @@ public final class TrafficGroup extends TypedObject implements Named<TrafficGrou
     }
 
     /**
-     * is-floating. Default: <code>true</code>.
+     * is-floating. Default: <code>true</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -198,7 +198,7 @@ public final class TrafficGroup extends TypedObject implements Named<TrafficGrou
     }
 
     /**
-     * unit-id.
+     * unit-id. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

@@ -38,7 +38,7 @@ public final class RoutingBgpPeerGroupAddressFamilyCapability extends TypedObjec
     }
 
     /**
-     * graceful-restart.
+     * graceful-restart. Default: <code>enabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

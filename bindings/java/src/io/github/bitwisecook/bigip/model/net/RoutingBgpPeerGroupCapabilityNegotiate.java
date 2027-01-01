@@ -38,7 +38,7 @@ public final class RoutingBgpPeerGroupCapabilityNegotiate extends TypedObject
     }
 
     /**
-     * override.
+     * override. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -49,7 +49,7 @@ public final class RoutingBgpPeerGroupCapabilityNegotiate extends TypedObject
     }
 
     /**
-     * state.
+     * state. Default: <code>enabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -60,7 +60,7 @@ public final class RoutingBgpPeerGroupCapabilityNegotiate extends TypedObject
     }
 
     /**
-     * strict-match.
+     * strict-match. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

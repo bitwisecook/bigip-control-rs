@@ -1809,7 +1809,7 @@ static inline bigip_got bigip_wam_application_get_policy_name(bigip_wam_applicat
                                                               bigip_error **error) {
     return bigip_model_link_name(object.object, "policy", value, error);
 }
-/** predefined. Default: `no`. */
+/** predefined. Default: `no`. The device sets it. */
 static inline bigip_got bigip_wam_application_get_predefined(bigip_wam_application object,
                                                              const char **value,
                                                              bigip_error **error) {

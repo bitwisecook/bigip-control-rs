@@ -520,12 +520,12 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _flag("dynamic") }
         }
 
-        /// ip-tos. Default: `255`.
+        /// ip-tos. Default: `pass-through`.
         public var ipTos: BigipModel.NumberOrWord? {
             get throws(BigipErrors.BigipError) { try _number("ip-tos") }
         }
 
-        /// link-qos. Default: `255`.
+        /// link-qos. Default: `pass-through`.
         public var linkQos: BigipModel.NumberOrWord? {
             get throws(BigipErrors.BigipError) { try _number("link-qos") }
         }
@@ -2136,7 +2136,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _text("if-alias") }
         }
 
-        /// if-index. Default: `0`.
+        /// if-index. Default: `0`. The device sets it.
         public var ifIndex: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("if-index") }
         }
@@ -2151,7 +2151,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _integer("lldp-tlvmap") }
         }
 
-        /// mac-address.
+        /// mac-address. The device sets it.
         public var macAddress: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("mac-address") }
         }
@@ -2161,7 +2161,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _text("media") }
         }
 
-        /// media-active. Default: `none`.
+        /// media-active. Default: `none`. The device sets it.
         public var mediaActive: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("media-active") }
         }
@@ -2171,7 +2171,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _word("media-fixed") }
         }
 
-        /// media-max. Default: `none`.
+        /// media-max. Default: `none`. The device sets it.
         public var mediaMax: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("media-max") }
         }
@@ -2186,7 +2186,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _text("module-description") }
         }
 
-        /// mtu. Default: `1500`.
+        /// mtu. Default: `1500`. The device sets it.
         public var mtu: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("mtu") }
         }
@@ -8268,7 +8268,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _integer("retransmit-timer") }
         }
 
-        /// router-lifetime. Default: `65535`.
+        /// router-lifetime. Default: `default`.
         public var routerLifetime: BigipModel.NumberOrWord? {
             get throws(BigipErrors.BigipError) { try _number("router-lifetime") }
         }
@@ -8427,8 +8427,8 @@ extension Net {
         }
 
         /// action.
-        public var action: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("action") }
+        public var action: Action? {
+            get throws(BigipErrors.BigipError) { try _word("action") }
         }
 
         /// destination.
@@ -8436,7 +8436,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _address("destination") }
         }
 
-        /// exact-match.
+        /// exact-match. Default: `disabled`.
         public var exactMatch: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("exact-match") }
         }
@@ -8444,6 +8444,36 @@ extension Net {
         /// source.
         public var source: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("source") }
+        }
+
+        /// The words of `action`.
+        public enum Action: BigipModel.Word {
+            /// `deny`
+            case deny
+            /// `permit`
+            case permit
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "deny": self = .deny
+                case "permit": self = .permit
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .deny: "deny"
+                case .permit: "permit"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -8509,13 +8539,43 @@ extension Net {
         }
 
         /// action.
-        public var action: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("action") }
+        public var action: Action? {
+            get throws(BigipErrors.BigipError) { try _word("action") }
         }
 
         /// regex.
         public var regex: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("regex") }
+        }
+
+        /// The words of `action`.
+        public enum Action: BigipModel.Word {
+            /// `deny`
+            case deny
+            /// `permit`
+            case permit
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "deny": self = .deny
+                case "permit": self = .permit
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .deny: "deny"
+                case .permit: "permit"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -8600,17 +8660,17 @@ extension Net {
             self.observation = observation
         }
 
-        /// interval.
+        /// interval. Default: `50`.
         public var interval: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("interval") }
         }
 
-        /// minrx.
+        /// minrx. Default: `50`.
         public var minrx: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("minrx") }
         }
 
-        /// multiplier.
+        /// multiplier. Default: `10`.
         public var multiplier: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("multiplier") }
         }
@@ -8631,22 +8691,22 @@ extension Net {
             self.observation = observation
         }
 
-        /// enabled.
+        /// enabled. Default: `true`.
         public var enabled: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("enabled") }
         }
 
-        /// interval.
+        /// interval. Default: `50`.
         public var interval: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("interval") }
         }
 
-        /// minrx.
+        /// minrx. Default: `50`.
         public var minrx: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("minrx") }
         }
 
-        /// multiplier.
+        /// multiplier. Default: `10`.
         public var multiplier: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("multiplier") }
         }
@@ -8858,7 +8918,7 @@ extension Net {
             self.observation = observation
         }
 
-        /// auto-summary.
+        /// auto-summary. Default: `disabled`.
         public var autoSummary: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("auto-summary") }
         }
@@ -8925,17 +8985,17 @@ extension Net {
             self.observation = observation
         }
 
-        /// external.
+        /// external. Default: `20`.
         public var external: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("external") }
         }
 
-        /// internal.
+        /// internal. Default: `200`.
         public var internal_: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("internal") }
         }
 
-        /// local.
+        /// local. Default: `200`.
         public var local: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("local") }
         }
@@ -9156,7 +9216,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _link("access-list") }
         }
 
-        /// distance.
+        /// distance. Default: `1`.
         public var distance: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("distance") }
         }
@@ -9244,7 +9304,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _integer("advertisement-interval") }
         }
 
-        /// allow-infinite-hold-time.
+        /// allow-infinite-hold-time. Default: `enabled`.
         public var allowInfiniteHoldTime: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("allow-infinite-hold-time") }
         }
@@ -9259,7 +9319,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _flag("collide-established") }
         }
 
-        /// connect-timer.
+        /// connect-timer. Default: `0`.
         public var connectTimer: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("connect-timer") }
         }
@@ -9269,32 +9329,32 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
-        /// ebgp-multihop.
+        /// ebgp-multihop. Default: `1`.
         public var ebgpMultihop: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("ebgp-multihop") }
         }
 
-        /// enabled.
+        /// enabled. Default: `true`.
         public var enabled: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("enabled") }
         }
 
-        /// enforce-multihop.
+        /// enforce-multihop. Default: `disabled`.
         public var enforceMultihop: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("enforce-multihop") }
         }
 
         /// fall-over.
-        public var fallOver: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fall-over") }
+        public var fallOver: FallOver? {
+            get throws(BigipErrors.BigipError) { try _word("fall-over") }
         }
 
-        /// hold-time.
+        /// hold-time. Default: `90`.
         public var holdTime: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("hold-time") }
         }
 
-        /// keep-alive.
+        /// keep-alive. Default: `30`.
         public var keepAlive: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("keep-alive") }
         }
@@ -9304,7 +9364,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _integer("local-as") }
         }
 
-        /// passive.
+        /// passive. Default: `disabled`.
         public var passive: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("passive") }
         }
@@ -9314,7 +9374,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _text("peer-group") }
         }
 
-        /// port.
+        /// port. Default: `179`.
         public var port: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("port") }
         }
@@ -9324,7 +9384,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _integer("remote-as") }
         }
 
-        /// restart-time.
+        /// restart-time. Default: `1`.
         public var restartTime: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("restart-time") }
         }
@@ -9334,7 +9394,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _text("update-source") }
         }
 
-        /// version.
+        /// version. Default: `4`.
         public var version: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("version") }
         }
@@ -9368,6 +9428,40 @@ extension Net {
         public var gracefulShutdown: BigipModel.Net.RoutingBgpNeighborGracefulShutdown? {
             get throws(BigipErrors.BigipError) { try _blocks("graceful-shutdown").first }
         }
+
+        /// The words of `fall-over`.
+        public enum FallOver: BigipModel.Word {
+            /// `bfd`
+            case bfd
+            /// `bfd-multihop`
+            case bfdMultihop
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "bfd": self = .bfd
+                case "bfd-multihop": self = .bfdMultihop
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .bfd: "bfd"
+                case .bfdMultihop: "bfd-multihop"
+                case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
     }
 
     /// net/routing/bgp/neighbor/address-family.
@@ -9385,14 +9479,14 @@ extension Net {
             self.observation = observation
         }
 
-        /// activate.
+        /// activate. Default: `enabled`.
         public var activate: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("activate") }
         }
 
         /// allow-as-in.
-        public var allowAsIn: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("allow-as-in") }
+        public var allowAsIn: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("allow-as-in") }
         }
 
         /// as-override.
@@ -9400,7 +9494,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _flag("as-override") }
         }
 
-        /// next-hop-self.
+        /// next-hop-self. Default: `disabled`.
         public var nextHopSelf: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("next-hop-self") }
         }
@@ -9410,17 +9504,22 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _flag("remove-private-as") }
         }
 
-        /// route-reflector-client.
+        /// route-reflector-client. Default: `disabled`.
         public var routeReflectorClient: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("route-reflector-client") }
         }
 
-        /// route-server-client.
+        /// route-server-client. Default: `disabled`.
         public var routeServerClient: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("route-server-client") }
         }
 
-        /// soft-reconfiguration-inbound.
+        /// send-community.
+        public var sendCommunity: SendCommunity? {
+            get throws(BigipErrors.BigipError) { try _word("send-community") }
+        }
+
+        /// soft-reconfiguration-inbound. Default: `disabled`.
         public var softReconfigurationInbound: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("soft-reconfiguration-inbound") }
         }
@@ -9436,8 +9535,8 @@ extension Net {
         }
 
         /// weight.
-        public var weight: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("weight") }
+        public var weight: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("weight") }
         }
 
         /// attribute-unchanged.
@@ -9478,6 +9577,44 @@ extension Net {
         /// route-map.
         public var routeMap: BigipModel.Net.RoutingBgpNeighborAddressFamilyRouteMap? {
             get throws(BigipErrors.BigipError) { try _blocks("route-map").first }
+        }
+
+        /// The words of `send-community`.
+        public enum SendCommunity: BigipModel.Word {
+            /// `both`
+            case both
+            /// `extended`
+            case extended
+            /// `none`
+            case none_
+            /// `standard`
+            case standard
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "both": self = .both
+                case "extended": self = .extended
+                case "none": self = .none_
+                case "standard": self = .standard
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .both: "both"
+                case .extended: "extended"
+                case .none_: "none"
+                case .standard: "standard"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -9527,7 +9664,7 @@ extension Net {
             self.observation = observation
         }
 
-        /// graceful-restart.
+        /// graceful-restart. Default: `enabled`.
         public var gracefulRestart: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("graceful-restart") }
         }
@@ -9553,9 +9690,47 @@ extension Net {
             self.observation = observation
         }
 
-        /// prefix-list.
-        public var prefixList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("prefix-list") }
+        /// prefix-list. Default: `disabled`.
+        public var prefixList: PrefixList? {
+            get throws(BigipErrors.BigipError) { try _word("prefix-list") }
+        }
+
+        /// The words of `prefix-list`.
+        public enum PrefixList: BigipModel.Word {
+            /// `both`
+            case both
+            /// `disabled`
+            case disabled
+            /// `receive`
+            case receive
+            /// `send`
+            case send
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "both": self = .both
+                case "disabled": self = .disabled
+                case "receive": self = .receive
+                case "send": self = .send
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .both: "both"
+                case .disabled: "disabled"
+                case .receive: "receive"
+                case .send: "send"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -9584,7 +9759,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _link("route-map") }
         }
 
-        /// state.
+        /// state. Default: `disabled`.
         public var state: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("state") }
         }
@@ -9642,13 +9817,23 @@ extension Net {
         }
 
         /// in.
-        public var in_: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("in") }
+        public var in_: BigipModel.Net.RoutingAccessList? {
+            get throws(BigipErrors.BigipError) { try inLink?.target }
+        }
+
+        /// The link of `in`, with the name of its target. It does not follow the link.
+        public var inLink: BigipModel.Link<BigipModel.Net.RoutingAccessList>? {
+            get throws(BigipErrors.BigipError) { try _link("in") }
         }
 
         /// out.
-        public var out: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("out") }
+        public var out: BigipModel.Net.RoutingAccessList? {
+            get throws(BigipErrors.BigipError) { try outLink?.target }
+        }
+
+        /// The link of `out`, with the name of its target. It does not follow the link.
+        public var outLink: BigipModel.Link<BigipModel.Net.RoutingAccessList>? {
+            get throws(BigipErrors.BigipError) { try _link("out") }
         }
     }
 
@@ -9667,17 +9852,17 @@ extension Net {
             self.observation = observation
         }
 
-        /// threshold.
-        public var threshold: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("threshold") }
+        /// threshold. Default: `1`.
+        public var threshold: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("threshold") }
         }
 
-        /// value.
+        /// value. Default: `0`.
         public var value: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("value") }
         }
 
-        /// warning-only.
+        /// warning-only. Default: `enabled`.
         public var warningOnly: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("warning-only") }
         }
@@ -9889,7 +10074,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _integer("advertisement-interval") }
         }
 
-        /// allow-infinite-hold-time.
+        /// allow-infinite-hold-time. Default: `enabled`.
         public var allowInfiniteHoldTime: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("allow-infinite-hold-time") }
         }
@@ -9904,7 +10089,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _flag("collide-established") }
         }
 
-        /// connect-timer.
+        /// connect-timer. Default: `0`.
         public var connectTimer: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("connect-timer") }
         }
@@ -9914,17 +10099,17 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
-        /// ebgp-multihop.
+        /// ebgp-multihop. Default: `1`.
         public var ebgpMultihop: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("ebgp-multihop") }
         }
 
-        /// enabled.
+        /// enabled. Default: `true`.
         public var enabled: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("enabled") }
         }
 
-        /// enforce-multihop.
+        /// enforce-multihop. Default: `disabled`.
         public var enforceMultihop: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("enforce-multihop") }
         }
@@ -9934,12 +10119,12 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _word("fall-over") }
         }
 
-        /// hold-time.
+        /// hold-time. Default: `90`.
         public var holdTime: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("hold-time") }
         }
 
-        /// keep-alive.
+        /// keep-alive. Default: `30`.
         public var keepAlive: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("keep-alive") }
         }
@@ -9949,12 +10134,12 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _integer("local-as") }
         }
 
-        /// passive.
+        /// passive. Default: `disabled`.
         public var passive: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("passive") }
         }
 
-        /// port.
+        /// port. Default: `179`.
         public var port: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("port") }
         }
@@ -9964,7 +10149,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _integer("remote-as") }
         }
 
-        /// restart-time.
+        /// restart-time. Default: `1`.
         public var restartTime: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("restart-time") }
         }
@@ -9974,7 +10159,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _text("update-source") }
         }
 
-        /// version.
+        /// version. Default: `4`.
         public var version: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("version") }
         }
@@ -10049,14 +10234,14 @@ extension Net {
             self.observation = observation
         }
 
-        /// activate.
+        /// activate. Default: `enabled`.
         public var activate: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("activate") }
         }
 
         /// allow-as-in.
-        public var allowAsIn: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("allow-as-in") }
+        public var allowAsIn: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("allow-as-in") }
         }
 
         /// as-override.
@@ -10064,7 +10249,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _flag("as-override") }
         }
 
-        /// next-hop-self.
+        /// next-hop-self. Default: `disabled`.
         public var nextHopSelf: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("next-hop-self") }
         }
@@ -10074,17 +10259,22 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _flag("remove-private-as") }
         }
 
-        /// route-reflector-client.
+        /// route-reflector-client. Default: `disabled`.
         public var routeReflectorClient: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("route-reflector-client") }
         }
 
-        /// route-server-client.
+        /// route-server-client. Default: `disabled`.
         public var routeServerClient: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("route-server-client") }
         }
 
-        /// soft-reconfiguration-inbound.
+        /// send-community.
+        public var sendCommunity: SendCommunity? {
+            get throws(BigipErrors.BigipError) { try _word("send-community") }
+        }
+
+        /// soft-reconfiguration-inbound. Default: `disabled`.
         public var softReconfigurationInbound: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("soft-reconfiguration-inbound") }
         }
@@ -10100,8 +10290,8 @@ extension Net {
         }
 
         /// weight.
-        public var weight: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("weight") }
+        public var weight: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("weight") }
         }
 
         /// attribute-unchanged.
@@ -10142,6 +10332,44 @@ extension Net {
         /// route-map.
         public var routeMap: BigipModel.Net.RoutingBgpPeerGroupAddressFamilyRouteMap? {
             get throws(BigipErrors.BigipError) { try _blocks("route-map").first }
+        }
+
+        /// The words of `send-community`.
+        public enum SendCommunity: BigipModel.Word {
+            /// `both`
+            case both
+            /// `extended`
+            case extended
+            /// `none`
+            case none_
+            /// `standard`
+            case standard
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "both": self = .both
+                case "extended": self = .extended
+                case "none": self = .none_
+                case "standard": self = .standard
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .both: "both"
+                case .extended: "extended"
+                case .none_: "none"
+                case .standard: "standard"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10191,7 +10419,7 @@ extension Net {
             self.observation = observation
         }
 
-        /// graceful-restart.
+        /// graceful-restart. Default: `enabled`.
         public var gracefulRestart: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("graceful-restart") }
         }
@@ -10217,9 +10445,47 @@ extension Net {
             self.observation = observation
         }
 
-        /// prefix-list.
-        public var prefixList: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("prefix-list") }
+        /// prefix-list. Default: `disabled`.
+        public var prefixList: PrefixList? {
+            get throws(BigipErrors.BigipError) { try _word("prefix-list") }
+        }
+
+        /// The words of `prefix-list`.
+        public enum PrefixList: BigipModel.Word {
+            /// `both`
+            case both
+            /// `disabled`
+            case disabled
+            /// `receive`
+            case receive
+            /// `send`
+            case send
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "both": self = .both
+                case "disabled": self = .disabled
+                case "receive": self = .receive
+                case "send": self = .send
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .both: "both"
+                case .disabled: "disabled"
+                case .receive: "receive"
+                case .send: "send"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10248,7 +10514,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _link("route-map") }
         }
 
-        /// state.
+        /// state. Default: `disabled`.
         public var state: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("state") }
         }
@@ -10306,13 +10572,23 @@ extension Net {
         }
 
         /// in.
-        public var in_: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("in") }
+        public var in_: BigipModel.Net.RoutingAccessList? {
+            get throws(BigipErrors.BigipError) { try inLink?.target }
+        }
+
+        /// The link of `in`, with the name of its target. It does not follow the link.
+        public var inLink: BigipModel.Link<BigipModel.Net.RoutingAccessList>? {
+            get throws(BigipErrors.BigipError) { try _link("in") }
         }
 
         /// out.
-        public var out: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("out") }
+        public var out: BigipModel.Net.RoutingAccessList? {
+            get throws(BigipErrors.BigipError) { try outLink?.target }
+        }
+
+        /// The link of `out`, with the name of its target. It does not follow the link.
+        public var outLink: BigipModel.Link<BigipModel.Net.RoutingAccessList>? {
+            get throws(BigipErrors.BigipError) { try _link("out") }
         }
     }
 
@@ -10331,17 +10607,17 @@ extension Net {
             self.observation = observation
         }
 
-        /// threshold.
-        public var threshold: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("threshold") }
+        /// threshold. Default: `1`.
+        public var threshold: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("threshold") }
         }
 
-        /// value.
+        /// value. Default: `0`.
         public var value: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("value") }
         }
 
-        /// warning-only.
+        /// warning-only. Default: `enabled`.
         public var warningOnly: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("warning-only") }
         }
@@ -10434,12 +10710,12 @@ extension Net {
             self.observation = observation
         }
 
-        /// dynamic.
+        /// dynamic. Default: `disabled`.
         public var dynamic: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("dynamic") }
         }
 
-        /// route-refresh.
+        /// route-refresh. Default: `enabled`.
         public var routeRefresh: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("route-refresh") }
         }
@@ -10460,17 +10736,17 @@ extension Net {
             self.observation = observation
         }
 
-        /// override.
+        /// override. Default: `disabled`.
         public var override: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("override") }
         }
 
-        /// state.
+        /// state. Default: `enabled`.
         public var state: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("state") }
         }
 
-        /// strict-match.
+        /// strict-match. Default: `disabled`.
         public var strictMatch: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("strict-match") }
         }
@@ -10491,12 +10767,12 @@ extension Net {
             self.observation = observation
         }
 
-        /// mode.
+        /// mode. Default: `disabled`.
         public var mode: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("mode") }
         }
 
-        /// timer.
+        /// timer. Default: `60`.
         public var timer: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("timer") }
         }
@@ -10599,13 +10875,48 @@ extension Net {
         }
 
         /// action.
-        public var action: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("action") }
+        public var action: Action? {
+            get throws(BigipErrors.BigipError) { try _word("action") }
+        }
+
+        /// community.
+        public var community: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("community") }
         }
 
         /// regex.
         public var regex: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("regex") }
+        }
+
+        /// The words of `action`.
+        public enum Action: BigipModel.Word {
+            /// `deny`
+            case deny
+            /// `permit`
+            case permit
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "deny": self = .deny
+                case "permit": self = .permit
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .deny: "deny"
+                case .permit: "permit"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10939,8 +11250,8 @@ extension Net {
         }
 
         /// action.
-        public var action: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("action") }
+        public var action: Action? {
+            get throws(BigipErrors.BigipError) { try _word("action") }
         }
 
         /// regex.
@@ -10956,6 +11267,36 @@ extension Net {
         /// soo.
         public var soo: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("soo") }
+        }
+
+        /// The words of `action`.
+        public enum Action: BigipModel.Word {
+            /// `deny`
+            case deny
+            /// `permit`
+            case permit
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "deny": self = .deny
+                case "permit": self = .permit
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .deny: "deny"
+                case .permit: "permit"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -11021,8 +11362,8 @@ extension Net {
         }
 
         /// action.
-        public var action: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("action") }
+        public var action: Action? {
+            get throws(BigipErrors.BigipError) { try _word("action") }
         }
 
         /// prefix.
@@ -11033,6 +11374,36 @@ extension Net {
         /// prefix-len-range.
         public var prefixLenRange: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("prefix-len-range") }
+        }
+
+        /// The words of `action`.
+        public enum Action: BigipModel.Word {
+            /// `deny`
+            case deny
+            /// `permit`
+            case permit
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "deny": self = .deny
+                case "permit": self = .permit
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .deny: "deny"
+                case .permit: "permit"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -11262,8 +11633,8 @@ extension Net {
         }
 
         /// action.
-        public var action: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("action") }
+        public var action: Action? {
+            get throws(BigipErrors.BigipError) { try _word("action") }
         }
 
         /// match.
@@ -11274,6 +11645,36 @@ extension Net {
         /// set.
         public var set: BigipModel.Net.RoutingRouteMapEntrySet? {
             get throws(BigipErrors.BigipError) { try _blocks("set").first }
+        }
+
+        /// The words of `action`.
+        public enum Action: BigipModel.Word {
+            /// `deny`
+            case deny
+            /// `permit`
+            case permit
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "deny": self = .deny
+                case "permit": self = .permit
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .deny: "deny"
+                case .permit: "permit"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -11302,9 +11703,9 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _link("as-path") }
         }
 
-        /// metric.
-        public var metric: Swift.Int? {
-            get throws(BigipErrors.BigipError) { try _integer("metric") }
+        /// metric. Default: `unset`.
+        public var metric: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("metric") }
         }
 
         /// origin.
@@ -11317,9 +11718,9 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _word("route-type") }
         }
 
-        /// tag.
-        public var tag: Swift.Int? {
-            get throws(BigipErrors.BigipError) { try _integer("tag") }
+        /// tag. Default: `unset`.
+        public var tag: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("tag") }
         }
 
         /// vlan.
@@ -11441,8 +11842,8 @@ extension Net {
         }
 
         /// exact-match.
-        public var exactMatch: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("exact-match") }
+        public var exactMatch: ExactMatch? {
+            get throws(BigipErrors.BigipError) { try _word("exact-match") }
         }
 
         /// list.
@@ -11453,6 +11854,40 @@ extension Net {
         /// The link of `list`, with the name of its target. It does not follow the link.
         public var listLink: BigipModel.Link<BigipModel.Net.RoutingCommunityList>? {
             get throws(BigipErrors.BigipError) { try _link("list") }
+        }
+
+        /// The words of `exact-match`.
+        public enum ExactMatch: BigipModel.Word {
+            /// `false`
+            case false_
+            /// `true`
+            case true_
+            /// `unset`
+            case unset
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "false": self = .false_
+                case "true": self = .true_
+                case "unset": self = .unset
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .false_: "false"
+                case .true_: "true"
+                case .unset: "unset"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -11472,8 +11907,8 @@ extension Net {
         }
 
         /// exact-match.
-        public var exactMatch: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("exact-match") }
+        public var exactMatch: ExactMatch? {
+            get throws(BigipErrors.BigipError) { try _word("exact-match") }
         }
 
         /// list.
@@ -11484,6 +11919,40 @@ extension Net {
         /// The link of `list`, with the name of its target. It does not follow the link.
         public var listLink: BigipModel.Link<BigipModel.Net.RoutingExtcommunityList>? {
             get throws(BigipErrors.BigipError) { try _link("list") }
+        }
+
+        /// The words of `exact-match`.
+        public enum ExactMatch: BigipModel.Word {
+            /// `false`
+            case false_
+            /// `true`
+            case true_
+            /// `unset`
+            case unset
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "false": self = .false_
+                case "true": self = .true_
+                case "unset": self = .unset
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .false_: "false"
+                case .true_: "true"
+                case .unset: "unset"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -11765,9 +12234,9 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _integer("as-path-prepend") }
         }
 
-        /// atomic-aggregate.
-        public var atomicAggregate: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("atomic-aggregate") }
+        /// atomic-aggregate. Default: `unset`.
+        public var atomicAggregate: AtomicAggregate? {
+            get throws(BigipErrors.BigipError) { try _word("atomic-aggregate") }
         }
 
         /// level.
@@ -11775,9 +12244,9 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _word("level") }
         }
 
-        /// local-preference.
-        public var localPreference: Swift.Int? {
-            get throws(BigipErrors.BigipError) { try _integer("local-preference") }
+        /// local-preference. Default: `unset`.
+        public var localPreference: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("local-preference") }
         }
 
         /// origin.
@@ -11790,14 +12259,14 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _address("originator-id") }
         }
 
-        /// tag.
-        public var tag: Swift.Int? {
-            get throws(BigipErrors.BigipError) { try _integer("tag") }
+        /// tag. Default: `unset`.
+        public var tag: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("tag") }
         }
 
-        /// weight.
-        public var weight: Swift.Int? {
-            get throws(BigipErrors.BigipError) { try _integer("weight") }
+        /// weight. Default: `unset`.
+        public var weight: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("weight") }
         }
 
         /// aggregator.
@@ -11833,6 +12302,40 @@ extension Net {
         /// metric.
         public var metric: BigipModel.Net.RoutingRouteMapEntrySetMetric? {
             get throws(BigipErrors.BigipError) { try _blocks("metric").first }
+        }
+
+        /// The words of `atomic-aggregate`.
+        public enum AtomicAggregate: BigipModel.Word {
+            /// `false`
+            case false_
+            /// `true`
+            case true_
+            /// `unset`
+            case unset
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "false": self = .false_
+                case "true": self = .true_
+                case "unset": self = .unset
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .false_: "false"
+                case .true_: "true"
+                case .unset: "unset"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
 
         /// The words of `level`.
@@ -11932,9 +12435,9 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _address("address") }
         }
 
-        /// as.
-        public var as_: Swift.Int? {
-            get throws(BigipErrors.BigipError) { try _integer("as") }
+        /// as. Default: `unset`.
+        public var as_: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("as") }
         }
     }
 
@@ -11954,18 +12457,96 @@ extension Net {
         }
 
         /// additive.
-        public var additive: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("additive") }
+        public var additive: Additive? {
+            get throws(BigipErrors.BigipError) { try _word("additive") }
         }
 
         /// exact-set.
-        public var exactSet: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("exact-set") }
+        public var exactSet: ExactSet? {
+            get throws(BigipErrors.BigipError) { try _word("exact-set") }
+        }
+
+        /// list.
+        public var list: BigipModel.Net.RoutingCommunityList? {
+            get throws(BigipErrors.BigipError) { try listLink?.target }
+        }
+
+        /// The link of `list`, with the name of its target. It does not follow the link.
+        public var listLink: BigipModel.Link<BigipModel.Net.RoutingCommunityList>? {
+            get throws(BigipErrors.BigipError) { try _link("list") }
         }
 
         /// value.
-        public var value: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("value") }
+        public var value: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("value") }
+        }
+
+        /// The words of `additive`.
+        public enum Additive: BigipModel.Word {
+            /// `false`
+            case false_
+            /// `true`
+            case true_
+            /// `unset`
+            case unset
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "false": self = .false_
+                case "true": self = .true_
+                case "unset": self = .unset
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .false_: "false"
+                case .true_: "true"
+                case .unset: "unset"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `exact-set`.
+        public enum ExactSet: BigipModel.Word {
+            /// `false`
+            case false_
+            /// `true`
+            case true_
+            /// `unset`
+            case unset
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "false": self = .false_
+                case "true": self = .true_
+                case "unset": self = .unset
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .false_: "false"
+                case .true_: "true"
+                case .unset: "unset"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -11984,27 +12565,27 @@ extension Net {
             self.observation = observation
         }
 
-        /// reachability-half-life.
+        /// reachability-half-life. Default: `15`.
         public var reachabilityHalfLife: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("reachability-half-life") }
         }
 
-        /// reuse.
+        /// reuse. Default: `750`.
         public var reuse: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("reuse") }
         }
 
-        /// suppress.
+        /// suppress. Default: `2000`.
         public var suppress: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("suppress") }
         }
 
-        /// suppress-max.
+        /// suppress-max. Default: `60`.
         public var suppressMax: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("suppress-max") }
         }
 
-        /// unreachability-half-life.
+        /// unreachability-half-life. Default: `1`.
         public var unreachabilityHalfLife: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("unreachability-half-life") }
         }
@@ -12026,13 +12607,13 @@ extension Net {
         }
 
         /// rt.
-        public var rt: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("rt") }
+        public var rt: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("rt") }
         }
 
         /// soo.
-        public var soo: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("soo") }
+        public var soo: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("soo") }
         }
     }
 
@@ -12072,7 +12653,7 @@ extension Net {
             self.observation = observation
         }
 
-        /// address.
+        /// address. Default: `255.255.255.255`.
         public var address: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("address") }
         }
@@ -12114,12 +12695,12 @@ extension Net {
             self.observation = observation
         }
 
-        /// address.
+        /// address. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
         public var address: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("address") }
         }
 
-        /// local.
+        /// local. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
         public var local: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("local") }
         }
@@ -12249,7 +12830,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
-        /// floating.
+        /// floating. The device sets it.
         public var floating: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("floating") }
         }
@@ -12274,7 +12855,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _link("fw-staged-policy") }
         }
 
-        /// inherited-traffic-group.
+        /// inherited-traffic-group. The device sets it.
         public var inheritedTrafficGroup: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("inherited-traffic-group") }
         }
@@ -12309,7 +12890,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _link("traffic-group") }
         }
 
-        /// unit.
+        /// unit. The device sets it.
         public var unit: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("unit") }
         }
@@ -15052,7 +15633,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _integer("bandwidth") }
         }
 
-        /// cfg-mbr-count. Default: `0`.
+        /// cfg-mbr-count. Default: `0`. The device sets it.
         public var cfgMbrCount: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("cfg-mbr-count") }
         }
@@ -15067,7 +15648,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _word("distribution-hash") }
         }
 
-        /// id. Default: `65535`.
+        /// id. Default: `65535`. The device sets it.
         public var id: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("id") }
         }
@@ -15097,7 +15678,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _text("mac-address") }
         }
 
-        /// media. Default: `none`.
+        /// media. Default: `none`. The device sets it.
         public var media: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("media") }
         }
@@ -15122,7 +15703,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _text("type") }
         }
 
-        /// working-mbr-count. Default: `0`.
+        /// working-mbr-count. Default: `0`. The device sets it.
         public var workingMbrCount: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("working-mbr-count") }
         }
@@ -16238,7 +16819,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _integer("idle-timeout") }
         }
 
-        /// if-index. Default: `0`.
+        /// if-index. Default: `0`. The device sets it.
         public var ifIndex: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("if-index") }
         }
@@ -16248,7 +16829,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _integer("key") }
         }
 
-        /// local-address.
+        /// local-address. Default: `any6`.
         public var localAddress: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("local-address") }
         }
@@ -16283,17 +16864,17 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _link("profile") }
         }
 
-        /// remote-address.
+        /// remote-address. Default: `any6`.
         public var remoteAddress: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("remote-address") }
         }
 
-        /// secondary-address.
+        /// secondary-address. Default: `any6`.
         public var secondaryAddress: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("secondary-address") }
         }
 
-        /// tos. Default: `65535`.
+        /// tos. Default: `preserve`.
         public var tos: BigipModel.NumberOrWord? {
             get throws(BigipErrors.BigipError) { try _number("tos") }
         }
@@ -16418,19 +16999,13 @@ extension Net {
             nonmutating set { _set("idle-timeout", newValue) }
         }
 
-        /// if-index. Default: `0`.
-        public var ifIndex: Swift.Int? {
-            get { _get("if-index") }
-            nonmutating set { _set("if-index", newValue) }
-        }
-
         /// key. Default: `0`.
         public var key: Swift.Int? {
             get { _get("key") }
             nonmutating set { _set("key", newValue) }
         }
 
-        /// local-address.
+        /// local-address. Default: `any6`.
         public var localAddress: BigipModel.Address? {
             get { _get("local-address") }
             nonmutating set { _set("local-address", newValue) }
@@ -16469,19 +17044,19 @@ extension Net {
             }
         }
 
-        /// remote-address.
+        /// remote-address. Default: `any6`.
         public var remoteAddress: BigipModel.Address? {
             get { _get("remote-address") }
             nonmutating set { _set("remote-address", newValue) }
         }
 
-        /// secondary-address.
+        /// secondary-address. Default: `any6`.
         public var secondaryAddress: BigipModel.Address? {
             get { _get("secondary-address") }
             nonmutating set { _set("secondary-address", newValue) }
         }
 
-        /// tos. Default: `65535`.
+        /// tos. Default: `preserve`.
         public var tos: BigipModel.NumberOrWord? {
             get { _get("tos") }
             nonmutating set { _set("tos", newValue) }
@@ -16882,7 +17457,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _flag("hardware-syncookie") }
         }
 
-        /// if-index. Default: `0`.
+        /// if-index. Default: `0`. The device sets it.
         public var ifIndex: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("if-index") }
         }
@@ -16937,7 +17512,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _word("dag-adjustment") }
         }
 
-        /// fwd-mode.
+        /// fwd-mode. The device sets it.
         public var fwdMode: FwdMode? {
             get throws(BigipErrors.BigipError) { try _word("fwd-mode") }
         }
@@ -17274,7 +17849,7 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
-        /// if-index. Default: `0`.
+        /// if-index. Default: `0`. The device sets it.
         public var ifIndex: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("if-index") }
         }

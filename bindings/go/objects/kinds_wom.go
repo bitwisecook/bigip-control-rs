@@ -140,7 +140,7 @@ func (o WomDeduplication) Codec() (WomDeduplicationCodec, error) {
 // Description returns description. description.
 func (o WomDeduplication) Description() (string, error) { return text(o.node, "description") }
 
-// DictionarySize returns dictionary-size. dictionary-size. Default: 128.
+// DictionarySize returns dictionary-size. dictionary-size. Default: 128. The device sets it.
 func (o WomDeduplication) DictionarySize() (int64, error) { return integer(o.node, "dictionary-size") }
 
 // Disabled returns disabled. disabled. Default: true.
@@ -789,7 +789,7 @@ func (o WomRemoteEndpoint) DedupAction() (WomRemoteEndpointDedupAction, error) {
 	return word[WomRemoteEndpointDedupAction](o.node, "dedup-action")
 }
 
-// DedupCodec returns dedup-codec. dedup-codec. Default: sdd-v2.
+// DedupCodec returns dedup-codec. dedup-codec. Default: sdd-v2. The device sets it.
 func (o WomRemoteEndpoint) DedupCodec() (WomRemoteEndpointDedupCodec, error) {
 	return word[WomRemoteEndpointDedupCodec](o.node, "dedup-codec")
 }

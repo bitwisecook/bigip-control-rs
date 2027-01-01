@@ -99,7 +99,7 @@ public final class RemoteEndpoint extends TypedObject implements Named<RemoteEnd
     }
 
     /**
-     * dedup-codec. Default: <code>sdd-v2</code>.
+     * dedup-codec. Default: <code>sdd-v2</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

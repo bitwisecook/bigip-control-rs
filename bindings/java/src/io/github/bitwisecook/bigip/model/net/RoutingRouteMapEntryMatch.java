@@ -11,12 +11,12 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.BigipObject;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
-import java.util.OptionalLong;
 
 /**
  * net/routing/route-map/entries/match.
@@ -65,14 +65,14 @@ public final class RoutingRouteMapEntryMatch extends TypedObject
     }
 
     /**
-     * metric.
+     * metric. Default: <code>unset</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public OptionalLong metric() {
-        return readInteger("metric");
+    public Optional<NumberOrWord> metric() {
+        return readNumberOrWord("metric");
     }
 
     /**
@@ -98,14 +98,14 @@ public final class RoutingRouteMapEntryMatch extends TypedObject
     }
 
     /**
-     * tag.
+     * tag. Default: <code>unset</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public OptionalLong tag() {
-        return readInteger("tag");
+    public Optional<NumberOrWord> tag() {
+        return readNumberOrWord("tag");
     }
 
     /**

@@ -1988,11 +1988,13 @@ class PoliciesGwtProfileDefenseAttributes : public ::bigip::model::Typed<Policie
     PoliciesGwtProfileDefenseAttributes(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<PoliciesGwtProfileDefenseAttributes>(::std::move(view), observation) {}
     /** maximum-total-length-of-g-w-t-data. */
-    ::std::optional<::std::int64_t> maximum_total_length_of_g_w_t_data() const {
-        return integer_("maximum-total-length-of-g-w-t-data");
+    ::std::optional<::bigip::model::NumberOrWord> maximum_total_length_of_g_w_t_data() const {
+        return number_("maximum-total-length-of-g-w-t-data");
     }
     /** maximum-value-length. */
-    ::std::optional<::std::int64_t> maximum_value_length() const { return integer_("maximum-value-length"); }
+    ::std::optional<::bigip::model::NumberOrWord> maximum_value_length() const {
+        return number_("maximum-value-length");
+    }
     /** tolerate-g-w-t-parsing-warnings. */
     ::std::optional<bool> tolerate_g_w_t_parsing_warnings() const { return flag_("tolerate-g-w-t-parsing-warnings"); }
 };

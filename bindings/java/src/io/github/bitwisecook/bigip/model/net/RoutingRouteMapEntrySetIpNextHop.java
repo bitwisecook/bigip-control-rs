@@ -39,7 +39,7 @@ public final class RoutingRouteMapEntrySetIpNextHop extends TypedObject
     }
 
     /**
-     * address.
+     * address. Default: <code>255.255.255.255</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

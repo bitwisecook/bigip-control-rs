@@ -39,7 +39,7 @@ public final class RoutingBgpAddressFamily extends TypedObject
     }
 
     /**
-     * auto-summary.
+     * auto-summary. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

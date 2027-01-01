@@ -129,7 +129,7 @@ public final class Folder extends TypedObject implements Named<Folder> {
     }
 
     /**
-     * no-ref-check.
+     * no-ref-check. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

@@ -906,6 +906,8 @@ public final class ProfileAccess extends TypedObject implements Named<ProfileAcc
         CRITICAL("critical"),
         /** <code>error</code>. */
         ERROR("error"),
+        /** <code>info</code>. */
+        INFO("info"),
         /** <code>trace</code>. */
         TRACE("trace"),
         /** <code>warning</code>. */
@@ -930,6 +932,8 @@ public final class ProfileAccess extends TypedObject implements Named<ProfileAcc
         LAX("lax"),
         /** <code>none</code>. */
         NONE("none"),
+        /** <code>strict</code>. */
+        STRICT("strict"),
         ;
 
         private final String text;

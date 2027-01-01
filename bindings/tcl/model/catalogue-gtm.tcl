@@ -279,6 +279,9 @@
         timeout {timeout integer 1 {} {} 0 {}}
         user_defined {user-defined text 1 {} {} 0 {}}
     }}
+    MonitorExternalUserDefined {read {
+        value {value text 1 {} {} 0 {}}
+    }}
     MonitorFirepass {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cipherlist {cipherlist text 1 {} {} 0 {}}

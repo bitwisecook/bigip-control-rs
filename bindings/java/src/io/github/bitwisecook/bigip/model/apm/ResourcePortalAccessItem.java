@@ -65,7 +65,7 @@ public final class ResourcePortalAccessItem extends TypedObject
     }
 
     /**
-     * home-tab.
+     * home-tab. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -87,7 +87,7 @@ public final class ResourcePortalAccessItem extends TypedObject
     }
 
     /**
-     * link-type.
+     * link-type. Default: <code>uri</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -153,7 +153,7 @@ public final class ResourcePortalAccessItem extends TypedObject
     }
 
     /**
-     * session-timeout.
+     * session-timeout. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -164,7 +164,7 @@ public final class ResourcePortalAccessItem extends TypedObject
     }
 
     /**
-     * session-update.
+     * session-update. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

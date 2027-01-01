@@ -161,7 +161,7 @@ class CertLdap : public ::bigip::model::Typed<CertLdap> {
     ::std::optional<::std::string> bind_dn() const { return text_("bind-dn"); }
     /** bind-pw. */
     ::std::optional<::std::string> bind_pw() const { return text_("bind-pw"); }
-    /** bind-timeout. Default: `30`. */
+    /** bind-timeout. Default: `5`. */
     ::std::optional<::std::int64_t> bind_timeout() const { return integer_("bind-timeout"); }
     /** check-host-attr. Default: `disabled`. */
     ::std::optional<bool> check_host_attr() const { return flag_("check-host-attr"); }
@@ -195,7 +195,7 @@ class CertLdap : public ::bigip::model::Typed<CertLdap> {
     ::std::optional<::bigip::model::Word<CertLdapScope>> scope() const { return word_<CertLdapScope>("scope"); }
     /** search-base-dn. */
     ::std::optional<::std::string> search_base_dn() const { return text_("search-base-dn"); }
-    /** search-timeout. Default: `30`. */
+    /** search-timeout. Default: `5`. */
     ::std::optional<::std::int64_t> search_timeout() const { return integer_("search-timeout"); }
     /** servers. */
     ::std::optional<::std::vector<::std::string>> servers() const { return list_<::std::string>("servers"); }
@@ -274,7 +274,7 @@ class Ldap : public ::bigip::model::Typed<Ldap> {
     ::std::optional<::std::string> bind_dn() const { return text_("bind-dn"); }
     /** bind-pw. */
     ::std::optional<::std::string> bind_pw() const { return text_("bind-pw"); }
-    /** bind-timeout. Default: `30`. */
+    /** bind-timeout. Default: `5`. */
     ::std::optional<::std::int64_t> bind_timeout() const { return integer_("bind-timeout"); }
     /** check-host-attr. Default: `disabled`. */
     ::std::optional<bool> check_host_attr() const { return flag_("check-host-attr"); }
@@ -308,7 +308,7 @@ class Ldap : public ::bigip::model::Typed<Ldap> {
     ::std::optional<::bigip::model::Word<LdapScope>> scope() const { return word_<LdapScope>("scope"); }
     /** search-base-dn. */
     ::std::optional<::std::string> search_base_dn() const { return text_("search-base-dn"); }
-    /** search-timeout. Default: `30`. */
+    /** search-timeout. Default: `5`. */
     ::std::optional<::std::int64_t> search_timeout() const { return integer_("search-timeout"); }
     /** servers. */
     ::std::optional<::std::vector<::std::string>> servers() const { return list_<::std::string>("servers"); }

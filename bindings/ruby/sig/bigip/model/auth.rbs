@@ -67,7 +67,7 @@ module BigIP
         # bind-pw.
         def bind_pw: () -> String?
 
-        # bind-timeout. Default: <tt>30</tt>.
+        # bind-timeout. Default: <tt>5</tt>.
         def bind_timeout: () -> Integer?
 
         # check-host-attr. Default: <tt>disabled</tt>.
@@ -120,7 +120,7 @@ module BigIP
         # search-base-dn.
         def search_base_dn: () -> String?
 
-        # search-timeout. Default: <tt>30</tt>.
+        # search-timeout. Default: <tt>5</tt>.
         def search_timeout: () -> Integer?
 
         # servers.
@@ -194,7 +194,7 @@ module BigIP
         # bind-pw.
         def bind_pw: () -> String?
 
-        # bind-timeout. Default: <tt>30</tt>.
+        # bind-timeout. Default: <tt>5</tt>.
         def bind_timeout: () -> Integer?
 
         # check-host-attr. Default: <tt>disabled</tt>.
@@ -247,7 +247,7 @@ module BigIP
         # search-base-dn.
         def search_base_dn: () -> String?
 
-        # search-timeout. Default: <tt>30</tt>.
+        # search-timeout. Default: <tt>5</tt>.
         def search_timeout: () -> Integer?
 
         # servers.

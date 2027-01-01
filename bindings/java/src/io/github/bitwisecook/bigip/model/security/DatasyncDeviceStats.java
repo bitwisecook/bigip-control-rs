@@ -140,7 +140,7 @@ public final class DatasyncDeviceStats extends TypedObject implements Named<Data
     }
 
     /**
-     * table. Default: <code>error</code>.
+     * table. Default: <code>error</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

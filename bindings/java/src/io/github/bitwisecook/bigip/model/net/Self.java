@@ -100,7 +100,7 @@ public final class Self extends TypedObject implements Named<Self> {
     }
 
     /**
-     * floating.
+     * floating. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -163,7 +163,7 @@ public final class Self extends TypedObject implements Named<Self> {
     }
 
     /**
-     * inherited-traffic-group.
+     * inherited-traffic-group. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -240,7 +240,7 @@ public final class Self extends TypedObject implements Named<Self> {
     }
 
     /**
-     * unit.
+     * unit. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

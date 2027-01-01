@@ -170,6 +170,7 @@ import io.github.bitwisecook.bigip.model.ltm.MonitorArp
 import io.github.bitwisecook.bigip.model.ltm.MonitorDiameter
 import io.github.bitwisecook.bigip.model.ltm.MonitorDns
 import io.github.bitwisecook.bigip.model.ltm.MonitorExternal
+import io.github.bitwisecook.bigip.model.ltm.MonitorExternalUserDefined
 import io.github.bitwisecook.bigip.model.ltm.MonitorFirepass
 import io.github.bitwisecook.bigip.model.ltm.MonitorFtp
 import io.github.bitwisecook.bigip.model.ltm.MonitorGatewayIcmp
@@ -200,6 +201,8 @@ import io.github.bitwisecook.bigip.model.ltm.MonitorSmb
 import io.github.bitwisecook.bigip.model.ltm.MonitorSmtp
 import io.github.bitwisecook.bigip.model.ltm.MonitorSnmpDca
 import io.github.bitwisecook.bigip.model.ltm.MonitorSnmpDcaBase
+import io.github.bitwisecook.bigip.model.ltm.MonitorSnmpDcaBaseUserDefined
+import io.github.bitwisecook.bigip.model.ltm.MonitorSnmpDcaUserDefined
 import io.github.bitwisecook.bigip.model.ltm.MonitorSoap
 import io.github.bitwisecook.bigip.model.ltm.MonitorTcp
 import io.github.bitwisecook.bigip.model.ltm.MonitorTcpEcho
@@ -651,7 +654,7 @@ val AuthLdap.bindDn: String?
 val AuthLdap.bindPw: String?
     get() = bindPw().orElse(null)
 
-/** bind-timeout. Default: `30`. */
+/** bind-timeout. Default: `5`. */
 val AuthLdap.bindTimeout: Long?
     get() = bindTimeout().orNull()
 
@@ -719,7 +722,7 @@ val AuthLdap.scope: AuthLdap.Scope?
 val AuthLdap.searchBaseDn: String?
     get() = searchBaseDn().orElse(null)
 
-/** search-timeout. Default: `30`. */
+/** search-timeout. Default: `5`. */
 val AuthLdap.searchTimeout: Long?
     get() = searchTimeout().orNull()
 
@@ -1664,7 +1667,7 @@ val ClassificationSignatureDefinition.tmPartitionLink:
     Link<io.github.bitwisecook.bigip.model.auth.Partition>?
     get() = tmPartitionLink().orElse(null)
 
-/** progress-status. Default: `none`. */
+/** progress-status. Default: `none`. The device sets it. */
 val ClassificationSignatureDefinition.progressStatus:
     ValueOrText<ClassificationSignatureDefinition.ProgressStatus>?
     get() = progressStatus().orElse(null)
@@ -5575,8 +5578,12 @@ val MonitorExternal.upInterval: Long?
     get() = upInterval().orNull()
 
 /** user-defined. */
-val MonitorExternal.userDefined: List<String>?
+val MonitorExternal.userDefined: String?
     get() = userDefined().orElse(null)
+
+/** value. */
+val MonitorExternalUserDefined.value: String?
+    get() = value().orElse(null)
 
 /** app-service. */
 val MonitorFirepass.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -7852,7 +7859,7 @@ val MonitorSnmpDca.timeout: Long?
     get() = timeout().orNull()
 
 /** user-defined. */
-val MonitorSnmpDca.userDefined: List<String>?
+val MonitorSnmpDca.userDefined: String?
     get() = userDefined().orElse(null)
 
 /** version. */
@@ -7909,7 +7916,7 @@ val MonitorSnmpDcaBase.timeout: Long?
     get() = timeout().orNull()
 
 /** user-defined. */
-val MonitorSnmpDcaBase.userDefined: List<String>?
+val MonitorSnmpDcaBase.userDefined: String?
     get() = userDefined().orElse(null)
 
 /** version. */
@@ -7919,6 +7926,14 @@ val MonitorSnmpDcaBase.version: NumberOrWord?
 /** cpu-coefficient. */
 val MonitorSnmpDcaBase.cpuCoefficient: NumberOrWord?
     get() = cpuCoefficient().orElse(null)
+
+/** value. */
+val MonitorSnmpDcaBaseUserDefined.value: String?
+    get() = value().orElse(null)
+
+/** value. */
+val MonitorSnmpDcaUserDefined.value: String?
+    get() = value().orElse(null)
 
 /** app-service. */
 val MonitorSoap.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -10094,7 +10109,7 @@ val PolicyRule.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.Applic
 val PolicyRule.description: String?
     get() = description().orElse(null)
 
-/** ordinal. */
+/** ordinal. Default: `0`. */
 val PolicyRule.ordinal: Long?
     get() = ordinal().orNull()
 
@@ -10162,7 +10177,7 @@ val PolicyRuleAction.clonePool: Pool?
 val PolicyRuleAction.clonePoolLink: Link<Pool>?
     get() = clonePoolLink().orElse(null)
 
-/** code. */
+/** code. Default: `0`. */
 val PolicyRuleAction.code: Long?
     get() = code().orNull()
 
@@ -10222,7 +10237,7 @@ val PolicyRuleAction.enable: Boolean?
 val PolicyRuleAction.expiry: String?
     get() = expiry().orElse(null)
 
-/** expiry-secs. */
+/** expiry-secs. Default: `0`. */
 val PolicyRuleAction.expirySecs: Long?
     get() = expirySecs().orNull()
 
@@ -10322,7 +10337,7 @@ val PolicyRuleAction.key: String?
 val PolicyRuleAction.l7dos: Boolean?
     get() = l7dos().orElse(null)
 
-/** length. */
+/** length. Default: `0`. */
 val PolicyRuleAction.length: Long?
     get() = length().orNull()
 
@@ -10362,7 +10377,7 @@ val PolicyRuleAction.nexthop: Address?
 val PolicyRuleAction.node: Address?
     get() = node().orElse(null)
 
-/** offset. */
+/** offset. Default: `0`. */
 val PolicyRuleAction.offset: Long?
     get() = offset().orNull()
 
@@ -10398,7 +10413,7 @@ val PolicyRuleAction.pool: Pool?
 val PolicyRuleAction.poolLink: Link<Pool>?
     get() = poolLink().orElse(null)
 
-/** port. */
+/** port. Default: `0`. */
 val PolicyRuleAction.port: Long?
     get() = port().orNull()
 
@@ -10514,7 +10529,7 @@ val PolicyRuleAction.sslServerHello: Boolean?
 val PolicyRuleAction.sslSessionId: Boolean?
     get() = sslSessionId().orElse(null)
 
-/** status. */
+/** status. Default: `0`. */
 val PolicyRuleAction.status: Long?
     get() = status().orNull()
 
@@ -10530,7 +10545,7 @@ val PolicyRuleAction.tcpNagle: Boolean?
 val PolicyRuleAction.text: String?
     get() = text().orElse(null)
 
-/** timeout. */
+/** timeout. Default: `0`. */
 val PolicyRuleAction.timeout: Long?
     get() = timeout().orNull()
 
@@ -10562,7 +10577,7 @@ val PolicyRuleAction.vlan: BigipObject?
 val PolicyRuleAction.vlanLink: Link<BigipObject>?
     get() = vlanLink().orElse(null)
 
-/** vlan-id. */
+/** vlan-id. Default: `0`. */
 val PolicyRuleAction.vlanId: Long?
     get() = vlanId().orNull()
 
@@ -10791,7 +10806,7 @@ val PolicyRuleCondition.httpUserAgent: Boolean?
 val PolicyRuleCondition.httpVersion: Boolean?
     get() = httpVersion().orElse(null)
 
-/** index. */
+/** index. Default: `0`. */
 val PolicyRuleCondition.index: Long?
     get() = index().orNull()
 
@@ -12534,8 +12549,12 @@ val ProfileClientSsl.c3dOcspLink: Link<BigipObject>?
     get() = c3dOcspLink().orElse(null)
 
 /** crl. */
-val ProfileClientSsl.crl: String?
+val ProfileClientSsl.crl: io.github.bitwisecook.bigip.model.sys.CryptoCertValidatorCrl?
     get() = crl().orElse(null)
+
+/** The link of [crl], with the name of its target. It does not follow the link. */
+val ProfileClientSsl.crlLink: Link<io.github.bitwisecook.bigip.model.sys.CryptoCertValidatorCrl>?
+    get() = crlLink().orElse(null)
 
 /** cert-key-chain. */
 val ProfileClientSsl.certKeyChain: Map<String, ProfileClientSslCertKeyChain>
@@ -16947,7 +16966,7 @@ val ProfileOcspStaplingParams.appServiceLink:
 val ProfileOcspStaplingParams.cacheErrorTimeout: Long?
     get() = cacheErrorTimeout().orNull()
 
-/** cache-timeout. Default: `-1`. */
+/** cache-timeout. Default: `indefinite`. */
 val ProfileOcspStaplingParams.cacheTimeout: NumberOrWord?
     get() = cacheTimeout().orElse(null)
 
@@ -17018,7 +17037,7 @@ val ProfileOcspStaplingParams.signerKeyPassphrase: String?
 val ProfileOcspStaplingParams.statusAge: Long?
     get() = statusAge().orNull()
 
-/** strict-resp-cert-check. Default: `disabled`. */
+/** strict-resp-cert-check. Default: `enabled`. */
 val ProfileOcspStaplingParams.strictRespCertCheck: Boolean?
     get() = strictRespCertCheck().orElse(null)
 
@@ -21822,7 +21841,7 @@ val SnatTranslation.enabled: Boolean?
 val SnatTranslation.inheritedTrafficGroup: String?
     get() = inheritedTrafficGroup().orElse(null)
 
-/** ip-idle-timeout. Default: `-1`. */
+/** ip-idle-timeout. Default: `indefinite`. */
 val SnatTranslation.ipIdleTimeout: NumberOrWord?
     get() = ipIdleTimeout().orElse(null)
 
@@ -21834,11 +21853,11 @@ val SnatTranslation.tmPartition: io.github.bitwisecook.bigip.model.auth.Partitio
 val SnatTranslation.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
     get() = tmPartitionLink().orElse(null)
 
-/** tcp-idle-timeout. Default: `-1`. */
+/** tcp-idle-timeout. Default: `indefinite`. */
 val SnatTranslation.tcpIdleTimeout: NumberOrWord?
     get() = tcpIdleTimeout().orElse(null)
 
-/** traffic-acceleration-status. Default: `none`. */
+/** traffic-acceleration-status. Default: `none`. The device sets it. */
 val SnatTranslation.trafficAccelerationStatus: String?
     get() = trafficAccelerationStatus().orElse(null)
 
@@ -21846,11 +21865,11 @@ val SnatTranslation.trafficAccelerationStatus: String?
 val SnatTranslation.trafficGroup: LinkOrWord<io.github.bitwisecook.bigip.model.cm.TrafficGroup>?
     get() = trafficGroup().orElse(null)
 
-/** udp-idle-timeout. Default: `-1`. */
+/** udp-idle-timeout. Default: `indefinite`. */
 val SnatTranslation.udpIdleTimeout: NumberOrWord?
     get() = udpIdleTimeout().orElse(null)
 
-/** unit. Default: `1`. */
+/** unit. Default: `1`. The device sets it. */
 val SnatTranslation.unit: Long?
     get() = unit().orNull()
 
@@ -21902,7 +21921,7 @@ val Snatpool.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
 val Snatpool.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
     get() = tmPartitionLink().orElse(null)
 
-/** traffic-acceleration-status. Default: `none`. */
+/** traffic-acceleration-status. Default: `none`. The device sets it. */
 val Snatpool.trafficAccelerationStatus: String?
     get() = trafficAccelerationStatus().orElse(null)
 
@@ -22694,7 +22713,7 @@ val Virtual.trafficClasses: Links<TrafficClass>
 val Virtual.appCloudSecurityServices: List<String>?
     get() = appCloudSecurityServices().orElse(null)
 
-/** auto-discovery. */
+/** auto-discovery. Default: `disabled`. */
 val Virtual.autoDiscovery: Boolean?
     get() = autoDiscovery().orElse(null)
 
@@ -23323,7 +23342,7 @@ val VirtualAddress.description: String?
 val VirtualAddress.enabled: Boolean?
     get() = enabled().orElse(null)
 
-/** floating. Default: `enabled`. */
+/** floating. Default: `enabled`. The device sets it. */
 val VirtualAddress.floating: String?
     get() = floating().orElse(null)
 
@@ -23331,7 +23350,7 @@ val VirtualAddress.floating: String?
 val VirtualAddress.icmpEcho: ValueOrText<VirtualAddress.IcmpEcho>?
     get() = icmpEcho().orElse(null)
 
-/** inherited-traffic-group. */
+/** inherited-traffic-group. The device sets it. */
 val VirtualAddress.inheritedTrafficGroup: String?
     get() = inheritedTrafficGroup().orElse(null)
 
@@ -23367,7 +23386,7 @@ val VirtualAddress.trafficGroup: io.github.bitwisecook.bigip.model.cm.TrafficGro
 val VirtualAddress.trafficGroupLink: Link<io.github.bitwisecook.bigip.model.cm.TrafficGroup>?
     get() = trafficGroupLink().orElse(null)
 
-/** unit. Default: `1`. */
+/** unit. Default: `1`. The device sets it. */
 val VirtualAddress.unit: Long?
     get() = unit().orNull()
 

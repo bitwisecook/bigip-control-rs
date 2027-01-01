@@ -3657,21 +3657,21 @@ read_kind! {
     PoliciesGwtProfileDefenseAttributes, "asm/policies/gwt-profiles/defense-attributes", Read
 }
 
-impl PoliciesGwtProfileDefenseAttributes<'_> {
+impl<'v> PoliciesGwtProfileDefenseAttributes<'v> {
     /// maximum-total-length-of-g-w-t-data.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn maximum_total_length_of_g_w_t_data(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("maximum-total-length-of-g-w-t-data")
+    pub fn maximum_total_length_of_g_w_t_data(&self) -> Result<Option<OrKeyword<'v, i64>>, Error> {
+        self.0.integer_or("maximum-total-length-of-g-w-t-data")
     }
 
     /// maximum-value-length.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn maximum_value_length(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("maximum-value-length")
+    pub fn maximum_value_length(&self) -> Result<Option<OrKeyword<'v, i64>>, Error> {
+        self.0.integer_or("maximum-value-length")
     }
 
     /// tolerate-g-w-t-parsing-warnings.

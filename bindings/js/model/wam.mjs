@@ -57,7 +57,7 @@ export const {
     ["perfMonitor", "perf-monitor", "text", { switch: ["enabled", "disabled"] }],
     ["perfMonitorDataRetentionPeriod", "perf-monitor-data-retention-period", "integer"],
     ["policy", "policy", "link", { to: ["wam/policy"] }],
-    ["predefined", "predefined", "text"],
+    ["predefined", "predefined", "text", { fixed: true }],
     ["roiReportCollectStatistics", "roi-report-collect-statistics", "list", { words: ["caching-bytes-saved", "client-ibred-links", "compression-bytes-saved", "icc-refed-links", "inlined-links", "caching-requests-saved", "client-ibred-links-recd", "icc-inlined-links", "image-opt-bytes-saved", "minification-bytes-saved"] }],
     ["roiReportEmailAddresses", "roi-report-email-addresses", "list"],
     ["roiReportFrequency", "roi-report-frequency", "text", { words: ["every-month", "every-week"] }],

@@ -61,7 +61,7 @@ public final class RoutingBgpDistance extends TypedObject implements Named<Routi
     }
 
     /**
-     * distance.
+     * distance. Default: <code>1</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

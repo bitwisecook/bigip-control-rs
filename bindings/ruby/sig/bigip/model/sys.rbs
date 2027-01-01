@@ -887,7 +887,7 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # internal-proxy.
-        def internal_proxy: () -> String?
+        def internal_proxy: () -> (::BigIP::Model::Sys::InternalProxy)?
 
         # strict-revocation-check. Default: <tt>disabled</tt>.
         def strict_revocation_check: () -> bool?
@@ -897,6 +897,7 @@ module BigIP
       # The state of each link of a <tt>sys/crypto/cert-validator/crl</tt>.
       class CryptoCertValidatorCrlLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def internal_proxy: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::InternalProxy]
       end
 
       # sys/crypto/cert-validator/ocsp.
@@ -915,7 +916,7 @@ module BigIP
         # cache-error-timeout. Default: <tt>3600</tt>.
         def cache_error_timeout: () -> Integer?
 
-        # cache-timeout. Default: <tt>-1</tt>.
+        # cache-timeout. Default: <tt>indefinite</tt>.
         def cache_timeout: () -> (Integer | :indefinite | String)?
 
         # clock-skew. Default: <tt>300</tt>.
@@ -957,7 +958,7 @@ module BigIP
         # status-age. Default: <tt>0</tt>.
         def status_age: () -> Integer?
 
-        # strict-resp-cert-check. Default: <tt>disabled</tt>.
+        # strict-resp-cert-check. Default: <tt>enabled</tt>.
         def strict_resp_cert_check: () -> bool?
         def strict_resp_cert_check?: () -> bool
 
@@ -1059,7 +1060,7 @@ module BigIP
         # heartbeat. Default: <tt>30</tt>.
         def heartbeat: () -> Integer?
 
-        # max-retries. Default: <tt>65535</tt>.
+        # max-retries. Default: <tt>infinite</tt>.
         def max_retries: () -> (Integer | :infinite | String)?
 
         # tm-partition.
@@ -1604,7 +1605,7 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # cache-size. Default: <tt>0</tt>.
+        # cache-size. Default: <tt>0</tt>. The device sets it.
         def cache_size: () -> Integer?
 
         # dedup-cache-weight. Default: <tt>10</tt>.
@@ -1623,7 +1624,7 @@ module BigIP
         # low-water-mark. Default: <tt>80</tt>.
         def low_water_mark: () -> Integer?
 
-        # store-size. Default: <tt>0</tt>.
+        # store-size. Default: <tt>0</tt>. The device sets it.
         def store_size: () -> Integer?
 
         # web-cache-weight. Default: <tt>10</tt>.
@@ -3572,7 +3573,7 @@ module BigIP
         # inherited-traffic-group. Default: <tt>false</tt>.
         def inherited_traffic_group: () -> (:false | :true | String)?
 
-        # no-ref-check.
+        # no-ref-check. Default: <tt>false</tt>.
         def no_ref_check: () -> bool?
         def no_ref_check?: () -> bool
 
@@ -5194,7 +5195,7 @@ module BigIP
         # gateway.
         def gateway: () -> ::BigIP::Address?
 
-        # mtu. Default: <tt>1500</tt>.
+        # mtu. Default: <tt>0</tt>.
         def mtu: () -> Integer?
 
         # network.
@@ -6134,7 +6135,7 @@ module BigIP
         # network.
         def network: () -> String?
 
-        # port.
+        # port. Default: <tt>162</tt>.
         def port: () -> Integer?
 
         # privacy-password.
@@ -6256,7 +6257,7 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # device-agent. Default: <tt>not-a-block-device</tt>.
+        # device-agent. Default: <tt>not-a-block-device</tt>. The device sets it.
         def device_agent: () -> String?
 
         # id.
@@ -6308,7 +6309,7 @@ module BigIP
         # checksum.
         def checksum: () -> String?
 
-        # device-agent. Default: <tt>not-a-block-device</tt>.
+        # device-agent. Default: <tt>not-a-block-device</tt>. The device sets it.
         def device_agent: () -> String?
 
         # file-size.
@@ -6869,13 +6870,13 @@ module BigIP
         def download_now: () -> bool?
         def download_now?: () -> bool
 
-        # end-time. Default: <tt>10800</tt>.
+        # end-time. Default: <tt>3:00</tt>.
         def end_time: () -> String?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
-        # start-time. Default: <tt>3600</tt>.
+        # start-time. Default: <tt>1:00</tt>.
         def start_time: () -> String?
 
         # status. Default: <tt>true</tt>.

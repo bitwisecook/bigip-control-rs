@@ -69,7 +69,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # dictionary-size. Default: <tt>128</tt>.
+        # dictionary-size. Default: <tt>128</tt>. The device sets it.
         def dictionary_size: () -> Integer?
 
         # disabled. Default: <tt>true</tt>.
@@ -389,7 +389,7 @@ module BigIP
         # dedup-action.
         def dedup_action: () -> (:none | :cache_refresh | String)?
 
-        # dedup-codec. Default: <tt>sdd-v2</tt>.
+        # dedup-codec. Default: <tt>sdd-v2</tt>. The device sets it.
         def dedup_codec: () -> (:sdd_v2 | :sdd_v3 | String)?
 
         # description.

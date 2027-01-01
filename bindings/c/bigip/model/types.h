@@ -3566,6 +3566,15 @@ typedef struct bigip_apm_policy_policy_item {
 } bigip_apm_policy_policy_item;
 
 /**
+ * apm/policy/policy-item/agents.
+ *
+ * Kind `apm/policy/policy-item/agents`. Access: read.
+ */
+typedef struct bigip_apm_policy_policy_item_agent {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_apm_policy_policy_item_agent;
+
+/**
  * apm/policy/policy-item/rules.
  *
  * Kind `apm/policy/policy-item/rules`. Access: read.
@@ -7058,6 +7067,15 @@ typedef struct bigip_gtm_monitor_external {
 } bigip_gtm_monitor_external;
 
 /**
+ * gtm/monitor/external/user-defined.
+ *
+ * Kind `gtm/monitor/external/user-defined`. Access: read.
+ */
+typedef struct bigip_gtm_monitor_external_user_defined {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_gtm_monitor_external_user_defined;
+
+/**
  * gtm/monitor/firepass.
  *
  * Kind `gtm/monitor/firepass`. Access: read.
@@ -9605,6 +9623,15 @@ typedef struct bigip_ltm_monitor_external {
 } bigip_ltm_monitor_external;
 
 /**
+ * ltm/monitor/external/user-defined.
+ *
+ * Kind `ltm/monitor/external/user-defined`. Access: read.
+ */
+typedef struct bigip_ltm_monitor_external_user_defined {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_monitor_external_user_defined;
+
+/**
  * ltm/monitor/firepass.
  *
  * Kind `ltm/monitor/firepass`. Access: read.
@@ -9873,6 +9900,24 @@ typedef struct bigip_ltm_monitor_snmp_dca {
 typedef struct bigip_ltm_monitor_snmp_dca_base {
     bigip_object object; /**< The object, for the functions of each kind. */
 } bigip_ltm_monitor_snmp_dca_base;
+
+/**
+ * ltm/monitor/snmp-dca-base/user-defined.
+ *
+ * Kind `ltm/monitor/snmp-dca-base/user-defined`. Access: read.
+ */
+typedef struct bigip_ltm_monitor_snmp_dca_base_user_defined {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_monitor_snmp_dca_base_user_defined;
+
+/**
+ * ltm/monitor/snmp-dca/user-defined.
+ *
+ * Kind `ltm/monitor/snmp-dca/user-defined`. Access: read.
+ */
+typedef struct bigip_ltm_monitor_snmp_dca_user_defined {
+    bigip_object object; /**< The object, for the functions of each kind. */
+} bigip_ltm_monitor_snmp_dca_user_defined;
 
 /**
  * ltm/monitor/soap.

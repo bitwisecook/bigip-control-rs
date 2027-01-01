@@ -602,7 +602,7 @@ val AnalyticsSettingsStaleRules.collect: Boolean?
 val AntiFraudEngineUpdate.currentVersionCreateDatetime: String?
     get() = currentVersionCreateDatetime().orElse(null)
 
-/** download-available. Default: `no`. */
+/** download-available. Default: `no`. The device sets it. */
 val AntiFraudEngineUpdate.downloadAvailable: String?
     get() = downloadAvailable().orElse(null)
 
@@ -638,7 +638,7 @@ val AntiFraudEngineUpdate.tmPartition: io.github.bitwisecook.bigip.model.auth.Pa
 val AntiFraudEngineUpdate.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
     get() = tmPartitionLink().orElse(null)
 
-/** progress-status. Default: `none`. */
+/** progress-status. Default: `none`. The device sets it. */
 val AntiFraudEngineUpdate.progressStatus: String?
     get() = progressStatus().orElse(null)
 
@@ -2483,7 +2483,7 @@ val AntiFraudProfileUserModeMode.firstLoginTime: String?
 val AntiFraudSignaturesUpdate.currentVersionCreateDatetime: String?
     get() = currentVersionCreateDatetime().orElse(null)
 
-/** download-available. Default: `no`. */
+/** download-available. Default: `no`. The device sets it. */
 val AntiFraudSignaturesUpdate.downloadAvailable: String?
     get() = downloadAvailable().orElse(null)
 
@@ -2520,7 +2520,7 @@ val AntiFraudSignaturesUpdate.tmPartitionLink:
     Link<io.github.bitwisecook.bigip.model.auth.Partition>?
     get() = tmPartitionLink().orElse(null)
 
-/** progress-status. Default: `none`. */
+/** progress-status. Default: `none`. The device sets it. */
 val AntiFraudSignaturesUpdate.progressStatus: String?
     get() = progressStatus().orElse(null)
 
@@ -3573,11 +3573,11 @@ val DatasyncDeviceStats.rowsAvailable: Long?
 val DatasyncDeviceStats.rowsInUse: Long?
     get() = rowsInUse().orNull()
 
-/** table. Default: `error`. */
+/** table. Default: `error`. The device sets it. */
 val DatasyncDeviceStats.table: String?
     get() = table().orElse(null)
 
-/** activation-epoch. Default: `2147483647`. */
+/** activation-epoch. Default: `auto`. */
 val DatasyncGlobalProfile.activationEpoch: NumberOrWord?
     get() = activationEpoch().orElse(null)
 
@@ -3594,11 +3594,11 @@ val DatasyncGlobalProfile.appServiceLink:
 val DatasyncGlobalProfile.createTimestamp: Long?
     get() = createTimestamp().orNull()
 
-/** deactivation-epoch. Default: `2147483647`. */
+/** deactivation-epoch. Default: `always-active`. */
 val DatasyncGlobalProfile.deactivationEpoch: NumberOrWord?
     get() = deactivationEpoch().orElse(null)
 
-/** grace-time. Default: `2147483647`. */
+/** grace-time. Default: `default`. */
 val DatasyncGlobalProfile.graceTime: NumberOrWord?
     get() = graceTime().orElse(null)
 
@@ -3614,11 +3614,11 @@ val DatasyncGlobalProfile.macAlg: String?
 val DatasyncGlobalProfile.masterKey: String?
     get() = masterKey().orElse(null)
 
-/** max-rows. Default: `2147483647`. */
+/** max-rows. Default: `default`. */
 val DatasyncGlobalProfile.maxRows: NumberOrWord?
     get() = maxRows().orElse(null)
 
-/** min-rows. Default: `2147483647`. */
+/** min-rows. Default: `default`. */
 val DatasyncGlobalProfile.minRows: NumberOrWord?
     get() = minRows().orElse(null)
 
@@ -3638,15 +3638,15 @@ val DatasyncGlobalProfile.tmPartition: io.github.bitwisecook.bigip.model.auth.Pa
 val DatasyncGlobalProfile.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
     get() = tmPartitionLink().orElse(null)
 
-/** regen-interval. Default: `2147483647`. */
+/** regen-interval. Default: `default`. */
 val DatasyncGlobalProfile.regenInterval: NumberOrWord?
     get() = regenInterval().orElse(null)
 
-/** regen-time-offset. Default: `2147483647`. */
+/** regen-time-offset. Default: `default`. */
 val DatasyncGlobalProfile.regenTimeOffset: NumberOrWord?
     get() = regenTimeOffset().orElse(null)
 
-/** rsa-bits. Default: `2147483647`. */
+/** rsa-bits. Default: `default`. */
 val DatasyncGlobalProfile.rsaBits: NumberOrWord?
     get() = rsaBits().orElse(null)
 
@@ -9591,11 +9591,11 @@ val NatPolicyRuleDestination.addressLists: Links<BigipObject>
 val NatPolicyRuleDestination.portLists: Links<BigipObject>
     get() = portLists()
 
-/** proxy-arp. */
+/** proxy-arp. Default: `disabled`. */
 val NatPolicyRuleDestination.proxyArp: Boolean?
     get() = proxyArp().orElse(null)
 
-/** route-advertisement. */
+/** route-advertisement. Default: `disabled`. */
 val NatPolicyRuleDestination.routeAdvertisement: Boolean?
     get() = routeAdvertisement().orElse(null)
 
@@ -9635,7 +9635,7 @@ val NatPolicyRuleDestinationPort.appServiceLink:
 val NatPolicyRuleDestinationPort.description: String?
     get() = description().orElse(null)
 
-/** gw. */
+/** gw. Default: `any6`. */
 val NatPolicyRuleNextHop.gw: Address?
     get() = gw().orElse(null)
 
@@ -9647,7 +9647,7 @@ val NatPolicyRuleNextHop.pool: io.github.bitwisecook.bigip.model.ltm.Pool?
 val NatPolicyRuleNextHop.poolLink: Link<io.github.bitwisecook.bigip.model.ltm.Pool>?
     get() = poolLink().orElse(null)
 
-/** type. */
+/** type. Default: `default`. */
 val NatPolicyRuleNextHop.type: NatPolicyRuleNextHop.Type?
     get() = type().orElse(null)
 
@@ -9904,7 +9904,7 @@ val NatSourceTranslationPortBlockAllocation.clientBlockLimit: Long?
 val NatSourceTranslationPortBlockAllocation.zombieTimeout: Long?
     get() = zombieTimeout().orNull()
 
-/** periodic-refresh-log. */
+/** periodic-refresh-log. Default: `0`. */
 val NatSourceTranslationPortBlockAllocation.periodicRefreshLog: Long?
     get() = periodicRefreshLog().orNull()
 

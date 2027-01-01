@@ -123,7 +123,7 @@ public final class VlanGroup extends TypedObject implements Named<VlanGroup> {
     }
 
     /**
-     * if-index. Default: <code>0</code>.
+     * if-index. Default: <code>0</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

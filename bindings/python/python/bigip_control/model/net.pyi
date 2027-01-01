@@ -154,10 +154,10 @@ class BwcPolicy(Object):
         """dynamic. Default: ``disabled``."""
     @property
     def ip_tos(self) -> int | str | None:
-        """ip-tos. Default: ``255``."""
+        """ip-tos. Default: ``pass-through``."""
     @property
     def link_qos(self) -> int | str | None:
-        """link-qos. Default: ``255``."""
+        """link-qos. Default: ``pass-through``."""
     @property
     def log_period(self) -> int | None:
         """log-period. Default: ``2048``."""
@@ -1061,7 +1061,7 @@ class Interface(Object):
         """if-alias."""
     @property
     def if_index(self) -> int | None:
-        """if-index. Default: ``0``."""
+        """if-index. Default: ``0``. The device sets it."""
     @property
     def lldp_admin(self) -> InterfaceLldpAdmin | None:
         """lldp-admin. Default: ``txonly``."""
@@ -1070,19 +1070,19 @@ class Interface(Object):
         """lldp-tlvmap. Default: ``130943``."""
     @property
     def mac_address(self) -> str | None:
-        """mac-address."""
+        """mac-address. The device sets it."""
     @property
     def media(self) -> str | None:
         """media. Default: ``none``."""
     @property
     def media_active(self) -> str | None:
-        """media-active. Default: ``none``."""
+        """media-active. Default: ``none``. The device sets it."""
     @property
     def media_fixed(self) -> InterfaceMediaFixed | None:
         """media-fixed. Default: ``auto``."""
     @property
     def media_max(self) -> str | None:
-        """media-max. Default: ``none``."""
+        """media-max. Default: ``none``. The device sets it."""
     @property
     def media_sfp(self) -> InterfaceMediaSfp | None:
         """media-sfp. Default: ``auto``."""
@@ -1091,7 +1091,7 @@ class Interface(Object):
         """module-description."""
     @property
     def mtu(self) -> int | None:
-        """mtu. Default: ``1500``."""
+        """mtu. Default: ``1500``. The device sets it."""
     @property
     def port_fwd_mode(self) -> InterfacePortFwdMode | None:
         """port-fwd-mode. Default: ``l3``."""
@@ -4353,7 +4353,7 @@ class RouterAdvertisement(Object):
         """retransmit-timer. Default: ``0``."""
     @property
     def router_lifetime(self) -> int | str | None:
-        """router-lifetime. Default: ``65535``."""
+        """router-lifetime. Default: ``default``."""
     @property
     def unmanaged(self) -> bool | None:
         """unmanaged. Default: ``false``."""
@@ -4443,6 +4443,12 @@ class RoutingAccessList(Object):
     def route_domain(self) -> RouteDomain | None:
         """route-domain."""
 
+class RoutingAccessListEntryAction(Word):
+    """The words of ``RoutingAccessListEntry.action``."""
+
+    DENY = "deny"
+    PERMIT = "permit"
+
 class RoutingAccessListEntry(Object):
     """net/routing/access-list/entries.
 
@@ -4450,14 +4456,14 @@ class RoutingAccessListEntry(Object):
     """
 
     @property
-    def action(self) -> str | None:
+    def action(self) -> RoutingAccessListEntryAction | None:
         """action."""
     @property
     def destination(self) -> addresses.Address | None:
         """destination."""
     @property
     def exact_match(self) -> bool | None:
-        """exact-match."""
+        """exact-match. Default: ``disabled``."""
     @property
     def source(self) -> addresses.Address | None:
         """source."""
@@ -4494,6 +4500,12 @@ class RoutingAsPath(Object):
     def route_domain(self) -> RouteDomain | None:
         """route-domain."""
 
+class RoutingAsPathEntryAction(Word):
+    """The words of ``RoutingAsPathEntry.action``."""
+
+    DENY = "deny"
+    PERMIT = "permit"
+
 class RoutingAsPathEntry(Object):
     """net/routing/as-path/entries.
 
@@ -4501,7 +4513,7 @@ class RoutingAsPathEntry(Object):
     """
 
     @property
-    def action(self) -> str | None:
+    def action(self) -> RoutingAsPathEntryAction | None:
         """action."""
     @property
     def regex(self) -> str | None:
@@ -4559,13 +4571,13 @@ class RoutingBfdMultihopPeer(Object):
 
     @property
     def interval(self) -> str | None:
-        """interval."""
+        """interval. Default: ``50``."""
     @property
     def minrx(self) -> str | None:
-        """minrx."""
+        """minrx. Default: ``50``."""
     @property
     def multiplier(self) -> str | None:
-        """multiplier."""
+        """multiplier. Default: ``10``."""
 
 class RoutingBfdVlan(Object):
     """net/routing/bfd/vlan.
@@ -4575,16 +4587,16 @@ class RoutingBfdVlan(Object):
 
     @property
     def enabled(self) -> bool | None:
-        """enabled."""
+        """enabled. Default: ``true``."""
     @property
     def interval(self) -> str | None:
-        """interval."""
+        """interval. Default: ``50``."""
     @property
     def minrx(self) -> str | None:
-        """minrx."""
+        """minrx. Default: ``50``."""
     @property
     def multiplier(self) -> str | None:
-        """multiplier."""
+        """multiplier. Default: ``10``."""
 
 class RoutingBgpLinks(ObjectLinks):
     """The state of each link of a ``net/routing/bgp``."""
@@ -4713,7 +4725,7 @@ class RoutingBgpAddressFamily(Object):
 
     @property
     def auto_summary(self) -> bool | None:
-        """auto-summary."""
+        """auto-summary. Default: ``disabled``."""
     @property
     def network_synchronization(self) -> bool | None:
         """network-synchronization."""
@@ -4750,13 +4762,13 @@ class RoutingBgpAddressFamilyDistance(Object):
 
     @property
     def external(self) -> int | None:
-        """external."""
+        """external. Default: ``20``."""
     @property
     def internal(self) -> int | None:
-        """internal."""
+        """internal. Default: ``200``."""
     @property
     def local(self) -> int | None:
-        """local."""
+        """local. Default: ``200``."""
 
 class RoutingBgpAddressFamilyRedistributeLinks(ObjectLinks):
     """The state of each link of a ``net/routing/bgp/address-family/redistribute``."""
@@ -4894,7 +4906,7 @@ class RoutingBgpDistance(Object):
         """access-list."""
     @property
     def distance(self) -> int | None:
-        """distance."""
+        """distance. Default: ``1``."""
 
 class RoutingBgpGracefulRestart(Object):
     """net/routing/bgp/graceful-restart.
@@ -4928,6 +4940,13 @@ class RoutingBgpGracefulShutdown(Object):
     def mode(self) -> bool | None:
         """mode."""
 
+class RoutingBgpNeighborFallOver(Word):
+    """The words of ``RoutingBgpNeighbor.fall_over``."""
+
+    BFD = "bfd"
+    BFD_MULTIHOP = "bfd-multihop"
+    NONE = "none"
+
 class RoutingBgpNeighborLinks(ObjectLinks):
     """The state of each link of a ``net/routing/bgp/neighbor``."""
 
@@ -4949,7 +4968,7 @@ class RoutingBgpNeighbor(Object):
         """advertisement-interval."""
     @property
     def allow_infinite_hold_time(self) -> bool | None:
-        """allow-infinite-hold-time."""
+        """allow-infinite-hold-time. Default: ``enabled``."""
     @property
     def as_origination_interval(self) -> int | None:
         """as-origination-interval."""
@@ -4958,52 +4977,52 @@ class RoutingBgpNeighbor(Object):
         """collide-established."""
     @property
     def connect_timer(self) -> int | None:
-        """connect-timer."""
+        """connect-timer. Default: ``0``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
     def ebgp_multihop(self) -> int | None:
-        """ebgp-multihop."""
+        """ebgp-multihop. Default: ``1``."""
     @property
     def enabled(self) -> bool | None:
-        """enabled."""
+        """enabled. Default: ``true``."""
     @property
     def enforce_multihop(self) -> bool | None:
-        """enforce-multihop."""
+        """enforce-multihop. Default: ``disabled``."""
     @property
-    def fall_over(self) -> str | None:
+    def fall_over(self) -> RoutingBgpNeighborFallOver | None:
         """fall-over."""
     @property
     def hold_time(self) -> int | None:
-        """hold-time."""
+        """hold-time. Default: ``90``."""
     @property
     def keep_alive(self) -> int | None:
-        """keep-alive."""
+        """keep-alive. Default: ``30``."""
     @property
     def local_as(self) -> int | None:
         """local-as."""
     @property
     def passive(self) -> bool | None:
-        """passive."""
+        """passive. Default: ``disabled``."""
     @property
     def peer_group(self) -> str | None:
         """peer-group."""
     @property
     def port(self) -> int | None:
-        """port."""
+        """port. Default: ``179``."""
     @property
     def remote_as(self) -> int | None:
         """remote-as."""
     @property
     def restart_time(self) -> int | None:
-        """restart-time."""
+        """restart-time. Default: ``1``."""
     @property
     def update_source(self) -> str | None:
         """update-source."""
     @property
     def version(self) -> int | None:
-        """version."""
+        """version. Default: ``4``."""
     @property
     def vlan(self) -> Vlan | None:
         """vlan."""
@@ -5019,6 +5038,14 @@ class RoutingBgpNeighbor(Object):
     @property
     def graceful_shutdown(self) -> RoutingBgpNeighborGracefulShutdown | None:
         """graceful-shutdown."""
+
+class RoutingBgpNeighborAddressFamilySendCommunity(Word):
+    """The words of ``RoutingBgpNeighborAddressFamily.send_community``."""
+
+    BOTH = "both"
+    EXTENDED = "extended"
+    NONE = "none"
+    STANDARD = "standard"
 
 class RoutingBgpNeighborAddressFamilyLinks(ObjectLinks):
     """The state of each link of a ``net/routing/bgp/neighbor/address-family``."""
@@ -5038,33 +5065,36 @@ class RoutingBgpNeighborAddressFamily(Object):
         """Each link of the object with its state."""
     @property
     def activate(self) -> bool | None:
-        """activate."""
+        """activate. Default: ``enabled``."""
     @property
-    def allow_as_in(self) -> str | None:
+    def allow_as_in(self) -> int | None:
         """allow-as-in."""
     @property
     def as_override(self) -> bool | None:
         """as-override."""
     @property
     def next_hop_self(self) -> bool | None:
-        """next-hop-self."""
+        """next-hop-self. Default: ``disabled``."""
     @property
     def remove_private_as(self) -> bool | None:
         """remove-private-as."""
     @property
     def route_reflector_client(self) -> bool | None:
-        """route-reflector-client."""
+        """route-reflector-client. Default: ``disabled``."""
     @property
     def route_server_client(self) -> bool | None:
-        """route-server-client."""
+        """route-server-client. Default: ``disabled``."""
+    @property
+    def send_community(self) -> RoutingBgpNeighborAddressFamilySendCommunity | None:
+        """send-community."""
     @property
     def soft_reconfiguration_inbound(self) -> bool | None:
-        """soft-reconfiguration-inbound."""
+        """soft-reconfiguration-inbound. Default: ``disabled``."""
     @property
     def unsuppress_map(self) -> RoutingRouteMap | None:
         """unsuppress-map."""
     @property
-    def weight(self) -> str | None:
+    def weight(self) -> int | None:
         """weight."""
     @property
     def attribute_unchanged(
@@ -5119,10 +5149,18 @@ class RoutingBgpNeighborAddressFamilyCapability(Object):
 
     @property
     def graceful_restart(self) -> bool | None:
-        """graceful-restart."""
+        """graceful-restart. Default: ``enabled``."""
     @property
     def orf(self) -> RoutingBgpNeighborAddressFamilyCapabilityOrf | None:
         """orf."""
+
+class RoutingBgpNeighborAddressFamilyCapabilityOrfPrefixList(Word):
+    """The words of ``RoutingBgpNeighborAddressFamilyCapabilityOrf.prefix_list``."""
+
+    BOTH = "both"
+    DISABLED = "disabled"
+    RECEIVE = "receive"
+    SEND = "send"
 
 class RoutingBgpNeighborAddressFamilyCapabilityOrf(Object):
     """net/routing/bgp/neighbor/address-family/capability/orf.
@@ -5131,8 +5169,10 @@ class RoutingBgpNeighborAddressFamilyCapabilityOrf(Object):
     """
 
     @property
-    def prefix_list(self) -> str | None:
-        """prefix-list."""
+    def prefix_list(
+        self,
+    ) -> RoutingBgpNeighborAddressFamilyCapabilityOrfPrefixList | None:
+        """prefix-list. Default: ``disabled``."""
 
 class RoutingBgpNeighborAddressFamilyDefaultOriginateLinks(ObjectLinks):
     """The state of each link of a ``net/routing/bgp/neighbor/address-family/default-originate``."""
@@ -5155,7 +5195,7 @@ class RoutingBgpNeighborAddressFamilyDefaultOriginate(Object):
         """route-map."""
     @property
     def state(self) -> bool | None:
-        """state."""
+        """state. Default: ``disabled``."""
 
 class RoutingBgpNeighborAddressFamilyDistributeListLinks(ObjectLinks):
     """The state of each link of a ``net/routing/bgp/neighbor/address-family/distribute-list``."""
@@ -5183,6 +5223,16 @@ class RoutingBgpNeighborAddressFamilyDistributeList(Object):
     def out(self) -> RoutingAccessList | None:
         """out."""
 
+class RoutingBgpNeighborAddressFamilyFilterListLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/bgp/neighbor/address-family/filter-list``."""
+
+    @property
+    def in_(self) -> Link[RoutingAccessList]:
+        """in."""
+    @property
+    def out(self) -> Link[RoutingAccessList]:
+        """out."""
+
 class RoutingBgpNeighborAddressFamilyFilterList(Object):
     """net/routing/bgp/neighbor/address-family/filter-list.
 
@@ -5190,10 +5240,13 @@ class RoutingBgpNeighborAddressFamilyFilterList(Object):
     """
 
     @property
-    def in_(self) -> str | None:
+    def links(self) -> RoutingBgpNeighborAddressFamilyFilterListLinks:
+        """Each link of the object with its state."""
+    @property
+    def in_(self) -> RoutingAccessList | None:
         """in."""
     @property
-    def out(self) -> str | None:
+    def out(self) -> RoutingAccessList | None:
         """out."""
 
 class RoutingBgpNeighborAddressFamilyMaximumPrefix(Object):
@@ -5203,14 +5256,14 @@ class RoutingBgpNeighborAddressFamilyMaximumPrefix(Object):
     """
 
     @property
-    def threshold(self) -> str | None:
-        """threshold."""
+    def threshold(self) -> int | None:
+        """threshold. Default: ``1``."""
     @property
     def value(self) -> int | None:
-        """value."""
+        """value. Default: ``0``."""
     @property
     def warning_only(self) -> bool | None:
-        """warning-only."""
+        """warning-only. Default: ``enabled``."""
 
 class RoutingBgpNeighborAddressFamilyPrefixListLinks(ObjectLinks):
     """The state of each link of a ``net/routing/bgp/neighbor/address-family/prefix-list``."""
@@ -5347,7 +5400,7 @@ class RoutingBgpPeerGroup(Object):
         """advertisement-interval."""
     @property
     def allow_infinite_hold_time(self) -> bool | None:
-        """allow-infinite-hold-time."""
+        """allow-infinite-hold-time. Default: ``enabled``."""
     @property
     def as_origination_interval(self) -> int | None:
         """as-origination-interval."""
@@ -5356,49 +5409,49 @@ class RoutingBgpPeerGroup(Object):
         """collide-established."""
     @property
     def connect_timer(self) -> int | None:
-        """connect-timer."""
+        """connect-timer. Default: ``0``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
     def ebgp_multihop(self) -> int | None:
-        """ebgp-multihop."""
+        """ebgp-multihop. Default: ``1``."""
     @property
     def enabled(self) -> bool | None:
-        """enabled."""
+        """enabled. Default: ``true``."""
     @property
     def enforce_multihop(self) -> bool | None:
-        """enforce-multihop."""
+        """enforce-multihop. Default: ``disabled``."""
     @property
     def fall_over(self) -> RoutingBgpPeerGroupFallOver | None:
         """fall-over."""
     @property
     def hold_time(self) -> int | None:
-        """hold-time."""
+        """hold-time. Default: ``90``."""
     @property
     def keep_alive(self) -> int | None:
-        """keep-alive."""
+        """keep-alive. Default: ``30``."""
     @property
     def local_as(self) -> int | None:
         """local-as."""
     @property
     def passive(self) -> bool | None:
-        """passive."""
+        """passive. Default: ``disabled``."""
     @property
     def port(self) -> int | None:
-        """port."""
+        """port. Default: ``179``."""
     @property
     def remote_as(self) -> int | None:
         """remote-as."""
     @property
     def restart_time(self) -> int | None:
-        """restart-time."""
+        """restart-time. Default: ``1``."""
     @property
     def update_source(self) -> str | None:
         """update-source."""
     @property
     def version(self) -> int | None:
-        """version."""
+        """version. Default: ``4``."""
     @property
     def address_family(self) -> Mapping[str, RoutingBgpPeerGroupAddressFamily]:
         """address-family."""
@@ -5411,6 +5464,14 @@ class RoutingBgpPeerGroup(Object):
     @property
     def graceful_shutdown(self) -> RoutingBgpPeerGroupGracefulShutdown | None:
         """graceful-shutdown."""
+
+class RoutingBgpPeerGroupAddressFamilySendCommunity(Word):
+    """The words of ``RoutingBgpPeerGroupAddressFamily.send_community``."""
+
+    BOTH = "both"
+    EXTENDED = "extended"
+    NONE = "none"
+    STANDARD = "standard"
 
 class RoutingBgpPeerGroupAddressFamilyLinks(ObjectLinks):
     """The state of each link of a ``net/routing/bgp/peer-group/address-family``."""
@@ -5430,33 +5491,36 @@ class RoutingBgpPeerGroupAddressFamily(Object):
         """Each link of the object with its state."""
     @property
     def activate(self) -> bool | None:
-        """activate."""
+        """activate. Default: ``enabled``."""
     @property
-    def allow_as_in(self) -> str | None:
+    def allow_as_in(self) -> int | None:
         """allow-as-in."""
     @property
     def as_override(self) -> bool | None:
         """as-override."""
     @property
     def next_hop_self(self) -> bool | None:
-        """next-hop-self."""
+        """next-hop-self. Default: ``disabled``."""
     @property
     def remove_private_as(self) -> bool | None:
         """remove-private-as."""
     @property
     def route_reflector_client(self) -> bool | None:
-        """route-reflector-client."""
+        """route-reflector-client. Default: ``disabled``."""
     @property
     def route_server_client(self) -> bool | None:
-        """route-server-client."""
+        """route-server-client. Default: ``disabled``."""
+    @property
+    def send_community(self) -> RoutingBgpPeerGroupAddressFamilySendCommunity | None:
+        """send-community."""
     @property
     def soft_reconfiguration_inbound(self) -> bool | None:
-        """soft-reconfiguration-inbound."""
+        """soft-reconfiguration-inbound. Default: ``disabled``."""
     @property
     def unsuppress_map(self) -> RoutingRouteMap | None:
         """unsuppress-map."""
     @property
-    def weight(self) -> str | None:
+    def weight(self) -> int | None:
         """weight."""
     @property
     def attribute_unchanged(
@@ -5511,10 +5575,18 @@ class RoutingBgpPeerGroupAddressFamilyCapability(Object):
 
     @property
     def graceful_restart(self) -> bool | None:
-        """graceful-restart."""
+        """graceful-restart. Default: ``enabled``."""
     @property
     def orf(self) -> RoutingBgpPeerGroupAddressFamilyCapabilityOrf | None:
         """orf."""
+
+class RoutingBgpPeerGroupAddressFamilyCapabilityOrfPrefixList(Word):
+    """The words of ``RoutingBgpPeerGroupAddressFamilyCapabilityOrf.prefix_list``."""
+
+    BOTH = "both"
+    DISABLED = "disabled"
+    RECEIVE = "receive"
+    SEND = "send"
 
 class RoutingBgpPeerGroupAddressFamilyCapabilityOrf(Object):
     """net/routing/bgp/peer-group/address-family/capability/orf.
@@ -5523,8 +5595,10 @@ class RoutingBgpPeerGroupAddressFamilyCapabilityOrf(Object):
     """
 
     @property
-    def prefix_list(self) -> str | None:
-        """prefix-list."""
+    def prefix_list(
+        self,
+    ) -> RoutingBgpPeerGroupAddressFamilyCapabilityOrfPrefixList | None:
+        """prefix-list. Default: ``disabled``."""
 
 class RoutingBgpPeerGroupAddressFamilyDefaultOriginateLinks(ObjectLinks):
     """The state of each link of a ``net/routing/bgp/peer-group/address-family/default-originate``."""
@@ -5547,7 +5621,7 @@ class RoutingBgpPeerGroupAddressFamilyDefaultOriginate(Object):
         """route-map."""
     @property
     def state(self) -> bool | None:
-        """state."""
+        """state. Default: ``disabled``."""
 
 class RoutingBgpPeerGroupAddressFamilyDistributeListLinks(ObjectLinks):
     """The state of each link of a ``net/routing/bgp/peer-group/address-family/distribute-list``."""
@@ -5575,6 +5649,16 @@ class RoutingBgpPeerGroupAddressFamilyDistributeList(Object):
     def out(self) -> RoutingAccessList | None:
         """out."""
 
+class RoutingBgpPeerGroupAddressFamilyFilterListLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/bgp/peer-group/address-family/filter-list``."""
+
+    @property
+    def in_(self) -> Link[RoutingAccessList]:
+        """in."""
+    @property
+    def out(self) -> Link[RoutingAccessList]:
+        """out."""
+
 class RoutingBgpPeerGroupAddressFamilyFilterList(Object):
     """net/routing/bgp/peer-group/address-family/filter-list.
 
@@ -5582,10 +5666,13 @@ class RoutingBgpPeerGroupAddressFamilyFilterList(Object):
     """
 
     @property
-    def in_(self) -> str | None:
+    def links(self) -> RoutingBgpPeerGroupAddressFamilyFilterListLinks:
+        """Each link of the object with its state."""
+    @property
+    def in_(self) -> RoutingAccessList | None:
         """in."""
     @property
-    def out(self) -> str | None:
+    def out(self) -> RoutingAccessList | None:
         """out."""
 
 class RoutingBgpPeerGroupAddressFamilyMaximumPrefix(Object):
@@ -5595,14 +5682,14 @@ class RoutingBgpPeerGroupAddressFamilyMaximumPrefix(Object):
     """
 
     @property
-    def threshold(self) -> str | None:
-        """threshold."""
+    def threshold(self) -> int | None:
+        """threshold. Default: ``1``."""
     @property
     def value(self) -> int | None:
-        """value."""
+        """value. Default: ``0``."""
     @property
     def warning_only(self) -> bool | None:
-        """warning-only."""
+        """warning-only. Default: ``enabled``."""
 
 class RoutingBgpPeerGroupAddressFamilyPrefixListLinks(ObjectLinks):
     """The state of each link of a ``net/routing/bgp/peer-group/address-family/prefix-list``."""
@@ -5664,10 +5751,10 @@ class RoutingBgpPeerGroupCapability(Object):
 
     @property
     def dynamic(self) -> bool | None:
-        """dynamic."""
+        """dynamic. Default: ``disabled``."""
     @property
     def route_refresh(self) -> bool | None:
-        """route-refresh."""
+        """route-refresh. Default: ``enabled``."""
 
 class RoutingBgpPeerGroupCapabilityNegotiate(Object):
     """net/routing/bgp/peer-group/capability-negotiate.
@@ -5677,13 +5764,13 @@ class RoutingBgpPeerGroupCapabilityNegotiate(Object):
 
     @property
     def override(self) -> bool | None:
-        """override."""
+        """override. Default: ``disabled``."""
     @property
     def state(self) -> bool | None:
-        """state."""
+        """state. Default: ``enabled``."""
     @property
     def strict_match(self) -> bool | None:
-        """strict-match."""
+        """strict-match. Default: ``disabled``."""
 
 class RoutingBgpPeerGroupGracefulShutdown(Object):
     """net/routing/bgp/peer-group/graceful-shutdown.
@@ -5693,10 +5780,10 @@ class RoutingBgpPeerGroupGracefulShutdown(Object):
 
     @property
     def mode(self) -> bool | None:
-        """mode."""
+        """mode. Default: ``disabled``."""
     @property
     def timer(self) -> int | None:
-        """timer."""
+        """timer. Default: ``60``."""
 
 class RoutingCommunityListType(Word):
     """The words of ``RoutingCommunityList.type``."""
@@ -5739,6 +5826,12 @@ class RoutingCommunityList(Object):
     def type(self) -> RoutingCommunityListType | None:
         """type. Default: ``standard``."""
 
+class RoutingCommunityListEntryAction(Word):
+    """The words of ``RoutingCommunityListEntry.action``."""
+
+    DENY = "deny"
+    PERMIT = "permit"
+
 class RoutingCommunityListEntry(Object):
     """net/routing/community-list/entries.
 
@@ -5746,8 +5839,11 @@ class RoutingCommunityListEntry(Object):
     """
 
     @property
-    def action(self) -> str | None:
+    def action(self) -> RoutingCommunityListEntryAction | None:
         """action."""
+    @property
+    def community(self) -> tuple[str, ...] | None:
+        """community."""
     @property
     def regex(self) -> str | None:
         """regex."""
@@ -5869,6 +5965,12 @@ class RoutingExtcommunityList(Object):
     def type(self) -> RoutingExtcommunityListType | None:
         """type. Default: ``standard``."""
 
+class RoutingExtcommunityListEntryAction(Word):
+    """The words of ``RoutingExtcommunityListEntry.action``."""
+
+    DENY = "deny"
+    PERMIT = "permit"
+
 class RoutingExtcommunityListEntry(Object):
     """net/routing/extcommunity-list/entries.
 
@@ -5876,7 +5978,7 @@ class RoutingExtcommunityListEntry(Object):
     """
 
     @property
-    def action(self) -> str | None:
+    def action(self) -> RoutingExtcommunityListEntryAction | None:
         """action."""
     @property
     def regex(self) -> str | None:
@@ -5920,6 +6022,12 @@ class RoutingPrefixList(Object):
     def route_domain(self) -> RouteDomain | None:
         """route-domain."""
 
+class RoutingPrefixListEntryAction(Word):
+    """The words of ``RoutingPrefixListEntry.action``."""
+
+    DENY = "deny"
+    PERMIT = "permit"
+
 class RoutingPrefixListEntry(Object):
     """net/routing/prefix-list/entries.
 
@@ -5927,7 +6035,7 @@ class RoutingPrefixListEntry(Object):
     """
 
     @property
-    def action(self) -> str | None:
+    def action(self) -> RoutingPrefixListEntryAction | None:
         """action."""
     @property
     def prefix(self) -> addresses.Address | None:
@@ -6063,6 +6171,12 @@ class RoutingRouteMap(Object):
     def route_domain(self) -> RouteDomain | None:
         """route-domain."""
 
+class RoutingRouteMapEntryAction(Word):
+    """The words of ``RoutingRouteMapEntry.action``."""
+
+    DENY = "deny"
+    PERMIT = "permit"
+
 class RoutingRouteMapEntry(Object):
     """net/routing/route-map/entries.
 
@@ -6070,7 +6184,7 @@ class RoutingRouteMapEntry(Object):
     """
 
     @property
-    def action(self) -> str | None:
+    def action(self) -> RoutingRouteMapEntryAction | None:
         """action."""
     @property
     def match(self) -> RoutingRouteMapEntryMatch | None:
@@ -6117,8 +6231,8 @@ class RoutingRouteMapEntryMatch(Object):
     def as_path(self) -> RoutingAsPath | None:
         """as-path."""
     @property
-    def metric(self) -> int | None:
-        """metric."""
+    def metric(self) -> int | str | None:
+        """metric. Default: ``unset``."""
     @property
     def origin(self) -> RoutingRouteMapEntryMatchOrigin | None:
         """origin."""
@@ -6126,8 +6240,8 @@ class RoutingRouteMapEntryMatch(Object):
     def route_type(self) -> RoutingRouteMapEntryMatchRouteType | None:
         """route-type."""
     @property
-    def tag(self) -> int | None:
-        """tag."""
+    def tag(self) -> int | str | None:
+        """tag. Default: ``unset``."""
     @property
     def vlan(self) -> TunnelsTunnel | Vlan | VlanGroup | None:
         """vlan."""
@@ -6143,6 +6257,13 @@ class RoutingRouteMapEntryMatch(Object):
     @property
     def ipv6(self) -> RoutingRouteMapEntryMatchIpv6 | None:
         """ipv6."""
+
+class RoutingRouteMapEntryMatchCommunityExactMatch(Word):
+    """The words of ``RoutingRouteMapEntryMatchCommunity.exact_match``."""
+
+    FALSE = "false"
+    TRUE = "true"
+    UNSET = "unset"
 
 class RoutingRouteMapEntryMatchCommunityLinks(ObjectLinks):
     """The state of each link of a ``net/routing/route-map/entries/match/community``."""
@@ -6161,11 +6282,18 @@ class RoutingRouteMapEntryMatchCommunity(Object):
     def links(self) -> RoutingRouteMapEntryMatchCommunityLinks:
         """Each link of the object with its state."""
     @property
-    def exact_match(self) -> str | None:
+    def exact_match(self) -> RoutingRouteMapEntryMatchCommunityExactMatch | None:
         """exact-match."""
     @property
     def list(self) -> RoutingCommunityList | None:
         """list."""
+
+class RoutingRouteMapEntryMatchExtcommunityExactMatch(Word):
+    """The words of ``RoutingRouteMapEntryMatchExtcommunity.exact_match``."""
+
+    FALSE = "false"
+    TRUE = "true"
+    UNSET = "unset"
 
 class RoutingRouteMapEntryMatchExtcommunityLinks(ObjectLinks):
     """The state of each link of a ``net/routing/route-map/entries/match/extcommunity``."""
@@ -6184,7 +6312,7 @@ class RoutingRouteMapEntryMatchExtcommunity(Object):
     def links(self) -> RoutingRouteMapEntryMatchExtcommunityLinks:
         """Each link of the object with its state."""
     @property
-    def exact_match(self) -> str | None:
+    def exact_match(self) -> RoutingRouteMapEntryMatchExtcommunityExactMatch | None:
         """exact-match."""
     @property
     def list(self) -> RoutingExtcommunityList | None:
@@ -6366,6 +6494,13 @@ class RoutingRouteMapEntryMatchIpv6Peer(Object):
     def access_list(self) -> RoutingAccessList | None:
         """access-list."""
 
+class RoutingRouteMapEntrySetAtomicAggregate(Word):
+    """The words of ``RoutingRouteMapEntrySet.atomic_aggregate``."""
+
+    FALSE = "false"
+    TRUE = "true"
+    UNSET = "unset"
+
 class RoutingRouteMapEntrySetLevel(Word):
     """The words of ``RoutingRouteMapEntrySet.level``."""
 
@@ -6392,14 +6527,14 @@ class RoutingRouteMapEntrySet(Object):
     def as_path_prepend(self) -> int | None:
         """as-path-prepend."""
     @property
-    def atomic_aggregate(self) -> str | None:
-        """atomic-aggregate."""
+    def atomic_aggregate(self) -> RoutingRouteMapEntrySetAtomicAggregate | None:
+        """atomic-aggregate. Default: ``unset``."""
     @property
     def level(self) -> RoutingRouteMapEntrySetLevel | None:
         """level."""
     @property
-    def local_preference(self) -> int | None:
-        """local-preference."""
+    def local_preference(self) -> int | str | None:
+        """local-preference. Default: ``unset``."""
     @property
     def origin(self) -> RoutingRouteMapEntrySetOrigin | None:
         """origin."""
@@ -6407,11 +6542,11 @@ class RoutingRouteMapEntrySet(Object):
     def originator_id(self) -> addresses.Address | None:
         """originator-id."""
     @property
-    def tag(self) -> int | None:
-        """tag."""
+    def tag(self) -> int | str | None:
+        """tag. Default: ``unset``."""
     @property
-    def weight(self) -> int | None:
-        """weight."""
+    def weight(self) -> int | str | None:
+        """weight. Default: ``unset``."""
     @property
     def aggregator(self) -> RoutingRouteMapEntrySetAggregator | None:
         """aggregator."""
@@ -6444,8 +6579,29 @@ class RoutingRouteMapEntrySetAggregator(Object):
     def address(self) -> addresses.Address | None:
         """address."""
     @property
-    def as_(self) -> int | None:
-        """as."""
+    def as_(self) -> int | str | None:
+        """as. Default: ``unset``."""
+
+class RoutingRouteMapEntrySetCommunityAdditive(Word):
+    """The words of ``RoutingRouteMapEntrySetCommunity.additive``."""
+
+    FALSE = "false"
+    TRUE = "true"
+    UNSET = "unset"
+
+class RoutingRouteMapEntrySetCommunityExactSet(Word):
+    """The words of ``RoutingRouteMapEntrySetCommunity.exact_set``."""
+
+    FALSE = "false"
+    TRUE = "true"
+    UNSET = "unset"
+
+class RoutingRouteMapEntrySetCommunityLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/route-map/entries/set/community``."""
+
+    @property
+    def list(self) -> Link[RoutingCommunityList]:
+        """list."""
 
 class RoutingRouteMapEntrySetCommunity(Object):
     """net/routing/route-map/entries/set/community.
@@ -6454,13 +6610,19 @@ class RoutingRouteMapEntrySetCommunity(Object):
     """
 
     @property
-    def additive(self) -> str | None:
+    def links(self) -> RoutingRouteMapEntrySetCommunityLinks:
+        """Each link of the object with its state."""
+    @property
+    def additive(self) -> RoutingRouteMapEntrySetCommunityAdditive | None:
         """additive."""
     @property
-    def exact_set(self) -> str | None:
+    def exact_set(self) -> RoutingRouteMapEntrySetCommunityExactSet | None:
         """exact-set."""
     @property
-    def value(self) -> str | None:
+    def list(self) -> RoutingCommunityList | None:
+        """list."""
+    @property
+    def value(self) -> tuple[str, ...] | None:
         """value."""
 
 class RoutingRouteMapEntrySetDampening(Object):
@@ -6471,19 +6633,19 @@ class RoutingRouteMapEntrySetDampening(Object):
 
     @property
     def reachability_half_life(self) -> int | None:
-        """reachability-half-life."""
+        """reachability-half-life. Default: ``15``."""
     @property
     def reuse(self) -> int | None:
-        """reuse."""
+        """reuse. Default: ``750``."""
     @property
     def suppress(self) -> int | None:
-        """suppress."""
+        """suppress. Default: ``2000``."""
     @property
     def suppress_max(self) -> int | None:
-        """suppress-max."""
+        """suppress-max. Default: ``60``."""
     @property
     def unreachability_half_life(self) -> int | None:
-        """unreachability-half-life."""
+        """unreachability-half-life. Default: ``1``."""
 
 class RoutingRouteMapEntrySetExtcommunity(Object):
     """net/routing/route-map/entries/set/extcommunity.
@@ -6492,10 +6654,10 @@ class RoutingRouteMapEntrySetExtcommunity(Object):
     """
 
     @property
-    def rt(self) -> str | None:
+    def rt(self) -> tuple[str, ...] | None:
         """rt."""
     @property
-    def soo(self) -> str | None:
+    def soo(self) -> tuple[str, ...] | None:
         """soo."""
 
 class RoutingRouteMapEntrySetIp(Object):
@@ -6516,7 +6678,7 @@ class RoutingRouteMapEntrySetIpNextHop(Object):
 
     @property
     def address(self) -> addresses.Address | None:
-        """address."""
+        """address. Default: ``255.255.255.255``."""
 
 class RoutingRouteMapEntrySetIpv6(Object):
     """net/routing/route-map/entries/set/ipv6.
@@ -6536,10 +6698,10 @@ class RoutingRouteMapEntrySetIpv6NextHop(Object):
 
     @property
     def address(self) -> addresses.Address | None:
-        """address."""
+        """address. Default: ``ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff``."""
     @property
     def local(self) -> addresses.Address | None:
-        """local."""
+        """local. Default: ``ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff``."""
 
 class RoutingRouteMapEntrySetMetricType(Word):
     """The words of ``RoutingRouteMapEntrySetMetric.type``."""
@@ -6623,7 +6785,7 @@ class Self(Object):
         """description."""
     @property
     def floating(self) -> str | None:
-        """floating."""
+        """floating. The device sets it."""
     @property
     def fw_enforced_policy(self) -> _security.FirewallPolicy | None:
         """fw-enforced-policy."""
@@ -6632,7 +6794,7 @@ class Self(Object):
         """fw-staged-policy."""
     @property
     def inherited_traffic_group(self) -> str | None:
-        """inherited-traffic-group."""
+        """inherited-traffic-group. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -6644,7 +6806,7 @@ class Self(Object):
         """traffic-group."""
     @property
     def unit(self) -> int | None:
-        """unit."""
+        """unit. The device sets it."""
     @property
     def vlan(self) -> TunnelsTunnel | Vlan | VlanGroup | None:
         """vlan."""
@@ -8455,7 +8617,7 @@ class Trunk(Object):
         """bandwidth. Default: ``0``."""
     @property
     def cfg_mbr_count(self) -> int | None:
-        """cfg-mbr-count. Default: ``0``."""
+        """cfg-mbr-count. Default: ``0``. The device sets it."""
     @property
     def description(self) -> str | None:
         """description."""
@@ -8464,7 +8626,7 @@ class Trunk(Object):
         """distribution-hash. Default: ``src-dst-ipport``."""
     @property
     def id(self) -> int | None:
-        """id. Default: ``65535``."""
+        """id. Default: ``65535``. The device sets it."""
     @property
     def lacp(self) -> bool | None:
         """lacp. Default: ``disabled``."""
@@ -8482,7 +8644,7 @@ class Trunk(Object):
         """mac-address."""
     @property
     def media(self) -> str | None:
-        """media. Default: ``none``."""
+        """media. Default: ``none``. The device sets it."""
     @property
     def qinq_ethertype(self) -> str | None:
         """qinq-ethertype. Default: ``0x8100``."""
@@ -8497,7 +8659,7 @@ class Trunk(Object):
         """type. Default: ``normal``."""
     @property
     def working_mbr_count(self) -> int | None:
-        """working-mbr-count. Default: ``0``."""
+        """working-mbr-count. Default: ``0``. The device sets it."""
     @property
     def interfaces(self) -> Links[Interface]:
         """interfaces."""
@@ -9070,13 +9232,13 @@ class TunnelsTunnel(Object):
         """idle-timeout. Default: ``300``."""
     @property
     def if_index(self) -> int | None:
-        """if-index. Default: ``0``."""
+        """if-index. Default: ``0``. The device sets it."""
     @property
     def key(self) -> int | None:
         """key. Default: ``0``."""
     @property
     def local_address(self) -> addresses.Address | None:
-        """local-address."""
+        """local-address. Default: ``any6``."""
     @property
     def mode(self) -> TunnelsTunnelMode | None:
         """mode. Default: ``bidirectional``."""
@@ -9091,13 +9253,13 @@ class TunnelsTunnel(Object):
         """profile."""
     @property
     def remote_address(self) -> addresses.Address | None:
-        """remote-address."""
+        """remote-address. Default: ``any6``."""
     @property
     def secondary_address(self) -> addresses.Address | None:
-        """secondary-address."""
+        """secondary-address. Default: ``any6``."""
     @property
     def tos(self) -> int | str | None:
-        """tos. Default: ``65535``."""
+        """tos. Default: ``preserve``."""
     @property
     def traffic_group(self) -> _cm.TrafficGroup | None:
         """traffic-group."""
@@ -9144,12 +9306,6 @@ class TunnelsTunnelEdit(Edit):
     def idle_timeout(self, value: int) -> None: ...
     def clear_idle_timeout(self) -> None: ...
     @property
-    def if_index(self) -> int | None:
-        """if-index. Default: ``0``."""
-    @if_index.setter
-    def if_index(self, value: int) -> None: ...
-    def clear_if_index(self) -> None: ...
-    @property
     def key(self) -> int | None:
         """key. Default: ``0``."""
     @key.setter
@@ -9157,7 +9313,7 @@ class TunnelsTunnelEdit(Edit):
     def clear_key(self) -> None: ...
     @property
     def local_address(self) -> addresses.Address | None:
-        """local-address."""
+        """local-address. Default: ``any6``."""
     @local_address.setter
     def local_address(self, value: addresses.Address | str) -> None: ...
     def clear_local_address(self) -> None: ...
@@ -9191,19 +9347,19 @@ class TunnelsTunnelEdit(Edit):
     def clear_profile(self) -> None: ...
     @property
     def remote_address(self) -> addresses.Address | None:
-        """remote-address."""
+        """remote-address. Default: ``any6``."""
     @remote_address.setter
     def remote_address(self, value: addresses.Address | str) -> None: ...
     def clear_remote_address(self) -> None: ...
     @property
     def secondary_address(self) -> addresses.Address | None:
-        """secondary-address."""
+        """secondary-address. Default: ``any6``."""
     @secondary_address.setter
     def secondary_address(self, value: addresses.Address | str) -> None: ...
     def clear_secondary_address(self) -> None: ...
     @property
     def tos(self) -> int | str | None:
-        """tos. Default: ``65535``."""
+        """tos. Default: ``preserve``."""
     @tos.setter
     def tos(self, value: int | str) -> None: ...
     def clear_tos(self) -> None: ...
@@ -9489,7 +9645,7 @@ class Vlan(Object):
         """hardware-syncookie. Default: ``disabled``."""
     @property
     def if_index(self) -> int | None:
-        """if-index. Default: ``0``."""
+        """if-index. Default: ``0``. The device sets it."""
     @property
     def learning(self) -> VlanLearning | None:
         """learning. Default: ``enable-forward``."""
@@ -9519,7 +9675,7 @@ class Vlan(Object):
         """dag-adjustment. Default: ``xor-5mid-xor-5low``."""
     @property
     def fwd_mode(self) -> VlanFwdMode | None:
-        """fwd-mode."""
+        """fwd-mode. The device sets it."""
     @property
     def ipv6_prefix_len(self) -> int | None:
         """ipv6-prefix-len. Default: ``128``."""
@@ -9602,7 +9758,7 @@ class VlanGroup(Object):
         """description."""
     @property
     def if_index(self) -> int | None:
-        """if-index. Default: ``0``."""
+        """if-index. Default: ``0``. The device sets it."""
     @property
     def migration_keepalive(self) -> bool | None:
         """migration-keepalive. Default: ``disabled``."""
@@ -10095,9 +10251,11 @@ __all__ = [
     "RouterAdvertisementPrefixLinks",
     "RoutingAccessList",
     "RoutingAccessListEntry",
+    "RoutingAccessListEntryAction",
     "RoutingAccessListLinks",
     "RoutingAsPath",
     "RoutingAsPathEntry",
+    "RoutingAsPathEntryAction",
     "RoutingAsPathLinks",
     "RoutingBfd",
     "RoutingBfdLinks",
@@ -10124,19 +10282,23 @@ __all__ = [
     "RoutingBgpNeighborAddressFamilyAttributeUnchanged",
     "RoutingBgpNeighborAddressFamilyCapability",
     "RoutingBgpNeighborAddressFamilyCapabilityOrf",
+    "RoutingBgpNeighborAddressFamilyCapabilityOrfPrefixList",
     "RoutingBgpNeighborAddressFamilyDefaultOriginate",
     "RoutingBgpNeighborAddressFamilyDefaultOriginateLinks",
     "RoutingBgpNeighborAddressFamilyDistributeList",
     "RoutingBgpNeighborAddressFamilyDistributeListLinks",
     "RoutingBgpNeighborAddressFamilyFilterList",
+    "RoutingBgpNeighborAddressFamilyFilterListLinks",
     "RoutingBgpNeighborAddressFamilyLinks",
     "RoutingBgpNeighborAddressFamilyMaximumPrefix",
     "RoutingBgpNeighborAddressFamilyPrefixList",
     "RoutingBgpNeighborAddressFamilyPrefixListLinks",
     "RoutingBgpNeighborAddressFamilyRouteMap",
     "RoutingBgpNeighborAddressFamilyRouteMapLinks",
+    "RoutingBgpNeighborAddressFamilySendCommunity",
     "RoutingBgpNeighborCapability",
     "RoutingBgpNeighborCapabilityNegotiate",
+    "RoutingBgpNeighborFallOver",
     "RoutingBgpNeighborGracefulShutdown",
     "RoutingBgpNeighborLinks",
     "RoutingBgpNetwork",
@@ -10146,23 +10308,27 @@ __all__ = [
     "RoutingBgpPeerGroupAddressFamilyAttributeUnchanged",
     "RoutingBgpPeerGroupAddressFamilyCapability",
     "RoutingBgpPeerGroupAddressFamilyCapabilityOrf",
+    "RoutingBgpPeerGroupAddressFamilyCapabilityOrfPrefixList",
     "RoutingBgpPeerGroupAddressFamilyDefaultOriginate",
     "RoutingBgpPeerGroupAddressFamilyDefaultOriginateLinks",
     "RoutingBgpPeerGroupAddressFamilyDistributeList",
     "RoutingBgpPeerGroupAddressFamilyDistributeListLinks",
     "RoutingBgpPeerGroupAddressFamilyFilterList",
+    "RoutingBgpPeerGroupAddressFamilyFilterListLinks",
     "RoutingBgpPeerGroupAddressFamilyLinks",
     "RoutingBgpPeerGroupAddressFamilyMaximumPrefix",
     "RoutingBgpPeerGroupAddressFamilyPrefixList",
     "RoutingBgpPeerGroupAddressFamilyPrefixListLinks",
     "RoutingBgpPeerGroupAddressFamilyRouteMap",
     "RoutingBgpPeerGroupAddressFamilyRouteMapLinks",
+    "RoutingBgpPeerGroupAddressFamilySendCommunity",
     "RoutingBgpPeerGroupCapability",
     "RoutingBgpPeerGroupCapabilityNegotiate",
     "RoutingBgpPeerGroupFallOver",
     "RoutingBgpPeerGroupGracefulShutdown",
     "RoutingCommunityList",
     "RoutingCommunityListEntry",
+    "RoutingCommunityListEntryAction",
     "RoutingCommunityListLinks",
     "RoutingCommunityListType",
     "RoutingDebug",
@@ -10172,10 +10338,12 @@ __all__ = [
     "RoutingDebugNsm",
     "RoutingExtcommunityList",
     "RoutingExtcommunityListEntry",
+    "RoutingExtcommunityListEntryAction",
     "RoutingExtcommunityListLinks",
     "RoutingExtcommunityListType",
     "RoutingPrefixList",
     "RoutingPrefixListEntry",
+    "RoutingPrefixListEntryAction",
     "RoutingPrefixListLinks",
     "RoutingProfileBgp",
     "RoutingProfileBgpLinks",
@@ -10184,10 +10352,13 @@ __all__ = [
     "RoutingProfileBgpRfc1771",
     "RoutingRouteMap",
     "RoutingRouteMapEntry",
+    "RoutingRouteMapEntryAction",
     "RoutingRouteMapEntryMatch",
     "RoutingRouteMapEntryMatchCommunity",
+    "RoutingRouteMapEntryMatchCommunityExactMatch",
     "RoutingRouteMapEntryMatchCommunityLinks",
     "RoutingRouteMapEntryMatchExtcommunity",
+    "RoutingRouteMapEntryMatchExtcommunityExactMatch",
     "RoutingRouteMapEntryMatchExtcommunityLinks",
     "RoutingRouteMapEntryMatchIpv4",
     "RoutingRouteMapEntryMatchIpv4Address",
@@ -10208,7 +10379,11 @@ __all__ = [
     "RoutingRouteMapEntryMatchRouteType",
     "RoutingRouteMapEntrySet",
     "RoutingRouteMapEntrySetAggregator",
+    "RoutingRouteMapEntrySetAtomicAggregate",
     "RoutingRouteMapEntrySetCommunity",
+    "RoutingRouteMapEntrySetCommunityAdditive",
+    "RoutingRouteMapEntrySetCommunityExactSet",
+    "RoutingRouteMapEntrySetCommunityLinks",
     "RoutingRouteMapEntrySetDampening",
     "RoutingRouteMapEntrySetExtcommunity",
     "RoutingRouteMapEntrySetIp",

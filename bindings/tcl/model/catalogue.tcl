@@ -6,7 +6,7 @@
 # Each module of the catalogue, and its classes with their kinds. model/kinds.tcl reads it.
 
 namespace eval ::bigip::model {
-    variable catalogue sha256:1b5b9a86a4e1b522d5d55d9a57977f33aae9aa32498969edd176a6e7a372ee99
+    variable catalogue sha256:e1bf574ce8e04e30f3505751ee464f092da8e7544244a2d4cda9bf06ff29e38b
     variable modules {
         access {
             AddressspaceDiscover access/addressspace/discover
@@ -411,6 +411,7 @@ namespace eval ::bigip::model {
             PolicyCustomizationSource apm/policy/customization-source
             PolicyImageFile apm/policy/image-file
             PolicyPolicyItem apm/policy/policy-item
+            PolicyPolicyItemAgent apm/policy/policy-item/agents
             PolicyPolicyItemRule apm/policy/policy-item/rules
             PolicyPsyncData apm/policy/psync-data
             PolicyPsyncDataFile apm/policy/psync-data-file
@@ -812,6 +813,7 @@ namespace eval ::bigip::model {
             MonitorBigip gtm/monitor/bigip
             MonitorBigipLink gtm/monitor/bigip-link
             MonitorExternal gtm/monitor/external
+            MonitorExternalUserDefined gtm/monitor/external/user-defined
             MonitorFirepass gtm/monitor/firepass
             MonitorFtp gtm/monitor/ftp
             MonitorGatewayIcmp gtm/monitor/gateway-icmp
@@ -1101,6 +1103,7 @@ namespace eval ::bigip::model {
             MonitorDiameter ltm/monitor/diameter
             MonitorDns ltm/monitor/dns
             MonitorExternal ltm/monitor/external
+            MonitorExternalUserDefined ltm/monitor/external/user-defined
             MonitorFirepass ltm/monitor/firepass
             MonitorFtp ltm/monitor/ftp
             MonitorGatewayIcmp ltm/monitor/gateway-icmp
@@ -1131,6 +1134,8 @@ namespace eval ::bigip::model {
             MonitorSmtp ltm/monitor/smtp
             MonitorSnmpDca ltm/monitor/snmp-dca
             MonitorSnmpDcaBase ltm/monitor/snmp-dca-base
+            MonitorSnmpDcaBaseUserDefined ltm/monitor/snmp-dca-base/user-defined
+            MonitorSnmpDcaUserDefined ltm/monitor/snmp-dca/user-defined
             MonitorSoap ltm/monitor/soap
             MonitorTcp ltm/monitor/tcp
             MonitorTcpEcho ltm/monitor/tcp-echo

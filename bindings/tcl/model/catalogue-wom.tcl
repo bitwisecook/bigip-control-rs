@@ -22,7 +22,7 @@
         active_codec {active-codec text 1 {} {} 0 {}}
         codec {codec words 1 {} {sdd-v2 sdd-v3} 1 {}}
         description {description text 1 {} {} 0 {}}
-        dictionary_size {dictionary-size integer 1 {} {} 0 {}}
+        dictionary_size {dictionary-size integer 0 {} {} 0 {}}
         disabled {disabled flag 1 {} {} 0 {}}
         disk_cache_size {disk-cache-size integer 1 {} {} 0 {}}
         enabled {enabled flag 1 {} {} 0 {}}
@@ -99,7 +99,7 @@
         allow_routing {allow-routing switch 1 {} {enabled disabled} 1 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         dedup_action {dedup-action words 1 {} {none cache-refresh} 1 {}}
-        dedup_codec {dedup-codec words 1 {} {sdd-v2 sdd-v3} 0 {}}
+        dedup_codec {dedup-codec words 0 {} {sdd-v2 sdd-v3} 0 {}}
         description {description text 1 {} {} 0 {}}
         endpoint {endpoint switch 1 {} {enabled disabled} 1 {}}
         internal_forwarding {internal-forwarding words 1 {} {default disabled enabled} 1 {}}

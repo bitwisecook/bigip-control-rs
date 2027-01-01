@@ -178,7 +178,7 @@ func (o AuthCertLDAP) BindDn() (string, error) { return text(o.node, "bind-dn") 
 // BindPw returns bind-pw. bind-pw.
 func (o AuthCertLDAP) BindPw() (string, error) { return text(o.node, "bind-pw") }
 
-// BindTimeout returns bind-timeout. bind-timeout. Default: 30.
+// BindTimeout returns bind-timeout. bind-timeout. Default: 5.
 func (o AuthCertLDAP) BindTimeout() (int64, error) { return integer(o.node, "bind-timeout") }
 
 // CheckHostAttr returns check-host-attr. check-host-attr. Default: disabled.
@@ -235,7 +235,7 @@ func (o AuthCertLDAP) Scope() (AuthCertLDAPScope, error) {
 // SearchBaseDn returns search-base-dn. search-base-dn.
 func (o AuthCertLDAP) SearchBaseDn() (string, error) { return text(o.node, "search-base-dn") }
 
-// SearchTimeout returns search-timeout. search-timeout. Default: 30.
+// SearchTimeout returns search-timeout. search-timeout. Default: 5.
 func (o AuthCertLDAP) SearchTimeout() (int64, error) { return integer(o.node, "search-timeout") }
 
 // Servers returns servers. servers.
@@ -363,7 +363,7 @@ func (o AuthLDAP) BindDn() (string, error) { return text(o.node, "bind-dn") }
 // BindPw returns bind-pw. bind-pw.
 func (o AuthLDAP) BindPw() (string, error) { return text(o.node, "bind-pw") }
 
-// BindTimeout returns bind-timeout. bind-timeout. Default: 30.
+// BindTimeout returns bind-timeout. bind-timeout. Default: 5.
 func (o AuthLDAP) BindTimeout() (int64, error) { return integer(o.node, "bind-timeout") }
 
 // CheckHostAttr returns check-host-attr. check-host-attr. Default: disabled.
@@ -420,7 +420,7 @@ func (o AuthLDAP) Scope() (AuthLDAPScope, error) { return word[AuthLDAPScope](o.
 // SearchBaseDn returns search-base-dn. search-base-dn.
 func (o AuthLDAP) SearchBaseDn() (string, error) { return text(o.node, "search-base-dn") }
 
-// SearchTimeout returns search-timeout. search-timeout. Default: 30.
+// SearchTimeout returns search-timeout. search-timeout. Default: 5.
 func (o AuthLDAP) SearchTimeout() (int64, error) { return integer(o.node, "search-timeout") }
 
 // Servers returns servers. servers.

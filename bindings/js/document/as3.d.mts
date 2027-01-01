@@ -23698,6 +23698,7 @@ export type GslbPoolAMonitorsDevice =
   | $gtm.MonitorBigip
   | $gtm.MonitorBigipLink
   | $gtm.MonitorExternal
+  | $gtm.MonitorExternalUserDefined
   | $gtm.MonitorFirepass
   | $gtm.MonitorFtp
   | $gtm.MonitorGatewayIcmp
@@ -23784,6 +23785,7 @@ export type PoolMonitorsDevice =
   | $ltm.MonitorDiameter
   | $ltm.MonitorDns
   | $ltm.MonitorExternal
+  | $ltm.MonitorExternalUserDefined
   | $ltm.MonitorFirepass
   | $ltm.MonitorFtp
   | $ltm.MonitorGatewayIcmp
@@ -23814,6 +23816,8 @@ export type PoolMonitorsDevice =
   | $ltm.MonitorSmtp
   | $ltm.MonitorSnmpDca
   | $ltm.MonitorSnmpDcaBase
+  | $ltm.MonitorSnmpDcaBaseUserDefined
+  | $ltm.MonitorSnmpDcaUserDefined
   | $ltm.MonitorSoap
   | $ltm.MonitorTcp
   | $ltm.MonitorTcpEcho

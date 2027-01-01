@@ -284,7 +284,7 @@ extension Wam {
             get throws(BigipErrors.BigipError) { try _link("policy") }
         }
 
-        /// predefined. Default: `no`.
+        /// predefined. Default: `no`. The device sets it.
         public var predefined: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("predefined") }
         }

@@ -354,7 +354,7 @@ impl<'v> AaaActiveDirectoryDomainController<'v> {
         self.0.text("app-service")
     }
 
-    /// ip.
+    /// ip. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -3700,7 +3700,7 @@ impl<'v> AaaRadius<'v> {
         self.0.text("nas-identifier")
     }
 
-    /// nas-ip-address.
+    /// nas-ip-address. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -3708,7 +3708,7 @@ impl<'v> AaaRadius<'v> {
         self.0.address("nas-ip-address")
     }
 
-    /// nas-ipv6-address.
+    /// nas-ipv6-address. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -4548,7 +4548,7 @@ impl<'v> AaaSamlIdpConnector<'v> {
         self.0.text("app-service")
     }
 
-    /// artifact-resolution-service-addr.
+    /// artifact-resolution-service-addr. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -4556,7 +4556,7 @@ impl<'v> AaaSamlIdpConnector<'v> {
         self.0.address("artifact-resolution-service-addr")
     }
 
-    /// artifact-resolution-service-port.
+    /// artifact-resolution-service-port. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -4752,12 +4752,12 @@ impl<'v> AaaSamlIdpConnector<'v> {
         self.0.flag("sign-artifact-resolution-rq")
     }
 
-    /// signature-type. Default: `rsa-sha1`.
+    /// signature-type. Default: `rsa-sha256`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn signature_type(&self) -> Result<Option<AaaSamlIdpConnectorSignatureType>, Error> {
-        self.0.word("signature-type")
+    pub fn signature_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("signature-type")
     }
 
     /// single-logout-binding. Default: `http-post`.
@@ -4830,15 +4830,6 @@ words! {
     AaaSamlIdpConnectorIdentityLocation {
         Attribute = "attribute",
         Subject = "subject",
-    }
-}
-
-words! {
-    /// The words of `signature-type` of `apm/aaa/saml-idp-connector`.
-    AaaSamlIdpConnectorSignatureType {
-        RsaSha1 = "rsa-sha1",
-        RsaSha384 = "rsa-sha384",
-        RsaSha512 = "rsa-sha512",
     }
 }
 
@@ -12221,6 +12212,14 @@ impl<'v> PolicyAgentApiRateLimitingRateLimitingConfig<'v> {
     pub fn rate_limiting_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("rate-limiting-config")
     }
+
+    /// weight. Default: `1`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn weight(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("weight")
+    }
 }
 
 read_kind! {
@@ -14844,7 +14843,7 @@ impl<'v> PolicyAgentKerberos<'v> {
         self.0.text("tm-partition")
     }
 
-    /// request-based-auth. Default: `true`.
+    /// request-based-auth. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -14877,7 +14876,7 @@ impl<'v> PolicyAgentKerberos<'v> {
         self.0.flag("extract-group-sids")
     }
 
-    /// group-sids-sess-var.
+    /// group-sids-sess-var. Default: `session.kerberos.last.groupsids`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -18037,7 +18036,7 @@ impl<'v> PolicyPolicyItem<'v> {
         self.0.text("caption")
     }
 
-    /// Colour. Default: `1`.
+    /// Colour. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -18045,20 +18044,12 @@ impl<'v> PolicyPolicyItem<'v> {
         self.0.integer("color")
     }
 
-    /// Item type. Default: `action`.
+    /// Item type. Default: `entry`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
     pub fn item_type(&self) -> Result<Option<PolicyPolicyItemItemType>, Error> {
         self.0.word("item-type")
-    }
-
-    /// Agents.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn agents(&self) -> Result<Links<'v, Any<'v>>, Error> {
-        self.0.links("agents")
     }
 
     /// app-service.
@@ -18120,12 +18111,22 @@ impl<'v> PolicyPolicyItem<'v> {
     pub fn rules(&self) -> Result<Vec<PolicyPolicyItemRule<'v>>, Error> {
         self.0.block_list("rules")
     }
+
+    /// agents.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn agents(&self) -> Result<BTreeMap<&'v str, PolicyPolicyItemAgent<'v>>, Error> {
+        self.0.block_map("agents")
+    }
 }
 
 words! {
     /// The words of `item-type` of `apm/policy/policy-item`.
     PolicyPolicyItemItemType {
         Action = "action",
+        Ending = "ending",
+        Entry = "entry",
         Last = "last",
         MacroCall = "macro-call",
         TerminalOut = "terminal-out",
@@ -18155,7 +18156,7 @@ impl PolicyPolicyItemEdit<'_> {
 
     /// Sets `color`.
     ///
-    /// Colour. Default: `1`.
+    /// Colour. Default: `0`.
     pub fn set_color(&mut self, value: i64) -> &mut Self {
         self.0.set("color", Value::Integer(value));
         self
@@ -18169,7 +18170,7 @@ impl PolicyPolicyItemEdit<'_> {
 
     /// Sets `item-type`.
     ///
-    /// Item type. Default: `action`.
+    /// Item type. Default: `entry`.
     pub fn set_item_type(&mut self, value: impl Into<PolicyPolicyItemItemType>) -> &mut Self {
         self.0
             .set("item-type", Value::Text(value.into().as_str().into()));
@@ -18179,20 +18180,6 @@ impl PolicyPolicyItemEdit<'_> {
     /// Clears `item-type`.
     pub fn clear_item_type(&mut self) -> &mut Self {
         self.0.clear("item-type");
-        self
-    }
-
-    /// Sets `agents`.
-    ///
-    /// Agents.
-    pub fn set_agents(&mut self, paths: impl IntoIterator<Item = impl AsRef<str>>) -> &mut Self {
-        self.0.set("agents", links(paths));
-        self
-    }
-
-    /// Clears `agents`.
-    pub fn clear_agents(&mut self) -> &mut Self {
-        self.0.clear("agents");
         self
     }
 
@@ -18253,6 +18240,74 @@ impl PolicyPolicyItemEdit<'_> {
     pub fn clear_tm_partition(&mut self) -> &mut Self {
         self.0.clear("tm-partition");
         self
+    }
+}
+
+read_kind! {
+    /// apm/policy/policy-item/agents.
+    ///
+    /// Kind `apm/policy/policy-item/agents`. Access: read.
+    PolicyPolicyItemAgent, "apm/policy/policy-item/agents", Read
+}
+
+impl PolicyPolicyItemAgent<'_> {
+    /// type. Default: `ending-section`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<PolicyPolicyItemAgentType>, Error> {
+        self.0.word("type")
+    }
+}
+
+words! {
+    /// The words of `type` of `apm/policy/policy-item/agents`.
+    PolicyPolicyItemAgentType {
+        EndingSection = "ending-section",
+        AaaActiveDirectory = "aaa-active-directory",
+        AaaClientCert = "aaa-client-cert",
+        AaaCrldp = "aaa-crldp",
+        AaaF5MfaDeviceRegistration = "aaa-f5-mfa-device-registration",
+        AaaF5MfaUserVerification = "aaa-f5-mfa-user-verification",
+        AaaHttp = "aaa-http",
+        AaaIdentity = "aaa-identity",
+        AaaLdap = "aaa-ldap",
+        AaaLocaldb = "aaa-localdb",
+        AaaMadm = "aaa-madm",
+        AaaManagedEndpointNotification = "aaa-managed-endpoint-notification",
+        AaaManagedEndpointQuery = "aaa-managed-endpoint-query",
+        AaaManagedEndpointStatus = "aaa-managed-endpoint-status",
+        AaaNtlm = "aaa-ntlm",
+        AaaOam = "aaa-oam",
+        AaaOauth = "aaa-oauth",
+        AaaOcsp = "aaa-ocsp",
+        AaaRadius = "aaa-radius",
+        AaaRsaAa = "aaa-rsa-aa",
+        AaaSaml = "aaa-saml",
+        AaaSecurid = "aaa-securid",
+        AaaTacacsplus = "aaa-tacacsplus",
+        AcctRadius = "acct-radius",
+        AcctTacacsplus = "acct-tacacsplus",
+        ApiAuthentication = "api-authentication",
+        ApiRateLimiting = "api-rate-limiting",
+        ApiServerSelection = "api-server-selection",
+        ApplicationFilterLookup = "application-filter-lookup",
+        ApplicationLookup = "application-lookup",
+        CategoryLookup = "category-lookup",
+        ClientInformation = "client-information",
+        ConnectivityResource = "connectivity-resource",
+        DecisionBox = "decision-box",
+        DynamicAcl = "dynamic-acl",
+        Email = "email",
+        EndingAbort = "ending-abort",
+        EndingRedirect = "ending-redirect",
+        EndingReject = "ending-reject",
+        EndpointCheckMachineCert = "endpoint-check-machine-cert",
+        EndpointCheckSoftware = "endpoint-check-software",
+        EndpointLinuxCheckFile = "endpoint-linux-check-file",
+        EndpointLinuxCheckProcess = "endpoint-linux-check-process",
+        EndpointMacCheckFile = "endpoint-mac-check-file",
+        EndpointMacCheckprocess = "endpoint-mac-checkprocess",
     }
 }
 
@@ -19457,6 +19512,7 @@ words! {
     ProfileAccessCpcLogLevel {
         Critical = "critical",
         ErrorObject = "error",
+        Info = "info",
         Trace = "trace",
         Warning = "warning",
     }
@@ -19467,6 +19523,7 @@ words! {
     ProfileAccessSamesiteCookieAttrValue {
         Lax = "lax",
         None = "none",
+        Strict = "strict",
     }
 }
 
@@ -20572,7 +20629,7 @@ read_kind! {
 }
 
 impl<'v> ProfileConnectivityClientPolicyAndroidEc<'v> {
-    /// device-lock-complexity.
+    /// device-lock-complexity. Default: `medium`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20582,7 +20639,7 @@ impl<'v> ProfileConnectivityClientPolicyAndroidEc<'v> {
         self.0.word("device-lock-complexity")
     }
 
-    /// device-lock-method.
+    /// device-lock-method. Default: `numeric`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20592,7 +20649,7 @@ impl<'v> ProfileConnectivityClientPolicyAndroidEc<'v> {
         self.0.word("device-lock-method")
     }
 
-    /// enable-mobilesafe.
+    /// enable-mobilesafe. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20600,7 +20657,7 @@ impl<'v> ProfileConnectivityClientPolicyAndroidEc<'v> {
         self.0.flag("enable-mobilesafe")
     }
 
-    /// enforce-device-lock.
+    /// enforce-device-lock. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20608,7 +20665,7 @@ impl<'v> ProfileConnectivityClientPolicyAndroidEc<'v> {
         self.0.flag("enforce-device-lock")
     }
 
-    /// enforce-logon-mode.
+    /// enforce-logon-mode. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20616,7 +20673,7 @@ impl<'v> ProfileConnectivityClientPolicyAndroidEc<'v> {
         self.0.flag("enforce-logon-mode")
     }
 
-    /// logon-mode.
+    /// logon-mode. Default: `native`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20626,7 +20683,7 @@ impl<'v> ProfileConnectivityClientPolicyAndroidEc<'v> {
         self.0.word("logon-mode")
     }
 
-    /// max-inactivity-time.
+    /// max-inactivity-time. Default: `5`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20634,7 +20691,7 @@ impl<'v> ProfileConnectivityClientPolicyAndroidEc<'v> {
         self.0.integer("max-inactivity-time")
     }
 
-    /// min-passcode-length.
+    /// min-passcode-length. Default: `4`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20650,7 +20707,7 @@ impl<'v> ProfileConnectivityClientPolicyAndroidEc<'v> {
         self.0.text("mobilesafe-server")
     }
 
-    /// require-device-auth.
+    /// require-device-auth. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20658,7 +20715,7 @@ impl<'v> ProfileConnectivityClientPolicyAndroidEc<'v> {
         self.0.flag("require-device-auth")
     }
 
-    /// save-password.
+    /// save-password. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20666,7 +20723,7 @@ impl<'v> ProfileConnectivityClientPolicyAndroidEc<'v> {
         self.0.flag("save-password")
     }
 
-    /// save-password-method.
+    /// save-password-method. Default: `disk`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20676,7 +20733,7 @@ impl<'v> ProfileConnectivityClientPolicyAndroidEc<'v> {
         self.0.word("save-password-method")
     }
 
-    /// save-password-timeout.
+    /// save-password-timeout. Default: `240`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20729,7 +20786,7 @@ read_kind! {
 }
 
 impl<'v> ProfileConnectivityClientPolicyAndroidEp<'v> {
-    /// device-lock-method.
+    /// device-lock-method. Default: `numeric`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20739,7 +20796,7 @@ impl<'v> ProfileConnectivityClientPolicyAndroidEp<'v> {
         self.0.word("device-lock-method")
     }
 
-    /// enable-mobilesafe.
+    /// enable-mobilesafe. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20747,7 +20804,7 @@ impl<'v> ProfileConnectivityClientPolicyAndroidEp<'v> {
         self.0.flag("enable-mobilesafe")
     }
 
-    /// enforce-device-lock.
+    /// enforce-device-lock. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20755,7 +20812,7 @@ impl<'v> ProfileConnectivityClientPolicyAndroidEp<'v> {
         self.0.flag("enforce-device-lock")
     }
 
-    /// enforce-logon-mode.
+    /// enforce-logon-mode. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20763,7 +20820,7 @@ impl<'v> ProfileConnectivityClientPolicyAndroidEp<'v> {
         self.0.flag("enforce-logon-mode")
     }
 
-    /// logon-mode.
+    /// logon-mode. Default: `native`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20773,7 +20830,7 @@ impl<'v> ProfileConnectivityClientPolicyAndroidEp<'v> {
         self.0.word("logon-mode")
     }
 
-    /// max-inactivity-time.
+    /// max-inactivity-time. Default: `5`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20781,7 +20838,7 @@ impl<'v> ProfileConnectivityClientPolicyAndroidEp<'v> {
         self.0.integer("max-inactivity-time")
     }
 
-    /// min-passcode-length.
+    /// min-passcode-length. Default: `4`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20797,7 +20854,7 @@ impl<'v> ProfileConnectivityClientPolicyAndroidEp<'v> {
         self.0.text("mobilesafe-server")
     }
 
-    /// save-password.
+    /// save-password. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20805,7 +20862,7 @@ impl<'v> ProfileConnectivityClientPolicyAndroidEp<'v> {
         self.0.flag("save-password")
     }
 
-    /// save-password-method.
+    /// save-password-method. Default: `disk`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20815,7 +20872,7 @@ impl<'v> ProfileConnectivityClientPolicyAndroidEp<'v> {
         self.0.word("save-password-method")
     }
 
-    /// save-password-timeout.
+    /// save-password-timeout. Default: `240`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20858,7 +20915,7 @@ read_kind! {
 }
 
 impl ProfileConnectivityClientPolicyChromeosEc<'_> {
-    /// enforce-logon-mode.
+    /// enforce-logon-mode. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20866,7 +20923,7 @@ impl ProfileConnectivityClientPolicyChromeosEc<'_> {
         self.0.flag("enforce-logon-mode")
     }
 
-    /// logon-mode.
+    /// logon-mode. Default: `native`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20876,7 +20933,7 @@ impl ProfileConnectivityClientPolicyChromeosEc<'_> {
         self.0.word("logon-mode")
     }
 
-    /// save-password.
+    /// save-password. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20884,7 +20941,7 @@ impl ProfileConnectivityClientPolicyChromeosEc<'_> {
         self.0.flag("save-password")
     }
 
-    /// save-password-method.
+    /// save-password-method. Default: `disk`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20894,7 +20951,7 @@ impl ProfileConnectivityClientPolicyChromeosEc<'_> {
         self.0.word("save-password-method")
     }
 
-    /// save-password-timeout.
+    /// save-password-timeout. Default: `240`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20927,7 +20984,7 @@ read_kind! {
 }
 
 impl<'v> ProfileConnectivityClientPolicyEc<'v> {
-    /// component-update.
+    /// component-update. Default: `yes`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20953,7 +21010,7 @@ impl<'v> ProfileConnectivityClientPolicyEc<'v> {
         self.0.list("location-dns")
     }
 
-    /// reuse-winlogon-creds.
+    /// reuse-winlogon-creds. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20961,7 +21018,7 @@ impl<'v> ProfileConnectivityClientPolicyEc<'v> {
         self.0.flag("reuse-winlogon-creds")
     }
 
-    /// reuse-winlogon-session.
+    /// reuse-winlogon-session. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20977,7 +21034,7 @@ impl<'v> ProfileConnectivityClientPolicyEc<'v> {
         self.0.flag("run-logoff-script")
     }
 
-    /// save-password.
+    /// save-password. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20985,7 +21042,7 @@ impl<'v> ProfileConnectivityClientPolicyEc<'v> {
         self.0.flag("save-password")
     }
 
-    /// save-password-method.
+    /// save-password-method. Default: `disk`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -20995,7 +21052,7 @@ impl<'v> ProfileConnectivityClientPolicyEc<'v> {
         self.0.word("save-password-method")
     }
 
-    /// save-password-timeout.
+    /// save-password-timeout. Default: `240`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21003,7 +21060,7 @@ impl<'v> ProfileConnectivityClientPolicyEc<'v> {
         self.0.integer("save-password-timeout")
     }
 
-    /// save-servers-on-exit.
+    /// save-servers-on-exit. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21011,7 +21068,7 @@ impl<'v> ProfileConnectivityClientPolicyEc<'v> {
         self.0.flag("save-servers-on-exit")
     }
 
-    /// warn-before-script-launch.
+    /// warn-before-script-launch. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21045,7 +21102,7 @@ read_kind! {
 }
 
 impl<'v> ProfileConnectivityClientPolicyIosEc<'v> {
-    /// enable-mobilesafe.
+    /// enable-mobilesafe. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21053,7 +21110,7 @@ impl<'v> ProfileConnectivityClientPolicyIosEc<'v> {
         self.0.flag("enable-mobilesafe")
     }
 
-    /// enforce-logon-mode.
+    /// enforce-logon-mode. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21061,7 +21118,7 @@ impl<'v> ProfileConnectivityClientPolicyIosEc<'v> {
         self.0.flag("enforce-logon-mode")
     }
 
-    /// logon-mode.
+    /// logon-mode. Default: `native`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21079,7 +21136,7 @@ impl<'v> ProfileConnectivityClientPolicyIosEc<'v> {
         self.0.text("mobilesafe-server")
     }
 
-    /// require-device-auth.
+    /// require-device-auth. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21087,7 +21144,7 @@ impl<'v> ProfileConnectivityClientPolicyIosEc<'v> {
         self.0.flag("require-device-auth")
     }
 
-    /// save-password.
+    /// save-password. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21095,7 +21152,7 @@ impl<'v> ProfileConnectivityClientPolicyIosEc<'v> {
         self.0.flag("save-password")
     }
 
-    /// save-password-method.
+    /// save-password-method. Default: `disk`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21105,7 +21162,7 @@ impl<'v> ProfileConnectivityClientPolicyIosEc<'v> {
         self.0.word("save-password-method")
     }
 
-    /// save-password-timeout.
+    /// save-password-timeout. Default: `240`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21113,7 +21170,7 @@ impl<'v> ProfileConnectivityClientPolicyIosEc<'v> {
         self.0.integer("save-password-timeout")
     }
 
-    /// vod-disconnect-timeout.
+    /// vod-disconnect-timeout. Default: `2`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21146,7 +21203,7 @@ read_kind! {
 }
 
 impl<'v> ProfileConnectivityClientPolicyIosEp<'v> {
-    /// enable-mobilesafe.
+    /// enable-mobilesafe. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21154,7 +21211,7 @@ impl<'v> ProfileConnectivityClientPolicyIosEp<'v> {
         self.0.flag("enable-mobilesafe")
     }
 
-    /// enforce-logon-mode.
+    /// enforce-logon-mode. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21162,7 +21219,7 @@ impl<'v> ProfileConnectivityClientPolicyIosEp<'v> {
         self.0.flag("enforce-logon-mode")
     }
 
-    /// enforce-pin-lock.
+    /// enforce-pin-lock. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21170,7 +21227,7 @@ impl<'v> ProfileConnectivityClientPolicyIosEp<'v> {
         self.0.flag("enforce-pin-lock")
     }
 
-    /// logon-mode.
+    /// logon-mode. Default: `native`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21180,7 +21237,7 @@ impl<'v> ProfileConnectivityClientPolicyIosEp<'v> {
         self.0.word("logon-mode")
     }
 
-    /// max-grace-period.
+    /// max-grace-period. Default: `2`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21196,7 +21253,7 @@ impl<'v> ProfileConnectivityClientPolicyIosEp<'v> {
         self.0.text("mobilesafe-server")
     }
 
-    /// save-password.
+    /// save-password. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21204,7 +21261,7 @@ impl<'v> ProfileConnectivityClientPolicyIosEp<'v> {
         self.0.flag("save-password")
     }
 
-    /// save-password-method.
+    /// save-password-method. Default: `disk`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21214,7 +21271,7 @@ impl<'v> ProfileConnectivityClientPolicyIosEp<'v> {
         self.0.word("save-password-method")
     }
 
-    /// save-password-timeout.
+    /// save-password-timeout. Default: `240`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21247,7 +21304,7 @@ read_kind! {
 }
 
 impl<'v> ProfileConnectivityClientPolicyMacosEc<'v> {
-    /// component-update.
+    /// component-update. Default: `yes`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21257,7 +21314,7 @@ impl<'v> ProfileConnectivityClientPolicyMacosEc<'v> {
         self.0.word("component-update")
     }
 
-    /// enforce-logon-mode.
+    /// enforce-logon-mode. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21273,7 +21330,7 @@ impl<'v> ProfileConnectivityClientPolicyMacosEc<'v> {
         self.0.list("location-dns")
     }
 
-    /// logon-mode.
+    /// logon-mode. Default: `native`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21283,7 +21340,7 @@ impl<'v> ProfileConnectivityClientPolicyMacosEc<'v> {
         self.0.word("logon-mode")
     }
 
-    /// save-password.
+    /// save-password. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21291,7 +21348,7 @@ impl<'v> ProfileConnectivityClientPolicyMacosEc<'v> {
         self.0.flag("save-password")
     }
 
-    /// save-password-method.
+    /// save-password-method. Default: `disk`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -21301,7 +21358,7 @@ impl<'v> ProfileConnectivityClientPolicyMacosEc<'v> {
         self.0.word("save-password-method")
     }
 
-    /// save-password-timeout.
+    /// save-password-timeout. Default: `240`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -23380,7 +23437,7 @@ read_kind! {
 }
 
 impl<'v> ResourceAppTunnelApp<'v> {
-    /// compression-adaptive.
+    /// compression-adaptive. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -23388,7 +23445,7 @@ impl<'v> ResourceAppTunnelApp<'v> {
         self.0.text("compression-adaptive")
     }
 
-    /// compression-bzip2.
+    /// compression-bzip2. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -23396,7 +23453,7 @@ impl<'v> ResourceAppTunnelApp<'v> {
         self.0.text("compression-bzip2")
     }
 
-    /// compression-deflate.
+    /// compression-deflate. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -23404,7 +23461,7 @@ impl<'v> ResourceAppTunnelApp<'v> {
         self.0.text("compression-deflate")
     }
 
-    /// compression-lzo.
+    /// compression-lzo. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -23412,7 +23469,7 @@ impl<'v> ResourceAppTunnelApp<'v> {
         self.0.text("compression-lzo")
     }
 
-    /// compression-null.
+    /// compression-null. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -23420,7 +23477,7 @@ impl<'v> ResourceAppTunnelApp<'v> {
         self.0.text("compression-null")
     }
 
-    /// deflate-level.
+    /// deflate-level. Default: `1`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -23444,7 +23501,7 @@ impl<'v> ResourceAppTunnelApp<'v> {
         self.0.text("host")
     }
 
-    /// ip.
+    /// ip. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -23452,7 +23509,7 @@ impl<'v> ResourceAppTunnelApp<'v> {
         self.0.address("ip")
     }
 
-    /// local-ip.
+    /// local-ip. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -23476,7 +23533,7 @@ impl<'v> ResourceAppTunnelApp<'v> {
         self.0.integer("order")
     }
 
-    /// os-type.
+    /// os-type. Default: `windows`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -24129,7 +24186,7 @@ impl<'v> ResourceNetworkAccess<'v> {
         self.0.flag("address-space-local-subnets-excluded")
     }
 
-    /// address-space-protect. Default: `false`.
+    /// address-space-protect. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -24213,7 +24270,7 @@ impl<'v> ResourceNetworkAccess<'v> {
         self.0.flag("client-proxy")
     }
 
-    /// client-proxy-address.
+    /// client-proxy-address. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -24253,7 +24310,7 @@ impl<'v> ResourceNetworkAccess<'v> {
         self.0.flag("client-proxy-local-bypass")
     }
 
-    /// client-proxy-port.
+    /// client-proxy-port. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -24353,7 +24410,7 @@ impl<'v> ResourceNetworkAccess<'v> {
         self.0.flag("dns-enforce-search-order")
     }
 
-    /// dns-primary.
+    /// dns-primary. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -24369,7 +24426,7 @@ impl<'v> ResourceNetworkAccess<'v> {
         self.0.flag("dns-register-connection")
     }
 
-    /// dns-secondary.
+    /// dns-secondary. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -24457,7 +24514,7 @@ impl<'v> ResourceNetworkAccess<'v> {
         self.0.list("ipv6-address-space-include-subnet")
     }
 
-    /// ipv6-dns-primary.
+    /// ipv6-dns-primary. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -24465,7 +24522,7 @@ impl<'v> ResourceNetworkAccess<'v> {
         self.0.address("ipv6-dns-primary")
     }
 
-    /// ipv6-dns-secondary.
+    /// ipv6-dns-secondary. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -24651,7 +24708,7 @@ impl<'v> ResourceNetworkAccess<'v> {
         self.0.word("type")
     }
 
-    /// wins-primary.
+    /// wins-primary. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -24659,7 +24716,7 @@ impl<'v> ResourceNetworkAccess<'v> {
         self.0.address("wins-primary")
     }
 
-    /// wins-secondary.
+    /// wins-secondary. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -24766,7 +24823,7 @@ read_kind! {
 }
 
 impl<'v> ResourceNetworkAccessOptimizedApp<'v> {
-    /// compression-adaptive.
+    /// compression-adaptive. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -24774,7 +24831,7 @@ impl<'v> ResourceNetworkAccessOptimizedApp<'v> {
         self.0.text("compression-adaptive")
     }
 
-    /// compression-bzip2.
+    /// compression-bzip2. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -24782,7 +24839,7 @@ impl<'v> ResourceNetworkAccessOptimizedApp<'v> {
         self.0.text("compression-bzip2")
     }
 
-    /// compression-deflate.
+    /// compression-deflate. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -24790,7 +24847,7 @@ impl<'v> ResourceNetworkAccessOptimizedApp<'v> {
         self.0.text("compression-deflate")
     }
 
-    /// compression-lzo.
+    /// compression-lzo. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -24798,7 +24855,7 @@ impl<'v> ResourceNetworkAccessOptimizedApp<'v> {
         self.0.text("compression-lzo")
     }
 
-    /// compression-null.
+    /// compression-null. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -24806,7 +24863,7 @@ impl<'v> ResourceNetworkAccessOptimizedApp<'v> {
         self.0.text("compression-null")
     }
 
-    /// deflate-level.
+    /// deflate-level. Default: `1`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -24830,12 +24887,12 @@ impl<'v> ResourceNetworkAccessOptimizedApp<'v> {
         self.0.text("port-range")
     }
 
-    /// subnet.
+    /// subnet. Default: `::/0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn subnet(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("subnet")
+    pub fn subnet(&self) -> Result<Option<Network>, Error> {
+        self.0.network("subnet")
     }
 }
 
@@ -25020,7 +25077,7 @@ impl<'v> ResourcePortalAccess<'v> {
         self.0.text("proxy-host")
     }
 
-    /// proxy-port.
+    /// proxy-port. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -25111,7 +25168,7 @@ impl<'v> ResourcePortalAccessItem<'v> {
         self.0.word("compression-type")
     }
 
-    /// home-tab.
+    /// home-tab. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -25127,7 +25184,7 @@ impl<'v> ResourcePortalAccessItem<'v> {
         self.0.text("host")
     }
 
-    /// link-type.
+    /// link-type. Default: `uri`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -25175,7 +25232,7 @@ impl<'v> ResourcePortalAccessItem<'v> {
         self.0.word("scheme")
     }
 
-    /// session-timeout.
+    /// session-timeout. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -25183,7 +25240,7 @@ impl<'v> ResourcePortalAccessItem<'v> {
         self.0.flag("session-timeout")
     }
 
-    /// session-update.
+    /// session-update. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -26886,7 +26943,7 @@ impl<'v> ResourceWebtop<'v> {
         self.0.flag("show-search")
     }
 
-    /// show-url-entry-field. Default: `true`.
+    /// show-url-entry-field. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -30395,7 +30452,7 @@ impl<'v> SsoSamlSpConnector<'v> {
         self.0.text("sign-artifact-resolution-rq")
     }
 
-    /// signature-type. Default: `rsa-sha1`.
+    /// signature-type. Default: `rsa-sha256`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.

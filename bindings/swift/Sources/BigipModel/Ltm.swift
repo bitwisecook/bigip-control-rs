@@ -172,6 +172,7 @@ public enum Ltm {
         MonitorDiameter.self,
         MonitorDns.self,
         MonitorExternal.self,
+        MonitorExternalUserDefined.self,
         MonitorFirepass.self,
         MonitorFtp.self,
         MonitorGatewayIcmp.self,
@@ -202,6 +203,8 @@ public enum Ltm {
         MonitorSmtp.self,
         MonitorSnmpDca.self,
         MonitorSnmpDcaBase.self,
+        MonitorSnmpDcaBaseUserDefined.self,
+        MonitorSnmpDcaUserDefined.self,
         MonitorSoap.self,
         MonitorTcp.self,
         MonitorTcpEcho.self,
@@ -976,7 +979,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _text("bind-pw") }
         }
 
-        /// bind-timeout. Default: `30`.
+        /// bind-timeout. Default: `5`.
         public var bindTimeout: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("bind-timeout") }
         }
@@ -1061,7 +1064,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _text("search-base-dn") }
         }
 
-        /// search-timeout. Default: `30`.
+        /// search-timeout. Default: `5`.
         public var searchTimeout: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("search-timeout") }
         }
@@ -2996,7 +2999,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
-        /// progress-status. Default: `none`.
+        /// progress-status. Default: `none`. The device sets it.
         public var progressStatus: ProgressStatus? {
             get throws(BigipErrors.BigipError) { try _word("progress-status") }
         }
@@ -11981,8 +11984,29 @@ extension Ltm {
         }
 
         /// user-defined.
-        public var userDefined: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("user-defined") }
+        public var userDefined: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("user-defined") }
+        }
+    }
+
+    /// ltm/monitor/external/user-defined.
+    ///
+    /// Kind `ltm/monitor/external/user-defined`. Access: read.
+    public struct MonitorExternalUserDefined: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/monitor/external/user-defined"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
         }
     }
 
@@ -15685,8 +15709,8 @@ extension Ltm {
         }
 
         /// user-defined.
-        public var userDefined: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("user-defined") }
+        public var userDefined: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("user-defined") }
         }
 
         /// version.
@@ -15809,8 +15833,8 @@ extension Ltm {
         }
 
         /// user-defined.
-        public var userDefined: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("user-defined") }
+        public var userDefined: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("user-defined") }
         }
 
         /// version.
@@ -15821,6 +15845,48 @@ extension Ltm {
         /// cpu-coefficient.
         public var cpuCoefficient: BigipModel.NumberOrWord? {
             get throws(BigipErrors.BigipError) { try _number("cpu-coefficient") }
+        }
+    }
+
+    /// ltm/monitor/snmp-dca-base/user-defined.
+    ///
+    /// Kind `ltm/monitor/snmp-dca-base/user-defined`. Access: read.
+    public struct MonitorSnmpDcaBaseUserDefined: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/monitor/snmp-dca-base/user-defined"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+    }
+
+    /// ltm/monitor/snmp-dca/user-defined.
+    ///
+    /// Kind `ltm/monitor/snmp-dca/user-defined`. Access: read.
+    public struct MonitorSnmpDcaUserDefined: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "ltm/monitor/snmp-dca/user-defined"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
         }
     }
 
@@ -19630,7 +19696,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
-        /// ordinal.
+        /// ordinal. Default: `0`.
         public var ordinal: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("ordinal") }
         }
@@ -19731,7 +19797,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _link("clone-pool") }
         }
 
-        /// code.
+        /// code. Default: `0`.
         public var code: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("code") }
         }
@@ -19806,7 +19872,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _text("expiry") }
         }
 
-        /// expiry-secs.
+        /// expiry-secs. Default: `0`.
         public var expirySecs: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("expiry-secs") }
         }
@@ -19931,7 +19997,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _flag("l7dos") }
         }
 
-        /// length.
+        /// length. Default: `0`.
         public var length: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("length") }
         }
@@ -19981,7 +20047,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _address("node") }
         }
 
-        /// offset.
+        /// offset. Default: `0`.
         public var offset: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("offset") }
         }
@@ -20026,7 +20092,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _link("pool") }
         }
 
-        /// port.
+        /// port. Default: `0`.
         public var port: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("port") }
         }
@@ -20171,7 +20237,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _flag("ssl-session-id") }
         }
 
-        /// status.
+        /// status. Default: `0`.
         public var status: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("status") }
         }
@@ -20191,7 +20257,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _text("text") }
         }
 
-        /// timeout.
+        /// timeout. Default: `0`.
         public var timeout: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("timeout") }
         }
@@ -20231,7 +20297,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _link("vlan") }
         }
 
-        /// vlan-id.
+        /// vlan-id. Default: `0`.
         public var vlanId: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("vlan-id") }
         }
@@ -20532,7 +20598,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _flag("http-version") }
         }
 
-        /// index.
+        /// index. Default: `0`.
         public var index: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("index") }
         }
@@ -23675,8 +23741,13 @@ extension Ltm {
         }
 
         /// crl.
-        public var crl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("crl") }
+        public var crl: BigipModel.Sys.CryptoCertValidatorCrl? {
+            get throws(BigipErrors.BigipError) { try crlLink?.target }
+        }
+
+        /// The link of `crl`, with the name of its target. It does not follow the link.
+        public var crlLink: BigipModel.Link<BigipModel.Sys.CryptoCertValidatorCrl>? {
+            get throws(BigipErrors.BigipError) { try _link("crl") }
         }
 
         /// cert-key-chain.
@@ -33779,7 +33850,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _integer("cache-error-timeout") }
         }
 
-        /// cache-timeout. Default: `-1`.
+        /// cache-timeout. Default: `indefinite`.
         public var cacheTimeout: BigipModel.NumberOrWord? {
             get throws(BigipErrors.BigipError) { try _number("cache-timeout") }
         }
@@ -33864,7 +33935,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _integer("status-age") }
         }
 
-        /// strict-resp-cert-check. Default: `disabled`.
+        /// strict-resp-cert-check. Default: `enabled`.
         public var strictRespCertCheck: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("strict-resp-cert-check") }
         }
@@ -42107,7 +42178,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _text("inherited-traffic-group") }
         }
 
-        /// ip-idle-timeout. Default: `-1`.
+        /// ip-idle-timeout. Default: `indefinite`.
         public var ipIdleTimeout: BigipModel.NumberOrWord? {
             get throws(BigipErrors.BigipError) { try _number("ip-idle-timeout") }
         }
@@ -42122,12 +42193,12 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
-        /// tcp-idle-timeout. Default: `-1`.
+        /// tcp-idle-timeout. Default: `indefinite`.
         public var tcpIdleTimeout: BigipModel.NumberOrWord? {
             get throws(BigipErrors.BigipError) { try _number("tcp-idle-timeout") }
         }
 
-        /// traffic-acceleration-status. Default: `none`.
+        /// traffic-acceleration-status. Default: `none`. The device sets it.
         public var trafficAccelerationStatus: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("traffic-acceleration-status") }
         }
@@ -42137,12 +42208,12 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _linkOrWord("traffic-group") }
         }
 
-        /// udp-idle-timeout. Default: `-1`.
+        /// udp-idle-timeout. Default: `indefinite`.
         public var udpIdleTimeout: BigipModel.NumberOrWord? {
             get throws(BigipErrors.BigipError) { try _number("udp-idle-timeout") }
         }
 
-        /// unit. Default: `1`.
+        /// unit. Default: `1`. The device sets it.
         public var unit: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("unit") }
         }
@@ -42255,7 +42326,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
-        /// traffic-acceleration-status. Default: `none`.
+        /// traffic-acceleration-status. Default: `none`. The device sets it.
         public var trafficAccelerationStatus: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("traffic-acceleration-status") }
         }
@@ -43336,7 +43407,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _texts("app-cloud-security-services") }
         }
 
-        /// auto-discovery.
+        /// auto-discovery. Default: `disabled`.
         public var autoDiscovery: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("auto-discovery") }
         }
@@ -44112,7 +44183,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _flag("enabled") }
         }
 
-        /// floating. Default: `enabled`.
+        /// floating. Default: `enabled`. The device sets it.
         public var floating: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("floating") }
         }
@@ -44122,7 +44193,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _word("icmp-echo") }
         }
 
-        /// inherited-traffic-group.
+        /// inherited-traffic-group. The device sets it.
         public var inheritedTrafficGroup: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("inherited-traffic-group") }
         }
@@ -44167,7 +44238,7 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _link("traffic-group") }
         }
 
-        /// unit. Default: `1`.
+        /// unit. Default: `1`. The device sets it.
         public var unit: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("unit") }
         }

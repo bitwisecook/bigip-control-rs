@@ -518,7 +518,7 @@ func (o LTMAuthLDAP) BindDn() (string, error) { return text(o.node, "bind-dn") }
 // BindPw returns bind-pw. bind-pw.
 func (o LTMAuthLDAP) BindPw() (string, error) { return text(o.node, "bind-pw") }
 
-// BindTimeout returns bind-timeout. bind-timeout. Default: 30.
+// BindTimeout returns bind-timeout. bind-timeout. Default: 5.
 func (o LTMAuthLDAP) BindTimeout() (int64, error) { return integer(o.node, "bind-timeout") }
 
 // CheckHostAttr returns check-host-attr. check-host-attr. Default: disabled.
@@ -577,7 +577,7 @@ func (o LTMAuthLDAP) Scope() (LTMAuthLDAPScope, error) {
 // SearchBaseDn returns search-base-dn. search-base-dn.
 func (o LTMAuthLDAP) SearchBaseDn() (string, error) { return text(o.node, "search-base-dn") }
 
-// SearchTimeout returns search-timeout. search-timeout. Default: 30.
+// SearchTimeout returns search-timeout. search-timeout. Default: 5.
 func (o LTMAuthLDAP) SearchTimeout() (int64, error) { return integer(o.node, "search-timeout") }
 
 // Servers returns servers. servers.
@@ -2114,7 +2114,7 @@ func (o LTMClassificationSignatureDefinition) TmPartition() (AuthPartition, erro
 	return o.TmPartitionLink().Get()
 }
 
-// ProgressStatus returns progress-status. progress-status. Default: none.
+// ProgressStatus returns progress-status. progress-status. Default: none. The device sets it.
 func (o LTMClassificationSignatureDefinition) ProgressStatus() (LTMClassificationSignatureDefinitionProgressStatus, error) {
 	return word[LTMClassificationSignatureDefinitionProgressStatus](o.node, "progress-status")
 }
@@ -10054,9 +10054,28 @@ func (o LTMMonitorExternal) Timeout() (int64, error) { return integer(o.node, "t
 func (o LTMMonitorExternal) UpInterval() (int64, error) { return integer(o.node, "up-interval") }
 
 // UserDefined returns user-defined. user-defined.
-func (o LTMMonitorExternal) UserDefined() ([]string, error) {
-	return list(o.node, "user-defined", asWord[string])
+func (o LTMMonitorExternal) UserDefined() (string, error) { return text(o.node, "user-defined") }
+
+// LTMMonitorExternalUserDefined is an object of the kind ltm/monitor/external/user-defined.
+//
+// ltm/monitor/external/user-defined.
+//
+// Kind ltm/monitor/external/user-defined. Access: read.
+type LTMMonitorExternalUserDefined struct{ node }
+
+// KindLTMMonitorExternalUserDefined is the kind of [LTMMonitorExternalUserDefined], for a load.
+const KindLTMMonitorExternalUserDefined = "ltm/monitor/external/user-defined"
+
+// Kind returns ltm/monitor/external/user-defined.
+func (LTMMonitorExternalUserDefined) Kind() string { return KindLTMMonitorExternalUserDefined }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMMonitorExternalUserDefined) Ref() Ref[LTMMonitorExternalUserDefined] {
+	return Ref[LTMMonitorExternalUserDefined]{o.NativeKey()}
 }
+
+// Value returns value. value.
+func (o LTMMonitorExternalUserDefined) Value() (string, error) { return text(o.node, "value") }
 
 // LTMMonitorFirepass is an object of the kind ltm/monitor/firepass.
 //
@@ -12799,9 +12818,7 @@ func (o LTMMonitorSNMPDca) TimeUntilUp() (int64, error) { return integer(o.node,
 func (o LTMMonitorSNMPDca) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // UserDefined returns user-defined. user-defined.
-func (o LTMMonitorSNMPDca) UserDefined() ([]string, error) {
-	return list(o.node, "user-defined", asWord[string])
-}
+func (o LTMMonitorSNMPDca) UserDefined() (string, error) { return text(o.node, "user-defined") }
 
 // Version returns version. version.
 func (o LTMMonitorSNMPDca) Version() (Number, error) { return number(o.node, "version") }
@@ -12871,9 +12888,7 @@ func (o LTMMonitorSNMPDcaBase) TimeUntilUp() (int64, error) { return integer(o.n
 func (o LTMMonitorSNMPDcaBase) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // UserDefined returns user-defined. user-defined.
-func (o LTMMonitorSNMPDcaBase) UserDefined() ([]string, error) {
-	return list(o.node, "user-defined", asWord[string])
-}
+func (o LTMMonitorSNMPDcaBase) UserDefined() (string, error) { return text(o.node, "user-defined") }
 
 // Version returns version. version.
 func (o LTMMonitorSNMPDcaBase) Version() (Number, error) { return number(o.node, "version") }
@@ -12882,6 +12897,48 @@ func (o LTMMonitorSNMPDcaBase) Version() (Number, error) { return number(o.node,
 func (o LTMMonitorSNMPDcaBase) CPUCoefficient() (Number, error) {
 	return number(o.node, "cpu-coefficient")
 }
+
+// LTMMonitorSNMPDcaBaseUserDefined is an object of the kind ltm/monitor/snmp-dca-base/user-defined.
+//
+// ltm/monitor/snmp-dca-base/user-defined.
+//
+// Kind ltm/monitor/snmp-dca-base/user-defined. Access: read.
+type LTMMonitorSNMPDcaBaseUserDefined struct{ node }
+
+// KindLTMMonitorSNMPDcaBaseUserDefined is the kind of [LTMMonitorSNMPDcaBaseUserDefined], for a load.
+const KindLTMMonitorSNMPDcaBaseUserDefined = "ltm/monitor/snmp-dca-base/user-defined"
+
+// Kind returns ltm/monitor/snmp-dca-base/user-defined.
+func (LTMMonitorSNMPDcaBaseUserDefined) Kind() string { return KindLTMMonitorSNMPDcaBaseUserDefined }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMMonitorSNMPDcaBaseUserDefined) Ref() Ref[LTMMonitorSNMPDcaBaseUserDefined] {
+	return Ref[LTMMonitorSNMPDcaBaseUserDefined]{o.NativeKey()}
+}
+
+// Value returns value. value.
+func (o LTMMonitorSNMPDcaBaseUserDefined) Value() (string, error) { return text(o.node, "value") }
+
+// LTMMonitorSNMPDcaUserDefined is an object of the kind ltm/monitor/snmp-dca/user-defined.
+//
+// ltm/monitor/snmp-dca/user-defined.
+//
+// Kind ltm/monitor/snmp-dca/user-defined. Access: read.
+type LTMMonitorSNMPDcaUserDefined struct{ node }
+
+// KindLTMMonitorSNMPDcaUserDefined is the kind of [LTMMonitorSNMPDcaUserDefined], for a load.
+const KindLTMMonitorSNMPDcaUserDefined = "ltm/monitor/snmp-dca/user-defined"
+
+// Kind returns ltm/monitor/snmp-dca/user-defined.
+func (LTMMonitorSNMPDcaUserDefined) Kind() string { return KindLTMMonitorSNMPDcaUserDefined }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o LTMMonitorSNMPDcaUserDefined) Ref() Ref[LTMMonitorSNMPDcaUserDefined] {
+	return Ref[LTMMonitorSNMPDcaUserDefined]{o.NativeKey()}
+}
+
+// Value returns value. value.
+func (o LTMMonitorSNMPDcaUserDefined) Value() (string, error) { return text(o.node, "value") }
 
 // LTMMonitorSoapParameterType is a word of the method ParameterType of [LTMMonitorSoap]. A device of a later version
 // can give another word.
@@ -15947,7 +16004,7 @@ func (o LTMPolicyRule) AppService() (SysApplicationService, error) { return o.Ap
 // Description returns description. description.
 func (o LTMPolicyRule) Description() (string, error) { return text(o.node, "description") }
 
-// Ordinal returns ordinal. ordinal.
+// Ordinal returns ordinal. ordinal. Default: 0.
 func (o LTMPolicyRule) Ordinal() (int64, error) { return integer(o.node, "ordinal") }
 
 // Actions returns the parts actions. actions.
@@ -16028,7 +16085,7 @@ func (o LTMPolicyRuleAction) ClonePoolLink() Link[LTMPool] {
 // ClonePool follows the link clone-pool. clone-pool.
 func (o LTMPolicyRuleAction) ClonePool() (LTMPool, error) { return o.ClonePoolLink().Get() }
 
-// Code returns code. code.
+// Code returns code. code. Default: 0.
 func (o LTMPolicyRuleAction) Code() (int64, error) { return integer(o.node, "code") }
 
 // Compress returns compress. compress.
@@ -16075,7 +16132,7 @@ func (o LTMPolicyRuleAction) Enable() (bool, error) { return flag(o.node, "enabl
 // Expiry returns expiry. expiry.
 func (o LTMPolicyRuleAction) Expiry() (string, error) { return text(o.node, "expiry") }
 
-// ExpirySecs returns expiry-secs. expiry-secs.
+// ExpirySecs returns expiry-secs. expiry-secs. Default: 0.
 func (o LTMPolicyRuleAction) ExpirySecs() (int64, error) { return integer(o.node, "expiry-secs") }
 
 // Expression returns expression. expression.
@@ -16154,7 +16211,7 @@ func (o LTMPolicyRuleAction) Key() (string, error) { return text(o.node, "key") 
 // L7dos returns l7dos. l7dos.
 func (o LTMPolicyRuleAction) L7dos() (bool, error) { return flag(o.node, "l7dos") }
 
-// Length returns length. length.
+// Length returns length. length. Default: 0.
 func (o LTMPolicyRuleAction) Length() (int64, error) { return integer(o.node, "length") }
 
 // Location returns location. location.
@@ -16184,7 +16241,7 @@ func (o LTMPolicyRuleAction) Nexthop() (model.Address, error) { return address(o
 // Node returns node. node.
 func (o LTMPolicyRuleAction) Node() (model.Address, error) { return address(o.node, "node") }
 
-// Offset returns offset. offset.
+// Offset returns offset. offset. Default: 0.
 func (o LTMPolicyRuleAction) Offset() (int64, error) { return integer(o.node, "offset") }
 
 // Path returns path. path.
@@ -16211,7 +16268,7 @@ func (o LTMPolicyRuleAction) PoolLink() Link[LTMPool] { return linkOf[LTMPool](o
 // Pool follows the link pool. pool.
 func (o LTMPolicyRuleAction) Pool() (LTMPool, error) { return o.PoolLink().Get() }
 
-// Port returns port. port.
+// Port returns port. port. Default: 0.
 func (o LTMPolicyRuleAction) Port() (int64, error) { return integer(o.node, "port") }
 
 // Priority returns priority. priority.
@@ -16304,7 +16361,7 @@ func (o LTMPolicyRuleAction) SSLServerHello() (bool, error) { return flag(o.node
 // SSLSessionID returns ssl-session-id. ssl-session-id.
 func (o LTMPolicyRuleAction) SSLSessionID() (bool, error) { return flag(o.node, "ssl-session-id") }
 
-// Status returns status. status.
+// Status returns status. status. Default: 0.
 func (o LTMPolicyRuleAction) Status() (int64, error) { return integer(o.node, "status") }
 
 // Tcl returns tcl. tcl.
@@ -16316,7 +16373,7 @@ func (o LTMPolicyRuleAction) TCPNagle() (bool, error) { return flag(o.node, "tcp
 // Text returns text. text.
 func (o LTMPolicyRuleAction) Text() (string, error) { return text(o.node, "text") }
 
-// Timeout returns timeout. timeout.
+// Timeout returns timeout. timeout. Default: 0.
 func (o LTMPolicyRuleAction) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
 // Uie returns uie. uie.
@@ -16342,7 +16399,7 @@ func (o LTMPolicyRuleAction) VLANLink() Link[Object] { return linkOf[Object](o.n
 // VLAN follows the link vlan. vlan.
 func (o LTMPolicyRuleAction) VLAN() (Object, error) { return o.VLANLink().Get() }
 
-// VLANID returns vlan-id. vlan-id.
+// VLANID returns vlan-id. vlan-id. Default: 0.
 func (o LTMPolicyRuleAction) VLANID() (int64, error) { return integer(o.node, "vlan-id") }
 
 // Wam returns wam. wam.
@@ -16547,7 +16604,7 @@ func (o LTMPolicyRuleCondition) HTTPUserAgent() (bool, error) { return flag(o.no
 // HTTPVersion returns http-version. http-version.
 func (o LTMPolicyRuleCondition) HTTPVersion() (bool, error) { return flag(o.node, "http-version") }
 
-// Index returns index. index.
+// Index returns index. index. Default: 0.
 func (o LTMPolicyRuleCondition) Index() (int64, error) { return integer(o.node, "index") }
 
 // Internal returns internal. internal.
@@ -19539,8 +19596,13 @@ func (o LTMProfileClientSSL) C3dOCSPLink() Link[Object] { return linkOf[Object](
 // C3dOCSP follows the link c3d-ocsp. c3d-ocsp.
 func (o LTMProfileClientSSL) C3dOCSP() (Object, error) { return o.C3dOCSPLink().Get() }
 
-// CRL returns crl. crl.
-func (o LTMProfileClientSSL) CRL() (string, error) { return text(o.node, "crl") }
+// CRLLink returns the link of [LTMProfileClientSSL.CRL] with its state.
+func (o LTMProfileClientSSL) CRLLink() Link[SysCryptoCertValidatorCRL] {
+	return linkOf[SysCryptoCertValidatorCRL](o.node, "crl")
+}
+
+// CRL follows the link crl. crl.
+func (o LTMProfileClientSSL) CRL() (SysCryptoCertValidatorCRL, error) { return o.CRLLink().Get() }
 
 // CertKeyChain returns the parts cert-key-chain. cert-key-chain.
 func (o LTMProfileClientSSL) CertKeyChain() (Parts[LTMProfileClientSSLCertKeyChain], error) {
@@ -28108,7 +28170,7 @@ func (o LTMProfileOCSPStaplingParams) CacheErrorTimeout() (int64, error) {
 	return integer(o.node, "cache-error-timeout")
 }
 
-// CacheTimeout returns cache-timeout. cache-timeout. Default: -1.
+// CacheTimeout returns cache-timeout. cache-timeout. Default: indefinite.
 func (o LTMProfileOCSPStaplingParams) CacheTimeout() (Number, error) {
 	return number(o.node, "cache-timeout")
 }
@@ -28193,7 +28255,7 @@ func (o LTMProfileOCSPStaplingParams) StatusAge() (int64, error) {
 	return integer(o.node, "status-age")
 }
 
-// StrictRespCertCheck returns strict-resp-cert-check. strict-resp-cert-check. Default: disabled.
+// StrictRespCertCheck returns strict-resp-cert-check. strict-resp-cert-check. Default: enabled.
 func (o LTMProfileOCSPStaplingParams) StrictRespCertCheck() (bool, error) {
 	return flag(o.node, "strict-resp-cert-check")
 }
@@ -36137,7 +36199,7 @@ func (o LTMSNATTranslation) InheritedTrafficGroup() (string, error) {
 	return text(o.node, "inherited-traffic-group")
 }
 
-// IPIdleTimeout returns ip-idle-timeout. ip-idle-timeout. Default: -1.
+// IPIdleTimeout returns ip-idle-timeout. ip-idle-timeout. Default: indefinite.
 func (o LTMSNATTranslation) IPIdleTimeout() (Number, error) { return number(o.node, "ip-idle-timeout") }
 
 // TmPartitionLink returns the link of [LTMSNATTranslation.TmPartition] with its state.
@@ -36148,12 +36210,12 @@ func (o LTMSNATTranslation) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o LTMSNATTranslation) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
-// TCPIdleTimeout returns tcp-idle-timeout. tcp-idle-timeout. Default: -1.
+// TCPIdleTimeout returns tcp-idle-timeout. tcp-idle-timeout. Default: indefinite.
 func (o LTMSNATTranslation) TCPIdleTimeout() (Number, error) {
 	return number(o.node, "tcp-idle-timeout")
 }
 
-// TrafficAccelerationStatus returns traffic-acceleration-status. traffic-acceleration-status. Default: none.
+// TrafficAccelerationStatus returns traffic-acceleration-status. traffic-acceleration-status. Default: none. The device sets it.
 func (o LTMSNATTranslation) TrafficAccelerationStatus() (string, error) {
 	return text(o.node, "traffic-acceleration-status")
 }
@@ -36168,12 +36230,12 @@ func (o LTMSNATTranslation) TrafficGroup() (LinkOrWord[CmTrafficGroup], error) {
 	return linkOrWord[CmTrafficGroup](o.node, "traffic-group")
 }
 
-// UDPIdleTimeout returns udp-idle-timeout. udp-idle-timeout. Default: -1.
+// UDPIdleTimeout returns udp-idle-timeout. udp-idle-timeout. Default: indefinite.
 func (o LTMSNATTranslation) UDPIdleTimeout() (Number, error) {
 	return number(o.node, "udp-idle-timeout")
 }
 
-// Unit returns unit. unit. Default: 1.
+// Unit returns unit. unit. Default: 1. The device sets it.
 func (o LTMSNATTranslation) Unit() (int64, error) { return integer(o.node, "unit") }
 
 // LTMSNATMetadata is an object of the kind ltm/snat/metadata.
@@ -36268,7 +36330,7 @@ func (o LTMSnatpool) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o LTMSnatpool) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
-// TrafficAccelerationStatus returns traffic-acceleration-status. traffic-acceleration-status. Default: none.
+// TrafficAccelerationStatus returns traffic-acceleration-status. traffic-acceleration-status. Default: none. The device sets it.
 func (o LTMSnatpool) TrafficAccelerationStatus() (string, error) {
 	return text(o.node, "traffic-acceleration-status")
 }
@@ -37304,7 +37366,7 @@ func (o LTMVirtual) AppCloudSecurityServices() ([]string, error) {
 	return list(o.node, "app-cloud-security-services", asWord[string])
 }
 
-// AutoDiscovery returns auto-discovery. auto-discovery.
+// AutoDiscovery returns auto-discovery. auto-discovery. Default: disabled.
 func (o LTMVirtual) AutoDiscovery() (bool, error) { return flag(o.node, "auto-discovery") }
 
 // CreationTime returns creation-time. creation-time. Unit: seconds since 1970. The device sets it.
@@ -38288,7 +38350,7 @@ func (o LTMVirtualAddress) Description() (string, error) { return text(o.node, "
 // Enabled returns enabled. enabled. Default: yes.
 func (o LTMVirtualAddress) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
-// Floating returns floating. floating. Default: enabled.
+// Floating returns floating. floating. Default: enabled. The device sets it.
 func (o LTMVirtualAddress) Floating() (string, error) { return text(o.node, "floating") }
 
 // ICMPEcho returns icmp-echo. icmp-echo. Default: enabled.
@@ -38296,7 +38358,7 @@ func (o LTMVirtualAddress) ICMPEcho() (LTMVirtualAddressICMPEcho, error) {
 	return word[LTMVirtualAddressICMPEcho](o.node, "icmp-echo")
 }
 
-// InheritedTrafficGroup returns inherited-traffic-group. inherited-traffic-group.
+// InheritedTrafficGroup returns inherited-traffic-group. inherited-traffic-group. The device sets it.
 func (o LTMVirtualAddress) InheritedTrafficGroup() (string, error) {
 	return text(o.node, "inherited-traffic-group")
 }
@@ -38333,7 +38395,7 @@ func (o LTMVirtualAddress) TrafficGroupLink() Link[CmTrafficGroup] {
 // TrafficGroup follows the link traffic-group. traffic-group.
 func (o LTMVirtualAddress) TrafficGroup() (CmTrafficGroup, error) { return o.TrafficGroupLink().Get() }
 
-// Unit returns unit. unit. Default: 1.
+// Unit returns unit. unit. Default: 1. The device sets it.
 func (o LTMVirtualAddress) Unit() (int64, error) { return integer(o.node, "unit") }
 
 // Metadata returns the parts metadata. metadata.

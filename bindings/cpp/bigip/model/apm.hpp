@@ -261,6 +261,7 @@ class PolicyCustomizationSource;
 class PolicyImageFile;
 class PolicyPolicyItem;
 class PolicyPolicyItemEdit;
+class PolicyPolicyItemAgent;
 class PolicyPolicyItemRule;
 class PolicyPsyncData;
 class PolicyPsyncDataFile;
@@ -541,7 +542,7 @@ class AaaActiveDirectoryDomainController : public ::bigip::model::Typed<AaaActiv
     ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
-    /** ip. */
+    /** ip. Default: `any6`. */
     ::std::optional<::bigip::Address> ip() const { return address_("ip"); }
 };
 
@@ -1973,9 +1974,9 @@ class AaaRadius : public ::bigip::model::Typed<AaaRadius> {
     ::std::optional<::bigip::model::Word<AaaRadiusMode>> mode() const { return word_<AaaRadiusMode>("mode"); }
     /** nas-identifier. */
     ::std::optional<::std::string> nas_identifier() const { return text_("nas-identifier"); }
-    /** nas-ip-address. */
+    /** nas-ip-address. Default: `any6`. */
     ::std::optional<::bigip::Address> nas_ip_address() const { return address_("nas-ip-address"); }
-    /** nas-ipv6-address. */
+    /** nas-ipv6-address. Default: `any6`. */
     ::std::optional<::bigip::Address> nas_ipv6_address() const { return address_("nas-ipv6-address"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
@@ -2286,18 +2287,6 @@ constexpr ::std::array<::std::string_view, 2> catalogue_words(AaaSamlIdpConnecto
     return {{"attribute", "subject"}};
 }
 
-/** The words of `signature-type` of `apm/aaa/saml-idp-connector`. A field gives them as a bigip::model::Word. */
-enum class AaaSamlIdpConnectorSignatureType {
-    rsa_sha1,    /**< `rsa-sha1` */
-    rsa_sha384,  /**< `rsa-sha384` */
-    rsa_sha512,  /**< `rsa-sha512` */
-    unrecognised /**< A word that this version does not know. */
-};
-/** The words of the BIG-IP, in the order of the enum. */
-constexpr ::std::array<::std::string_view, 3> catalogue_words(AaaSamlIdpConnectorSignatureType) noexcept {
-    return {{"rsa-sha1", "rsa-sha384", "rsa-sha512"}};
-}
-
 /** The words of `sso-binding` of `apm/aaa/saml-idp-connector`. A field gives them as a bigip::model::Word. */
 enum class AaaSamlIdpConnectorSsoBinding {
     http_post,     /**< `http-post` */
@@ -2327,11 +2316,11 @@ class AaaSamlIdpConnector : public ::bigip::model::Typed<AaaSamlIdpConnector> {
     ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
-    /** artifact-resolution-service-addr. */
+    /** artifact-resolution-service-addr. Default: `any6`. */
     ::std::optional<::bigip::Address> artifact_resolution_service_addr() const {
         return address_("artifact-resolution-service-addr");
     }
-    /** artifact-resolution-service-port. */
+    /** artifact-resolution-service-port. Default: `0`. */
     ::std::optional<::std::int64_t> artifact_resolution_service_port() const {
         return integer_("artifact-resolution-service-port");
     }
@@ -2385,10 +2374,8 @@ class AaaSamlIdpConnector : public ::bigip::model::Typed<AaaSamlIdpConnector> {
     }
     /** sign-artifact-resolution-rq. Default: `false`. */
     ::std::optional<bool> sign_artifact_resolution_rq() const { return flag_("sign-artifact-resolution-rq"); }
-    /** signature-type. Default: `rsa-sha1`. */
-    ::std::optional<::bigip::model::Word<AaaSamlIdpConnectorSignatureType>> signature_type() const {
-        return word_<AaaSamlIdpConnectorSignatureType>("signature-type");
-    }
+    /** signature-type. Default: `rsa-sha256`. */
+    ::std::optional<::std::string> signature_type() const { return text_("signature-type"); }
     /** single-logout-binding. Default: `http-post`. */
     ::std::optional<::std::string> single_logout_binding() const { return text_("single-logout-binding"); }
     /** single-logout-response-uri. */
@@ -6448,6 +6435,8 @@ class PolicyAgentApiRateLimitingRateLimitingConfig
     ::bigip::model::Link<::bigip::model::api_protection::RateLimitingConfig> rate_limiting_config() const {
         return link_<::bigip::model::api_protection::RateLimitingConfig>("rate-limiting-config");
     }
+    /** weight. Default: `1`. */
+    ::std::optional<::std::int64_t> weight() const { return integer_("weight"); }
 };
 
 /**
@@ -7877,7 +7866,7 @@ class PolicyAgentKerberos : public ::bigip::model::Typed<PolicyAgentKerberos> {
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
-    /** request-based-auth. Default: `true`. */
+    /** request-based-auth. Default: `false`. */
     ::std::optional<bool> request_based_auth() const { return flag_("request-based-auth"); }
     /** server. */
     ::bigip::model::Link<::bigip::model::apm::AaaKerberos> server() const {
@@ -7885,7 +7874,7 @@ class PolicyAgentKerberos : public ::bigip::model::Typed<PolicyAgentKerberos> {
     }
     /** extract-group-sids. Default: `false`. */
     ::std::optional<bool> extract_group_sids() const { return flag_("extract-group-sids"); }
-    /** group-sids-sess-var. */
+    /** group-sids-sess-var. Default: `session.kerberos.last.groupsids`. */
     ::std::optional<::std::string> group_sids_sess_var() const { return text_("group-sids-sess-var"); }
 };
 
@@ -9513,14 +9502,16 @@ class PolicyImageFile : public ::bigip::model::Typed<PolicyImageFile> {
 /** The words of `item-type` of `apm/policy/policy-item`. A field gives them as a bigip::model::Word. */
 enum class PolicyPolicyItemItemType {
     action,       /**< `action` */
+    ending,       /**< `ending` */
+    entry,        /**< `entry` */
     last,         /**< `last` */
     macro_call,   /**< `macro-call` */
     terminal_out, /**< `terminal-out` */
     unrecognised  /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
-constexpr ::std::array<::std::string_view, 4> catalogue_words(PolicyPolicyItemItemType) noexcept {
-    return {{"action", "last", "macro-call", "terminal-out"}};
+constexpr ::std::array<::std::string_view, 6> catalogue_words(PolicyPolicyItemItemType) noexcept {
+    return {{"action", "ending", "entry", "last", "macro-call", "terminal-out"}};
 }
 
 /**
@@ -9541,14 +9532,12 @@ class PolicyPolicyItem : public ::bigip::model::Typed<PolicyPolicyItem> {
         : ::bigip::model::Typed<PolicyPolicyItem>(::std::move(view), observation) {}
     /** Caption. */
     ::std::optional<::std::string> caption() const { return text_("caption"); }
-    /** Colour. Default: `1`. */
+    /** Colour. Default: `0`. */
     ::std::optional<::std::int64_t> color() const { return integer_("color"); }
-    /** Item type. Default: `action`. */
+    /** Item type. Default: `entry`. */
     ::std::optional<::bigip::model::Word<PolicyPolicyItemItemType>> item_type() const {
         return word_<PolicyPolicyItemItemType>("item-type");
     }
-    /** Agents. */
-    ::bigip::model::Links<::bigip::model::Object> agents() const { return links_<::bigip::model::Object>("agents"); }
     /** app-service. */
     ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
         return link_<::bigip::model::sys::ApplicationService>("app-service");
@@ -9564,6 +9553,10 @@ class PolicyPolicyItem : public ::bigip::model::Typed<PolicyPolicyItem> {
     /** rules. */
     ::bigip::model::Blocks<::bigip::model::apm::PolicyPolicyItemRule> rules() const {
         return blocks_<::bigip::model::apm::PolicyPolicyItemRule>("rules", "apm/policy/policy-item/rules");
+    }
+    /** agents. */
+    ::bigip::model::Parts<::bigip::model::apm::PolicyPolicyItemAgent> agents() const {
+        return block_map_<::bigip::model::apm::PolicyPolicyItemAgent>("agents", "apm/policy/policy-item/agents");
     }
 };
 
@@ -9591,7 +9584,7 @@ class PolicyPolicyItemEdit : public ::bigip::model::Edit {
         unset_("caption");
         return *this;
     }
-    /** Colour. Default: `1`. */
+    /** Colour. Default: `0`. */
     PolicyPolicyItemEdit &color(::std::int64_t value) {
         assign_("color", ::bigip::Value(value));
         return *this;
@@ -9601,7 +9594,7 @@ class PolicyPolicyItemEdit : public ::bigip::model::Edit {
         unset_("color");
         return *this;
     }
-    /** Item type. Default: `action`. */
+    /** Item type. Default: `entry`. */
     PolicyPolicyItemEdit &item_type(const ::bigip::model::Word<PolicyPolicyItemItemType> &value) {
         assign_("item-type", ::bigip::Value(value.text()));
         return *this;
@@ -9609,102 +9602,6 @@ class PolicyPolicyItemEdit : public ::bigip::model::Edit {
     /** Gives `item-type` back its default. */
     PolicyPolicyItemEdit &clear_item_type() {
         unset_("item-type");
-        return *this;
-    }
-    /** Agents. */
-    PolicyPolicyItemEdit &agents(const ::std::vector<::bigip::Key> &targets) {
-        targets_("agents", targets,
-                 {"apm/policy/agent/aaa-active-directory",
-                  "apm/policy/agent/aaa-client-cert",
-                  "apm/policy/agent/aaa-crldp",
-                  "apm/policy/agent/aaa-f5-mfa-device-registration",
-                  "apm/policy/agent/aaa-f5-mfa-user-verification",
-                  "apm/policy/agent/aaa-http",
-                  "apm/policy/agent/aaa-identity",
-                  "apm/policy/agent/aaa-ldap",
-                  "apm/policy/agent/aaa-localdb",
-                  "apm/policy/agent/aaa-madm",
-                  "apm/policy/agent/aaa-managed-endpoint-notification",
-                  "apm/policy/agent/aaa-managed-endpoint-query",
-                  "apm/policy/agent/aaa-managed-endpoint-status",
-                  "apm/policy/agent/aaa-oauth",
-                  "apm/policy/agent/aaa-ocsp",
-                  "apm/policy/agent/aaa-radius",
-                  "apm/policy/agent/aaa-rsa-aa",
-                  "apm/policy/agent/aaa-saml",
-                  "apm/policy/agent/aaa-securid",
-                  "apm/policy/agent/acct-radius",
-                  "apm/policy/agent/acct-tacacsplus",
-                  "apm/policy/agent/api-authentication",
-                  "apm/policy/agent/api-rate-limiting",
-                  "apm/policy/agent/api-server-selection",
-                  "apm/policy/agent/application-filter-lookup",
-                  "apm/policy/agent/application-lookup",
-                  "apm/policy/agent/category-lookup",
-                  "apm/policy/agent/client-information",
-                  "apm/policy/agent/decision-box",
-                  "apm/policy/agent/dynamic-acl",
-                  "apm/policy/agent/email",
-                  "apm/policy/agent/ending-abort",
-                  "apm/policy/agent/ending-allow",
-                  "apm/policy/agent/ending-deny",
-                  "apm/policy/agent/ending-redirect",
-                  "apm/policy/agent/ending-reject",
-                  "apm/policy/agent/endpoint-check-machine-cert",
-                  "apm/policy/agent/endpoint-check-software",
-                  "apm/policy/agent/endpoint-linux-check-file",
-                  "apm/policy/agent/endpoint-linux-check-process",
-                  "apm/policy/agent/endpoint-mac-check-file",
-                  "apm/policy/agent/endpoint-mac-check-process",
-                  "apm/policy/agent/endpoint-machine-info",
-                  "apm/policy/agent/endpoint-windows-browser-cache-cleaner",
-                  "apm/policy/agent/endpoint-windows-check-file",
-                  "apm/policy/agent/endpoint-windows-check-process",
-                  "apm/policy/agent/endpoint-windows-check-registry",
-                  "apm/policy/agent/endpoint-windows-group-policy",
-                  "apm/policy/agent/endpoint-windows-info-os",
-                  "apm/policy/agent/endpoint-windows-protected-workspace",
-                  "apm/policy/agent/event-wait",
-                  "apm/policy/agent/external-logon-page",
-                  "apm/policy/agent/http-connector",
-                  "apm/policy/agent/http-header-modify",
-                  "apm/policy/agent/ip-geolocation-lookup",
-                  "apm/policy/agent/ip-reputation-lookup",
-                  "apm/policy/agent/irule-event",
-                  "apm/policy/agent/kerberos",
-                  "apm/policy/agent/l7-protocol-lookup",
-                  "apm/policy/agent/localdb",
-                  "apm/policy/agent/logging",
-                  "apm/policy/agent/logon-page",
-                  "apm/policy/agent/message-box",
-                  "apm/policy/agent/oam",
-                  "apm/policy/agent/oauth-authz",
-                  "apm/policy/agent/okta-mfa",
-                  "apm/policy/agent/otp-generate",
-                  "apm/policy/agent/otp-verify",
-                  "apm/policy/agent/protocol-lookup",
-                  "apm/policy/agent/proxy-select",
-                  "apm/policy/agent/request-classification",
-                  "apm/policy/agent/resource-assign",
-                  "apm/policy/agent/response-analytics",
-                  "apm/policy/agent/response-selection",
-                  "apm/policy/agent/route-domain-selection",
-                  "apm/policy/agent/server-cert-response-control",
-                  "apm/policy/agent/server-cert-status",
-                  "apm/policy/agent/service-connect",
-                  "apm/policy/agent/session-check",
-                  "apm/policy/agent/ssl-bypass-lookup",
-                  "apm/policy/agent/ssl-bypass-set",
-                  "apm/policy/agent/ssl-check",
-                  "apm/policy/agent/sso-configuration-select",
-                  "apm/policy/agent/tacacsplus",
-                  "apm/policy/agent/url-filter-lookup",
-                  "apm/policy/agent/variable-assign"});
-        return *this;
-    }
-    /** Gives `agents` back its default. */
-    PolicyPolicyItemEdit &clear_agents() {
-        unset_("agents");
         return *this;
     }
     /** app-service. */
@@ -9747,6 +9644,124 @@ class PolicyPolicyItemEdit : public ::bigip::model::Edit {
     PolicyPolicyItemEdit &clear_tm_partition() {
         unset_("tm-partition");
         return *this;
+    }
+};
+
+/** The words of `type` of `apm/policy/policy-item/agents`. A field gives them as a bigip::model::Word. */
+enum class PolicyPolicyItemAgentType {
+    ending_section,                    /**< `ending-section` */
+    aaa_active_directory,              /**< `aaa-active-directory` */
+    aaa_client_cert,                   /**< `aaa-client-cert` */
+    aaa_crldp,                         /**< `aaa-crldp` */
+    aaa_f5_mfa_device_registration,    /**< `aaa-f5-mfa-device-registration` */
+    aaa_f5_mfa_user_verification,      /**< `aaa-f5-mfa-user-verification` */
+    aaa_http,                          /**< `aaa-http` */
+    aaa_identity,                      /**< `aaa-identity` */
+    aaa_ldap,                          /**< `aaa-ldap` */
+    aaa_localdb,                       /**< `aaa-localdb` */
+    aaa_madm,                          /**< `aaa-madm` */
+    aaa_managed_endpoint_notification, /**< `aaa-managed-endpoint-notification` */
+    aaa_managed_endpoint_query,        /**< `aaa-managed-endpoint-query` */
+    aaa_managed_endpoint_status,       /**< `aaa-managed-endpoint-status` */
+    aaa_ntlm,                          /**< `aaa-ntlm` */
+    aaa_oam,                           /**< `aaa-oam` */
+    aaa_oauth,                         /**< `aaa-oauth` */
+    aaa_ocsp,                          /**< `aaa-ocsp` */
+    aaa_radius,                        /**< `aaa-radius` */
+    aaa_rsa_aa,                        /**< `aaa-rsa-aa` */
+    aaa_saml,                          /**< `aaa-saml` */
+    aaa_securid,                       /**< `aaa-securid` */
+    aaa_tacacsplus,                    /**< `aaa-tacacsplus` */
+    acct_radius,                       /**< `acct-radius` */
+    acct_tacacsplus,                   /**< `acct-tacacsplus` */
+    api_authentication,                /**< `api-authentication` */
+    api_rate_limiting,                 /**< `api-rate-limiting` */
+    api_server_selection,              /**< `api-server-selection` */
+    application_filter_lookup,         /**< `application-filter-lookup` */
+    application_lookup,                /**< `application-lookup` */
+    category_lookup,                   /**< `category-lookup` */
+    client_information,                /**< `client-information` */
+    connectivity_resource,             /**< `connectivity-resource` */
+    decision_box,                      /**< `decision-box` */
+    dynamic_acl,                       /**< `dynamic-acl` */
+    email,                             /**< `email` */
+    ending_abort,                      /**< `ending-abort` */
+    ending_redirect,                   /**< `ending-redirect` */
+    ending_reject,                     /**< `ending-reject` */
+    endpoint_check_machine_cert,       /**< `endpoint-check-machine-cert` */
+    endpoint_check_software,           /**< `endpoint-check-software` */
+    endpoint_linux_check_file,         /**< `endpoint-linux-check-file` */
+    endpoint_linux_check_process,      /**< `endpoint-linux-check-process` */
+    endpoint_mac_check_file,           /**< `endpoint-mac-check-file` */
+    endpoint_mac_checkprocess,         /**< `endpoint-mac-checkprocess` */
+    unrecognised                       /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 45> catalogue_words(PolicyPolicyItemAgentType) noexcept {
+    return {{"ending-section",
+             "aaa-active-directory",
+             "aaa-client-cert",
+             "aaa-crldp",
+             "aaa-f5-mfa-device-registration",
+             "aaa-f5-mfa-user-verification",
+             "aaa-http",
+             "aaa-identity",
+             "aaa-ldap",
+             "aaa-localdb",
+             "aaa-madm",
+             "aaa-managed-endpoint-notification",
+             "aaa-managed-endpoint-query",
+             "aaa-managed-endpoint-status",
+             "aaa-ntlm",
+             "aaa-oam",
+             "aaa-oauth",
+             "aaa-ocsp",
+             "aaa-radius",
+             "aaa-rsa-aa",
+             "aaa-saml",
+             "aaa-securid",
+             "aaa-tacacsplus",
+             "acct-radius",
+             "acct-tacacsplus",
+             "api-authentication",
+             "api-rate-limiting",
+             "api-server-selection",
+             "application-filter-lookup",
+             "application-lookup",
+             "category-lookup",
+             "client-information",
+             "connectivity-resource",
+             "decision-box",
+             "dynamic-acl",
+             "email",
+             "ending-abort",
+             "ending-redirect",
+             "ending-reject",
+             "endpoint-check-machine-cert",
+             "endpoint-check-software",
+             "endpoint-linux-check-file",
+             "endpoint-linux-check-process",
+             "endpoint-mac-check-file",
+             "endpoint-mac-checkprocess"}};
+}
+
+/**
+ * apm/policy/policy-item/agents.
+ *
+ * Kind `apm/policy/policy-item/agents`. Access: read.
+ */
+class PolicyPolicyItemAgent : public ::bigip::model::Typed<PolicyPolicyItemAgent> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/policy/policy-item/agents";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyPolicyItemAgent(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyPolicyItemAgent>(::std::move(view), observation) {}
+    /** type. Default: `ending-section`. */
+    ::std::optional<::bigip::model::Word<PolicyPolicyItemAgentType>> type() const {
+        return word_<PolicyPolicyItemAgentType>("type");
     }
 };
 
@@ -10088,24 +10103,26 @@ constexpr ::std::array<::std::string_view, 4> catalogue_words(ProfileAccessUserI
 enum class ProfileAccessCpcLogLevel {
     critical,    /**< `critical` */
     error,       /**< `error` */
+    info,        /**< `info` */
     trace,       /**< `trace` */
     warning,     /**< `warning` */
     unrecognised /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
-constexpr ::std::array<::std::string_view, 4> catalogue_words(ProfileAccessCpcLogLevel) noexcept {
-    return {{"critical", "error", "trace", "warning"}};
+constexpr ::std::array<::std::string_view, 5> catalogue_words(ProfileAccessCpcLogLevel) noexcept {
+    return {{"critical", "error", "info", "trace", "warning"}};
 }
 
 /** The words of `samesite-cookie-attr-value` of `apm/profile/access`. A field gives them as a bigip::model::Word. */
 enum class ProfileAccessSamesiteCookieAttrValue {
     lax,         /**< `lax` */
     none,        /**< `none` */
+    strict,      /**< `strict` */
     unrecognised /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
-constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileAccessSamesiteCookieAttrValue) noexcept {
-    return {{"lax", "none"}};
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ProfileAccessSamesiteCookieAttrValue) noexcept {
+    return {{"lax", "none", "strict"}};
 }
 
 /**
@@ -11019,42 +11036,42 @@ class ProfileConnectivityClientPolicyAndroidEc
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProfileConnectivityClientPolicyAndroidEc(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileConnectivityClientPolicyAndroidEc>(::std::move(view), observation) {}
-    /** device-lock-complexity. */
+    /** device-lock-complexity. Default: `medium`. */
     ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyAndroidEcDeviceLockComplexity>>
     device_lock_complexity() const {
         return word_<ProfileConnectivityClientPolicyAndroidEcDeviceLockComplexity>("device-lock-complexity");
     }
-    /** device-lock-method. */
+    /** device-lock-method. Default: `numeric`. */
     ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyAndroidEcDeviceLockMethod>>
     device_lock_method() const {
         return word_<ProfileConnectivityClientPolicyAndroidEcDeviceLockMethod>("device-lock-method");
     }
-    /** enable-mobilesafe. */
+    /** enable-mobilesafe. Default: `false`. */
     ::std::optional<bool> enable_mobilesafe() const { return flag_("enable-mobilesafe"); }
-    /** enforce-device-lock. */
+    /** enforce-device-lock. Default: `true`. */
     ::std::optional<bool> enforce_device_lock() const { return flag_("enforce-device-lock"); }
-    /** enforce-logon-mode. */
+    /** enforce-logon-mode. Default: `false`. */
     ::std::optional<bool> enforce_logon_mode() const { return flag_("enforce-logon-mode"); }
-    /** logon-mode. */
+    /** logon-mode. Default: `native`. */
     ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyAndroidEcLogonMode>> logon_mode() const {
         return word_<ProfileConnectivityClientPolicyAndroidEcLogonMode>("logon-mode");
     }
-    /** max-inactivity-time. */
+    /** max-inactivity-time. Default: `5`. */
     ::std::optional<::std::int64_t> max_inactivity_time() const { return integer_("max-inactivity-time"); }
-    /** min-passcode-length. */
+    /** min-passcode-length. Default: `4`. */
     ::std::optional<::std::int64_t> min_passcode_length() const { return integer_("min-passcode-length"); }
     /** mobilesafe-server. */
     ::std::optional<::std::string> mobilesafe_server() const { return text_("mobilesafe-server"); }
-    /** require-device-auth. */
+    /** require-device-auth. Default: `false`. */
     ::std::optional<bool> require_device_auth() const { return flag_("require-device-auth"); }
-    /** save-password. */
+    /** save-password. Default: `false`. */
     ::std::optional<bool> save_password() const { return flag_("save-password"); }
-    /** save-password-method. */
+    /** save-password-method. Default: `disk`. */
     ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyAndroidEcSavePasswordMethod>>
     save_password_method() const {
         return word_<ProfileConnectivityClientPolicyAndroidEcSavePasswordMethod>("save-password-method");
     }
-    /** save-password-timeout. */
+    /** save-password-timeout. Default: `240`. */
     ::std::optional<::std::int64_t> save_password_timeout() const { return integer_("save-password-timeout"); }
 };
 
@@ -11114,35 +11131,35 @@ class ProfileConnectivityClientPolicyAndroidEp
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProfileConnectivityClientPolicyAndroidEp(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileConnectivityClientPolicyAndroidEp>(::std::move(view), observation) {}
-    /** device-lock-method. */
+    /** device-lock-method. Default: `numeric`. */
     ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyAndroidEpDeviceLockMethod>>
     device_lock_method() const {
         return word_<ProfileConnectivityClientPolicyAndroidEpDeviceLockMethod>("device-lock-method");
     }
-    /** enable-mobilesafe. */
+    /** enable-mobilesafe. Default: `false`. */
     ::std::optional<bool> enable_mobilesafe() const { return flag_("enable-mobilesafe"); }
-    /** enforce-device-lock. */
+    /** enforce-device-lock. Default: `true`. */
     ::std::optional<bool> enforce_device_lock() const { return flag_("enforce-device-lock"); }
-    /** enforce-logon-mode. */
+    /** enforce-logon-mode. Default: `false`. */
     ::std::optional<bool> enforce_logon_mode() const { return flag_("enforce-logon-mode"); }
-    /** logon-mode. */
+    /** logon-mode. Default: `native`. */
     ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyAndroidEpLogonMode>> logon_mode() const {
         return word_<ProfileConnectivityClientPolicyAndroidEpLogonMode>("logon-mode");
     }
-    /** max-inactivity-time. */
+    /** max-inactivity-time. Default: `5`. */
     ::std::optional<::std::int64_t> max_inactivity_time() const { return integer_("max-inactivity-time"); }
-    /** min-passcode-length. */
+    /** min-passcode-length. Default: `4`. */
     ::std::optional<::std::int64_t> min_passcode_length() const { return integer_("min-passcode-length"); }
     /** mobilesafe-server. */
     ::std::optional<::std::string> mobilesafe_server() const { return text_("mobilesafe-server"); }
-    /** save-password. */
+    /** save-password. Default: `false`. */
     ::std::optional<bool> save_password() const { return flag_("save-password"); }
-    /** save-password-method. */
+    /** save-password-method. Default: `disk`. */
     ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyAndroidEpSavePasswordMethod>>
     save_password_method() const {
         return word_<ProfileConnectivityClientPolicyAndroidEpSavePasswordMethod>("save-password-method");
     }
-    /** save-password-timeout. */
+    /** save-password-timeout. Default: `240`. */
     ::std::optional<::std::int64_t> save_password_timeout() const { return integer_("save-password-timeout"); }
 };
 
@@ -11187,20 +11204,20 @@ class ProfileConnectivityClientPolicyChromeosEc
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProfileConnectivityClientPolicyChromeosEc(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileConnectivityClientPolicyChromeosEc>(::std::move(view), observation) {}
-    /** enforce-logon-mode. */
+    /** enforce-logon-mode. Default: `false`. */
     ::std::optional<bool> enforce_logon_mode() const { return flag_("enforce-logon-mode"); }
-    /** logon-mode. */
+    /** logon-mode. Default: `native`. */
     ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyChromeosEcLogonMode>> logon_mode() const {
         return word_<ProfileConnectivityClientPolicyChromeosEcLogonMode>("logon-mode");
     }
-    /** save-password. */
+    /** save-password. Default: `false`. */
     ::std::optional<bool> save_password() const { return flag_("save-password"); }
-    /** save-password-method. */
+    /** save-password-method. Default: `disk`. */
     ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyChromeosEcSavePasswordMethod>>
     save_password_method() const {
         return word_<ProfileConnectivityClientPolicyChromeosEcSavePasswordMethod>("save-password-method");
     }
-    /** save-password-timeout. */
+    /** save-password-timeout. Default: `240`. */
     ::std::optional<::std::int64_t> save_password_timeout() const { return integer_("save-password-timeout"); }
 };
 
@@ -11245,7 +11262,7 @@ class ProfileConnectivityClientPolicyEc : public ::bigip::model::Typed<ProfileCo
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProfileConnectivityClientPolicyEc(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileConnectivityClientPolicyEc>(::std::move(view), observation) {}
-    /** component-update. */
+    /** component-update. Default: `yes`. */
     ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyEcComponentUpdate>> component_update() const {
         return word_<ProfileConnectivityClientPolicyEcComponentUpdate>("component-update");
     }
@@ -11253,24 +11270,24 @@ class ProfileConnectivityClientPolicyEc : public ::bigip::model::Typed<ProfileCo
     ::std::optional<bool> enable_system_browser() const { return flag_("enable-system-browser"); }
     /** location-dns. */
     ::std::optional<::std::vector<::std::string>> location_dns() const { return list_<::std::string>("location-dns"); }
-    /** reuse-winlogon-creds. */
+    /** reuse-winlogon-creds. Default: `false`. */
     ::std::optional<bool> reuse_winlogon_creds() const { return flag_("reuse-winlogon-creds"); }
-    /** reuse-winlogon-session. */
+    /** reuse-winlogon-session. Default: `false`. */
     ::std::optional<bool> reuse_winlogon_session() const { return flag_("reuse-winlogon-session"); }
     /** run-logoff-script. */
     ::std::optional<bool> run_logoff_script() const { return flag_("run-logoff-script"); }
-    /** save-password. */
+    /** save-password. Default: `false`. */
     ::std::optional<bool> save_password() const { return flag_("save-password"); }
-    /** save-password-method. */
+    /** save-password-method. Default: `disk`. */
     ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyEcSavePasswordMethod>>
     save_password_method() const {
         return word_<ProfileConnectivityClientPolicyEcSavePasswordMethod>("save-password-method");
     }
-    /** save-password-timeout. */
+    /** save-password-timeout. Default: `240`. */
     ::std::optional<::std::int64_t> save_password_timeout() const { return integer_("save-password-timeout"); }
-    /** save-servers-on-exit. */
+    /** save-servers-on-exit. Default: `true`. */
     ::std::optional<bool> save_servers_on_exit() const { return flag_("save-servers-on-exit"); }
-    /** warn-before-script-launch. */
+    /** warn-before-script-launch. Default: `true`. */
     ::std::optional<bool> warn_before_script_launch() const { return flag_("warn-before-script-launch"); }
 };
 
@@ -11313,28 +11330,28 @@ class ProfileConnectivityClientPolicyIosEc : public ::bigip::model::Typed<Profil
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProfileConnectivityClientPolicyIosEc(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileConnectivityClientPolicyIosEc>(::std::move(view), observation) {}
-    /** enable-mobilesafe. */
+    /** enable-mobilesafe. Default: `false`. */
     ::std::optional<bool> enable_mobilesafe() const { return flag_("enable-mobilesafe"); }
-    /** enforce-logon-mode. */
+    /** enforce-logon-mode. Default: `false`. */
     ::std::optional<bool> enforce_logon_mode() const { return flag_("enforce-logon-mode"); }
-    /** logon-mode. */
+    /** logon-mode. Default: `native`. */
     ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyIosEcLogonMode>> logon_mode() const {
         return word_<ProfileConnectivityClientPolicyIosEcLogonMode>("logon-mode");
     }
     /** mobilesafe-server. */
     ::std::optional<::std::string> mobilesafe_server() const { return text_("mobilesafe-server"); }
-    /** require-device-auth. */
+    /** require-device-auth. Default: `false`. */
     ::std::optional<bool> require_device_auth() const { return flag_("require-device-auth"); }
-    /** save-password. */
+    /** save-password. Default: `false`. */
     ::std::optional<bool> save_password() const { return flag_("save-password"); }
-    /** save-password-method. */
+    /** save-password-method. Default: `disk`. */
     ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyIosEcSavePasswordMethod>>
     save_password_method() const {
         return word_<ProfileConnectivityClientPolicyIosEcSavePasswordMethod>("save-password-method");
     }
-    /** save-password-timeout. */
+    /** save-password-timeout. Default: `240`. */
     ::std::optional<::std::int64_t> save_password_timeout() const { return integer_("save-password-timeout"); }
-    /** vod-disconnect-timeout. */
+    /** vod-disconnect-timeout. Default: `2`. */
     ::std::optional<::std::int64_t> vod_disconnect_timeout() const { return integer_("vod-disconnect-timeout"); }
 };
 
@@ -11377,28 +11394,28 @@ class ProfileConnectivityClientPolicyIosEp : public ::bigip::model::Typed<Profil
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProfileConnectivityClientPolicyIosEp(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileConnectivityClientPolicyIosEp>(::std::move(view), observation) {}
-    /** enable-mobilesafe. */
+    /** enable-mobilesafe. Default: `false`. */
     ::std::optional<bool> enable_mobilesafe() const { return flag_("enable-mobilesafe"); }
-    /** enforce-logon-mode. */
+    /** enforce-logon-mode. Default: `false`. */
     ::std::optional<bool> enforce_logon_mode() const { return flag_("enforce-logon-mode"); }
-    /** enforce-pin-lock. */
+    /** enforce-pin-lock. Default: `true`. */
     ::std::optional<bool> enforce_pin_lock() const { return flag_("enforce-pin-lock"); }
-    /** logon-mode. */
+    /** logon-mode. Default: `native`. */
     ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyIosEpLogonMode>> logon_mode() const {
         return word_<ProfileConnectivityClientPolicyIosEpLogonMode>("logon-mode");
     }
-    /** max-grace-period. */
+    /** max-grace-period. Default: `2`. */
     ::std::optional<::std::int64_t> max_grace_period() const { return integer_("max-grace-period"); }
     /** mobilesafe-server. */
     ::std::optional<::std::string> mobilesafe_server() const { return text_("mobilesafe-server"); }
-    /** save-password. */
+    /** save-password. Default: `false`. */
     ::std::optional<bool> save_password() const { return flag_("save-password"); }
-    /** save-password-method. */
+    /** save-password-method. Default: `disk`. */
     ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyIosEpSavePasswordMethod>>
     save_password_method() const {
         return word_<ProfileConnectivityClientPolicyIosEpSavePasswordMethod>("save-password-method");
     }
-    /** save-password-timeout. */
+    /** save-password-timeout. Default: `240`. */
     ::std::optional<::std::int64_t> save_password_timeout() const { return integer_("save-password-timeout"); }
 };
 
@@ -11456,27 +11473,27 @@ class ProfileConnectivityClientPolicyMacosEc : public ::bigip::model::Typed<Prof
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ProfileConnectivityClientPolicyMacosEc(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ProfileConnectivityClientPolicyMacosEc>(::std::move(view), observation) {}
-    /** component-update. */
+    /** component-update. Default: `yes`. */
     ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyMacosEcComponentUpdate>>
     component_update() const {
         return word_<ProfileConnectivityClientPolicyMacosEcComponentUpdate>("component-update");
     }
-    /** enforce-logon-mode. */
+    /** enforce-logon-mode. Default: `false`. */
     ::std::optional<bool> enforce_logon_mode() const { return flag_("enforce-logon-mode"); }
     /** location-dns. */
     ::std::optional<::std::vector<::std::string>> location_dns() const { return list_<::std::string>("location-dns"); }
-    /** logon-mode. */
+    /** logon-mode. Default: `native`. */
     ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyMacosEcLogonMode>> logon_mode() const {
         return word_<ProfileConnectivityClientPolicyMacosEcLogonMode>("logon-mode");
     }
-    /** save-password. */
+    /** save-password. Default: `false`. */
     ::std::optional<bool> save_password() const { return flag_("save-password"); }
-    /** save-password-method. */
+    /** save-password-method. Default: `disk`. */
     ::std::optional<::bigip::model::Word<ProfileConnectivityClientPolicyMacosEcSavePasswordMethod>>
     save_password_method() const {
         return word_<ProfileConnectivityClientPolicyMacosEcSavePasswordMethod>("save-password-method");
     }
-    /** save-password-timeout. */
+    /** save-password-timeout. Default: `240`. */
     ::std::optional<::std::int64_t> save_password_timeout() const { return integer_("save-password-timeout"); }
 };
 
@@ -12558,25 +12575,25 @@ class ResourceAppTunnelApp : public ::bigip::model::Typed<ResourceAppTunnelApp> 
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ResourceAppTunnelApp(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ResourceAppTunnelApp>(::std::move(view), observation) {}
-    /** compression-adaptive. */
+    /** compression-adaptive. Default: `true`. */
     ::std::optional<::std::string> compression_adaptive() const { return text_("compression-adaptive"); }
-    /** compression-bzip2. */
+    /** compression-bzip2. Default: `true`. */
     ::std::optional<::std::string> compression_bzip2() const { return text_("compression-bzip2"); }
-    /** compression-deflate. */
+    /** compression-deflate. Default: `true`. */
     ::std::optional<::std::string> compression_deflate() const { return text_("compression-deflate"); }
-    /** compression-lzo. */
+    /** compression-lzo. Default: `true`. */
     ::std::optional<::std::string> compression_lzo() const { return text_("compression-lzo"); }
-    /** compression-null. */
+    /** compression-null. Default: `true`. */
     ::std::optional<::std::string> compression_null() const { return text_("compression-null"); }
-    /** deflate-level. */
+    /** deflate-level. Default: `1`. */
     ::std::optional<::std::int64_t> deflate_level() const { return integer_("deflate-level"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** host. */
     ::std::optional<::std::string> host() const { return text_("host"); }
-    /** ip. */
+    /** ip. Default: `any6`. */
     ::std::optional<::bigip::Address> ip() const { return address_("ip"); }
-    /** local-ip. */
+    /** local-ip. Default: `any6`. */
     ::std::optional<::bigip::Address> local_ip() const { return address_("local-ip"); }
     /** log. */
     ::std::optional<::bigip::model::Word<ResourceAppTunnelAppLog>> log() const {
@@ -12584,7 +12601,7 @@ class ResourceAppTunnelApp : public ::bigip::model::Typed<ResourceAppTunnelApp> 
     }
     /** order. */
     ::std::optional<::std::int64_t> order() const { return integer_("order"); }
-    /** os-type. */
+    /** os-type. Default: `windows`. */
     ::std::optional<::bigip::model::Word<ResourceAppTunnelAppOsType>> os_type() const {
         return word_<ResourceAppTunnelAppOsType>("os-type");
     }
@@ -12975,7 +12992,7 @@ class ResourceNetworkAccess : public ::bigip::model::Typed<ResourceNetworkAccess
     ::std::optional<bool> address_space_local_subnets_excluded() const {
         return flag_("address-space-local-subnets-excluded");
     }
-    /** address-space-protect. Default: `false`. */
+    /** address-space-protect. Default: `true`. */
     ::std::optional<bool> address_space_protect() const { return flag_("address-space-protect"); }
     /** app-service. */
     ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
@@ -13001,7 +13018,7 @@ class ResourceNetworkAccess : public ::bigip::model::Typed<ResourceNetworkAccess
     }
     /** client-proxy. Default: `false`. */
     ::std::optional<bool> client_proxy() const { return flag_("client-proxy"); }
-    /** client-proxy-address. */
+    /** client-proxy-address. Default: `any6`. */
     ::std::optional<::bigip::Address> client_proxy_address() const { return address_("client-proxy-address"); }
     /** client-proxy-enforce-subnets. Default: `true`. */
     ::std::optional<bool> client_proxy_enforce_subnets() const { return flag_("client-proxy-enforce-subnets"); }
@@ -13015,7 +13032,7 @@ class ResourceNetworkAccess : public ::bigip::model::Typed<ResourceNetworkAccess
     }
     /** client-proxy-local-bypass. Default: `false`. */
     ::std::optional<bool> client_proxy_local_bypass() const { return flag_("client-proxy-local-bypass"); }
-    /** client-proxy-port. */
+    /** client-proxy-port. Default: `0`. */
     ::std::optional<::bigip::model::NumberOrWord> client_proxy_port() const { return number_("client-proxy-port"); }
     /** client-proxy-script. */
     ::std::optional<::std::string> client_proxy_script() const { return text_("client-proxy-script"); }
@@ -13041,11 +13058,11 @@ class ResourceNetworkAccess : public ::bigip::model::Typed<ResourceNetworkAccess
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** dns-enforce-search-order. Default: `true`. */
     ::std::optional<bool> dns_enforce_search_order() const { return flag_("dns-enforce-search-order"); }
-    /** dns-primary. */
+    /** dns-primary. Default: `any6`. */
     ::std::optional<::bigip::Address> dns_primary() const { return address_("dns-primary"); }
     /** dns-register-connection. */
     ::std::optional<bool> dns_register_connection() const { return flag_("dns-register-connection"); }
-    /** dns-secondary. */
+    /** dns-secondary. Default: `any6`. */
     ::std::optional<::bigip::Address> dns_secondary() const { return address_("dns-secondary"); }
     /** dns-suffix. */
     ::std::optional<::std::string> dns_suffix() const { return text_("dns-suffix"); }
@@ -13077,9 +13094,9 @@ class ResourceNetworkAccess : public ::bigip::model::Typed<ResourceNetworkAccess
     ::std::optional<::std::vector<::std::string>> ipv6_address_space_include_subnet() const {
         return list_<::std::string>("ipv6-address-space-include-subnet");
     }
-    /** ipv6-dns-primary. */
+    /** ipv6-dns-primary. Default: `any6`. */
     ::std::optional<::bigip::Address> ipv6_dns_primary() const { return address_("ipv6-dns-primary"); }
-    /** ipv6-dns-secondary. */
+    /** ipv6-dns-secondary. Default: `any6`. */
     ::std::optional<::bigip::Address> ipv6_dns_secondary() const { return address_("ipv6-dns-secondary"); }
     /** ipv6-leasepool-name. */
     ::bigip::model::Link<::bigip::model::apm::ResourceIpv6Leasepool> ipv6_leasepool_name() const {
@@ -13132,9 +13149,9 @@ class ResourceNetworkAccess : public ::bigip::model::Typed<ResourceNetworkAccess
     ::std::optional<::bigip::model::Word<ResourceNetworkAccessType>> type() const {
         return word_<ResourceNetworkAccessType>("type");
     }
-    /** wins-primary. */
+    /** wins-primary. Default: `any6`. */
     ::std::optional<::bigip::Address> wins_primary() const { return address_("wins-primary"); }
-    /** wins-secondary. */
+    /** wins-secondary. Default: `any6`. */
     ::std::optional<::bigip::Address> wins_secondary() const { return address_("wins-secondary"); }
     /** optimized-app. */
     ::bigip::model::Parts<::bigip::model::apm::ResourceNetworkAccessOptimizedApp> optimized_app() const {
@@ -13201,24 +13218,24 @@ class ResourceNetworkAccessOptimizedApp : public ::bigip::model::Typed<ResourceN
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     ResourceNetworkAccessOptimizedApp(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<ResourceNetworkAccessOptimizedApp>(::std::move(view), observation) {}
-    /** compression-adaptive. */
+    /** compression-adaptive. Default: `true`. */
     ::std::optional<::std::string> compression_adaptive() const { return text_("compression-adaptive"); }
-    /** compression-bzip2. */
+    /** compression-bzip2. Default: `true`. */
     ::std::optional<::std::string> compression_bzip2() const { return text_("compression-bzip2"); }
-    /** compression-deflate. */
+    /** compression-deflate. Default: `true`. */
     ::std::optional<::std::string> compression_deflate() const { return text_("compression-deflate"); }
-    /** compression-lzo. */
+    /** compression-lzo. Default: `true`. */
     ::std::optional<::std::string> compression_lzo() const { return text_("compression-lzo"); }
-    /** compression-null. */
+    /** compression-null. Default: `true`. */
     ::std::optional<::std::string> compression_null() const { return text_("compression-null"); }
-    /** deflate-level. */
+    /** deflate-level. Default: `1`. */
     ::std::optional<::std::int64_t> deflate_level() const { return integer_("deflate-level"); }
     /** host. */
     ::std::optional<::std::string> host() const { return text_("host"); }
     /** port-range. */
     ::std::optional<::std::string> port_range() const { return text_("port-range"); }
-    /** subnet. */
-    ::std::optional<::std::string> subnet() const { return text_("subnet"); }
+    /** subnet. Default: `::/0`. */
+    ::std::optional<::bigip::Network> subnet() const { return network_("subnet"); }
 };
 
 /** The words of `link-type` of `apm/resource/portal-access`. A field gives them as a bigip::model::Word. */
@@ -13303,7 +13320,7 @@ class ResourcePortalAccess : public ::bigip::model::Typed<ResourcePortalAccess> 
     ::std::optional<bool> path_match_case() const { return flag_("path-match-case"); }
     /** proxy-host. */
     ::std::optional<::std::string> proxy_host() const { return text_("proxy-host"); }
-    /** proxy-port. */
+    /** proxy-port. Default: `0`. */
     ::std::optional<::std::int64_t> proxy_port() const { return integer_("proxy-port"); }
     /** publish-on-webtop. Default: `false`. */
     ::std::optional<bool> publish_on_webtop() const { return flag_("publish-on-webtop"); }
@@ -13403,11 +13420,11 @@ class ResourcePortalAccessItem : public ::bigip::model::Typed<ResourcePortalAcce
     ::std::optional<::bigip::model::Word<ResourcePortalAccessItemCompressionType>> compression_type() const {
         return word_<ResourcePortalAccessItemCompressionType>("compression-type");
     }
-    /** home-tab. */
+    /** home-tab. Default: `true`. */
     ::std::optional<bool> home_tab() const { return flag_("home-tab"); }
     /** host. */
     ::std::optional<::std::string> host() const { return text_("host"); }
-    /** link-type. */
+    /** link-type. Default: `uri`. */
     ::std::optional<::bigip::model::Word<ResourcePortalAccessItemLinkType>> link_type() const {
         return word_<ResourcePortalAccessItemLinkType>("link-type");
     }
@@ -13425,9 +13442,9 @@ class ResourcePortalAccessItem : public ::bigip::model::Typed<ResourcePortalAcce
     ::std::optional<::bigip::model::Word<ResourcePortalAccessItemScheme>> scheme() const {
         return word_<ResourcePortalAccessItemScheme>("scheme");
     }
-    /** session-timeout. */
+    /** session-timeout. Default: `true`. */
     ::std::optional<bool> session_timeout() const { return flag_("session-timeout"); }
-    /** session-update. */
+    /** session-update. Default: `true`. */
     ::std::optional<bool> session_update() const { return flag_("session-update"); }
     /** sso. */
     ::bigip::model::Link<::bigip::model::Object> sso() const { return link_<::bigip::model::Object>("sso"); }
@@ -14205,7 +14222,7 @@ class ResourceWebtop : public ::bigip::model::Typed<ResourceWebtop> {
     ::std::optional<::std::string> sandbox_file() const { return text_("sandbox-file"); }
     /** show-search. Default: `true`. */
     ::std::optional<bool> show_search() const { return flag_("show-search"); }
-    /** show-url-entry-field. Default: `true`. */
+    /** show-url-entry-field. Default: `false`. */
     ::std::optional<bool> show_url_entry_field() const { return flag_("show-url-entry-field"); }
     /** warn-when-closed. Default: `true`. */
     ::std::optional<bool> warn_when_closed() const { return flag_("warn-when-closed"); }
@@ -16042,7 +16059,7 @@ class SsoSamlSpConnector : public ::bigip::model::Typed<SsoSamlSpConnector> {
     ::std::optional<::std::string> serverssl_profile_name() const { return text_("serverssl-profile-name"); }
     /** sign-artifact-resolution-rq. Default: `false`. */
     ::std::optional<::std::string> sign_artifact_resolution_rq() const { return text_("sign-artifact-resolution-rq"); }
-    /** signature-type. Default: `rsa-sha1`. */
+    /** signature-type. Default: `rsa-sha256`. */
     ::std::optional<::bigip::model::Word<SsoSamlSpConnectorSignatureType>> signature_type() const {
         return word_<SsoSamlSpConnectorSignatureType>("signature-type");
     }

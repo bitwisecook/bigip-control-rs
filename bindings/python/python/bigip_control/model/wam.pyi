@@ -210,7 +210,7 @@ class Application(Object):
         """policy."""
     @property
     def predefined(self) -> str | None:
-        """predefined. Default: ``no``."""
+        """predefined. Default: ``no``. The device sets it."""
     @property
     def roi_report_collect_statistics(
         self,

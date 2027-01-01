@@ -40,7 +40,7 @@ public final class ProfileConnectivityClientPolicyIosEp extends TypedObject
     }
 
     /**
-     * enable-mobilesafe.
+     * enable-mobilesafe. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -51,7 +51,7 @@ public final class ProfileConnectivityClientPolicyIosEp extends TypedObject
     }
 
     /**
-     * enforce-logon-mode.
+     * enforce-logon-mode. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -62,7 +62,7 @@ public final class ProfileConnectivityClientPolicyIosEp extends TypedObject
     }
 
     /**
-     * enforce-pin-lock.
+     * enforce-pin-lock. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -73,7 +73,7 @@ public final class ProfileConnectivityClientPolicyIosEp extends TypedObject
     }
 
     /**
-     * logon-mode.
+     * logon-mode. Default: <code>native</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -84,7 +84,7 @@ public final class ProfileConnectivityClientPolicyIosEp extends TypedObject
     }
 
     /**
-     * max-grace-period.
+     * max-grace-period. Default: <code>2</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -106,7 +106,7 @@ public final class ProfileConnectivityClientPolicyIosEp extends TypedObject
     }
 
     /**
-     * save-password.
+     * save-password. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -117,7 +117,7 @@ public final class ProfileConnectivityClientPolicyIosEp extends TypedObject
     }
 
     /**
-     * save-password-method.
+     * save-password-method. Default: <code>disk</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -128,7 +128,7 @@ public final class ProfileConnectivityClientPolicyIosEp extends TypedObject
     }
 
     /**
-     * save-password-timeout.
+     * save-password-timeout. Default: <code>240</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

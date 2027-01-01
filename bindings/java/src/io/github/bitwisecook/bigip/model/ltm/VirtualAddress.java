@@ -133,7 +133,7 @@ public final class VirtualAddress extends TypedObject implements Named<VirtualAd
     }
 
     /**
-     * floating. Default: <code>enabled</code>.
+     * floating. Default: <code>enabled</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -155,7 +155,7 @@ public final class VirtualAddress extends TypedObject implements Named<VirtualAd
     }
 
     /**
-     * inherited-traffic-group.
+     * inherited-traffic-group. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -254,7 +254,7 @@ public final class VirtualAddress extends TypedObject implements Named<VirtualAd
     }
 
     /**
-     * unit. Default: <code>1</code>.
+     * unit. Default: <code>1</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

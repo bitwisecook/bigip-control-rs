@@ -59,6 +59,7 @@ class ListenerSourceAddressTranslation;
 class MonitorBigip;
 class MonitorBigipLink;
 class MonitorExternal;
+class MonitorExternalUserDefined;
 class MonitorFirepass;
 class MonitorFtp;
 class MonitorGatewayIcmp;
@@ -1525,6 +1526,24 @@ class MonitorExternal : public ::bigip::model::Typed<MonitorExternal> {
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
     /** user-defined. */
     ::std::optional<::std::string> user_defined() const { return text_("user-defined"); }
+};
+
+/**
+ * gtm/monitor/external/user-defined.
+ *
+ * Kind `gtm/monitor/external/user-defined`. Access: read.
+ */
+class MonitorExternalUserDefined : public ::bigip::model::Typed<MonitorExternalUserDefined> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/monitor/external/user-defined";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorExternalUserDefined(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorExternalUserDefined>(::std::move(view), observation) {}
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**

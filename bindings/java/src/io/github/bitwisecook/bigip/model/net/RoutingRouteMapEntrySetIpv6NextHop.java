@@ -39,7 +39,7 @@ public final class RoutingRouteMapEntrySetIpv6NextHop extends TypedObject
     }
 
     /**
-     * address.
+     * address. Default: <code>ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -50,7 +50,7 @@ public final class RoutingRouteMapEntrySetIpv6NextHop extends TypedObject
     }
 
     /**
-     * local.
+     * local. Default: <code>ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

@@ -605,7 +605,7 @@ static inline bigip_got bigip_auth_cert_ldap_get_bind_pw(bigip_auth_cert_ldap ob
                                                          const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "bind-pw", value, error);
 }
-/** bind-timeout. Default: `30`. */
+/** bind-timeout. Default: `5`. */
 static inline bigip_got bigip_auth_cert_ldap_get_bind_timeout(bigip_auth_cert_ldap object,
                                                               int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "bind-timeout", value, error);
@@ -711,7 +711,7 @@ static inline bigip_got bigip_auth_cert_ldap_get_search_base_dn(bigip_auth_cert_
                                                                 bigip_error **error) {
     return bigip_model_text(object.object, "search-base-dn", value, error);
 }
-/** search-timeout. Default: `30`. */
+/** search-timeout. Default: `5`. */
 static inline bigip_got bigip_auth_cert_ldap_get_search_timeout(bigip_auth_cert_ldap object,
                                                                 int64_t *value,
                                                                 bigip_error **error) {
@@ -880,7 +880,7 @@ static inline bigip_got bigip_auth_ldap_get_bind_pw(bigip_auth_ldap object, cons
                                                     bigip_error **error) {
     return bigip_model_text(object.object, "bind-pw", value, error);
 }
-/** bind-timeout. Default: `30`. */
+/** bind-timeout. Default: `5`. */
 static inline bigip_got bigip_auth_ldap_get_bind_timeout(bigip_auth_ldap object, int64_t *value,
                                                          bigip_error **error) {
     return bigip_model_integer(object.object, "bind-timeout", value, error);
@@ -981,7 +981,7 @@ static inline bigip_got bigip_auth_ldap_get_search_base_dn(bigip_auth_ldap objec
                                                            bigip_error **error) {
     return bigip_model_text(object.object, "search-base-dn", value, error);
 }
-/** search-timeout. Default: `30`. */
+/** search-timeout. Default: `5`. */
 static inline bigip_got bigip_auth_ldap_get_search_timeout(bigip_auth_ldap object, int64_t *value,
                                                            bigip_error **error) {
     return bigip_model_integer(object.object, "search-timeout", value, error);

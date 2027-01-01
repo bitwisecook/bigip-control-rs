@@ -74,13 +74,13 @@ module BigIP
         # cache-path.
         def cache_path: () -> String?
 
-        # certificate-key-size.
+        # certificate-key-size. The device sets it.
         def certificate_key_size: () -> Integer?
 
         # certificate-text.
         def certificate_text: () -> String?
 
-        # checksum.
+        # checksum. The device sets it.
         def checksum: () -> String?
 
         # create-time. Unit: seconds since 1970. The device sets it.
@@ -89,64 +89,64 @@ module BigIP
         # created-by. The device sets it.
         def created_by: () -> (::BigIP::Model::Auth::User)?
 
-        # email.
+        # email. The device sets it.
         def email: () -> String?
 
-        # expiration-date.
+        # expiration-date. The device sets it.
         def expiration_date: () -> Integer?
 
-        # expiration-string.
+        # expiration-string. The device sets it.
         def expiration_string: () -> String?
 
         # fingerprint.
         def fingerprint: () -> String?
 
-        # is-bundle. Default: <tt>false</tt>.
+        # is-bundle. Default: <tt>false</tt>. The device sets it.
         def is_bundle: () -> String?
 
         # is-dynamic. Default: <tt>false</tt>.
         def is_dynamic: () -> String?
 
-        # issuer.
+        # issuer. The device sets it.
         def issuer: () -> String?
 
-        # key-type. Default: <tt>rsa-private</tt>.
+        # key-type. Default: <tt>rsa-private</tt>. The device sets it.
         def key_type: () -> String?
 
         # last-update-time. Unit: seconds since 1970. The device sets it.
         def last_update_time: () -> Time?
 
-        # mode. Default: <tt>0</tt>.
+        # mode. Default: <tt>0</tt>. The device sets it.
         def mode: () -> Integer?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
-        # revision. Default: <tt>0</tt>.
+        # revision. Default: <tt>0</tt>. The device sets it.
         def revision: () -> Integer?
 
-        # serial-number.
+        # serial-number. The device sets it.
         def serial_number: () -> String?
 
-        # size.
+        # size. The device sets it.
         def size: () -> Integer?
 
         # source-path.
         def source_path: () -> String?
 
-        # subject.
+        # subject. The device sets it.
         def subject: () -> String?
 
-        # subject-alternative-name.
+        # subject-alternative-name. The device sets it.
         def subject_alternative_name: () -> String?
 
-        # system-path.
+        # system-path. The device sets it.
         def system_path: () -> String?
 
         # updated-by. The device sets it.
         def updated_by: () -> (::BigIP::Model::Auth::User)?
 
-        # version.
+        # version. The device sets it.
         def version: () -> Integer?
       end
 
@@ -194,7 +194,7 @@ module BigIP
         # chassis-id.
         def chassis_id: () -> String?
 
-        # chassis-type. Default: <tt>individual</tt>.
+        # chassis-type. Default: <tt>individual</tt>. The device sets it.
         def chassis_type: () -> (:individual | :viprion | String)?
 
         # comment.
@@ -212,7 +212,7 @@ module BigIP
         # edition.
         def edition: () -> String?
 
-        # failover-state. Default: <tt>unknown</tt>.
+        # failover-state. Default: <tt>unknown</tt>. The device sets it.
         def failover_state: () -> (:active | :standby | :unknown | String)?
 
         # ha-capacity. Default: <tt>0</tt>.
@@ -239,16 +239,16 @@ module BigIP
         # mirror-ip.
         def mirror_ip: () -> ::BigIP::Address?
 
-        # mirror-secondary-ip.
+        # mirror-secondary-ip. Default: <tt>any6</tt>.
         def mirror_secondary_ip: () -> ::BigIP::Address?
 
         # multicast-interface.
         def multicast_interface: () -> String?
 
-        # multicast-ip.
+        # multicast-ip. Default: <tt>any6</tt>.
         def multicast_ip: () -> ::BigIP::Address?
 
-        # multicast-port.
+        # multicast-port. Default: <tt>0</tt>.
         def multicast_port: () -> Integer?
 
         # optional-modules.
@@ -263,7 +263,7 @@ module BigIP
         # product.
         def product: () -> String?
 
-        # self-device. Default: <tt>false</tt>.
+        # self-device. Default: <tt>false</tt>. The device sets it.
         def self_device: () -> (:true | :false | String)?
 
         # time-limited-modules.
@@ -390,7 +390,7 @@ module BigIP
         # certificate-text.
         def certificate_text: () -> String?
 
-        # checksum.
+        # checksum. The device sets it.
         def checksum: () -> String?
 
         # create-time. Unit: seconds since 1970. The device sets it.
@@ -402,34 +402,34 @@ module BigIP
         # is-dynamic. Default: <tt>false</tt>.
         def is_dynamic: () -> String?
 
-        # key-size.
+        # key-size. The device sets it.
         def key_size: () -> Integer?
 
-        # key-type. Default: <tt>rsa-private</tt>.
+        # key-type. Default: <tt>rsa-private</tt>. The device sets it.
         def key_type: () -> (:rsa_private | :dsa_private | String)?
 
         # last-update-time. Unit: seconds since 1970. The device sets it.
         def last_update_time: () -> Time?
 
-        # mode. Default: <tt>0</tt>.
+        # mode. Default: <tt>0</tt>. The device sets it.
         def mode: () -> Integer?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
-        # revision. Default: <tt>0</tt>.
+        # revision. Default: <tt>0</tt>. The device sets it.
         def revision: () -> Integer?
 
-        # security-type. Default: <tt>normal</tt>.
+        # security-type. Default: <tt>normal</tt>. The device sets it.
         def security_type: () -> (:normal | :fips | :password | :nethsm | String)?
 
-        # size.
+        # size. The device sets it.
         def size: () -> Integer?
 
         # source-path.
         def source_path: () -> String?
 
-        # system-path.
+        # system-path. The device sets it.
         def system_path: () -> String?
 
         # updated-by. The device sets it.
@@ -500,7 +500,7 @@ module BigIP
         # app-service.
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
-        # auto-failback-enabled.
+        # auto-failback-enabled. Default: <tt>false</tt>.
         def auto_failback_enabled: () -> (:enabled | :disabled | :false | :true | String)?
 
         # auto-failback-time. Default: <tt>60</tt>.
@@ -521,7 +521,7 @@ module BigIP
         # ha-load-factor. Default: <tt>1</tt>.
         def ha_load_factor: () -> Integer?
 
-        # is-floating. Default: <tt>true</tt>.
+        # is-floating. Default: <tt>true</tt>. The device sets it.
         def is_floating: () -> (:false | :true | String)?
 
         # mac.
@@ -530,7 +530,7 @@ module BigIP
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
-        # unit-id.
+        # unit-id. The device sets it.
         def unit_id: () -> Integer?
 
         # ha-order.
@@ -625,7 +625,7 @@ module BigIP
         # signature.
         def signature: () -> String?
 
-        # status. Default: <tt>not-set</tt>.
+        # status. Default: <tt>not-set</tt>. The device sets it.
         def status: () -> (:initialized | :not_set | String)?
 
         # trust-group.

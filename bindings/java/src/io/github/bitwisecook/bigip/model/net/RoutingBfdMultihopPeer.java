@@ -38,7 +38,7 @@ public final class RoutingBfdMultihopPeer extends TypedObject
     }
 
     /**
-     * interval.
+     * interval. Default: <code>50</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -49,7 +49,7 @@ public final class RoutingBfdMultihopPeer extends TypedObject
     }
 
     /**
-     * minrx.
+     * minrx. Default: <code>50</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -60,7 +60,7 @@ public final class RoutingBfdMultihopPeer extends TypedObject
     }
 
     /**
-     * multiplier.
+     * multiplier. Default: <code>10</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

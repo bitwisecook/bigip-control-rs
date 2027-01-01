@@ -136,7 +136,7 @@ class CertLdap(Object):
         """bind-pw."""
     @property
     def bind_timeout(self) -> int | None:
-        """bind-timeout. Default: ``30``."""
+        """bind-timeout. Default: ``5``."""
     @property
     def check_host_attr(self) -> bool | None:
         """check-host-attr. Default: ``disabled``."""
@@ -184,7 +184,7 @@ class CertLdap(Object):
         """search-base-dn."""
     @property
     def search_timeout(self) -> int | None:
-        """search-timeout. Default: ``30``."""
+        """search-timeout. Default: ``5``."""
     @property
     def servers(self) -> tuple[str, ...] | None:
         """servers."""
@@ -277,7 +277,7 @@ class Ldap(Object):
         """bind-pw."""
     @property
     def bind_timeout(self) -> int | None:
-        """bind-timeout. Default: ``30``."""
+        """bind-timeout. Default: ``5``."""
     @property
     def check_host_attr(self) -> bool | None:
         """check-host-attr. Default: ``disabled``."""
@@ -325,7 +325,7 @@ class Ldap(Object):
         """search-base-dn."""
     @property
     def search_timeout(self) -> int | None:
-        """search-timeout. Default: ``30``."""
+        """search-timeout. Default: ``5``."""
     @property
     def servers(self) -> tuple[str, ...] | None:
         """servers."""

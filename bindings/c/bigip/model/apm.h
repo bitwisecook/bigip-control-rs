@@ -829,34 +829,6 @@ bigip_apm_aaa_saml_idp_connector_identity_location_from(const char *text) {
         text, bigip_apm_aaa_saml_idp_connector_identity_location_words, 2);
 }
 
-/** The words of `signature-type` of `apm/aaa/saml-idp-connector`. */
-typedef enum bigip_apm_aaa_saml_idp_connector_signature_type {
-    BIGIP_APM_AAA_SAML_IDP_CONNECTOR_SIGNATURE_TYPE_UNRECOGNISED =
-        0, /**< A word that this version does not know. */
-    BIGIP_APM_AAA_SAML_IDP_CONNECTOR_SIGNATURE_TYPE_RSA_SHA1,   /**< `rsa-sha1` */
-    BIGIP_APM_AAA_SAML_IDP_CONNECTOR_SIGNATURE_TYPE_RSA_SHA384, /**< `rsa-sha384` */
-    BIGIP_APM_AAA_SAML_IDP_CONNECTOR_SIGNATURE_TYPE_RSA_SHA512, /**< `rsa-sha512` */
-} bigip_apm_aaa_saml_idp_connector_signature_type;
-
-static const char *const bigip_apm_aaa_saml_idp_connector_signature_type_words[] = {
-    "rsa-sha1", "rsa-sha384", "rsa-sha512"};
-
-/** The word of a value, or NULL for BIGIP_APM_AAA_SAML_IDP_CONNECTOR_SIGNATURE_TYPE_UNRECOGNISED.
- */
-static inline const char *bigip_apm_aaa_saml_idp_connector_signature_type_text(
-    bigip_apm_aaa_saml_idp_connector_signature_type value) {
-    return (int)value > 0 && (int)value <= 3
-               ? bigip_apm_aaa_saml_idp_connector_signature_type_words[(int)value - 1]
-               : NULL;
-}
-
-/** The value of a word, or BIGIP_APM_AAA_SAML_IDP_CONNECTOR_SIGNATURE_TYPE_UNRECOGNISED. */
-static inline bigip_apm_aaa_saml_idp_connector_signature_type
-bigip_apm_aaa_saml_idp_connector_signature_type_from(const char *text) {
-    return (bigip_apm_aaa_saml_idp_connector_signature_type)bigip_model_word(
-        text, bigip_apm_aaa_saml_idp_connector_signature_type_words, 3);
-}
-
 /** The words of `sso-binding` of `apm/aaa/saml-idp-connector`. */
 typedef enum bigip_apm_aaa_saml_idp_connector_sso_binding {
     BIGIP_APM_AAA_SAML_IDP_CONNECTOR_SSO_BINDING_UNRECOGNISED =
@@ -3997,18 +3969,20 @@ typedef enum bigip_apm_policy_policy_item_item_type {
     BIGIP_APM_POLICY_POLICY_ITEM_ITEM_TYPE_UNRECOGNISED =
         0,                                         /**< A word that this version does not know. */
     BIGIP_APM_POLICY_POLICY_ITEM_ITEM_TYPE_ACTION, /**< `action` */
+    BIGIP_APM_POLICY_POLICY_ITEM_ITEM_TYPE_ENDING, /**< `ending` */
+    BIGIP_APM_POLICY_POLICY_ITEM_ITEM_TYPE_ENTRY,  /**< `entry` */
     BIGIP_APM_POLICY_POLICY_ITEM_ITEM_TYPE_LAST,   /**< `last` */
     BIGIP_APM_POLICY_POLICY_ITEM_ITEM_TYPE_MACRO_CALL,   /**< `macro-call` */
     BIGIP_APM_POLICY_POLICY_ITEM_ITEM_TYPE_TERMINAL_OUT, /**< `terminal-out` */
 } bigip_apm_policy_policy_item_item_type;
 
 static const char *const bigip_apm_policy_policy_item_item_type_words[] = {
-    "action", "last", "macro-call", "terminal-out"};
+    "action", "ending", "entry", "last", "macro-call", "terminal-out"};
 
 /** The word of a value, or NULL for BIGIP_APM_POLICY_POLICY_ITEM_ITEM_TYPE_UNRECOGNISED. */
 static inline const char *
 bigip_apm_policy_policy_item_item_type_text(bigip_apm_policy_policy_item_item_type value) {
-    return (int)value > 0 && (int)value <= 4
+    return (int)value > 0 && (int)value <= 6
                ? bigip_apm_policy_policy_item_item_type_words[(int)value - 1]
                : NULL;
 }
@@ -4017,13 +3991,148 @@ bigip_apm_policy_policy_item_item_type_text(bigip_apm_policy_policy_item_item_ty
 static inline bigip_apm_policy_policy_item_item_type
 bigip_apm_policy_policy_item_item_type_from(const char *text) {
     return (bigip_apm_policy_policy_item_item_type)bigip_model_word(
-        text, bigip_apm_policy_policy_item_item_type_words, 4);
+        text, bigip_apm_policy_policy_item_item_type_words, 6);
 }
 
 /** The changes to one `apm/policy/policy-item` in a transaction. */
 typedef struct bigip_apm_policy_policy_item_edit {
     bigip_edit edit; /**< Where the changes go. */
 } bigip_apm_policy_policy_item_edit;
+
+/** The words of `type` of `apm/policy/policy-item/agents`. */
+typedef enum bigip_apm_policy_policy_item_agent_type {
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_ENDING_SECTION,       /**< `ending-section` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_AAA_ACTIVE_DIRECTORY, /**< `aaa-active-directory` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_AAA_CLIENT_CERT,      /**< `aaa-client-cert` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_AAA_CRLDP,            /**< `aaa-crldp` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_AAA_F5_MFA_DEVICE_REGISTRATION, /**<
+                                                                               `aaa-f5-mfa-device-registration`
+                                                                             */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_AAA_F5_MFA_USER_VERIFICATION,   /**<
+                                                                               `aaa-f5-mfa-user-verification`
+                                                                             */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_AAA_HTTP,                       /**< `aaa-http` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_AAA_IDENTITY,                   /**< `aaa-identity` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_AAA_LDAP,                       /**< `aaa-ldap` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_AAA_LOCALDB,                    /**< `aaa-localdb` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_AAA_MADM,                       /**< `aaa-madm` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_AAA_MANAGED_ENDPOINT_NOTIFICATION, /**<
+                                                                                  `aaa-managed-endpoint-notification`
+                                                                                */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_AAA_MANAGED_ENDPOINT_QUERY,        /**<
+                                                                                  `aaa-managed-endpoint-query`
+                                                                                */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_AAA_MANAGED_ENDPOINT_STATUS,       /**<
+                                                                                  `aaa-managed-endpoint-status`
+                                                                                */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_AAA_NTLM,                          /**< `aaa-ntlm` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_AAA_OAM,                           /**< `aaa-oam` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_AAA_OAUTH,                         /**< `aaa-oauth` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_AAA_OCSP,                          /**< `aaa-ocsp` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_AAA_RADIUS,                        /**< `aaa-radius` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_AAA_RSA_AA,                        /**< `aaa-rsa-aa` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_AAA_SAML,                          /**< `aaa-saml` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_AAA_SECURID,                       /**< `aaa-securid` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_AAA_TACACSPLUS,       /**< `aaa-tacacsplus` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_ACCT_RADIUS,          /**< `acct-radius` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_ACCT_TACACSPLUS,      /**< `acct-tacacsplus` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_API_AUTHENTICATION,   /**< `api-authentication` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_API_RATE_LIMITING,    /**< `api-rate-limiting` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_API_SERVER_SELECTION, /**< `api-server-selection` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_APPLICATION_FILTER_LOOKUP, /**<
+                                                                          `application-filter-lookup`
+                                                                        */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_APPLICATION_LOOKUP,        /**< `application-lookup` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_CATEGORY_LOOKUP,           /**< `category-lookup` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_CLIENT_INFORMATION,        /**< `client-information` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_CONNECTIVITY_RESOURCE, /**< `connectivity-resource` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_DECISION_BOX,          /**< `decision-box` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_DYNAMIC_ACL,           /**< `dynamic-acl` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_EMAIL,                 /**< `email` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_ENDING_ABORT,          /**< `ending-abort` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_ENDING_REDIRECT,       /**< `ending-redirect` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_ENDING_REJECT,         /**< `ending-reject` */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_ENDPOINT_CHECK_MACHINE_CERT, /**<
+                                                                            `endpoint-check-machine-cert`
+                                                                          */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_ENDPOINT_CHECK_SOFTWARE, /**< `endpoint-check-software`
+                                                                      */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_ENDPOINT_LINUX_CHECK_FILE,    /**<
+                                                                             `endpoint-linux-check-file`
+                                                                           */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_ENDPOINT_LINUX_CHECK_PROCESS, /**<
+                                                                             `endpoint-linux-check-process`
+                                                                           */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_ENDPOINT_MAC_CHECK_FILE, /**< `endpoint-mac-check-file`
+                                                                      */
+    BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_ENDPOINT_MAC_CHECKPROCESS, /**<
+                                                                          `endpoint-mac-checkprocess`
+                                                                        */
+} bigip_apm_policy_policy_item_agent_type;
+
+static const char *const bigip_apm_policy_policy_item_agent_type_words[] = {
+    "ending-section",
+    "aaa-active-directory",
+    "aaa-client-cert",
+    "aaa-crldp",
+    "aaa-f5-mfa-device-registration",
+    "aaa-f5-mfa-user-verification",
+    "aaa-http",
+    "aaa-identity",
+    "aaa-ldap",
+    "aaa-localdb",
+    "aaa-madm",
+    "aaa-managed-endpoint-notification",
+    "aaa-managed-endpoint-query",
+    "aaa-managed-endpoint-status",
+    "aaa-ntlm",
+    "aaa-oam",
+    "aaa-oauth",
+    "aaa-ocsp",
+    "aaa-radius",
+    "aaa-rsa-aa",
+    "aaa-saml",
+    "aaa-securid",
+    "aaa-tacacsplus",
+    "acct-radius",
+    "acct-tacacsplus",
+    "api-authentication",
+    "api-rate-limiting",
+    "api-server-selection",
+    "application-filter-lookup",
+    "application-lookup",
+    "category-lookup",
+    "client-information",
+    "connectivity-resource",
+    "decision-box",
+    "dynamic-acl",
+    "email",
+    "ending-abort",
+    "ending-redirect",
+    "ending-reject",
+    "endpoint-check-machine-cert",
+    "endpoint-check-software",
+    "endpoint-linux-check-file",
+    "endpoint-linux-check-process",
+    "endpoint-mac-check-file",
+    "endpoint-mac-checkprocess"};
+
+/** The word of a value, or NULL for BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_UNRECOGNISED. */
+static inline const char *
+bigip_apm_policy_policy_item_agent_type_text(bigip_apm_policy_policy_item_agent_type value) {
+    return (int)value > 0 && (int)value <= 45
+               ? bigip_apm_policy_policy_item_agent_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_POLICY_POLICY_ITEM_AGENT_TYPE_UNRECOGNISED. */
+static inline bigip_apm_policy_policy_item_agent_type
+bigip_apm_policy_policy_item_agent_type_from(const char *text) {
+    return (bigip_apm_policy_policy_item_agent_type)bigip_model_word(
+        text, bigip_apm_policy_policy_item_agent_type_words, 45);
+}
 
 /** The words of `sync-status` of `apm/policy/psync-history`. */
 typedef enum bigip_apm_policy_psync_history_sync_status {
@@ -4233,17 +4342,18 @@ typedef enum bigip_apm_profile_access_cpc_log_level {
         0,                                           /**< A word that this version does not know. */
     BIGIP_APM_PROFILE_ACCESS_CPC_LOG_LEVEL_CRITICAL, /**< `critical` */
     BIGIP_APM_PROFILE_ACCESS_CPC_LOG_LEVEL_ERROR,    /**< `error` */
+    BIGIP_APM_PROFILE_ACCESS_CPC_LOG_LEVEL_INFO,     /**< `info` */
     BIGIP_APM_PROFILE_ACCESS_CPC_LOG_LEVEL_TRACE,    /**< `trace` */
     BIGIP_APM_PROFILE_ACCESS_CPC_LOG_LEVEL_WARNING,  /**< `warning` */
 } bigip_apm_profile_access_cpc_log_level;
 
-static const char *const bigip_apm_profile_access_cpc_log_level_words[] = {"critical", "error",
-                                                                           "trace", "warning"};
+static const char *const bigip_apm_profile_access_cpc_log_level_words[] = {
+    "critical", "error", "info", "trace", "warning"};
 
 /** The word of a value, or NULL for BIGIP_APM_PROFILE_ACCESS_CPC_LOG_LEVEL_UNRECOGNISED. */
 static inline const char *
 bigip_apm_profile_access_cpc_log_level_text(bigip_apm_profile_access_cpc_log_level value) {
-    return (int)value > 0 && (int)value <= 4
+    return (int)value > 0 && (int)value <= 5
                ? bigip_apm_profile_access_cpc_log_level_words[(int)value - 1]
                : NULL;
 }
@@ -4252,25 +4362,26 @@ bigip_apm_profile_access_cpc_log_level_text(bigip_apm_profile_access_cpc_log_lev
 static inline bigip_apm_profile_access_cpc_log_level
 bigip_apm_profile_access_cpc_log_level_from(const char *text) {
     return (bigip_apm_profile_access_cpc_log_level)bigip_model_word(
-        text, bigip_apm_profile_access_cpc_log_level_words, 4);
+        text, bigip_apm_profile_access_cpc_log_level_words, 5);
 }
 
 /** The words of `samesite-cookie-attr-value` of `apm/profile/access`. */
 typedef enum bigip_apm_profile_access_samesite_cookie_attr_value {
     BIGIP_APM_PROFILE_ACCESS_SAMESITE_COOKIE_ATTR_VALUE_UNRECOGNISED =
         0, /**< A word that this version does not know. */
-    BIGIP_APM_PROFILE_ACCESS_SAMESITE_COOKIE_ATTR_VALUE_LAX,  /**< `lax` */
-    BIGIP_APM_PROFILE_ACCESS_SAMESITE_COOKIE_ATTR_VALUE_NONE, /**< `none` */
+    BIGIP_APM_PROFILE_ACCESS_SAMESITE_COOKIE_ATTR_VALUE_LAX,    /**< `lax` */
+    BIGIP_APM_PROFILE_ACCESS_SAMESITE_COOKIE_ATTR_VALUE_NONE,   /**< `none` */
+    BIGIP_APM_PROFILE_ACCESS_SAMESITE_COOKIE_ATTR_VALUE_STRICT, /**< `strict` */
 } bigip_apm_profile_access_samesite_cookie_attr_value;
 
-static const char *const bigip_apm_profile_access_samesite_cookie_attr_value_words[] = {"lax",
-                                                                                        "none"};
+static const char *const bigip_apm_profile_access_samesite_cookie_attr_value_words[] = {
+    "lax", "none", "strict"};
 
 /** The word of a value, or NULL for
  * BIGIP_APM_PROFILE_ACCESS_SAMESITE_COOKIE_ATTR_VALUE_UNRECOGNISED. */
 static inline const char *bigip_apm_profile_access_samesite_cookie_attr_value_text(
     bigip_apm_profile_access_samesite_cookie_attr_value value) {
-    return (int)value > 0 && (int)value <= 2
+    return (int)value > 0 && (int)value <= 3
                ? bigip_apm_profile_access_samesite_cookie_attr_value_words[(int)value - 1]
                : NULL;
 }
@@ -4279,7 +4390,7 @@ static inline const char *bigip_apm_profile_access_samesite_cookie_attr_value_te
 static inline bigip_apm_profile_access_samesite_cookie_attr_value
 bigip_apm_profile_access_samesite_cookie_attr_value_from(const char *text) {
     return (bigip_apm_profile_access_samesite_cookie_attr_value)bigip_model_word(
-        text, bigip_apm_profile_access_samesite_cookie_attr_value_words, 2);
+        text, bigip_apm_profile_access_samesite_cookie_attr_value_words, 3);
 }
 
 /** The changes to one `apm/profile/access` in a transaction. */
@@ -7882,7 +7993,7 @@ static inline bigip_got bigip_apm_aaa_active_directory_domain_controller_get_app
     bigip_error **error) {
     return bigip_model_link_name(object.object, "app-service", value, error);
 }
-/** ip. */
+/** ip. Default: `any6`. */
 static inline bigip_got bigip_apm_aaa_active_directory_domain_controller_get_ip(
     bigip_apm_aaa_active_directory_domain_controller object, const bigip_endpoint **value,
     bigip_error **error) {
@@ -10718,13 +10829,13 @@ static inline bigip_got bigip_apm_aaa_radius_get_nas_identifier(bigip_apm_aaa_ra
                                                                 bigip_error **error) {
     return bigip_model_text(object.object, "nas-identifier", value, error);
 }
-/** nas-ip-address. */
+/** nas-ip-address. Default: `any6`. */
 static inline bigip_got bigip_apm_aaa_radius_get_nas_ip_address(bigip_apm_aaa_radius object,
                                                                 const bigip_endpoint **value,
                                                                 bigip_error **error) {
     return bigip_model_address(object.object, "nas-ip-address", value, error);
 }
-/** nas-ipv6-address. */
+/** nas-ipv6-address. Default: `any6`. */
 static inline bigip_got bigip_apm_aaa_radius_get_nas_ipv6_address(bigip_apm_aaa_radius object,
                                                                   const bigip_endpoint **value,
                                                                   bigip_error **error) {
@@ -11433,12 +11544,12 @@ bigip_apm_aaa_saml_idp_connector_get_app_service_name(bigip_apm_aaa_saml_idp_con
                                                       const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "app-service", value, error);
 }
-/** artifact-resolution-service-addr. */
+/** artifact-resolution-service-addr. Default: `any6`. */
 static inline bigip_got bigip_apm_aaa_saml_idp_connector_get_artifact_resolution_service_addr(
     bigip_apm_aaa_saml_idp_connector object, const bigip_endpoint **value, bigip_error **error) {
     return bigip_model_address(object.object, "artifact-resolution-service-addr", value, error);
 }
-/** artifact-resolution-service-port. */
+/** artifact-resolution-service-port. Default: `0`. */
 static inline bigip_got bigip_apm_aaa_saml_idp_connector_get_artifact_resolution_service_port(
     bigip_apm_aaa_saml_idp_connector object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "artifact-resolution-service-port", value, error);
@@ -11576,22 +11687,11 @@ static inline bigip_got bigip_apm_aaa_saml_idp_connector_get_sign_artifact_resol
     bigip_apm_aaa_saml_idp_connector object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "sign-artifact-resolution-rq", value, error);
 }
-/** The word of `signature-type`, also one that this version does not know. */
+/** signature-type. Default: `rsa-sha256`. */
 static inline bigip_got
-bigip_apm_aaa_saml_idp_connector_get_signature_type_text(bigip_apm_aaa_saml_idp_connector object,
-                                                         const char **value, bigip_error **error) {
+bigip_apm_aaa_saml_idp_connector_get_signature_type(bigip_apm_aaa_saml_idp_connector object,
+                                                    const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "signature-type", value, error);
-}
-/** signature-type. Default: `rsa-sha1`. */
-static inline bigip_got bigip_apm_aaa_saml_idp_connector_get_signature_type(
-    bigip_apm_aaa_saml_idp_connector object, bigip_apm_aaa_saml_idp_connector_signature_type *value,
-    bigip_error **error) {
-    const char *text = NULL;
-    const bigip_got got =
-        bigip_apm_aaa_saml_idp_connector_get_signature_type_text(object, &text, error);
-    if (got == BIGIP_GOT_VALUE)
-        *value = bigip_apm_aaa_saml_idp_connector_signature_type_from(text);
-    return got;
 }
 /** single-logout-binding. Default: `http-post`. */
 static inline bigip_got bigip_apm_aaa_saml_idp_connector_get_single_logout_binding(
@@ -18700,6 +18800,12 @@ bigip_apm_policy_agent_api_rate_limiting_rate_limiting_config_get_rate_limiting_
     bigip_error **error) {
     return bigip_model_link_name(object.object, "rate-limiting-config", value, error);
 }
+/** weight. Default: `1`. */
+static inline bigip_got bigip_apm_policy_agent_api_rate_limiting_rate_limiting_config_get_weight(
+    bigip_apm_policy_agent_api_rate_limiting_rate_limiting_config object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "weight", value, error);
+}
 
 // apm/policy/agent/api-server-selection
 
@@ -21495,7 +21601,7 @@ bigip_apm_policy_agent_kerberos_get_tm_partition_name(bigip_apm_policy_agent_ker
                                                       const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** request-based-auth. Default: `true`. */
+/** request-based-auth. Default: `false`. */
 static inline bigip_got
 bigip_apm_policy_agent_kerberos_get_request_based_auth(bigip_apm_policy_agent_kerberos object,
                                                        bool *value, bigip_error **error) {
@@ -21519,7 +21625,7 @@ bigip_apm_policy_agent_kerberos_get_extract_group_sids(bigip_apm_policy_agent_ke
                                                        bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "extract-group-sids", value, error);
 }
-/** group-sids-sess-var. */
+/** group-sids-sess-var. Default: `session.kerberos.last.groupsids`. */
 static inline bigip_got
 bigip_apm_policy_agent_kerberos_get_group_sids_sess_var(bigip_apm_policy_agent_kerberos object,
                                                         const char **value, bigip_error **error) {
@@ -24672,7 +24778,7 @@ bigip_apm_policy_policy_item_get_caption(bigip_apm_policy_policy_item object, co
                                          bigip_error **error) {
     return bigip_model_text(object.object, "caption", value, error);
 }
-/** Colour. Default: `1`. */
+/** Colour. Default: `0`. */
 static inline bigip_got bigip_apm_policy_policy_item_get_color(bigip_apm_policy_policy_item object,
                                                                int64_t *value,
                                                                bigip_error **error) {
@@ -24684,7 +24790,7 @@ bigip_apm_policy_policy_item_get_item_type_text(bigip_apm_policy_policy_item obj
                                                 const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "item-type", value, error);
 }
-/** Item type. Default: `action`. */
+/** Item type. Default: `entry`. */
 static inline bigip_got
 bigip_apm_policy_policy_item_get_item_type(bigip_apm_policy_policy_item object,
                                            bigip_apm_policy_policy_item_item_type *value,
@@ -24694,20 +24800,6 @@ bigip_apm_policy_policy_item_get_item_type(bigip_apm_policy_policy_item object,
     if (got == BIGIP_GOT_VALUE)
         *value = bigip_apm_policy_policy_item_item_type_from(text);
     return got;
-}
-/** Agents. It gives the links, with the name of each target. bigip_links_count() counts them. */
-static inline bigip_got bigip_apm_policy_policy_item_get_agents(bigip_apm_policy_policy_item object,
-                                                                const bigip_links **value,
-                                                                bigip_error **error) {
-    return bigip_model_links(object.object, "agents", NULL, value, error);
-}
-/** The next target of `agents`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
- * Give a kind to get only its objects, or NULL. */
-static inline bigip_got
-bigip_apm_policy_policy_item_next_agents(bigip_apm_policy_policy_item object, const char *kind,
-                                         size_t *cursor, bigip_object *target,
-                                         bigip_error **error) {
-    return bigip_model_next_link(object.object, "agents", NULL, kind, cursor, target, error);
 }
 /** app-service. */
 static inline bigip_got
@@ -24751,6 +24843,22 @@ bigip_apm_policy_policy_item_next_rules(bigip_apm_policy_policy_item object, siz
                                         bigip_apm_policy_policy_item_rule *block,
                                         bigip_error **error) {
     return bigip_model_next_block(object.object, "rules", "apm/policy/policy-item/rules", cursor,
+                                  &block->object, error);
+}
+/** agents. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_apm_policy_policy_item_get_agents(bigip_apm_policy_policy_item object, const char *name,
+                                        bigip_apm_policy_policy_item_agent *block,
+                                        bigip_error **error) {
+    return bigip_model_block(object.object, "agents", "apm/policy/policy-item/agents", name,
+                             &block->object, error);
+}
+/** agents. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_apm_policy_policy_item_next_agents(bigip_apm_policy_policy_item object, size_t *cursor,
+                                         bigip_apm_policy_policy_item_agent *block,
+                                         bigip_error **error) {
+    return bigip_model_next_block(object.object, "agents", "apm/policy/policy-item/agents", cursor,
                                   &block->object, error);
 }
 
@@ -24805,19 +24913,6 @@ bigip_apm_policy_policy_item_clear_item_type(bigip_apm_policy_policy_item_edit e
                                              bigip_error **error) {
     return bigip_model_clear(&edit.edit, "item-type", error);
 }
-/** Sets `agents`. Give the full path of each target. */
-static inline bigip_result
-bigip_apm_policy_policy_item_set_agents(bigip_apm_policy_policy_item_edit edit,
-                                        const char *const *values, size_t count,
-                                        bigip_error **error) {
-    return bigip_model_set_texts(&edit.edit, "agents", values, count, error);
-}
-/** Gives `agents` back its default. */
-static inline bigip_result
-bigip_apm_policy_policy_item_clear_agents(bigip_apm_policy_policy_item_edit edit,
-                                          bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "agents", error);
-}
 /** Sets `app-service`. Give the full path of the target. */
 static inline bigip_result
 bigip_apm_policy_policy_item_set_app_service(bigip_apm_policy_policy_item_edit edit,
@@ -24865,6 +24960,36 @@ static inline bigip_result
 bigip_apm_policy_policy_item_clear_tm_partition(bigip_apm_policy_policy_item_edit edit,
                                                 bigip_error **error) {
     return bigip_model_clear(&edit.edit, "tm-partition", error);
+}
+
+// apm/policy/policy-item/agents
+
+/** The kind `apm/policy/policy-item/agents`. */
+#define BIGIP_APM_POLICY_POLICY_ITEM_AGENT_KIND "apm/policy/policy-item/agents"
+/** The access to `apm/policy/policy-item/agents`: `read`. */
+#define BIGIP_APM_POLICY_POLICY_ITEM_AGENT_ACCESS "read"
+/** True, and the struct, if an object has the kind `apm/policy/policy-item/agents`. */
+static inline bool
+bigip_apm_policy_policy_item_agent_of(bigip_object any,
+                                      bigip_apm_policy_policy_item_agent *object) {
+    return bigip_model_of(any, "apm/policy/policy-item/agents", &object->object);
+}
+/** The word of `type`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_policy_policy_item_agent_get_type_text(bigip_apm_policy_policy_item_agent object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
+/** type. Default: `ending-section`. */
+static inline bigip_got
+bigip_apm_policy_policy_item_agent_get_type(bigip_apm_policy_policy_item_agent object,
+                                            bigip_apm_policy_policy_item_agent_type *value,
+                                            bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_apm_policy_policy_item_agent_get_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_policy_policy_item_agent_type_from(text);
+    return got;
 }
 
 // apm/policy/policy-item/rules
@@ -26901,7 +27026,7 @@ bigip_apm_profile_connectivity_client_policy_android_ec_get_device_lock_complexi
     bigip_error **error) {
     return bigip_model_text(object.object, "device-lock-complexity", value, error);
 }
-/** device-lock-complexity. */
+/** device-lock-complexity. Default: `medium`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_android_ec_get_device_lock_complexity(
     bigip_apm_profile_connectivity_client_policy_android_ec object,
@@ -26924,7 +27049,7 @@ bigip_apm_profile_connectivity_client_policy_android_ec_get_device_lock_method_t
     bigip_error **error) {
     return bigip_model_text(object.object, "device-lock-method", value, error);
 }
-/** device-lock-method. */
+/** device-lock-method. Default: `numeric`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_android_ec_get_device_lock_method(
     bigip_apm_profile_connectivity_client_policy_android_ec object,
@@ -26939,21 +27064,21 @@ bigip_apm_profile_connectivity_client_policy_android_ec_get_device_lock_method(
             bigip_apm_profile_connectivity_client_policy_android_ec_device_lock_method_from(text);
     return got;
 }
-/** enable-mobilesafe. */
+/** enable-mobilesafe. Default: `false`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_android_ec_get_enable_mobilesafe(
     bigip_apm_profile_connectivity_client_policy_android_ec object, bool *value,
     bigip_error **error) {
     return bigip_model_flag(object.object, "enable-mobilesafe", value, error);
 }
-/** enforce-device-lock. */
+/** enforce-device-lock. Default: `true`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_android_ec_get_enforce_device_lock(
     bigip_apm_profile_connectivity_client_policy_android_ec object, bool *value,
     bigip_error **error) {
     return bigip_model_flag(object.object, "enforce-device-lock", value, error);
 }
-/** enforce-logon-mode. */
+/** enforce-logon-mode. Default: `false`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_android_ec_get_enforce_logon_mode(
     bigip_apm_profile_connectivity_client_policy_android_ec object, bool *value,
@@ -26966,7 +27091,7 @@ static inline bigip_got bigip_apm_profile_connectivity_client_policy_android_ec_
     bigip_error **error) {
     return bigip_model_text(object.object, "logon-mode", value, error);
 }
-/** logon-mode. */
+/** logon-mode. Default: `native`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_android_ec_get_logon_mode(
     bigip_apm_profile_connectivity_client_policy_android_ec object,
     bigip_apm_profile_connectivity_client_policy_android_ec_logon_mode *value,
@@ -26979,14 +27104,14 @@ static inline bigip_got bigip_apm_profile_connectivity_client_policy_android_ec_
         *value = bigip_apm_profile_connectivity_client_policy_android_ec_logon_mode_from(text);
     return got;
 }
-/** max-inactivity-time. */
+/** max-inactivity-time. Default: `5`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_android_ec_get_max_inactivity_time(
     bigip_apm_profile_connectivity_client_policy_android_ec object, int64_t *value,
     bigip_error **error) {
     return bigip_model_integer(object.object, "max-inactivity-time", value, error);
 }
-/** min-passcode-length. */
+/** min-passcode-length. Default: `4`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_android_ec_get_min_passcode_length(
     bigip_apm_profile_connectivity_client_policy_android_ec object, int64_t *value,
@@ -27000,14 +27125,14 @@ bigip_apm_profile_connectivity_client_policy_android_ec_get_mobilesafe_server(
     bigip_error **error) {
     return bigip_model_text(object.object, "mobilesafe-server", value, error);
 }
-/** require-device-auth. */
+/** require-device-auth. Default: `false`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_android_ec_get_require_device_auth(
     bigip_apm_profile_connectivity_client_policy_android_ec object, bool *value,
     bigip_error **error) {
     return bigip_model_flag(object.object, "require-device-auth", value, error);
 }
-/** save-password. */
+/** save-password. Default: `false`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_android_ec_get_save_password(
     bigip_apm_profile_connectivity_client_policy_android_ec object, bool *value,
     bigip_error **error) {
@@ -27020,7 +27145,7 @@ bigip_apm_profile_connectivity_client_policy_android_ec_get_save_password_method
     bigip_error **error) {
     return bigip_model_text(object.object, "save-password-method", value, error);
 }
-/** save-password-method. */
+/** save-password-method. Default: `disk`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_android_ec_get_save_password_method(
     bigip_apm_profile_connectivity_client_policy_android_ec object,
@@ -27035,7 +27160,7 @@ bigip_apm_profile_connectivity_client_policy_android_ec_get_save_password_method
             bigip_apm_profile_connectivity_client_policy_android_ec_save_password_method_from(text);
     return got;
 }
-/** save-password-timeout. */
+/** save-password-timeout. Default: `240`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_android_ec_get_save_password_timeout(
     bigip_apm_profile_connectivity_client_policy_android_ec object, int64_t *value,
@@ -27064,7 +27189,7 @@ bigip_apm_profile_connectivity_client_policy_android_ep_get_device_lock_method_t
     bigip_error **error) {
     return bigip_model_text(object.object, "device-lock-method", value, error);
 }
-/** device-lock-method. */
+/** device-lock-method. Default: `numeric`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_android_ep_get_device_lock_method(
     bigip_apm_profile_connectivity_client_policy_android_ep object,
@@ -27079,21 +27204,21 @@ bigip_apm_profile_connectivity_client_policy_android_ep_get_device_lock_method(
             bigip_apm_profile_connectivity_client_policy_android_ep_device_lock_method_from(text);
     return got;
 }
-/** enable-mobilesafe. */
+/** enable-mobilesafe. Default: `false`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_android_ep_get_enable_mobilesafe(
     bigip_apm_profile_connectivity_client_policy_android_ep object, bool *value,
     bigip_error **error) {
     return bigip_model_flag(object.object, "enable-mobilesafe", value, error);
 }
-/** enforce-device-lock. */
+/** enforce-device-lock. Default: `true`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_android_ep_get_enforce_device_lock(
     bigip_apm_profile_connectivity_client_policy_android_ep object, bool *value,
     bigip_error **error) {
     return bigip_model_flag(object.object, "enforce-device-lock", value, error);
 }
-/** enforce-logon-mode. */
+/** enforce-logon-mode. Default: `false`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_android_ep_get_enforce_logon_mode(
     bigip_apm_profile_connectivity_client_policy_android_ep object, bool *value,
@@ -27106,7 +27231,7 @@ static inline bigip_got bigip_apm_profile_connectivity_client_policy_android_ep_
     bigip_error **error) {
     return bigip_model_text(object.object, "logon-mode", value, error);
 }
-/** logon-mode. */
+/** logon-mode. Default: `native`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_android_ep_get_logon_mode(
     bigip_apm_profile_connectivity_client_policy_android_ep object,
     bigip_apm_profile_connectivity_client_policy_android_ep_logon_mode *value,
@@ -27119,14 +27244,14 @@ static inline bigip_got bigip_apm_profile_connectivity_client_policy_android_ep_
         *value = bigip_apm_profile_connectivity_client_policy_android_ep_logon_mode_from(text);
     return got;
 }
-/** max-inactivity-time. */
+/** max-inactivity-time. Default: `5`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_android_ep_get_max_inactivity_time(
     bigip_apm_profile_connectivity_client_policy_android_ep object, int64_t *value,
     bigip_error **error) {
     return bigip_model_integer(object.object, "max-inactivity-time", value, error);
 }
-/** min-passcode-length. */
+/** min-passcode-length. Default: `4`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_android_ep_get_min_passcode_length(
     bigip_apm_profile_connectivity_client_policy_android_ep object, int64_t *value,
@@ -27140,7 +27265,7 @@ bigip_apm_profile_connectivity_client_policy_android_ep_get_mobilesafe_server(
     bigip_error **error) {
     return bigip_model_text(object.object, "mobilesafe-server", value, error);
 }
-/** save-password. */
+/** save-password. Default: `false`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_android_ep_get_save_password(
     bigip_apm_profile_connectivity_client_policy_android_ep object, bool *value,
     bigip_error **error) {
@@ -27153,7 +27278,7 @@ bigip_apm_profile_connectivity_client_policy_android_ep_get_save_password_method
     bigip_error **error) {
     return bigip_model_text(object.object, "save-password-method", value, error);
 }
-/** save-password-method. */
+/** save-password-method. Default: `disk`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_android_ep_get_save_password_method(
     bigip_apm_profile_connectivity_client_policy_android_ep object,
@@ -27168,7 +27293,7 @@ bigip_apm_profile_connectivity_client_policy_android_ep_get_save_password_method
             bigip_apm_profile_connectivity_client_policy_android_ep_save_password_method_from(text);
     return got;
 }
-/** save-password-timeout. */
+/** save-password-timeout. Default: `240`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_android_ep_get_save_password_timeout(
     bigip_apm_profile_connectivity_client_policy_android_ep object, int64_t *value,
@@ -27190,7 +27315,7 @@ static inline bool bigip_apm_profile_connectivity_client_policy_chromeos_ec_of(
     return bigip_model_of(any, "apm/profile/connectivity/client-policy/chromeos-ec",
                           &object->object);
 }
-/** enforce-logon-mode. */
+/** enforce-logon-mode. Default: `false`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_chromeos_ec_get_enforce_logon_mode(
     bigip_apm_profile_connectivity_client_policy_chromeos_ec object, bool *value,
@@ -27204,7 +27329,7 @@ bigip_apm_profile_connectivity_client_policy_chromeos_ec_get_logon_mode_text(
     bigip_error **error) {
     return bigip_model_text(object.object, "logon-mode", value, error);
 }
-/** logon-mode. */
+/** logon-mode. Default: `native`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_chromeos_ec_get_logon_mode(
     bigip_apm_profile_connectivity_client_policy_chromeos_ec object,
     bigip_apm_profile_connectivity_client_policy_chromeos_ec_logon_mode *value,
@@ -27217,7 +27342,7 @@ static inline bigip_got bigip_apm_profile_connectivity_client_policy_chromeos_ec
         *value = bigip_apm_profile_connectivity_client_policy_chromeos_ec_logon_mode_from(text);
     return got;
 }
-/** save-password. */
+/** save-password. Default: `false`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_chromeos_ec_get_save_password(
     bigip_apm_profile_connectivity_client_policy_chromeos_ec object, bool *value,
     bigip_error **error) {
@@ -27230,7 +27355,7 @@ bigip_apm_profile_connectivity_client_policy_chromeos_ec_get_save_password_metho
     bigip_error **error) {
     return bigip_model_text(object.object, "save-password-method", value, error);
 }
-/** save-password-method. */
+/** save-password-method. Default: `disk`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_chromeos_ec_get_save_password_method(
     bigip_apm_profile_connectivity_client_policy_chromeos_ec object,
@@ -27245,7 +27370,7 @@ bigip_apm_profile_connectivity_client_policy_chromeos_ec_get_save_password_metho
             text);
     return got;
 }
-/** save-password-timeout. */
+/** save-password-timeout. Default: `240`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_chromeos_ec_get_save_password_timeout(
     bigip_apm_profile_connectivity_client_policy_chromeos_ec object, int64_t *value,
@@ -27271,7 +27396,7 @@ static inline bigip_got bigip_apm_profile_connectivity_client_policy_ec_get_comp
     bigip_error **error) {
     return bigip_model_text(object.object, "component-update", value, error);
 }
-/** component-update. */
+/** component-update. Default: `yes`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_ec_get_component_update(
     bigip_apm_profile_connectivity_client_policy_ec object,
     bigip_apm_profile_connectivity_client_policy_ec_component_update *value, bigip_error **error) {
@@ -27293,12 +27418,12 @@ static inline bigip_got bigip_apm_profile_connectivity_client_policy_ec_get_loca
     bigip_error **error) {
     return bigip_model_texts(object.object, "location-dns", value, error);
 }
-/** reuse-winlogon-creds. */
+/** reuse-winlogon-creds. Default: `false`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_ec_get_reuse_winlogon_creds(
     bigip_apm_profile_connectivity_client_policy_ec object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "reuse-winlogon-creds", value, error);
 }
-/** reuse-winlogon-session. */
+/** reuse-winlogon-session. Default: `false`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_ec_get_reuse_winlogon_session(
     bigip_apm_profile_connectivity_client_policy_ec object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "reuse-winlogon-session", value, error);
@@ -27308,7 +27433,7 @@ static inline bigip_got bigip_apm_profile_connectivity_client_policy_ec_get_run_
     bigip_apm_profile_connectivity_client_policy_ec object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "run-logoff-script", value, error);
 }
-/** save-password. */
+/** save-password. Default: `false`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_ec_get_save_password(
     bigip_apm_profile_connectivity_client_policy_ec object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "save-password", value, error);
@@ -27320,7 +27445,7 @@ bigip_apm_profile_connectivity_client_policy_ec_get_save_password_method_text(
     bigip_error **error) {
     return bigip_model_text(object.object, "save-password-method", value, error);
 }
-/** save-password-method. */
+/** save-password-method. Default: `disk`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_ec_get_save_password_method(
     bigip_apm_profile_connectivity_client_policy_ec object,
     bigip_apm_profile_connectivity_client_policy_ec_save_password_method *value,
@@ -27333,17 +27458,17 @@ static inline bigip_got bigip_apm_profile_connectivity_client_policy_ec_get_save
         *value = bigip_apm_profile_connectivity_client_policy_ec_save_password_method_from(text);
     return got;
 }
-/** save-password-timeout. */
+/** save-password-timeout. Default: `240`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_ec_get_save_password_timeout(
     bigip_apm_profile_connectivity_client_policy_ec object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "save-password-timeout", value, error);
 }
-/** save-servers-on-exit. */
+/** save-servers-on-exit. Default: `true`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_ec_get_save_servers_on_exit(
     bigip_apm_profile_connectivity_client_policy_ec object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "save-servers-on-exit", value, error);
 }
-/** warn-before-script-launch. */
+/** warn-before-script-launch. Default: `true`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_ec_get_warn_before_script_launch(
     bigip_apm_profile_connectivity_client_policy_ec object, bool *value, bigip_error **error) {
@@ -27363,12 +27488,12 @@ static inline bool bigip_apm_profile_connectivity_client_policy_ios_ec_of(
     bigip_object any, bigip_apm_profile_connectivity_client_policy_ios_ec *object) {
     return bigip_model_of(any, "apm/profile/connectivity/client-policy/ios-ec", &object->object);
 }
-/** enable-mobilesafe. */
+/** enable-mobilesafe. Default: `false`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ec_get_enable_mobilesafe(
     bigip_apm_profile_connectivity_client_policy_ios_ec object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "enable-mobilesafe", value, error);
 }
-/** enforce-logon-mode. */
+/** enforce-logon-mode. Default: `false`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ec_get_enforce_logon_mode(
     bigip_apm_profile_connectivity_client_policy_ios_ec object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "enforce-logon-mode", value, error);
@@ -27379,7 +27504,7 @@ static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ec_get_
     bigip_error **error) {
     return bigip_model_text(object.object, "logon-mode", value, error);
 }
-/** logon-mode. */
+/** logon-mode. Default: `native`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ec_get_logon_mode(
     bigip_apm_profile_connectivity_client_policy_ios_ec object,
     bigip_apm_profile_connectivity_client_policy_ios_ec_logon_mode *value, bigip_error **error) {
@@ -27396,12 +27521,12 @@ static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ec_get_
     bigip_error **error) {
     return bigip_model_text(object.object, "mobilesafe-server", value, error);
 }
-/** require-device-auth. */
+/** require-device-auth. Default: `false`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ec_get_require_device_auth(
     bigip_apm_profile_connectivity_client_policy_ios_ec object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "require-device-auth", value, error);
 }
-/** save-password. */
+/** save-password. Default: `false`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ec_get_save_password(
     bigip_apm_profile_connectivity_client_policy_ios_ec object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "save-password", value, error);
@@ -27413,7 +27538,7 @@ bigip_apm_profile_connectivity_client_policy_ios_ec_get_save_password_method_tex
     bigip_error **error) {
     return bigip_model_text(object.object, "save-password-method", value, error);
 }
-/** save-password-method. */
+/** save-password-method. Default: `disk`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_ios_ec_get_save_password_method(
     bigip_apm_profile_connectivity_client_policy_ios_ec object,
@@ -27428,14 +27553,14 @@ bigip_apm_profile_connectivity_client_policy_ios_ec_get_save_password_method(
             bigip_apm_profile_connectivity_client_policy_ios_ec_save_password_method_from(text);
     return got;
 }
-/** save-password-timeout. */
+/** save-password-timeout. Default: `240`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_ios_ec_get_save_password_timeout(
     bigip_apm_profile_connectivity_client_policy_ios_ec object, int64_t *value,
     bigip_error **error) {
     return bigip_model_integer(object.object, "save-password-timeout", value, error);
 }
-/** vod-disconnect-timeout. */
+/** vod-disconnect-timeout. Default: `2`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_ios_ec_get_vod_disconnect_timeout(
     bigip_apm_profile_connectivity_client_policy_ios_ec object, int64_t *value,
@@ -27456,17 +27581,17 @@ static inline bool bigip_apm_profile_connectivity_client_policy_ios_ep_of(
     bigip_object any, bigip_apm_profile_connectivity_client_policy_ios_ep *object) {
     return bigip_model_of(any, "apm/profile/connectivity/client-policy/ios-ep", &object->object);
 }
-/** enable-mobilesafe. */
+/** enable-mobilesafe. Default: `false`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ep_get_enable_mobilesafe(
     bigip_apm_profile_connectivity_client_policy_ios_ep object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "enable-mobilesafe", value, error);
 }
-/** enforce-logon-mode. */
+/** enforce-logon-mode. Default: `false`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ep_get_enforce_logon_mode(
     bigip_apm_profile_connectivity_client_policy_ios_ep object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "enforce-logon-mode", value, error);
 }
-/** enforce-pin-lock. */
+/** enforce-pin-lock. Default: `true`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ep_get_enforce_pin_lock(
     bigip_apm_profile_connectivity_client_policy_ios_ep object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "enforce-pin-lock", value, error);
@@ -27477,7 +27602,7 @@ static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ep_get_
     bigip_error **error) {
     return bigip_model_text(object.object, "logon-mode", value, error);
 }
-/** logon-mode. */
+/** logon-mode. Default: `native`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ep_get_logon_mode(
     bigip_apm_profile_connectivity_client_policy_ios_ep object,
     bigip_apm_profile_connectivity_client_policy_ios_ep_logon_mode *value, bigip_error **error) {
@@ -27488,7 +27613,7 @@ static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ep_get_
         *value = bigip_apm_profile_connectivity_client_policy_ios_ep_logon_mode_from(text);
     return got;
 }
-/** max-grace-period. */
+/** max-grace-period. Default: `2`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ep_get_max_grace_period(
     bigip_apm_profile_connectivity_client_policy_ios_ep object, int64_t *value,
     bigip_error **error) {
@@ -27500,7 +27625,7 @@ static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ep_get_
     bigip_error **error) {
     return bigip_model_text(object.object, "mobilesafe-server", value, error);
 }
-/** save-password. */
+/** save-password. Default: `false`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_ios_ep_get_save_password(
     bigip_apm_profile_connectivity_client_policy_ios_ep object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "save-password", value, error);
@@ -27512,7 +27637,7 @@ bigip_apm_profile_connectivity_client_policy_ios_ep_get_save_password_method_tex
     bigip_error **error) {
     return bigip_model_text(object.object, "save-password-method", value, error);
 }
-/** save-password-method. */
+/** save-password-method. Default: `disk`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_ios_ep_get_save_password_method(
     bigip_apm_profile_connectivity_client_policy_ios_ep object,
@@ -27527,7 +27652,7 @@ bigip_apm_profile_connectivity_client_policy_ios_ep_get_save_password_method(
             bigip_apm_profile_connectivity_client_policy_ios_ep_save_password_method_from(text);
     return got;
 }
-/** save-password-timeout. */
+/** save-password-timeout. Default: `240`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_ios_ep_get_save_password_timeout(
     bigip_apm_profile_connectivity_client_policy_ios_ep object, int64_t *value,
@@ -27555,7 +27680,7 @@ bigip_apm_profile_connectivity_client_policy_macos_ec_get_component_update_text(
     bigip_error **error) {
     return bigip_model_text(object.object, "component-update", value, error);
 }
-/** component-update. */
+/** component-update. Default: `yes`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_macos_ec_get_component_update(
     bigip_apm_profile_connectivity_client_policy_macos_ec object,
     bigip_apm_profile_connectivity_client_policy_macos_ec_component_update *value,
@@ -27568,7 +27693,7 @@ static inline bigip_got bigip_apm_profile_connectivity_client_policy_macos_ec_ge
         *value = bigip_apm_profile_connectivity_client_policy_macos_ec_component_update_from(text);
     return got;
 }
-/** enforce-logon-mode. */
+/** enforce-logon-mode. Default: `false`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_macos_ec_get_enforce_logon_mode(
     bigip_apm_profile_connectivity_client_policy_macos_ec object, bool *value,
@@ -27587,7 +27712,7 @@ static inline bigip_got bigip_apm_profile_connectivity_client_policy_macos_ec_ge
     bigip_error **error) {
     return bigip_model_text(object.object, "logon-mode", value, error);
 }
-/** logon-mode. */
+/** logon-mode. Default: `native`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_macos_ec_get_logon_mode(
     bigip_apm_profile_connectivity_client_policy_macos_ec object,
     bigip_apm_profile_connectivity_client_policy_macos_ec_logon_mode *value, bigip_error **error) {
@@ -27598,7 +27723,7 @@ static inline bigip_got bigip_apm_profile_connectivity_client_policy_macos_ec_ge
         *value = bigip_apm_profile_connectivity_client_policy_macos_ec_logon_mode_from(text);
     return got;
 }
-/** save-password. */
+/** save-password. Default: `false`. */
 static inline bigip_got bigip_apm_profile_connectivity_client_policy_macos_ec_get_save_password(
     bigip_apm_profile_connectivity_client_policy_macos_ec object, bool *value,
     bigip_error **error) {
@@ -27611,7 +27736,7 @@ bigip_apm_profile_connectivity_client_policy_macos_ec_get_save_password_method_t
     bigip_error **error) {
     return bigip_model_text(object.object, "save-password-method", value, error);
 }
-/** save-password-method. */
+/** save-password-method. Default: `disk`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_macos_ec_get_save_password_method(
     bigip_apm_profile_connectivity_client_policy_macos_ec object,
@@ -27626,7 +27751,7 @@ bigip_apm_profile_connectivity_client_policy_macos_ec_get_save_password_method(
             bigip_apm_profile_connectivity_client_policy_macos_ec_save_password_method_from(text);
     return got;
 }
-/** save-password-timeout. */
+/** save-password-timeout. Default: `240`. */
 static inline bigip_got
 bigip_apm_profile_connectivity_client_policy_macos_ec_get_save_password_timeout(
     bigip_apm_profile_connectivity_client_policy_macos_ec object, int64_t *value,
@@ -29597,36 +29722,36 @@ static inline bool bigip_apm_resource_app_tunnel_app_of(bigip_object any,
                                                         bigip_apm_resource_app_tunnel_app *object) {
     return bigip_model_of(any, "apm/resource/app-tunnel/apps", &object->object);
 }
-/** compression-adaptive. */
+/** compression-adaptive. Default: `true`. */
 static inline bigip_got bigip_apm_resource_app_tunnel_app_get_compression_adaptive(
     bigip_apm_resource_app_tunnel_app object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "compression-adaptive", value, error);
 }
-/** compression-bzip2. */
+/** compression-bzip2. Default: `true`. */
 static inline bigip_got
 bigip_apm_resource_app_tunnel_app_get_compression_bzip2(bigip_apm_resource_app_tunnel_app object,
                                                         const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "compression-bzip2", value, error);
 }
-/** compression-deflate. */
+/** compression-deflate. Default: `true`. */
 static inline bigip_got
 bigip_apm_resource_app_tunnel_app_get_compression_deflate(bigip_apm_resource_app_tunnel_app object,
                                                           const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "compression-deflate", value, error);
 }
-/** compression-lzo. */
+/** compression-lzo. Default: `true`. */
 static inline bigip_got
 bigip_apm_resource_app_tunnel_app_get_compression_lzo(bigip_apm_resource_app_tunnel_app object,
                                                       const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "compression-lzo", value, error);
 }
-/** compression-null. */
+/** compression-null. Default: `true`. */
 static inline bigip_got
 bigip_apm_resource_app_tunnel_app_get_compression_null(bigip_apm_resource_app_tunnel_app object,
                                                        const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "compression-null", value, error);
 }
-/** deflate-level. */
+/** deflate-level. Default: `1`. */
 static inline bigip_got
 bigip_apm_resource_app_tunnel_app_get_deflate_level(bigip_apm_resource_app_tunnel_app object,
                                                     int64_t *value, bigip_error **error) {
@@ -29644,13 +29769,13 @@ bigip_apm_resource_app_tunnel_app_get_host(bigip_apm_resource_app_tunnel_app obj
                                            const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "host", value, error);
 }
-/** ip. */
+/** ip. Default: `any6`. */
 static inline bigip_got
 bigip_apm_resource_app_tunnel_app_get_ip(bigip_apm_resource_app_tunnel_app object,
                                          const bigip_endpoint **value, bigip_error **error) {
     return bigip_model_address(object.object, "ip", value, error);
 }
-/** local-ip. */
+/** local-ip. Default: `any6`. */
 static inline bigip_got
 bigip_apm_resource_app_tunnel_app_get_local_ip(bigip_apm_resource_app_tunnel_app object,
                                                const bigip_endpoint **value, bigip_error **error) {
@@ -29685,7 +29810,7 @@ bigip_apm_resource_app_tunnel_app_get_os_type_text(bigip_apm_resource_app_tunnel
                                                    const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "os-type", value, error);
 }
-/** os-type. */
+/** os-type. Default: `windows`. */
 static inline bigip_got
 bigip_apm_resource_app_tunnel_app_get_os_type(bigip_apm_resource_app_tunnel_app object,
                                               bigip_apm_resource_app_tunnel_app_os_type *value,
@@ -30294,7 +30419,7 @@ static inline bigip_got bigip_apm_resource_network_access_get_address_space_loca
     bigip_apm_resource_network_access object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "address-space-local-subnets-excluded", value, error);
 }
-/** address-space-protect. Default: `false`. */
+/** address-space-protect. Default: `true`. */
 static inline bigip_got bigip_apm_resource_network_access_get_address_space_protect(
     bigip_apm_resource_network_access object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "address-space-protect", value, error);
@@ -30361,7 +30486,7 @@ bigip_apm_resource_network_access_get_client_proxy(bigip_apm_resource_network_ac
                                                    bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "client-proxy", value, error);
 }
-/** client-proxy-address. */
+/** client-proxy-address. Default: `any6`. */
 static inline bigip_got bigip_apm_resource_network_access_get_client_proxy_address(
     bigip_apm_resource_network_access object, const bigip_endpoint **value, bigip_error **error) {
     return bigip_model_address(object.object, "client-proxy-address", value, error);
@@ -30386,7 +30511,7 @@ static inline bigip_got bigip_apm_resource_network_access_get_client_proxy_local
     bigip_apm_resource_network_access object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "client-proxy-local-bypass", value, error);
 }
-/** client-proxy-port. */
+/** client-proxy-port. Default: `0`. */
 static inline bigip_got bigip_apm_resource_network_access_get_client_proxy_port(
     bigip_apm_resource_network_access object, bigip_number_or_word *value, bigip_error **error) {
     return bigip_model_integer_or_word(object.object, "client-proxy-port", value, error);
@@ -30463,7 +30588,7 @@ static inline bigip_got bigip_apm_resource_network_access_get_dns_enforce_search
     bigip_apm_resource_network_access object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "dns-enforce-search-order", value, error);
 }
-/** dns-primary. */
+/** dns-primary. Default: `any6`. */
 static inline bigip_got bigip_apm_resource_network_access_get_dns_primary(
     bigip_apm_resource_network_access object, const bigip_endpoint **value, bigip_error **error) {
     return bigip_model_address(object.object, "dns-primary", value, error);
@@ -30473,7 +30598,7 @@ static inline bigip_got bigip_apm_resource_network_access_get_dns_register_conne
     bigip_apm_resource_network_access object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "dns-register-connection", value, error);
 }
-/** dns-secondary. */
+/** dns-secondary. Default: `any6`. */
 static inline bigip_got bigip_apm_resource_network_access_get_dns_secondary(
     bigip_apm_resource_network_access object, const bigip_endpoint **value, bigip_error **error) {
     return bigip_model_address(object.object, "dns-secondary", value, error);
@@ -30532,12 +30657,12 @@ static inline bigip_got bigip_apm_resource_network_access_get_ipv6_address_space
     bigip_apm_resource_network_access object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "ipv6-address-space-include-subnet", value, error);
 }
-/** ipv6-dns-primary. */
+/** ipv6-dns-primary. Default: `any6`. */
 static inline bigip_got bigip_apm_resource_network_access_get_ipv6_dns_primary(
     bigip_apm_resource_network_access object, const bigip_endpoint **value, bigip_error **error) {
     return bigip_model_address(object.object, "ipv6-dns-primary", value, error);
 }
-/** ipv6-dns-secondary. */
+/** ipv6-dns-secondary. Default: `any6`. */
 static inline bigip_got bigip_apm_resource_network_access_get_ipv6_dns_secondary(
     bigip_apm_resource_network_access object, const bigip_endpoint **value, bigip_error **error) {
     return bigip_model_address(object.object, "ipv6-dns-secondary", value, error);
@@ -30707,12 +30832,12 @@ bigip_apm_resource_network_access_get_type(bigip_apm_resource_network_access obj
         *value = bigip_apm_resource_network_access_type_from(text);
     return got;
 }
-/** wins-primary. */
+/** wins-primary. Default: `any6`. */
 static inline bigip_got bigip_apm_resource_network_access_get_wins_primary(
     bigip_apm_resource_network_access object, const bigip_endpoint **value, bigip_error **error) {
     return bigip_model_address(object.object, "wins-primary", value, error);
 }
-/** wins-secondary. */
+/** wins-secondary. Default: `any6`. */
 static inline bigip_got bigip_apm_resource_network_access_get_wins_secondary(
     bigip_apm_resource_network_access object, const bigip_endpoint **value, bigip_error **error) {
     return bigip_model_address(object.object, "wins-secondary", value, error);
@@ -30811,37 +30936,37 @@ static inline bool bigip_apm_resource_network_access_optimized_app_of(
     bigip_object any, bigip_apm_resource_network_access_optimized_app *object) {
     return bigip_model_of(any, "apm/resource/network-access/optimized-app", &object->object);
 }
-/** compression-adaptive. */
+/** compression-adaptive. Default: `true`. */
 static inline bigip_got bigip_apm_resource_network_access_optimized_app_get_compression_adaptive(
     bigip_apm_resource_network_access_optimized_app object, const char **value,
     bigip_error **error) {
     return bigip_model_text(object.object, "compression-adaptive", value, error);
 }
-/** compression-bzip2. */
+/** compression-bzip2. Default: `true`. */
 static inline bigip_got bigip_apm_resource_network_access_optimized_app_get_compression_bzip2(
     bigip_apm_resource_network_access_optimized_app object, const char **value,
     bigip_error **error) {
     return bigip_model_text(object.object, "compression-bzip2", value, error);
 }
-/** compression-deflate. */
+/** compression-deflate. Default: `true`. */
 static inline bigip_got bigip_apm_resource_network_access_optimized_app_get_compression_deflate(
     bigip_apm_resource_network_access_optimized_app object, const char **value,
     bigip_error **error) {
     return bigip_model_text(object.object, "compression-deflate", value, error);
 }
-/** compression-lzo. */
+/** compression-lzo. Default: `true`. */
 static inline bigip_got bigip_apm_resource_network_access_optimized_app_get_compression_lzo(
     bigip_apm_resource_network_access_optimized_app object, const char **value,
     bigip_error **error) {
     return bigip_model_text(object.object, "compression-lzo", value, error);
 }
-/** compression-null. */
+/** compression-null. Default: `true`. */
 static inline bigip_got bigip_apm_resource_network_access_optimized_app_get_compression_null(
     bigip_apm_resource_network_access_optimized_app object, const char **value,
     bigip_error **error) {
     return bigip_model_text(object.object, "compression-null", value, error);
 }
-/** deflate-level. */
+/** deflate-level. Default: `1`. */
 static inline bigip_got bigip_apm_resource_network_access_optimized_app_get_deflate_level(
     bigip_apm_resource_network_access_optimized_app object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "deflate-level", value, error);
@@ -30858,11 +30983,11 @@ static inline bigip_got bigip_apm_resource_network_access_optimized_app_get_port
     bigip_error **error) {
     return bigip_model_text(object.object, "port-range", value, error);
 }
-/** subnet. */
+/** subnet. Default: `::/0`. */
 static inline bigip_got bigip_apm_resource_network_access_optimized_app_get_subnet(
-    bigip_apm_resource_network_access_optimized_app object, const char **value,
+    bigip_apm_resource_network_access_optimized_app object, const bigip_network **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "subnet", value, error);
+    return bigip_model_network(object.object, "subnet", value, error);
 }
 
 // apm/resource/portal-access
@@ -31039,7 +31164,7 @@ bigip_apm_resource_portal_access_get_proxy_host(bigip_apm_resource_portal_access
                                                 const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "proxy-host", value, error);
 }
-/** proxy-port. */
+/** proxy-port. Default: `0`. */
 static inline bigip_got
 bigip_apm_resource_portal_access_get_proxy_port(bigip_apm_resource_portal_access object,
                                                 int64_t *value, bigip_error **error) {
@@ -31129,7 +31254,7 @@ static inline bigip_got bigip_apm_resource_portal_access_item_get_compression_ty
         *value = bigip_apm_resource_portal_access_item_compression_type_from(text);
     return got;
 }
-/** home-tab. */
+/** home-tab. Default: `true`. */
 static inline bigip_got
 bigip_apm_resource_portal_access_item_get_home_tab(bigip_apm_resource_portal_access_item object,
                                                    bool *value, bigip_error **error) {
@@ -31146,7 +31271,7 @@ static inline bigip_got bigip_apm_resource_portal_access_item_get_link_type_text
     bigip_apm_resource_portal_access_item object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "link-type", value, error);
 }
-/** link-type. */
+/** link-type. Default: `uri`. */
 static inline bigip_got bigip_apm_resource_portal_access_item_get_link_type(
     bigip_apm_resource_portal_access_item object,
     bigip_apm_resource_portal_access_item_link_type *value, bigip_error **error) {
@@ -31209,12 +31334,12 @@ static inline bigip_got bigip_apm_resource_portal_access_item_get_scheme(
         *value = bigip_apm_resource_portal_access_item_scheme_from(text);
     return got;
 }
-/** session-timeout. */
+/** session-timeout. Default: `true`. */
 static inline bigip_got bigip_apm_resource_portal_access_item_get_session_timeout(
     bigip_apm_resource_portal_access_item object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "session-timeout", value, error);
 }
-/** session-update. */
+/** session-update. Default: `true`. */
 static inline bigip_got bigip_apm_resource_portal_access_item_get_session_update(
     bigip_apm_resource_portal_access_item object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "session-update", value, error);
@@ -32688,7 +32813,7 @@ static inline bigip_got bigip_apm_resource_webtop_get_show_search(bigip_apm_reso
                                                                   bigip_error **error) {
     return bigip_model_flag(object.object, "show-search", value, error);
 }
-/** show-url-entry-field. Default: `true`. */
+/** show-url-entry-field. Default: `false`. */
 static inline bigip_got
 bigip_apm_resource_webtop_get_show_url_entry_field(bigip_apm_resource_webtop object, bool *value,
                                                    bigip_error **error) {
@@ -35896,7 +36021,7 @@ bigip_apm_sso_saml_sp_connector_get_signature_type_text(bigip_apm_sso_saml_sp_co
                                                         const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "signature-type", value, error);
 }
-/** signature-type. Default: `rsa-sha1`. */
+/** signature-type. Default: `rsa-sha256`. */
 static inline bigip_got bigip_apm_sso_saml_sp_connector_get_signature_type(
     bigip_apm_sso_saml_sp_connector object, bigip_apm_sso_saml_sp_connector_signature_type *value,
     bigip_error **error) {

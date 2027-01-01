@@ -512,7 +512,7 @@ impl<'v> AuthLdap<'v> {
         self.0.text("bind-pw")
     }
 
-    /// bind-timeout. Default: `30`.
+    /// bind-timeout. Default: `5`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -650,7 +650,7 @@ impl<'v> AuthLdap<'v> {
         self.0.text("search-base-dn")
     }
 
-    /// search-timeout. Default: `30`.
+    /// search-timeout. Default: `5`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -2879,7 +2879,7 @@ impl<'v> ClassificationSignatureDefinition<'v> {
         self.0.text("tm-partition")
     }
 
-    /// progress-status. Default: `none`.
+    /// progress-status. Default: `none`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -12540,8 +12540,25 @@ impl<'v> MonitorExternal<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn user_defined(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.list("user-defined")
+    pub fn user_defined(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("user-defined")
+    }
+}
+
+read_kind! {
+    /// ltm/monitor/external/user-defined.
+    ///
+    /// Kind `ltm/monitor/external/user-defined`. Access: read.
+    MonitorExternalUserDefined, "ltm/monitor/external/user-defined", Read
+}
+
+impl<'v> MonitorExternalUserDefined<'v> {
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
     }
 }
 
@@ -17614,8 +17631,8 @@ impl<'v> MonitorSnmpDca<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn user_defined(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.list("user-defined")
+    pub fn user_defined(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("user-defined")
     }
 
     /// version.
@@ -17750,8 +17767,8 @@ impl<'v> MonitorSnmpDcaBase<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn user_defined(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.list("user-defined")
+    pub fn user_defined(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("user-defined")
     }
 
     /// version.
@@ -17768,6 +17785,40 @@ impl<'v> MonitorSnmpDcaBase<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn cpu_coefficient(&self) -> Result<Option<OrKeyword<'v, i64>>, Error> {
         self.0.integer_or("cpu-coefficient")
+    }
+}
+
+read_kind! {
+    /// ltm/monitor/snmp-dca-base/user-defined.
+    ///
+    /// Kind `ltm/monitor/snmp-dca-base/user-defined`. Access: read.
+    MonitorSnmpDcaBaseUserDefined, "ltm/monitor/snmp-dca-base/user-defined", Read
+}
+
+impl<'v> MonitorSnmpDcaBaseUserDefined<'v> {
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
+    }
+}
+
+read_kind! {
+    /// ltm/monitor/snmp-dca/user-defined.
+    ///
+    /// Kind `ltm/monitor/snmp-dca/user-defined`. Access: read.
+    MonitorSnmpDcaUserDefined, "ltm/monitor/snmp-dca/user-defined", Read
+}
+
+impl<'v> MonitorSnmpDcaUserDefined<'v> {
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
     }
 }
 
@@ -22701,7 +22752,7 @@ impl<'v> PolicyRule<'v> {
         self.0.text("description")
     }
 
-    /// ordinal.
+    /// ordinal. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -22845,7 +22896,7 @@ impl<'v> PolicyRuleAction<'v> {
         self.0.text("clone-pool")
     }
 
-    /// code.
+    /// code. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -22965,7 +23016,7 @@ impl<'v> PolicyRuleAction<'v> {
         self.0.text("expiry")
     }
 
-    /// expiry-secs.
+    /// expiry-secs. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -23167,7 +23218,7 @@ impl<'v> PolicyRuleAction<'v> {
         self.0.flag("l7dos")
     }
 
-    /// length.
+    /// length. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -23247,7 +23298,7 @@ impl<'v> PolicyRuleAction<'v> {
         self.0.address("node")
     }
 
-    /// offset.
+    /// offset. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -23322,7 +23373,7 @@ impl<'v> PolicyRuleAction<'v> {
         self.0.text("pool")
     }
 
-    /// port.
+    /// port. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -23557,7 +23608,7 @@ impl<'v> PolicyRuleAction<'v> {
         self.0.flag("ssl-session-id")
     }
 
-    /// status.
+    /// status. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -23589,7 +23640,7 @@ impl<'v> PolicyRuleAction<'v> {
         self.0.text("text")
     }
 
-    /// timeout.
+    /// timeout. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -23655,7 +23706,7 @@ impl<'v> PolicyRuleAction<'v> {
         self.0.text("vlan")
     }
 
-    /// vlan-id.
+    /// vlan-id. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -24123,7 +24174,7 @@ impl<'v> PolicyRuleCondition<'v> {
         self.0.flag("http-version")
     }
 
-    /// index.
+    /// index. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -28063,7 +28114,17 @@ impl<'v> ProfileClientSsl<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn crl(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn crl(&self) -> Result<Option<super::sys::CryptoCertValidatorCrl<'v>>, Error> {
+        self.0.link("crl")
+    }
+
+    /// The full path of the target of [`crl`](Self::crl), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn crl_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("crl")
     }
 
@@ -39010,7 +39071,7 @@ impl<'v> ProfileOcspStaplingParams<'v> {
         self.0.integer("cache-error-timeout")
     }
 
-    /// cache-timeout. Default: `-1`.
+    /// cache-timeout. Default: `indefinite`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -39155,7 +39216,7 @@ impl<'v> ProfileOcspStaplingParams<'v> {
         self.0.integer("status-age")
     }
 
-    /// strict-resp-cert-check. Default: `disabled`.
+    /// strict-resp-cert-check. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -50196,7 +50257,7 @@ impl<'v> SnatTranslation<'v> {
         self.0.text("inherited-traffic-group")
     }
 
-    /// ip-idle-timeout. Default: `-1`.
+    /// ip-idle-timeout. Default: `indefinite`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -50222,7 +50283,7 @@ impl<'v> SnatTranslation<'v> {
         self.0.text("tm-partition")
     }
 
-    /// tcp-idle-timeout. Default: `-1`.
+    /// tcp-idle-timeout. Default: `indefinite`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -50230,7 +50291,7 @@ impl<'v> SnatTranslation<'v> {
         self.0.integer_or("tcp-idle-timeout")
     }
 
-    /// traffic-acceleration-status. Default: `none`.
+    /// traffic-acceleration-status. Default: `none`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -50258,7 +50319,7 @@ impl<'v> SnatTranslation<'v> {
         self.0.text("traffic-group")
     }
 
-    /// udp-idle-timeout. Default: `-1`.
+    /// udp-idle-timeout. Default: `indefinite`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -50266,7 +50327,7 @@ impl<'v> SnatTranslation<'v> {
         self.0.integer_or("udp-idle-timeout")
     }
 
-    /// unit. Default: `1`.
+    /// unit. Default: `1`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -50405,7 +50466,7 @@ impl<'v> Snatpool<'v> {
         self.0.text("tm-partition")
     }
 
-    /// traffic-acceleration-status. Default: `none`.
+    /// traffic-acceleration-status. Default: `none`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -52014,7 +52075,7 @@ impl<'v> Virtual<'v> {
         self.0.list("app-cloud-security-services")
     }
 
-    /// auto-discovery.
+    /// auto-discovery. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -53234,7 +53295,7 @@ impl<'v> VirtualAddress<'v> {
         self.0.flag("enabled")
     }
 
-    /// floating. Default: `enabled`.
+    /// floating. Default: `enabled`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -53250,7 +53311,7 @@ impl<'v> VirtualAddress<'v> {
         self.0.word("icmp-echo")
     }
 
-    /// inherited-traffic-group.
+    /// inherited-traffic-group. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -53326,7 +53387,7 @@ impl<'v> VirtualAddress<'v> {
         self.0.text("traffic-group")
     }
 
-    /// unit. Default: `1`.
+    /// unit. Default: `1`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.

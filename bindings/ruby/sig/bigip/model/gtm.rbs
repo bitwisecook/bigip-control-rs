@@ -1089,6 +1089,17 @@ module BigIP
         def run: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileExternalMonitor]
       end
 
+      # gtm/monitor/external/user-defined.
+      #
+      # Kind <tt>gtm/monitor/external/user-defined</tt>. Access: read.
+      class MonitorExternalUserDefined < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # value.
+        def value: () -> String?
+      end
+
       # gtm/monitor/firepass.
       #
       # Kind <tt>gtm/monitor/firepass</tt>. Access: read.

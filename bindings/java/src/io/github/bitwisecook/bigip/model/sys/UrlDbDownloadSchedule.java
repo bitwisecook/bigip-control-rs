@@ -83,7 +83,7 @@ public final class UrlDbDownloadSchedule extends TypedObject
     }
 
     /**
-     * end-time. Default: <code>10800</code>.
+     * end-time. Default: <code>3:00</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -116,7 +116,7 @@ public final class UrlDbDownloadSchedule extends TypedObject
     }
 
     /**
-     * start-time. Default: <code>3600</code>.
+     * start-time. Default: <code>1:00</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

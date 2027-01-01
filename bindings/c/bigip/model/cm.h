@@ -416,7 +416,7 @@ static inline bigip_got bigip_cm_cert_get_cache_path(bigip_cm_cert object, const
                                                      bigip_error **error) {
     return bigip_model_text(object.object, "cache-path", value, error);
 }
-/** certificate-key-size. */
+/** certificate-key-size. The device sets it. */
 static inline bigip_got bigip_cm_cert_get_certificate_key_size(bigip_cm_cert object, int64_t *value,
                                                                bigip_error **error) {
     return bigip_model_integer(object.object, "certificate-key-size", value, error);
@@ -426,7 +426,7 @@ static inline bigip_got bigip_cm_cert_get_certificate_text(bigip_cm_cert object,
                                                            bigip_error **error) {
     return bigip_model_text(object.object, "certificate-text", value, error);
 }
-/** checksum. */
+/** checksum. The device sets it. */
 static inline bigip_got bigip_cm_cert_get_checksum(bigip_cm_cert object, const char **value,
                                                    bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
@@ -446,17 +446,17 @@ static inline bigip_got bigip_cm_cert_get_created_by_name(bigip_cm_cert object, 
                                                           bigip_error **error) {
     return bigip_model_link_name(object.object, "created-by", value, error);
 }
-/** email. */
+/** email. The device sets it. */
 static inline bigip_got bigip_cm_cert_get_email(bigip_cm_cert object, const char **value,
                                                 bigip_error **error) {
     return bigip_model_text(object.object, "email", value, error);
 }
-/** expiration-date. */
+/** expiration-date. The device sets it. */
 static inline bigip_got bigip_cm_cert_get_expiration_date(bigip_cm_cert object, int64_t *value,
                                                           bigip_error **error) {
     return bigip_model_integer(object.object, "expiration-date", value, error);
 }
-/** expiration-string. */
+/** expiration-string. The device sets it. */
 static inline bigip_got
 bigip_cm_cert_get_expiration_string(bigip_cm_cert object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "expiration-string", value, error);
@@ -466,7 +466,7 @@ static inline bigip_got bigip_cm_cert_get_fingerprint(bigip_cm_cert object, cons
                                                       bigip_error **error) {
     return bigip_model_text(object.object, "fingerprint", value, error);
 }
-/** is-bundle. Default: `false`. */
+/** is-bundle. Default: `false`. The device sets it. */
 static inline bigip_got bigip_cm_cert_get_is_bundle(bigip_cm_cert object, const char **value,
                                                     bigip_error **error) {
     return bigip_model_text(object.object, "is-bundle", value, error);
@@ -476,12 +476,12 @@ static inline bigip_got bigip_cm_cert_get_is_dynamic(bigip_cm_cert object, const
                                                      bigip_error **error) {
     return bigip_model_text(object.object, "is-dynamic", value, error);
 }
-/** issuer. */
+/** issuer. The device sets it. */
 static inline bigip_got bigip_cm_cert_get_issuer(bigip_cm_cert object, const char **value,
                                                  bigip_error **error) {
     return bigip_model_text(object.object, "issuer", value, error);
 }
-/** key-type. Default: `rsa-private`. */
+/** key-type. Default: `rsa-private`. The device sets it. */
 static inline bigip_got bigip_cm_cert_get_key_type(bigip_cm_cert object, const char **value,
                                                    bigip_error **error) {
     return bigip_model_text(object.object, "key-type", value, error);
@@ -491,7 +491,7 @@ static inline bigip_got bigip_cm_cert_get_last_update_time(bigip_cm_cert object,
                                                            bigip_error **error) {
     return bigip_model_time(object.object, "last-update-time", value, error);
 }
-/** mode. Default: `0`. */
+/** mode. Default: `0`. The device sets it. */
 static inline bigip_got bigip_cm_cert_get_mode(bigip_cm_cert object, int64_t *value,
                                                bigip_error **error) {
     return bigip_model_integer(object.object, "mode", value, error);
@@ -507,17 +507,17 @@ static inline bigip_got
 bigip_cm_cert_get_tm_partition_name(bigip_cm_cert object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** revision. Default: `0`. */
+/** revision. Default: `0`. The device sets it. */
 static inline bigip_got bigip_cm_cert_get_revision(bigip_cm_cert object, int64_t *value,
                                                    bigip_error **error) {
     return bigip_model_integer(object.object, "revision", value, error);
 }
-/** serial-number. */
+/** serial-number. The device sets it. */
 static inline bigip_got bigip_cm_cert_get_serial_number(bigip_cm_cert object, const char **value,
                                                         bigip_error **error) {
     return bigip_model_text(object.object, "serial-number", value, error);
 }
-/** size. */
+/** size. The device sets it. */
 static inline bigip_got bigip_cm_cert_get_size(bigip_cm_cert object, int64_t *value,
                                                bigip_error **error) {
     return bigip_model_integer(object.object, "size", value, error);
@@ -527,18 +527,18 @@ static inline bigip_got bigip_cm_cert_get_source_path(bigip_cm_cert object, cons
                                                       bigip_error **error) {
     return bigip_model_text(object.object, "source-path", value, error);
 }
-/** subject. */
+/** subject. The device sets it. */
 static inline bigip_got bigip_cm_cert_get_subject(bigip_cm_cert object, const char **value,
                                                   bigip_error **error) {
     return bigip_model_text(object.object, "subject", value, error);
 }
-/** subject-alternative-name. */
+/** subject-alternative-name. The device sets it. */
 static inline bigip_got bigip_cm_cert_get_subject_alternative_name(bigip_cm_cert object,
                                                                    const char **value,
                                                                    bigip_error **error) {
     return bigip_model_text(object.object, "subject-alternative-name", value, error);
 }
-/** system-path. */
+/** system-path. The device sets it. */
 static inline bigip_got bigip_cm_cert_get_system_path(bigip_cm_cert object, const char **value,
                                                       bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
@@ -553,7 +553,7 @@ static inline bigip_got bigip_cm_cert_get_updated_by_name(bigip_cm_cert object, 
                                                           bigip_error **error) {
     return bigip_model_link_name(object.object, "updated-by", value, error);
 }
-/** version. */
+/** version. The device sets it. */
 static inline bigip_got bigip_cm_cert_get_version(bigip_cm_cert object, int64_t *value,
                                                   bigip_error **error) {
     return bigip_model_integer(object.object, "version", value, error);
@@ -655,7 +655,7 @@ static inline bigip_got bigip_cm_device_get_chassis_type_text(bigip_cm_device ob
                                                               bigip_error **error) {
     return bigip_model_text(object.object, "chassis-type", value, error);
 }
-/** chassis-type. Default: `individual`. */
+/** chassis-type. Default: `individual`. The device sets it. */
 static inline bigip_got bigip_cm_device_get_chassis_type(bigip_cm_device object,
                                                          bigip_cm_device_chassis_type *value,
                                                          bigip_error **error) {
@@ -697,7 +697,7 @@ static inline bigip_got bigip_cm_device_get_failover_state_text(bigip_cm_device 
                                                                 bigip_error **error) {
     return bigip_model_text(object.object, "failover-state", value, error);
 }
-/** failover-state. Default: `unknown`. */
+/** failover-state. Default: `unknown`. The device sets it. */
 static inline bigip_got bigip_cm_device_get_failover_state(bigip_cm_device object,
                                                            bigip_cm_device_failover_state *value,
                                                            bigip_error **error) {
@@ -756,7 +756,7 @@ static inline bigip_got bigip_cm_device_get_mirror_ip(bigip_cm_device object,
                                                       bigip_error **error) {
     return bigip_model_address(object.object, "mirror-ip", value, error);
 }
-/** mirror-secondary-ip. */
+/** mirror-secondary-ip. Default: `any6`. */
 static inline bigip_got bigip_cm_device_get_mirror_secondary_ip(bigip_cm_device object,
                                                                 const bigip_endpoint **value,
                                                                 bigip_error **error) {
@@ -768,13 +768,13 @@ static inline bigip_got bigip_cm_device_get_multicast_interface(bigip_cm_device 
                                                                 bigip_error **error) {
     return bigip_model_text(object.object, "multicast-interface", value, error);
 }
-/** multicast-ip. */
+/** multicast-ip. Default: `any6`. */
 static inline bigip_got bigip_cm_device_get_multicast_ip(bigip_cm_device object,
                                                          const bigip_endpoint **value,
                                                          bigip_error **error) {
     return bigip_model_address(object.object, "multicast-ip", value, error);
 }
-/** multicast-port. */
+/** multicast-port. Default: `0`. */
 static inline bigip_got bigip_cm_device_get_multicast_port(bigip_cm_device object, int64_t *value,
                                                            bigip_error **error) {
     return bigip_model_integer(object.object, "multicast-port", value, error);
@@ -813,7 +813,7 @@ static inline bigip_got bigip_cm_device_get_self_device_text(bigip_cm_device obj
                                                              bigip_error **error) {
     return bigip_model_text(object.object, "self-device", value, error);
 }
-/** self-device. Default: `false`. */
+/** self-device. Default: `false`. The device sets it. */
 static inline bigip_got bigip_cm_device_get_self_device(bigip_cm_device object,
                                                         bigip_cm_device_self_device *value,
                                                         bigip_error **error) {
@@ -1079,7 +1079,7 @@ static inline bigip_got bigip_cm_key_get_certificate_text(bigip_cm_key object, c
                                                           bigip_error **error) {
     return bigip_model_text(object.object, "certificate-text", value, error);
 }
-/** checksum. */
+/** checksum. The device sets it. */
 static inline bigip_got bigip_cm_key_get_checksum(bigip_cm_key object, const char **value,
                                                   bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
@@ -1104,7 +1104,7 @@ static inline bigip_got bigip_cm_key_get_is_dynamic(bigip_cm_key object, const c
                                                     bigip_error **error) {
     return bigip_model_text(object.object, "is-dynamic", value, error);
 }
-/** key-size. */
+/** key-size. The device sets it. */
 static inline bigip_got bigip_cm_key_get_key_size(bigip_cm_key object, int64_t *value,
                                                   bigip_error **error) {
     return bigip_model_integer(object.object, "key-size", value, error);
@@ -1114,7 +1114,7 @@ static inline bigip_got bigip_cm_key_get_key_type_text(bigip_cm_key object, cons
                                                        bigip_error **error) {
     return bigip_model_text(object.object, "key-type", value, error);
 }
-/** key-type. Default: `rsa-private`. */
+/** key-type. Default: `rsa-private`. The device sets it. */
 static inline bigip_got bigip_cm_key_get_key_type(bigip_cm_key object, bigip_cm_key_key_type *value,
                                                   bigip_error **error) {
     const char *text = NULL;
@@ -1128,7 +1128,7 @@ static inline bigip_got bigip_cm_key_get_last_update_time(bigip_cm_key object, t
                                                           bigip_error **error) {
     return bigip_model_time(object.object, "last-update-time", value, error);
 }
-/** mode. Default: `0`. */
+/** mode. Default: `0`. The device sets it. */
 static inline bigip_got bigip_cm_key_get_mode(bigip_cm_key object, int64_t *value,
                                               bigip_error **error) {
     return bigip_model_integer(object.object, "mode", value, error);
@@ -1144,7 +1144,7 @@ static inline bigip_got bigip_cm_key_get_tm_partition_name(bigip_cm_key object, 
                                                            bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** revision. Default: `0`. */
+/** revision. Default: `0`. The device sets it. */
 static inline bigip_got bigip_cm_key_get_revision(bigip_cm_key object, int64_t *value,
                                                   bigip_error **error) {
     return bigip_model_integer(object.object, "revision", value, error);
@@ -1154,7 +1154,7 @@ static inline bigip_got bigip_cm_key_get_security_type_text(bigip_cm_key object,
                                                             bigip_error **error) {
     return bigip_model_text(object.object, "security-type", value, error);
 }
-/** security-type. Default: `normal`. */
+/** security-type. Default: `normal`. The device sets it. */
 static inline bigip_got bigip_cm_key_get_security_type(bigip_cm_key object,
                                                        bigip_cm_key_security_type *value,
                                                        bigip_error **error) {
@@ -1164,7 +1164,7 @@ static inline bigip_got bigip_cm_key_get_security_type(bigip_cm_key object,
         *value = bigip_cm_key_security_type_from(text);
     return got;
 }
-/** size. */
+/** size. The device sets it. */
 static inline bigip_got bigip_cm_key_get_size(bigip_cm_key object, int64_t *value,
                                               bigip_error **error) {
     return bigip_model_integer(object.object, "size", value, error);
@@ -1174,7 +1174,7 @@ static inline bigip_got bigip_cm_key_get_source_path(bigip_cm_key object, const 
                                                      bigip_error **error) {
     return bigip_model_text(object.object, "source-path", value, error);
 }
-/** system-path. */
+/** system-path. The device sets it. */
 static inline bigip_got bigip_cm_key_get_system_path(bigip_cm_key object, const char **value,
                                                      bigip_error **error) {
     return bigip_model_text(object.object, "system-path", value, error);
@@ -1351,7 +1351,7 @@ bigip_cm_traffic_group_get_auto_failback_enabled_text(bigip_cm_traffic_group obj
                                                       const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "auto-failback-enabled", value, error);
 }
-/** auto-failback-enabled. */
+/** auto-failback-enabled. Default: `false`. */
 static inline bigip_got bigip_cm_traffic_group_get_auto_failback_enabled(
     bigip_cm_traffic_group object, bigip_cm_traffic_group_auto_failback_enabled *value,
     bigip_error **error) {
@@ -1421,7 +1421,7 @@ static inline bigip_got bigip_cm_traffic_group_get_is_floating_text(bigip_cm_tra
                                                                     bigip_error **error) {
     return bigip_model_text(object.object, "is-floating", value, error);
 }
-/** is-floating. Default: `true`. */
+/** is-floating. Default: `true`. The device sets it. */
 static inline bigip_got bigip_cm_traffic_group_get_is_floating(
     bigip_cm_traffic_group object, bigip_cm_traffic_group_is_floating *value, bigip_error **error) {
     const char *text = NULL;
@@ -1447,7 +1447,7 @@ static inline bigip_got bigip_cm_traffic_group_get_tm_partition_name(bigip_cm_tr
                                                                      bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** unit-id. */
+/** unit-id. The device sets it. */
 static inline bigip_got bigip_cm_traffic_group_get_unit_id(bigip_cm_traffic_group object,
                                                            int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "unit-id", value, error);
@@ -1671,7 +1671,7 @@ static inline bigip_got bigip_cm_trust_domain_get_status_text(bigip_cm_trust_dom
                                                               bigip_error **error) {
     return bigip_model_text(object.object, "status", value, error);
 }
-/** status. Default: `not-set`. */
+/** status. Default: `not-set`. The device sets it. */
 static inline bigip_got bigip_cm_trust_domain_get_status(bigip_cm_trust_domain object,
                                                          bigip_cm_trust_domain_status *value,
                                                          bigip_error **error) {

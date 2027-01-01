@@ -83,7 +83,7 @@ export class AntiFraudEngineUpdate extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** current-version-create-datetime. */
   get currentVersionCreateDatetime(): string | null;
-  /** download-available. Default: `no`. */
+  /** download-available. Default: `no`. The device sets it. */
   get downloadAvailable(): string | null;
   /** file. */
   get file(): string | null;
@@ -101,7 +101,7 @@ export class AntiFraudEngineUpdate extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
-  /** progress-status. Default: `none`. */
+  /** progress-status. Default: `none`. The device sets it. */
   get progressStatus(): string | null;
   /** progress-status-datetime. Unit: seconds since 1970. The device sets it. */
   get progressStatusDatetime(): Date | null;
@@ -321,7 +321,7 @@ export class AntiFraudSignaturesUpdate extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** current-version-create-datetime. */
   get currentVersionCreateDatetime(): string | null;
-  /** download-available. Default: `no`. */
+  /** download-available. Default: `no`. The device sets it. */
   get downloadAvailable(): string | null;
   /** file. */
   get file(): string | null;
@@ -339,7 +339,7 @@ export class AntiFraudSignaturesUpdate extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
-  /** progress-status. Default: `none`. */
+  /** progress-status. Default: `none`. The device sets it. */
   get progressStatus(): string | null;
   /** progress-status-datetime. Unit: seconds since 1970. The device sets it. */
   get progressStatusDatetime(): Date | null;
@@ -1307,7 +1307,7 @@ export class DatasyncDeviceStats extends $kinds.KindObject<
   get rowsAvailable(): number | null;
   /** rows-in-use. */
   get rowsInUse(): number | null;
-  /** table. Default: `error`. */
+  /** table. Default: `error`. The device sets it. */
   get table(): string | null;
 }
 
@@ -1321,7 +1321,7 @@ export class DatasyncGlobalProfile extends $kinds.KindObject<
 > {
   static readonly KIND: "security/datasync/global-profile";
   static readonly ACCESS: "read";
-  /** activation-epoch. Default: `2147483647`. */
+  /** activation-epoch. Default: `auto`. */
   get activationEpoch(): number | "auto" | null;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -1329,9 +1329,9 @@ export class DatasyncGlobalProfile extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** create-timestamp. Default: `0`. */
   get createTimestamp(): number | null;
-  /** deactivation-epoch. Default: `2147483647`. */
+  /** deactivation-epoch. Default: `always-active`. */
   get deactivationEpoch(): number | "deactivated" | "always-active" | null;
-  /** grace-time. Default: `2147483647`. */
+  /** grace-time. Default: `default`. */
   get graceTime(): number | "default" | null;
   /** hash-alg. Default: `default`. */
   get hashAlg(): string | null;
@@ -1343,9 +1343,9 @@ export class DatasyncGlobalProfile extends $kinds.KindObject<
    * No read gives a secret, so this always throws.
    */
   get masterKey(): never;
-  /** max-rows. Default: `2147483647`. */
+  /** max-rows. Default: `default`. */
   get maxRows(): number | "default" | null;
-  /** min-rows. Default: `2147483647`. */
+  /** min-rows. Default: `default`. */
   get minRows(): number | "default" | null;
   /** mode-of-op. Default: `default`. */
   get modeOfOp(): string | null;
@@ -1355,11 +1355,11 @@ export class DatasyncGlobalProfile extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
-  /** regen-interval. Default: `2147483647`. */
+  /** regen-interval. Default: `default`. */
   get regenInterval(): number | "default" | "none" | null;
-  /** regen-time-offset. Default: `2147483647`. */
+  /** regen-time-offset. Default: `default`. */
   get regenTimeOffset(): number | "default" | null;
-  /** rsa-bits. Default: `2147483647`. */
+  /** rsa-bits. Default: `default`. */
   get rsaBits(): number | "default" | "none" | null;
   /** rsa-exp. Default: `default`. */
   get rsaExp(): $kinds.Word<"none" | "rsa-3" | "rsa-f4" | "default"> | null;

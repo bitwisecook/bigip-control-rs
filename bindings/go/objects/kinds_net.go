@@ -194,10 +194,10 @@ func (o NetBwcPolicy) Description() (string, error) { return text(o.node, "descr
 // Dynamic returns dynamic. dynamic. Default: disabled.
 func (o NetBwcPolicy) Dynamic() (bool, error) { return flag(o.node, "dynamic") }
 
-// IPTos returns ip-tos. ip-tos. Default: 255.
+// IPTos returns ip-tos. ip-tos. Default: pass-through.
 func (o NetBwcPolicy) IPTos() (Number, error) { return number(o.node, "ip-tos") }
 
-// LinkQos returns link-qos. link-qos. Default: 255.
+// LinkQos returns link-qos. link-qos. Default: pass-through.
 func (o NetBwcPolicy) LinkQos() (Number, error) { return number(o.node, "link-qos") }
 
 // LogPeriod returns log-period. log-period. Default: 2048.
@@ -1744,7 +1744,7 @@ func (o NetInterface) ForwardErrorCorrection() (NetInterfaceForwardErrorCorrecti
 // IfAlias returns if-alias. if-alias.
 func (o NetInterface) IfAlias() (string, error) { return text(o.node, "if-alias") }
 
-// IfIndex returns if-index. if-index. Default: 0.
+// IfIndex returns if-index. if-index. Default: 0. The device sets it.
 func (o NetInterface) IfIndex() (int64, error) { return integer(o.node, "if-index") }
 
 // LldpAdmin returns lldp-admin. lldp-admin. Default: txonly.
@@ -1755,13 +1755,13 @@ func (o NetInterface) LldpAdmin() (NetInterfaceLldpAdmin, error) {
 // LldpTlvmap returns lldp-tlvmap. lldp-tlvmap. Default: 130943.
 func (o NetInterface) LldpTlvmap() (int64, error) { return integer(o.node, "lldp-tlvmap") }
 
-// MACAddress returns mac-address. mac-address.
+// MACAddress returns mac-address. mac-address. The device sets it.
 func (o NetInterface) MACAddress() (string, error) { return text(o.node, "mac-address") }
 
 // Media returns media. media. Default: none.
 func (o NetInterface) Media() (string, error) { return text(o.node, "media") }
 
-// MediaActive returns media-active. media-active. Default: none.
+// MediaActive returns media-active. media-active. Default: none. The device sets it.
 func (o NetInterface) MediaActive() (string, error) { return text(o.node, "media-active") }
 
 // MediaFixed returns media-fixed. media-fixed. Default: auto.
@@ -1769,7 +1769,7 @@ func (o NetInterface) MediaFixed() (NetInterfaceMediaFixed, error) {
 	return word[NetInterfaceMediaFixed](o.node, "media-fixed")
 }
 
-// MediaMax returns media-max. media-max. Default: none.
+// MediaMax returns media-max. media-max. Default: none. The device sets it.
 func (o NetInterface) MediaMax() (string, error) { return text(o.node, "media-max") }
 
 // MediaSfp returns media-sfp. media-sfp. Default: auto.
@@ -1780,7 +1780,7 @@ func (o NetInterface) MediaSfp() (NetInterfaceMediaSfp, error) {
 // ModuleDescription returns module-description. module-description.
 func (o NetInterface) ModuleDescription() (string, error) { return text(o.node, "module-description") }
 
-// MTU returns mtu. mtu. Default: 1500.
+// MTU returns mtu. mtu. Default: 1500. The device sets it.
 func (o NetInterface) MTU() (int64, error) { return integer(o.node, "mtu") }
 
 // PortFwdMode returns port-fwd-mode. port-fwd-mode. Default: l3.
@@ -6820,7 +6820,7 @@ func (o NetRouterAdvertisement) RetransmitTimer() (int64, error) {
 	return integer(o.node, "retransmit-timer")
 }
 
-// RouterLifetime returns router-lifetime. router-lifetime. Default: 65535.
+// RouterLifetime returns router-lifetime. router-lifetime. Default: default.
 func (o NetRouterAdvertisement) RouterLifetime() (Number, error) {
 	return number(o.node, "router-lifetime")
 }
@@ -6950,6 +6950,25 @@ func (o NetRoutingAccessList) RouteDomainLink() Link[NetRouteDomain] {
 // RouteDomain follows the link route-domain. route-domain.
 func (o NetRoutingAccessList) RouteDomain() (NetRouteDomain, error) { return o.RouteDomainLink().Get() }
 
+// NetRoutingAccessListEntryAction is a word of the method Action of [NetRoutingAccessListEntry]. A device of a later version
+// can give another word.
+type NetRoutingAccessListEntryAction string
+
+// The words that the catalogue has.
+const (
+	NetRoutingAccessListEntryActionDeny   NetRoutingAccessListEntryAction = "deny"
+	NetRoutingAccessListEntryActionPermit NetRoutingAccessListEntryAction = "permit"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingAccessListEntryAction) Known() bool {
+	switch word {
+	case NetRoutingAccessListEntryActionDeny, NetRoutingAccessListEntryActionPermit:
+		return true
+	}
+	return false
+}
+
 // NetRoutingAccessListEntry is an object of the kind net/routing/access-list/entries.
 //
 // net/routing/access-list/entries.
@@ -6969,14 +6988,16 @@ func (o NetRoutingAccessListEntry) Ref() Ref[NetRoutingAccessListEntry] {
 }
 
 // Action returns action. action.
-func (o NetRoutingAccessListEntry) Action() (string, error) { return text(o.node, "action") }
+func (o NetRoutingAccessListEntry) Action() (NetRoutingAccessListEntryAction, error) {
+	return word[NetRoutingAccessListEntryAction](o.node, "action")
+}
 
 // Destination returns destination. destination.
 func (o NetRoutingAccessListEntry) Destination() (model.Address, error) {
 	return address(o.node, "destination")
 }
 
-// ExactMatch returns exact-match. exact-match.
+// ExactMatch returns exact-match. exact-match. Default: disabled.
 func (o NetRoutingAccessListEntry) ExactMatch() (bool, error) { return flag(o.node, "exact-match") }
 
 // Source returns source. source.
@@ -7024,6 +7045,25 @@ func (o NetRoutingAsPath) RouteDomainLink() Link[NetRouteDomain] {
 // RouteDomain follows the link route-domain. route-domain.
 func (o NetRoutingAsPath) RouteDomain() (NetRouteDomain, error) { return o.RouteDomainLink().Get() }
 
+// NetRoutingAsPathEntryAction is a word of the method Action of [NetRoutingAsPathEntry]. A device of a later version
+// can give another word.
+type NetRoutingAsPathEntryAction string
+
+// The words that the catalogue has.
+const (
+	NetRoutingAsPathEntryActionDeny   NetRoutingAsPathEntryAction = "deny"
+	NetRoutingAsPathEntryActionPermit NetRoutingAsPathEntryAction = "permit"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingAsPathEntryAction) Known() bool {
+	switch word {
+	case NetRoutingAsPathEntryActionDeny, NetRoutingAsPathEntryActionPermit:
+		return true
+	}
+	return false
+}
+
 // NetRoutingAsPathEntry is an object of the kind net/routing/as-path/entries.
 //
 // net/routing/as-path/entries.
@@ -7043,7 +7083,9 @@ func (o NetRoutingAsPathEntry) Ref() Ref[NetRoutingAsPathEntry] {
 }
 
 // Action returns action. action.
-func (o NetRoutingAsPathEntry) Action() (string, error) { return text(o.node, "action") }
+func (o NetRoutingAsPathEntry) Action() (NetRoutingAsPathEntryAction, error) {
+	return word[NetRoutingAsPathEntryAction](o.node, "action")
+}
 
 // Regex returns regex. regex.
 func (o NetRoutingAsPathEntry) Regex() (string, error) { return text(o.node, "regex") }
@@ -7120,13 +7162,13 @@ func (o NetRoutingBfdMultihopPeer) Ref() Ref[NetRoutingBfdMultihopPeer] {
 	return Ref[NetRoutingBfdMultihopPeer]{o.NativeKey()}
 }
 
-// Interval returns interval. interval.
+// Interval returns interval. interval. Default: 50.
 func (o NetRoutingBfdMultihopPeer) Interval() (string, error) { return text(o.node, "interval") }
 
-// Minrx returns minrx. minrx.
+// Minrx returns minrx. minrx. Default: 50.
 func (o NetRoutingBfdMultihopPeer) Minrx() (string, error) { return text(o.node, "minrx") }
 
-// Multiplier returns multiplier. multiplier.
+// Multiplier returns multiplier. multiplier. Default: 10.
 func (o NetRoutingBfdMultihopPeer) Multiplier() (string, error) { return text(o.node, "multiplier") }
 
 // NetRoutingBfdVLAN is an object of the kind net/routing/bfd/vlan.
@@ -7145,16 +7187,16 @@ func (NetRoutingBfdVLAN) Kind() string { return KindNetRoutingBfdVLAN }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o NetRoutingBfdVLAN) Ref() Ref[NetRoutingBfdVLAN] { return Ref[NetRoutingBfdVLAN]{o.NativeKey()} }
 
-// Enabled returns enabled. enabled.
+// Enabled returns enabled. enabled. Default: true.
 func (o NetRoutingBfdVLAN) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
-// Interval returns interval. interval.
+// Interval returns interval. interval. Default: 50.
 func (o NetRoutingBfdVLAN) Interval() (string, error) { return text(o.node, "interval") }
 
-// Minrx returns minrx. minrx.
+// Minrx returns minrx. minrx. Default: 50.
 func (o NetRoutingBfdVLAN) Minrx() (string, error) { return text(o.node, "minrx") }
 
-// Multiplier returns multiplier. multiplier.
+// Multiplier returns multiplier. multiplier. Default: 10.
 func (o NetRoutingBfdVLAN) Multiplier() (string, error) { return text(o.node, "multiplier") }
 
 // NetRoutingBGP is an object of the kind net/routing/bgp.
@@ -7332,7 +7374,7 @@ func (o NetRoutingBGPAddressFamily) Ref() Ref[NetRoutingBGPAddressFamily] {
 	return Ref[NetRoutingBGPAddressFamily]{o.NativeKey()}
 }
 
-// AutoSummary returns auto-summary. auto-summary.
+// AutoSummary returns auto-summary. auto-summary. Default: disabled.
 func (o NetRoutingBGPAddressFamily) AutoSummary() (bool, error) { return flag(o.node, "auto-summary") }
 
 // NetworkSynchronization returns network-synchronization. network-synchronization.
@@ -7405,17 +7447,17 @@ func (o NetRoutingBGPAddressFamilyDistance) Ref() Ref[NetRoutingBGPAddressFamily
 	return Ref[NetRoutingBGPAddressFamilyDistance]{o.NativeKey()}
 }
 
-// External returns external. external.
+// External returns external. external. Default: 20.
 func (o NetRoutingBGPAddressFamilyDistance) External() (int64, error) {
 	return integer(o.node, "external")
 }
 
-// Internal returns internal. internal.
+// Internal returns internal. internal. Default: 200.
 func (o NetRoutingBGPAddressFamilyDistance) Internal() (int64, error) {
 	return integer(o.node, "internal")
 }
 
-// Local returns local. local.
+// Local returns local. local. Default: 200.
 func (o NetRoutingBGPAddressFamilyDistance) Local() (int64, error) { return integer(o.node, "local") }
 
 // NetRoutingBGPAddressFamilyRedistribute is an object of the kind net/routing/bgp/address-family/redistribute.
@@ -7630,7 +7672,7 @@ func (o NetRoutingBGPDistance) AccessList() (NetRoutingAccessList, error) {
 	return o.AccessListLink().Get()
 }
 
-// Distance returns distance. distance.
+// Distance returns distance. distance. Default: 1.
 func (o NetRoutingBGPDistance) Distance() (int64, error) { return integer(o.node, "distance") }
 
 // NetRoutingBGPGracefulRestart is an object of the kind net/routing/bgp/graceful-restart.
@@ -7695,6 +7737,26 @@ func (o NetRoutingBGPGracefulShutdown) LocalPreference() (int64, error) {
 // Mode returns mode. mode.
 func (o NetRoutingBGPGracefulShutdown) Mode() (bool, error) { return flag(o.node, "mode") }
 
+// NetRoutingBGPNeighborFallOver is a word of the method FallOver of [NetRoutingBGPNeighbor]. A device of a later version
+// can give another word.
+type NetRoutingBGPNeighborFallOver string
+
+// The words that the catalogue has.
+const (
+	NetRoutingBGPNeighborFallOverBfd         NetRoutingBGPNeighborFallOver = "bfd"
+	NetRoutingBGPNeighborFallOverBfdMultihop NetRoutingBGPNeighborFallOver = "bfd-multihop"
+	NetRoutingBGPNeighborFallOverNone        NetRoutingBGPNeighborFallOver = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingBGPNeighborFallOver) Known() bool {
+	switch word {
+	case NetRoutingBGPNeighborFallOverBfd, NetRoutingBGPNeighborFallOverBfdMultihop, NetRoutingBGPNeighborFallOverNone:
+		return true
+	}
+	return false
+}
+
 // NetRoutingBGPNeighbor is an object of the kind net/routing/bgp/neighbor.
 //
 // net/routing/bgp/neighbor.
@@ -7718,7 +7780,7 @@ func (o NetRoutingBGPNeighbor) AdvertisementInterval() (int64, error) {
 	return integer(o.node, "advertisement-interval")
 }
 
-// AllowInfiniteHoldTime returns allow-infinite-hold-time. allow-infinite-hold-time.
+// AllowInfiniteHoldTime returns allow-infinite-hold-time. allow-infinite-hold-time. Default: enabled.
 func (o NetRoutingBGPNeighbor) AllowInfiniteHoldTime() (bool, error) {
 	return flag(o.node, "allow-infinite-hold-time")
 }
@@ -7733,54 +7795,56 @@ func (o NetRoutingBGPNeighbor) CollideEstablished() (bool, error) {
 	return flag(o.node, "collide-established")
 }
 
-// ConnectTimer returns connect-timer. connect-timer.
+// ConnectTimer returns connect-timer. connect-timer. Default: 0.
 func (o NetRoutingBGPNeighbor) ConnectTimer() (int64, error) { return integer(o.node, "connect-timer") }
 
 // Description returns description. description.
 func (o NetRoutingBGPNeighbor) Description() (string, error) { return text(o.node, "description") }
 
-// EbgpMultihop returns ebgp-multihop. ebgp-multihop.
+// EbgpMultihop returns ebgp-multihop. ebgp-multihop. Default: 1.
 func (o NetRoutingBGPNeighbor) EbgpMultihop() (int64, error) { return integer(o.node, "ebgp-multihop") }
 
-// Enabled returns enabled. enabled.
+// Enabled returns enabled. enabled. Default: true.
 func (o NetRoutingBGPNeighbor) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
-// EnforceMultihop returns enforce-multihop. enforce-multihop.
+// EnforceMultihop returns enforce-multihop. enforce-multihop. Default: disabled.
 func (o NetRoutingBGPNeighbor) EnforceMultihop() (bool, error) {
 	return flag(o.node, "enforce-multihop")
 }
 
 // FallOver returns fall-over. fall-over.
-func (o NetRoutingBGPNeighbor) FallOver() (string, error) { return text(o.node, "fall-over") }
+func (o NetRoutingBGPNeighbor) FallOver() (NetRoutingBGPNeighborFallOver, error) {
+	return word[NetRoutingBGPNeighborFallOver](o.node, "fall-over")
+}
 
-// HoldTime returns hold-time. hold-time.
+// HoldTime returns hold-time. hold-time. Default: 90.
 func (o NetRoutingBGPNeighbor) HoldTime() (int64, error) { return integer(o.node, "hold-time") }
 
-// KeepAlive returns keep-alive. keep-alive.
+// KeepAlive returns keep-alive. keep-alive. Default: 30.
 func (o NetRoutingBGPNeighbor) KeepAlive() (int64, error) { return integer(o.node, "keep-alive") }
 
 // LocalAs returns local-as. local-as.
 func (o NetRoutingBGPNeighbor) LocalAs() (int64, error) { return integer(o.node, "local-as") }
 
-// Passive returns passive. passive.
+// Passive returns passive. passive. Default: disabled.
 func (o NetRoutingBGPNeighbor) Passive() (bool, error) { return flag(o.node, "passive") }
 
 // PeerGroup returns peer-group. peer-group.
 func (o NetRoutingBGPNeighbor) PeerGroup() (string, error) { return text(o.node, "peer-group") }
 
-// Port returns port. port.
+// Port returns port. port. Default: 179.
 func (o NetRoutingBGPNeighbor) Port() (int64, error) { return integer(o.node, "port") }
 
 // RemoteAs returns remote-as. remote-as.
 func (o NetRoutingBGPNeighbor) RemoteAs() (int64, error) { return integer(o.node, "remote-as") }
 
-// RestartTime returns restart-time. restart-time.
+// RestartTime returns restart-time. restart-time. Default: 1.
 func (o NetRoutingBGPNeighbor) RestartTime() (int64, error) { return integer(o.node, "restart-time") }
 
 // UpdateSource returns update-source. update-source.
 func (o NetRoutingBGPNeighbor) UpdateSource() (string, error) { return text(o.node, "update-source") }
 
-// Version returns version. version.
+// Version returns version. version. Default: 4.
 func (o NetRoutingBGPNeighbor) Version() (int64, error) { return integer(o.node, "version") }
 
 // VLANLink returns the link of [NetRoutingBGPNeighbor.VLAN] with its state.
@@ -7809,6 +7873,27 @@ func (o NetRoutingBGPNeighbor) GracefulShutdown() (NetRoutingBGPNeighborGraceful
 	return blockOf[NetRoutingBGPNeighborGracefulShutdown](o.node, "graceful-shutdown")
 }
 
+// NetRoutingBGPNeighborAddressFamilySendCommunity is a word of the method SendCommunity of [NetRoutingBGPNeighborAddressFamily]. A device of a later version
+// can give another word.
+type NetRoutingBGPNeighborAddressFamilySendCommunity string
+
+// The words that the catalogue has.
+const (
+	NetRoutingBGPNeighborAddressFamilySendCommunityBoth     NetRoutingBGPNeighborAddressFamilySendCommunity = "both"
+	NetRoutingBGPNeighborAddressFamilySendCommunityExtended NetRoutingBGPNeighborAddressFamilySendCommunity = "extended"
+	NetRoutingBGPNeighborAddressFamilySendCommunityNone     NetRoutingBGPNeighborAddressFamilySendCommunity = "none"
+	NetRoutingBGPNeighborAddressFamilySendCommunityStandard NetRoutingBGPNeighborAddressFamilySendCommunity = "standard"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingBGPNeighborAddressFamilySendCommunity) Known() bool {
+	switch word {
+	case NetRoutingBGPNeighborAddressFamilySendCommunityBoth, NetRoutingBGPNeighborAddressFamilySendCommunityExtended, NetRoutingBGPNeighborAddressFamilySendCommunityNone, NetRoutingBGPNeighborAddressFamilySendCommunityStandard:
+		return true
+	}
+	return false
+}
+
 // NetRoutingBGPNeighborAddressFamily is an object of the kind net/routing/bgp/neighbor/address-family.
 //
 // net/routing/bgp/neighbor/address-family.
@@ -7829,12 +7914,12 @@ func (o NetRoutingBGPNeighborAddressFamily) Ref() Ref[NetRoutingBGPNeighborAddre
 	return Ref[NetRoutingBGPNeighborAddressFamily]{o.NativeKey()}
 }
 
-// Activate returns activate. activate.
+// Activate returns activate. activate. Default: enabled.
 func (o NetRoutingBGPNeighborAddressFamily) Activate() (bool, error) { return flag(o.node, "activate") }
 
 // AllowAsIn returns allow-as-in. allow-as-in.
-func (o NetRoutingBGPNeighborAddressFamily) AllowAsIn() (string, error) {
-	return text(o.node, "allow-as-in")
+func (o NetRoutingBGPNeighborAddressFamily) AllowAsIn() (int64, error) {
+	return integer(o.node, "allow-as-in")
 }
 
 // AsOverride returns as-override. as-override.
@@ -7842,7 +7927,7 @@ func (o NetRoutingBGPNeighborAddressFamily) AsOverride() (bool, error) {
 	return flag(o.node, "as-override")
 }
 
-// NextHopSelf returns next-hop-self. next-hop-self.
+// NextHopSelf returns next-hop-self. next-hop-self. Default: disabled.
 func (o NetRoutingBGPNeighborAddressFamily) NextHopSelf() (bool, error) {
 	return flag(o.node, "next-hop-self")
 }
@@ -7852,17 +7937,22 @@ func (o NetRoutingBGPNeighborAddressFamily) RemovePrivateAs() (bool, error) {
 	return flag(o.node, "remove-private-as")
 }
 
-// RouteReflectorClient returns route-reflector-client. route-reflector-client.
+// RouteReflectorClient returns route-reflector-client. route-reflector-client. Default: disabled.
 func (o NetRoutingBGPNeighborAddressFamily) RouteReflectorClient() (bool, error) {
 	return flag(o.node, "route-reflector-client")
 }
 
-// RouteServerClient returns route-server-client. route-server-client.
+// RouteServerClient returns route-server-client. route-server-client. Default: disabled.
 func (o NetRoutingBGPNeighborAddressFamily) RouteServerClient() (bool, error) {
 	return flag(o.node, "route-server-client")
 }
 
-// SoftReconfigurationInbound returns soft-reconfiguration-inbound. soft-reconfiguration-inbound.
+// SendCommunity returns send-community. send-community.
+func (o NetRoutingBGPNeighborAddressFamily) SendCommunity() (NetRoutingBGPNeighborAddressFamilySendCommunity, error) {
+	return word[NetRoutingBGPNeighborAddressFamilySendCommunity](o.node, "send-community")
+}
+
+// SoftReconfigurationInbound returns soft-reconfiguration-inbound. soft-reconfiguration-inbound. Default: disabled.
 func (o NetRoutingBGPNeighborAddressFamily) SoftReconfigurationInbound() (bool, error) {
 	return flag(o.node, "soft-reconfiguration-inbound")
 }
@@ -7878,7 +7968,7 @@ func (o NetRoutingBGPNeighborAddressFamily) UnsuppressMap() (NetRoutingRouteMap,
 }
 
 // Weight returns weight. weight.
-func (o NetRoutingBGPNeighborAddressFamily) Weight() (string, error) { return text(o.node, "weight") }
+func (o NetRoutingBGPNeighborAddressFamily) Weight() (int64, error) { return integer(o.node, "weight") }
 
 // AttributeUnchanged returns attribute-unchanged. attribute-unchanged.
 func (o NetRoutingBGPNeighborAddressFamily) AttributeUnchanged() (NetRoutingBGPNeighborAddressFamilyAttributeUnchanged, error) {
@@ -7975,7 +8065,7 @@ func (o NetRoutingBGPNeighborAddressFamilyCapability) Ref() Ref[NetRoutingBGPNei
 	return Ref[NetRoutingBGPNeighborAddressFamilyCapability]{o.NativeKey()}
 }
 
-// GracefulRestart returns graceful-restart. graceful-restart.
+// GracefulRestart returns graceful-restart. graceful-restart. Default: enabled.
 func (o NetRoutingBGPNeighborAddressFamilyCapability) GracefulRestart() (bool, error) {
 	return flag(o.node, "graceful-restart")
 }
@@ -7983,6 +8073,27 @@ func (o NetRoutingBGPNeighborAddressFamilyCapability) GracefulRestart() (bool, e
 // Orf returns orf. orf.
 func (o NetRoutingBGPNeighborAddressFamilyCapability) Orf() (NetRoutingBGPNeighborAddressFamilyCapabilityOrf, error) {
 	return blockOf[NetRoutingBGPNeighborAddressFamilyCapabilityOrf](o.node, "orf")
+}
+
+// NetRoutingBGPNeighborAddressFamilyCapabilityOrfPrefixList is a word of the method PrefixList of [NetRoutingBGPNeighborAddressFamilyCapabilityOrf]. A device of a later version
+// can give another word.
+type NetRoutingBGPNeighborAddressFamilyCapabilityOrfPrefixList string
+
+// The words that the catalogue has.
+const (
+	NetRoutingBGPNeighborAddressFamilyCapabilityOrfPrefixListBoth     NetRoutingBGPNeighborAddressFamilyCapabilityOrfPrefixList = "both"
+	NetRoutingBGPNeighborAddressFamilyCapabilityOrfPrefixListDisabled NetRoutingBGPNeighborAddressFamilyCapabilityOrfPrefixList = "disabled"
+	NetRoutingBGPNeighborAddressFamilyCapabilityOrfPrefixListReceive  NetRoutingBGPNeighborAddressFamilyCapabilityOrfPrefixList = "receive"
+	NetRoutingBGPNeighborAddressFamilyCapabilityOrfPrefixListSend     NetRoutingBGPNeighborAddressFamilyCapabilityOrfPrefixList = "send"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingBGPNeighborAddressFamilyCapabilityOrfPrefixList) Known() bool {
+	switch word {
+	case NetRoutingBGPNeighborAddressFamilyCapabilityOrfPrefixListBoth, NetRoutingBGPNeighborAddressFamilyCapabilityOrfPrefixListDisabled, NetRoutingBGPNeighborAddressFamilyCapabilityOrfPrefixListReceive, NetRoutingBGPNeighborAddressFamilyCapabilityOrfPrefixListSend:
+		return true
+	}
+	return false
 }
 
 // NetRoutingBGPNeighborAddressFamilyCapabilityOrf is an object of the kind net/routing/bgp/neighbor/address-family/capability/orf.
@@ -8005,9 +8116,9 @@ func (o NetRoutingBGPNeighborAddressFamilyCapabilityOrf) Ref() Ref[NetRoutingBGP
 	return Ref[NetRoutingBGPNeighborAddressFamilyCapabilityOrf]{o.NativeKey()}
 }
 
-// PrefixList returns prefix-list. prefix-list.
-func (o NetRoutingBGPNeighborAddressFamilyCapabilityOrf) PrefixList() (string, error) {
-	return text(o.node, "prefix-list")
+// PrefixList returns prefix-list. prefix-list. Default: disabled.
+func (o NetRoutingBGPNeighborAddressFamilyCapabilityOrf) PrefixList() (NetRoutingBGPNeighborAddressFamilyCapabilityOrfPrefixList, error) {
+	return word[NetRoutingBGPNeighborAddressFamilyCapabilityOrfPrefixList](o.node, "prefix-list")
 }
 
 // NetRoutingBGPNeighborAddressFamilyDefaultOriginate is an object of the kind net/routing/bgp/neighbor/address-family/default-originate.
@@ -8040,7 +8151,7 @@ func (o NetRoutingBGPNeighborAddressFamilyDefaultOriginate) RouteMap() (NetRouti
 	return o.RouteMapLink().Get()
 }
 
-// State returns state. state.
+// State returns state. state. Default: disabled.
 func (o NetRoutingBGPNeighborAddressFamilyDefaultOriginate) State() (bool, error) {
 	return flag(o.node, "state")
 }
@@ -8105,12 +8216,24 @@ func (o NetRoutingBGPNeighborAddressFamilyFilterList) Ref() Ref[NetRoutingBGPNei
 	return Ref[NetRoutingBGPNeighborAddressFamilyFilterList]{o.NativeKey()}
 }
 
-// In returns in. in.
-func (o NetRoutingBGPNeighborAddressFamilyFilterList) In() (string, error) { return text(o.node, "in") }
+// InLink returns the link of [NetRoutingBGPNeighborAddressFamilyFilterList.In] with its state.
+func (o NetRoutingBGPNeighborAddressFamilyFilterList) InLink() Link[NetRoutingAccessList] {
+	return linkOf[NetRoutingAccessList](o.node, "in")
+}
 
-// Out returns out. out.
-func (o NetRoutingBGPNeighborAddressFamilyFilterList) Out() (string, error) {
-	return text(o.node, "out")
+// In follows the link in. in.
+func (o NetRoutingBGPNeighborAddressFamilyFilterList) In() (NetRoutingAccessList, error) {
+	return o.InLink().Get()
+}
+
+// OutLink returns the link of [NetRoutingBGPNeighborAddressFamilyFilterList.Out] with its state.
+func (o NetRoutingBGPNeighborAddressFamilyFilterList) OutLink() Link[NetRoutingAccessList] {
+	return linkOf[NetRoutingAccessList](o.node, "out")
+}
+
+// Out follows the link out. out.
+func (o NetRoutingBGPNeighborAddressFamilyFilterList) Out() (NetRoutingAccessList, error) {
+	return o.OutLink().Get()
 }
 
 // NetRoutingBGPNeighborAddressFamilyMaximumPrefix is an object of the kind net/routing/bgp/neighbor/address-family/maximum-prefix.
@@ -8133,17 +8256,17 @@ func (o NetRoutingBGPNeighborAddressFamilyMaximumPrefix) Ref() Ref[NetRoutingBGP
 	return Ref[NetRoutingBGPNeighborAddressFamilyMaximumPrefix]{o.NativeKey()}
 }
 
-// Threshold returns threshold. threshold.
-func (o NetRoutingBGPNeighborAddressFamilyMaximumPrefix) Threshold() (string, error) {
-	return text(o.node, "threshold")
+// Threshold returns threshold. threshold. Default: 1.
+func (o NetRoutingBGPNeighborAddressFamilyMaximumPrefix) Threshold() (int64, error) {
+	return integer(o.node, "threshold")
 }
 
-// Value returns value. value.
+// Value returns value. value. Default: 0.
 func (o NetRoutingBGPNeighborAddressFamilyMaximumPrefix) Value() (int64, error) {
 	return integer(o.node, "value")
 }
 
-// WarningOnly returns warning-only. warning-only.
+// WarningOnly returns warning-only. warning-only. Default: enabled.
 func (o NetRoutingBGPNeighborAddressFamilyMaximumPrefix) WarningOnly() (bool, error) {
 	return flag(o.node, "warning-only")
 }
@@ -8387,7 +8510,7 @@ func (o NetRoutingBGPPeerGroup) AdvertisementInterval() (int64, error) {
 	return integer(o.node, "advertisement-interval")
 }
 
-// AllowInfiniteHoldTime returns allow-infinite-hold-time. allow-infinite-hold-time.
+// AllowInfiniteHoldTime returns allow-infinite-hold-time. allow-infinite-hold-time. Default: enabled.
 func (o NetRoutingBGPPeerGroup) AllowInfiniteHoldTime() (bool, error) {
 	return flag(o.node, "allow-infinite-hold-time")
 }
@@ -8402,7 +8525,7 @@ func (o NetRoutingBGPPeerGroup) CollideEstablished() (bool, error) {
 	return flag(o.node, "collide-established")
 }
 
-// ConnectTimer returns connect-timer. connect-timer.
+// ConnectTimer returns connect-timer. connect-timer. Default: 0.
 func (o NetRoutingBGPPeerGroup) ConnectTimer() (int64, error) {
 	return integer(o.node, "connect-timer")
 }
@@ -8410,15 +8533,15 @@ func (o NetRoutingBGPPeerGroup) ConnectTimer() (int64, error) {
 // Description returns description. description.
 func (o NetRoutingBGPPeerGroup) Description() (string, error) { return text(o.node, "description") }
 
-// EbgpMultihop returns ebgp-multihop. ebgp-multihop.
+// EbgpMultihop returns ebgp-multihop. ebgp-multihop. Default: 1.
 func (o NetRoutingBGPPeerGroup) EbgpMultihop() (int64, error) {
 	return integer(o.node, "ebgp-multihop")
 }
 
-// Enabled returns enabled. enabled.
+// Enabled returns enabled. enabled. Default: true.
 func (o NetRoutingBGPPeerGroup) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
-// EnforceMultihop returns enforce-multihop. enforce-multihop.
+// EnforceMultihop returns enforce-multihop. enforce-multihop. Default: disabled.
 func (o NetRoutingBGPPeerGroup) EnforceMultihop() (bool, error) {
 	return flag(o.node, "enforce-multihop")
 }
@@ -8428,31 +8551,31 @@ func (o NetRoutingBGPPeerGroup) FallOver() (NetRoutingBGPPeerGroupFallOver, erro
 	return word[NetRoutingBGPPeerGroupFallOver](o.node, "fall-over")
 }
 
-// HoldTime returns hold-time. hold-time.
+// HoldTime returns hold-time. hold-time. Default: 90.
 func (o NetRoutingBGPPeerGroup) HoldTime() (int64, error) { return integer(o.node, "hold-time") }
 
-// KeepAlive returns keep-alive. keep-alive.
+// KeepAlive returns keep-alive. keep-alive. Default: 30.
 func (o NetRoutingBGPPeerGroup) KeepAlive() (int64, error) { return integer(o.node, "keep-alive") }
 
 // LocalAs returns local-as. local-as.
 func (o NetRoutingBGPPeerGroup) LocalAs() (int64, error) { return integer(o.node, "local-as") }
 
-// Passive returns passive. passive.
+// Passive returns passive. passive. Default: disabled.
 func (o NetRoutingBGPPeerGroup) Passive() (bool, error) { return flag(o.node, "passive") }
 
-// Port returns port. port.
+// Port returns port. port. Default: 179.
 func (o NetRoutingBGPPeerGroup) Port() (int64, error) { return integer(o.node, "port") }
 
 // RemoteAs returns remote-as. remote-as.
 func (o NetRoutingBGPPeerGroup) RemoteAs() (int64, error) { return integer(o.node, "remote-as") }
 
-// RestartTime returns restart-time. restart-time.
+// RestartTime returns restart-time. restart-time. Default: 1.
 func (o NetRoutingBGPPeerGroup) RestartTime() (int64, error) { return integer(o.node, "restart-time") }
 
 // UpdateSource returns update-source. update-source.
 func (o NetRoutingBGPPeerGroup) UpdateSource() (string, error) { return text(o.node, "update-source") }
 
-// Version returns version. version.
+// Version returns version. version. Default: 4.
 func (o NetRoutingBGPPeerGroup) Version() (int64, error) { return integer(o.node, "version") }
 
 // AddressFamily returns the parts address-family. address-family.
@@ -8475,6 +8598,27 @@ func (o NetRoutingBGPPeerGroup) GracefulShutdown() (NetRoutingBGPPeerGroupGracef
 	return blockOf[NetRoutingBGPPeerGroupGracefulShutdown](o.node, "graceful-shutdown")
 }
 
+// NetRoutingBGPPeerGroupAddressFamilySendCommunity is a word of the method SendCommunity of [NetRoutingBGPPeerGroupAddressFamily]. A device of a later version
+// can give another word.
+type NetRoutingBGPPeerGroupAddressFamilySendCommunity string
+
+// The words that the catalogue has.
+const (
+	NetRoutingBGPPeerGroupAddressFamilySendCommunityBoth     NetRoutingBGPPeerGroupAddressFamilySendCommunity = "both"
+	NetRoutingBGPPeerGroupAddressFamilySendCommunityExtended NetRoutingBGPPeerGroupAddressFamilySendCommunity = "extended"
+	NetRoutingBGPPeerGroupAddressFamilySendCommunityNone     NetRoutingBGPPeerGroupAddressFamilySendCommunity = "none"
+	NetRoutingBGPPeerGroupAddressFamilySendCommunityStandard NetRoutingBGPPeerGroupAddressFamilySendCommunity = "standard"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingBGPPeerGroupAddressFamilySendCommunity) Known() bool {
+	switch word {
+	case NetRoutingBGPPeerGroupAddressFamilySendCommunityBoth, NetRoutingBGPPeerGroupAddressFamilySendCommunityExtended, NetRoutingBGPPeerGroupAddressFamilySendCommunityNone, NetRoutingBGPPeerGroupAddressFamilySendCommunityStandard:
+		return true
+	}
+	return false
+}
+
 // NetRoutingBGPPeerGroupAddressFamily is an object of the kind net/routing/bgp/peer-group/address-family.
 //
 // net/routing/bgp/peer-group/address-family.
@@ -8495,14 +8639,14 @@ func (o NetRoutingBGPPeerGroupAddressFamily) Ref() Ref[NetRoutingBGPPeerGroupAdd
 	return Ref[NetRoutingBGPPeerGroupAddressFamily]{o.NativeKey()}
 }
 
-// Activate returns activate. activate.
+// Activate returns activate. activate. Default: enabled.
 func (o NetRoutingBGPPeerGroupAddressFamily) Activate() (bool, error) {
 	return flag(o.node, "activate")
 }
 
 // AllowAsIn returns allow-as-in. allow-as-in.
-func (o NetRoutingBGPPeerGroupAddressFamily) AllowAsIn() (string, error) {
-	return text(o.node, "allow-as-in")
+func (o NetRoutingBGPPeerGroupAddressFamily) AllowAsIn() (int64, error) {
+	return integer(o.node, "allow-as-in")
 }
 
 // AsOverride returns as-override. as-override.
@@ -8510,7 +8654,7 @@ func (o NetRoutingBGPPeerGroupAddressFamily) AsOverride() (bool, error) {
 	return flag(o.node, "as-override")
 }
 
-// NextHopSelf returns next-hop-self. next-hop-self.
+// NextHopSelf returns next-hop-self. next-hop-self. Default: disabled.
 func (o NetRoutingBGPPeerGroupAddressFamily) NextHopSelf() (bool, error) {
 	return flag(o.node, "next-hop-self")
 }
@@ -8520,17 +8664,22 @@ func (o NetRoutingBGPPeerGroupAddressFamily) RemovePrivateAs() (bool, error) {
 	return flag(o.node, "remove-private-as")
 }
 
-// RouteReflectorClient returns route-reflector-client. route-reflector-client.
+// RouteReflectorClient returns route-reflector-client. route-reflector-client. Default: disabled.
 func (o NetRoutingBGPPeerGroupAddressFamily) RouteReflectorClient() (bool, error) {
 	return flag(o.node, "route-reflector-client")
 }
 
-// RouteServerClient returns route-server-client. route-server-client.
+// RouteServerClient returns route-server-client. route-server-client. Default: disabled.
 func (o NetRoutingBGPPeerGroupAddressFamily) RouteServerClient() (bool, error) {
 	return flag(o.node, "route-server-client")
 }
 
-// SoftReconfigurationInbound returns soft-reconfiguration-inbound. soft-reconfiguration-inbound.
+// SendCommunity returns send-community. send-community.
+func (o NetRoutingBGPPeerGroupAddressFamily) SendCommunity() (NetRoutingBGPPeerGroupAddressFamilySendCommunity, error) {
+	return word[NetRoutingBGPPeerGroupAddressFamilySendCommunity](o.node, "send-community")
+}
+
+// SoftReconfigurationInbound returns soft-reconfiguration-inbound. soft-reconfiguration-inbound. Default: disabled.
 func (o NetRoutingBGPPeerGroupAddressFamily) SoftReconfigurationInbound() (bool, error) {
 	return flag(o.node, "soft-reconfiguration-inbound")
 }
@@ -8546,7 +8695,9 @@ func (o NetRoutingBGPPeerGroupAddressFamily) UnsuppressMap() (NetRoutingRouteMap
 }
 
 // Weight returns weight. weight.
-func (o NetRoutingBGPPeerGroupAddressFamily) Weight() (string, error) { return text(o.node, "weight") }
+func (o NetRoutingBGPPeerGroupAddressFamily) Weight() (int64, error) {
+	return integer(o.node, "weight")
+}
 
 // AttributeUnchanged returns attribute-unchanged. attribute-unchanged.
 func (o NetRoutingBGPPeerGroupAddressFamily) AttributeUnchanged() (NetRoutingBGPPeerGroupAddressFamilyAttributeUnchanged, error) {
@@ -8643,7 +8794,7 @@ func (o NetRoutingBGPPeerGroupAddressFamilyCapability) Ref() Ref[NetRoutingBGPPe
 	return Ref[NetRoutingBGPPeerGroupAddressFamilyCapability]{o.NativeKey()}
 }
 
-// GracefulRestart returns graceful-restart. graceful-restart.
+// GracefulRestart returns graceful-restart. graceful-restart. Default: enabled.
 func (o NetRoutingBGPPeerGroupAddressFamilyCapability) GracefulRestart() (bool, error) {
 	return flag(o.node, "graceful-restart")
 }
@@ -8651,6 +8802,27 @@ func (o NetRoutingBGPPeerGroupAddressFamilyCapability) GracefulRestart() (bool, 
 // Orf returns orf. orf.
 func (o NetRoutingBGPPeerGroupAddressFamilyCapability) Orf() (NetRoutingBGPPeerGroupAddressFamilyCapabilityOrf, error) {
 	return blockOf[NetRoutingBGPPeerGroupAddressFamilyCapabilityOrf](o.node, "orf")
+}
+
+// NetRoutingBGPPeerGroupAddressFamilyCapabilityOrfPrefixList is a word of the method PrefixList of [NetRoutingBGPPeerGroupAddressFamilyCapabilityOrf]. A device of a later version
+// can give another word.
+type NetRoutingBGPPeerGroupAddressFamilyCapabilityOrfPrefixList string
+
+// The words that the catalogue has.
+const (
+	NetRoutingBGPPeerGroupAddressFamilyCapabilityOrfPrefixListBoth     NetRoutingBGPPeerGroupAddressFamilyCapabilityOrfPrefixList = "both"
+	NetRoutingBGPPeerGroupAddressFamilyCapabilityOrfPrefixListDisabled NetRoutingBGPPeerGroupAddressFamilyCapabilityOrfPrefixList = "disabled"
+	NetRoutingBGPPeerGroupAddressFamilyCapabilityOrfPrefixListReceive  NetRoutingBGPPeerGroupAddressFamilyCapabilityOrfPrefixList = "receive"
+	NetRoutingBGPPeerGroupAddressFamilyCapabilityOrfPrefixListSend     NetRoutingBGPPeerGroupAddressFamilyCapabilityOrfPrefixList = "send"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingBGPPeerGroupAddressFamilyCapabilityOrfPrefixList) Known() bool {
+	switch word {
+	case NetRoutingBGPPeerGroupAddressFamilyCapabilityOrfPrefixListBoth, NetRoutingBGPPeerGroupAddressFamilyCapabilityOrfPrefixListDisabled, NetRoutingBGPPeerGroupAddressFamilyCapabilityOrfPrefixListReceive, NetRoutingBGPPeerGroupAddressFamilyCapabilityOrfPrefixListSend:
+		return true
+	}
+	return false
 }
 
 // NetRoutingBGPPeerGroupAddressFamilyCapabilityOrf is an object of the kind net/routing/bgp/peer-group/address-family/capability/orf.
@@ -8673,9 +8845,9 @@ func (o NetRoutingBGPPeerGroupAddressFamilyCapabilityOrf) Ref() Ref[NetRoutingBG
 	return Ref[NetRoutingBGPPeerGroupAddressFamilyCapabilityOrf]{o.NativeKey()}
 }
 
-// PrefixList returns prefix-list. prefix-list.
-func (o NetRoutingBGPPeerGroupAddressFamilyCapabilityOrf) PrefixList() (string, error) {
-	return text(o.node, "prefix-list")
+// PrefixList returns prefix-list. prefix-list. Default: disabled.
+func (o NetRoutingBGPPeerGroupAddressFamilyCapabilityOrf) PrefixList() (NetRoutingBGPPeerGroupAddressFamilyCapabilityOrfPrefixList, error) {
+	return word[NetRoutingBGPPeerGroupAddressFamilyCapabilityOrfPrefixList](o.node, "prefix-list")
 }
 
 // NetRoutingBGPPeerGroupAddressFamilyDefaultOriginate is an object of the kind net/routing/bgp/peer-group/address-family/default-originate.
@@ -8708,7 +8880,7 @@ func (o NetRoutingBGPPeerGroupAddressFamilyDefaultOriginate) RouteMap() (NetRout
 	return o.RouteMapLink().Get()
 }
 
-// State returns state. state.
+// State returns state. state. Default: disabled.
 func (o NetRoutingBGPPeerGroupAddressFamilyDefaultOriginate) State() (bool, error) {
 	return flag(o.node, "state")
 }
@@ -8773,14 +8945,24 @@ func (o NetRoutingBGPPeerGroupAddressFamilyFilterList) Ref() Ref[NetRoutingBGPPe
 	return Ref[NetRoutingBGPPeerGroupAddressFamilyFilterList]{o.NativeKey()}
 }
 
-// In returns in. in.
-func (o NetRoutingBGPPeerGroupAddressFamilyFilterList) In() (string, error) {
-	return text(o.node, "in")
+// InLink returns the link of [NetRoutingBGPPeerGroupAddressFamilyFilterList.In] with its state.
+func (o NetRoutingBGPPeerGroupAddressFamilyFilterList) InLink() Link[NetRoutingAccessList] {
+	return linkOf[NetRoutingAccessList](o.node, "in")
 }
 
-// Out returns out. out.
-func (o NetRoutingBGPPeerGroupAddressFamilyFilterList) Out() (string, error) {
-	return text(o.node, "out")
+// In follows the link in. in.
+func (o NetRoutingBGPPeerGroupAddressFamilyFilterList) In() (NetRoutingAccessList, error) {
+	return o.InLink().Get()
+}
+
+// OutLink returns the link of [NetRoutingBGPPeerGroupAddressFamilyFilterList.Out] with its state.
+func (o NetRoutingBGPPeerGroupAddressFamilyFilterList) OutLink() Link[NetRoutingAccessList] {
+	return linkOf[NetRoutingAccessList](o.node, "out")
+}
+
+// Out follows the link out. out.
+func (o NetRoutingBGPPeerGroupAddressFamilyFilterList) Out() (NetRoutingAccessList, error) {
+	return o.OutLink().Get()
 }
 
 // NetRoutingBGPPeerGroupAddressFamilyMaximumPrefix is an object of the kind net/routing/bgp/peer-group/address-family/maximum-prefix.
@@ -8803,17 +8985,17 @@ func (o NetRoutingBGPPeerGroupAddressFamilyMaximumPrefix) Ref() Ref[NetRoutingBG
 	return Ref[NetRoutingBGPPeerGroupAddressFamilyMaximumPrefix]{o.NativeKey()}
 }
 
-// Threshold returns threshold. threshold.
-func (o NetRoutingBGPPeerGroupAddressFamilyMaximumPrefix) Threshold() (string, error) {
-	return text(o.node, "threshold")
+// Threshold returns threshold. threshold. Default: 1.
+func (o NetRoutingBGPPeerGroupAddressFamilyMaximumPrefix) Threshold() (int64, error) {
+	return integer(o.node, "threshold")
 }
 
-// Value returns value. value.
+// Value returns value. value. Default: 0.
 func (o NetRoutingBGPPeerGroupAddressFamilyMaximumPrefix) Value() (int64, error) {
 	return integer(o.node, "value")
 }
 
-// WarningOnly returns warning-only. warning-only.
+// WarningOnly returns warning-only. warning-only. Default: enabled.
 func (o NetRoutingBGPPeerGroupAddressFamilyMaximumPrefix) WarningOnly() (bool, error) {
 	return flag(o.node, "warning-only")
 }
@@ -8916,10 +9098,10 @@ func (o NetRoutingBGPPeerGroupCapability) Ref() Ref[NetRoutingBGPPeerGroupCapabi
 	return Ref[NetRoutingBGPPeerGroupCapability]{o.NativeKey()}
 }
 
-// Dynamic returns dynamic. dynamic.
+// Dynamic returns dynamic. dynamic. Default: disabled.
 func (o NetRoutingBGPPeerGroupCapability) Dynamic() (bool, error) { return flag(o.node, "dynamic") }
 
-// RouteRefresh returns route-refresh. route-refresh.
+// RouteRefresh returns route-refresh. route-refresh. Default: enabled.
 func (o NetRoutingBGPPeerGroupCapability) RouteRefresh() (bool, error) {
 	return flag(o.node, "route-refresh")
 }
@@ -8944,17 +9126,17 @@ func (o NetRoutingBGPPeerGroupCapabilityNegotiate) Ref() Ref[NetRoutingBGPPeerGr
 	return Ref[NetRoutingBGPPeerGroupCapabilityNegotiate]{o.NativeKey()}
 }
 
-// Override returns override. override.
+// Override returns override. override. Default: disabled.
 func (o NetRoutingBGPPeerGroupCapabilityNegotiate) Override() (bool, error) {
 	return flag(o.node, "override")
 }
 
-// State returns state. state.
+// State returns state. state. Default: enabled.
 func (o NetRoutingBGPPeerGroupCapabilityNegotiate) State() (bool, error) {
 	return flag(o.node, "state")
 }
 
-// StrictMatch returns strict-match. strict-match.
+// StrictMatch returns strict-match. strict-match. Default: disabled.
 func (o NetRoutingBGPPeerGroupCapabilityNegotiate) StrictMatch() (bool, error) {
 	return flag(o.node, "strict-match")
 }
@@ -8979,10 +9161,10 @@ func (o NetRoutingBGPPeerGroupGracefulShutdown) Ref() Ref[NetRoutingBGPPeerGroup
 	return Ref[NetRoutingBGPPeerGroupGracefulShutdown]{o.NativeKey()}
 }
 
-// Mode returns mode. mode.
+// Mode returns mode. mode. Default: disabled.
 func (o NetRoutingBGPPeerGroupGracefulShutdown) Mode() (bool, error) { return flag(o.node, "mode") }
 
-// Timer returns timer. timer.
+// Timer returns timer. timer. Default: 60.
 func (o NetRoutingBGPPeerGroupGracefulShutdown) Timer() (int64, error) {
 	return integer(o.node, "timer")
 }
@@ -9057,6 +9239,25 @@ func (o NetRoutingCommunityList) Type() (NetRoutingCommunityListType, error) {
 	return word[NetRoutingCommunityListType](o.node, "type")
 }
 
+// NetRoutingCommunityListEntryAction is a word of the method Action of [NetRoutingCommunityListEntry]. A device of a later version
+// can give another word.
+type NetRoutingCommunityListEntryAction string
+
+// The words that the catalogue has.
+const (
+	NetRoutingCommunityListEntryActionDeny   NetRoutingCommunityListEntryAction = "deny"
+	NetRoutingCommunityListEntryActionPermit NetRoutingCommunityListEntryAction = "permit"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingCommunityListEntryAction) Known() bool {
+	switch word {
+	case NetRoutingCommunityListEntryActionDeny, NetRoutingCommunityListEntryActionPermit:
+		return true
+	}
+	return false
+}
+
 // NetRoutingCommunityListEntry is an object of the kind net/routing/community-list/entries.
 //
 // net/routing/community-list/entries.
@@ -9076,7 +9277,14 @@ func (o NetRoutingCommunityListEntry) Ref() Ref[NetRoutingCommunityListEntry] {
 }
 
 // Action returns action. action.
-func (o NetRoutingCommunityListEntry) Action() (string, error) { return text(o.node, "action") }
+func (o NetRoutingCommunityListEntry) Action() (NetRoutingCommunityListEntryAction, error) {
+	return word[NetRoutingCommunityListEntryAction](o.node, "action")
+}
+
+// Community returns community. community.
+func (o NetRoutingCommunityListEntry) Community() ([]string, error) {
+	return list(o.node, "community", asWord[string])
+}
 
 // Regex returns regex. regex.
 func (o NetRoutingCommunityListEntry) Regex() (string, error) { return text(o.node, "regex") }
@@ -9278,6 +9486,25 @@ func (o NetRoutingExtcommunityList) Type() (NetRoutingExtcommunityListType, erro
 	return word[NetRoutingExtcommunityListType](o.node, "type")
 }
 
+// NetRoutingExtcommunityListEntryAction is a word of the method Action of [NetRoutingExtcommunityListEntry]. A device of a later version
+// can give another word.
+type NetRoutingExtcommunityListEntryAction string
+
+// The words that the catalogue has.
+const (
+	NetRoutingExtcommunityListEntryActionDeny   NetRoutingExtcommunityListEntryAction = "deny"
+	NetRoutingExtcommunityListEntryActionPermit NetRoutingExtcommunityListEntryAction = "permit"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingExtcommunityListEntryAction) Known() bool {
+	switch word {
+	case NetRoutingExtcommunityListEntryActionDeny, NetRoutingExtcommunityListEntryActionPermit:
+		return true
+	}
+	return false
+}
+
 // NetRoutingExtcommunityListEntry is an object of the kind net/routing/extcommunity-list/entries.
 //
 // net/routing/extcommunity-list/entries.
@@ -9297,7 +9524,9 @@ func (o NetRoutingExtcommunityListEntry) Ref() Ref[NetRoutingExtcommunityListEnt
 }
 
 // Action returns action. action.
-func (o NetRoutingExtcommunityListEntry) Action() (string, error) { return text(o.node, "action") }
+func (o NetRoutingExtcommunityListEntry) Action() (NetRoutingExtcommunityListEntryAction, error) {
+	return word[NetRoutingExtcommunityListEntryAction](o.node, "action")
+}
 
 // Regex returns regex. regex.
 func (o NetRoutingExtcommunityListEntry) Regex() (string, error) { return text(o.node, "regex") }
@@ -9352,6 +9581,25 @@ func (o NetRoutingPrefixList) RouteDomainLink() Link[NetRouteDomain] {
 // RouteDomain follows the link route-domain. route-domain.
 func (o NetRoutingPrefixList) RouteDomain() (NetRouteDomain, error) { return o.RouteDomainLink().Get() }
 
+// NetRoutingPrefixListEntryAction is a word of the method Action of [NetRoutingPrefixListEntry]. A device of a later version
+// can give another word.
+type NetRoutingPrefixListEntryAction string
+
+// The words that the catalogue has.
+const (
+	NetRoutingPrefixListEntryActionDeny   NetRoutingPrefixListEntryAction = "deny"
+	NetRoutingPrefixListEntryActionPermit NetRoutingPrefixListEntryAction = "permit"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingPrefixListEntryAction) Known() bool {
+	switch word {
+	case NetRoutingPrefixListEntryActionDeny, NetRoutingPrefixListEntryActionPermit:
+		return true
+	}
+	return false
+}
+
 // NetRoutingPrefixListEntry is an object of the kind net/routing/prefix-list/entries.
 //
 // net/routing/prefix-list/entries.
@@ -9371,7 +9619,9 @@ func (o NetRoutingPrefixListEntry) Ref() Ref[NetRoutingPrefixListEntry] {
 }
 
 // Action returns action. action.
-func (o NetRoutingPrefixListEntry) Action() (string, error) { return text(o.node, "action") }
+func (o NetRoutingPrefixListEntry) Action() (NetRoutingPrefixListEntryAction, error) {
+	return word[NetRoutingPrefixListEntryAction](o.node, "action")
+}
 
 // Prefix returns prefix. prefix.
 func (o NetRoutingPrefixListEntry) Prefix() (model.Address, error) { return address(o.node, "prefix") }
@@ -9577,6 +9827,25 @@ func (o NetRoutingRouteMap) RouteDomainLink() Link[NetRouteDomain] {
 // RouteDomain follows the link route-domain. route-domain.
 func (o NetRoutingRouteMap) RouteDomain() (NetRouteDomain, error) { return o.RouteDomainLink().Get() }
 
+// NetRoutingRouteMapEntryAction is a word of the method Action of [NetRoutingRouteMapEntry]. A device of a later version
+// can give another word.
+type NetRoutingRouteMapEntryAction string
+
+// The words that the catalogue has.
+const (
+	NetRoutingRouteMapEntryActionDeny   NetRoutingRouteMapEntryAction = "deny"
+	NetRoutingRouteMapEntryActionPermit NetRoutingRouteMapEntryAction = "permit"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingRouteMapEntryAction) Known() bool {
+	switch word {
+	case NetRoutingRouteMapEntryActionDeny, NetRoutingRouteMapEntryActionPermit:
+		return true
+	}
+	return false
+}
+
 // NetRoutingRouteMapEntry is an object of the kind net/routing/route-map/entries.
 //
 // net/routing/route-map/entries.
@@ -9596,7 +9865,9 @@ func (o NetRoutingRouteMapEntry) Ref() Ref[NetRoutingRouteMapEntry] {
 }
 
 // Action returns action. action.
-func (o NetRoutingRouteMapEntry) Action() (string, error) { return text(o.node, "action") }
+func (o NetRoutingRouteMapEntry) Action() (NetRoutingRouteMapEntryAction, error) {
+	return word[NetRoutingRouteMapEntryAction](o.node, "action")
+}
 
 // Match returns match. match.
 func (o NetRoutingRouteMapEntry) Match() (NetRoutingRouteMapEntryMatch, error) {
@@ -9675,8 +9946,8 @@ func (o NetRoutingRouteMapEntryMatch) AsPathLink() Link[NetRoutingAsPath] {
 // AsPath follows the link as-path. as-path.
 func (o NetRoutingRouteMapEntryMatch) AsPath() (NetRoutingAsPath, error) { return o.AsPathLink().Get() }
 
-// Metric returns metric. metric.
-func (o NetRoutingRouteMapEntryMatch) Metric() (int64, error) { return integer(o.node, "metric") }
+// Metric returns metric. metric. Default: unset.
+func (o NetRoutingRouteMapEntryMatch) Metric() (Number, error) { return number(o.node, "metric") }
 
 // Origin returns origin. origin.
 func (o NetRoutingRouteMapEntryMatch) Origin() (NetRoutingRouteMapEntryMatchOrigin, error) {
@@ -9688,8 +9959,8 @@ func (o NetRoutingRouteMapEntryMatch) RouteType() (NetRoutingRouteMapEntryMatchR
 	return word[NetRoutingRouteMapEntryMatchRouteType](o.node, "route-type")
 }
 
-// Tag returns tag. tag.
-func (o NetRoutingRouteMapEntryMatch) Tag() (int64, error) { return integer(o.node, "tag") }
+// Tag returns tag. tag. Default: unset.
+func (o NetRoutingRouteMapEntryMatch) Tag() (Number, error) { return number(o.node, "tag") }
 
 // VLANLink returns the link of [NetRoutingRouteMapEntryMatch.VLAN] with its state.
 func (o NetRoutingRouteMapEntryMatch) VLANLink() Link[Object] { return linkOf[Object](o.node, "vlan") }
@@ -9717,6 +9988,26 @@ func (o NetRoutingRouteMapEntryMatch) Ipv6() (NetRoutingRouteMapEntryMatchIpv6, 
 	return blockOf[NetRoutingRouteMapEntryMatchIpv6](o.node, "ipv6")
 }
 
+// NetRoutingRouteMapEntryMatchCommunityExactMatch is a word of the method ExactMatch of [NetRoutingRouteMapEntryMatchCommunity]. A device of a later version
+// can give another word.
+type NetRoutingRouteMapEntryMatchCommunityExactMatch string
+
+// The words that the catalogue has.
+const (
+	NetRoutingRouteMapEntryMatchCommunityExactMatchFalse NetRoutingRouteMapEntryMatchCommunityExactMatch = "false"
+	NetRoutingRouteMapEntryMatchCommunityExactMatchTrue  NetRoutingRouteMapEntryMatchCommunityExactMatch = "true"
+	NetRoutingRouteMapEntryMatchCommunityExactMatchUnset NetRoutingRouteMapEntryMatchCommunityExactMatch = "unset"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingRouteMapEntryMatchCommunityExactMatch) Known() bool {
+	switch word {
+	case NetRoutingRouteMapEntryMatchCommunityExactMatchFalse, NetRoutingRouteMapEntryMatchCommunityExactMatchTrue, NetRoutingRouteMapEntryMatchCommunityExactMatchUnset:
+		return true
+	}
+	return false
+}
+
 // NetRoutingRouteMapEntryMatchCommunity is an object of the kind net/routing/route-map/entries/match/community.
 //
 // net/routing/route-map/entries/match/community.
@@ -9738,8 +10029,8 @@ func (o NetRoutingRouteMapEntryMatchCommunity) Ref() Ref[NetRoutingRouteMapEntry
 }
 
 // ExactMatch returns exact-match. exact-match.
-func (o NetRoutingRouteMapEntryMatchCommunity) ExactMatch() (string, error) {
-	return text(o.node, "exact-match")
+func (o NetRoutingRouteMapEntryMatchCommunity) ExactMatch() (NetRoutingRouteMapEntryMatchCommunityExactMatch, error) {
+	return word[NetRoutingRouteMapEntryMatchCommunityExactMatch](o.node, "exact-match")
 }
 
 // ListLink returns the link of [NetRoutingRouteMapEntryMatchCommunity.List] with its state.
@@ -9750,6 +10041,26 @@ func (o NetRoutingRouteMapEntryMatchCommunity) ListLink() Link[NetRoutingCommuni
 // List follows the link list. list.
 func (o NetRoutingRouteMapEntryMatchCommunity) List() (NetRoutingCommunityList, error) {
 	return o.ListLink().Get()
+}
+
+// NetRoutingRouteMapEntryMatchExtcommunityExactMatch is a word of the method ExactMatch of [NetRoutingRouteMapEntryMatchExtcommunity]. A device of a later version
+// can give another word.
+type NetRoutingRouteMapEntryMatchExtcommunityExactMatch string
+
+// The words that the catalogue has.
+const (
+	NetRoutingRouteMapEntryMatchExtcommunityExactMatchFalse NetRoutingRouteMapEntryMatchExtcommunityExactMatch = "false"
+	NetRoutingRouteMapEntryMatchExtcommunityExactMatchTrue  NetRoutingRouteMapEntryMatchExtcommunityExactMatch = "true"
+	NetRoutingRouteMapEntryMatchExtcommunityExactMatchUnset NetRoutingRouteMapEntryMatchExtcommunityExactMatch = "unset"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingRouteMapEntryMatchExtcommunityExactMatch) Known() bool {
+	switch word {
+	case NetRoutingRouteMapEntryMatchExtcommunityExactMatchFalse, NetRoutingRouteMapEntryMatchExtcommunityExactMatchTrue, NetRoutingRouteMapEntryMatchExtcommunityExactMatchUnset:
+		return true
+	}
+	return false
 }
 
 // NetRoutingRouteMapEntryMatchExtcommunity is an object of the kind net/routing/route-map/entries/match/extcommunity.
@@ -9773,8 +10084,8 @@ func (o NetRoutingRouteMapEntryMatchExtcommunity) Ref() Ref[NetRoutingRouteMapEn
 }
 
 // ExactMatch returns exact-match. exact-match.
-func (o NetRoutingRouteMapEntryMatchExtcommunity) ExactMatch() (string, error) {
-	return text(o.node, "exact-match")
+func (o NetRoutingRouteMapEntryMatchExtcommunity) ExactMatch() (NetRoutingRouteMapEntryMatchExtcommunityExactMatch, error) {
+	return word[NetRoutingRouteMapEntryMatchExtcommunityExactMatch](o.node, "exact-match")
 }
 
 // ListLink returns the link of [NetRoutingRouteMapEntryMatchExtcommunity.List] with its state.
@@ -10073,6 +10384,26 @@ func (o NetRoutingRouteMapEntryMatchIpv6Peer) AccessList() (NetRoutingAccessList
 	return o.AccessListLink().Get()
 }
 
+// NetRoutingRouteMapEntrySetAtomicAggregate is a word of the method AtomicAggregate of [NetRoutingRouteMapEntrySet]. A device of a later version
+// can give another word.
+type NetRoutingRouteMapEntrySetAtomicAggregate string
+
+// The words that the catalogue has.
+const (
+	NetRoutingRouteMapEntrySetAtomicAggregateFalse NetRoutingRouteMapEntrySetAtomicAggregate = "false"
+	NetRoutingRouteMapEntrySetAtomicAggregateTrue  NetRoutingRouteMapEntrySetAtomicAggregate = "true"
+	NetRoutingRouteMapEntrySetAtomicAggregateUnset NetRoutingRouteMapEntrySetAtomicAggregate = "unset"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingRouteMapEntrySetAtomicAggregate) Known() bool {
+	switch word {
+	case NetRoutingRouteMapEntrySetAtomicAggregateFalse, NetRoutingRouteMapEntrySetAtomicAggregateTrue, NetRoutingRouteMapEntrySetAtomicAggregateUnset:
+		return true
+	}
+	return false
+}
+
 // NetRoutingRouteMapEntrySetLevel is a word of the method Level of [NetRoutingRouteMapEntrySet]. A device of a later version
 // can give another word.
 type NetRoutingRouteMapEntrySetLevel string
@@ -10138,9 +10469,9 @@ func (o NetRoutingRouteMapEntrySet) AsPathPrepend() (int64, error) {
 	return integer(o.node, "as-path-prepend")
 }
 
-// AtomicAggregate returns atomic-aggregate. atomic-aggregate.
-func (o NetRoutingRouteMapEntrySet) AtomicAggregate() (string, error) {
-	return text(o.node, "atomic-aggregate")
+// AtomicAggregate returns atomic-aggregate. atomic-aggregate. Default: unset.
+func (o NetRoutingRouteMapEntrySet) AtomicAggregate() (NetRoutingRouteMapEntrySetAtomicAggregate, error) {
+	return word[NetRoutingRouteMapEntrySetAtomicAggregate](o.node, "atomic-aggregate")
 }
 
 // Level returns level. level.
@@ -10148,9 +10479,9 @@ func (o NetRoutingRouteMapEntrySet) Level() (NetRoutingRouteMapEntrySetLevel, er
 	return word[NetRoutingRouteMapEntrySetLevel](o.node, "level")
 }
 
-// LocalPreference returns local-preference. local-preference.
-func (o NetRoutingRouteMapEntrySet) LocalPreference() (int64, error) {
-	return integer(o.node, "local-preference")
+// LocalPreference returns local-preference. local-preference. Default: unset.
+func (o NetRoutingRouteMapEntrySet) LocalPreference() (Number, error) {
+	return number(o.node, "local-preference")
 }
 
 // Origin returns origin. origin.
@@ -10163,11 +10494,11 @@ func (o NetRoutingRouteMapEntrySet) OriginatorID() (model.Address, error) {
 	return address(o.node, "originator-id")
 }
 
-// Tag returns tag. tag.
-func (o NetRoutingRouteMapEntrySet) Tag() (int64, error) { return integer(o.node, "tag") }
+// Tag returns tag. tag. Default: unset.
+func (o NetRoutingRouteMapEntrySet) Tag() (Number, error) { return number(o.node, "tag") }
 
-// Weight returns weight. weight.
-func (o NetRoutingRouteMapEntrySet) Weight() (int64, error) { return integer(o.node, "weight") }
+// Weight returns weight. weight. Default: unset.
+func (o NetRoutingRouteMapEntrySet) Weight() (Number, error) { return number(o.node, "weight") }
 
 // Aggregator returns aggregator. aggregator.
 func (o NetRoutingRouteMapEntrySet) Aggregator() (NetRoutingRouteMapEntrySetAggregator, error) {
@@ -10229,8 +10560,48 @@ func (o NetRoutingRouteMapEntrySetAggregator) Address() (model.Address, error) {
 	return address(o.node, "address")
 }
 
-// As returns as. as.
-func (o NetRoutingRouteMapEntrySetAggregator) As() (int64, error) { return integer(o.node, "as") }
+// As returns as. as. Default: unset.
+func (o NetRoutingRouteMapEntrySetAggregator) As() (Number, error) { return number(o.node, "as") }
+
+// NetRoutingRouteMapEntrySetCommunityAdditive is a word of the method Additive of [NetRoutingRouteMapEntrySetCommunity]. A device of a later version
+// can give another word.
+type NetRoutingRouteMapEntrySetCommunityAdditive string
+
+// The words that the catalogue has.
+const (
+	NetRoutingRouteMapEntrySetCommunityAdditiveFalse NetRoutingRouteMapEntrySetCommunityAdditive = "false"
+	NetRoutingRouteMapEntrySetCommunityAdditiveTrue  NetRoutingRouteMapEntrySetCommunityAdditive = "true"
+	NetRoutingRouteMapEntrySetCommunityAdditiveUnset NetRoutingRouteMapEntrySetCommunityAdditive = "unset"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingRouteMapEntrySetCommunityAdditive) Known() bool {
+	switch word {
+	case NetRoutingRouteMapEntrySetCommunityAdditiveFalse, NetRoutingRouteMapEntrySetCommunityAdditiveTrue, NetRoutingRouteMapEntrySetCommunityAdditiveUnset:
+		return true
+	}
+	return false
+}
+
+// NetRoutingRouteMapEntrySetCommunityExactSet is a word of the method ExactSet of [NetRoutingRouteMapEntrySetCommunity]. A device of a later version
+// can give another word.
+type NetRoutingRouteMapEntrySetCommunityExactSet string
+
+// The words that the catalogue has.
+const (
+	NetRoutingRouteMapEntrySetCommunityExactSetFalse NetRoutingRouteMapEntrySetCommunityExactSet = "false"
+	NetRoutingRouteMapEntrySetCommunityExactSetTrue  NetRoutingRouteMapEntrySetCommunityExactSet = "true"
+	NetRoutingRouteMapEntrySetCommunityExactSetUnset NetRoutingRouteMapEntrySetCommunityExactSet = "unset"
+)
+
+// Known is true for a word that the catalogue has.
+func (word NetRoutingRouteMapEntrySetCommunityExactSet) Known() bool {
+	switch word {
+	case NetRoutingRouteMapEntrySetCommunityExactSetFalse, NetRoutingRouteMapEntrySetCommunityExactSetTrue, NetRoutingRouteMapEntrySetCommunityExactSetUnset:
+		return true
+	}
+	return false
+}
 
 // NetRoutingRouteMapEntrySetCommunity is an object of the kind net/routing/route-map/entries/set/community.
 //
@@ -10253,17 +10624,29 @@ func (o NetRoutingRouteMapEntrySetCommunity) Ref() Ref[NetRoutingRouteMapEntrySe
 }
 
 // Additive returns additive. additive.
-func (o NetRoutingRouteMapEntrySetCommunity) Additive() (string, error) {
-	return text(o.node, "additive")
+func (o NetRoutingRouteMapEntrySetCommunity) Additive() (NetRoutingRouteMapEntrySetCommunityAdditive, error) {
+	return word[NetRoutingRouteMapEntrySetCommunityAdditive](o.node, "additive")
 }
 
 // ExactSet returns exact-set. exact-set.
-func (o NetRoutingRouteMapEntrySetCommunity) ExactSet() (string, error) {
-	return text(o.node, "exact-set")
+func (o NetRoutingRouteMapEntrySetCommunity) ExactSet() (NetRoutingRouteMapEntrySetCommunityExactSet, error) {
+	return word[NetRoutingRouteMapEntrySetCommunityExactSet](o.node, "exact-set")
+}
+
+// ListLink returns the link of [NetRoutingRouteMapEntrySetCommunity.List] with its state.
+func (o NetRoutingRouteMapEntrySetCommunity) ListLink() Link[NetRoutingCommunityList] {
+	return linkOf[NetRoutingCommunityList](o.node, "list")
+}
+
+// List follows the link list. list.
+func (o NetRoutingRouteMapEntrySetCommunity) List() (NetRoutingCommunityList, error) {
+	return o.ListLink().Get()
 }
 
 // Value returns value. value.
-func (o NetRoutingRouteMapEntrySetCommunity) Value() (string, error) { return text(o.node, "value") }
+func (o NetRoutingRouteMapEntrySetCommunity) Value() ([]string, error) {
+	return list(o.node, "value", asWord[string])
+}
 
 // NetRoutingRouteMapEntrySetDampening is an object of the kind net/routing/route-map/entries/set/dampening.
 //
@@ -10285,25 +10668,25 @@ func (o NetRoutingRouteMapEntrySetDampening) Ref() Ref[NetRoutingRouteMapEntrySe
 	return Ref[NetRoutingRouteMapEntrySetDampening]{o.NativeKey()}
 }
 
-// ReachabilityHalfLife returns reachability-half-life. reachability-half-life.
+// ReachabilityHalfLife returns reachability-half-life. reachability-half-life. Default: 15.
 func (o NetRoutingRouteMapEntrySetDampening) ReachabilityHalfLife() (int64, error) {
 	return integer(o.node, "reachability-half-life")
 }
 
-// Reuse returns reuse. reuse.
+// Reuse returns reuse. reuse. Default: 750.
 func (o NetRoutingRouteMapEntrySetDampening) Reuse() (int64, error) { return integer(o.node, "reuse") }
 
-// Suppress returns suppress. suppress.
+// Suppress returns suppress. suppress. Default: 2000.
 func (o NetRoutingRouteMapEntrySetDampening) Suppress() (int64, error) {
 	return integer(o.node, "suppress")
 }
 
-// SuppressMax returns suppress-max. suppress-max.
+// SuppressMax returns suppress-max. suppress-max. Default: 60.
 func (o NetRoutingRouteMapEntrySetDampening) SuppressMax() (int64, error) {
 	return integer(o.node, "suppress-max")
 }
 
-// UnreachabilityHalfLife returns unreachability-half-life. unreachability-half-life.
+// UnreachabilityHalfLife returns unreachability-half-life. unreachability-half-life. Default: 1.
 func (o NetRoutingRouteMapEntrySetDampening) UnreachabilityHalfLife() (int64, error) {
 	return integer(o.node, "unreachability-half-life")
 }
@@ -10329,10 +10712,14 @@ func (o NetRoutingRouteMapEntrySetExtcommunity) Ref() Ref[NetRoutingRouteMapEntr
 }
 
 // Rt returns rt. rt.
-func (o NetRoutingRouteMapEntrySetExtcommunity) Rt() (string, error) { return text(o.node, "rt") }
+func (o NetRoutingRouteMapEntrySetExtcommunity) Rt() ([]string, error) {
+	return list(o.node, "rt", asWord[string])
+}
 
 // Soo returns soo. soo.
-func (o NetRoutingRouteMapEntrySetExtcommunity) Soo() (string, error) { return text(o.node, "soo") }
+func (o NetRoutingRouteMapEntrySetExtcommunity) Soo() ([]string, error) {
+	return list(o.node, "soo", asWord[string])
+}
 
 // NetRoutingRouteMapEntrySetIP is an object of the kind net/routing/route-map/entries/set/ip.
 //
@@ -10377,7 +10764,7 @@ func (o NetRoutingRouteMapEntrySetIPNextHop) Ref() Ref[NetRoutingRouteMapEntrySe
 	return Ref[NetRoutingRouteMapEntrySetIPNextHop]{o.NativeKey()}
 }
 
-// Address returns address. address.
+// Address returns address. address. Default: 255.255.255.255.
 func (o NetRoutingRouteMapEntrySetIPNextHop) Address() (model.Address, error) {
 	return address(o.node, "address")
 }
@@ -10425,12 +10812,12 @@ func (o NetRoutingRouteMapEntrySetIpv6NextHop) Ref() Ref[NetRoutingRouteMapEntry
 	return Ref[NetRoutingRouteMapEntrySetIpv6NextHop]{o.NativeKey()}
 }
 
-// Address returns address. address.
+// Address returns address. address. Default: ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff.
 func (o NetRoutingRouteMapEntrySetIpv6NextHop) Address() (model.Address, error) {
 	return address(o.node, "address")
 }
 
-// Local returns local. local.
+// Local returns local. local. Default: ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff.
 func (o NetRoutingRouteMapEntrySetIpv6NextHop) Local() (model.Address, error) {
 	return address(o.node, "local")
 }
@@ -10553,7 +10940,7 @@ func (o NetSelf) AppService() (SysApplicationService, error) { return o.AppServi
 // Description returns description. description.
 func (o NetSelf) Description() (string, error) { return text(o.node, "description") }
 
-// Floating returns floating. floating.
+// Floating returns floating. floating. The device sets it.
 func (o NetSelf) Floating() (string, error) { return text(o.node, "floating") }
 
 // FwEnforcedPolicyLink returns the link of [NetSelf.FwEnforcedPolicy] with its state.
@@ -10576,7 +10963,7 @@ func (o NetSelf) FwStagedPolicy() (SecurityFirewallPolicy, error) {
 	return o.FwStagedPolicyLink().Get()
 }
 
-// InheritedTrafficGroup returns inherited-traffic-group. inherited-traffic-group.
+// InheritedTrafficGroup returns inherited-traffic-group. inherited-traffic-group. The device sets it.
 func (o NetSelf) InheritedTrafficGroup() (string, error) {
 	return text(o.node, "inherited-traffic-group")
 }
@@ -10605,7 +10992,7 @@ func (o NetSelf) TrafficGroupLink() Link[CmTrafficGroup] {
 // TrafficGroup follows the link traffic-group. traffic-group.
 func (o NetSelf) TrafficGroup() (CmTrafficGroup, error) { return o.TrafficGroupLink().Get() }
 
-// Unit returns unit. unit.
+// Unit returns unit. unit. The device sets it.
 func (o NetSelf) Unit() (int64, error) { return integer(o.node, "unit") }
 
 // VLANLink returns the link of [NetSelf.VLAN] with its state.
@@ -13296,7 +13683,7 @@ func (o NetTrunk) AppService() (SysApplicationService, error) { return o.AppServ
 // Bandwidth returns bandwidth. bandwidth. Default: 0.
 func (o NetTrunk) Bandwidth() (int64, error) { return integer(o.node, "bandwidth") }
 
-// CfgMbrCount returns cfg-mbr-count. cfg-mbr-count. Default: 0.
+// CfgMbrCount returns cfg-mbr-count. cfg-mbr-count. Default: 0. The device sets it.
 func (o NetTrunk) CfgMbrCount() (int64, error) { return integer(o.node, "cfg-mbr-count") }
 
 // Description returns description. description.
@@ -13307,7 +13694,7 @@ func (o NetTrunk) DistributionHash() (NetTrunkDistributionHash, error) {
 	return word[NetTrunkDistributionHash](o.node, "distribution-hash")
 }
 
-// ID returns id. id. Default: 65535.
+// ID returns id. id. Default: 65535. The device sets it.
 func (o NetTrunk) ID() (int64, error) { return integer(o.node, "id") }
 
 // Lacp returns lacp. lacp. Default: disabled.
@@ -13331,7 +13718,7 @@ func (o NetTrunk) LinkSelectPolicy() (NetTrunkLinkSelectPolicy, error) {
 // MACAddress returns mac-address. mac-address.
 func (o NetTrunk) MACAddress() (string, error) { return text(o.node, "mac-address") }
 
-// Media returns media. media. Default: none.
+// Media returns media. media. Default: none. The device sets it.
 func (o NetTrunk) Media() (string, error) { return text(o.node, "media") }
 
 // QinqEthertype returns qinq-ethertype. qinq-ethertype. Default: 0x8100.
@@ -13346,7 +13733,7 @@ func (o NetTrunk) StpReset() (bool, error) { return flag(o.node, "stp-reset") }
 // Type returns type. type. Default: normal.
 func (o NetTrunk) Type() (string, error) { return text(o.node, "type") }
 
-// WorkingMbrCount returns working-mbr-count. working-mbr-count. Default: 0.
+// WorkingMbrCount returns working-mbr-count. working-mbr-count. Default: 0. The device sets it.
 func (o NetTrunk) WorkingMbrCount() (int64, error) { return integer(o.node, "working-mbr-count") }
 
 // Interfaces follows the links interfaces. interfaces.
@@ -14176,13 +14563,13 @@ func (o NetTunnelsTunnel) Description() (string, error) { return text(o.node, "d
 // IdleTimeout returns idle-timeout. idle-timeout. Default: 300.
 func (o NetTunnelsTunnel) IdleTimeout() (int64, error) { return integer(o.node, "idle-timeout") }
 
-// IfIndex returns if-index. if-index. Default: 0.
+// IfIndex returns if-index. if-index. Default: 0. The device sets it.
 func (o NetTunnelsTunnel) IfIndex() (int64, error) { return integer(o.node, "if-index") }
 
 // Key returns key. key. Default: 0.
 func (o NetTunnelsTunnel) Key() (int64, error) { return integer(o.node, "key") }
 
-// LocalAddress returns local-address. local-address.
+// LocalAddress returns local-address. local-address. Default: any6.
 func (o NetTunnelsTunnel) LocalAddress() (model.Address, error) {
 	return address(o.node, "local-address")
 }
@@ -14209,17 +14596,17 @@ func (o NetTunnelsTunnel) ProfileLink() Link[Object] { return linkOf[Object](o.n
 // Profile follows the link profile. profile.
 func (o NetTunnelsTunnel) Profile() (Object, error) { return o.ProfileLink().Get() }
 
-// RemoteAddress returns remote-address. remote-address.
+// RemoteAddress returns remote-address. remote-address. Default: any6.
 func (o NetTunnelsTunnel) RemoteAddress() (model.Address, error) {
 	return address(o.node, "remote-address")
 }
 
-// SecondaryAddress returns secondary-address. secondary-address.
+// SecondaryAddress returns secondary-address. secondary-address. Default: any6.
 func (o NetTunnelsTunnel) SecondaryAddress() (model.Address, error) {
 	return address(o.node, "secondary-address")
 }
 
-// Tos returns tos. tos. Default: 65535.
+// Tos returns tos. tos. Default: preserve.
 func (o NetTunnelsTunnel) Tos() (Number, error) { return number(o.node, "tos") }
 
 // TrafficGroupLink returns the link of [NetTunnelsTunnel.TrafficGroup] with its state.
@@ -14294,18 +14681,6 @@ func (e NetTunnelsTunnelEdit) ClearIdleTimeout() NetTunnelsTunnelEdit {
 	return e
 }
 
-// SetIfIndex sets if-index. if-index. Default: 0.
-func (e NetTunnelsTunnelEdit) SetIfIndex(value int64) NetTunnelsTunnelEdit {
-	e.set("if-index", native.Integer(value))
-	return e
-}
-
-// ClearIfIndex gives if-index its default.
-func (e NetTunnelsTunnelEdit) ClearIfIndex() NetTunnelsTunnelEdit {
-	e.clear("if-index")
-	return e
-}
-
 // SetKey sets key. key. Default: 0.
 func (e NetTunnelsTunnelEdit) SetKey(value int64) NetTunnelsTunnelEdit {
 	e.set("key", native.Integer(value))
@@ -14318,7 +14693,7 @@ func (e NetTunnelsTunnelEdit) ClearKey() NetTunnelsTunnelEdit {
 	return e
 }
 
-// SetLocalAddress sets local-address. local-address.
+// SetLocalAddress sets local-address. local-address. Default: any6.
 func (e NetTunnelsTunnelEdit) SetLocalAddress(value model.Address) NetTunnelsTunnelEdit {
 	e.set("local-address", native.Address(value.String()))
 	return e
@@ -14378,7 +14753,7 @@ func (e NetTunnelsTunnelEdit) ClearProfile() NetTunnelsTunnelEdit {
 	return e
 }
 
-// SetRemoteAddress sets remote-address. remote-address.
+// SetRemoteAddress sets remote-address. remote-address. Default: any6.
 func (e NetTunnelsTunnelEdit) SetRemoteAddress(value model.Address) NetTunnelsTunnelEdit {
 	e.set("remote-address", native.Address(value.String()))
 	return e
@@ -14390,7 +14765,7 @@ func (e NetTunnelsTunnelEdit) ClearRemoteAddress() NetTunnelsTunnelEdit {
 	return e
 }
 
-// SetSecondaryAddress sets secondary-address. secondary-address.
+// SetSecondaryAddress sets secondary-address. secondary-address. Default: any6.
 func (e NetTunnelsTunnelEdit) SetSecondaryAddress(value model.Address) NetTunnelsTunnelEdit {
 	e.set("secondary-address", native.Address(value.String()))
 	return e
@@ -14402,7 +14777,7 @@ func (e NetTunnelsTunnelEdit) ClearSecondaryAddress() NetTunnelsTunnelEdit {
 	return e
 }
 
-// SetTos sets tos. tos. Default: 65535.
+// SetTos sets tos. tos. Default: preserve.
 func (e NetTunnelsTunnelEdit) SetTos(value Number) NetTunnelsTunnelEdit {
 	e.number("tos", value)
 	return e
@@ -14877,7 +15252,7 @@ func (o NetVLAN) FailsafeTimeout() (int64, error) { return integer(o.node, "fail
 // HardwareSyncookie returns hardware-syncookie. hardware-syncookie. Default: disabled.
 func (o NetVLAN) HardwareSyncookie() (bool, error) { return flag(o.node, "hardware-syncookie") }
 
-// IfIndex returns if-index. if-index. Default: 0.
+// IfIndex returns if-index. if-index. Default: 0. The device sets it.
 func (o NetVLAN) IfIndex() (int64, error) { return integer(o.node, "if-index") }
 
 // Learning returns learning. learning. Default: enable-forward.
@@ -14918,7 +15293,7 @@ func (o NetVLAN) DagAdjustment() (NetVLANDagAdjustment, error) {
 	return word[NetVLANDagAdjustment](o.node, "dag-adjustment")
 }
 
-// FwdMode returns fwd-mode. fwd-mode.
+// FwdMode returns fwd-mode. fwd-mode. The device sets it.
 func (o NetVLAN) FwdMode() (NetVLANFwdMode, error) { return word[NetVLANFwdMode](o.node, "fwd-mode") }
 
 // Ipv6PrefixLen returns ipv6-prefix-len. ipv6-prefix-len. Default: 128.
@@ -15047,7 +15422,7 @@ func (o NetVLANGroup) BridgeTraffic() (bool, error) { return flag(o.node, "bridg
 // Description returns description. description.
 func (o NetVLANGroup) Description() (string, error) { return text(o.node, "description") }
 
-// IfIndex returns if-index. if-index. Default: 0.
+// IfIndex returns if-index. if-index. Default: 0. The device sets it.
 func (o NetVLANGroup) IfIndex() (int64, error) { return integer(o.node, "if-index") }
 
 // MigrationKeepalive returns migration-keepalive. migration-keepalive. Default: disabled.

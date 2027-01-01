@@ -9440,7 +9440,7 @@ static inline bigip_got bigip_ltm_auth_ldap_get_bind_pw(bigip_ltm_auth_ldap obje
                                                         const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "bind-pw", value, error);
 }
-/** bind-timeout. Default: `30`. */
+/** bind-timeout. Default: `5`. */
 static inline bigip_got bigip_ltm_auth_ldap_get_bind_timeout(bigip_ltm_auth_ldap object,
                                                              int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "bind-timeout", value, error);
@@ -9545,7 +9545,7 @@ static inline bigip_got bigip_ltm_auth_ldap_get_search_base_dn(bigip_ltm_auth_ld
                                                                bigip_error **error) {
     return bigip_model_text(object.object, "search-base-dn", value, error);
 }
-/** search-timeout. Default: `30`. */
+/** search-timeout. Default: `5`. */
 static inline bigip_got bigip_ltm_auth_ldap_get_search_timeout(bigip_ltm_auth_ldap object,
                                                                int64_t *value,
                                                                bigip_error **error) {
@@ -11570,7 +11570,7 @@ static inline bigip_got bigip_ltm_classification_signature_definition_get_progre
     bigip_ltm_classification_signature_definition object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "progress-status", value, error);
 }
-/** progress-status. Default: `none`. */
+/** progress-status. Default: `none`. The device sets it. */
 static inline bigip_got bigip_ltm_classification_signature_definition_get_progress_status(
     bigip_ltm_classification_signature_definition object,
     bigip_ltm_classification_signature_definition_progress_status *value, bigip_error **error) {
@@ -21106,9 +21106,28 @@ bigip_ltm_monitor_external_get_up_interval(bigip_ltm_monitor_external object, in
 }
 /** user-defined. */
 static inline bigip_got
-bigip_ltm_monitor_external_get_user_defined(bigip_ltm_monitor_external object, bigip_texts *value,
+bigip_ltm_monitor_external_get_user_defined(bigip_ltm_monitor_external object, const char **value,
                                             bigip_error **error) {
-    return bigip_model_texts(object.object, "user-defined", value, error);
+    return bigip_model_text(object.object, "user-defined", value, error);
+}
+
+// ltm/monitor/external/user-defined
+
+/** The kind `ltm/monitor/external/user-defined`. */
+#define BIGIP_LTM_MONITOR_EXTERNAL_USER_DEFINED_KIND "ltm/monitor/external/user-defined"
+/** The access to `ltm/monitor/external/user-defined`: `read`. */
+#define BIGIP_LTM_MONITOR_EXTERNAL_USER_DEFINED_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/monitor/external/user-defined`. */
+static inline bool
+bigip_ltm_monitor_external_user_defined_of(bigip_object any,
+                                           bigip_ltm_monitor_external_user_defined *object) {
+    return bigip_model_of(any, "ltm/monitor/external/user-defined", &object->object);
+}
+/** value. */
+static inline bigip_got
+bigip_ltm_monitor_external_user_defined_get_value(bigip_ltm_monitor_external_user_defined object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // ltm/monitor/firepass
@@ -25266,9 +25285,9 @@ static inline bigip_got bigip_ltm_monitor_snmp_dca_get_timeout(bigip_ltm_monitor
 }
 /** user-defined. */
 static inline bigip_got
-bigip_ltm_monitor_snmp_dca_get_user_defined(bigip_ltm_monitor_snmp_dca object, bigip_texts *value,
+bigip_ltm_monitor_snmp_dca_get_user_defined(bigip_ltm_monitor_snmp_dca object, const char **value,
                                             bigip_error **error) {
-    return bigip_model_texts(object.object, "user-defined", value, error);
+    return bigip_model_text(object.object, "user-defined", value, error);
 }
 /** version. */
 static inline bigip_got bigip_ltm_monitor_snmp_dca_get_version(bigip_ltm_monitor_snmp_dca object,
@@ -25378,8 +25397,8 @@ bigip_ltm_monitor_snmp_dca_base_get_timeout(bigip_ltm_monitor_snmp_dca_base obje
 /** user-defined. */
 static inline bigip_got
 bigip_ltm_monitor_snmp_dca_base_get_user_defined(bigip_ltm_monitor_snmp_dca_base object,
-                                                 bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "user-defined", value, error);
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "user-defined", value, error);
 }
 /** version. */
 static inline bigip_got
@@ -25391,6 +25410,42 @@ bigip_ltm_monitor_snmp_dca_base_get_version(bigip_ltm_monitor_snmp_dca_base obje
 static inline bigip_got bigip_ltm_monitor_snmp_dca_base_get_cpu_coefficient(
     bigip_ltm_monitor_snmp_dca_base object, bigip_number_or_word *value, bigip_error **error) {
     return bigip_model_integer_or_word(object.object, "cpu-coefficient", value, error);
+}
+
+// ltm/monitor/snmp-dca-base/user-defined
+
+/** The kind `ltm/monitor/snmp-dca-base/user-defined`. */
+#define BIGIP_LTM_MONITOR_SNMP_DCA_BASE_USER_DEFINED_KIND "ltm/monitor/snmp-dca-base/user-defined"
+/** The access to `ltm/monitor/snmp-dca-base/user-defined`: `read`. */
+#define BIGIP_LTM_MONITOR_SNMP_DCA_BASE_USER_DEFINED_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/monitor/snmp-dca-base/user-defined`. */
+static inline bool bigip_ltm_monitor_snmp_dca_base_user_defined_of(
+    bigip_object any, bigip_ltm_monitor_snmp_dca_base_user_defined *object) {
+    return bigip_model_of(any, "ltm/monitor/snmp-dca-base/user-defined", &object->object);
+}
+/** value. */
+static inline bigip_got bigip_ltm_monitor_snmp_dca_base_user_defined_get_value(
+    bigip_ltm_monitor_snmp_dca_base_user_defined object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
+}
+
+// ltm/monitor/snmp-dca/user-defined
+
+/** The kind `ltm/monitor/snmp-dca/user-defined`. */
+#define BIGIP_LTM_MONITOR_SNMP_DCA_USER_DEFINED_KIND "ltm/monitor/snmp-dca/user-defined"
+/** The access to `ltm/monitor/snmp-dca/user-defined`: `read`. */
+#define BIGIP_LTM_MONITOR_SNMP_DCA_USER_DEFINED_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/monitor/snmp-dca/user-defined`. */
+static inline bool
+bigip_ltm_monitor_snmp_dca_user_defined_of(bigip_object any,
+                                           bigip_ltm_monitor_snmp_dca_user_defined *object) {
+    return bigip_model_of(any, "ltm/monitor/snmp-dca/user-defined", &object->object);
+}
+/** value. */
+static inline bigip_got
+bigip_ltm_monitor_snmp_dca_user_defined_get_value(bigip_ltm_monitor_snmp_dca_user_defined object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // ltm/monitor/soap
@@ -29499,7 +29554,7 @@ static inline bigip_got bigip_ltm_policy_rule_get_description(bigip_ltm_policy_r
                                                               bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
-/** ordinal. */
+/** ordinal. Default: `0`. */
 static inline bigip_got bigip_ltm_policy_rule_get_ordinal(bigip_ltm_policy_rule object,
                                                           int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "ordinal", value, error);
@@ -29630,7 +29685,7 @@ bigip_ltm_policy_rule_action_get_clone_pool_name(bigip_ltm_policy_rule_action ob
                                                  const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "clone-pool", value, error);
 }
-/** code. */
+/** code. Default: `0`. */
 static inline bigip_got bigip_ltm_policy_rule_action_get_code(bigip_ltm_policy_rule_action object,
                                                               int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "code", value, error);
@@ -29716,7 +29771,7 @@ static inline bigip_got bigip_ltm_policy_rule_action_get_expiry(bigip_ltm_policy
                                                                 bigip_error **error) {
     return bigip_model_text(object.object, "expiry", value, error);
 }
-/** expiry-secs. */
+/** expiry-secs. Default: `0`. */
 static inline bigip_got
 bigip_ltm_policy_rule_action_get_expiry_secs(bigip_ltm_policy_rule_action object, int64_t *value,
                                              bigip_error **error) {
@@ -29862,7 +29917,7 @@ static inline bigip_got bigip_ltm_policy_rule_action_get_l7dos(bigip_ltm_policy_
                                                                bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "l7dos", value, error);
 }
-/** length. */
+/** length. Default: `0`. */
 static inline bigip_got bigip_ltm_policy_rule_action_get_length(bigip_ltm_policy_rule_action object,
                                                                 int64_t *value,
                                                                 bigip_error **error) {
@@ -29921,7 +29976,7 @@ static inline bigip_got bigip_ltm_policy_rule_action_get_node(bigip_ltm_policy_r
                                                               bigip_error **error) {
     return bigip_model_address(object.object, "node", value, error);
 }
-/** offset. */
+/** offset. Default: `0`. */
 static inline bigip_got bigip_ltm_policy_rule_action_get_offset(bigip_ltm_policy_rule_action object,
                                                                 int64_t *value,
                                                                 bigip_error **error) {
@@ -29973,7 +30028,7 @@ bigip_ltm_policy_rule_action_get_pool_name(bigip_ltm_policy_rule_action object, 
                                            bigip_error **error) {
     return bigip_model_link_name(object.object, "pool", value, error);
 }
-/** port. */
+/** port. Default: `0`. */
 static inline bigip_got bigip_ltm_policy_rule_action_get_port(bigip_ltm_policy_rule_action object,
                                                               int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "port", value, error);
@@ -30143,7 +30198,7 @@ bigip_ltm_policy_rule_action_get_ssl_session_id(bigip_ltm_policy_rule_action obj
                                                 bigip_error **error) {
     return bigip_model_flag(object.object, "ssl-session-id", value, error);
 }
-/** status. */
+/** status. Default: `0`. */
 static inline bigip_got bigip_ltm_policy_rule_action_get_status(bigip_ltm_policy_rule_action object,
                                                                 int64_t *value,
                                                                 bigip_error **error) {
@@ -30166,7 +30221,7 @@ static inline bigip_got bigip_ltm_policy_rule_action_get_text(bigip_ltm_policy_r
                                                               bigip_error **error) {
     return bigip_model_text(object.object, "text", value, error);
 }
-/** timeout. */
+/** timeout. Default: `0`. */
 static inline bigip_got
 bigip_ltm_policy_rule_action_get_timeout(bigip_ltm_policy_rule_action object, int64_t *value,
                                          bigip_error **error) {
@@ -30213,7 +30268,7 @@ bigip_ltm_policy_rule_action_get_vlan_name(bigip_ltm_policy_rule_action object, 
                                            bigip_error **error) {
     return bigip_model_link_name(object.object, "vlan", value, error);
 }
-/** vlan-id. */
+/** vlan-id. Default: `0`. */
 static inline bigip_got
 bigip_ltm_policy_rule_action_get_vlan_id(bigip_ltm_policy_rule_action object, int64_t *value,
                                          bigip_error **error) {
@@ -30566,7 +30621,7 @@ bigip_ltm_policy_rule_condition_get_http_version(bigip_ltm_policy_rule_condition
                                                  bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "http-version", value, error);
 }
-/** index. */
+/** index. Default: `0`. */
 static inline bigip_got
 bigip_ltm_policy_rule_condition_get_index(bigip_ltm_policy_rule_condition object, int64_t *value,
                                           bigip_error **error) {
@@ -33898,10 +33953,17 @@ bigip_ltm_profile_client_ssl_get_c3d_ocsp_name(bigip_ltm_profile_client_ssl obje
     return bigip_model_link_name(object.object, "c3d-ocsp", value, error);
 }
 /** crl. */
-static inline bigip_got bigip_ltm_profile_client_ssl_get_crl(bigip_ltm_profile_client_ssl object,
-                                                             const char **value,
-                                                             bigip_error **error) {
-    return bigip_model_text(object.object, "crl", value, error);
+static inline bigip_got
+bigip_ltm_profile_client_ssl_get_crl(bigip_ltm_profile_client_ssl object,
+                                     bigip_sys_crypto_cert_validator_crl *target,
+                                     bigip_error **error) {
+    return bigip_model_link(object.object, "crl", &target->object, error);
+}
+/** The full path that `crl` gives. */
+static inline bigip_got
+bigip_ltm_profile_client_ssl_get_crl_name(bigip_ltm_profile_client_ssl object, const char **value,
+                                          bigip_error **error) {
+    return bigip_model_link_name(object.object, "crl", value, error);
 }
 /** cert-key-chain. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_ltm_profile_client_ssl_get_cert_key_chain(
@@ -43045,7 +43107,7 @@ static inline bigip_got bigip_ltm_profile_ocsp_stapling_params_get_cache_error_t
     bigip_ltm_profile_ocsp_stapling_params object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "cache-error-timeout", value, error);
 }
-/** cache-timeout. Default: `-1`. */
+/** cache-timeout. Default: `indefinite`. */
 static inline bigip_got bigip_ltm_profile_ocsp_stapling_params_get_cache_timeout(
     bigip_ltm_profile_ocsp_stapling_params object, bigip_number_or_word *value,
     bigip_error **error) {
@@ -43149,7 +43211,7 @@ bigip_ltm_profile_ocsp_stapling_params_get_status_age(bigip_ltm_profile_ocsp_sta
                                                       int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "status-age", value, error);
 }
-/** strict-resp-cert-check. Default: `disabled`. */
+/** strict-resp-cert-check. Default: `enabled`. */
 static inline bigip_got bigip_ltm_profile_ocsp_stapling_params_get_strict_resp_cert_check(
     bigip_ltm_profile_ocsp_stapling_params object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "strict-resp-cert-check", value, error);
@@ -52339,7 +52401,7 @@ bigip_ltm_snat_translation_get_inherited_traffic_group(bigip_ltm_snat_translatio
                                                        const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "inherited-traffic-group", value, error);
 }
-/** ip-idle-timeout. Default: `-1`. */
+/** ip-idle-timeout. Default: `indefinite`. */
 static inline bigip_got
 bigip_ltm_snat_translation_get_ip_idle_timeout(bigip_ltm_snat_translation object,
                                                bigip_number_or_word *value, bigip_error **error) {
@@ -52357,13 +52419,13 @@ bigip_ltm_snat_translation_get_tm_partition_name(bigip_ltm_snat_translation obje
                                                  const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** tcp-idle-timeout. Default: `-1`. */
+/** tcp-idle-timeout. Default: `indefinite`. */
 static inline bigip_got
 bigip_ltm_snat_translation_get_tcp_idle_timeout(bigip_ltm_snat_translation object,
                                                 bigip_number_or_word *value, bigip_error **error) {
     return bigip_model_integer_or_word(object.object, "tcp-idle-timeout", value, error);
 }
-/** traffic-acceleration-status. Default: `none`. */
+/** traffic-acceleration-status. Default: `none`. The device sets it. */
 static inline bigip_got bigip_ltm_snat_translation_get_traffic_acceleration_status(
     bigip_ltm_snat_translation object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "traffic-acceleration-status", value, error);
@@ -52380,13 +52442,13 @@ bigip_ltm_snat_translation_get_traffic_group_name(bigip_ltm_snat_translation obj
                                                   const char **value, bigip_error **error) {
     return bigip_model_link_or_word_name(object.object, "traffic-group", value, error);
 }
-/** udp-idle-timeout. Default: `-1`. */
+/** udp-idle-timeout. Default: `indefinite`. */
 static inline bigip_got
 bigip_ltm_snat_translation_get_udp_idle_timeout(bigip_ltm_snat_translation object,
                                                 bigip_number_or_word *value, bigip_error **error) {
     return bigip_model_integer_or_word(object.object, "udp-idle-timeout", value, error);
 }
-/** unit. Default: `1`. */
+/** unit. Default: `1`. The device sets it. */
 static inline bigip_got bigip_ltm_snat_translation_get_unit(bigip_ltm_snat_translation object,
                                                             int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "unit", value, error);
@@ -52505,7 +52567,7 @@ static inline bigip_got bigip_ltm_snatpool_get_tm_partition_name(bigip_ltm_snatp
                                                                  bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** traffic-acceleration-status. Default: `none`. */
+/** traffic-acceleration-status. Default: `none`. The device sets it. */
 static inline bigip_got
 bigip_ltm_snatpool_get_traffic_acceleration_status(bigip_ltm_snatpool object, const char **value,
                                                    bigip_error **error) {
@@ -53986,7 +54048,7 @@ static inline bigip_got bigip_ltm_virtual_get_app_cloud_security_services(bigip_
                                                                           bigip_error **error) {
     return bigip_model_texts(object.object, "app-cloud-security-services", value, error);
 }
-/** auto-discovery. */
+/** auto-discovery. Default: `disabled`. */
 static inline bigip_got bigip_ltm_virtual_get_auto_discovery(bigip_ltm_virtual object, bool *value,
                                                              bigip_error **error) {
     return bigip_model_flag(object.object, "auto-discovery", value, error);
@@ -54917,7 +54979,7 @@ static inline bigip_got bigip_ltm_virtual_address_get_enabled(bigip_ltm_virtual_
                                                               bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "enabled", value, error);
 }
-/** floating. Default: `enabled`. */
+/** floating. Default: `enabled`. The device sets it. */
 static inline bigip_got bigip_ltm_virtual_address_get_floating(bigip_ltm_virtual_address object,
                                                                const char **value,
                                                                bigip_error **error) {
@@ -54940,7 +55002,7 @@ bigip_ltm_virtual_address_get_icmp_echo(bigip_ltm_virtual_address object,
         *value = bigip_ltm_virtual_address_icmp_echo_from(text);
     return got;
 }
-/** inherited-traffic-group. */
+/** inherited-traffic-group. The device sets it. */
 static inline bigip_got
 bigip_ltm_virtual_address_get_inherited_traffic_group(bigip_ltm_virtual_address object,
                                                       const char **value, bigip_error **error) {
@@ -55015,7 +55077,7 @@ bigip_ltm_virtual_address_get_traffic_group_name(bigip_ltm_virtual_address objec
                                                  const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "traffic-group", value, error);
 }
-/** unit. Default: `1`. */
+/** unit. Default: `1`. The device sets it. */
 static inline bigip_got bigip_ltm_virtual_address_get_unit(bigip_ltm_virtual_address object,
                                                            int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "unit", value, error);

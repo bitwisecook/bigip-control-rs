@@ -5533,6 +5533,25 @@ bigip_gtm_monitor_external_get_user_defined(bigip_gtm_monitor_external object, c
     return bigip_model_text(object.object, "user-defined", value, error);
 }
 
+// gtm/monitor/external/user-defined
+
+/** The kind `gtm/monitor/external/user-defined`. */
+#define BIGIP_GTM_MONITOR_EXTERNAL_USER_DEFINED_KIND "gtm/monitor/external/user-defined"
+/** The access to `gtm/monitor/external/user-defined`: `read`. */
+#define BIGIP_GTM_MONITOR_EXTERNAL_USER_DEFINED_ACCESS "read"
+/** True, and the struct, if an object has the kind `gtm/monitor/external/user-defined`. */
+static inline bool
+bigip_gtm_monitor_external_user_defined_of(bigip_object any,
+                                           bigip_gtm_monitor_external_user_defined *object) {
+    return bigip_model_of(any, "gtm/monitor/external/user-defined", &object->object);
+}
+/** value. */
+static inline bigip_got
+bigip_gtm_monitor_external_user_defined_get_value(bigip_gtm_monitor_external_user_defined object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
+}
+
 // gtm/monitor/firepass
 
 /** The kind `gtm/monitor/firepass`. */

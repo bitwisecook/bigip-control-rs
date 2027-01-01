@@ -38,7 +38,7 @@ public final class RoutingBgpNeighborAddressFamilyCapability extends TypedObject
     }
 
     /**
-     * graceful-restart.
+     * graceful-restart. Default: <code>enabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

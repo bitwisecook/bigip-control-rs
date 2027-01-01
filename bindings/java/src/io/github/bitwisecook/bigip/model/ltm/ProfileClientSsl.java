@@ -1197,12 +1197,23 @@ public final class ProfileClientSsl extends TypedObject implements Named<Profile
     /**
      * crl.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> crl() {
-        return readText("crl");
+    public Optional<io.github.bitwisecook.bigip.model.sys.CryptoCertValidatorCrl> crl() {
+        return crlLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #crl}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.CryptoCertValidatorCrl>> crlLink() {
+        return readLink("crl", io.github.bitwisecook.bigip.model.sys.CryptoCertValidatorCrl.class);
     }
 
     /**

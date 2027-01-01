@@ -279,7 +279,7 @@ func (o APMAAAActiveDirectoryDomainController) AppService() (SysApplicationServi
 	return o.AppServiceLink().Get()
 }
 
-// IP returns ip. ip.
+// IP returns ip. ip. Default: any6.
 func (o APMAAAActiveDirectoryDomainController) IP() (model.Address, error) {
 	return address(o.node, "ip")
 }
@@ -2592,10 +2592,10 @@ func (o APMAAARadius) Mode() (APMAAARadiusMode, error) { return word[APMAAARadiu
 // NasIdentifier returns nas-identifier. nas-identifier.
 func (o APMAAARadius) NasIdentifier() (string, error) { return text(o.node, "nas-identifier") }
 
-// NasIPAddress returns nas-ip-address. nas-ip-address.
+// NasIPAddress returns nas-ip-address. nas-ip-address. Default: any6.
 func (o APMAAARadius) NasIPAddress() (model.Address, error) { return address(o.node, "nas-ip-address") }
 
-// NasIpv6Address returns nas-ipv6-address. nas-ipv6-address.
+// NasIpv6Address returns nas-ipv6-address. nas-ipv6-address. Default: any6.
 func (o APMAAARadius) NasIpv6Address() (model.Address, error) {
 	return address(o.node, "nas-ipv6-address")
 }
@@ -3106,26 +3106,6 @@ func (word APMAAASAMLIdpConnectorIdentityLocation) Known() bool {
 	return false
 }
 
-// APMAAASAMLIdpConnectorSignatureType is a word of the method SignatureType of [APMAAASAMLIdpConnector]. A device of a later version
-// can give another word.
-type APMAAASAMLIdpConnectorSignatureType string
-
-// The words that the catalogue has.
-const (
-	APMAAASAMLIdpConnectorSignatureTypeRSASha1   APMAAASAMLIdpConnectorSignatureType = "rsa-sha1"
-	APMAAASAMLIdpConnectorSignatureTypeRSASha384 APMAAASAMLIdpConnectorSignatureType = "rsa-sha384"
-	APMAAASAMLIdpConnectorSignatureTypeRSASha512 APMAAASAMLIdpConnectorSignatureType = "rsa-sha512"
-)
-
-// Known is true for a word that the catalogue has.
-func (word APMAAASAMLIdpConnectorSignatureType) Known() bool {
-	switch word {
-	case APMAAASAMLIdpConnectorSignatureTypeRSASha1, APMAAASAMLIdpConnectorSignatureTypeRSASha384, APMAAASAMLIdpConnectorSignatureTypeRSASha512:
-		return true
-	}
-	return false
-}
-
 // APMAAASAMLIdpConnectorSSOBinding is a word of the method SSOBinding of [APMAAASAMLIdpConnector]. A device of a later version
 // can give another word.
 type APMAAASAMLIdpConnectorSSOBinding string
@@ -3173,12 +3153,12 @@ func (o APMAAASAMLIdpConnector) AppService() (SysApplicationService, error) {
 	return o.AppServiceLink().Get()
 }
 
-// ArtifactResolutionServiceAddr returns artifact-resolution-service-addr. artifact-resolution-service-addr.
+// ArtifactResolutionServiceAddr returns artifact-resolution-service-addr. artifact-resolution-service-addr. Default: any6.
 func (o APMAAASAMLIdpConnector) ArtifactResolutionServiceAddr() (model.Address, error) {
 	return address(o.node, "artifact-resolution-service-addr")
 }
 
-// ArtifactResolutionServicePort returns artifact-resolution-service-port. artifact-resolution-service-port.
+// ArtifactResolutionServicePort returns artifact-resolution-service-port. artifact-resolution-service-port. Default: 0.
 func (o APMAAASAMLIdpConnector) ArtifactResolutionServicePort() (int64, error) {
 	return integer(o.node, "artifact-resolution-service-port")
 }
@@ -3289,9 +3269,9 @@ func (o APMAAASAMLIdpConnector) SignArtifactResolutionRq() (bool, error) {
 	return flag(o.node, "sign-artifact-resolution-rq")
 }
 
-// SignatureType returns signature-type. signature-type. Default: rsa-sha1.
-func (o APMAAASAMLIdpConnector) SignatureType() (APMAAASAMLIdpConnectorSignatureType, error) {
-	return word[APMAAASAMLIdpConnectorSignatureType](o.node, "signature-type")
+// SignatureType returns signature-type. signature-type. Default: rsa-sha256.
+func (o APMAAASAMLIdpConnector) SignatureType() (string, error) {
+	return text(o.node, "signature-type")
 }
 
 // SingleLogoutBinding returns single-logout-binding. single-logout-binding. Default: http-post.
@@ -9507,6 +9487,11 @@ func (o APMPolicyAgentAPIRateLimitingRateLimitingConfig) RateLimitingConfig() (A
 	return o.RateLimitingConfigLink().Get()
 }
 
+// Weight returns weight. weight. Default: 1.
+func (o APMPolicyAgentAPIRateLimitingRateLimitingConfig) Weight() (int64, error) {
+	return integer(o.node, "weight")
+}
+
 // APMPolicyAgentAPIServerSelection is an object of the kind apm/policy/agent/api-server-selection.
 //
 // apm/policy/agent/api-server-selection.
@@ -11833,7 +11818,7 @@ func (o APMPolicyAgentKerberos) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
 }
 
-// RequestBasedAuth returns request-based-auth. request-based-auth. Default: true.
+// RequestBasedAuth returns request-based-auth. request-based-auth. Default: false.
 func (o APMPolicyAgentKerberos) RequestBasedAuth() (bool, error) {
 	return flag(o.node, "request-based-auth")
 }
@@ -11851,7 +11836,7 @@ func (o APMPolicyAgentKerberos) ExtractGroupSids() (bool, error) {
 	return flag(o.node, "extract-group-sids")
 }
 
-// GroupSidsSessVar returns group-sids-sess-var. group-sids-sess-var.
+// GroupSidsSessVar returns group-sids-sess-var. group-sids-sess-var. Default: session.kerberos.last.groupsids.
 func (o APMPolicyAgentKerberos) GroupSidsSessVar() (string, error) {
 	return text(o.node, "group-sids-sess-var")
 }
@@ -14455,6 +14440,8 @@ type APMPolicyPolicyItemItemType string
 // The words that the catalogue has.
 const (
 	APMPolicyPolicyItemItemTypeAction      APMPolicyPolicyItemItemType = "action"
+	APMPolicyPolicyItemItemTypeEnding      APMPolicyPolicyItemItemType = "ending"
+	APMPolicyPolicyItemItemTypeEntry       APMPolicyPolicyItemItemType = "entry"
 	APMPolicyPolicyItemItemTypeLast        APMPolicyPolicyItemItemType = "last"
 	APMPolicyPolicyItemItemTypeMacroCall   APMPolicyPolicyItemItemType = "macro-call"
 	APMPolicyPolicyItemItemTypeTerminalOut APMPolicyPolicyItemItemType = "terminal-out"
@@ -14463,7 +14450,7 @@ const (
 // Known is true for a word that the catalogue has.
 func (word APMPolicyPolicyItemItemType) Known() bool {
 	switch word {
-	case APMPolicyPolicyItemItemTypeAction, APMPolicyPolicyItemItemTypeLast, APMPolicyPolicyItemItemTypeMacroCall, APMPolicyPolicyItemItemTypeTerminalOut:
+	case APMPolicyPolicyItemItemTypeAction, APMPolicyPolicyItemItemTypeEnding, APMPolicyPolicyItemItemTypeEntry, APMPolicyPolicyItemItemTypeLast, APMPolicyPolicyItemItemTypeMacroCall, APMPolicyPolicyItemItemTypeTerminalOut:
 		return true
 	}
 	return false
@@ -14490,16 +14477,13 @@ func (o APMPolicyPolicyItem) Ref() Ref[APMPolicyPolicyItem] {
 // Caption returns caption. Caption.
 func (o APMPolicyPolicyItem) Caption() (string, error) { return text(o.node, "caption") }
 
-// Color returns color. Colour. Default: 1.
+// Color returns color. Colour. Default: 0.
 func (o APMPolicyPolicyItem) Color() (int64, error) { return integer(o.node, "color") }
 
-// ItemType returns item-type. Item type. Default: action.
+// ItemType returns item-type. Item type. Default: entry.
 func (o APMPolicyPolicyItem) ItemType() (APMPolicyPolicyItemItemType, error) {
 	return word[APMPolicyPolicyItemItemType](o.node, "item-type")
 }
-
-// Agents follows the links agents. Agents.
-func (o APMPolicyPolicyItem) Agents() Links[Object] { return linksOf[Object](o.node, "agents", "") }
 
 // AppServiceLink returns the link of [APMPolicyPolicyItem.AppService] with its state.
 func (o APMPolicyPolicyItem) AppServiceLink() Link[SysApplicationService] {
@@ -14530,6 +14514,11 @@ func (o APMPolicyPolicyItem) Rules() ([]APMPolicyPolicyItemRule, error) {
 	return blocksOf[APMPolicyPolicyItemRule](o.node, "rules")
 }
 
+// Agents returns the parts agents. agents.
+func (o APMPolicyPolicyItem) Agents() (Parts[APMPolicyPolicyItemAgent], error) {
+	return partsOf[APMPolicyPolicyItemAgent](o.node, "agents")
+}
+
 // APMPolicyPolicyItemEdit changes one apm/policy/policy-item in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
 // Preview and its Commit return it.
@@ -14552,7 +14541,7 @@ func (e APMPolicyPolicyItemEdit) ClearCaption() APMPolicyPolicyItemEdit {
 	return e
 }
 
-// SetColor sets color. Colour. Default: 1.
+// SetColor sets color. Colour. Default: 0.
 func (e APMPolicyPolicyItemEdit) SetColor(value int64) APMPolicyPolicyItemEdit {
 	e.set("color", native.Integer(value))
 	return e
@@ -14564,7 +14553,7 @@ func (e APMPolicyPolicyItemEdit) ClearColor() APMPolicyPolicyItemEdit {
 	return e
 }
 
-// SetItemType sets item-type. Item type. Default: action.
+// SetItemType sets item-type. Item type. Default: entry.
 func (e APMPolicyPolicyItemEdit) SetItemType(value APMPolicyPolicyItemItemType) APMPolicyPolicyItemEdit {
 	e.set("item-type", native.Text(string(value)))
 	return e
@@ -14573,18 +14562,6 @@ func (e APMPolicyPolicyItemEdit) SetItemType(value APMPolicyPolicyItemItemType) 
 // ClearItemType gives item-type its default.
 func (e APMPolicyPolicyItemEdit) ClearItemType() APMPolicyPolicyItemEdit {
 	e.clear("item-type")
-	return e
-}
-
-// SetAgents sets agents. Agents.
-func (e APMPolicyPolicyItemEdit) SetAgents(targets ...Target) APMPolicyPolicyItemEdit {
-	e.links("agents", targets, "apm/policy/agent/aaa-active-directory", "apm/policy/agent/aaa-client-cert", "apm/policy/agent/aaa-crldp", "apm/policy/agent/aaa-f5-mfa-device-registration", "apm/policy/agent/aaa-f5-mfa-user-verification", "apm/policy/agent/aaa-http", "apm/policy/agent/aaa-identity", "apm/policy/agent/aaa-ldap", "apm/policy/agent/aaa-localdb", "apm/policy/agent/aaa-madm", "apm/policy/agent/aaa-managed-endpoint-notification", "apm/policy/agent/aaa-managed-endpoint-query", "apm/policy/agent/aaa-managed-endpoint-status", "apm/policy/agent/aaa-oauth", "apm/policy/agent/aaa-ocsp", "apm/policy/agent/aaa-radius", "apm/policy/agent/aaa-rsa-aa", "apm/policy/agent/aaa-saml", "apm/policy/agent/aaa-securid", "apm/policy/agent/acct-radius", "apm/policy/agent/acct-tacacsplus", "apm/policy/agent/api-authentication", "apm/policy/agent/api-rate-limiting", "apm/policy/agent/api-server-selection", "apm/policy/agent/application-filter-lookup", "apm/policy/agent/application-lookup", "apm/policy/agent/category-lookup", "apm/policy/agent/client-information", "apm/policy/agent/decision-box", "apm/policy/agent/dynamic-acl", "apm/policy/agent/email", "apm/policy/agent/ending-abort", "apm/policy/agent/ending-allow", "apm/policy/agent/ending-deny", "apm/policy/agent/ending-redirect", "apm/policy/agent/ending-reject", "apm/policy/agent/endpoint-check-machine-cert", "apm/policy/agent/endpoint-check-software", "apm/policy/agent/endpoint-linux-check-file", "apm/policy/agent/endpoint-linux-check-process", "apm/policy/agent/endpoint-mac-check-file", "apm/policy/agent/endpoint-mac-check-process", "apm/policy/agent/endpoint-machine-info", "apm/policy/agent/endpoint-windows-browser-cache-cleaner", "apm/policy/agent/endpoint-windows-check-file", "apm/policy/agent/endpoint-windows-check-process", "apm/policy/agent/endpoint-windows-check-registry", "apm/policy/agent/endpoint-windows-group-policy", "apm/policy/agent/endpoint-windows-info-os", "apm/policy/agent/endpoint-windows-protected-workspace", "apm/policy/agent/event-wait", "apm/policy/agent/external-logon-page", "apm/policy/agent/http-connector", "apm/policy/agent/http-header-modify", "apm/policy/agent/ip-geolocation-lookup", "apm/policy/agent/ip-reputation-lookup", "apm/policy/agent/irule-event", "apm/policy/agent/kerberos", "apm/policy/agent/l7-protocol-lookup", "apm/policy/agent/localdb", "apm/policy/agent/logging", "apm/policy/agent/logon-page", "apm/policy/agent/message-box", "apm/policy/agent/oam", "apm/policy/agent/oauth-authz", "apm/policy/agent/okta-mfa", "apm/policy/agent/otp-generate", "apm/policy/agent/otp-verify", "apm/policy/agent/protocol-lookup", "apm/policy/agent/proxy-select", "apm/policy/agent/request-classification", "apm/policy/agent/resource-assign", "apm/policy/agent/response-analytics", "apm/policy/agent/response-selection", "apm/policy/agent/route-domain-selection", "apm/policy/agent/server-cert-response-control", "apm/policy/agent/server-cert-status", "apm/policy/agent/service-connect", "apm/policy/agent/session-check", "apm/policy/agent/ssl-bypass-lookup", "apm/policy/agent/ssl-bypass-set", "apm/policy/agent/ssl-check", "apm/policy/agent/sso-configuration-select", "apm/policy/agent/tacacsplus", "apm/policy/agent/url-filter-lookup", "apm/policy/agent/variable-assign")
-	return e
-}
-
-// ClearAgents gives agents its default.
-func (e APMPolicyPolicyItemEdit) ClearAgents() APMPolicyPolicyItemEdit {
-	e.clear("agents")
 	return e
 }
 
@@ -14634,6 +14611,91 @@ func (e APMPolicyPolicyItemEdit) SetTmPartition(target Named[AuthPartition]) APM
 func (e APMPolicyPolicyItemEdit) ClearTmPartition() APMPolicyPolicyItemEdit {
 	e.clear("tm-partition")
 	return e
+}
+
+// APMPolicyPolicyItemAgentType is a word of the method Type of [APMPolicyPolicyItemAgent]. A device of a later version
+// can give another word.
+type APMPolicyPolicyItemAgentType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyPolicyItemAgentTypeEndingSection                  APMPolicyPolicyItemAgentType = "ending-section"
+	APMPolicyPolicyItemAgentTypeAAAActiveDirectory             APMPolicyPolicyItemAgentType = "aaa-active-directory"
+	APMPolicyPolicyItemAgentTypeAAAClientCert                  APMPolicyPolicyItemAgentType = "aaa-client-cert"
+	APMPolicyPolicyItemAgentTypeAAACrldp                       APMPolicyPolicyItemAgentType = "aaa-crldp"
+	APMPolicyPolicyItemAgentTypeAAAF5MfaDeviceRegistration     APMPolicyPolicyItemAgentType = "aaa-f5-mfa-device-registration"
+	APMPolicyPolicyItemAgentTypeAAAF5MfaUserVerification       APMPolicyPolicyItemAgentType = "aaa-f5-mfa-user-verification"
+	APMPolicyPolicyItemAgentTypeAAAHTTP                        APMPolicyPolicyItemAgentType = "aaa-http"
+	APMPolicyPolicyItemAgentTypeAAAIdentity                    APMPolicyPolicyItemAgentType = "aaa-identity"
+	APMPolicyPolicyItemAgentTypeAAALDAP                        APMPolicyPolicyItemAgentType = "aaa-ldap"
+	APMPolicyPolicyItemAgentTypeAAALocaldb                     APMPolicyPolicyItemAgentType = "aaa-localdb"
+	APMPolicyPolicyItemAgentTypeAAAMadm                        APMPolicyPolicyItemAgentType = "aaa-madm"
+	APMPolicyPolicyItemAgentTypeAAAManagedEndpointNotification APMPolicyPolicyItemAgentType = "aaa-managed-endpoint-notification"
+	APMPolicyPolicyItemAgentTypeAAAManagedEndpointQuery        APMPolicyPolicyItemAgentType = "aaa-managed-endpoint-query"
+	APMPolicyPolicyItemAgentTypeAAAManagedEndpointStatus       APMPolicyPolicyItemAgentType = "aaa-managed-endpoint-status"
+	APMPolicyPolicyItemAgentTypeAAANtlm                        APMPolicyPolicyItemAgentType = "aaa-ntlm"
+	APMPolicyPolicyItemAgentTypeAAAOAM                         APMPolicyPolicyItemAgentType = "aaa-oam"
+	APMPolicyPolicyItemAgentTypeAAAOauth                       APMPolicyPolicyItemAgentType = "aaa-oauth"
+	APMPolicyPolicyItemAgentTypeAAAOCSP                        APMPolicyPolicyItemAgentType = "aaa-ocsp"
+	APMPolicyPolicyItemAgentTypeAAARadius                      APMPolicyPolicyItemAgentType = "aaa-radius"
+	APMPolicyPolicyItemAgentTypeAAARSAAa                       APMPolicyPolicyItemAgentType = "aaa-rsa-aa"
+	APMPolicyPolicyItemAgentTypeAAASAML                        APMPolicyPolicyItemAgentType = "aaa-saml"
+	APMPolicyPolicyItemAgentTypeAAASecurid                     APMPolicyPolicyItemAgentType = "aaa-securid"
+	APMPolicyPolicyItemAgentTypeAAATacacsplus                  APMPolicyPolicyItemAgentType = "aaa-tacacsplus"
+	APMPolicyPolicyItemAgentTypeAcctRadius                     APMPolicyPolicyItemAgentType = "acct-radius"
+	APMPolicyPolicyItemAgentTypeAcctTacacsplus                 APMPolicyPolicyItemAgentType = "acct-tacacsplus"
+	APMPolicyPolicyItemAgentTypeAPIAuthentication              APMPolicyPolicyItemAgentType = "api-authentication"
+	APMPolicyPolicyItemAgentTypeAPIRateLimiting                APMPolicyPolicyItemAgentType = "api-rate-limiting"
+	APMPolicyPolicyItemAgentTypeAPIServerSelection             APMPolicyPolicyItemAgentType = "api-server-selection"
+	APMPolicyPolicyItemAgentTypeApplicationFilterLookup        APMPolicyPolicyItemAgentType = "application-filter-lookup"
+	APMPolicyPolicyItemAgentTypeApplicationLookup              APMPolicyPolicyItemAgentType = "application-lookup"
+	APMPolicyPolicyItemAgentTypeCategoryLookup                 APMPolicyPolicyItemAgentType = "category-lookup"
+	APMPolicyPolicyItemAgentTypeClientInformation              APMPolicyPolicyItemAgentType = "client-information"
+	APMPolicyPolicyItemAgentTypeConnectivityResource           APMPolicyPolicyItemAgentType = "connectivity-resource"
+	APMPolicyPolicyItemAgentTypeDecisionBox                    APMPolicyPolicyItemAgentType = "decision-box"
+	APMPolicyPolicyItemAgentTypeDynamicACL                     APMPolicyPolicyItemAgentType = "dynamic-acl"
+	APMPolicyPolicyItemAgentTypeEmail                          APMPolicyPolicyItemAgentType = "email"
+	APMPolicyPolicyItemAgentTypeEndingAbort                    APMPolicyPolicyItemAgentType = "ending-abort"
+	APMPolicyPolicyItemAgentTypeEndingRedirect                 APMPolicyPolicyItemAgentType = "ending-redirect"
+	APMPolicyPolicyItemAgentTypeEndingReject                   APMPolicyPolicyItemAgentType = "ending-reject"
+	APMPolicyPolicyItemAgentTypeEndpointCheckMachineCert       APMPolicyPolicyItemAgentType = "endpoint-check-machine-cert"
+	APMPolicyPolicyItemAgentTypeEndpointCheckSoftware          APMPolicyPolicyItemAgentType = "endpoint-check-software"
+	APMPolicyPolicyItemAgentTypeEndpointLinuxCheckFile         APMPolicyPolicyItemAgentType = "endpoint-linux-check-file"
+	APMPolicyPolicyItemAgentTypeEndpointLinuxCheckProcess      APMPolicyPolicyItemAgentType = "endpoint-linux-check-process"
+	APMPolicyPolicyItemAgentTypeEndpointMACCheckFile           APMPolicyPolicyItemAgentType = "endpoint-mac-check-file"
+	APMPolicyPolicyItemAgentTypeEndpointMACCheckprocess        APMPolicyPolicyItemAgentType = "endpoint-mac-checkprocess"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyPolicyItemAgentType) Known() bool {
+	switch word {
+	case APMPolicyPolicyItemAgentTypeEndingSection, APMPolicyPolicyItemAgentTypeAAAActiveDirectory, APMPolicyPolicyItemAgentTypeAAAClientCert, APMPolicyPolicyItemAgentTypeAAACrldp, APMPolicyPolicyItemAgentTypeAAAF5MfaDeviceRegistration, APMPolicyPolicyItemAgentTypeAAAF5MfaUserVerification, APMPolicyPolicyItemAgentTypeAAAHTTP, APMPolicyPolicyItemAgentTypeAAAIdentity, APMPolicyPolicyItemAgentTypeAAALDAP, APMPolicyPolicyItemAgentTypeAAALocaldb, APMPolicyPolicyItemAgentTypeAAAMadm, APMPolicyPolicyItemAgentTypeAAAManagedEndpointNotification, APMPolicyPolicyItemAgentTypeAAAManagedEndpointQuery, APMPolicyPolicyItemAgentTypeAAAManagedEndpointStatus, APMPolicyPolicyItemAgentTypeAAANtlm, APMPolicyPolicyItemAgentTypeAAAOAM, APMPolicyPolicyItemAgentTypeAAAOauth, APMPolicyPolicyItemAgentTypeAAAOCSP, APMPolicyPolicyItemAgentTypeAAARadius, APMPolicyPolicyItemAgentTypeAAARSAAa, APMPolicyPolicyItemAgentTypeAAASAML, APMPolicyPolicyItemAgentTypeAAASecurid, APMPolicyPolicyItemAgentTypeAAATacacsplus, APMPolicyPolicyItemAgentTypeAcctRadius, APMPolicyPolicyItemAgentTypeAcctTacacsplus, APMPolicyPolicyItemAgentTypeAPIAuthentication, APMPolicyPolicyItemAgentTypeAPIRateLimiting, APMPolicyPolicyItemAgentTypeAPIServerSelection, APMPolicyPolicyItemAgentTypeApplicationFilterLookup, APMPolicyPolicyItemAgentTypeApplicationLookup, APMPolicyPolicyItemAgentTypeCategoryLookup, APMPolicyPolicyItemAgentTypeClientInformation, APMPolicyPolicyItemAgentTypeConnectivityResource, APMPolicyPolicyItemAgentTypeDecisionBox, APMPolicyPolicyItemAgentTypeDynamicACL, APMPolicyPolicyItemAgentTypeEmail, APMPolicyPolicyItemAgentTypeEndingAbort, APMPolicyPolicyItemAgentTypeEndingRedirect, APMPolicyPolicyItemAgentTypeEndingReject, APMPolicyPolicyItemAgentTypeEndpointCheckMachineCert, APMPolicyPolicyItemAgentTypeEndpointCheckSoftware, APMPolicyPolicyItemAgentTypeEndpointLinuxCheckFile, APMPolicyPolicyItemAgentTypeEndpointLinuxCheckProcess, APMPolicyPolicyItemAgentTypeEndpointMACCheckFile, APMPolicyPolicyItemAgentTypeEndpointMACCheckprocess:
+		return true
+	}
+	return false
+}
+
+// APMPolicyPolicyItemAgent is an object of the kind apm/policy/policy-item/agents.
+//
+// apm/policy/policy-item/agents.
+//
+// Kind apm/policy/policy-item/agents. Access: read.
+type APMPolicyPolicyItemAgent struct{ node }
+
+// KindAPMPolicyPolicyItemAgent is the kind of [APMPolicyPolicyItemAgent], for a load.
+const KindAPMPolicyPolicyItemAgent = "apm/policy/policy-item/agents"
+
+// Kind returns apm/policy/policy-item/agents.
+func (APMPolicyPolicyItemAgent) Kind() string { return KindAPMPolicyPolicyItemAgent }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o APMPolicyPolicyItemAgent) Ref() Ref[APMPolicyPolicyItemAgent] {
+	return Ref[APMPolicyPolicyItemAgent]{o.NativeKey()}
+}
+
+// Type returns type. type. Default: ending-section.
+func (o APMPolicyPolicyItemAgent) Type() (APMPolicyPolicyItemAgentType, error) {
+	return word[APMPolicyPolicyItemAgentType](o.node, "type")
 }
 
 // APMPolicyPolicyItemRule is an object of the kind apm/policy/policy-item/rules.
@@ -15159,6 +15221,7 @@ type APMProfileAccessCpcLogLevel string
 const (
 	APMProfileAccessCpcLogLevelCritical    APMProfileAccessCpcLogLevel = "critical"
 	APMProfileAccessCpcLogLevelErrorObject APMProfileAccessCpcLogLevel = "error"
+	APMProfileAccessCpcLogLevelInfo        APMProfileAccessCpcLogLevel = "info"
 	APMProfileAccessCpcLogLevelTrace       APMProfileAccessCpcLogLevel = "trace"
 	APMProfileAccessCpcLogLevelWarning     APMProfileAccessCpcLogLevel = "warning"
 )
@@ -15166,7 +15229,7 @@ const (
 // Known is true for a word that the catalogue has.
 func (word APMProfileAccessCpcLogLevel) Known() bool {
 	switch word {
-	case APMProfileAccessCpcLogLevelCritical, APMProfileAccessCpcLogLevelErrorObject, APMProfileAccessCpcLogLevelTrace, APMProfileAccessCpcLogLevelWarning:
+	case APMProfileAccessCpcLogLevelCritical, APMProfileAccessCpcLogLevelErrorObject, APMProfileAccessCpcLogLevelInfo, APMProfileAccessCpcLogLevelTrace, APMProfileAccessCpcLogLevelWarning:
 		return true
 	}
 	return false
@@ -15178,14 +15241,15 @@ type APMProfileAccessSamesiteCookieAttrValue string
 
 // The words that the catalogue has.
 const (
-	APMProfileAccessSamesiteCookieAttrValueLax  APMProfileAccessSamesiteCookieAttrValue = "lax"
-	APMProfileAccessSamesiteCookieAttrValueNone APMProfileAccessSamesiteCookieAttrValue = "none"
+	APMProfileAccessSamesiteCookieAttrValueLax    APMProfileAccessSamesiteCookieAttrValue = "lax"
+	APMProfileAccessSamesiteCookieAttrValueNone   APMProfileAccessSamesiteCookieAttrValue = "none"
+	APMProfileAccessSamesiteCookieAttrValueStrict APMProfileAccessSamesiteCookieAttrValue = "strict"
 )
 
 // Known is true for a word that the catalogue has.
 func (word APMProfileAccessSamesiteCookieAttrValue) Known() bool {
 	switch word {
-	case APMProfileAccessSamesiteCookieAttrValueLax, APMProfileAccessSamesiteCookieAttrValueNone:
+	case APMProfileAccessSamesiteCookieAttrValueLax, APMProfileAccessSamesiteCookieAttrValueNone, APMProfileAccessSamesiteCookieAttrValueStrict:
 		return true
 	}
 	return false
@@ -16457,42 +16521,42 @@ func (o APMProfileConnectivityClientPolicyAndroidEc) Ref() Ref[APMProfileConnect
 	return Ref[APMProfileConnectivityClientPolicyAndroidEc]{o.NativeKey()}
 }
 
-// DeviceLockComplexity returns device-lock-complexity. device-lock-complexity.
+// DeviceLockComplexity returns device-lock-complexity. device-lock-complexity. Default: medium.
 func (o APMProfileConnectivityClientPolicyAndroidEc) DeviceLockComplexity() (APMProfileConnectivityClientPolicyAndroidEcDeviceLockComplexity, error) {
 	return word[APMProfileConnectivityClientPolicyAndroidEcDeviceLockComplexity](o.node, "device-lock-complexity")
 }
 
-// DeviceLockMethod returns device-lock-method. device-lock-method.
+// DeviceLockMethod returns device-lock-method. device-lock-method. Default: numeric.
 func (o APMProfileConnectivityClientPolicyAndroidEc) DeviceLockMethod() (APMProfileConnectivityClientPolicyAndroidEcDeviceLockMethod, error) {
 	return word[APMProfileConnectivityClientPolicyAndroidEcDeviceLockMethod](o.node, "device-lock-method")
 }
 
-// EnableMobilesafe returns enable-mobilesafe. enable-mobilesafe.
+// EnableMobilesafe returns enable-mobilesafe. enable-mobilesafe. Default: false.
 func (o APMProfileConnectivityClientPolicyAndroidEc) EnableMobilesafe() (bool, error) {
 	return flag(o.node, "enable-mobilesafe")
 }
 
-// EnforceDeviceLock returns enforce-device-lock. enforce-device-lock.
+// EnforceDeviceLock returns enforce-device-lock. enforce-device-lock. Default: true.
 func (o APMProfileConnectivityClientPolicyAndroidEc) EnforceDeviceLock() (bool, error) {
 	return flag(o.node, "enforce-device-lock")
 }
 
-// EnforceLogonMode returns enforce-logon-mode. enforce-logon-mode.
+// EnforceLogonMode returns enforce-logon-mode. enforce-logon-mode. Default: false.
 func (o APMProfileConnectivityClientPolicyAndroidEc) EnforceLogonMode() (bool, error) {
 	return flag(o.node, "enforce-logon-mode")
 }
 
-// LogonMode returns logon-mode. logon-mode.
+// LogonMode returns logon-mode. logon-mode. Default: native.
 func (o APMProfileConnectivityClientPolicyAndroidEc) LogonMode() (APMProfileConnectivityClientPolicyAndroidEcLogonMode, error) {
 	return word[APMProfileConnectivityClientPolicyAndroidEcLogonMode](o.node, "logon-mode")
 }
 
-// MaxInactivityTime returns max-inactivity-time. max-inactivity-time.
+// MaxInactivityTime returns max-inactivity-time. max-inactivity-time. Default: 5.
 func (o APMProfileConnectivityClientPolicyAndroidEc) MaxInactivityTime() (int64, error) {
 	return integer(o.node, "max-inactivity-time")
 }
 
-// MinPasscodeLength returns min-passcode-length. min-passcode-length.
+// MinPasscodeLength returns min-passcode-length. min-passcode-length. Default: 4.
 func (o APMProfileConnectivityClientPolicyAndroidEc) MinPasscodeLength() (int64, error) {
 	return integer(o.node, "min-passcode-length")
 }
@@ -16502,22 +16566,22 @@ func (o APMProfileConnectivityClientPolicyAndroidEc) MobilesafeServer() (string,
 	return text(o.node, "mobilesafe-server")
 }
 
-// RequireDeviceAuth returns require-device-auth. require-device-auth.
+// RequireDeviceAuth returns require-device-auth. require-device-auth. Default: false.
 func (o APMProfileConnectivityClientPolicyAndroidEc) RequireDeviceAuth() (bool, error) {
 	return flag(o.node, "require-device-auth")
 }
 
-// SavePassword returns save-password. save-password.
+// SavePassword returns save-password. save-password. Default: false.
 func (o APMProfileConnectivityClientPolicyAndroidEc) SavePassword() (bool, error) {
 	return flag(o.node, "save-password")
 }
 
-// SavePasswordMethod returns save-password-method. save-password-method.
+// SavePasswordMethod returns save-password-method. save-password-method. Default: disk.
 func (o APMProfileConnectivityClientPolicyAndroidEc) SavePasswordMethod() (APMProfileConnectivityClientPolicyAndroidEcSavePasswordMethod, error) {
 	return word[APMProfileConnectivityClientPolicyAndroidEcSavePasswordMethod](o.node, "save-password-method")
 }
 
-// SavePasswordTimeout returns save-password-timeout. save-password-timeout.
+// SavePasswordTimeout returns save-password-timeout. save-password-timeout. Default: 240.
 func (o APMProfileConnectivityClientPolicyAndroidEc) SavePasswordTimeout() (int64, error) {
 	return integer(o.node, "save-password-timeout")
 }
@@ -16601,37 +16665,37 @@ func (o APMProfileConnectivityClientPolicyAndroidEp) Ref() Ref[APMProfileConnect
 	return Ref[APMProfileConnectivityClientPolicyAndroidEp]{o.NativeKey()}
 }
 
-// DeviceLockMethod returns device-lock-method. device-lock-method.
+// DeviceLockMethod returns device-lock-method. device-lock-method. Default: numeric.
 func (o APMProfileConnectivityClientPolicyAndroidEp) DeviceLockMethod() (APMProfileConnectivityClientPolicyAndroidEpDeviceLockMethod, error) {
 	return word[APMProfileConnectivityClientPolicyAndroidEpDeviceLockMethod](o.node, "device-lock-method")
 }
 
-// EnableMobilesafe returns enable-mobilesafe. enable-mobilesafe.
+// EnableMobilesafe returns enable-mobilesafe. enable-mobilesafe. Default: false.
 func (o APMProfileConnectivityClientPolicyAndroidEp) EnableMobilesafe() (bool, error) {
 	return flag(o.node, "enable-mobilesafe")
 }
 
-// EnforceDeviceLock returns enforce-device-lock. enforce-device-lock.
+// EnforceDeviceLock returns enforce-device-lock. enforce-device-lock. Default: true.
 func (o APMProfileConnectivityClientPolicyAndroidEp) EnforceDeviceLock() (bool, error) {
 	return flag(o.node, "enforce-device-lock")
 }
 
-// EnforceLogonMode returns enforce-logon-mode. enforce-logon-mode.
+// EnforceLogonMode returns enforce-logon-mode. enforce-logon-mode. Default: false.
 func (o APMProfileConnectivityClientPolicyAndroidEp) EnforceLogonMode() (bool, error) {
 	return flag(o.node, "enforce-logon-mode")
 }
 
-// LogonMode returns logon-mode. logon-mode.
+// LogonMode returns logon-mode. logon-mode. Default: native.
 func (o APMProfileConnectivityClientPolicyAndroidEp) LogonMode() (APMProfileConnectivityClientPolicyAndroidEpLogonMode, error) {
 	return word[APMProfileConnectivityClientPolicyAndroidEpLogonMode](o.node, "logon-mode")
 }
 
-// MaxInactivityTime returns max-inactivity-time. max-inactivity-time.
+// MaxInactivityTime returns max-inactivity-time. max-inactivity-time. Default: 5.
 func (o APMProfileConnectivityClientPolicyAndroidEp) MaxInactivityTime() (int64, error) {
 	return integer(o.node, "max-inactivity-time")
 }
 
-// MinPasscodeLength returns min-passcode-length. min-passcode-length.
+// MinPasscodeLength returns min-passcode-length. min-passcode-length. Default: 4.
 func (o APMProfileConnectivityClientPolicyAndroidEp) MinPasscodeLength() (int64, error) {
 	return integer(o.node, "min-passcode-length")
 }
@@ -16641,17 +16705,17 @@ func (o APMProfileConnectivityClientPolicyAndroidEp) MobilesafeServer() (string,
 	return text(o.node, "mobilesafe-server")
 }
 
-// SavePassword returns save-password. save-password.
+// SavePassword returns save-password. save-password. Default: false.
 func (o APMProfileConnectivityClientPolicyAndroidEp) SavePassword() (bool, error) {
 	return flag(o.node, "save-password")
 }
 
-// SavePasswordMethod returns save-password-method. save-password-method.
+// SavePasswordMethod returns save-password-method. save-password-method. Default: disk.
 func (o APMProfileConnectivityClientPolicyAndroidEp) SavePasswordMethod() (APMProfileConnectivityClientPolicyAndroidEpSavePasswordMethod, error) {
 	return word[APMProfileConnectivityClientPolicyAndroidEpSavePasswordMethod](o.node, "save-password-method")
 }
 
-// SavePasswordTimeout returns save-password-timeout. save-password-timeout.
+// SavePasswordTimeout returns save-password-timeout. save-password-timeout. Default: 240.
 func (o APMProfileConnectivityClientPolicyAndroidEp) SavePasswordTimeout() (int64, error) {
 	return integer(o.node, "save-password-timeout")
 }
@@ -16714,27 +16778,27 @@ func (o APMProfileConnectivityClientPolicyChromeosEc) Ref() Ref[APMProfileConnec
 	return Ref[APMProfileConnectivityClientPolicyChromeosEc]{o.NativeKey()}
 }
 
-// EnforceLogonMode returns enforce-logon-mode. enforce-logon-mode.
+// EnforceLogonMode returns enforce-logon-mode. enforce-logon-mode. Default: false.
 func (o APMProfileConnectivityClientPolicyChromeosEc) EnforceLogonMode() (bool, error) {
 	return flag(o.node, "enforce-logon-mode")
 }
 
-// LogonMode returns logon-mode. logon-mode.
+// LogonMode returns logon-mode. logon-mode. Default: native.
 func (o APMProfileConnectivityClientPolicyChromeosEc) LogonMode() (APMProfileConnectivityClientPolicyChromeosEcLogonMode, error) {
 	return word[APMProfileConnectivityClientPolicyChromeosEcLogonMode](o.node, "logon-mode")
 }
 
-// SavePassword returns save-password. save-password.
+// SavePassword returns save-password. save-password. Default: false.
 func (o APMProfileConnectivityClientPolicyChromeosEc) SavePassword() (bool, error) {
 	return flag(o.node, "save-password")
 }
 
-// SavePasswordMethod returns save-password-method. save-password-method.
+// SavePasswordMethod returns save-password-method. save-password-method. Default: disk.
 func (o APMProfileConnectivityClientPolicyChromeosEc) SavePasswordMethod() (APMProfileConnectivityClientPolicyChromeosEcSavePasswordMethod, error) {
 	return word[APMProfileConnectivityClientPolicyChromeosEcSavePasswordMethod](o.node, "save-password-method")
 }
 
-// SavePasswordTimeout returns save-password-timeout. save-password-timeout.
+// SavePasswordTimeout returns save-password-timeout. save-password-timeout. Default: 240.
 func (o APMProfileConnectivityClientPolicyChromeosEc) SavePasswordTimeout() (int64, error) {
 	return integer(o.node, "save-password-timeout")
 }
@@ -16798,7 +16862,7 @@ func (o APMProfileConnectivityClientPolicyEc) Ref() Ref[APMProfileConnectivityCl
 	return Ref[APMProfileConnectivityClientPolicyEc]{o.NativeKey()}
 }
 
-// ComponentUpdate returns component-update. component-update.
+// ComponentUpdate returns component-update. component-update. Default: yes.
 func (o APMProfileConnectivityClientPolicyEc) ComponentUpdate() (APMProfileConnectivityClientPolicyEcComponentUpdate, error) {
 	return word[APMProfileConnectivityClientPolicyEcComponentUpdate](o.node, "component-update")
 }
@@ -16813,12 +16877,12 @@ func (o APMProfileConnectivityClientPolicyEc) LocationDNS() ([]string, error) {
 	return list(o.node, "location-dns", asWord[string])
 }
 
-// ReuseWinlogonCreds returns reuse-winlogon-creds. reuse-winlogon-creds.
+// ReuseWinlogonCreds returns reuse-winlogon-creds. reuse-winlogon-creds. Default: false.
 func (o APMProfileConnectivityClientPolicyEc) ReuseWinlogonCreds() (bool, error) {
 	return flag(o.node, "reuse-winlogon-creds")
 }
 
-// ReuseWinlogonSession returns reuse-winlogon-session. reuse-winlogon-session.
+// ReuseWinlogonSession returns reuse-winlogon-session. reuse-winlogon-session. Default: false.
 func (o APMProfileConnectivityClientPolicyEc) ReuseWinlogonSession() (bool, error) {
 	return flag(o.node, "reuse-winlogon-session")
 }
@@ -16828,27 +16892,27 @@ func (o APMProfileConnectivityClientPolicyEc) RunLogoffScript() (bool, error) {
 	return flag(o.node, "run-logoff-script")
 }
 
-// SavePassword returns save-password. save-password.
+// SavePassword returns save-password. save-password. Default: false.
 func (o APMProfileConnectivityClientPolicyEc) SavePassword() (bool, error) {
 	return flag(o.node, "save-password")
 }
 
-// SavePasswordMethod returns save-password-method. save-password-method.
+// SavePasswordMethod returns save-password-method. save-password-method. Default: disk.
 func (o APMProfileConnectivityClientPolicyEc) SavePasswordMethod() (APMProfileConnectivityClientPolicyEcSavePasswordMethod, error) {
 	return word[APMProfileConnectivityClientPolicyEcSavePasswordMethod](o.node, "save-password-method")
 }
 
-// SavePasswordTimeout returns save-password-timeout. save-password-timeout.
+// SavePasswordTimeout returns save-password-timeout. save-password-timeout. Default: 240.
 func (o APMProfileConnectivityClientPolicyEc) SavePasswordTimeout() (int64, error) {
 	return integer(o.node, "save-password-timeout")
 }
 
-// SaveServersOnExit returns save-servers-on-exit. save-servers-on-exit.
+// SaveServersOnExit returns save-servers-on-exit. save-servers-on-exit. Default: true.
 func (o APMProfileConnectivityClientPolicyEc) SaveServersOnExit() (bool, error) {
 	return flag(o.node, "save-servers-on-exit")
 }
 
-// WarnBeforeScriptLaunch returns warn-before-script-launch. warn-before-script-launch.
+// WarnBeforeScriptLaunch returns warn-before-script-launch. warn-before-script-launch. Default: true.
 func (o APMProfileConnectivityClientPolicyEc) WarnBeforeScriptLaunch() (bool, error) {
 	return flag(o.node, "warn-before-script-launch")
 }
@@ -16911,17 +16975,17 @@ func (o APMProfileConnectivityClientPolicyIosEc) Ref() Ref[APMProfileConnectivit
 	return Ref[APMProfileConnectivityClientPolicyIosEc]{o.NativeKey()}
 }
 
-// EnableMobilesafe returns enable-mobilesafe. enable-mobilesafe.
+// EnableMobilesafe returns enable-mobilesafe. enable-mobilesafe. Default: false.
 func (o APMProfileConnectivityClientPolicyIosEc) EnableMobilesafe() (bool, error) {
 	return flag(o.node, "enable-mobilesafe")
 }
 
-// EnforceLogonMode returns enforce-logon-mode. enforce-logon-mode.
+// EnforceLogonMode returns enforce-logon-mode. enforce-logon-mode. Default: false.
 func (o APMProfileConnectivityClientPolicyIosEc) EnforceLogonMode() (bool, error) {
 	return flag(o.node, "enforce-logon-mode")
 }
 
-// LogonMode returns logon-mode. logon-mode.
+// LogonMode returns logon-mode. logon-mode. Default: native.
 func (o APMProfileConnectivityClientPolicyIosEc) LogonMode() (APMProfileConnectivityClientPolicyIosEcLogonMode, error) {
 	return word[APMProfileConnectivityClientPolicyIosEcLogonMode](o.node, "logon-mode")
 }
@@ -16931,27 +16995,27 @@ func (o APMProfileConnectivityClientPolicyIosEc) MobilesafeServer() (string, err
 	return text(o.node, "mobilesafe-server")
 }
 
-// RequireDeviceAuth returns require-device-auth. require-device-auth.
+// RequireDeviceAuth returns require-device-auth. require-device-auth. Default: false.
 func (o APMProfileConnectivityClientPolicyIosEc) RequireDeviceAuth() (bool, error) {
 	return flag(o.node, "require-device-auth")
 }
 
-// SavePassword returns save-password. save-password.
+// SavePassword returns save-password. save-password. Default: false.
 func (o APMProfileConnectivityClientPolicyIosEc) SavePassword() (bool, error) {
 	return flag(o.node, "save-password")
 }
 
-// SavePasswordMethod returns save-password-method. save-password-method.
+// SavePasswordMethod returns save-password-method. save-password-method. Default: disk.
 func (o APMProfileConnectivityClientPolicyIosEc) SavePasswordMethod() (APMProfileConnectivityClientPolicyIosEcSavePasswordMethod, error) {
 	return word[APMProfileConnectivityClientPolicyIosEcSavePasswordMethod](o.node, "save-password-method")
 }
 
-// SavePasswordTimeout returns save-password-timeout. save-password-timeout.
+// SavePasswordTimeout returns save-password-timeout. save-password-timeout. Default: 240.
 func (o APMProfileConnectivityClientPolicyIosEc) SavePasswordTimeout() (int64, error) {
 	return integer(o.node, "save-password-timeout")
 }
 
-// VodDisconnectTimeout returns vod-disconnect-timeout. vod-disconnect-timeout.
+// VodDisconnectTimeout returns vod-disconnect-timeout. vod-disconnect-timeout. Default: 2.
 func (o APMProfileConnectivityClientPolicyIosEc) VodDisconnectTimeout() (int64, error) {
 	return integer(o.node, "vod-disconnect-timeout")
 }
@@ -17014,27 +17078,27 @@ func (o APMProfileConnectivityClientPolicyIosEp) Ref() Ref[APMProfileConnectivit
 	return Ref[APMProfileConnectivityClientPolicyIosEp]{o.NativeKey()}
 }
 
-// EnableMobilesafe returns enable-mobilesafe. enable-mobilesafe.
+// EnableMobilesafe returns enable-mobilesafe. enable-mobilesafe. Default: false.
 func (o APMProfileConnectivityClientPolicyIosEp) EnableMobilesafe() (bool, error) {
 	return flag(o.node, "enable-mobilesafe")
 }
 
-// EnforceLogonMode returns enforce-logon-mode. enforce-logon-mode.
+// EnforceLogonMode returns enforce-logon-mode. enforce-logon-mode. Default: false.
 func (o APMProfileConnectivityClientPolicyIosEp) EnforceLogonMode() (bool, error) {
 	return flag(o.node, "enforce-logon-mode")
 }
 
-// EnforcePinLock returns enforce-pin-lock. enforce-pin-lock.
+// EnforcePinLock returns enforce-pin-lock. enforce-pin-lock. Default: true.
 func (o APMProfileConnectivityClientPolicyIosEp) EnforcePinLock() (bool, error) {
 	return flag(o.node, "enforce-pin-lock")
 }
 
-// LogonMode returns logon-mode. logon-mode.
+// LogonMode returns logon-mode. logon-mode. Default: native.
 func (o APMProfileConnectivityClientPolicyIosEp) LogonMode() (APMProfileConnectivityClientPolicyIosEpLogonMode, error) {
 	return word[APMProfileConnectivityClientPolicyIosEpLogonMode](o.node, "logon-mode")
 }
 
-// MaxGracePeriod returns max-grace-period. max-grace-period.
+// MaxGracePeriod returns max-grace-period. max-grace-period. Default: 2.
 func (o APMProfileConnectivityClientPolicyIosEp) MaxGracePeriod() (int64, error) {
 	return integer(o.node, "max-grace-period")
 }
@@ -17044,17 +17108,17 @@ func (o APMProfileConnectivityClientPolicyIosEp) MobilesafeServer() (string, err
 	return text(o.node, "mobilesafe-server")
 }
 
-// SavePassword returns save-password. save-password.
+// SavePassword returns save-password. save-password. Default: false.
 func (o APMProfileConnectivityClientPolicyIosEp) SavePassword() (bool, error) {
 	return flag(o.node, "save-password")
 }
 
-// SavePasswordMethod returns save-password-method. save-password-method.
+// SavePasswordMethod returns save-password-method. save-password-method. Default: disk.
 func (o APMProfileConnectivityClientPolicyIosEp) SavePasswordMethod() (APMProfileConnectivityClientPolicyIosEpSavePasswordMethod, error) {
 	return word[APMProfileConnectivityClientPolicyIosEpSavePasswordMethod](o.node, "save-password-method")
 }
 
-// SavePasswordTimeout returns save-password-timeout. save-password-timeout.
+// SavePasswordTimeout returns save-password-timeout. save-password-timeout. Default: 240.
 func (o APMProfileConnectivityClientPolicyIosEp) SavePasswordTimeout() (int64, error) {
 	return integer(o.node, "save-password-timeout")
 }
@@ -17137,12 +17201,12 @@ func (o APMProfileConnectivityClientPolicyMacosEc) Ref() Ref[APMProfileConnectiv
 	return Ref[APMProfileConnectivityClientPolicyMacosEc]{o.NativeKey()}
 }
 
-// ComponentUpdate returns component-update. component-update.
+// ComponentUpdate returns component-update. component-update. Default: yes.
 func (o APMProfileConnectivityClientPolicyMacosEc) ComponentUpdate() (APMProfileConnectivityClientPolicyMacosEcComponentUpdate, error) {
 	return word[APMProfileConnectivityClientPolicyMacosEcComponentUpdate](o.node, "component-update")
 }
 
-// EnforceLogonMode returns enforce-logon-mode. enforce-logon-mode.
+// EnforceLogonMode returns enforce-logon-mode. enforce-logon-mode. Default: false.
 func (o APMProfileConnectivityClientPolicyMacosEc) EnforceLogonMode() (bool, error) {
 	return flag(o.node, "enforce-logon-mode")
 }
@@ -17152,22 +17216,22 @@ func (o APMProfileConnectivityClientPolicyMacosEc) LocationDNS() ([]string, erro
 	return list(o.node, "location-dns", asWord[string])
 }
 
-// LogonMode returns logon-mode. logon-mode.
+// LogonMode returns logon-mode. logon-mode. Default: native.
 func (o APMProfileConnectivityClientPolicyMacosEc) LogonMode() (APMProfileConnectivityClientPolicyMacosEcLogonMode, error) {
 	return word[APMProfileConnectivityClientPolicyMacosEcLogonMode](o.node, "logon-mode")
 }
 
-// SavePassword returns save-password. save-password.
+// SavePassword returns save-password. save-password. Default: false.
 func (o APMProfileConnectivityClientPolicyMacosEc) SavePassword() (bool, error) {
 	return flag(o.node, "save-password")
 }
 
-// SavePasswordMethod returns save-password-method. save-password-method.
+// SavePasswordMethod returns save-password-method. save-password-method. Default: disk.
 func (o APMProfileConnectivityClientPolicyMacosEc) SavePasswordMethod() (APMProfileConnectivityClientPolicyMacosEcSavePasswordMethod, error) {
 	return word[APMProfileConnectivityClientPolicyMacosEcSavePasswordMethod](o.node, "save-password-method")
 }
 
-// SavePasswordTimeout returns save-password-timeout. save-password-timeout.
+// SavePasswordTimeout returns save-password-timeout. save-password-timeout. Default: 240.
 func (o APMProfileConnectivityClientPolicyMacosEc) SavePasswordTimeout() (int64, error) {
 	return integer(o.node, "save-password-timeout")
 }
@@ -18866,32 +18930,32 @@ func (o APMResourceAppTunnelApp) Ref() Ref[APMResourceAppTunnelApp] {
 	return Ref[APMResourceAppTunnelApp]{o.NativeKey()}
 }
 
-// CompressionAdaptive returns compression-adaptive. compression-adaptive.
+// CompressionAdaptive returns compression-adaptive. compression-adaptive. Default: true.
 func (o APMResourceAppTunnelApp) CompressionAdaptive() (string, error) {
 	return text(o.node, "compression-adaptive")
 }
 
-// CompressionBzip2 returns compression-bzip2. compression-bzip2.
+// CompressionBzip2 returns compression-bzip2. compression-bzip2. Default: true.
 func (o APMResourceAppTunnelApp) CompressionBzip2() (string, error) {
 	return text(o.node, "compression-bzip2")
 }
 
-// CompressionDeflate returns compression-deflate. compression-deflate.
+// CompressionDeflate returns compression-deflate. compression-deflate. Default: true.
 func (o APMResourceAppTunnelApp) CompressionDeflate() (string, error) {
 	return text(o.node, "compression-deflate")
 }
 
-// CompressionLzo returns compression-lzo. compression-lzo.
+// CompressionLzo returns compression-lzo. compression-lzo. Default: true.
 func (o APMResourceAppTunnelApp) CompressionLzo() (string, error) {
 	return text(o.node, "compression-lzo")
 }
 
-// CompressionNull returns compression-null. compression-null.
+// CompressionNull returns compression-null. compression-null. Default: true.
 func (o APMResourceAppTunnelApp) CompressionNull() (string, error) {
 	return text(o.node, "compression-null")
 }
 
-// DeflateLevel returns deflate-level. deflate-level.
+// DeflateLevel returns deflate-level. deflate-level. Default: 1.
 func (o APMResourceAppTunnelApp) DeflateLevel() (int64, error) {
 	return integer(o.node, "deflate-level")
 }
@@ -18902,10 +18966,10 @@ func (o APMResourceAppTunnelApp) Description() (string, error) { return text(o.n
 // Host returns host. host.
 func (o APMResourceAppTunnelApp) Host() (string, error) { return text(o.node, "host") }
 
-// IP returns ip. ip.
+// IP returns ip. ip. Default: any6.
 func (o APMResourceAppTunnelApp) IP() (model.Address, error) { return address(o.node, "ip") }
 
-// LocalIP returns local-ip. local-ip.
+// LocalIP returns local-ip. local-ip. Default: any6.
 func (o APMResourceAppTunnelApp) LocalIP() (model.Address, error) { return address(o.node, "local-ip") }
 
 // Log returns log. log.
@@ -18916,7 +18980,7 @@ func (o APMResourceAppTunnelApp) Log() (APMResourceAppTunnelAppLog, error) {
 // Order returns order. order.
 func (o APMResourceAppTunnelApp) Order() (int64, error) { return integer(o.node, "order") }
 
-// OsType returns os-type. os-type.
+// OsType returns os-type. os-type. Default: windows.
 func (o APMResourceAppTunnelApp) OsType() (APMResourceAppTunnelAppOsType, error) {
 	return word[APMResourceAppTunnelAppOsType](o.node, "os-type")
 }
@@ -19522,7 +19586,7 @@ func (o APMResourceNetworkAccess) AddressSpaceLocalSubnetsExcluded() (bool, erro
 	return flag(o.node, "address-space-local-subnets-excluded")
 }
 
-// AddressSpaceProtect returns address-space-protect. address-space-protect. Default: false.
+// AddressSpaceProtect returns address-space-protect. address-space-protect. Default: true.
 func (o APMResourceNetworkAccess) AddressSpaceProtect() (bool, error) {
 	return flag(o.node, "address-space-protect")
 }
@@ -19568,7 +19632,7 @@ func (o APMResourceNetworkAccess) ClientPowerManagement() (APMResourceNetworkAcc
 // ClientProxy returns client-proxy. client-proxy. Default: false.
 func (o APMResourceNetworkAccess) ClientProxy() (bool, error) { return flag(o.node, "client-proxy") }
 
-// ClientProxyAddress returns client-proxy-address. client-proxy-address.
+// ClientProxyAddress returns client-proxy-address. client-proxy-address. Default: any6.
 func (o APMResourceNetworkAccess) ClientProxyAddress() (model.Address, error) {
 	return address(o.node, "client-proxy-address")
 }
@@ -19593,7 +19657,7 @@ func (o APMResourceNetworkAccess) ClientProxyLocalBypass() (bool, error) {
 	return flag(o.node, "client-proxy-local-bypass")
 }
 
-// ClientProxyPort returns client-proxy-port. client-proxy-port.
+// ClientProxyPort returns client-proxy-port. client-proxy-port. Default: 0.
 func (o APMResourceNetworkAccess) ClientProxyPort() (Number, error) {
 	return number(o.node, "client-proxy-port")
 }
@@ -19651,7 +19715,7 @@ func (o APMResourceNetworkAccess) DNSEnforceSearchOrder() (bool, error) {
 	return flag(o.node, "dns-enforce-search-order")
 }
 
-// DNSPrimary returns dns-primary. dns-primary.
+// DNSPrimary returns dns-primary. dns-primary. Default: any6.
 func (o APMResourceNetworkAccess) DNSPrimary() (model.Address, error) {
 	return address(o.node, "dns-primary")
 }
@@ -19661,7 +19725,7 @@ func (o APMResourceNetworkAccess) DNSRegisterConnection() (bool, error) {
 	return flag(o.node, "dns-register-connection")
 }
 
-// DNSSecondary returns dns-secondary. dns-secondary.
+// DNSSecondary returns dns-secondary. dns-secondary. Default: any6.
 func (o APMResourceNetworkAccess) DNSSecondary() (model.Address, error) {
 	return address(o.node, "dns-secondary")
 }
@@ -19710,12 +19774,12 @@ func (o APMResourceNetworkAccess) Ipv6AddressSpaceIncludeSubnet() ([]string, err
 	return list(o.node, "ipv6-address-space-include-subnet", asWord[string])
 }
 
-// Ipv6DNSPrimary returns ipv6-dns-primary. ipv6-dns-primary.
+// Ipv6DNSPrimary returns ipv6-dns-primary. ipv6-dns-primary. Default: any6.
 func (o APMResourceNetworkAccess) Ipv6DNSPrimary() (model.Address, error) {
 	return address(o.node, "ipv6-dns-primary")
 }
 
-// Ipv6DNSSecondary returns ipv6-dns-secondary. ipv6-dns-secondary.
+// Ipv6DNSSecondary returns ipv6-dns-secondary. ipv6-dns-secondary. Default: any6.
 func (o APMResourceNetworkAccess) Ipv6DNSSecondary() (model.Address, error) {
 	return address(o.node, "ipv6-dns-secondary")
 }
@@ -19821,12 +19885,12 @@ func (o APMResourceNetworkAccess) Type() (APMResourceNetworkAccessType, error) {
 	return word[APMResourceNetworkAccessType](o.node, "type")
 }
 
-// WinsPrimary returns wins-primary. wins-primary.
+// WinsPrimary returns wins-primary. wins-primary. Default: any6.
 func (o APMResourceNetworkAccess) WinsPrimary() (model.Address, error) {
 	return address(o.node, "wins-primary")
 }
 
-// WinsSecondary returns wins-secondary. wins-secondary.
+// WinsSecondary returns wins-secondary. wins-secondary. Default: any6.
 func (o APMResourceNetworkAccess) WinsSecondary() (model.Address, error) {
 	return address(o.node, "wins-secondary")
 }
@@ -19906,32 +19970,32 @@ func (o APMResourceNetworkAccessOptimizedApp) Ref() Ref[APMResourceNetworkAccess
 	return Ref[APMResourceNetworkAccessOptimizedApp]{o.NativeKey()}
 }
 
-// CompressionAdaptive returns compression-adaptive. compression-adaptive.
+// CompressionAdaptive returns compression-adaptive. compression-adaptive. Default: true.
 func (o APMResourceNetworkAccessOptimizedApp) CompressionAdaptive() (string, error) {
 	return text(o.node, "compression-adaptive")
 }
 
-// CompressionBzip2 returns compression-bzip2. compression-bzip2.
+// CompressionBzip2 returns compression-bzip2. compression-bzip2. Default: true.
 func (o APMResourceNetworkAccessOptimizedApp) CompressionBzip2() (string, error) {
 	return text(o.node, "compression-bzip2")
 }
 
-// CompressionDeflate returns compression-deflate. compression-deflate.
+// CompressionDeflate returns compression-deflate. compression-deflate. Default: true.
 func (o APMResourceNetworkAccessOptimizedApp) CompressionDeflate() (string, error) {
 	return text(o.node, "compression-deflate")
 }
 
-// CompressionLzo returns compression-lzo. compression-lzo.
+// CompressionLzo returns compression-lzo. compression-lzo. Default: true.
 func (o APMResourceNetworkAccessOptimizedApp) CompressionLzo() (string, error) {
 	return text(o.node, "compression-lzo")
 }
 
-// CompressionNull returns compression-null. compression-null.
+// CompressionNull returns compression-null. compression-null. Default: true.
 func (o APMResourceNetworkAccessOptimizedApp) CompressionNull() (string, error) {
 	return text(o.node, "compression-null")
 }
 
-// DeflateLevel returns deflate-level. deflate-level.
+// DeflateLevel returns deflate-level. deflate-level. Default: 1.
 func (o APMResourceNetworkAccessOptimizedApp) DeflateLevel() (int64, error) {
 	return integer(o.node, "deflate-level")
 }
@@ -19944,8 +20008,10 @@ func (o APMResourceNetworkAccessOptimizedApp) PortRange() (string, error) {
 	return text(o.node, "port-range")
 }
 
-// Subnet returns subnet. subnet.
-func (o APMResourceNetworkAccessOptimizedApp) Subnet() (string, error) { return text(o.node, "subnet") }
+// Subnet returns subnet. subnet. Default: ::/0.
+func (o APMResourceNetworkAccessOptimizedApp) Subnet() (model.Network, error) {
+	return network(o.node, "subnet")
+}
 
 // APMResourcePortalAccessLinkType is a word of the method LinkType of [APMResourcePortalAccess]. A device of a later version
 // can give another word.
@@ -20094,7 +20160,7 @@ func (o APMResourcePortalAccess) PathMatchCase() (bool, error) {
 // ProxyHost returns proxy-host. proxy-host.
 func (o APMResourcePortalAccess) ProxyHost() (string, error) { return text(o.node, "proxy-host") }
 
-// ProxyPort returns proxy-port. proxy-port.
+// ProxyPort returns proxy-port. proxy-port. Default: 0.
 func (o APMResourcePortalAccess) ProxyPort() (int64, error) { return integer(o.node, "proxy-port") }
 
 // PublishOnWebtop returns publish-on-webtop. publish-on-webtop. Default: false.
@@ -20246,13 +20312,13 @@ func (o APMResourcePortalAccessItem) CompressionType() (APMResourcePortalAccessI
 	return word[APMResourcePortalAccessItemCompressionType](o.node, "compression-type")
 }
 
-// HomeTab returns home-tab. home-tab.
+// HomeTab returns home-tab. home-tab. Default: true.
 func (o APMResourcePortalAccessItem) HomeTab() (bool, error) { return flag(o.node, "home-tab") }
 
 // Host returns host. host.
 func (o APMResourcePortalAccessItem) Host() (string, error) { return text(o.node, "host") }
 
-// LinkType returns link-type. link-type.
+// LinkType returns link-type. link-type. Default: uri.
 func (o APMResourcePortalAccessItem) LinkType() (APMResourcePortalAccessItemLinkType, error) {
 	return word[APMResourcePortalAccessItemLinkType](o.node, "link-type")
 }
@@ -20276,12 +20342,12 @@ func (o APMResourcePortalAccessItem) Scheme() (APMResourcePortalAccessItemScheme
 	return word[APMResourcePortalAccessItemScheme](o.node, "scheme")
 }
 
-// SessionTimeout returns session-timeout. session-timeout.
+// SessionTimeout returns session-timeout. session-timeout. Default: true.
 func (o APMResourcePortalAccessItem) SessionTimeout() (bool, error) {
 	return flag(o.node, "session-timeout")
 }
 
-// SessionUpdate returns session-update. session-update.
+// SessionUpdate returns session-update. session-update. Default: true.
 func (o APMResourcePortalAccessItem) SessionUpdate() (bool, error) {
 	return flag(o.node, "session-update")
 }
@@ -21607,7 +21673,7 @@ func (o APMResourceWebtop) SandboxFile() (string, error) { return text(o.node, "
 // ShowSearch returns show-search. show-search. Default: true.
 func (o APMResourceWebtop) ShowSearch() (bool, error) { return flag(o.node, "show-search") }
 
-// ShowURLEntryField returns show-url-entry-field. show-url-entry-field. Default: true.
+// ShowURLEntryField returns show-url-entry-field. show-url-entry-field. Default: false.
 func (o APMResourceWebtop) ShowURLEntryField() (bool, error) {
 	return flag(o.node, "show-url-entry-field")
 }
@@ -24453,7 +24519,7 @@ func (o APMSSOSAMLSpConnector) SignArtifactResolutionRq() (string, error) {
 	return text(o.node, "sign-artifact-resolution-rq")
 }
 
-// SignatureType returns signature-type. signature-type. Default: rsa-sha1.
+// SignatureType returns signature-type. signature-type. Default: rsa-sha256.
 func (o APMSSOSAMLSpConnector) SignatureType() (APMSSOSAMLSpConnectorSignatureType, error) {
 	return word[APMSSOSAMLSpConnectorSignatureType](o.node, "signature-type")
 }

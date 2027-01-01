@@ -38,7 +38,7 @@ public final class RoutingRouteMapEntrySetDampening extends TypedObject
     }
 
     /**
-     * reachability-half-life.
+     * reachability-half-life. Default: <code>15</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -49,7 +49,7 @@ public final class RoutingRouteMapEntrySetDampening extends TypedObject
     }
 
     /**
-     * reuse.
+     * reuse. Default: <code>750</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -60,7 +60,7 @@ public final class RoutingRouteMapEntrySetDampening extends TypedObject
     }
 
     /**
-     * suppress.
+     * suppress. Default: <code>2000</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -71,7 +71,7 @@ public final class RoutingRouteMapEntrySetDampening extends TypedObject
     }
 
     /**
-     * suppress-max.
+     * suppress-max. Default: <code>60</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -82,7 +82,7 @@ public final class RoutingRouteMapEntrySetDampening extends TypedObject
     }
 
     /**
-     * unreachability-half-life.
+     * unreachability-half-life. Default: <code>1</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

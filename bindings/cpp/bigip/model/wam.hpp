@@ -265,7 +265,7 @@ class Application : public ::bigip::model::Typed<Application> {
     ::bigip::model::Link<::bigip::model::wam::Policy> policy() const {
         return link_<::bigip::model::wam::Policy>("policy");
     }
-    /** predefined. Default: `no`. */
+    /** predefined. Default: `no`. The device sets it. */
     ::std::optional<::std::string> predefined() const { return text_("predefined"); }
     /** roi-report-collect-statistics. */
     ::std::optional<::std::vector<::bigip::model::Word<ApplicationRoiReportCollectStatistics>>>

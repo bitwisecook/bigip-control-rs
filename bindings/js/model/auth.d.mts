@@ -74,7 +74,7 @@ export class CertLdap extends $kinds.KindObject<
    * No read gives a secret, so this always throws.
    */
   get bindPw(): never;
-  /** bind-timeout. Default: `30`. */
+  /** bind-timeout. Default: `5`. */
   get bindTimeout(): number | null;
   /** check-host-attr. Default: `disabled`. */
   get checkHostAttr(): boolean | null;
@@ -108,7 +108,7 @@ export class CertLdap extends $kinds.KindObject<
   get scope(): $kinds.Word<"base" | "one" | "sub"> | null;
   /** search-base-dn. */
   get searchBaseDn(): string | null;
-  /** search-timeout. Default: `30`. */
+  /** search-timeout. Default: `5`. */
   get searchTimeout(): number | null;
   /** servers. */
   get servers(): readonly string[] | null;
@@ -175,7 +175,7 @@ export class Ldap extends $kinds.KindObject<
    * No read gives a secret, so this always throws.
    */
   get bindPw(): never;
-  /** bind-timeout. Default: `30`. */
+  /** bind-timeout. Default: `5`. */
   get bindTimeout(): number | null;
   /** check-host-attr. Default: `disabled`. */
   get checkHostAttr(): boolean | null;
@@ -209,7 +209,7 @@ export class Ldap extends $kinds.KindObject<
   get scope(): $kinds.Word<"base" | "one" | "sub"> | null;
   /** search-base-dn. */
   get searchBaseDn(): string | null;
-  /** search-timeout. Default: `30`. */
+  /** search-timeout. Default: `5`. */
   get searchTimeout(): number | null;
   /** servers. */
   get servers(): readonly string[] | null;

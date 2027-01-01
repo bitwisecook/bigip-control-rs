@@ -1440,9 +1440,9 @@ export class Policy extends $kinds.KindObject<
   /** Behavioural enforcement. */
   get enableBehavioralEnforcement(): boolean | null;
   /** Maximum cookie header length. */
-  get maximumCookieHeaderLength(): string | null;
+  get maximumCookieHeaderLength(): $kinds.Word<"any"> | null;
   /** Maximum HTTP header length. */
-  get maximumHttpHeaderLength(): string | null;
+  get maximumHttpHeaderLength(): $kinds.Word<"any"> | null;
   /** Database protection. */
   get databaseProtectionEnabled(): boolean | null;
   /** Source of the user for database protection. */
@@ -1674,9 +1674,9 @@ export interface PolicyFields {
   /** Behavioural enforcement. */
   enableBehavioralEnforcement?: boolean;
   /** Maximum cookie header length. */
-  maximumCookieHeaderLength?: string;
+  maximumCookieHeaderLength?: $kinds.Word<"any">;
   /** Maximum HTTP header length. */
-  maximumHttpHeaderLength?: string;
+  maximumHttpHeaderLength?: $kinds.Word<"any">;
   /** Database protection. */
   databaseProtectionEnabled?: boolean;
   /** Source of the user for database protection. */

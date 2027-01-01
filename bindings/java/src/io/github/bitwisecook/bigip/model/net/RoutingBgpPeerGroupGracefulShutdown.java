@@ -39,7 +39,7 @@ public final class RoutingBgpPeerGroupGracefulShutdown extends TypedObject
     }
 
     /**
-     * mode.
+     * mode. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -50,7 +50,7 @@ public final class RoutingBgpPeerGroupGracefulShutdown extends TypedObject
     }
 
     /**
-     * timer.
+     * timer. Default: <code>60</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

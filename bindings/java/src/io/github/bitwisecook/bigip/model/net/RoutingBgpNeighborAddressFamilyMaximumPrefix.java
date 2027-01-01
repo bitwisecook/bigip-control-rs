@@ -39,18 +39,18 @@ public final class RoutingBgpNeighborAddressFamilyMaximumPrefix extends TypedObj
     }
 
     /**
-     * threshold.
+     * threshold. Default: <code>1</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> threshold() {
-        return readText("threshold");
+    public OptionalLong threshold() {
+        return readInteger("threshold");
     }
 
     /**
-     * value.
+     * value. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -61,7 +61,7 @@ public final class RoutingBgpNeighborAddressFamilyMaximumPrefix extends TypedObj
     }
 
     /**
-     * warning-only.
+     * warning-only. Default: <code>enabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

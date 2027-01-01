@@ -242,7 +242,7 @@ public final class Application extends TypedObject implements Named<Application>
     }
 
     /**
-     * predefined. Default: <code>no</code>.
+     * predefined. Default: <code>no</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

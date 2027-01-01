@@ -205,7 +205,7 @@ class AntiFraudEngineUpdate(Object):
         """current-version-create-datetime."""
     @property
     def download_available(self) -> str | None:
-        """download-available. Default: ``no``."""
+        """download-available. Default: ``no``. The device sets it."""
     @property
     def file(self) -> str | None:
         """file."""
@@ -226,7 +226,7 @@ class AntiFraudEngineUpdate(Object):
         """tm-partition."""
     @property
     def progress_status(self) -> str | None:
-        """progress-status. Default: ``none``."""
+        """progress-status. Default: ``none``. The device sets it."""
     @property
     def progress_status_datetime(self) -> datetime | None:
         """progress-status-datetime. Unit: seconds since 1970. The device sets it."""
@@ -2338,7 +2338,7 @@ class AntiFraudSignaturesUpdate(Object):
         """current-version-create-datetime."""
     @property
     def download_available(self) -> str | None:
-        """download-available. Default: ``no``."""
+        """download-available. Default: ``no``. The device sets it."""
     @property
     def file(self) -> str | None:
         """file."""
@@ -2359,7 +2359,7 @@ class AntiFraudSignaturesUpdate(Object):
         """tm-partition."""
     @property
     def progress_status(self) -> str | None:
-        """progress-status. Default: ``none``."""
+        """progress-status. Default: ``none``. The device sets it."""
     @property
     def progress_status_datetime(self) -> datetime | None:
         """progress-status-datetime. Unit: seconds since 1970. The device sets it."""
@@ -3889,7 +3889,7 @@ class DatasyncDeviceStats(Object):
         """rows-in-use."""
     @property
     def table(self) -> str | None:
-        """table. Default: ``error``."""
+        """table. Default: ``error``. The device sets it."""
 
 class DatasyncGlobalProfileRsaExp(Word):
     """The words of ``DatasyncGlobalProfile.rsa_exp``."""
@@ -3920,7 +3920,7 @@ class DatasyncGlobalProfile(Object):
         """Each link of the object with its state."""
     @property
     def activation_epoch(self) -> int | str | None:
-        """activation-epoch. Default: ``2147483647``."""
+        """activation-epoch. Default: ``auto``."""
     @property
     def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
@@ -3929,10 +3929,10 @@ class DatasyncGlobalProfile(Object):
         """create-timestamp. Default: ``0``."""
     @property
     def deactivation_epoch(self) -> int | str | None:
-        """deactivation-epoch. Default: ``2147483647``."""
+        """deactivation-epoch. Default: ``always-active``."""
     @property
     def grace_time(self) -> int | str | None:
-        """grace-time. Default: ``2147483647``."""
+        """grace-time. Default: ``default``."""
     @property
     def hash_alg(self) -> str | None:
         """hash-alg. Default: ``default``."""
@@ -3944,10 +3944,10 @@ class DatasyncGlobalProfile(Object):
         """master-key. Default: ``auto``."""
     @property
     def max_rows(self) -> int | str | None:
-        """max-rows. Default: ``2147483647``."""
+        """max-rows. Default: ``default``."""
     @property
     def min_rows(self) -> int | str | None:
-        """min-rows. Default: ``2147483647``."""
+        """min-rows. Default: ``default``."""
     @property
     def mode_of_op(self) -> str | None:
         """mode-of-op. Default: ``default``."""
@@ -3959,13 +3959,13 @@ class DatasyncGlobalProfile(Object):
         """tm-partition."""
     @property
     def regen_interval(self) -> int | str | None:
-        """regen-interval. Default: ``2147483647``."""
+        """regen-interval. Default: ``default``."""
     @property
     def regen_time_offset(self) -> int | str | None:
-        """regen-time-offset. Default: ``2147483647``."""
+        """regen-time-offset. Default: ``default``."""
     @property
     def rsa_bits(self) -> int | str | None:
-        """rsa-bits. Default: ``2147483647``."""
+        """rsa-bits. Default: ``default``."""
     @property
     def rsa_exp(self) -> DatasyncGlobalProfileRsaExp | None:
         """rsa-exp. Default: ``default``."""
@@ -12202,10 +12202,10 @@ class NatPolicyRuleDestination(Object):
         """port-lists."""
     @property
     def proxy_arp(self) -> bool | None:
-        """proxy-arp."""
+        """proxy-arp. Default: ``disabled``."""
     @property
     def route_advertisement(self) -> bool | None:
-        """route-advertisement."""
+        """route-advertisement. Default: ``disabled``."""
     @property
     def addresses(self) -> Mapping[str, NatPolicyRuleDestinationAddress]:
         """addresses."""
@@ -12288,13 +12288,13 @@ class NatPolicyRuleNextHop(Object):
         """Each link of the object with its state."""
     @property
     def gw(self) -> addresses.Address | None:
-        """gw."""
+        """gw. Default: ``any6``."""
     @property
     def pool(self) -> _ltm.Pool | None:
         """pool."""
     @property
     def type(self) -> NatPolicyRuleNextHopType | None:
-        """type."""
+        """type. Default: ``default``."""
     @property
     def vlan(self) -> _net.TunnelsTunnel | _net.Vlan | _net.VlanGroup | None:
         """vlan."""
@@ -12653,7 +12653,7 @@ class NatSourceTranslationPortBlockAllocation(Object):
         """zombie-timeout. Default: ``0``."""
     @property
     def periodic_refresh_log(self) -> int | None:
-        """periodic-refresh-log."""
+        """periodic-refresh-log. Default: ``0``."""
 
 class NatSourceTranslationPortLinks(ObjectLinks):
     """The state of each link of a ``security/nat/source-translation/ports``."""

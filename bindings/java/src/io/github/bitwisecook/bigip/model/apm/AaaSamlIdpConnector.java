@@ -12,7 +12,6 @@ import io.github.bitwisecook.bigip.model.Address;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
-import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
@@ -66,7 +65,7 @@ public final class AaaSamlIdpConnector extends TypedObject implements Named<AaaS
     }
 
     /**
-     * artifact-resolution-service-addr.
+     * artifact-resolution-service-addr. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -77,7 +76,7 @@ public final class AaaSamlIdpConnector extends TypedObject implements Named<AaaS
     }
 
     /**
-     * artifact-resolution-service-port.
+     * artifact-resolution-service-port. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -339,14 +338,14 @@ public final class AaaSamlIdpConnector extends TypedObject implements Named<AaaS
     }
 
     /**
-     * signature-type. Default: <code>rsa-sha1</code>.
+     * signature-type. Default: <code>rsa-sha256</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<ValueOrText<SignatureType>> signatureType() {
-        return readOpenWord("signature-type", SignatureType.values());
+    public Optional<String> signatureType() {
+        return readText("signature-type");
     }
 
     /**
@@ -449,28 +448,6 @@ public final class AaaSamlIdpConnector extends TypedObject implements Named<AaaS
         private final String text;
 
         IdentityLocation(String text) {
-            this.text = text;
-        }
-
-        @Override
-        public String text() {
-            return text;
-        }
-    }
-
-    /** The words of <code>signature-type</code>. */
-    public enum SignatureType implements Word {
-        /** <code>rsa-sha1</code>. */
-        RSA_SHA1("rsa-sha1"),
-        /** <code>rsa-sha384</code>. */
-        RSA_SHA384("rsa-sha384"),
-        /** <code>rsa-sha512</code>. */
-        RSA_SHA512("rsa-sha512"),
-        ;
-
-        private final String text;
-
-        SignatureType(String text) {
             this.text = text;
         }
 

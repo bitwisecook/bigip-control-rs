@@ -75,7 +75,7 @@ public final class CryptoCertValidatorOcsp extends TypedObject
     }
 
     /**
-     * cache-timeout. Default: <code>-1</code>.
+     * cache-timeout. Default: <code>indefinite</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -296,7 +296,7 @@ public final class CryptoCertValidatorOcsp extends TypedObject
     }
 
     /**
-     * strict-resp-cert-check. Default: <code>disabled</code>.
+     * strict-resp-cert-check. Default: <code>enabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

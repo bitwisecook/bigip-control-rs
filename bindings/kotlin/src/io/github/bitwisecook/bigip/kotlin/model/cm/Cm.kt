@@ -84,7 +84,7 @@ val Cert.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationS
 val Cert.cachePath: String?
     get() = cachePath().orElse(null)
 
-/** certificate-key-size. */
+/** certificate-key-size. The device sets it. */
 val Cert.certificateKeySize: Long?
     get() = certificateKeySize().orNull()
 
@@ -92,7 +92,7 @@ val Cert.certificateKeySize: Long?
 val Cert.certificateText: String?
     get() = certificateText().orElse(null)
 
-/** checksum. */
+/** checksum. The device sets it. */
 val Cert.checksum: String?
     get() = checksum().orElse(null)
 
@@ -108,15 +108,15 @@ val Cert.createdBy: io.github.bitwisecook.bigip.model.auth.User?
 val Cert.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
     get() = createdByLink().orElse(null)
 
-/** email. */
+/** email. The device sets it. */
 val Cert.email: String?
     get() = email().orElse(null)
 
-/** expiration-date. */
+/** expiration-date. The device sets it. */
 val Cert.expirationDate: Long?
     get() = expirationDate().orNull()
 
-/** expiration-string. */
+/** expiration-string. The device sets it. */
 val Cert.expirationString: String?
     get() = expirationString().orElse(null)
 
@@ -124,7 +124,7 @@ val Cert.expirationString: String?
 val Cert.fingerprint: String?
     get() = fingerprint().orElse(null)
 
-/** is-bundle. Default: `false`. */
+/** is-bundle. Default: `false`. The device sets it. */
 val Cert.isBundle: String?
     get() = isBundle().orElse(null)
 
@@ -132,11 +132,11 @@ val Cert.isBundle: String?
 val Cert.isDynamic: String?
     get() = isDynamic().orElse(null)
 
-/** issuer. */
+/** issuer. The device sets it. */
 val Cert.issuer: String?
     get() = issuer().orElse(null)
 
-/** key-type. Default: `rsa-private`. */
+/** key-type. Default: `rsa-private`. The device sets it. */
 val Cert.keyType: String?
     get() = keyType().orElse(null)
 
@@ -144,7 +144,7 @@ val Cert.keyType: String?
 val Cert.lastUpdateTime: Instant?
     get() = lastUpdateTime().orNull()
 
-/** mode. Default: `0`. */
+/** mode. Default: `0`. The device sets it. */
 val Cert.mode: Long?
     get() = mode().orNull()
 
@@ -156,15 +156,15 @@ val Cert.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
 val Cert.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
     get() = tmPartitionLink().orElse(null)
 
-/** revision. Default: `0`. */
+/** revision. Default: `0`. The device sets it. */
 val Cert.revision: Long?
     get() = revision().orNull()
 
-/** serial-number. */
+/** serial-number. The device sets it. */
 val Cert.serialNumber: String?
     get() = serialNumber().orElse(null)
 
-/** size. */
+/** size. The device sets it. */
 val Cert.size: Long?
     get() = size().orNull()
 
@@ -172,15 +172,15 @@ val Cert.size: Long?
 val Cert.sourcePath: String?
     get() = sourcePath().orElse(null)
 
-/** subject. */
+/** subject. The device sets it. */
 val Cert.subject: String?
     get() = subject().orElse(null)
 
-/** subject-alternative-name. */
+/** subject-alternative-name. The device sets it. */
 val Cert.subjectAlternativeName: String?
     get() = subjectAlternativeName().orElse(null)
 
-/** system-path. */
+/** system-path. The device sets it. */
 val Cert.systemPath: String?
     get() = systemPath().orElse(null)
 
@@ -192,7 +192,7 @@ val Cert.updatedBy: io.github.bitwisecook.bigip.model.auth.User?
 val Cert.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
     get() = updatedByLink().orElse(null)
 
-/** version. */
+/** version. The device sets it. */
 val Cert.version: Long?
     get() = version().orNull()
 
@@ -228,7 +228,7 @@ val DeviceObject.certLink: Link<Cert>?
 val DeviceObject.chassisId: String?
     get() = chassisId().orElse(null)
 
-/** chassis-type. Default: `individual`. */
+/** chassis-type. Default: `individual`. The device sets it. */
 val DeviceObject.chassisType: ValueOrText<DeviceObject.ChassisType>?
     get() = chassisType().orElse(null)
 
@@ -252,7 +252,7 @@ val DeviceObject.description: String?
 val DeviceObject.edition: String?
     get() = edition().orElse(null)
 
-/** failover-state. Default: `unknown`. */
+/** failover-state. Default: `unknown`. The device sets it. */
 val DeviceObject.failoverState: ValueOrText<DeviceObject.FailoverState>?
     get() = failoverState().orElse(null)
 
@@ -292,7 +292,7 @@ val DeviceObject.marketingName: String?
 val DeviceObject.mirrorIp: Address?
     get() = mirrorIp().orElse(null)
 
-/** mirror-secondary-ip. */
+/** mirror-secondary-ip. Default: `any6`. */
 val DeviceObject.mirrorSecondaryIp: Address?
     get() = mirrorSecondaryIp().orElse(null)
 
@@ -300,11 +300,11 @@ val DeviceObject.mirrorSecondaryIp: Address?
 val DeviceObject.multicastInterface: String?
     get() = multicastInterface().orElse(null)
 
-/** multicast-ip. */
+/** multicast-ip. Default: `any6`. */
 val DeviceObject.multicastIp: Address?
     get() = multicastIp().orElse(null)
 
-/** multicast-port. */
+/** multicast-port. Default: `0`. */
 val DeviceObject.multicastPort: Long?
     get() = multicastPort().orNull()
 
@@ -328,7 +328,7 @@ val DeviceObject.platformId: String?
 val DeviceObject.product: String?
     get() = product().orElse(null)
 
-/** self-device. Default: `false`. */
+/** self-device. Default: `false`. The device sets it. */
 val DeviceObject.selfDevice: ValueOrText<DeviceObject.SelfDevice>?
     get() = selfDevice().orElse(null)
 
@@ -432,7 +432,7 @@ val KeyObject.cachePath: String?
 val KeyObject.certificateText: String?
     get() = certificateText().orElse(null)
 
-/** checksum. */
+/** checksum. The device sets it. */
 val KeyObject.checksum: String?
     get() = checksum().orElse(null)
 
@@ -452,11 +452,11 @@ val KeyObject.createdByLink: Link<io.github.bitwisecook.bigip.model.auth.User>?
 val KeyObject.isDynamic: String?
     get() = isDynamic().orElse(null)
 
-/** key-size. */
+/** key-size. The device sets it. */
 val KeyObject.keySize: Long?
     get() = keySize().orNull()
 
-/** key-type. Default: `rsa-private`. */
+/** key-type. Default: `rsa-private`. The device sets it. */
 val KeyObject.keyType: ValueOrText<KeyObject.KeyType>?
     get() = keyType().orElse(null)
 
@@ -464,7 +464,7 @@ val KeyObject.keyType: ValueOrText<KeyObject.KeyType>?
 val KeyObject.lastUpdateTime: Instant?
     get() = lastUpdateTime().orNull()
 
-/** mode. Default: `0`. */
+/** mode. Default: `0`. The device sets it. */
 val KeyObject.mode: Long?
     get() = mode().orNull()
 
@@ -476,15 +476,15 @@ val KeyObject.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
 val KeyObject.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
     get() = tmPartitionLink().orElse(null)
 
-/** revision. Default: `0`. */
+/** revision. Default: `0`. The device sets it. */
 val KeyObject.revision: Long?
     get() = revision().orNull()
 
-/** security-type. Default: `normal`. */
+/** security-type. Default: `normal`. The device sets it. */
 val KeyObject.securityType: ValueOrText<KeyObject.SecurityType>?
     get() = securityType().orElse(null)
 
-/** size. */
+/** size. The device sets it. */
 val KeyObject.size: Long?
     get() = size().orNull()
 
@@ -492,7 +492,7 @@ val KeyObject.size: Long?
 val KeyObject.sourcePath: String?
     get() = sourcePath().orElse(null)
 
-/** system-path. */
+/** system-path. The device sets it. */
 val KeyObject.systemPath: String?
     get() = systemPath().orElse(null)
 
@@ -524,7 +524,7 @@ val TrafficGroup.appService: io.github.bitwisecook.bigip.model.sys.ApplicationSe
 val TrafficGroup.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
     get() = appServiceLink().orElse(null)
 
-/** auto-failback-enabled. */
+/** auto-failback-enabled. Default: `false`. */
 val TrafficGroup.autoFailbackEnabled: ValueOrText<TrafficGroup.AutoFailbackEnabled>?
     get() = autoFailbackEnabled().orElse(null)
 
@@ -556,7 +556,7 @@ val TrafficGroup.haGroupLink: Link<io.github.bitwisecook.bigip.model.sys.HaGroup
 val TrafficGroup.haLoadFactor: Long?
     get() = haLoadFactor().orNull()
 
-/** is-floating. Default: `true`. */
+/** is-floating. Default: `true`. The device sets it. */
 val TrafficGroup.isFloating: ValueOrText<TrafficGroup.IsFloating>?
     get() = isFloating().orElse(null)
 
@@ -572,7 +572,7 @@ val TrafficGroup.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
 val TrafficGroup.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
     get() = tmPartitionLink().orElse(null)
 
-/** unit-id. */
+/** unit-id. The device sets it. */
 val TrafficGroup.unitId: Long?
     get() = unitId().orNull()
 
@@ -676,7 +676,7 @@ val TrustDomain.sha1Fingerprint: String?
 val TrustDomain.signature: String?
     get() = signature().orElse(null)
 
-/** status. Default: `not-set`. */
+/** status. Default: `not-set`. The device sets it. */
 val TrustDomain.status: ValueOrText<TrustDomain.Status>?
     get() = status().orElse(null)
 

@@ -96,7 +96,7 @@ public final class Snatpool extends TypedObject implements Named<Snatpool> {
     }
 
     /**
-     * traffic-acceleration-status. Default: <code>none</code>.
+     * traffic-acceleration-status. Default: <code>none</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

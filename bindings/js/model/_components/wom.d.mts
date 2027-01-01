@@ -41,8 +41,6 @@ export type DeduplicationSpec<S extends $.Scope = $.Scope> = {
   readonly "codec"?: $.Value<S, "sdd-v2" | "sdd-v3">;
   /** description. */
   readonly "description"?: $.Value<S, string>;
-  /** dictionary-size. Default: `128`. */
-  readonly "dictionary-size"?: $.Value<S, number>;
   /** disk-cache-size. Default: `0`. */
   readonly "disk-cache-size"?: $.Value<S, number>;
   /** enabled. Default: `true`. */
@@ -229,8 +227,6 @@ export type RemoteEndpointSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** dedup-action. */
   readonly "dedup-action"?: $.Value<S, "none" | "cache-refresh">;
-  /** dedup-codec. Default: `sdd-v2`. */
-  readonly "dedup-codec"?: $.Value<S, $.Word<"sdd-v2" | "sdd-v3">>;
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** endpoint. Default: `enabled`. */

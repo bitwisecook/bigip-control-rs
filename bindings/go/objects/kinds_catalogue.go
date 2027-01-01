@@ -6,7 +6,7 @@
 package objects
 
 // Catalogue is the digest of the compiled catalogue of the types.
-const Catalogue = "sha256:1b5b9a86a4e1b522d5d55d9a57977f33aae9aa32498969edd176a6e7a372ee99"
+const Catalogue = "sha256:e1bf574ce8e04e30f3505751ee464f092da8e7544244a2d4cda9bf06ff29e38b"
 
 var types = map[string]func(node) Object{
 	"access/addressspace/discover":                                       wrap[AccessAddressspaceDiscover],
@@ -403,6 +403,7 @@ var types = map[string]func(node) Object{
 	"apm/policy/customization-source":                                       wrap[APMPolicyCustomizationSource],
 	"apm/policy/image-file":                                                 wrap[APMPolicyImageFile],
 	"apm/policy/policy-item":                                                wrap[APMPolicyPolicyItem],
+	"apm/policy/policy-item/agents":                                         wrap[APMPolicyPolicyItemAgent],
 	"apm/policy/policy-item/rules":                                          wrap[APMPolicyPolicyItemRule],
 	"apm/policy/psync-data":                                                 wrap[APMPolicyPsyncData],
 	"apm/policy/psync-data-file":                                            wrap[APMPolicyPsyncDataFile],
@@ -790,6 +791,7 @@ var types = map[string]func(node) Object{
 	"gtm/monitor/bigip":                                                wrap[GTMMonitorBigip],
 	"gtm/monitor/bigip-link":                                           wrap[GTMMonitorBigipLink],
 	"gtm/monitor/external":                                             wrap[GTMMonitorExternal],
+	"gtm/monitor/external/user-defined":                                wrap[GTMMonitorExternalUserDefined],
 	"gtm/monitor/firepass":                                             wrap[GTMMonitorFirepass],
 	"gtm/monitor/ftp":                                                  wrap[GTMMonitorFTP],
 	"gtm/monitor/gateway-icmp":                                         wrap[GTMMonitorGatewayICMP],
@@ -1073,6 +1075,7 @@ var types = map[string]func(node) Object{
 	"ltm/monitor/diameter":                                                     wrap[LTMMonitorDiameter],
 	"ltm/monitor/dns":                                                          wrap[LTMMonitorDNS],
 	"ltm/monitor/external":                                                     wrap[LTMMonitorExternal],
+	"ltm/monitor/external/user-defined":                                        wrap[LTMMonitorExternalUserDefined],
 	"ltm/monitor/firepass":                                                     wrap[LTMMonitorFirepass],
 	"ltm/monitor/ftp":                                                          wrap[LTMMonitorFTP],
 	"ltm/monitor/gateway-icmp":                                                 wrap[LTMMonitorGatewayICMP],
@@ -1103,6 +1106,8 @@ var types = map[string]func(node) Object{
 	"ltm/monitor/smtp":                                                         wrap[LTMMonitorSMTP],
 	"ltm/monitor/snmp-dca":                                                     wrap[LTMMonitorSNMPDca],
 	"ltm/monitor/snmp-dca-base":                                                wrap[LTMMonitorSNMPDcaBase],
+	"ltm/monitor/snmp-dca-base/user-defined":                                   wrap[LTMMonitorSNMPDcaBaseUserDefined],
+	"ltm/monitor/snmp-dca/user-defined":                                        wrap[LTMMonitorSNMPDcaUserDefined],
 	"ltm/monitor/soap":                                                         wrap[LTMMonitorSoap],
 	"ltm/monitor/tcp":                                                          wrap[LTMMonitorTCP],
 	"ltm/monitor/tcp-echo":                                                     wrap[LTMMonitorTCPEcho],

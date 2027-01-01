@@ -3006,13 +3006,13 @@ extension Asm {
         }
 
         /// maximum-total-length-of-g-w-t-data.
-        public var maximumTotalLengthOfGWTData: Swift.Int? {
-            get throws(BigipErrors.BigipError) { try _integer("maximum-total-length-of-g-w-t-data") }
+        public var maximumTotalLengthOfGWTData: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("maximum-total-length-of-g-w-t-data") }
         }
 
         /// maximum-value-length.
-        public var maximumValueLength: Swift.Int? {
-            get throws(BigipErrors.BigipError) { try _integer("maximum-value-length") }
+        public var maximumValueLength: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("maximum-value-length") }
         }
 
         /// tolerate-g-w-t-parsing-warnings.

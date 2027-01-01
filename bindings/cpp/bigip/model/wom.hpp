@@ -138,7 +138,7 @@ class Deduplication : public ::bigip::model::Typed<Deduplication> {
     }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** dictionary-size. Default: `128`. */
+    /** dictionary-size. Default: `128`. The device sets it. */
     ::std::optional<::std::int64_t> dictionary_size() const { return integer_("dictionary-size"); }
     /** disabled. Default: `true`. */
     ::std::optional<bool> disabled() const { return flag_("disabled"); }
@@ -562,7 +562,7 @@ class RemoteEndpoint : public ::bigip::model::Typed<RemoteEndpoint> {
     ::std::optional<::bigip::model::Word<RemoteEndpointDedupAction>> dedup_action() const {
         return word_<RemoteEndpointDedupAction>("dedup-action");
     }
-    /** dedup-codec. Default: `sdd-v2`. */
+    /** dedup-codec. Default: `sdd-v2`. The device sets it. */
     ::std::optional<::bigip::model::Word<RemoteEndpointDedupCodec>> dedup_codec() const {
         return word_<RemoteEndpointDedupCodec>("dedup-codec");
     }

@@ -1051,7 +1051,7 @@ public final class Virtual extends TypedObject implements Named<Virtual> {
     }
 
     /**
-     * auto-discovery.
+     * auto-discovery. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

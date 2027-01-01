@@ -306,7 +306,7 @@ public final class SsoSamlSpConnector extends TypedObject implements Named<SsoSa
     }
 
     /**
-     * signature-type. Default: <code>rsa-sha1</code>.
+     * signature-type. Default: <code>rsa-sha256</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

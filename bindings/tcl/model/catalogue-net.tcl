@@ -213,17 +213,17 @@
         force_gigabit_fiber {force-gigabit-fiber switch 1 {} {enabled disabled} 1 {}}
         forward_error_correction {forward-error-correction words 1 {} {enabled disabled not-supported} 0 {}}
         if_alias {if-alias text 1 {} {} 0 {}}
-        if_index {if-index integer 1 {} {} 0 {}}
+        if_index {if-index integer 0 {} {} 0 {}}
         lldp_admin {lldp-admin words 1 {} {disable rxonly txonly txrx} 1 {}}
         lldp_tlvmap {lldp-tlvmap integer 1 {} {} 0 {}}
-        mac_address {mac-address text 1 {} {} 0 {}}
+        mac_address {mac-address text 0 {} {} 0 {}}
         media {media text 1 {} {auto no-phy} 0 {}}
-        media_active {media-active text 1 {} {} 0 {}}
+        media_active {media-active text 0 {} {} 0 {}}
         media_fixed {media-fixed words 1 {} {auto no-phy} 0 {}}
-        media_max {media-max text 1 {} {} 0 {}}
+        media_max {media-max text 0 {} {} 0 {}}
         media_sfp {media-sfp words 1 {} {auto none no-phy} 0 {}}
         module_description {module-description text 1 {} {} 0 {}}
-        mtu {mtu integer 1 {} {} 0 {}}
+        mtu {mtu integer 0 {} {} 0 {}}
         port_fwd_mode {port-fwd-mode words 1 {} {l3 passive virtual-wire} 1 {}}
         prefer_port {prefer-port words 1 {} {fixed sfp} 1 {}}
         qinq_ethertype {qinq-ethertype text 1 {} {} 0 {}}
@@ -937,7 +937,7 @@
         route_domain {route-domain link 1 net/route-domain {} 0 {}}
     }}
     RoutingAccessListEntry {read {
-        action {action text 1 {} {} 0 {}}
+        action {action words 1 {} {deny permit} 0 {}}
         destination {destination address 1 {} {} 0 {}}
         exact_match {exact-match switch 1 {} {enabled disabled} 1 {}}
         source {source address 1 {} {} 0 {}}
@@ -949,7 +949,7 @@
         route_domain {route-domain link 1 net/route-domain {} 0 {}}
     }}
     RoutingAsPathEntry {read {
-        action {action text 1 {} permit 0 {}}
+        action {action words 1 {} {deny permit} 0 {}}
         regex {regex text 1 {} {} 0 {}}
     }}
     RoutingBfd {read {
@@ -1077,7 +1077,7 @@
         ebgp_multihop {ebgp-multihop integer 1 {} {} 0 {}}
         enabled {enabled switch 1 {} {true false} 1 {}}
         enforce_multihop {enforce-multihop switch 1 {} {enabled disabled} 1 {}}
-        fall_over {fall-over text 1 {} {} 0 {}}
+        fall_over {fall-over words 1 {} {bfd bfd-multihop none} 0 {}}
         hold_time {hold-time integer 1 {} {} 0 {}}
         keep_alive {keep-alive integer 1 {} {} 0 {}}
         local_as {local-as integer 1 {} {} 0 {}}
@@ -1096,15 +1096,16 @@
     }}
     RoutingBgpNeighborAddressFamily {read {
         activate {activate switch 1 {} {enabled disabled} 1 {}}
-        allow_as_in {allow-as-in text 1 {} {} 0 {}}
+        allow_as_in {allow-as-in integer 1 {} {} 0 {}}
         as_override {as-override switch 1 {} {enabled disabled} 1 {}}
         next_hop_self {next-hop-self switch 1 {} {enabled disabled} 1 {}}
         remove_private_as {remove-private-as switch 1 {} {enabled disabled} 1 {}}
         route_reflector_client {route-reflector-client switch 1 {} {enabled disabled} 1 {}}
         route_server_client {route-server-client switch 1 {} {enabled disabled} 1 {}}
+        send_community {send-community words 1 {} {both extended none standard} 0 {}}
         soft_reconfiguration_inbound {soft-reconfiguration-inbound switch 1 {} {enabled disabled} 1 {}}
         unsuppress_map {unsuppress-map link 1 net/routing/route-map {} 0 {}}
-        weight {weight text 1 {} {} 0 {}}
+        weight {weight integer 1 {} {} 0 {}}
         attribute_unchanged {attribute-unchanged block 0 net/routing/bgp/neighbor/address-family/attribute-unchanged {} 0 {}}
         capability {capability block 0 net/routing/bgp/neighbor/address-family/capability {} 0 {}}
         default_originate {default-originate block 0 net/routing/bgp/neighbor/address-family/default-originate {} 0 {}}
@@ -1124,7 +1125,7 @@
         orf {orf block 0 net/routing/bgp/neighbor/address-family/capability/orf {} 0 {}}
     }}
     RoutingBgpNeighborAddressFamilyCapabilityOrf {read {
-        prefix_list {prefix-list text 1 {} {} 0 {}}
+        prefix_list {prefix-list words 1 {} {both disabled receive send} 0 {}}
     }}
     RoutingBgpNeighborAddressFamilyDefaultOriginate {read {
         route_map {route-map link 1 net/routing/route-map {} 0 {}}
@@ -1135,11 +1136,11 @@
         out {out link 1 net/routing/access-list {} 0 {}}
     }}
     RoutingBgpNeighborAddressFamilyFilterList {read {
-        in {in text 1 {} {} 0 {}}
-        out {out text 1 {} {} 0 {}}
+        in {in link 1 net/routing/access-list {} 0 {}}
+        out {out link 1 net/routing/access-list {} 0 {}}
     }}
     RoutingBgpNeighborAddressFamilyMaximumPrefix {read {
-        threshold {threshold text 1 {} {} 0 {}}
+        threshold {threshold integer 1 {} {} 0 {}}
         value {value integer 1 {} {} 0 {}}
         warning_only {warning-only switch 1 {} {enabled disabled} 1 {}}
     }}
@@ -1195,15 +1196,16 @@
     }}
     RoutingBgpPeerGroupAddressFamily {read {
         activate {activate switch 1 {} {enabled disabled} 1 {}}
-        allow_as_in {allow-as-in text 1 {} {} 0 {}}
+        allow_as_in {allow-as-in integer 1 {} {} 0 {}}
         as_override {as-override switch 1 {} {enabled disabled} 1 {}}
         next_hop_self {next-hop-self switch 1 {} {enabled disabled} 1 {}}
         remove_private_as {remove-private-as switch 1 {} {enabled disabled} 1 {}}
         route_reflector_client {route-reflector-client switch 1 {} {enabled disabled} 1 {}}
         route_server_client {route-server-client switch 1 {} {enabled disabled} 1 {}}
+        send_community {send-community words 1 {} {both extended none standard} 0 {}}
         soft_reconfiguration_inbound {soft-reconfiguration-inbound switch 1 {} {enabled disabled} 1 {}}
         unsuppress_map {unsuppress-map link 1 net/routing/route-map {} 0 {}}
-        weight {weight text 1 {} {} 0 {}}
+        weight {weight integer 1 {} {} 0 {}}
         attribute_unchanged {attribute-unchanged block 0 net/routing/bgp/peer-group/address-family/attribute-unchanged {} 0 {}}
         capability {capability block 0 net/routing/bgp/peer-group/address-family/capability {} 0 {}}
         default_originate {default-originate block 0 net/routing/bgp/peer-group/address-family/default-originate {} 0 {}}
@@ -1223,7 +1225,7 @@
         orf {orf block 0 net/routing/bgp/peer-group/address-family/capability/orf {} 0 {}}
     }}
     RoutingBgpPeerGroupAddressFamilyCapabilityOrf {read {
-        prefix_list {prefix-list text 1 {} {} 0 {}}
+        prefix_list {prefix-list words 1 {} {both disabled receive send} 0 {}}
     }}
     RoutingBgpPeerGroupAddressFamilyDefaultOriginate {read {
         route_map {route-map link 1 net/routing/route-map {} 0 {}}
@@ -1234,11 +1236,11 @@
         out {out link 1 net/routing/access-list {} 0 {}}
     }}
     RoutingBgpPeerGroupAddressFamilyFilterList {read {
-        in {in text 1 {} {} 0 {}}
-        out {out text 1 {} {} 0 {}}
+        in {in link 1 net/routing/access-list {} 0 {}}
+        out {out link 1 net/routing/access-list {} 0 {}}
     }}
     RoutingBgpPeerGroupAddressFamilyMaximumPrefix {read {
-        threshold {threshold text 1 {} {} 0 {}}
+        threshold {threshold integer 1 {} {} 0 {}}
         value {value integer 1 {} {} 0 {}}
         warning_only {warning-only switch 1 {} {enabled disabled} 1 {}}
     }}
@@ -1271,7 +1273,8 @@
         type {type words 1 {} {expanded standard} 0 {}}
     }}
     RoutingCommunityListEntry {read {
-        action {action text 1 {} {} 0 {}}
+        action {action words 1 {} {deny permit} 0 {}}
+        community {community texts 1 {} {} 0 {}}
         regex {regex text 1 {} {} 0 {}}
     }}
     RoutingDebug {read {
@@ -1289,7 +1292,7 @@
         type {type words 1 {} {expanded standard} 0 {}}
     }}
     RoutingExtcommunityListEntry {read {
-        action {action text 1 {} {} 0 {}}
+        action {action words 1 {} {deny permit} 0 {}}
         regex {regex text 1 {} {} 0 {}}
         rt {rt text 1 {} {} 0 {}}
         soo {soo text 1 {} {} 0 {}}
@@ -1301,7 +1304,7 @@
         route_domain {route-domain link 1 net/route-domain {} 0 {}}
     }}
     RoutingPrefixListEntry {read {
-        action {action text 1 {} {} 0 {}}
+        action {action words 1 {} {deny permit} 0 {}}
         prefix {prefix address 1 {} {} 0 {}}
         prefix_len_range {prefix-len-range text 1 {} {} 0 {}}
     }}
@@ -1338,16 +1341,16 @@
         route_domain {route-domain link 1 net/route-domain {} 0 {}}
     }}
     RoutingRouteMapEntry {read {
-        action {action text 1 {} {} 0 {}}
+        action {action words 1 {} {deny permit} 0 {}}
         match {match block 0 net/routing/route-map/entries/match {} 0 {}}
         set {set block 0 net/routing/route-map/entries/set {} 0 {}}
     }}
     RoutingRouteMapEntryMatch {read {
         as_path {as-path link 1 net/routing/as-path {} 0 {}}
-        metric {metric integer 1 {} {} 0 {}}
+        metric {metric integer-or-word 1 {} unset 0 {}}
         origin {origin words 1 {} {egp igp incomplete none} 0 {}}
         route_type {route-type words 1 {} {external-type-1 external-type-2 none} 0 {}}
-        tag {tag integer 1 {} {} 0 {}}
+        tag {tag integer-or-word 1 {} unset 0 {}}
         vlan {vlan link 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
         community {community block 0 net/routing/route-map/entries/match/community {} 0 {}}
         extcommunity {extcommunity block 0 net/routing/route-map/entries/match/extcommunity {} 0 {}}
@@ -1355,11 +1358,11 @@
         ipv6 {ipv6 block 0 net/routing/route-map/entries/match/ipv6 {} 0 {}}
     }}
     RoutingRouteMapEntryMatchCommunity {read {
-        exact_match {exact-match text 1 {} {} 0 {}}
+        exact_match {exact-match words 1 {} {false true unset} 0 {}}
         list {list link 1 net/routing/community-list {} 0 {}}
     }}
     RoutingRouteMapEntryMatchExtcommunity {read {
-        exact_match {exact-match text 1 {} {} 0 {}}
+        exact_match {exact-match words 1 {} {false true unset} 0 {}}
         list {list link 1 net/routing/extcommunity-list {} 0 {}}
     }}
     RoutingRouteMapEntryMatchIpv4 {read {
@@ -1396,13 +1399,13 @@
     }}
     RoutingRouteMapEntrySet {read {
         as_path_prepend {as-path-prepend integer 1 {} {} 0 {}}
-        atomic_aggregate {atomic-aggregate text 1 {} {} 0 {}}
+        atomic_aggregate {atomic-aggregate words 1 {} {false true unset} 0 {}}
         level {level words 1 {} {level-1 level-1-2 level-2 none} 0 {}}
-        local_preference {local-preference integer 1 {} {} 0 {}}
+        local_preference {local-preference integer-or-word 1 {} unset 0 {}}
         origin {origin words 1 {} {egp igp incomplete none} 0 {}}
         originator_id {originator-id address 1 {} {} 0 {}}
-        tag {tag integer 1 {} {} 0 {}}
-        weight {weight integer 1 {} {} 0 {}}
+        tag {tag integer-or-word 1 {} unset 0 {}}
+        weight {weight integer-or-word 1 {} unset 0 {}}
         aggregator {aggregator block 0 net/routing/route-map/entries/set/aggregator {} 0 {}}
         community {community block 0 net/routing/route-map/entries/set/community {} 0 {}}
         dampening {dampening block 0 net/routing/route-map/entries/set/dampening {} 0 {}}
@@ -1413,12 +1416,13 @@
     }}
     RoutingRouteMapEntrySetAggregator {read {
         address {address address 1 {} {} 0 {}}
-        as {as integer 1 {} {} 0 {}}
+        as {as integer-or-word 1 {} unset 0 {}}
     }}
     RoutingRouteMapEntrySetCommunity {read {
-        additive {additive text 1 {} {} 0 {}}
-        exact_set {exact-set text 1 {} {} 0 {}}
-        value {value text 1 {} {} 0 {}}
+        additive {additive words 1 {} {false true unset} 0 {}}
+        exact_set {exact-set words 1 {} {false true unset} 0 {}}
+        list {list link 1 net/routing/community-list {} 0 {}}
+        value {value texts 1 {} {} 0 {}}
     }}
     RoutingRouteMapEntrySetDampening {read {
         reachability_half_life {reachability-half-life integer 1 {} {} 0 {}}
@@ -1428,8 +1432,8 @@
         unreachability_half_life {unreachability-half-life integer 1 {} {} 0 {}}
     }}
     RoutingRouteMapEntrySetExtcommunity {read {
-        rt {rt text 1 {} {} 0 {}}
-        soo {soo text 1 {} {} 0 {}}
+        rt {rt texts 1 {} {} 0 {}}
+        soo {soo texts 1 {} {} 0 {}}
     }}
     RoutingRouteMapEntrySetIp {read {
         next_hop {next-hop block 0 net/routing/route-map/entries/set/ip/next-hop {} 0 {}}
@@ -1455,14 +1459,14 @@
         address_source {address-source words 1 {} {from-management from-user} 1 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        floating {floating text 1 {} disabled 0 {}}
+        floating {floating text 0 {} disabled 0 {}}
         fw_enforced_policy {fw-enforced-policy link 1 security/firewall/policy {} 0 {}}
         fw_staged_policy {fw-staged-policy link 1 security/firewall/policy {} 0 {}}
-        inherited_traffic_group {inherited-traffic-group text 1 {} false 0 {}}
+        inherited_traffic_group {inherited-traffic-group text 0 {} false 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         service_policy {service-policy link 1 net/service-policy {} 0 {}}
         traffic_group {traffic-group link 1 cm/traffic-group {} 0 {}}
-        unit {unit integer 1 {} {} 0 {}}
+        unit {unit integer 0 {} {} 0 {}}
         vlan {vlan link 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
         fw_active {fw-active text 0 {} {} 0 {}}
         fw_enforced_policy_rules {fw-enforced-policy-rules text 1 {} {} 0 {}}
@@ -1844,21 +1848,21 @@
     Trunk {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         bandwidth {bandwidth integer 1 {} {} 0 {}}
-        cfg_mbr_count {cfg-mbr-count integer 1 {} {} 0 {}}
+        cfg_mbr_count {cfg-mbr-count integer 0 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
         distribution_hash {distribution-hash words 1 {} {dst-mac src-dst-ipport src-dst-mac} 1 {}}
-        id {id integer 1 {} {} 0 {}}
+        id {id integer 0 {} {} 0 {}}
         lacp {lacp switch 1 {} {enabled disabled} 1 {}}
         lacp_mode {lacp-mode words 1 {} {active passive} 1 {}}
         lacp_timeout {lacp-timeout words 1 {} {short long} 1 {}}
         link_select_policy {link-select-policy words 1 {} {auto maximum-bandwidth} 1 {}}
         mac_address {mac-address text 1 {} {} 0 {}}
-        media {media text 1 {} {} 0 {}}
+        media {media text 0 {} {} 0 {}}
         qinq_ethertype {qinq-ethertype text 1 {} {} 0 {}}
         stp {stp switch 1 {} {enabled disabled} 1 {}}
         stp_reset {stp-reset flag 1 {} {} 0 {}}
         type {type text 1 {} {} 0 {}}
-        working_mbr_count {working-mbr-count integer 1 {} {} 0 {}}
+        working_mbr_count {working-mbr-count integer 0 {} {} 0 {}}
         interfaces {interfaces links 1 net/interface {} 0 {}}
     }}
     TunnelsEndpoint {read {
@@ -1964,7 +1968,7 @@
         auto_lasthop {auto-lasthop words 1 {} {default enabled disabled} 1 {}}
         description {description text 1 {} {} 0 {}}
         idle_timeout {idle-timeout integer 1 {} {} 0 {}}
-        if_index {if-index integer 1 {} {} 0 {}}
+        if_index {if-index integer 0 {} {} 0 {}}
         key {key integer 1 {} {} 0 {}}
         local_address {local-address address 1 {} any6 0 {}}
         mode {mode words 1 {} {bidirectional inbound outbound} 1 {}}
@@ -2018,7 +2022,7 @@
         failsafe_action {failsafe-action words 1 {} {failover failover-restart-tm reboot restart-all} 1 {}}
         failsafe_timeout {failsafe-timeout integer 1 {} {} 0 {}}
         hardware_syncookie {hardware-syncookie switch 1 {} {enabled disabled} 1 {}}
-        if_index {if-index integer 1 {} {} 0 {}}
+        if_index {if-index integer 0 {} {} 0 {}}
         learning {learning words 1 {} {disable-drop disable-forward enable-forward} 1 {}}
         mtu {mtu integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
@@ -2028,7 +2032,7 @@
         tag {tag integer-or-word 1 {} 4096 0 {}}
         interfaces {interfaces parts 1 net/vlan/interfaces {} 0 {}}
         dag_adjustment {dag-adjustment words 1 {} {none bit-roll xor-5mid-xor-5low nibble-roll} 1 {}}
-        fwd_mode {fwd-mode words 1 {} {l3 passive virtual-wire none} 1 {}}
+        fwd_mode {fwd-mode words 0 {} {l3 passive virtual-wire none} 1 {}}
         ipv6_prefix_len {ipv6-prefix-len integer 1 {} {} 0 {}}
         nti {nti integer 1 {} {} 0 {}}
         sflow {sflow block 0 net/vlan/sflow {} 0 {}}
@@ -2042,7 +2046,7 @@
         bridge_multicast {bridge-multicast switch 1 {} {enabled disabled} 1 {}}
         bridge_traffic {bridge-traffic switch 1 {} {enabled disabled} 1 {}}
         description {description text 1 {} {} 0 {}}
-        if_index {if-index integer 1 {} {} 0 {}}
+        if_index {if-index integer 0 {} {} 0 {}}
         migration_keepalive {migration-keepalive switch 1 {} {enabled disabled} 1 {}}
         mode {mode words 1 {} {opaque translucent transparent virtual-wire} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}

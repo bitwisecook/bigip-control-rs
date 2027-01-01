@@ -40,7 +40,7 @@ public final class ProfileConnectivityClientPolicyAndroidEp extends TypedObject
     }
 
     /**
-     * device-lock-method.
+     * device-lock-method. Default: <code>numeric</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -51,7 +51,7 @@ public final class ProfileConnectivityClientPolicyAndroidEp extends TypedObject
     }
 
     /**
-     * enable-mobilesafe.
+     * enable-mobilesafe. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -62,7 +62,7 @@ public final class ProfileConnectivityClientPolicyAndroidEp extends TypedObject
     }
 
     /**
-     * enforce-device-lock.
+     * enforce-device-lock. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -73,7 +73,7 @@ public final class ProfileConnectivityClientPolicyAndroidEp extends TypedObject
     }
 
     /**
-     * enforce-logon-mode.
+     * enforce-logon-mode. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -84,7 +84,7 @@ public final class ProfileConnectivityClientPolicyAndroidEp extends TypedObject
     }
 
     /**
-     * logon-mode.
+     * logon-mode. Default: <code>native</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -95,7 +95,7 @@ public final class ProfileConnectivityClientPolicyAndroidEp extends TypedObject
     }
 
     /**
-     * max-inactivity-time.
+     * max-inactivity-time. Default: <code>5</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -106,7 +106,7 @@ public final class ProfileConnectivityClientPolicyAndroidEp extends TypedObject
     }
 
     /**
-     * min-passcode-length.
+     * min-passcode-length. Default: <code>4</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -128,7 +128,7 @@ public final class ProfileConnectivityClientPolicyAndroidEp extends TypedObject
     }
 
     /**
-     * save-password.
+     * save-password. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -139,7 +139,7 @@ public final class ProfileConnectivityClientPolicyAndroidEp extends TypedObject
     }
 
     /**
-     * save-password-method.
+     * save-password-method. Default: <code>disk</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -150,7 +150,7 @@ public final class ProfileConnectivityClientPolicyAndroidEp extends TypedObject
     }
 
     /**
-     * save-password-timeout.
+     * save-password-timeout. Default: <code>240</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

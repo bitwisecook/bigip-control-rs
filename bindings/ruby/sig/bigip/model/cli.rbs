@@ -115,7 +115,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # idle-timeout. Default: <tt>0</tt>.
+        # idle-timeout. Default: <tt>disabled</tt>.
         def idle_timeout: () -> (Integer | :disabled | String)?
 
         # scf-backup-number.

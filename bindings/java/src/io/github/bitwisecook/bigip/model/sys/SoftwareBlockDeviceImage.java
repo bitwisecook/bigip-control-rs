@@ -94,7 +94,7 @@ public final class SoftwareBlockDeviceImage extends TypedObject
     }
 
     /**
-     * device-agent. Default: <code>not-a-block-device</code>.
+     * device-agent. Default: <code>not-a-block-device</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

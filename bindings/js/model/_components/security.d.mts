@@ -54,8 +54,6 @@ export type AnalyticsSettingsUses<S extends $.Scope = $.Scope> = {
 export type AntiFraudEngineUpdateSpec<S extends $.Scope = $.Scope> = {
   /** current-version-create-datetime. */
   readonly "current-version-create-datetime"?: $.Value<S, string>;
-  /** download-available. Default: `no`. */
-  readonly "download-available"?: $.Value<S, string>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** message. */
@@ -64,8 +62,6 @@ export type AntiFraudEngineUpdateSpec<S extends $.Scope = $.Scope> = {
   readonly "tm-name"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
-  /** progress-status. Default: `none`. */
-  readonly "progress-status"?: $.Value<S, string>;
   /** readme. */
   readonly "readme"?: $.Value<S, string>;
 };
@@ -157,8 +153,6 @@ export type AntiFraudProfileUses<S extends $.Scope = $.Scope> = {
 export type AntiFraudSignaturesUpdateSpec<S extends $.Scope = $.Scope> = {
   /** current-version-create-datetime. */
   readonly "current-version-create-datetime"?: $.Value<S, string>;
-  /** download-available. Default: `no`. */
-  readonly "download-available"?: $.Value<S, string>;
   /** file. */
   readonly "file"?: $.Value<S, string>;
   /** message. */
@@ -167,8 +161,6 @@ export type AntiFraudSignaturesUpdateSpec<S extends $.Scope = $.Scope> = {
   readonly "tm-name"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
-  /** progress-status. Default: `none`. */
-  readonly "progress-status"?: $.Value<S, string>;
   /** readme. */
   readonly "readme"?: $.Value<S, string>;
   /** update-automatically. Default: `disabled`. */
@@ -566,8 +558,6 @@ export type DatasyncDeviceStatsSpec<S extends $.Scope = $.Scope> = {
   readonly "rows-available"?: $.Value<S, number>;
   /** rows-in-use. */
   readonly "rows-in-use"?: $.Value<S, number>;
-  /** table. Default: `error`. */
-  readonly "table"?: $.Value<S, string>;
 };
 
 /** The components that a component of the kind `security/datasync/device-stats` uses. */
@@ -578,18 +568,18 @@ export type DatasyncDeviceStatsUses<S extends $.Scope = $.Scope> = {
 
 /** The fields of a component of the kind `security/datasync/global-profile`. */
 export type DatasyncGlobalProfileSpec<S extends $.Scope = $.Scope> = {
-  /** activation-epoch. Default: `2147483647`. */
+  /** activation-epoch. Default: `auto`. */
   readonly "activation-epoch"?: $.Value<S, number | "auto">;
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** create-timestamp. Default: `0`. */
   readonly "create-timestamp"?: $.Value<S, number>;
-  /** deactivation-epoch. Default: `2147483647`. */
+  /** deactivation-epoch. Default: `always-active`. */
   readonly "deactivation-epoch"?: $.Value<
     S,
     number | "deactivated" | "always-active"
   >;
-  /** grace-time. Default: `2147483647`. */
+  /** grace-time. Default: `default`. */
   readonly "grace-time"?: $.Value<S, number | "default">;
   /** hash-alg. Default: `default`. */
   readonly "hash-alg"?: $.Value<S, string>;
@@ -597,9 +587,9 @@ export type DatasyncGlobalProfileSpec<S extends $.Scope = $.Scope> = {
   readonly "mac-alg"?: $.Value<S, string>;
   /** master-key. Default: `auto`. */
   readonly "master-key"?: $.Secret;
-  /** max-rows. Default: `2147483647`. */
+  /** max-rows. Default: `default`. */
   readonly "max-rows"?: $.Value<S, number | "default">;
-  /** min-rows. Default: `2147483647`. */
+  /** min-rows. Default: `default`. */
   readonly "min-rows"?: $.Value<S, number | "default">;
   /** mode-of-op. Default: `default`. */
   readonly "mode-of-op"?: $.Value<S, string>;
@@ -607,11 +597,11 @@ export type DatasyncGlobalProfileSpec<S extends $.Scope = $.Scope> = {
   readonly "params"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
-  /** regen-interval. Default: `2147483647`. */
+  /** regen-interval. Default: `default`. */
   readonly "regen-interval"?: $.Value<S, number | "default" | "none">;
-  /** regen-time-offset. Default: `2147483647`. */
+  /** regen-time-offset. Default: `default`. */
   readonly "regen-time-offset"?: $.Value<S, number | "default">;
-  /** rsa-bits. Default: `2147483647`. */
+  /** rsa-bits. Default: `default`. */
   readonly "rsa-bits"?: $.Value<S, number | "default" | "none">;
   /** rsa-exp. Default: `default`. */
   readonly "rsa-exp"?: $.Value<S, "none" | "rsa-3" | "rsa-f4" | "default">;

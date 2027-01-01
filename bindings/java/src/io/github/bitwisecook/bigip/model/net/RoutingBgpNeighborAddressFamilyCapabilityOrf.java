@@ -10,6 +10,8 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -38,13 +40,37 @@ public final class RoutingBgpNeighborAddressFamilyCapabilityOrf extends TypedObj
     }
 
     /**
-     * prefix-list.
+     * prefix-list. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> prefixList() {
-        return readText("prefix-list");
+    public Optional<ValueOrText<PrefixList>> prefixList() {
+        return readOpenWord("prefix-list", PrefixList.values());
+    }
+
+    /** The words of <code>prefix-list</code>. */
+    public enum PrefixList implements Word {
+        /** <code>both</code>. */
+        BOTH("both"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>receive</code>. */
+        RECEIVE("receive"),
+        /** <code>send</code>. */
+        SEND("send"),
+        ;
+
+        private final String text;
+
+        PrefixList(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -217,6 +217,7 @@ public enum Apm {
         PolicyCustomizationSource.self,
         PolicyImageFile.self,
         PolicyPolicyItem.self,
+        PolicyPolicyItemAgent.self,
         PolicyPolicyItemRule.self,
         PolicyPsyncData.self,
         PolicyPsyncDataFile.self,
@@ -676,7 +677,7 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
-        /// ip.
+        /// ip. Default: `any6`.
         public var ip: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("ip") }
         }
@@ -3485,12 +3486,12 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("nas-identifier") }
         }
 
-        /// nas-ip-address.
+        /// nas-ip-address. Default: `any6`.
         public var nasIpAddress: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("nas-ip-address") }
         }
 
-        /// nas-ipv6-address.
+        /// nas-ipv6-address. Default: `any6`.
         public var nasIpv6Address: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("nas-ipv6-address") }
         }
@@ -4253,12 +4254,12 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
-        /// artifact-resolution-service-addr.
+        /// artifact-resolution-service-addr. Default: `any6`.
         public var artifactResolutionServiceAddr: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("artifact-resolution-service-addr") }
         }
 
-        /// artifact-resolution-service-port.
+        /// artifact-resolution-service-port. Default: `0`.
         public var artifactResolutionServicePort: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("artifact-resolution-service-port") }
         }
@@ -4373,9 +4374,9 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _flag("sign-artifact-resolution-rq") }
         }
 
-        /// signature-type. Default: `rsa-sha1`.
-        public var signatureType: SignatureType? {
-            get throws(BigipErrors.BigipError) { try _word("signature-type") }
+        /// signature-type. Default: `rsa-sha256`.
+        public var signatureType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("signature-type") }
         }
 
         /// single-logout-binding. Default: `http-post`.
@@ -4439,40 +4440,6 @@ extension Apm {
                 switch self {
                 case .attribute: "attribute"
                 case .subject: "subject"
-                case .unrecognised(let text): text
-                }
-            }
-
-            public var isKnown: Swift.Bool {
-                if case .unrecognised = self { false } else { true }
-            }
-        }
-
-        /// The words of `signature-type`.
-        public enum SignatureType: BigipModel.Word {
-            /// `rsa-sha1`
-            case rsaSha1
-            /// `rsa-sha384`
-            case rsaSha384
-            /// `rsa-sha512`
-            case rsaSha512
-            /// A word that this version does not know.
-            case unrecognised(Swift.String)
-
-            public init(_ text: Swift.String) {
-                switch text {
-                case "rsa-sha1": self = .rsaSha1
-                case "rsa-sha384": self = .rsaSha384
-                case "rsa-sha512": self = .rsaSha512
-                default: self = .unrecognised(text)
-                }
-            }
-
-            public var text: Swift.String {
-                switch self {
-                case .rsaSha1: "rsa-sha1"
-                case .rsaSha384: "rsa-sha384"
-                case .rsaSha512: "rsa-sha512"
                 case .unrecognised(let text): text
                 }
             }
@@ -11924,6 +11891,11 @@ extension Apm {
         public var rateLimitingConfigLink: BigipModel.Link<BigipModel.ApiProtection.RateLimitingConfig>? {
             get throws(BigipErrors.BigipError) { try _link("rate-limiting-config") }
         }
+
+        /// weight. Default: `1`.
+        public var weight: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("weight") }
+        }
     }
 
     /// apm/policy/agent/api-server-selection.
@@ -14447,7 +14419,7 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
-        /// request-based-auth. Default: `true`.
+        /// request-based-auth. Default: `false`.
         public var requestBasedAuth: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("request-based-auth") }
         }
@@ -14467,7 +14439,7 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _flag("extract-group-sids") }
         }
 
-        /// group-sids-sess-var.
+        /// group-sids-sess-var. Default: `session.kerberos.last.groupsids`.
         public var groupSidsSessVar: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("group-sids-sess-var") }
         }
@@ -17504,19 +17476,14 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("caption") }
         }
 
-        /// Colour. Default: `1`.
+        /// Colour. Default: `0`.
         public var color: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("color") }
         }
 
-        /// Item type. Default: `action`.
+        /// Item type. Default: `entry`.
         public var itemType: ItemType? {
             get throws(BigipErrors.BigipError) { try _word("item-type") }
-        }
-
-        /// Agents.
-        public var agents: BigipModel.Links<any BigipModel.BigipObject> {
-            get throws(BigipErrors.BigipError) { try _links("agents") }
         }
 
         /// app-service.
@@ -17554,10 +17521,19 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _blocks("rules") }
         }
 
+        /// agents.
+        public var agents: BigipModel.Parts<BigipModel.Apm.PolicyPolicyItemAgent> {
+            get throws(BigipErrors.BigipError) { try _parts("agents") }
+        }
+
         /// The words of `item-type`.
         public enum ItemType: BigipModel.Word {
             /// `action`
             case action
+            /// `ending`
+            case ending
+            /// `entry`
+            case entry
             /// `last`
             case last
             /// `macro-call`
@@ -17570,6 +17546,8 @@ extension Apm {
             public init(_ text: Swift.String) {
                 switch text {
                 case "action": self = .action
+                case "ending": self = .ending
+                case "entry": self = .entry
                 case "last": self = .last
                 case "macro-call": self = .macroCall
                 case "terminal-out": self = .terminalOut
@@ -17580,6 +17558,8 @@ extension Apm {
             public var text: Swift.String {
                 switch self {
                 case .action: "action"
+                case .ending: "ending"
+                case .entry: "entry"
                 case .last: "last"
                 case .macroCall: "macro-call"
                 case .terminalOut: "terminal-out"
@@ -17606,69 +17586,16 @@ extension Apm {
             nonmutating set { _set("caption", newValue) }
         }
 
-        /// Colour. Default: `1`.
+        /// Colour. Default: `0`.
         public var color: Swift.Int? {
             get { _get("color") }
             nonmutating set { _set("color", newValue) }
         }
 
-        /// Item type. Default: `action`.
+        /// Item type. Default: `entry`.
         public var itemType: BigipModel.Apm.PolicyPolicyItem.ItemType? {
             get { _get("item-type") }
             nonmutating set { _set("item-type", newValue?.text) }
-        }
-
-        /// Agents.
-        public var agents: [any BigipModel.Target]? {
-            get { _get("agents") }
-            nonmutating set {
-                _set(
-                    "agents", targets: newValue,
-                    [
-                        "apm/policy/agent/aaa-active-directory", "apm/policy/agent/aaa-client-cert",
-                        "apm/policy/agent/aaa-crldp", "apm/policy/agent/aaa-f5-mfa-device-registration",
-                        "apm/policy/agent/aaa-f5-mfa-user-verification", "apm/policy/agent/aaa-http",
-                        "apm/policy/agent/aaa-identity", "apm/policy/agent/aaa-ldap", "apm/policy/agent/aaa-localdb",
-                        "apm/policy/agent/aaa-madm", "apm/policy/agent/aaa-managed-endpoint-notification",
-                        "apm/policy/agent/aaa-managed-endpoint-query", "apm/policy/agent/aaa-managed-endpoint-status",
-                        "apm/policy/agent/aaa-oauth", "apm/policy/agent/aaa-ocsp", "apm/policy/agent/aaa-radius",
-                        "apm/policy/agent/aaa-rsa-aa", "apm/policy/agent/aaa-saml", "apm/policy/agent/aaa-securid",
-                        "apm/policy/agent/acct-radius", "apm/policy/agent/acct-tacacsplus",
-                        "apm/policy/agent/api-authentication", "apm/policy/agent/api-rate-limiting",
-                        "apm/policy/agent/api-server-selection", "apm/policy/agent/application-filter-lookup",
-                        "apm/policy/agent/application-lookup", "apm/policy/agent/category-lookup",
-                        "apm/policy/agent/client-information", "apm/policy/agent/decision-box",
-                        "apm/policy/agent/dynamic-acl", "apm/policy/agent/email", "apm/policy/agent/ending-abort",
-                        "apm/policy/agent/ending-allow", "apm/policy/agent/ending-deny",
-                        "apm/policy/agent/ending-redirect", "apm/policy/agent/ending-reject",
-                        "apm/policy/agent/endpoint-check-machine-cert", "apm/policy/agent/endpoint-check-software",
-                        "apm/policy/agent/endpoint-linux-check-file", "apm/policy/agent/endpoint-linux-check-process",
-                        "apm/policy/agent/endpoint-mac-check-file", "apm/policy/agent/endpoint-mac-check-process",
-                        "apm/policy/agent/endpoint-machine-info",
-                        "apm/policy/agent/endpoint-windows-browser-cache-cleaner",
-                        "apm/policy/agent/endpoint-windows-check-file",
-                        "apm/policy/agent/endpoint-windows-check-process",
-                        "apm/policy/agent/endpoint-windows-check-registry",
-                        "apm/policy/agent/endpoint-windows-group-policy", "apm/policy/agent/endpoint-windows-info-os",
-                        "apm/policy/agent/endpoint-windows-protected-workspace", "apm/policy/agent/event-wait",
-                        "apm/policy/agent/external-logon-page", "apm/policy/agent/http-connector",
-                        "apm/policy/agent/http-header-modify", "apm/policy/agent/ip-geolocation-lookup",
-                        "apm/policy/agent/ip-reputation-lookup", "apm/policy/agent/irule-event",
-                        "apm/policy/agent/kerberos", "apm/policy/agent/l7-protocol-lookup", "apm/policy/agent/localdb",
-                        "apm/policy/agent/logging", "apm/policy/agent/logon-page", "apm/policy/agent/message-box",
-                        "apm/policy/agent/oam", "apm/policy/agent/oauth-authz", "apm/policy/agent/okta-mfa",
-                        "apm/policy/agent/otp-generate", "apm/policy/agent/otp-verify",
-                        "apm/policy/agent/protocol-lookup", "apm/policy/agent/proxy-select",
-                        "apm/policy/agent/request-classification", "apm/policy/agent/resource-assign",
-                        "apm/policy/agent/response-analytics", "apm/policy/agent/response-selection",
-                        "apm/policy/agent/route-domain-selection", "apm/policy/agent/server-cert-response-control",
-                        "apm/policy/agent/server-cert-status", "apm/policy/agent/service-connect",
-                        "apm/policy/agent/session-check", "apm/policy/agent/ssl-bypass-lookup",
-                        "apm/policy/agent/ssl-bypass-set", "apm/policy/agent/ssl-check",
-                        "apm/policy/agent/sso-configuration-select", "apm/policy/agent/tacacsplus",
-                        "apm/policy/agent/url-filter-lookup", "apm/policy/agent/variable-assign",
-                    ])
-            }
         }
 
         /// app-service.
@@ -17693,6 +17620,229 @@ extension Apm {
         public var tmPartition: (any BigipModel.Named<BigipModel.Auth.Partition>)? {
             get { _get("tm-partition") }
             nonmutating set { _set("tm-partition", link: newValue) }
+        }
+    }
+
+    /// apm/policy/policy-item/agents.
+    ///
+    /// Kind `apm/policy/policy-item/agents`. Access: read.
+    public struct PolicyPolicyItemAgent: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "apm/policy/policy-item/agents"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// type. Default: `ending-section`.
+        public var type: TypeObject? {
+            get throws(BigipErrors.BigipError) { try _word("type") }
+        }
+
+        /// The words of `type`.
+        public enum TypeObject: BigipModel.Word {
+            /// `ending-section`
+            case endingSection
+            /// `aaa-active-directory`
+            case aaaActiveDirectory
+            /// `aaa-client-cert`
+            case aaaClientCert
+            /// `aaa-crldp`
+            case aaaCrldp
+            /// `aaa-f5-mfa-device-registration`
+            case aaaF5MfaDeviceRegistration
+            /// `aaa-f5-mfa-user-verification`
+            case aaaF5MfaUserVerification
+            /// `aaa-http`
+            case aaaHttp
+            /// `aaa-identity`
+            case aaaIdentity
+            /// `aaa-ldap`
+            case aaaLdap
+            /// `aaa-localdb`
+            case aaaLocaldb
+            /// `aaa-madm`
+            case aaaMadm
+            /// `aaa-managed-endpoint-notification`
+            case aaaManagedEndpointNotification
+            /// `aaa-managed-endpoint-query`
+            case aaaManagedEndpointQuery
+            /// `aaa-managed-endpoint-status`
+            case aaaManagedEndpointStatus
+            /// `aaa-ntlm`
+            case aaaNtlm
+            /// `aaa-oam`
+            case aaaOam
+            /// `aaa-oauth`
+            case aaaOauth
+            /// `aaa-ocsp`
+            case aaaOcsp
+            /// `aaa-radius`
+            case aaaRadius
+            /// `aaa-rsa-aa`
+            case aaaRsaAa
+            /// `aaa-saml`
+            case aaaSaml
+            /// `aaa-securid`
+            case aaaSecurid
+            /// `aaa-tacacsplus`
+            case aaaTacacsplus
+            /// `acct-radius`
+            case acctRadius
+            /// `acct-tacacsplus`
+            case acctTacacsplus
+            /// `api-authentication`
+            case apiAuthentication
+            /// `api-rate-limiting`
+            case apiRateLimiting
+            /// `api-server-selection`
+            case apiServerSelection
+            /// `application-filter-lookup`
+            case applicationFilterLookup
+            /// `application-lookup`
+            case applicationLookup
+            /// `category-lookup`
+            case categoryLookup
+            /// `client-information`
+            case clientInformation
+            /// `connectivity-resource`
+            case connectivityResource
+            /// `decision-box`
+            case decisionBox
+            /// `dynamic-acl`
+            case dynamicAcl
+            /// `email`
+            case email
+            /// `ending-abort`
+            case endingAbort
+            /// `ending-redirect`
+            case endingRedirect
+            /// `ending-reject`
+            case endingReject
+            /// `endpoint-check-machine-cert`
+            case endpointCheckMachineCert
+            /// `endpoint-check-software`
+            case endpointCheckSoftware
+            /// `endpoint-linux-check-file`
+            case endpointLinuxCheckFile
+            /// `endpoint-linux-check-process`
+            case endpointLinuxCheckProcess
+            /// `endpoint-mac-check-file`
+            case endpointMacCheckFile
+            /// `endpoint-mac-checkprocess`
+            case endpointMacCheckprocess
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "ending-section": self = .endingSection
+                case "aaa-active-directory": self = .aaaActiveDirectory
+                case "aaa-client-cert": self = .aaaClientCert
+                case "aaa-crldp": self = .aaaCrldp
+                case "aaa-f5-mfa-device-registration": self = .aaaF5MfaDeviceRegistration
+                case "aaa-f5-mfa-user-verification": self = .aaaF5MfaUserVerification
+                case "aaa-http": self = .aaaHttp
+                case "aaa-identity": self = .aaaIdentity
+                case "aaa-ldap": self = .aaaLdap
+                case "aaa-localdb": self = .aaaLocaldb
+                case "aaa-madm": self = .aaaMadm
+                case "aaa-managed-endpoint-notification": self = .aaaManagedEndpointNotification
+                case "aaa-managed-endpoint-query": self = .aaaManagedEndpointQuery
+                case "aaa-managed-endpoint-status": self = .aaaManagedEndpointStatus
+                case "aaa-ntlm": self = .aaaNtlm
+                case "aaa-oam": self = .aaaOam
+                case "aaa-oauth": self = .aaaOauth
+                case "aaa-ocsp": self = .aaaOcsp
+                case "aaa-radius": self = .aaaRadius
+                case "aaa-rsa-aa": self = .aaaRsaAa
+                case "aaa-saml": self = .aaaSaml
+                case "aaa-securid": self = .aaaSecurid
+                case "aaa-tacacsplus": self = .aaaTacacsplus
+                case "acct-radius": self = .acctRadius
+                case "acct-tacacsplus": self = .acctTacacsplus
+                case "api-authentication": self = .apiAuthentication
+                case "api-rate-limiting": self = .apiRateLimiting
+                case "api-server-selection": self = .apiServerSelection
+                case "application-filter-lookup": self = .applicationFilterLookup
+                case "application-lookup": self = .applicationLookup
+                case "category-lookup": self = .categoryLookup
+                case "client-information": self = .clientInformation
+                case "connectivity-resource": self = .connectivityResource
+                case "decision-box": self = .decisionBox
+                case "dynamic-acl": self = .dynamicAcl
+                case "email": self = .email
+                case "ending-abort": self = .endingAbort
+                case "ending-redirect": self = .endingRedirect
+                case "ending-reject": self = .endingReject
+                case "endpoint-check-machine-cert": self = .endpointCheckMachineCert
+                case "endpoint-check-software": self = .endpointCheckSoftware
+                case "endpoint-linux-check-file": self = .endpointLinuxCheckFile
+                case "endpoint-linux-check-process": self = .endpointLinuxCheckProcess
+                case "endpoint-mac-check-file": self = .endpointMacCheckFile
+                case "endpoint-mac-checkprocess": self = .endpointMacCheckprocess
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .endingSection: "ending-section"
+                case .aaaActiveDirectory: "aaa-active-directory"
+                case .aaaClientCert: "aaa-client-cert"
+                case .aaaCrldp: "aaa-crldp"
+                case .aaaF5MfaDeviceRegistration: "aaa-f5-mfa-device-registration"
+                case .aaaF5MfaUserVerification: "aaa-f5-mfa-user-verification"
+                case .aaaHttp: "aaa-http"
+                case .aaaIdentity: "aaa-identity"
+                case .aaaLdap: "aaa-ldap"
+                case .aaaLocaldb: "aaa-localdb"
+                case .aaaMadm: "aaa-madm"
+                case .aaaManagedEndpointNotification: "aaa-managed-endpoint-notification"
+                case .aaaManagedEndpointQuery: "aaa-managed-endpoint-query"
+                case .aaaManagedEndpointStatus: "aaa-managed-endpoint-status"
+                case .aaaNtlm: "aaa-ntlm"
+                case .aaaOam: "aaa-oam"
+                case .aaaOauth: "aaa-oauth"
+                case .aaaOcsp: "aaa-ocsp"
+                case .aaaRadius: "aaa-radius"
+                case .aaaRsaAa: "aaa-rsa-aa"
+                case .aaaSaml: "aaa-saml"
+                case .aaaSecurid: "aaa-securid"
+                case .aaaTacacsplus: "aaa-tacacsplus"
+                case .acctRadius: "acct-radius"
+                case .acctTacacsplus: "acct-tacacsplus"
+                case .apiAuthentication: "api-authentication"
+                case .apiRateLimiting: "api-rate-limiting"
+                case .apiServerSelection: "api-server-selection"
+                case .applicationFilterLookup: "application-filter-lookup"
+                case .applicationLookup: "application-lookup"
+                case .categoryLookup: "category-lookup"
+                case .clientInformation: "client-information"
+                case .connectivityResource: "connectivity-resource"
+                case .decisionBox: "decision-box"
+                case .dynamicAcl: "dynamic-acl"
+                case .email: "email"
+                case .endingAbort: "ending-abort"
+                case .endingRedirect: "ending-redirect"
+                case .endingReject: "ending-reject"
+                case .endpointCheckMachineCert: "endpoint-check-machine-cert"
+                case .endpointCheckSoftware: "endpoint-check-software"
+                case .endpointLinuxCheckFile: "endpoint-linux-check-file"
+                case .endpointLinuxCheckProcess: "endpoint-linux-check-process"
+                case .endpointMacCheckFile: "endpoint-mac-check-file"
+                case .endpointMacCheckprocess: "endpoint-mac-checkprocess"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -18745,6 +18895,8 @@ extension Apm {
             case critical
             /// `error`
             case error
+            /// `info`
+            case info
             /// `trace`
             case trace
             /// `warning`
@@ -18756,6 +18908,7 @@ extension Apm {
                 switch text {
                 case "critical": self = .critical
                 case "error": self = .error
+                case "info": self = .info
                 case "trace": self = .trace
                 case "warning": self = .warning
                 default: self = .unrecognised(text)
@@ -18766,6 +18919,7 @@ extension Apm {
                 switch self {
                 case .critical: "critical"
                 case .error: "error"
+                case .info: "info"
                 case .trace: "trace"
                 case .warning: "warning"
                 case .unrecognised(let text): text
@@ -18783,6 +18937,8 @@ extension Apm {
             case lax
             /// `none`
             case none_
+            /// `strict`
+            case strict
             /// A word that this version does not know.
             case unrecognised(Swift.String)
 
@@ -18790,6 +18946,7 @@ extension Apm {
                 switch text {
                 case "lax": self = .lax
                 case "none": self = .none_
+                case "strict": self = .strict
                 default: self = .unrecognised(text)
                 }
             }
@@ -18798,6 +18955,7 @@ extension Apm {
                 switch self {
                 case .lax: "lax"
                 case .none_: "none"
+                case .strict: "strict"
                 case .unrecognised(let text): text
                 }
             }
@@ -19493,42 +19651,42 @@ extension Apm {
             self.observation = observation
         }
 
-        /// device-lock-complexity.
+        /// device-lock-complexity. Default: `medium`.
         public var deviceLockComplexity: DeviceLockComplexity? {
             get throws(BigipErrors.BigipError) { try _word("device-lock-complexity") }
         }
 
-        /// device-lock-method.
+        /// device-lock-method. Default: `numeric`.
         public var deviceLockMethod: DeviceLockMethod? {
             get throws(BigipErrors.BigipError) { try _word("device-lock-method") }
         }
 
-        /// enable-mobilesafe.
+        /// enable-mobilesafe. Default: `false`.
         public var enableMobilesafe: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("enable-mobilesafe") }
         }
 
-        /// enforce-device-lock.
+        /// enforce-device-lock. Default: `true`.
         public var enforceDeviceLock: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("enforce-device-lock") }
         }
 
-        /// enforce-logon-mode.
+        /// enforce-logon-mode. Default: `false`.
         public var enforceLogonMode: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("enforce-logon-mode") }
         }
 
-        /// logon-mode.
+        /// logon-mode. Default: `native`.
         public var logonMode: LogonMode? {
             get throws(BigipErrors.BigipError) { try _word("logon-mode") }
         }
 
-        /// max-inactivity-time.
+        /// max-inactivity-time. Default: `5`.
         public var maxInactivityTime: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("max-inactivity-time") }
         }
 
-        /// min-passcode-length.
+        /// min-passcode-length. Default: `4`.
         public var minPasscodeLength: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("min-passcode-length") }
         }
@@ -19538,22 +19696,22 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("mobilesafe-server") }
         }
 
-        /// require-device-auth.
+        /// require-device-auth. Default: `false`.
         public var requireDeviceAuth: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("require-device-auth") }
         }
 
-        /// save-password.
+        /// save-password. Default: `false`.
         public var savePassword: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("save-password") }
         }
 
-        /// save-password-method.
+        /// save-password-method. Default: `disk`.
         public var savePasswordMethod: SavePasswordMethod? {
             get throws(BigipErrors.BigipError) { try _word("save-password-method") }
         }
 
-        /// save-password-timeout.
+        /// save-password-timeout. Default: `240`.
         public var savePasswordTimeout: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("save-password-timeout") }
         }
@@ -19710,37 +19868,37 @@ extension Apm {
             self.observation = observation
         }
 
-        /// device-lock-method.
+        /// device-lock-method. Default: `numeric`.
         public var deviceLockMethod: DeviceLockMethod? {
             get throws(BigipErrors.BigipError) { try _word("device-lock-method") }
         }
 
-        /// enable-mobilesafe.
+        /// enable-mobilesafe. Default: `false`.
         public var enableMobilesafe: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("enable-mobilesafe") }
         }
 
-        /// enforce-device-lock.
+        /// enforce-device-lock. Default: `true`.
         public var enforceDeviceLock: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("enforce-device-lock") }
         }
 
-        /// enforce-logon-mode.
+        /// enforce-logon-mode. Default: `false`.
         public var enforceLogonMode: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("enforce-logon-mode") }
         }
 
-        /// logon-mode.
+        /// logon-mode. Default: `native`.
         public var logonMode: LogonMode? {
             get throws(BigipErrors.BigipError) { try _word("logon-mode") }
         }
 
-        /// max-inactivity-time.
+        /// max-inactivity-time. Default: `5`.
         public var maxInactivityTime: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("max-inactivity-time") }
         }
 
-        /// min-passcode-length.
+        /// min-passcode-length. Default: `4`.
         public var minPasscodeLength: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("min-passcode-length") }
         }
@@ -19750,17 +19908,17 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("mobilesafe-server") }
         }
 
-        /// save-password.
+        /// save-password. Default: `false`.
         public var savePassword: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("save-password") }
         }
 
-        /// save-password-method.
+        /// save-password-method. Default: `disk`.
         public var savePasswordMethod: SavePasswordMethod? {
             get throws(BigipErrors.BigipError) { try _word("save-password-method") }
         }
 
-        /// save-password-timeout.
+        /// save-password-timeout. Default: `240`.
         public var savePasswordTimeout: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("save-password-timeout") }
         }
@@ -19879,27 +20037,27 @@ extension Apm {
             self.observation = observation
         }
 
-        /// enforce-logon-mode.
+        /// enforce-logon-mode. Default: `false`.
         public var enforceLogonMode: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("enforce-logon-mode") }
         }
 
-        /// logon-mode.
+        /// logon-mode. Default: `native`.
         public var logonMode: LogonMode? {
             get throws(BigipErrors.BigipError) { try _word("logon-mode") }
         }
 
-        /// save-password.
+        /// save-password. Default: `false`.
         public var savePassword: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("save-password") }
         }
 
-        /// save-password-method.
+        /// save-password-method. Default: `disk`.
         public var savePasswordMethod: SavePasswordMethod? {
             get throws(BigipErrors.BigipError) { try _word("save-password-method") }
         }
 
-        /// save-password-timeout.
+        /// save-password-timeout. Default: `240`.
         public var savePasswordTimeout: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("save-password-timeout") }
         }
@@ -19980,7 +20138,7 @@ extension Apm {
             self.observation = observation
         }
 
-        /// component-update.
+        /// component-update. Default: `yes`.
         public var componentUpdate: ComponentUpdate? {
             get throws(BigipErrors.BigipError) { try _word("component-update") }
         }
@@ -19995,12 +20153,12 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _texts("location-dns") }
         }
 
-        /// reuse-winlogon-creds.
+        /// reuse-winlogon-creds. Default: `false`.
         public var reuseWinlogonCreds: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("reuse-winlogon-creds") }
         }
 
-        /// reuse-winlogon-session.
+        /// reuse-winlogon-session. Default: `false`.
         public var reuseWinlogonSession: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("reuse-winlogon-session") }
         }
@@ -20010,27 +20168,27 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _flag("run-logoff-script") }
         }
 
-        /// save-password.
+        /// save-password. Default: `false`.
         public var savePassword: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("save-password") }
         }
 
-        /// save-password-method.
+        /// save-password-method. Default: `disk`.
         public var savePasswordMethod: SavePasswordMethod? {
             get throws(BigipErrors.BigipError) { try _word("save-password-method") }
         }
 
-        /// save-password-timeout.
+        /// save-password-timeout. Default: `240`.
         public var savePasswordTimeout: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("save-password-timeout") }
         }
 
-        /// save-servers-on-exit.
+        /// save-servers-on-exit. Default: `true`.
         public var saveServersOnExit: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("save-servers-on-exit") }
         }
 
-        /// warn-before-script-launch.
+        /// warn-before-script-launch. Default: `true`.
         public var warnBeforeScriptLaunch: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("warn-before-script-launch") }
         }
@@ -20115,17 +20273,17 @@ extension Apm {
             self.observation = observation
         }
 
-        /// enable-mobilesafe.
+        /// enable-mobilesafe. Default: `false`.
         public var enableMobilesafe: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("enable-mobilesafe") }
         }
 
-        /// enforce-logon-mode.
+        /// enforce-logon-mode. Default: `false`.
         public var enforceLogonMode: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("enforce-logon-mode") }
         }
 
-        /// logon-mode.
+        /// logon-mode. Default: `native`.
         public var logonMode: LogonMode? {
             get throws(BigipErrors.BigipError) { try _word("logon-mode") }
         }
@@ -20135,27 +20293,27 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("mobilesafe-server") }
         }
 
-        /// require-device-auth.
+        /// require-device-auth. Default: `false`.
         public var requireDeviceAuth: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("require-device-auth") }
         }
 
-        /// save-password.
+        /// save-password. Default: `false`.
         public var savePassword: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("save-password") }
         }
 
-        /// save-password-method.
+        /// save-password-method. Default: `disk`.
         public var savePasswordMethod: SavePasswordMethod? {
             get throws(BigipErrors.BigipError) { try _word("save-password-method") }
         }
 
-        /// save-password-timeout.
+        /// save-password-timeout. Default: `240`.
         public var savePasswordTimeout: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("save-password-timeout") }
         }
 
-        /// vod-disconnect-timeout.
+        /// vod-disconnect-timeout. Default: `2`.
         public var vodDisconnectTimeout: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("vod-disconnect-timeout") }
         }
@@ -20236,27 +20394,27 @@ extension Apm {
             self.observation = observation
         }
 
-        /// enable-mobilesafe.
+        /// enable-mobilesafe. Default: `false`.
         public var enableMobilesafe: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("enable-mobilesafe") }
         }
 
-        /// enforce-logon-mode.
+        /// enforce-logon-mode. Default: `false`.
         public var enforceLogonMode: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("enforce-logon-mode") }
         }
 
-        /// enforce-pin-lock.
+        /// enforce-pin-lock. Default: `true`.
         public var enforcePinLock: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("enforce-pin-lock") }
         }
 
-        /// logon-mode.
+        /// logon-mode. Default: `native`.
         public var logonMode: LogonMode? {
             get throws(BigipErrors.BigipError) { try _word("logon-mode") }
         }
 
-        /// max-grace-period.
+        /// max-grace-period. Default: `2`.
         public var maxGracePeriod: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("max-grace-period") }
         }
@@ -20266,17 +20424,17 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("mobilesafe-server") }
         }
 
-        /// save-password.
+        /// save-password. Default: `false`.
         public var savePassword: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("save-password") }
         }
 
-        /// save-password-method.
+        /// save-password-method. Default: `disk`.
         public var savePasswordMethod: SavePasswordMethod? {
             get throws(BigipErrors.BigipError) { try _word("save-password-method") }
         }
 
-        /// save-password-timeout.
+        /// save-password-timeout. Default: `240`.
         public var savePasswordTimeout: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("save-password-timeout") }
         }
@@ -20357,12 +20515,12 @@ extension Apm {
             self.observation = observation
         }
 
-        /// component-update.
+        /// component-update. Default: `yes`.
         public var componentUpdate: ComponentUpdate? {
             get throws(BigipErrors.BigipError) { try _word("component-update") }
         }
 
-        /// enforce-logon-mode.
+        /// enforce-logon-mode. Default: `false`.
         public var enforceLogonMode: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("enforce-logon-mode") }
         }
@@ -20372,22 +20530,22 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _texts("location-dns") }
         }
 
-        /// logon-mode.
+        /// logon-mode. Default: `native`.
         public var logonMode: LogonMode? {
             get throws(BigipErrors.BigipError) { try _word("logon-mode") }
         }
 
-        /// save-password.
+        /// save-password. Default: `false`.
         public var savePassword: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("save-password") }
         }
 
-        /// save-password-method.
+        /// save-password-method. Default: `disk`.
         public var savePasswordMethod: SavePasswordMethod? {
             get throws(BigipErrors.BigipError) { try _word("save-password-method") }
         }
 
-        /// save-password-timeout.
+        /// save-password-timeout. Default: `240`.
         public var savePasswordTimeout: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("save-password-timeout") }
         }
@@ -22313,32 +22471,32 @@ extension Apm {
             self.observation = observation
         }
 
-        /// compression-adaptive.
+        /// compression-adaptive. Default: `true`.
         public var compressionAdaptive: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("compression-adaptive") }
         }
 
-        /// compression-bzip2.
+        /// compression-bzip2. Default: `true`.
         public var compressionBzip2: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("compression-bzip2") }
         }
 
-        /// compression-deflate.
+        /// compression-deflate. Default: `true`.
         public var compressionDeflate: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("compression-deflate") }
         }
 
-        /// compression-lzo.
+        /// compression-lzo. Default: `true`.
         public var compressionLzo: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("compression-lzo") }
         }
 
-        /// compression-null.
+        /// compression-null. Default: `true`.
         public var compressionNull: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("compression-null") }
         }
 
-        /// deflate-level.
+        /// deflate-level. Default: `1`.
         public var deflateLevel: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("deflate-level") }
         }
@@ -22353,12 +22511,12 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("host") }
         }
 
-        /// ip.
+        /// ip. Default: `any6`.
         public var ip: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("ip") }
         }
 
-        /// local-ip.
+        /// local-ip. Default: `any6`.
         public var localIp: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("local-ip") }
         }
@@ -22373,7 +22531,7 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _integer("order") }
         }
 
-        /// os-type.
+        /// os-type. Default: `windows`.
         public var osType: OsType? {
             get throws(BigipErrors.BigipError) { try _word("os-type") }
         }
@@ -23101,7 +23259,7 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _flag("address-space-local-subnets-excluded") }
         }
 
-        /// address-space-protect. Default: `false`.
+        /// address-space-protect. Default: `true`.
         public var addressSpaceProtect: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("address-space-protect") }
         }
@@ -23151,7 +23309,7 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _flag("client-proxy") }
         }
 
-        /// client-proxy-address.
+        /// client-proxy-address. Default: `any6`.
         public var clientProxyAddress: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("client-proxy-address") }
         }
@@ -23176,7 +23334,7 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _flag("client-proxy-local-bypass") }
         }
 
-        /// client-proxy-port.
+        /// client-proxy-port. Default: `0`.
         public var clientProxyPort: BigipModel.NumberOrWord? {
             get throws(BigipErrors.BigipError) { try _number("client-proxy-port") }
         }
@@ -23236,7 +23394,7 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _flag("dns-enforce-search-order") }
         }
 
-        /// dns-primary.
+        /// dns-primary. Default: `any6`.
         public var dnsPrimary: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("dns-primary") }
         }
@@ -23246,7 +23404,7 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _flag("dns-register-connection") }
         }
 
-        /// dns-secondary.
+        /// dns-secondary. Default: `any6`.
         public var dnsSecondary: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("dns-secondary") }
         }
@@ -23301,12 +23459,12 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _texts("ipv6-address-space-include-subnet") }
         }
 
-        /// ipv6-dns-primary.
+        /// ipv6-dns-primary. Default: `any6`.
         public var ipv6DnsPrimary: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("ipv6-dns-primary") }
         }
 
-        /// ipv6-dns-secondary.
+        /// ipv6-dns-secondary. Default: `any6`.
         public var ipv6DnsSecondary: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("ipv6-dns-secondary") }
         }
@@ -23416,12 +23574,12 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _word("type") }
         }
 
-        /// wins-primary.
+        /// wins-primary. Default: `any6`.
         public var winsPrimary: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("wins-primary") }
         }
 
-        /// wins-secondary.
+        /// wins-secondary. Default: `any6`.
         public var winsSecondary: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("wins-secondary") }
         }
@@ -23693,32 +23851,32 @@ extension Apm {
             self.observation = observation
         }
 
-        /// compression-adaptive.
+        /// compression-adaptive. Default: `true`.
         public var compressionAdaptive: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("compression-adaptive") }
         }
 
-        /// compression-bzip2.
+        /// compression-bzip2. Default: `true`.
         public var compressionBzip2: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("compression-bzip2") }
         }
 
-        /// compression-deflate.
+        /// compression-deflate. Default: `true`.
         public var compressionDeflate: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("compression-deflate") }
         }
 
-        /// compression-lzo.
+        /// compression-lzo. Default: `true`.
         public var compressionLzo: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("compression-lzo") }
         }
 
-        /// compression-null.
+        /// compression-null. Default: `true`.
         public var compressionNull: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("compression-null") }
         }
 
-        /// deflate-level.
+        /// deflate-level. Default: `1`.
         public var deflateLevel: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("deflate-level") }
         }
@@ -23733,9 +23891,9 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("port-range") }
         }
 
-        /// subnet.
-        public var subnet: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("subnet") }
+        /// subnet. Default: `::/0`.
+        public var subnet: BigipModel.IPNetwork? {
+            get throws(BigipErrors.BigipError) { try _network("subnet") }
         }
     }
 
@@ -23859,7 +24017,7 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("proxy-host") }
         }
 
-        /// proxy-port.
+        /// proxy-port. Default: `0`.
         public var proxyPort: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("proxy-port") }
         }
@@ -23975,7 +24133,7 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _word("compression-type") }
         }
 
-        /// home-tab.
+        /// home-tab. Default: `true`.
         public var homeTab: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("home-tab") }
         }
@@ -23985,7 +24143,7 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("host") }
         }
 
-        /// link-type.
+        /// link-type. Default: `uri`.
         public var linkType: LinkType? {
             get throws(BigipErrors.BigipError) { try _word("link-type") }
         }
@@ -24015,12 +24173,12 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _word("scheme") }
         }
 
-        /// session-timeout.
+        /// session-timeout. Default: `true`.
         public var sessionTimeout: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("session-timeout") }
         }
 
-        /// session-update.
+        /// session-update. Default: `true`.
         public var sessionUpdate: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("session-update") }
         }
@@ -25717,7 +25875,7 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _flag("show-search") }
         }
 
-        /// show-url-entry-field. Default: `true`.
+        /// show-url-entry-field. Default: `false`.
         public var showUrlEntryField: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("show-url-entry-field") }
         }
@@ -29350,7 +29508,7 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try _text("sign-artifact-resolution-rq") }
         }
 
-        /// signature-type. Default: `rsa-sha1`.
+        /// signature-type. Default: `rsa-sha256`.
         public var signatureType: SignatureType? {
             get throws(BigipErrors.BigipError) { try _word("signature-type") }
         }

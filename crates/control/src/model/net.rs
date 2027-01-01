@@ -224,7 +224,7 @@ impl<'v> BwcPolicy<'v> {
         self.0.flag("dynamic")
     }
 
-    /// ip-tos. Default: `255`.
+    /// ip-tos. Default: `pass-through`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -232,7 +232,7 @@ impl<'v> BwcPolicy<'v> {
         self.0.integer_or("ip-tos")
     }
 
-    /// link-qos. Default: `255`.
+    /// link-qos. Default: `pass-through`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -1868,7 +1868,7 @@ impl<'v> Interface<'v> {
         self.0.text("if-alias")
     }
 
-    /// if-index. Default: `0`.
+    /// if-index. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -1892,7 +1892,7 @@ impl<'v> Interface<'v> {
         self.0.integer("lldp-tlvmap")
     }
 
-    /// mac-address.
+    /// mac-address. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -1908,7 +1908,7 @@ impl<'v> Interface<'v> {
         self.0.text("media")
     }
 
-    /// media-active. Default: `none`.
+    /// media-active. Default: `none`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -1924,7 +1924,7 @@ impl<'v> Interface<'v> {
         self.0.word("media-fixed")
     }
 
-    /// media-max. Default: `none`.
+    /// media-max. Default: `none`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -1948,7 +1948,7 @@ impl<'v> Interface<'v> {
         self.0.text("module-description")
     }
 
-    /// mtu. Default: `1500`.
+    /// mtu. Default: `1500`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -8172,7 +8172,7 @@ impl<'v> RouterAdvertisement<'v> {
         self.0.integer("retransmit-timer")
     }
 
-    /// router-lifetime. Default: `65535`.
+    /// router-lifetime. Default: `default`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -8376,13 +8376,13 @@ read_kind! {
     RoutingAccessListEntry, "net/routing/access-list/entries", Read
 }
 
-impl<'v> RoutingAccessListEntry<'v> {
+impl RoutingAccessListEntry<'_> {
     /// action.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn action(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("action")
+    pub fn action(&self) -> Result<Option<RoutingAccessListEntryAction>, Error> {
+        self.0.word("action")
     }
 
     /// destination.
@@ -8393,7 +8393,7 @@ impl<'v> RoutingAccessListEntry<'v> {
         self.0.address("destination")
     }
 
-    /// exact-match.
+    /// exact-match. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -8407,6 +8407,14 @@ impl<'v> RoutingAccessListEntry<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn source(&self) -> Result<Option<Address>, Error> {
         self.0.address("source")
+    }
+}
+
+words! {
+    /// The words of `action` of `net/routing/access-list/entries`.
+    RoutingAccessListEntryAction {
+        Deny = "deny",
+        Permit = "permit",
     }
 }
 
@@ -8480,8 +8488,8 @@ impl<'v> RoutingAsPathEntry<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn action(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("action")
+    pub fn action(&self) -> Result<Option<RoutingAsPathEntryAction>, Error> {
+        self.0.word("action")
     }
 
     /// regex.
@@ -8490,6 +8498,14 @@ impl<'v> RoutingAsPathEntry<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn regex(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("regex")
+    }
+}
+
+words! {
+    /// The words of `action` of `net/routing/as-path/entries`.
+    RoutingAsPathEntryAction {
+        Deny = "deny",
+        Permit = "permit",
     }
 }
 
@@ -8589,7 +8605,7 @@ read_kind! {
 }
 
 impl<'v> RoutingBfdMultihopPeer<'v> {
-    /// interval.
+    /// interval. Default: `50`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -8597,7 +8613,7 @@ impl<'v> RoutingBfdMultihopPeer<'v> {
         self.0.text("interval")
     }
 
-    /// minrx.
+    /// minrx. Default: `50`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -8605,7 +8621,7 @@ impl<'v> RoutingBfdMultihopPeer<'v> {
         self.0.text("minrx")
     }
 
-    /// multiplier.
+    /// multiplier. Default: `10`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -8622,7 +8638,7 @@ read_kind! {
 }
 
 impl<'v> RoutingBfdVlan<'v> {
-    /// enabled.
+    /// enabled. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -8630,7 +8646,7 @@ impl<'v> RoutingBfdVlan<'v> {
         self.0.flag("enabled")
     }
 
-    /// interval.
+    /// interval. Default: `50`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -8638,7 +8654,7 @@ impl<'v> RoutingBfdVlan<'v> {
         self.0.text("interval")
     }
 
-    /// minrx.
+    /// minrx. Default: `50`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -8646,7 +8662,7 @@ impl<'v> RoutingBfdVlan<'v> {
         self.0.text("minrx")
     }
 
-    /// multiplier.
+    /// multiplier. Default: `10`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -8948,7 +8964,7 @@ read_kind! {
 }
 
 impl<'v> RoutingBgpAddressFamily<'v> {
-    /// auto-summary.
+    /// auto-summary. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9026,7 +9042,7 @@ read_kind! {
 }
 
 impl RoutingBgpAddressFamilyDistance<'_> {
-    /// external.
+    /// external. Default: `20`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9034,7 +9050,7 @@ impl RoutingBgpAddressFamilyDistance<'_> {
         self.0.integer("external")
     }
 
-    /// internal.
+    /// internal. Default: `200`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9042,7 +9058,7 @@ impl RoutingBgpAddressFamilyDistance<'_> {
         self.0.integer("internal")
     }
 
-    /// local.
+    /// local. Default: `200`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9299,7 +9315,7 @@ impl<'v> RoutingBgpDistance<'v> {
         self.0.text("access-list")
     }
 
-    /// distance.
+    /// distance. Default: `1`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9390,7 +9406,7 @@ impl<'v> RoutingBgpNeighbor<'v> {
         self.0.integer("advertisement-interval")
     }
 
-    /// allow-infinite-hold-time.
+    /// allow-infinite-hold-time. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9414,7 +9430,7 @@ impl<'v> RoutingBgpNeighbor<'v> {
         self.0.flag("collide-established")
     }
 
-    /// connect-timer.
+    /// connect-timer. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9430,7 +9446,7 @@ impl<'v> RoutingBgpNeighbor<'v> {
         self.0.text("description")
     }
 
-    /// ebgp-multihop.
+    /// ebgp-multihop. Default: `1`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9438,7 +9454,7 @@ impl<'v> RoutingBgpNeighbor<'v> {
         self.0.integer("ebgp-multihop")
     }
 
-    /// enabled.
+    /// enabled. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9446,7 +9462,7 @@ impl<'v> RoutingBgpNeighbor<'v> {
         self.0.flag("enabled")
     }
 
-    /// enforce-multihop.
+    /// enforce-multihop. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9458,11 +9474,11 @@ impl<'v> RoutingBgpNeighbor<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn fall_over(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("fall-over")
+    pub fn fall_over(&self) -> Result<Option<RoutingBgpNeighborFallOver>, Error> {
+        self.0.word("fall-over")
     }
 
-    /// hold-time.
+    /// hold-time. Default: `90`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9470,7 +9486,7 @@ impl<'v> RoutingBgpNeighbor<'v> {
         self.0.integer("hold-time")
     }
 
-    /// keep-alive.
+    /// keep-alive. Default: `30`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9486,7 +9502,7 @@ impl<'v> RoutingBgpNeighbor<'v> {
         self.0.integer("local-as")
     }
 
-    /// passive.
+    /// passive. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9502,7 +9518,7 @@ impl<'v> RoutingBgpNeighbor<'v> {
         self.0.text("peer-group")
     }
 
-    /// port.
+    /// port. Default: `179`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9518,7 +9534,7 @@ impl<'v> RoutingBgpNeighbor<'v> {
         self.0.integer("remote-as")
     }
 
-    /// restart-time.
+    /// restart-time. Default: `1`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9534,7 +9550,7 @@ impl<'v> RoutingBgpNeighbor<'v> {
         self.0.text("update-source")
     }
 
-    /// version.
+    /// version. Default: `4`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9598,6 +9614,15 @@ impl<'v> RoutingBgpNeighbor<'v> {
     }
 }
 
+words! {
+    /// The words of `fall-over` of `net/routing/bgp/neighbor`.
+    RoutingBgpNeighborFallOver {
+        Bfd = "bfd",
+        BfdMultihop = "bfd-multihop",
+        None = "none",
+    }
+}
+
 read_kind! {
     /// net/routing/bgp/neighbor/address-family.
     ///
@@ -9606,7 +9631,7 @@ read_kind! {
 }
 
 impl<'v> RoutingBgpNeighborAddressFamily<'v> {
-    /// activate.
+    /// activate. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9618,8 +9643,8 @@ impl<'v> RoutingBgpNeighborAddressFamily<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn allow_as_in(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("allow-as-in")
+    pub fn allow_as_in(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("allow-as-in")
     }
 
     /// as-override.
@@ -9630,7 +9655,7 @@ impl<'v> RoutingBgpNeighborAddressFamily<'v> {
         self.0.flag("as-override")
     }
 
-    /// next-hop-self.
+    /// next-hop-self. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9646,7 +9671,7 @@ impl<'v> RoutingBgpNeighborAddressFamily<'v> {
         self.0.flag("remove-private-as")
     }
 
-    /// route-reflector-client.
+    /// route-reflector-client. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9654,7 +9679,7 @@ impl<'v> RoutingBgpNeighborAddressFamily<'v> {
         self.0.flag("route-reflector-client")
     }
 
-    /// route-server-client.
+    /// route-server-client. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9662,7 +9687,17 @@ impl<'v> RoutingBgpNeighborAddressFamily<'v> {
         self.0.flag("route-server-client")
     }
 
-    /// soft-reconfiguration-inbound.
+    /// send-community.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn send_community(
+        &self,
+    ) -> Result<Option<RoutingBgpNeighborAddressFamilySendCommunity>, Error> {
+        self.0.word("send-community")
+    }
+
+    /// soft-reconfiguration-inbound. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9691,8 +9726,8 @@ impl<'v> RoutingBgpNeighborAddressFamily<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn weight(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("weight")
+    pub fn weight(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("weight")
     }
 
     /// attribute-unchanged.
@@ -9774,6 +9809,16 @@ impl<'v> RoutingBgpNeighborAddressFamily<'v> {
     }
 }
 
+words! {
+    /// The words of `send-community` of `net/routing/bgp/neighbor/address-family`.
+    RoutingBgpNeighborAddressFamilySendCommunity {
+        Both = "both",
+        Extended = "extended",
+        None = "none",
+        Standard = "standard",
+    }
+}
+
 read_kind! {
     /// net/routing/bgp/neighbor/address-family/attribute-unchanged.
     ///
@@ -9815,7 +9860,7 @@ read_kind! {
 }
 
 impl<'v> RoutingBgpNeighborAddressFamilyCapability<'v> {
-    /// graceful-restart.
+    /// graceful-restart. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9839,13 +9884,25 @@ read_kind! {
     RoutingBgpNeighborAddressFamilyCapabilityOrf, "net/routing/bgp/neighbor/address-family/capability/orf", Read
 }
 
-impl<'v> RoutingBgpNeighborAddressFamilyCapabilityOrf<'v> {
-    /// prefix-list.
+impl RoutingBgpNeighborAddressFamilyCapabilityOrf<'_> {
+    /// prefix-list. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn prefix_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("prefix-list")
+    pub fn prefix_list(
+        &self,
+    ) -> Result<Option<RoutingBgpNeighborAddressFamilyCapabilityOrfPrefixList>, Error> {
+        self.0.word("prefix-list")
+    }
+}
+
+words! {
+    /// The words of `prefix-list` of `net/routing/bgp/neighbor/address-family/capability/orf`.
+    RoutingBgpNeighborAddressFamilyCapabilityOrfPrefixList {
+        Both = "both",
+        Disabled = "disabled",
+        Receive = "receive",
+        Send = "send",
     }
 }
 
@@ -9874,7 +9931,7 @@ impl<'v> RoutingBgpNeighborAddressFamilyDefaultOriginate<'v> {
         self.0.text("route-map")
     }
 
-    /// state.
+    /// state. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9938,7 +9995,16 @@ impl<'v> RoutingBgpNeighborAddressFamilyFilterList<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn in_(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn in_(&self) -> Result<Option<RoutingAccessList<'v>>, Error> {
+        self.0.link("in")
+    }
+
+    /// The full path of the target of [`in_`](Self::in_), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn in_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("in")
     }
 
@@ -9946,7 +10012,16 @@ impl<'v> RoutingBgpNeighborAddressFamilyFilterList<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn out(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn out(&self) -> Result<Option<RoutingAccessList<'v>>, Error> {
+        self.0.link("out")
+    }
+
+    /// The full path of the target of [`out`](Self::out), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn out_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("out")
     }
 }
@@ -9958,16 +10033,16 @@ read_kind! {
     RoutingBgpNeighborAddressFamilyMaximumPrefix, "net/routing/bgp/neighbor/address-family/maximum-prefix", Read
 }
 
-impl<'v> RoutingBgpNeighborAddressFamilyMaximumPrefix<'v> {
-    /// threshold.
+impl RoutingBgpNeighborAddressFamilyMaximumPrefix<'_> {
+    /// threshold. Default: `1`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn threshold(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("threshold")
+    pub fn threshold(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("threshold")
     }
 
-    /// value.
+    /// value. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -9975,7 +10050,7 @@ impl<'v> RoutingBgpNeighborAddressFamilyMaximumPrefix<'v> {
         self.0.integer("value")
     }
 
-    /// warning-only.
+    /// warning-only. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10203,7 +10278,7 @@ impl<'v> RoutingBgpPeerGroup<'v> {
         self.0.integer("advertisement-interval")
     }
 
-    /// allow-infinite-hold-time.
+    /// allow-infinite-hold-time. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10227,7 +10302,7 @@ impl<'v> RoutingBgpPeerGroup<'v> {
         self.0.flag("collide-established")
     }
 
-    /// connect-timer.
+    /// connect-timer. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10243,7 +10318,7 @@ impl<'v> RoutingBgpPeerGroup<'v> {
         self.0.text("description")
     }
 
-    /// ebgp-multihop.
+    /// ebgp-multihop. Default: `1`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10251,7 +10326,7 @@ impl<'v> RoutingBgpPeerGroup<'v> {
         self.0.integer("ebgp-multihop")
     }
 
-    /// enabled.
+    /// enabled. Default: `true`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10259,7 +10334,7 @@ impl<'v> RoutingBgpPeerGroup<'v> {
         self.0.flag("enabled")
     }
 
-    /// enforce-multihop.
+    /// enforce-multihop. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10275,7 +10350,7 @@ impl<'v> RoutingBgpPeerGroup<'v> {
         self.0.word("fall-over")
     }
 
-    /// hold-time.
+    /// hold-time. Default: `90`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10283,7 +10358,7 @@ impl<'v> RoutingBgpPeerGroup<'v> {
         self.0.integer("hold-time")
     }
 
-    /// keep-alive.
+    /// keep-alive. Default: `30`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10299,7 +10374,7 @@ impl<'v> RoutingBgpPeerGroup<'v> {
         self.0.integer("local-as")
     }
 
-    /// passive.
+    /// passive. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10307,7 +10382,7 @@ impl<'v> RoutingBgpPeerGroup<'v> {
         self.0.flag("passive")
     }
 
-    /// port.
+    /// port. Default: `179`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10323,7 +10398,7 @@ impl<'v> RoutingBgpPeerGroup<'v> {
         self.0.integer("remote-as")
     }
 
-    /// restart-time.
+    /// restart-time. Default: `1`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10339,7 +10414,7 @@ impl<'v> RoutingBgpPeerGroup<'v> {
         self.0.text("update-source")
     }
 
-    /// version.
+    /// version. Default: `4`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10403,7 +10478,7 @@ read_kind! {
 }
 
 impl<'v> RoutingBgpPeerGroupAddressFamily<'v> {
-    /// activate.
+    /// activate. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10415,8 +10490,8 @@ impl<'v> RoutingBgpPeerGroupAddressFamily<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn allow_as_in(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("allow-as-in")
+    pub fn allow_as_in(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("allow-as-in")
     }
 
     /// as-override.
@@ -10427,7 +10502,7 @@ impl<'v> RoutingBgpPeerGroupAddressFamily<'v> {
         self.0.flag("as-override")
     }
 
-    /// next-hop-self.
+    /// next-hop-self. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10443,7 +10518,7 @@ impl<'v> RoutingBgpPeerGroupAddressFamily<'v> {
         self.0.flag("remove-private-as")
     }
 
-    /// route-reflector-client.
+    /// route-reflector-client. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10451,7 +10526,7 @@ impl<'v> RoutingBgpPeerGroupAddressFamily<'v> {
         self.0.flag("route-reflector-client")
     }
 
-    /// route-server-client.
+    /// route-server-client. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10459,7 +10534,17 @@ impl<'v> RoutingBgpPeerGroupAddressFamily<'v> {
         self.0.flag("route-server-client")
     }
 
-    /// soft-reconfiguration-inbound.
+    /// send-community.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn send_community(
+        &self,
+    ) -> Result<Option<RoutingBgpPeerGroupAddressFamilySendCommunity>, Error> {
+        self.0.word("send-community")
+    }
+
+    /// soft-reconfiguration-inbound. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10488,8 +10573,8 @@ impl<'v> RoutingBgpPeerGroupAddressFamily<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn weight(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("weight")
+    pub fn weight(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("weight")
     }
 
     /// attribute-unchanged.
@@ -10571,6 +10656,16 @@ impl<'v> RoutingBgpPeerGroupAddressFamily<'v> {
     }
 }
 
+words! {
+    /// The words of `send-community` of `net/routing/bgp/peer-group/address-family`.
+    RoutingBgpPeerGroupAddressFamilySendCommunity {
+        Both = "both",
+        Extended = "extended",
+        None = "none",
+        Standard = "standard",
+    }
+}
+
 read_kind! {
     /// net/routing/bgp/peer-group/address-family/attribute-unchanged.
     ///
@@ -10612,7 +10707,7 @@ read_kind! {
 }
 
 impl<'v> RoutingBgpPeerGroupAddressFamilyCapability<'v> {
-    /// graceful-restart.
+    /// graceful-restart. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10636,13 +10731,25 @@ read_kind! {
     RoutingBgpPeerGroupAddressFamilyCapabilityOrf, "net/routing/bgp/peer-group/address-family/capability/orf", Read
 }
 
-impl<'v> RoutingBgpPeerGroupAddressFamilyCapabilityOrf<'v> {
-    /// prefix-list.
+impl RoutingBgpPeerGroupAddressFamilyCapabilityOrf<'_> {
+    /// prefix-list. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn prefix_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("prefix-list")
+    pub fn prefix_list(
+        &self,
+    ) -> Result<Option<RoutingBgpPeerGroupAddressFamilyCapabilityOrfPrefixList>, Error> {
+        self.0.word("prefix-list")
+    }
+}
+
+words! {
+    /// The words of `prefix-list` of `net/routing/bgp/peer-group/address-family/capability/orf`.
+    RoutingBgpPeerGroupAddressFamilyCapabilityOrfPrefixList {
+        Both = "both",
+        Disabled = "disabled",
+        Receive = "receive",
+        Send = "send",
     }
 }
 
@@ -10671,7 +10778,7 @@ impl<'v> RoutingBgpPeerGroupAddressFamilyDefaultOriginate<'v> {
         self.0.text("route-map")
     }
 
-    /// state.
+    /// state. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10735,7 +10842,16 @@ impl<'v> RoutingBgpPeerGroupAddressFamilyFilterList<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn in_(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn in_(&self) -> Result<Option<RoutingAccessList<'v>>, Error> {
+        self.0.link("in")
+    }
+
+    /// The full path of the target of [`in_`](Self::in_), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn in_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("in")
     }
 
@@ -10743,7 +10859,16 @@ impl<'v> RoutingBgpPeerGroupAddressFamilyFilterList<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn out(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn out(&self) -> Result<Option<RoutingAccessList<'v>>, Error> {
+        self.0.link("out")
+    }
+
+    /// The full path of the target of [`out`](Self::out), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn out_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("out")
     }
 }
@@ -10755,16 +10880,16 @@ read_kind! {
     RoutingBgpPeerGroupAddressFamilyMaximumPrefix, "net/routing/bgp/peer-group/address-family/maximum-prefix", Read
 }
 
-impl<'v> RoutingBgpPeerGroupAddressFamilyMaximumPrefix<'v> {
-    /// threshold.
+impl RoutingBgpPeerGroupAddressFamilyMaximumPrefix<'_> {
+    /// threshold. Default: `1`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn threshold(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("threshold")
+    pub fn threshold(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("threshold")
     }
 
-    /// value.
+    /// value. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10772,7 +10897,7 @@ impl<'v> RoutingBgpPeerGroupAddressFamilyMaximumPrefix<'v> {
         self.0.integer("value")
     }
 
-    /// warning-only.
+    /// warning-only. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10875,7 +11000,7 @@ read_kind! {
 }
 
 impl RoutingBgpPeerGroupCapability<'_> {
-    /// dynamic.
+    /// dynamic. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10883,7 +11008,7 @@ impl RoutingBgpPeerGroupCapability<'_> {
         self.0.flag("dynamic")
     }
 
-    /// route-refresh.
+    /// route-refresh. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10900,7 +11025,7 @@ read_kind! {
 }
 
 impl RoutingBgpPeerGroupCapabilityNegotiate<'_> {
-    /// override.
+    /// override. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10908,7 +11033,7 @@ impl RoutingBgpPeerGroupCapabilityNegotiate<'_> {
         self.0.flag("override")
     }
 
-    /// state.
+    /// state. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10916,7 +11041,7 @@ impl RoutingBgpPeerGroupCapabilityNegotiate<'_> {
         self.0.flag("state")
     }
 
-    /// strict-match.
+    /// strict-match. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10933,7 +11058,7 @@ read_kind! {
 }
 
 impl RoutingBgpPeerGroupGracefulShutdown<'_> {
-    /// mode.
+    /// mode. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -10941,7 +11066,7 @@ impl RoutingBgpPeerGroupGracefulShutdown<'_> {
         self.0.flag("mode")
     }
 
-    /// timer.
+    /// timer. Default: `60`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -11036,8 +11161,16 @@ impl<'v> RoutingCommunityListEntry<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn action(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("action")
+    pub fn action(&self) -> Result<Option<RoutingCommunityListEntryAction>, Error> {
+        self.0.word("action")
+    }
+
+    /// community.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn community(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("community")
     }
 
     /// regex.
@@ -11046,6 +11179,14 @@ impl<'v> RoutingCommunityListEntry<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn regex(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("regex")
+    }
+}
+
+words! {
+    /// The words of `action` of `net/routing/community-list/entries`.
+    RoutingCommunityListEntryAction {
+        Deny = "deny",
+        Permit = "permit",
     }
 }
 
@@ -11250,8 +11391,8 @@ impl<'v> RoutingExtcommunityListEntry<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn action(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("action")
+    pub fn action(&self) -> Result<Option<RoutingExtcommunityListEntryAction>, Error> {
+        self.0.word("action")
     }
 
     /// regex.
@@ -11276,6 +11417,14 @@ impl<'v> RoutingExtcommunityListEntry<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn soo(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("soo")
+    }
+}
+
+words! {
+    /// The words of `action` of `net/routing/extcommunity-list/entries`.
+    RoutingExtcommunityListEntryAction {
+        Deny = "deny",
+        Permit = "permit",
     }
 }
 
@@ -11349,8 +11498,8 @@ impl<'v> RoutingPrefixListEntry<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn action(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("action")
+    pub fn action(&self) -> Result<Option<RoutingPrefixListEntryAction>, Error> {
+        self.0.word("action")
     }
 
     /// prefix.
@@ -11367,6 +11516,14 @@ impl<'v> RoutingPrefixListEntry<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn prefix_len_range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("prefix-len-range")
+    }
+}
+
+words! {
+    /// The words of `action` of `net/routing/prefix-list/entries`.
+    RoutingPrefixListEntryAction {
+        Deny = "deny",
+        Permit = "permit",
     }
 }
 
@@ -11639,8 +11796,8 @@ impl<'v> RoutingRouteMapEntry<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn action(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("action")
+    pub fn action(&self) -> Result<Option<RoutingRouteMapEntryAction>, Error> {
+        self.0.word("action")
     }
 
     /// match.
@@ -11657,6 +11814,14 @@ impl<'v> RoutingRouteMapEntry<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn set(&self) -> Result<Option<RoutingRouteMapEntrySet<'v>>, Error> {
         self.0.block("set")
+    }
+}
+
+words! {
+    /// The words of `action` of `net/routing/route-map/entries`.
+    RoutingRouteMapEntryAction {
+        Deny = "deny",
+        Permit = "permit",
     }
 }
 
@@ -11685,12 +11850,12 @@ impl<'v> RoutingRouteMapEntryMatch<'v> {
         self.0.text("as-path")
     }
 
-    /// metric.
+    /// metric. Default: `unset`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn metric(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("metric")
+    pub fn metric(&self) -> Result<Option<OrKeyword<'v, i64>>, Error> {
+        self.0.integer_or("metric")
     }
 
     /// origin.
@@ -11709,12 +11874,12 @@ impl<'v> RoutingRouteMapEntryMatch<'v> {
         self.0.word("route-type")
     }
 
-    /// tag.
+    /// tag. Default: `unset`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tag(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("tag")
+    pub fn tag(&self) -> Result<Option<OrKeyword<'v, i64>>, Error> {
+        self.0.integer_or("tag")
     }
 
     /// vlan.
@@ -11798,8 +11963,10 @@ impl<'v> RoutingRouteMapEntryMatchCommunity<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn exact_match(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("exact-match")
+    pub fn exact_match(
+        &self,
+    ) -> Result<Option<RoutingRouteMapEntryMatchCommunityExactMatch>, Error> {
+        self.0.word("exact-match")
     }
 
     /// list.
@@ -11820,6 +11987,15 @@ impl<'v> RoutingRouteMapEntryMatchCommunity<'v> {
     }
 }
 
+words! {
+    /// The words of `exact-match` of `net/routing/route-map/entries/match/community`.
+    RoutingRouteMapEntryMatchCommunityExactMatch {
+        False = "false",
+        True = "true",
+        Unset = "unset",
+    }
+}
+
 read_kind! {
     /// net/routing/route-map/entries/match/extcommunity.
     ///
@@ -11832,8 +12008,10 @@ impl<'v> RoutingRouteMapEntryMatchExtcommunity<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn exact_match(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("exact-match")
+    pub fn exact_match(
+        &self,
+    ) -> Result<Option<RoutingRouteMapEntryMatchExtcommunityExactMatch>, Error> {
+        self.0.word("exact-match")
     }
 
     /// list.
@@ -11851,6 +12029,15 @@ impl<'v> RoutingRouteMapEntryMatchExtcommunity<'v> {
     /// The source does not give it, or the load did not read this object.
     pub fn list_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("list")
+    }
+}
+
+words! {
+    /// The words of `exact-match` of `net/routing/route-map/entries/match/extcommunity`.
+    RoutingRouteMapEntryMatchExtcommunityExactMatch {
+        False = "false",
+        True = "true",
+        Unset = "unset",
     }
 }
 
@@ -12160,12 +12347,14 @@ impl<'v> RoutingRouteMapEntrySet<'v> {
         self.0.integer("as-path-prepend")
     }
 
-    /// atomic-aggregate.
+    /// atomic-aggregate. Default: `unset`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn atomic_aggregate(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("atomic-aggregate")
+    pub fn atomic_aggregate(
+        &self,
+    ) -> Result<Option<RoutingRouteMapEntrySetAtomicAggregate>, Error> {
+        self.0.word("atomic-aggregate")
     }
 
     /// level.
@@ -12176,12 +12365,12 @@ impl<'v> RoutingRouteMapEntrySet<'v> {
         self.0.word("level")
     }
 
-    /// local-preference.
+    /// local-preference. Default: `unset`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn local_preference(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("local-preference")
+    pub fn local_preference(&self) -> Result<Option<OrKeyword<'v, i64>>, Error> {
+        self.0.integer_or("local-preference")
     }
 
     /// origin.
@@ -12200,20 +12389,20 @@ impl<'v> RoutingRouteMapEntrySet<'v> {
         self.0.address("originator-id")
     }
 
-    /// tag.
+    /// tag. Default: `unset`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tag(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("tag")
+    pub fn tag(&self) -> Result<Option<OrKeyword<'v, i64>>, Error> {
+        self.0.integer_or("tag")
     }
 
-    /// weight.
+    /// weight. Default: `unset`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn weight(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("weight")
+    pub fn weight(&self) -> Result<Option<OrKeyword<'v, i64>>, Error> {
+        self.0.integer_or("weight")
     }
 
     /// aggregator.
@@ -12274,6 +12463,15 @@ impl<'v> RoutingRouteMapEntrySet<'v> {
 }
 
 words! {
+    /// The words of `atomic-aggregate` of `net/routing/route-map/entries/set`.
+    RoutingRouteMapEntrySetAtomicAggregate {
+        False = "false",
+        True = "true",
+        Unset = "unset",
+    }
+}
+
+words! {
     /// The words of `level` of `net/routing/route-map/entries/set`.
     RoutingRouteMapEntrySetLevel {
         Level1 = "level-1",
@@ -12300,7 +12498,7 @@ read_kind! {
     RoutingRouteMapEntrySetAggregator, "net/routing/route-map/entries/set/aggregator", Read
 }
 
-impl RoutingRouteMapEntrySetAggregator<'_> {
+impl<'v> RoutingRouteMapEntrySetAggregator<'v> {
     /// address.
     ///
     /// # Errors
@@ -12309,12 +12507,12 @@ impl RoutingRouteMapEntrySetAggregator<'_> {
         self.0.address("address")
     }
 
-    /// as.
+    /// as. Default: `unset`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn as_(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("as")
+    pub fn as_(&self) -> Result<Option<OrKeyword<'v, i64>>, Error> {
+        self.0.integer_or("as")
     }
 }
 
@@ -12330,24 +12528,59 @@ impl<'v> RoutingRouteMapEntrySetCommunity<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn additive(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("additive")
+    pub fn additive(&self) -> Result<Option<RoutingRouteMapEntrySetCommunityAdditive>, Error> {
+        self.0.word("additive")
     }
 
     /// exact-set.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn exact_set(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("exact-set")
+    pub fn exact_set(&self) -> Result<Option<RoutingRouteMapEntrySetCommunityExactSet>, Error> {
+        self.0.word("exact-set")
+    }
+
+    /// list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn list(&self) -> Result<Option<RoutingCommunityList<'v>>, Error> {
+        self.0.link("list")
+    }
+
+    /// The full path of the target of [`list`](Self::list), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn list_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("list")
     }
 
     /// value.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("value")
+    pub fn value(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("value")
+    }
+}
+
+words! {
+    /// The words of `additive` of `net/routing/route-map/entries/set/community`.
+    RoutingRouteMapEntrySetCommunityAdditive {
+        False = "false",
+        True = "true",
+        Unset = "unset",
+    }
+}
+
+words! {
+    /// The words of `exact-set` of `net/routing/route-map/entries/set/community`.
+    RoutingRouteMapEntrySetCommunityExactSet {
+        False = "false",
+        True = "true",
+        Unset = "unset",
     }
 }
 
@@ -12359,7 +12592,7 @@ read_kind! {
 }
 
 impl RoutingRouteMapEntrySetDampening<'_> {
-    /// reachability-half-life.
+    /// reachability-half-life. Default: `15`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -12367,7 +12600,7 @@ impl RoutingRouteMapEntrySetDampening<'_> {
         self.0.integer("reachability-half-life")
     }
 
-    /// reuse.
+    /// reuse. Default: `750`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -12375,7 +12608,7 @@ impl RoutingRouteMapEntrySetDampening<'_> {
         self.0.integer("reuse")
     }
 
-    /// suppress.
+    /// suppress. Default: `2000`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -12383,7 +12616,7 @@ impl RoutingRouteMapEntrySetDampening<'_> {
         self.0.integer("suppress")
     }
 
-    /// suppress-max.
+    /// suppress-max. Default: `60`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -12391,7 +12624,7 @@ impl RoutingRouteMapEntrySetDampening<'_> {
         self.0.integer("suppress-max")
     }
 
-    /// unreachability-half-life.
+    /// unreachability-half-life. Default: `1`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -12412,16 +12645,16 @@ impl<'v> RoutingRouteMapEntrySetExtcommunity<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn rt(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("rt")
+    pub fn rt(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("rt")
     }
 
     /// soo.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn soo(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("soo")
+    pub fn soo(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("soo")
     }
 }
 
@@ -12450,7 +12683,7 @@ read_kind! {
 }
 
 impl RoutingRouteMapEntrySetIpNextHop<'_> {
-    /// address.
+    /// address. Default: `255.255.255.255`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -12484,7 +12717,7 @@ read_kind! {
 }
 
 impl RoutingRouteMapEntrySetIpv6NextHop<'_> {
-    /// address.
+    /// address. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -12492,7 +12725,7 @@ impl RoutingRouteMapEntrySetIpv6NextHop<'_> {
         self.0.address("address")
     }
 
-    /// local.
+    /// local. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -12594,7 +12827,7 @@ impl<'v> SelfObject<'v> {
         self.0.text("description")
     }
 
-    /// floating.
+    /// floating. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -12638,7 +12871,7 @@ impl<'v> SelfObject<'v> {
         self.0.text("fw-staged-policy")
     }
 
-    /// inherited-traffic-group.
+    /// inherited-traffic-group. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -12699,7 +12932,7 @@ impl<'v> SelfObject<'v> {
         self.0.text("traffic-group")
     }
 
-    /// unit.
+    /// unit. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -15878,7 +16111,7 @@ impl<'v> Trunk<'v> {
         self.0.integer("bandwidth")
     }
 
-    /// cfg-mbr-count. Default: `0`.
+    /// cfg-mbr-count. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -15902,7 +16135,7 @@ impl<'v> Trunk<'v> {
         self.0.word("distribution-hash")
     }
 
-    /// id. Default: `65535`.
+    /// id. Default: `65535`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -15950,7 +16183,7 @@ impl<'v> Trunk<'v> {
         self.0.text("mac-address")
     }
 
-    /// media. Default: `none`.
+    /// media. Default: `none`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -15990,7 +16223,7 @@ impl<'v> Trunk<'v> {
         self.0.text("type")
     }
 
-    /// working-mbr-count. Default: `0`.
+    /// working-mbr-count. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -17155,7 +17388,7 @@ impl<'v> TunnelsTunnel<'v> {
         self.0.integer("idle-timeout")
     }
 
-    /// if-index. Default: `0`.
+    /// if-index. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -17171,7 +17404,7 @@ impl<'v> TunnelsTunnel<'v> {
         self.0.integer("key")
     }
 
-    /// local-address.
+    /// local-address. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -17230,7 +17463,7 @@ impl<'v> TunnelsTunnel<'v> {
         self.0.text("profile")
     }
 
-    /// remote-address.
+    /// remote-address. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -17238,7 +17471,7 @@ impl<'v> TunnelsTunnel<'v> {
         self.0.address("remote-address")
     }
 
-    /// secondary-address.
+    /// secondary-address. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -17246,7 +17479,7 @@ impl<'v> TunnelsTunnel<'v> {
         self.0.address("secondary-address")
     }
 
-    /// tos. Default: `65535`.
+    /// tos. Default: `preserve`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -17371,20 +17604,6 @@ impl TunnelsTunnelEdit<'_> {
         self
     }
 
-    /// Sets `if-index`.
-    ///
-    /// if-index. Default: `0`.
-    pub fn set_if_index(&mut self, value: i64) -> &mut Self {
-        self.0.set("if-index", Value::Integer(value));
-        self
-    }
-
-    /// Clears `if-index`.
-    pub fn clear_if_index(&mut self) -> &mut Self {
-        self.0.clear("if-index");
-        self
-    }
-
     /// Sets `key`.
     ///
     /// key. Default: `0`.
@@ -17401,7 +17620,7 @@ impl TunnelsTunnelEdit<'_> {
 
     /// Sets `local-address`.
     ///
-    /// local-address.
+    /// local-address. Default: `any6`.
     pub fn set_local_address(&mut self, value: Address) -> &mut Self {
         self.0.set("local-address", Value::Address(value));
         self
@@ -17472,7 +17691,7 @@ impl TunnelsTunnelEdit<'_> {
 
     /// Sets `remote-address`.
     ///
-    /// remote-address.
+    /// remote-address. Default: `any6`.
     pub fn set_remote_address(&mut self, value: Address) -> &mut Self {
         self.0.set("remote-address", Value::Address(value));
         self
@@ -17486,7 +17705,7 @@ impl TunnelsTunnelEdit<'_> {
 
     /// Sets `secondary-address`.
     ///
-    /// secondary-address.
+    /// secondary-address. Default: `any6`.
     pub fn set_secondary_address(&mut self, value: Address) -> &mut Self {
         self.0.set("secondary-address", Value::Address(value));
         self
@@ -17500,7 +17719,7 @@ impl TunnelsTunnelEdit<'_> {
 
     /// Sets `tos`.
     ///
-    /// tos. Default: `65535`.
+    /// tos. Default: `preserve`.
     pub fn set_tos<'s>(&mut self, value: impl Into<OrKeyword<'s, i64>>) -> &mut Self {
         self.0.set("tos", number_or_word(value.into()));
         self
@@ -17983,7 +18202,7 @@ impl<'v> Vlan<'v> {
         self.0.flag("hardware-syncookie")
     }
 
-    /// if-index. Default: `0`.
+    /// if-index. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -18071,7 +18290,7 @@ impl<'v> Vlan<'v> {
         self.0.word("dag-adjustment")
     }
 
-    /// fwd-mode.
+    /// fwd-mode. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -18243,7 +18462,7 @@ impl<'v> VlanGroup<'v> {
         self.0.text("description")
     }
 
-    /// if-index. Default: `0`.
+    /// if-index. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.

@@ -1073,9 +1073,9 @@ export class AaaRadius extends $kinds.KindObject<
   get mode(): $kinds.Word<"acct" | "auth" | "both"> | null;
   /** nas-identifier. */
   get nasIdentifier(): string | null;
-  /** nas-ip-address. */
+  /** nas-ip-address. Default: `any6`. */
   get nasIpAddress(): $kinds.Word<"any6"> | null;
-  /** nas-ipv6-address. */
+  /** nas-ipv6-address. Default: `any6`. */
   get nasIpv6Address(): $kinds.Word<"any6"> | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
@@ -1300,9 +1300,9 @@ export class AaaSamlIdpConnector extends $kinds.KindObject<
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
-  /** artifact-resolution-service-addr. */
+  /** artifact-resolution-service-addr. Default: `any6`. */
   get artifactResolutionServiceAddr(): $kinds.Word<"any6"> | null;
-  /** artifact-resolution-service-port. */
+  /** artifact-resolution-service-port. Default: `0`. */
   get artifactResolutionServicePort(): number | null;
   /** artifact-resolution-service-url. */
   get artifactResolutionServiceUrl(): string | null;
@@ -1352,7 +1352,7 @@ export class AaaSamlIdpConnector extends $kinds.KindObject<
   get serversslProfileNameName(): string | null;
   /** sign-artifact-resolution-rq. Default: `false`. */
   get signArtifactResolutionRq(): boolean | null;
-  /** signature-type. Default: `rsa-sha1`. */
+  /** signature-type. Default: `rsa-sha256`. */
   get signatureType():
     | $kinds.Word<"rsa-sha1" | "rsa-sha384" | "rsa-sha512">
     | null;
@@ -4516,7 +4516,7 @@ export class PolicyAgentKerberos extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
-  /** request-based-auth. Default: `true`. */
+  /** request-based-auth. Default: `false`. */
   get requestBasedAuth(): boolean | null;
   /** server. */
   get server(): AaaKerberos | null;
@@ -4524,7 +4524,7 @@ export class PolicyAgentKerberos extends $kinds.KindObject<
   get serverName(): string | null;
   /** extract-group-sids. Default: `false`. */
   get extractGroupSids(): boolean | null;
-  /** group-sids-sess-var. */
+  /** group-sids-sess-var. Default: `session.kerberos.last.groupsids`. */
   get groupSidsSessVar(): string | null;
 }
 
@@ -5549,14 +5549,14 @@ export class PolicyPolicyItem extends $kinds.KindObject<
   static readonly ACCESS: "manage";
   /** Caption. */
   get caption(): string | null;
-  /** Colour. Default: `1`. */
+  /** Colour. Default: `0`. */
   get color(): number | null;
-  /** Item type. Default: `action`. */
+  /** Item type. Default: `entry`. */
   get itemType():
-    | $kinds.Word<"action" | "last" | "macro-call" | "terminal-out">
+    | $kinds.Word<
+      "action" | "ending" | "entry" | "last" | "macro-call" | "terminal-out"
+    >
     | null;
-  /** Agents. */
-  get agents(): $kinds.Links<PolicyPolicyItemAgentsTarget>;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -5577,12 +5577,12 @@ export class PolicyPolicyItem extends $kinds.KindObject<
 export interface PolicyPolicyItemFields {
   /** Caption. */
   caption?: string;
-  /** Colour. Default: `1`. */
+  /** Colour. Default: `0`. */
   color?: number | bigint;
-  /** Item type. Default: `action`. */
-  itemType?: $kinds.Word<"action" | "last" | "macro-call" | "terminal-out">;
-  /** Agents. */
-  agents?: $kinds.LinksInput<PolicyPolicyItemAgentsTarget["kind"]>;
+  /** Item type. Default: `entry`. */
+  itemType?: $kinds.Word<
+    "action" | "ending" | "entry" | "last" | "macro-call" | "terminal-out"
+  >;
   /** app-service. */
   appService?: $kinds.LinkInput<"sys/application/service">;
   /** loop. Default: `false`. */
@@ -5955,7 +5955,7 @@ export class ProfileAccess extends $kinds.KindObject<
   get cpcInspectionEnabled(): boolean | null;
   /** cpc-log-level. */
   get cpcLogLevel():
-    | $kinds.Word<"critical" | "error" | "trace" | "warning">
+    | $kinds.Word<"critical" | "error" | "info" | "trace" | "warning">
     | null;
   /** customization-key. */
   get customizationKey(): string | null;
@@ -5968,7 +5968,7 @@ export class ProfileAccess extends $kinds.KindObject<
   /** samesite-cookie. */
   get samesiteCookie(): boolean | null;
   /** samesite-cookie-attr-value. */
-  get samesiteCookieAttrValue(): $kinds.Word<"lax"> | null;
+  get samesiteCookieAttrValue(): $kinds.Word<"lax" | "strict"> | null;
   /** webtop-redirect-on-root-uri. */
   get webtopRedirectOnRootUri(): boolean | null;
 }
@@ -6941,31 +6941,31 @@ export class ResourceAppTunnelApp extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** The object that has this part. */
   get parent(): ResourceAppTunnel;
-  /** compression-adaptive. */
+  /** compression-adaptive. Default: `true`. */
   get compressionAdaptive(): $kinds.Word<"true"> | null;
-  /** compression-bzip2. */
+  /** compression-bzip2. Default: `true`. */
   get compressionBzip2(): $kinds.Word<"true"> | null;
-  /** compression-deflate. */
+  /** compression-deflate. Default: `true`. */
   get compressionDeflate(): $kinds.Word<"true"> | null;
-  /** compression-lzo. */
+  /** compression-lzo. Default: `true`. */
   get compressionLzo(): $kinds.Word<"true"> | null;
-  /** compression-null. */
+  /** compression-null. Default: `true`. */
   get compressionNull(): $kinds.Word<"true"> | null;
-  /** deflate-level. */
+  /** deflate-level. Default: `1`. */
   get deflateLevel(): number | null;
   /** description. */
   get description(): string | null;
   /** host. */
   get host(): string | null;
-  /** ip. */
+  /** ip. Default: `any6`. */
   get ip(): string | null;
-  /** local-ip. */
+  /** local-ip. Default: `any6`. */
   get localIp(): string | null;
   /** log. */
   get log(): $kinds.Word<"config" | "packet" | "summary" | "verbose"> | null;
   /** order. */
   get order(): number | null;
-  /** os-type. */
+  /** os-type. Default: `windows`. */
   get osType():
     | $kinds.Word<"android" | "ios" | "mac" | "unix" | "windows">
     | null;
@@ -7176,7 +7176,7 @@ export class ResourceNetworkAccess extends $kinds.KindObject<
   get addressSpaceLocDnsServersExcluded(): boolean | null;
   /** address-space-local-subnets-excluded. Default: `false`. */
   get addressSpaceLocalSubnetsExcluded(): boolean | null;
-  /** address-space-protect. Default: `false`. */
+  /** address-space-protect. Default: `true`. */
   get addressSpaceProtect(): boolean | null;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -7198,7 +7198,7 @@ export class ResourceNetworkAccess extends $kinds.KindObject<
     | null;
   /** client-proxy. Default: `false`. */
   get clientProxy(): boolean | null;
-  /** client-proxy-address. */
+  /** client-proxy-address. Default: `any6`. */
   get clientProxyAddress(): $kinds.Word<"any6"> | null;
   /** client-proxy-enforce-subnets. Default: `true`. */
   get clientProxyEnforceSubnets(): boolean | null;
@@ -7208,7 +7208,7 @@ export class ResourceNetworkAccess extends $kinds.KindObject<
   get clientProxyIgnoreAutoConfigError(): boolean | null;
   /** client-proxy-local-bypass. Default: `false`. */
   get clientProxyLocalBypass(): boolean | null;
-  /** client-proxy-port. */
+  /** client-proxy-port. Default: `0`. */
   get clientProxyPort(): number | "none" | null;
   /** client-proxy-script. */
   get clientProxyScript(): string | null;
@@ -7232,11 +7232,11 @@ export class ResourceNetworkAccess extends $kinds.KindObject<
   get description(): string | null;
   /** dns-enforce-search-order. Default: `true`. */
   get dnsEnforceSearchOrder(): boolean | null;
-  /** dns-primary. */
+  /** dns-primary. Default: `any6`. */
   get dnsPrimary(): $kinds.Word<"any6"> | null;
   /** dns-register-connection. */
   get dnsRegisterConnection(): boolean | null;
-  /** dns-secondary. */
+  /** dns-secondary. Default: `any6`. */
   get dnsSecondary(): $kinds.Word<"any6"> | null;
   /** dns-suffix. */
   get dnsSuffix(): string | null;
@@ -7258,9 +7258,9 @@ export class ResourceNetworkAccess extends $kinds.KindObject<
   get ipv6AddressSpaceExcludeSubnet(): readonly string[] | null;
   /** ipv6-address-space-include-subnet. */
   get ipv6AddressSpaceIncludeSubnet(): readonly string[] | null;
-  /** ipv6-dns-primary. */
+  /** ipv6-dns-primary. Default: `any6`. */
   get ipv6DnsPrimary(): $kinds.Word<"any6"> | null;
-  /** ipv6-dns-secondary. */
+  /** ipv6-dns-secondary. Default: `any6`. */
   get ipv6DnsSecondary(): $kinds.Word<"any6"> | null;
   /** ipv6-leasepool-name. */
   get ipv6LeasepoolName(): ResourceIpv6Leasepool | null;
@@ -7314,9 +7314,9 @@ export class ResourceNetworkAccess extends $kinds.KindObject<
       | "webssh"
     >
     | null;
-  /** wins-primary. */
+  /** wins-primary. Default: `any6`. */
   get winsPrimary(): $kinds.Word<"any6"> | null;
-  /** wins-secondary. */
+  /** wins-secondary. Default: `any6`. */
   get winsSecondary(): $kinds.Word<"any6"> | null;
   /** optimized-app. */
   get optimizedApp(): $kinds.Parts<ResourceNetworkAccessOptimizedApp>;
@@ -7370,23 +7370,23 @@ export class ResourceNetworkAccessOptimizedApp extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** The object that has this part. */
   get parent(): ResourceNetworkAccess;
-  /** compression-adaptive. */
+  /** compression-adaptive. Default: `true`. */
   get compressionAdaptive(): $kinds.Word<"true"> | null;
-  /** compression-bzip2. */
+  /** compression-bzip2. Default: `true`. */
   get compressionBzip2(): $kinds.Word<"true"> | null;
-  /** compression-deflate. */
+  /** compression-deflate. Default: `true`. */
   get compressionDeflate(): $kinds.Word<"true"> | null;
-  /** compression-lzo. */
+  /** compression-lzo. Default: `true`. */
   get compressionLzo(): $kinds.Word<"true"> | null;
-  /** compression-null. */
+  /** compression-null. Default: `true`. */
   get compressionNull(): $kinds.Word<"true"> | null;
-  /** deflate-level. */
+  /** deflate-level. Default: `1`. */
   get deflateLevel(): number | null;
   /** host. */
   get host(): string | null;
   /** port-range. */
   get portRange(): string | null;
-  /** subnet. */
+  /** subnet. Default: `::/0`. */
   get subnet(): string | null;
 }
 
@@ -7442,7 +7442,7 @@ export class ResourcePortalAccess extends $kinds.KindObject<
   get pathMatchCase(): boolean | null;
   /** proxy-host. */
   get proxyHost(): string | null;
-  /** proxy-port. */
+  /** proxy-port. Default: `0`. */
   get proxyPort(): number | null;
   /** publish-on-webtop. Default: `false`. */
   get publishOnWebtop(): boolean | null;
@@ -7474,11 +7474,11 @@ export class ResourcePortalAccessItem extends $kinds.KindObject<
     | null;
   /** compression-type. */
   get compressionType(): $kinds.Word<"gzip"> | null;
-  /** home-tab. */
+  /** home-tab. Default: `true`. */
   get homeTab(): boolean | null;
   /** host. */
   get host(): string | null;
-  /** link-type. */
+  /** link-type. Default: `uri`. */
   get linkType(): $kinds.Word<"hosted-content" | "uri"> | null;
   /** log. */
   get log(): $kinds.Word<"config" | "packet" | "summary" | "verbose"> | null;
@@ -7490,9 +7490,9 @@ export class ResourcePortalAccessItem extends $kinds.KindObject<
   get port(): number | null;
   /** scheme. */
   get scheme(): $kinds.Word<"any" | "http" | "https"> | null;
-  /** session-timeout. */
+  /** session-timeout. Default: `true`. */
   get sessionTimeout(): boolean | null;
-  /** session-update. */
+  /** session-update. Default: `true`. */
   get sessionUpdate(): boolean | null;
   /** sso. */
   get sso(): ResourcePortalAccessItemSsoTarget | null;
@@ -7958,7 +7958,7 @@ export class ResourceWebtop extends $kinds.KindObject<
   get sandboxFile(): string | null;
   /** show-search. Default: `true`. */
   get showSearch(): boolean | null;
-  /** show-url-entry-field. Default: `true`. */
+  /** show-url-entry-field. Default: `false`. */
   get showUrlEntryField(): boolean | null;
   /** warn-when-closed. Default: `true`. */
   get warnWhenClosed(): boolean | null;
@@ -8845,7 +8845,7 @@ export class SsoSamlSpConnector extends $kinds.KindObject<
   get serversslProfileName(): string | null;
   /** sign-artifact-resolution-rq. Default: `false`. */
   get signArtifactResolutionRq(): string | null;
-  /** signature-type. Default: `rsa-sha1`. */
+  /** signature-type. Default: `rsa-sha256`. */
   get signatureType():
     | $kinds.Word<"rsa-sha1" | "rsa-sha256" | "rsa-sha384" | "rsa-sha512">
     | null;
@@ -8972,95 +8972,6 @@ export class UrlFilter extends $kinds.KindObject<
   /** url-filter-type. Default: `url-filter-swg`. */
   get urlFilterType(): string | null;
 }
-
-/** Each class that the link can lead to. `kind` tells them apart. */
-export type PolicyPolicyItemAgentsTarget =
-  | PolicyAgentAaaActiveDirectory
-  | PolicyAgentAaaClientCert
-  | PolicyAgentAaaCrldp
-  | PolicyAgentAaaF5MfaDeviceRegistration
-  | PolicyAgentAaaF5MfaUserVerification
-  | PolicyAgentAaaHttp
-  | PolicyAgentAaaIdentity
-  | PolicyAgentAaaLdap
-  | PolicyAgentAaaLocaldb
-  | PolicyAgentAaaMadm
-  | PolicyAgentAaaManagedEndpointNotification
-  | PolicyAgentAaaManagedEndpointQuery
-  | PolicyAgentAaaManagedEndpointStatus
-  | PolicyAgentAaaOauth
-  | PolicyAgentAaaOcsp
-  | PolicyAgentAaaRadius
-  | PolicyAgentAaaRsaAa
-  | PolicyAgentAaaSaml
-  | PolicyAgentAaaSecurid
-  | PolicyAgentAcctRadius
-  | PolicyAgentAcctTacacsplus
-  | PolicyAgentApiAuthentication
-  | PolicyAgentApiRateLimiting
-  | PolicyAgentApiServerSelection
-  | PolicyAgentApplicationFilterLookup
-  | PolicyAgentApplicationLookup
-  | PolicyAgentCategoryLookup
-  | PolicyAgentClientInformation
-  | PolicyAgentDecisionBox
-  | PolicyAgentDynamicAcl
-  | PolicyAgentEmail
-  | PolicyAgentEndingAbort
-  | PolicyAgentEndingAllow
-  | PolicyAgentEndingDeny
-  | PolicyAgentEndingRedirect
-  | PolicyAgentEndingReject
-  | PolicyAgentEndpointCheckMachineCert
-  | PolicyAgentEndpointCheckSoftware
-  | PolicyAgentEndpointLinuxCheckFile
-  | PolicyAgentEndpointLinuxCheckProcess
-  | PolicyAgentEndpointMacCheckFile
-  | PolicyAgentEndpointMacCheckProcess
-  | PolicyAgentEndpointMachineInfo
-  | PolicyAgentEndpointWindowsBrowserCacheCleaner
-  | PolicyAgentEndpointWindowsCheckFile
-  | PolicyAgentEndpointWindowsCheckProcess
-  | PolicyAgentEndpointWindowsCheckRegistry
-  | PolicyAgentEndpointWindowsGroupPolicy
-  | PolicyAgentEndpointWindowsInfoOs
-  | PolicyAgentEndpointWindowsProtectedWorkspace
-  | PolicyAgentEventWait
-  | PolicyAgentExternalLogonPage
-  | PolicyAgentHttpConnector
-  | PolicyAgentHttpHeaderModify
-  | PolicyAgentIpGeolocationLookup
-  | PolicyAgentIpReputationLookup
-  | PolicyAgentIruleEvent
-  | PolicyAgentKerberos
-  | PolicyAgentL7ProtocolLookup
-  | PolicyAgentLocaldb
-  | PolicyAgentLogging
-  | PolicyAgentLogonPage
-  | PolicyAgentMessageBox
-  | PolicyAgentOam
-  | PolicyAgentOauthAuthz
-  | PolicyAgentOktaMfa
-  | PolicyAgentOtpGenerate
-  | PolicyAgentOtpVerify
-  | PolicyAgentProtocolLookup
-  | PolicyAgentProxySelect
-  | PolicyAgentRequestClassification
-  | PolicyAgentResourceAssign
-  | PolicyAgentResponseAnalytics
-  | PolicyAgentResponseSelection
-  | PolicyAgentRouteDomainSelection
-  | PolicyAgentServerCertResponseControl
-  | PolicyAgentServerCertStatus
-  | PolicyAgentServiceConnect
-  | PolicyAgentSessionCheck
-  | PolicyAgentSslBypassLookup
-  | PolicyAgentSslBypassSet
-  | PolicyAgentSslCheck
-  | PolicyAgentSsoConfigurationSelect
-  | PolicyAgentTacacsplus
-  | PolicyAgentUrlFilterLookup
-  | PolicyAgentVariableAssign;
 
 /** Each class that the link can lead to. `kind` tells them apart. */
 export type ProfileAccessSsoNameTarget =

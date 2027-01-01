@@ -1331,6 +1331,16 @@ class MonitorExternal(Object):
     def user_defined(self) -> str | None:
         """user-defined."""
 
+class MonitorExternalUserDefined(Object):
+    """gtm/monitor/external/user-defined.
+
+    Kind ``gtm/monitor/external/user-defined``. Access: read.
+    """
+
+    @property
+    def value(self) -> str | None:
+        """value."""
+
 class MonitorFirepassLinks(ObjectLinks):
     """The state of each link of a ``gtm/monitor/firepass``."""
 
@@ -7182,6 +7192,7 @@ __all__ = [
     "MonitorBigipLinks",
     "MonitorExternal",
     "MonitorExternalLinks",
+    "MonitorExternalUserDefined",
     "MonitorFirepass",
     "MonitorFirepassLinks",
     "MonitorFtp",

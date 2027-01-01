@@ -78,11 +78,11 @@ export class Cert extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
-  /** certificate-key-size. */
+  /** certificate-key-size. The device sets it. */
   get certificateKeySize(): number | null;
   /** certificate-text. */
   get certificateText(): string | null;
-  /** checksum. */
+  /** checksum. The device sets it. */
   get checksum(): string | null;
   /** create-time. Unit: seconds since 1970. The device sets it. */
   get createTime(): Date | null;
@@ -90,49 +90,49 @@ export class Cert extends $kinds.KindObject<
   get createdBy(): $auth.User | null;
   /** The full path that `createdBy` gives, also if the load did not read the object. */
   get createdByName(): string | null;
-  /** email. */
+  /** email. The device sets it. */
   get email(): string | null;
-  /** expiration-date. */
+  /** expiration-date. The device sets it. */
   get expirationDate(): number | null;
-  /** expiration-string. */
+  /** expiration-string. The device sets it. */
   get expirationString(): string | null;
   /** fingerprint. */
   get fingerprint(): string | null;
-  /** is-bundle. Default: `false`. */
+  /** is-bundle. Default: `false`. The device sets it. */
   get isBundle(): $kinds.Word<"false"> | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** issuer. */
+  /** issuer. The device sets it. */
   get issuer(): string | null;
-  /** key-type. Default: `rsa-private`. */
+  /** key-type. Default: `rsa-private`. The device sets it. */
   get keyType(): string | null;
   /** last-update-time. Unit: seconds since 1970. The device sets it. */
   get lastUpdateTime(): Date | null;
-  /** mode. Default: `0`. */
+  /** mode. Default: `0`. The device sets it. */
   get mode(): number | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
-  /** revision. Default: `0`. */
+  /** revision. Default: `0`. The device sets it. */
   get revision(): number | null;
-  /** serial-number. */
+  /** serial-number. The device sets it. */
   get serialNumber(): string | null;
-  /** size. */
+  /** size. The device sets it. */
   get size(): number | null;
   /** source-path. */
   get sourcePath(): string | null;
-  /** subject. */
+  /** subject. The device sets it. */
   get subject(): string | null;
-  /** subject-alternative-name. */
+  /** subject-alternative-name. The device sets it. */
   get subjectAlternativeName(): string | null;
-  /** system-path. */
+  /** system-path. The device sets it. */
   get systemPath(): string | null;
   /** updated-by. The device sets it. */
   get updatedBy(): $auth.User | null;
   /** The full path that `updatedBy` gives, also if the load did not read the object. */
   get updatedByName(): string | null;
-  /** version. */
+  /** version. The device sets it. */
   get version(): number | null;
 }
 
@@ -174,7 +174,7 @@ export class DeviceObject extends $kinds.KindObject<
   get certName(): string | null;
   /** chassis-id. */
   get chassisId(): string | null;
-  /** chassis-type. Default: `individual`. */
+  /** chassis-type. Default: `individual`. The device sets it. */
   get chassisType(): $kinds.Word<"individual" | "viprion"> | null;
   /** comment. */
   get comment(): string | null;
@@ -186,7 +186,7 @@ export class DeviceObject extends $kinds.KindObject<
   get description(): string | null;
   /** edition. */
   get edition(): string | null;
-  /** failover-state. Default: `unknown`. */
+  /** failover-state. Default: `unknown`. The device sets it. */
   get failoverState(): $kinds.Word<"active" | "standby" | "unknown"> | null;
   /** ha-capacity. Default: `0`. */
   get haCapacity(): number | null;
@@ -206,13 +206,13 @@ export class DeviceObject extends $kinds.KindObject<
   get marketingName(): string | null;
   /** mirror-ip. */
   get mirrorIp(): string | null;
-  /** mirror-secondary-ip. */
+  /** mirror-secondary-ip. Default: `any6`. */
   get mirrorSecondaryIp(): $kinds.Word<"any6"> | null;
   /** multicast-interface. */
   get multicastInterface(): string | null;
-  /** multicast-ip. */
+  /** multicast-ip. Default: `any6`. */
   get multicastIp(): $kinds.Word<"any6"> | null;
-  /** multicast-port. */
+  /** multicast-port. Default: `0`. */
   get multicastPort(): number | null;
   /** optional-modules. */
   get optionalModules(): readonly string[] | null;
@@ -224,7 +224,7 @@ export class DeviceObject extends $kinds.KindObject<
   get platformId(): string | null;
   /** product. */
   get product(): string | null;
-  /** self-device. Default: `false`. */
+  /** self-device. Default: `false`. The device sets it. */
   get selfDevice(): $kinds.Word<"true" | "false"> | null;
   /** time-limited-modules. */
   get timeLimitedModules(): readonly string[] | null;
@@ -326,7 +326,7 @@ export class KeyObject extends $kinds.KindObject<
   get cachePath(): string | null;
   /** certificate-text. */
   get certificateText(): string | null;
-  /** checksum. */
+  /** checksum. The device sets it. */
   get checksum(): string | null;
   /** create-time. Unit: seconds since 1970. The device sets it. */
   get createTime(): Date | null;
@@ -336,29 +336,29 @@ export class KeyObject extends $kinds.KindObject<
   get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** key-size. */
+  /** key-size. The device sets it. */
   get keySize(): number | null;
-  /** key-type. Default: `rsa-private`. */
+  /** key-type. Default: `rsa-private`. The device sets it. */
   get keyType(): $kinds.Word<"rsa-private" | "dsa-private"> | null;
   /** last-update-time. Unit: seconds since 1970. The device sets it. */
   get lastUpdateTime(): Date | null;
-  /** mode. Default: `0`. */
+  /** mode. Default: `0`. The device sets it. */
   get mode(): number | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
-  /** revision. Default: `0`. */
+  /** revision. Default: `0`. The device sets it. */
   get revision(): number | null;
-  /** security-type. Default: `normal`. */
+  /** security-type. Default: `normal`. The device sets it. */
   get securityType():
     | $kinds.Word<"normal" | "fips" | "password" | "nethsm">
     | null;
-  /** size. */
+  /** size. The device sets it. */
   get size(): number | null;
   /** source-path. */
   get sourcePath(): string | null;
-  /** system-path. */
+  /** system-path. The device sets it. */
   get systemPath(): string | null;
   /** updated-by. The device sets it. */
   get updatedBy(): $auth.User | null;
@@ -434,7 +434,7 @@ export class TrafficGroup extends $kinds.KindObject<
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
-  /** auto-failback-enabled. */
+  /** auto-failback-enabled. Default: `false`. */
   get autoFailbackEnabled():
     | $kinds.Word<"enabled" | "disabled" | "false" | "true">
     | null;
@@ -452,7 +452,7 @@ export class TrafficGroup extends $kinds.KindObject<
   get haGroupName(): string | null;
   /** ha-load-factor. Default: `1`. */
   get haLoadFactor(): number | null;
-  /** is-floating. Default: `true`. */
+  /** is-floating. Default: `true`. The device sets it. */
   get isFloating(): $kinds.Word<"false" | "true"> | null;
   /** mac. */
   get mac(): string | null;
@@ -460,7 +460,7 @@ export class TrafficGroup extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
-  /** unit-id. */
+  /** unit-id. The device sets it. */
   get unitId(): number | null;
   /** ha-order. */
   get haOrder(): $kinds.Links<DeviceObject>;
@@ -522,7 +522,7 @@ export class TrustDomain extends $kinds.KindObject<
   get sha1Fingerprint(): string | null;
   /** signature. */
   get signature(): string | null;
-  /** status. Default: `not-set`. */
+  /** status. Default: `not-set`. The device sets it. */
   get status(): $kinds.Word<"initialized" | "not-set"> | null;
   /** trust-group. */
   get trustGroup(): DeviceGroup | null;

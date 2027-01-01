@@ -38,7 +38,7 @@ public final class Datastor extends TypedObject implements Named<Datastor> {
     }
 
     /**
-     * cache-size. Default: <code>0</code>.
+     * cache-size. Default: <code>0</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -104,7 +104,7 @@ public final class Datastor extends TypedObject implements Named<Datastor> {
     }
 
     /**
-     * store-size. Default: <code>0</code>.
+     * store-size. Default: <code>0</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

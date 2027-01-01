@@ -72,7 +72,7 @@ public final class Deduplication extends TypedObject implements Named<Deduplicat
     }
 
     /**
-     * dictionary-size. Default: <code>128</code>.
+     * dictionary-size. Default: <code>128</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

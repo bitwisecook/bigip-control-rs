@@ -387,11 +387,11 @@ val BwcPolicy.description: String?
 val BwcPolicy.dynamic: Boolean?
     get() = dynamic().orElse(null)
 
-/** ip-tos. Default: `255`. */
+/** ip-tos. Default: `pass-through`. */
 val BwcPolicy.ipTos: NumberOrWord?
     get() = ipTos().orElse(null)
 
-/** link-qos. Default: `255`. */
+/** link-qos. Default: `pass-through`. */
 val BwcPolicy.linkQos: NumberOrWord?
     get() = linkQos().orElse(null)
 
@@ -1017,7 +1017,7 @@ val Interface.forwardErrorCorrection: ValueOrText<Interface.ForwardErrorCorrecti
 val Interface.ifAlias: String?
     get() = ifAlias().orElse(null)
 
-/** if-index. Default: `0`. */
+/** if-index. Default: `0`. The device sets it. */
 val Interface.ifIndex: Long?
     get() = ifIndex().orNull()
 
@@ -1029,7 +1029,7 @@ val Interface.lldpAdmin: Interface.LldpAdmin?
 val Interface.lldpTlvmap: Long?
     get() = lldpTlvmap().orNull()
 
-/** mac-address. */
+/** mac-address. The device sets it. */
 val Interface.macAddress: String?
     get() = macAddress().orElse(null)
 
@@ -1037,7 +1037,7 @@ val Interface.macAddress: String?
 val Interface.media: String?
     get() = media().orElse(null)
 
-/** media-active. Default: `none`. */
+/** media-active. Default: `none`. The device sets it. */
 val Interface.mediaActive: String?
     get() = mediaActive().orElse(null)
 
@@ -1045,7 +1045,7 @@ val Interface.mediaActive: String?
 val Interface.mediaFixed: ValueOrText<Interface.MediaFixed>?
     get() = mediaFixed().orElse(null)
 
-/** media-max. Default: `none`. */
+/** media-max. Default: `none`. The device sets it. */
 val Interface.mediaMax: String?
     get() = mediaMax().orElse(null)
 
@@ -1057,7 +1057,7 @@ val Interface.mediaSfp: ValueOrText<Interface.MediaSfp>?
 val Interface.moduleDescription: String?
     get() = moduleDescription().orElse(null)
 
-/** mtu. Default: `1500`. */
+/** mtu. Default: `1500`. The device sets it. */
 val Interface.mtu: Long?
     get() = mtu().orNull()
 
@@ -3506,7 +3506,7 @@ val RouterAdvertisement.reachableTime: Long?
 val RouterAdvertisement.retransmitTimer: Long?
     get() = retransmitTimer().orNull()
 
-/** router-lifetime. Default: `65535`. */
+/** router-lifetime. Default: `default`. */
 val RouterAdvertisement.routerLifetime: NumberOrWord?
     get() = routerLifetime().orElse(null)
 
@@ -3597,14 +3597,14 @@ val RoutingAccessList.routeDomainLink: Link<RouteDomain>?
     get() = routeDomainLink().orElse(null)
 
 /** action. */
-val RoutingAccessListEntry.action: String?
+val RoutingAccessListEntry.action: ValueOrText<RoutingAccessListEntry.Action>?
     get() = action().orElse(null)
 
 /** destination. */
 val RoutingAccessListEntry.destination: Address?
     get() = destination().orElse(null)
 
-/** exact-match. */
+/** exact-match. Default: `disabled`. */
 val RoutingAccessListEntry.exactMatch: Boolean?
     get() = exactMatch().orElse(null)
 
@@ -3637,7 +3637,7 @@ val RoutingAsPath.routeDomainLink: Link<RouteDomain>?
     get() = routeDomainLink().orElse(null)
 
 /** action. */
-val RoutingAsPathEntry.action: String?
+val RoutingAsPathEntry.action: ValueOrText<RoutingAsPathEntry.Action>?
     get() = action().orElse(null)
 
 /** regex. */
@@ -3684,31 +3684,31 @@ val RoutingBfd.slowTimer: Long?
 val RoutingBfd.vlan: Map<String, RoutingBfdVlan>
     get() = vlan()
 
-/** interval. */
+/** interval. Default: `50`. */
 val RoutingBfdMultihopPeer.interval: String?
     get() = interval().orElse(null)
 
-/** minrx. */
+/** minrx. Default: `50`. */
 val RoutingBfdMultihopPeer.minrx: String?
     get() = minrx().orElse(null)
 
-/** multiplier. */
+/** multiplier. Default: `10`. */
 val RoutingBfdMultihopPeer.multiplier: String?
     get() = multiplier().orElse(null)
 
-/** enabled. */
+/** enabled. Default: `true`. */
 val RoutingBfdVlan.enabled: Boolean?
     get() = enabled().orElse(null)
 
-/** interval. */
+/** interval. Default: `50`. */
 val RoutingBfdVlan.interval: String?
     get() = interval().orElse(null)
 
-/** minrx. */
+/** minrx. Default: `50`. */
 val RoutingBfdVlan.minrx: String?
     get() = minrx().orElse(null)
 
-/** multiplier. */
+/** multiplier. Default: `10`. */
 val RoutingBfdVlan.multiplier: String?
     get() = multiplier().orElse(null)
 
@@ -3852,7 +3852,7 @@ val RoutingBgp.gracefulRestart: RoutingBgpGracefulRestart?
 val RoutingBgp.gracefulShutdown: RoutingBgpGracefulShutdown?
     get() = gracefulShutdown().orElse(null)
 
-/** auto-summary. */
+/** auto-summary. Default: `disabled`. */
 val RoutingBgpAddressFamily.autoSummary: Boolean?
     get() = autoSummary().orElse(null)
 
@@ -3880,15 +3880,15 @@ val RoutingBgpAddressFamilyAggregateAddress.asSet: Boolean?
 val RoutingBgpAddressFamilyAggregateAddress.summaryOnly: Boolean?
     get() = summaryOnly().orElse(null)
 
-/** external. */
+/** external. Default: `20`. */
 val RoutingBgpAddressFamilyDistance.external: Long?
     get() = external().orNull()
 
-/** internal. */
+/** internal. Default: `200`. */
 val RoutingBgpAddressFamilyDistance.internal: Long?
     get() = internal().orNull()
 
-/** local. */
+/** local. Default: `200`. */
 val RoutingBgpAddressFamilyDistance.local: Long?
     get() = local().orNull()
 
@@ -3988,7 +3988,7 @@ val RoutingBgpDistance.accessList: RoutingAccessList?
 val RoutingBgpDistance.accessListLink: Link<RoutingAccessList>?
     get() = accessListLink().orElse(null)
 
-/** distance. */
+/** distance. Default: `1`. */
 val RoutingBgpDistance.distance: Long?
     get() = distance().orNull()
 
@@ -4020,7 +4020,7 @@ val RoutingBgpGracefulShutdown.mode: Boolean?
 val RoutingBgpNeighbor.advertisementInterval: Long?
     get() = advertisementInterval().orNull()
 
-/** allow-infinite-hold-time. */
+/** allow-infinite-hold-time. Default: `enabled`. */
 val RoutingBgpNeighbor.allowInfiniteHoldTime: Boolean?
     get() = allowInfiniteHoldTime().orElse(null)
 
@@ -4032,7 +4032,7 @@ val RoutingBgpNeighbor.asOriginationInterval: Long?
 val RoutingBgpNeighbor.collideEstablished: Boolean?
     get() = collideEstablished().orElse(null)
 
-/** connect-timer. */
+/** connect-timer. Default: `0`. */
 val RoutingBgpNeighbor.connectTimer: Long?
     get() = connectTimer().orNull()
 
@@ -4040,27 +4040,27 @@ val RoutingBgpNeighbor.connectTimer: Long?
 val RoutingBgpNeighbor.description: String?
     get() = description().orElse(null)
 
-/** ebgp-multihop. */
+/** ebgp-multihop. Default: `1`. */
 val RoutingBgpNeighbor.ebgpMultihop: Long?
     get() = ebgpMultihop().orNull()
 
-/** enabled. */
+/** enabled. Default: `true`. */
 val RoutingBgpNeighbor.enabled: Boolean?
     get() = enabled().orElse(null)
 
-/** enforce-multihop. */
+/** enforce-multihop. Default: `disabled`. */
 val RoutingBgpNeighbor.enforceMultihop: Boolean?
     get() = enforceMultihop().orElse(null)
 
 /** fall-over. */
-val RoutingBgpNeighbor.fallOver: String?
+val RoutingBgpNeighbor.fallOver: ValueOrText<RoutingBgpNeighbor.FallOver>?
     get() = fallOver().orElse(null)
 
-/** hold-time. */
+/** hold-time. Default: `90`. */
 val RoutingBgpNeighbor.holdTime: Long?
     get() = holdTime().orNull()
 
-/** keep-alive. */
+/** keep-alive. Default: `30`. */
 val RoutingBgpNeighbor.keepAlive: Long?
     get() = keepAlive().orNull()
 
@@ -4068,7 +4068,7 @@ val RoutingBgpNeighbor.keepAlive: Long?
 val RoutingBgpNeighbor.localAs: Long?
     get() = localAs().orNull()
 
-/** passive. */
+/** passive. Default: `disabled`. */
 val RoutingBgpNeighbor.passive: Boolean?
     get() = passive().orElse(null)
 
@@ -4076,7 +4076,7 @@ val RoutingBgpNeighbor.passive: Boolean?
 val RoutingBgpNeighbor.peerGroup: String?
     get() = peerGroup().orElse(null)
 
-/** port. */
+/** port. Default: `179`. */
 val RoutingBgpNeighbor.port: Long?
     get() = port().orNull()
 
@@ -4084,7 +4084,7 @@ val RoutingBgpNeighbor.port: Long?
 val RoutingBgpNeighbor.remoteAs: Long?
     get() = remoteAs().orNull()
 
-/** restart-time. */
+/** restart-time. Default: `1`. */
 val RoutingBgpNeighbor.restartTime: Long?
     get() = restartTime().orNull()
 
@@ -4092,7 +4092,7 @@ val RoutingBgpNeighbor.restartTime: Long?
 val RoutingBgpNeighbor.updateSource: String?
     get() = updateSource().orElse(null)
 
-/** version. */
+/** version. Default: `4`. */
 val RoutingBgpNeighbor.version: Long?
     get() = version().orNull()
 
@@ -4120,19 +4120,19 @@ val RoutingBgpNeighbor.capabilityNegotiate: RoutingBgpNeighborCapabilityNegotiat
 val RoutingBgpNeighbor.gracefulShutdown: RoutingBgpNeighborGracefulShutdown?
     get() = gracefulShutdown().orElse(null)
 
-/** activate. */
+/** activate. Default: `enabled`. */
 val RoutingBgpNeighborAddressFamily.activate: Boolean?
     get() = activate().orElse(null)
 
 /** allow-as-in. */
-val RoutingBgpNeighborAddressFamily.allowAsIn: String?
-    get() = allowAsIn().orElse(null)
+val RoutingBgpNeighborAddressFamily.allowAsIn: Long?
+    get() = allowAsIn().orNull()
 
 /** as-override. */
 val RoutingBgpNeighborAddressFamily.asOverride: Boolean?
     get() = asOverride().orElse(null)
 
-/** next-hop-self. */
+/** next-hop-self. Default: `disabled`. */
 val RoutingBgpNeighborAddressFamily.nextHopSelf: Boolean?
     get() = nextHopSelf().orElse(null)
 
@@ -4140,15 +4140,20 @@ val RoutingBgpNeighborAddressFamily.nextHopSelf: Boolean?
 val RoutingBgpNeighborAddressFamily.removePrivateAs: Boolean?
     get() = removePrivateAs().orElse(null)
 
-/** route-reflector-client. */
+/** route-reflector-client. Default: `disabled`. */
 val RoutingBgpNeighborAddressFamily.routeReflectorClient: Boolean?
     get() = routeReflectorClient().orElse(null)
 
-/** route-server-client. */
+/** route-server-client. Default: `disabled`. */
 val RoutingBgpNeighborAddressFamily.routeServerClient: Boolean?
     get() = routeServerClient().orElse(null)
 
-/** soft-reconfiguration-inbound. */
+/** send-community. */
+val RoutingBgpNeighborAddressFamily.sendCommunity:
+    ValueOrText<RoutingBgpNeighborAddressFamily.SendCommunity>?
+    get() = sendCommunity().orElse(null)
+
+/** soft-reconfiguration-inbound. Default: `disabled`. */
 val RoutingBgpNeighborAddressFamily.softReconfigurationInbound: Boolean?
     get() = softReconfigurationInbound().orElse(null)
 
@@ -4161,8 +4166,8 @@ val RoutingBgpNeighborAddressFamily.unsuppressMapLink: Link<RoutingRouteMap>?
     get() = unsuppressMapLink().orElse(null)
 
 /** weight. */
-val RoutingBgpNeighborAddressFamily.weight: String?
-    get() = weight().orElse(null)
+val RoutingBgpNeighborAddressFamily.weight: Long?
+    get() = weight().orNull()
 
 /** attribute-unchanged. */
 val RoutingBgpNeighborAddressFamily.attributeUnchanged:
@@ -4210,7 +4215,7 @@ val RoutingBgpNeighborAddressFamilyAttributeUnchanged.med: Boolean?
 val RoutingBgpNeighborAddressFamilyAttributeUnchanged.nextHop: Boolean?
     get() = nextHop().orElse(null)
 
-/** graceful-restart. */
+/** graceful-restart. Default: `enabled`. */
 val RoutingBgpNeighborAddressFamilyCapability.gracefulRestart: Boolean?
     get() = gracefulRestart().orElse(null)
 
@@ -4218,8 +4223,9 @@ val RoutingBgpNeighborAddressFamilyCapability.gracefulRestart: Boolean?
 val RoutingBgpNeighborAddressFamilyCapability.orf: RoutingBgpNeighborAddressFamilyCapabilityOrf?
     get() = orf().orElse(null)
 
-/** prefix-list. */
-val RoutingBgpNeighborAddressFamilyCapabilityOrf.prefixList: String?
+/** prefix-list. Default: `disabled`. */
+val RoutingBgpNeighborAddressFamilyCapabilityOrf.prefixList:
+    ValueOrText<RoutingBgpNeighborAddressFamilyCapabilityOrf.PrefixList>?
     get() = prefixList().orElse(null)
 
 /** route-map. */
@@ -4230,7 +4236,7 @@ val RoutingBgpNeighborAddressFamilyDefaultOriginate.routeMap: RoutingRouteMap?
 val RoutingBgpNeighborAddressFamilyDefaultOriginate.routeMapLink: Link<RoutingRouteMap>?
     get() = routeMapLink().orElse(null)
 
-/** state. */
+/** state. Default: `disabled`. */
 val RoutingBgpNeighborAddressFamilyDefaultOriginate.state: Boolean?
     get() = state().orElse(null)
 
@@ -4251,22 +4257,30 @@ val RoutingBgpNeighborAddressFamilyDistributeList.outLink: Link<RoutingAccessLis
     get() = outLink().orElse(null)
 
 /** in. */
-val RoutingBgpNeighborAddressFamilyFilterList.in_: String?
+val RoutingBgpNeighborAddressFamilyFilterList.in_: RoutingAccessList?
     get() = `in`().orElse(null)
 
+/** The link of [in_], with the name of its target. It does not follow the link. */
+val RoutingBgpNeighborAddressFamilyFilterList.inLink: Link<RoutingAccessList>?
+    get() = inLink().orElse(null)
+
 /** out. */
-val RoutingBgpNeighborAddressFamilyFilterList.out: String?
+val RoutingBgpNeighborAddressFamilyFilterList.out: RoutingAccessList?
     get() = out().orElse(null)
 
-/** threshold. */
-val RoutingBgpNeighborAddressFamilyMaximumPrefix.threshold: String?
-    get() = threshold().orElse(null)
+/** The link of [out], with the name of its target. It does not follow the link. */
+val RoutingBgpNeighborAddressFamilyFilterList.outLink: Link<RoutingAccessList>?
+    get() = outLink().orElse(null)
 
-/** value. */
+/** threshold. Default: `1`. */
+val RoutingBgpNeighborAddressFamilyMaximumPrefix.threshold: Long?
+    get() = threshold().orNull()
+
+/** value. Default: `0`. */
 val RoutingBgpNeighborAddressFamilyMaximumPrefix.value: Long?
     get() = value().orNull()
 
-/** warning-only. */
+/** warning-only. Default: `enabled`. */
 val RoutingBgpNeighborAddressFamilyMaximumPrefix.warningOnly: Boolean?
     get() = warningOnly().orElse(null)
 
@@ -4346,7 +4360,7 @@ val RoutingBgpNetwork.routeMapLink: Link<RoutingRouteMap>?
 val RoutingBgpPeerGroup.advertisementInterval: Long?
     get() = advertisementInterval().orNull()
 
-/** allow-infinite-hold-time. */
+/** allow-infinite-hold-time. Default: `enabled`. */
 val RoutingBgpPeerGroup.allowInfiniteHoldTime: Boolean?
     get() = allowInfiniteHoldTime().orElse(null)
 
@@ -4358,7 +4372,7 @@ val RoutingBgpPeerGroup.asOriginationInterval: Long?
 val RoutingBgpPeerGroup.collideEstablished: Boolean?
     get() = collideEstablished().orElse(null)
 
-/** connect-timer. */
+/** connect-timer. Default: `0`. */
 val RoutingBgpPeerGroup.connectTimer: Long?
     get() = connectTimer().orNull()
 
@@ -4366,15 +4380,15 @@ val RoutingBgpPeerGroup.connectTimer: Long?
 val RoutingBgpPeerGroup.description: String?
     get() = description().orElse(null)
 
-/** ebgp-multihop. */
+/** ebgp-multihop. Default: `1`. */
 val RoutingBgpPeerGroup.ebgpMultihop: Long?
     get() = ebgpMultihop().orNull()
 
-/** enabled. */
+/** enabled. Default: `true`. */
 val RoutingBgpPeerGroup.enabled: Boolean?
     get() = enabled().orElse(null)
 
-/** enforce-multihop. */
+/** enforce-multihop. Default: `disabled`. */
 val RoutingBgpPeerGroup.enforceMultihop: Boolean?
     get() = enforceMultihop().orElse(null)
 
@@ -4382,11 +4396,11 @@ val RoutingBgpPeerGroup.enforceMultihop: Boolean?
 val RoutingBgpPeerGroup.fallOver: ValueOrText<RoutingBgpPeerGroup.FallOver>?
     get() = fallOver().orElse(null)
 
-/** hold-time. */
+/** hold-time. Default: `90`. */
 val RoutingBgpPeerGroup.holdTime: Long?
     get() = holdTime().orNull()
 
-/** keep-alive. */
+/** keep-alive. Default: `30`. */
 val RoutingBgpPeerGroup.keepAlive: Long?
     get() = keepAlive().orNull()
 
@@ -4394,11 +4408,11 @@ val RoutingBgpPeerGroup.keepAlive: Long?
 val RoutingBgpPeerGroup.localAs: Long?
     get() = localAs().orNull()
 
-/** passive. */
+/** passive. Default: `disabled`. */
 val RoutingBgpPeerGroup.passive: Boolean?
     get() = passive().orElse(null)
 
-/** port. */
+/** port. Default: `179`. */
 val RoutingBgpPeerGroup.port: Long?
     get() = port().orNull()
 
@@ -4406,7 +4420,7 @@ val RoutingBgpPeerGroup.port: Long?
 val RoutingBgpPeerGroup.remoteAs: Long?
     get() = remoteAs().orNull()
 
-/** restart-time. */
+/** restart-time. Default: `1`. */
 val RoutingBgpPeerGroup.restartTime: Long?
     get() = restartTime().orNull()
 
@@ -4414,7 +4428,7 @@ val RoutingBgpPeerGroup.restartTime: Long?
 val RoutingBgpPeerGroup.updateSource: String?
     get() = updateSource().orElse(null)
 
-/** version. */
+/** version. Default: `4`. */
 val RoutingBgpPeerGroup.version: Long?
     get() = version().orNull()
 
@@ -4434,19 +4448,19 @@ val RoutingBgpPeerGroup.capabilityNegotiate: RoutingBgpPeerGroupCapabilityNegoti
 val RoutingBgpPeerGroup.gracefulShutdown: RoutingBgpPeerGroupGracefulShutdown?
     get() = gracefulShutdown().orElse(null)
 
-/** activate. */
+/** activate. Default: `enabled`. */
 val RoutingBgpPeerGroupAddressFamily.activate: Boolean?
     get() = activate().orElse(null)
 
 /** allow-as-in. */
-val RoutingBgpPeerGroupAddressFamily.allowAsIn: String?
-    get() = allowAsIn().orElse(null)
+val RoutingBgpPeerGroupAddressFamily.allowAsIn: Long?
+    get() = allowAsIn().orNull()
 
 /** as-override. */
 val RoutingBgpPeerGroupAddressFamily.asOverride: Boolean?
     get() = asOverride().orElse(null)
 
-/** next-hop-self. */
+/** next-hop-self. Default: `disabled`. */
 val RoutingBgpPeerGroupAddressFamily.nextHopSelf: Boolean?
     get() = nextHopSelf().orElse(null)
 
@@ -4454,15 +4468,20 @@ val RoutingBgpPeerGroupAddressFamily.nextHopSelf: Boolean?
 val RoutingBgpPeerGroupAddressFamily.removePrivateAs: Boolean?
     get() = removePrivateAs().orElse(null)
 
-/** route-reflector-client. */
+/** route-reflector-client. Default: `disabled`. */
 val RoutingBgpPeerGroupAddressFamily.routeReflectorClient: Boolean?
     get() = routeReflectorClient().orElse(null)
 
-/** route-server-client. */
+/** route-server-client. Default: `disabled`. */
 val RoutingBgpPeerGroupAddressFamily.routeServerClient: Boolean?
     get() = routeServerClient().orElse(null)
 
-/** soft-reconfiguration-inbound. */
+/** send-community. */
+val RoutingBgpPeerGroupAddressFamily.sendCommunity:
+    ValueOrText<RoutingBgpPeerGroupAddressFamily.SendCommunity>?
+    get() = sendCommunity().orElse(null)
+
+/** soft-reconfiguration-inbound. Default: `disabled`. */
 val RoutingBgpPeerGroupAddressFamily.softReconfigurationInbound: Boolean?
     get() = softReconfigurationInbound().orElse(null)
 
@@ -4475,8 +4494,8 @@ val RoutingBgpPeerGroupAddressFamily.unsuppressMapLink: Link<RoutingRouteMap>?
     get() = unsuppressMapLink().orElse(null)
 
 /** weight. */
-val RoutingBgpPeerGroupAddressFamily.weight: String?
-    get() = weight().orElse(null)
+val RoutingBgpPeerGroupAddressFamily.weight: Long?
+    get() = weight().orNull()
 
 /** attribute-unchanged. */
 val RoutingBgpPeerGroupAddressFamily.attributeUnchanged:
@@ -4524,7 +4543,7 @@ val RoutingBgpPeerGroupAddressFamilyAttributeUnchanged.med: Boolean?
 val RoutingBgpPeerGroupAddressFamilyAttributeUnchanged.nextHop: Boolean?
     get() = nextHop().orElse(null)
 
-/** graceful-restart. */
+/** graceful-restart. Default: `enabled`. */
 val RoutingBgpPeerGroupAddressFamilyCapability.gracefulRestart: Boolean?
     get() = gracefulRestart().orElse(null)
 
@@ -4532,8 +4551,9 @@ val RoutingBgpPeerGroupAddressFamilyCapability.gracefulRestart: Boolean?
 val RoutingBgpPeerGroupAddressFamilyCapability.orf: RoutingBgpPeerGroupAddressFamilyCapabilityOrf?
     get() = orf().orElse(null)
 
-/** prefix-list. */
-val RoutingBgpPeerGroupAddressFamilyCapabilityOrf.prefixList: String?
+/** prefix-list. Default: `disabled`. */
+val RoutingBgpPeerGroupAddressFamilyCapabilityOrf.prefixList:
+    ValueOrText<RoutingBgpPeerGroupAddressFamilyCapabilityOrf.PrefixList>?
     get() = prefixList().orElse(null)
 
 /** route-map. */
@@ -4544,7 +4564,7 @@ val RoutingBgpPeerGroupAddressFamilyDefaultOriginate.routeMap: RoutingRouteMap?
 val RoutingBgpPeerGroupAddressFamilyDefaultOriginate.routeMapLink: Link<RoutingRouteMap>?
     get() = routeMapLink().orElse(null)
 
-/** state. */
+/** state. Default: `disabled`. */
 val RoutingBgpPeerGroupAddressFamilyDefaultOriginate.state: Boolean?
     get() = state().orElse(null)
 
@@ -4565,22 +4585,30 @@ val RoutingBgpPeerGroupAddressFamilyDistributeList.outLink: Link<RoutingAccessLi
     get() = outLink().orElse(null)
 
 /** in. */
-val RoutingBgpPeerGroupAddressFamilyFilterList.in_: String?
+val RoutingBgpPeerGroupAddressFamilyFilterList.in_: RoutingAccessList?
     get() = `in`().orElse(null)
 
+/** The link of [in_], with the name of its target. It does not follow the link. */
+val RoutingBgpPeerGroupAddressFamilyFilterList.inLink: Link<RoutingAccessList>?
+    get() = inLink().orElse(null)
+
 /** out. */
-val RoutingBgpPeerGroupAddressFamilyFilterList.out: String?
+val RoutingBgpPeerGroupAddressFamilyFilterList.out: RoutingAccessList?
     get() = out().orElse(null)
 
-/** threshold. */
-val RoutingBgpPeerGroupAddressFamilyMaximumPrefix.threshold: String?
-    get() = threshold().orElse(null)
+/** The link of [out], with the name of its target. It does not follow the link. */
+val RoutingBgpPeerGroupAddressFamilyFilterList.outLink: Link<RoutingAccessList>?
+    get() = outLink().orElse(null)
 
-/** value. */
+/** threshold. Default: `1`. */
+val RoutingBgpPeerGroupAddressFamilyMaximumPrefix.threshold: Long?
+    get() = threshold().orNull()
+
+/** value. Default: `0`. */
 val RoutingBgpPeerGroupAddressFamilyMaximumPrefix.value: Long?
     get() = value().orNull()
 
-/** warning-only. */
+/** warning-only. Default: `enabled`. */
 val RoutingBgpPeerGroupAddressFamilyMaximumPrefix.warningOnly: Boolean?
     get() = warningOnly().orElse(null)
 
@@ -4616,31 +4644,31 @@ val RoutingBgpPeerGroupAddressFamilyRouteMap.out: RoutingRouteMap?
 val RoutingBgpPeerGroupAddressFamilyRouteMap.outLink: Link<RoutingRouteMap>?
     get() = outLink().orElse(null)
 
-/** dynamic. */
+/** dynamic. Default: `disabled`. */
 val RoutingBgpPeerGroupCapability.dynamic: Boolean?
     get() = dynamic().orElse(null)
 
-/** route-refresh. */
+/** route-refresh. Default: `enabled`. */
 val RoutingBgpPeerGroupCapability.routeRefresh: Boolean?
     get() = routeRefresh().orElse(null)
 
-/** override. */
+/** override. Default: `disabled`. */
 val RoutingBgpPeerGroupCapabilityNegotiate.override: Boolean?
     get() = override().orElse(null)
 
-/** state. */
+/** state. Default: `enabled`. */
 val RoutingBgpPeerGroupCapabilityNegotiate.state: Boolean?
     get() = state().orElse(null)
 
-/** strict-match. */
+/** strict-match. Default: `disabled`. */
 val RoutingBgpPeerGroupCapabilityNegotiate.strictMatch: Boolean?
     get() = strictMatch().orElse(null)
 
-/** mode. */
+/** mode. Default: `disabled`. */
 val RoutingBgpPeerGroupGracefulShutdown.mode: Boolean?
     get() = mode().orElse(null)
 
-/** timer. */
+/** timer. Default: `60`. */
 val RoutingBgpPeerGroupGracefulShutdown.timer: Long?
     get() = timer().orNull()
 
@@ -4674,8 +4702,12 @@ val RoutingCommunityList.type: ValueOrText<RoutingCommunityList.Type>?
     get() = type().orElse(null)
 
 /** action. */
-val RoutingCommunityListEntry.action: String?
+val RoutingCommunityListEntry.action: ValueOrText<RoutingCommunityListEntry.Action>?
     get() = action().orElse(null)
+
+/** community. */
+val RoutingCommunityListEntry.community: List<String>?
+    get() = community().orElse(null)
 
 /** regex. */
 val RoutingCommunityListEntry.regex: String?
@@ -4739,7 +4771,7 @@ val RoutingExtcommunityList.type: ValueOrText<RoutingExtcommunityList.Type>?
     get() = type().orElse(null)
 
 /** action. */
-val RoutingExtcommunityListEntry.action: String?
+val RoutingExtcommunityListEntry.action: ValueOrText<RoutingExtcommunityListEntry.Action>?
     get() = action().orElse(null)
 
 /** regex. */
@@ -4780,7 +4812,7 @@ val RoutingPrefixList.routeDomainLink: Link<RouteDomain>?
     get() = routeDomainLink().orElse(null)
 
 /** action. */
-val RoutingPrefixListEntry.action: String?
+val RoutingPrefixListEntry.action: ValueOrText<RoutingPrefixListEntry.Action>?
     get() = action().orElse(null)
 
 /** prefix. */
@@ -4897,7 +4929,7 @@ val RoutingRouteMap.routeDomainLink: Link<RouteDomain>?
     get() = routeDomainLink().orElse(null)
 
 /** action. */
-val RoutingRouteMapEntry.action: String?
+val RoutingRouteMapEntry.action: ValueOrText<RoutingRouteMapEntry.Action>?
     get() = action().orElse(null)
 
 /** match. */
@@ -4916,9 +4948,9 @@ val RoutingRouteMapEntryMatch.asPath: RoutingAsPath?
 val RoutingRouteMapEntryMatch.asPathLink: Link<RoutingAsPath>?
     get() = asPathLink().orElse(null)
 
-/** metric. */
-val RoutingRouteMapEntryMatch.metric: Long?
-    get() = metric().orNull()
+/** metric. Default: `unset`. */
+val RoutingRouteMapEntryMatch.metric: NumberOrWord?
+    get() = metric().orElse(null)
 
 /** origin. */
 val RoutingRouteMapEntryMatch.origin: ValueOrText<RoutingRouteMapEntryMatch.Origin>?
@@ -4928,9 +4960,9 @@ val RoutingRouteMapEntryMatch.origin: ValueOrText<RoutingRouteMapEntryMatch.Orig
 val RoutingRouteMapEntryMatch.routeType: ValueOrText<RoutingRouteMapEntryMatch.RouteType>?
     get() = routeType().orElse(null)
 
-/** tag. */
-val RoutingRouteMapEntryMatch.tag: Long?
-    get() = tag().orNull()
+/** tag. Default: `unset`. */
+val RoutingRouteMapEntryMatch.tag: NumberOrWord?
+    get() = tag().orElse(null)
 
 /** vlan. */
 val RoutingRouteMapEntryMatch.vlan: BigipObject?
@@ -4957,7 +4989,8 @@ val RoutingRouteMapEntryMatch.ipv6: RoutingRouteMapEntryMatchIpv6?
     get() = ipv6().orElse(null)
 
 /** exact-match. */
-val RoutingRouteMapEntryMatchCommunity.exactMatch: String?
+val RoutingRouteMapEntryMatchCommunity.exactMatch:
+    ValueOrText<RoutingRouteMapEntryMatchCommunity.ExactMatch>?
     get() = exactMatch().orElse(null)
 
 /** list. */
@@ -4969,7 +5002,8 @@ val RoutingRouteMapEntryMatchCommunity.listLink: Link<RoutingCommunityList>?
     get() = listLink().orElse(null)
 
 /** exact-match. */
-val RoutingRouteMapEntryMatchExtcommunity.exactMatch: String?
+val RoutingRouteMapEntryMatchExtcommunity.exactMatch:
+    ValueOrText<RoutingRouteMapEntryMatchExtcommunity.ExactMatch>?
     get() = exactMatch().orElse(null)
 
 /** list. */
@@ -5088,17 +5122,17 @@ val RoutingRouteMapEntryMatchIpv6Peer.accessListLink: Link<RoutingAccessList>?
 val RoutingRouteMapEntrySet.asPathPrepend: Long?
     get() = asPathPrepend().orNull()
 
-/** atomic-aggregate. */
-val RoutingRouteMapEntrySet.atomicAggregate: String?
+/** atomic-aggregate. Default: `unset`. */
+val RoutingRouteMapEntrySet.atomicAggregate: ValueOrText<RoutingRouteMapEntrySet.AtomicAggregate>?
     get() = atomicAggregate().orElse(null)
 
 /** level. */
 val RoutingRouteMapEntrySet.level: ValueOrText<RoutingRouteMapEntrySet.Level>?
     get() = level().orElse(null)
 
-/** local-preference. */
-val RoutingRouteMapEntrySet.localPreference: Long?
-    get() = localPreference().orNull()
+/** local-preference. Default: `unset`. */
+val RoutingRouteMapEntrySet.localPreference: NumberOrWord?
+    get() = localPreference().orElse(null)
 
 /** origin. */
 val RoutingRouteMapEntrySet.origin: ValueOrText<RoutingRouteMapEntrySet.Origin>?
@@ -5108,13 +5142,13 @@ val RoutingRouteMapEntrySet.origin: ValueOrText<RoutingRouteMapEntrySet.Origin>?
 val RoutingRouteMapEntrySet.originatorId: Address?
     get() = originatorId().orElse(null)
 
-/** tag. */
-val RoutingRouteMapEntrySet.tag: Long?
-    get() = tag().orNull()
+/** tag. Default: `unset`. */
+val RoutingRouteMapEntrySet.tag: NumberOrWord?
+    get() = tag().orElse(null)
 
-/** weight. */
-val RoutingRouteMapEntrySet.weight: Long?
-    get() = weight().orNull()
+/** weight. Default: `unset`. */
+val RoutingRouteMapEntrySet.weight: NumberOrWord?
+    get() = weight().orElse(null)
 
 /** aggregator. */
 val RoutingRouteMapEntrySet.aggregator: RoutingRouteMapEntrySetAggregator?
@@ -5148,55 +5182,65 @@ val RoutingRouteMapEntrySet.metric: RoutingRouteMapEntrySetMetric?
 val RoutingRouteMapEntrySetAggregator.address: Address?
     get() = address().orElse(null)
 
-/** as. */
-val RoutingRouteMapEntrySetAggregator.as_: Long?
-    get() = `as`().orNull()
+/** as. Default: `unset`. */
+val RoutingRouteMapEntrySetAggregator.as_: NumberOrWord?
+    get() = `as`().orElse(null)
 
 /** additive. */
-val RoutingRouteMapEntrySetCommunity.additive: String?
+val RoutingRouteMapEntrySetCommunity.additive:
+    ValueOrText<RoutingRouteMapEntrySetCommunity.Additive>?
     get() = additive().orElse(null)
 
 /** exact-set. */
-val RoutingRouteMapEntrySetCommunity.exactSet: String?
+val RoutingRouteMapEntrySetCommunity.exactSet:
+    ValueOrText<RoutingRouteMapEntrySetCommunity.ExactSet>?
     get() = exactSet().orElse(null)
 
+/** list. */
+val RoutingRouteMapEntrySetCommunity.list: RoutingCommunityList?
+    get() = list().orElse(null)
+
+/** The link of [list], with the name of its target. It does not follow the link. */
+val RoutingRouteMapEntrySetCommunity.listLink: Link<RoutingCommunityList>?
+    get() = listLink().orElse(null)
+
 /** value. */
-val RoutingRouteMapEntrySetCommunity.value: String?
+val RoutingRouteMapEntrySetCommunity.value: List<String>?
     get() = value().orElse(null)
 
-/** reachability-half-life. */
+/** reachability-half-life. Default: `15`. */
 val RoutingRouteMapEntrySetDampening.reachabilityHalfLife: Long?
     get() = reachabilityHalfLife().orNull()
 
-/** reuse. */
+/** reuse. Default: `750`. */
 val RoutingRouteMapEntrySetDampening.reuse: Long?
     get() = reuse().orNull()
 
-/** suppress. */
+/** suppress. Default: `2000`. */
 val RoutingRouteMapEntrySetDampening.suppress: Long?
     get() = suppress().orNull()
 
-/** suppress-max. */
+/** suppress-max. Default: `60`. */
 val RoutingRouteMapEntrySetDampening.suppressMax: Long?
     get() = suppressMax().orNull()
 
-/** unreachability-half-life. */
+/** unreachability-half-life. Default: `1`. */
 val RoutingRouteMapEntrySetDampening.unreachabilityHalfLife: Long?
     get() = unreachabilityHalfLife().orNull()
 
 /** rt. */
-val RoutingRouteMapEntrySetExtcommunity.rt: String?
+val RoutingRouteMapEntrySetExtcommunity.rt: List<String>?
     get() = rt().orElse(null)
 
 /** soo. */
-val RoutingRouteMapEntrySetExtcommunity.soo: String?
+val RoutingRouteMapEntrySetExtcommunity.soo: List<String>?
     get() = soo().orElse(null)
 
 /** next-hop. */
 val RoutingRouteMapEntrySetIp.nextHop: RoutingRouteMapEntrySetIpNextHop?
     get() = nextHop().orElse(null)
 
-/** address. */
+/** address. Default: `255.255.255.255`. */
 val RoutingRouteMapEntrySetIpNextHop.address: Address?
     get() = address().orElse(null)
 
@@ -5204,11 +5248,11 @@ val RoutingRouteMapEntrySetIpNextHop.address: Address?
 val RoutingRouteMapEntrySetIpv6.nextHop: RoutingRouteMapEntrySetIpv6NextHop?
     get() = nextHop().orElse(null)
 
-/** address. */
+/** address. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
 val RoutingRouteMapEntrySetIpv6NextHop.address: Address?
     get() = address().orElse(null)
 
-/** local. */
+/** local. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
 val RoutingRouteMapEntrySetIpv6NextHop.local: Address?
     get() = local().orElse(null)
 
@@ -5240,7 +5284,7 @@ val Self.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationS
 val Self.description: String?
     get() = description().orElse(null)
 
-/** floating. */
+/** floating. The device sets it. */
 val Self.floating: String?
     get() = floating().orElse(null)
 
@@ -5260,7 +5304,7 @@ val Self.fwStagedPolicy: io.github.bitwisecook.bigip.model.security.FirewallPoli
 val Self.fwStagedPolicyLink: Link<io.github.bitwisecook.bigip.model.security.FirewallPolicy>?
     get() = fwStagedPolicyLink().orElse(null)
 
-/** inherited-traffic-group. */
+/** inherited-traffic-group. The device sets it. */
 val Self.inheritedTrafficGroup: String?
     get() = inheritedTrafficGroup().orElse(null)
 
@@ -5288,7 +5332,7 @@ val Self.trafficGroup: io.github.bitwisecook.bigip.model.cm.TrafficGroup?
 val Self.trafficGroupLink: Link<io.github.bitwisecook.bigip.model.cm.TrafficGroup>?
     get() = trafficGroupLink().orElse(null)
 
-/** unit. */
+/** unit. The device sets it. */
 val Self.unit: Long?
     get() = unit().orNull()
 
@@ -6545,7 +6589,7 @@ val Trunk.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.Application
 val Trunk.bandwidth: Long?
     get() = bandwidth().orNull()
 
-/** cfg-mbr-count. Default: `0`. */
+/** cfg-mbr-count. Default: `0`. The device sets it. */
 val Trunk.cfgMbrCount: Long?
     get() = cfgMbrCount().orNull()
 
@@ -6557,7 +6601,7 @@ val Trunk.description: String?
 val Trunk.distributionHash: Trunk.DistributionHash?
     get() = distributionHash().orElse(null)
 
-/** id. Default: `65535`. */
+/** id. Default: `65535`. The device sets it. */
 val Trunk.id: Long?
     get() = id().orNull()
 
@@ -6581,7 +6625,7 @@ val Trunk.linkSelectPolicy: Trunk.LinkSelectPolicy?
 val Trunk.macAddress: String?
     get() = macAddress().orElse(null)
 
-/** media. Default: `none`. */
+/** media. Default: `none`. The device sets it. */
 val Trunk.media: String?
     get() = media().orElse(null)
 
@@ -6601,7 +6645,7 @@ val Trunk.stpReset: Boolean?
 val Trunk.type: String?
     get() = type().orElse(null)
 
-/** working-mbr-count. Default: `0`. */
+/** working-mbr-count. Default: `0`. The device sets it. */
 val Trunk.workingMbrCount: Long?
     get() = workingMbrCount().orNull()
 
@@ -7054,7 +7098,7 @@ val TunnelsTunnel.description: String?
 val TunnelsTunnel.idleTimeout: Long?
     get() = idleTimeout().orNull()
 
-/** if-index. Default: `0`. */
+/** if-index. Default: `0`. The device sets it. */
 val TunnelsTunnel.ifIndex: Long?
     get() = ifIndex().orNull()
 
@@ -7062,7 +7106,7 @@ val TunnelsTunnel.ifIndex: Long?
 val TunnelsTunnel.key: Long?
     get() = key().orNull()
 
-/** local-address. */
+/** local-address. Default: `any6`. */
 val TunnelsTunnel.localAddress: Address?
     get() = localAddress().orElse(null)
 
@@ -7090,15 +7134,15 @@ val TunnelsTunnel.profile: BigipObject?
 val TunnelsTunnel.profileLink: Link<BigipObject>?
     get() = profileLink().orElse(null)
 
-/** remote-address. */
+/** remote-address. Default: `any6`. */
 val TunnelsTunnel.remoteAddress: Address?
     get() = remoteAddress().orElse(null)
 
-/** secondary-address. */
+/** secondary-address. Default: `any6`. */
 val TunnelsTunnel.secondaryAddress: Address?
     get() = secondaryAddress().orElse(null)
 
-/** tos. Default: `65535`. */
+/** tos. Default: `preserve`. */
 val TunnelsTunnel.tos: NumberOrWord?
     get() = tos().orElse(null)
 
@@ -7155,13 +7199,6 @@ var TunnelsTunnelEdit.idleTimeout: Long
         setIdleTimeout(value)
     }
 
-/** if-index. Default: `0`. */
-var TunnelsTunnelEdit.ifIndex: Long
-    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("if-index")
-    set(value) {
-        setIfIndex(value)
-    }
-
 /** key. Default: `0`. */
 var TunnelsTunnelEdit.key: Long
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("key")
@@ -7169,7 +7206,7 @@ var TunnelsTunnelEdit.key: Long
         setKey(value)
     }
 
-/** local-address. */
+/** local-address. Default: `any6`. */
 var TunnelsTunnelEdit.localAddress: Address
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("local-address")
     set(value) {
@@ -7204,21 +7241,21 @@ var TunnelsTunnelEdit.profile: Target
         setProfile(value)
     }
 
-/** remote-address. */
+/** remote-address. Default: `any6`. */
 var TunnelsTunnelEdit.remoteAddress: Address
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("remote-address")
     set(value) {
         setRemoteAddress(value)
     }
 
-/** secondary-address. */
+/** secondary-address. Default: `any6`. */
 var TunnelsTunnelEdit.secondaryAddress: Address
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("secondary-address")
     set(value) {
         setSecondaryAddress(value)
     }
 
-/** tos. Default: `65535`. */
+/** tos. Default: `preserve`. */
 var TunnelsTunnelEdit.tos: NumberOrWord
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tos")
     set(value) {
@@ -7418,7 +7455,7 @@ val Vlan.failsafeTimeout: Long?
 val Vlan.hardwareSyncookie: Boolean?
     get() = hardwareSyncookie().orElse(null)
 
-/** if-index. Default: `0`. */
+/** if-index. Default: `0`. The device sets it. */
 val Vlan.ifIndex: Long?
     get() = ifIndex().orNull()
 
@@ -7462,7 +7499,7 @@ val Vlan.interfaces: Map<String, VlanInterface>
 val Vlan.dagAdjustment: Vlan.DagAdjustment?
     get() = dagAdjustment().orElse(null)
 
-/** fwd-mode. */
+/** fwd-mode. The device sets it. */
 val Vlan.fwdMode: Vlan.FwdMode?
     get() = fwdMode().orElse(null)
 
@@ -7506,7 +7543,7 @@ val VlanGroup.bridgeTraffic: Boolean?
 val VlanGroup.description: String?
     get() = description().orElse(null)
 
-/** if-index. Default: `0`. */
+/** if-index. Default: `0`. The device sets it. */
 val VlanGroup.ifIndex: Long?
     get() = ifIndex().orNull()
 

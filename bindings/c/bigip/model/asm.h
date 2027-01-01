@@ -6151,13 +6151,16 @@ static inline bool bigip_asm_policies_gwt_profile_defense_attributes_of(
 /** maximum-total-length-of-g-w-t-data. */
 static inline bigip_got
 bigip_asm_policies_gwt_profile_defense_attributes_get_maximum_total_length_of_g_w_t_data(
-    bigip_asm_policies_gwt_profile_defense_attributes object, int64_t *value, bigip_error **error) {
-    return bigip_model_integer(object.object, "maximum-total-length-of-g-w-t-data", value, error);
+    bigip_asm_policies_gwt_profile_defense_attributes object, bigip_number_or_word *value,
+    bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "maximum-total-length-of-g-w-t-data", value,
+                                       error);
 }
 /** maximum-value-length. */
 static inline bigip_got bigip_asm_policies_gwt_profile_defense_attributes_get_maximum_value_length(
-    bigip_asm_policies_gwt_profile_defense_attributes object, int64_t *value, bigip_error **error) {
-    return bigip_model_integer(object.object, "maximum-value-length", value, error);
+    bigip_asm_policies_gwt_profile_defense_attributes object, bigip_number_or_word *value,
+    bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "maximum-value-length", value, error);
 }
 /** tolerate-g-w-t-parsing-warnings. */
 static inline bigip_got

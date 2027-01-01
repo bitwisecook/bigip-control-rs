@@ -6274,8 +6274,14 @@ bigip_sys_crypto_cert_validator_crl_get_app_service_name(bigip_sys_crypto_cert_v
 /** internal-proxy. */
 static inline bigip_got
 bigip_sys_crypto_cert_validator_crl_get_internal_proxy(bigip_sys_crypto_cert_validator_crl object,
-                                                       const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "internal-proxy", value, error);
+                                                       bigip_sys_internal_proxy *target,
+                                                       bigip_error **error) {
+    return bigip_model_link(object.object, "internal-proxy", &target->object, error);
+}
+/** The full path that `internal-proxy` gives. */
+static inline bigip_got bigip_sys_crypto_cert_validator_crl_get_internal_proxy_name(
+    bigip_sys_crypto_cert_validator_crl object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "internal-proxy", value, error);
 }
 /** strict-revocation-check. Default: `disabled`. */
 static inline bigip_got bigip_sys_crypto_cert_validator_crl_get_strict_revocation_check(
@@ -6328,7 +6334,7 @@ static inline bigip_got bigip_sys_crypto_cert_validator_ocsp_get_cache_error_tim
     bigip_sys_crypto_cert_validator_ocsp object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "cache-error-timeout", value, error);
 }
-/** cache-timeout. Default: `-1`. */
+/** cache-timeout. Default: `indefinite`. */
 static inline bigip_got bigip_sys_crypto_cert_validator_ocsp_get_cache_timeout(
     bigip_sys_crypto_cert_validator_ocsp object, bigip_number_or_word *value, bigip_error **error) {
     return bigip_model_integer_or_word(object.object, "cache-timeout", value, error);
@@ -6454,7 +6460,7 @@ bigip_sys_crypto_cert_validator_ocsp_get_status_age(bigip_sys_crypto_cert_valida
                                                     int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "status-age", value, error);
 }
-/** strict-resp-cert-check. Default: `disabled`. */
+/** strict-resp-cert-check. Default: `enabled`. */
 static inline bigip_got bigip_sys_crypto_cert_validator_ocsp_get_strict_resp_cert_check(
     bigip_sys_crypto_cert_validator_ocsp object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "strict-resp-cert-check", value, error);
@@ -6631,7 +6637,7 @@ static inline bigip_got bigip_sys_crypto_client_get_heartbeat(bigip_sys_crypto_c
                                                               int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "heartbeat", value, error);
 }
-/** max-retries. Default: `65535`. */
+/** max-retries. Default: `infinite`. */
 static inline bigip_got bigip_sys_crypto_client_get_max_retries(bigip_sys_crypto_client object,
                                                                 bigip_number_or_word *value,
                                                                 bigip_error **error) {
@@ -8160,7 +8166,7 @@ static inline bigip_got bigip_sys_datastor_next(const bigip_view *view, size_t *
                                                 bigip_sys_datastor *object, bigip_error **error) {
     return bigip_model_next(view, "sys/datastor", cursor, &object->object, error);
 }
-/** cache-size. Default: `0`. */
+/** cache-size. Default: `0`. The device sets it. */
 static inline bigip_got bigip_sys_datastor_get_cache_size(bigip_sys_datastor object, int64_t *value,
                                                           bigip_error **error) {
     return bigip_model_integer(object.object, "cache-size", value, error);
@@ -8193,7 +8199,7 @@ static inline bigip_got bigip_sys_datastor_get_low_water_mark(bigip_sys_datastor
                                                               int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "low-water-mark", value, error);
 }
-/** store-size. Default: `0`. */
+/** store-size. Default: `0`. The device sets it. */
 static inline bigip_got bigip_sys_datastor_get_store_size(bigip_sys_datastor object, int64_t *value,
                                                           bigip_error **error) {
     return bigip_model_integer(object.object, "store-size", value, error);
@@ -12449,7 +12455,7 @@ static inline bigip_got bigip_sys_folder_get_inherited_traffic_group(
         *value = bigip_sys_folder_inherited_traffic_group_from(text);
     return got;
 }
-/** no-ref-check. */
+/** no-ref-check. Default: `false`. */
 static inline bigip_got bigip_sys_folder_get_no_ref_check(bigip_sys_folder object, bool *value,
                                                           bigip_error **error) {
     return bigip_model_flag(object.object, "no-ref-check", value, error);
@@ -16316,7 +16322,7 @@ static inline bigip_got bigip_sys_management_route_get_gateway(bigip_sys_managem
                                                                bigip_error **error) {
     return bigip_model_address(object.object, "gateway", value, error);
 }
-/** mtu. Default: `1500`. */
+/** mtu. Default: `0`. */
 static inline bigip_got bigip_sys_management_route_get_mtu(bigip_sys_management_route object,
                                                            int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "mtu", value, error);
@@ -18753,7 +18759,7 @@ static inline bigip_got bigip_sys_snmp_traps_get_network(bigip_sys_snmp_traps ob
                                                          const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "network", value, error);
 }
-/** port. */
+/** port. Default: `162`. */
 static inline bigip_got bigip_sys_snmp_traps_get_port(bigip_sys_snmp_traps object, int64_t *value,
                                                       bigip_error **error) {
     return bigip_model_integer(object.object, "port", value, error);
@@ -19072,7 +19078,7 @@ bigip_sys_software_block_device_hotfix_get_checksum(bigip_sys_software_block_dev
                                                     const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** device-agent. Default: `not-a-block-device`. */
+/** device-agent. Default: `not-a-block-device`. The device sets it. */
 static inline bigip_got bigip_sys_software_block_device_hotfix_get_device_agent(
     bigip_sys_software_block_device_hotfix object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "device-agent", value, error);
@@ -19178,7 +19184,7 @@ bigip_sys_software_block_device_image_get_checksum(bigip_sys_software_block_devi
                                                    const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "checksum", value, error);
 }
-/** device-agent. Default: `not-a-block-device`. */
+/** device-agent. Default: `not-a-block-device`. The device sets it. */
 static inline bigip_got
 bigip_sys_software_block_device_image_get_device_agent(bigip_sys_software_block_device_image object,
                                                        const char **value, bigip_error **error) {
@@ -20695,7 +20701,7 @@ bigip_sys_url_db_download_schedule_get_download_now(bigip_sys_url_db_download_sc
                                                     bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "download-now", value, error);
 }
-/** end-time. Default: `10800`. */
+/** end-time. Default: `3:00`. */
 static inline bigip_got
 bigip_sys_url_db_download_schedule_get_end_time(bigip_sys_url_db_download_schedule object,
                                                 const char **value, bigip_error **error) {
@@ -20712,7 +20718,7 @@ bigip_sys_url_db_download_schedule_get_tm_partition_name(bigip_sys_url_db_downlo
                                                          const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** start-time. Default: `3600`. */
+/** start-time. Default: `1:00`. */
 static inline bigip_got
 bigip_sys_url_db_download_schedule_get_start_time(bigip_sys_url_db_download_schedule object,
                                                   const char **value, bigip_error **error) {

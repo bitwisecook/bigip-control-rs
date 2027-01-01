@@ -103,13 +103,13 @@ func (o CmCert) AppService() (SysApplicationService, error) { return o.AppServic
 // CachePath returns cache-path. cache-path.
 func (o CmCert) CachePath() (string, error) { return text(o.node, "cache-path") }
 
-// CertificateKeySize returns certificate-key-size. certificate-key-size.
+// CertificateKeySize returns certificate-key-size. certificate-key-size. The device sets it.
 func (o CmCert) CertificateKeySize() (int64, error) { return integer(o.node, "certificate-key-size") }
 
 // CertificateText returns certificate-text. certificate-text.
 func (o CmCert) CertificateText() (string, error) { return text(o.node, "certificate-text") }
 
-// Checksum returns checksum. checksum.
+// Checksum returns checksum. checksum. The device sets it.
 func (o CmCert) Checksum() (string, error) { return text(o.node, "checksum") }
 
 // CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
@@ -121,34 +121,34 @@ func (o CmCert) CreatedByLink() Link[AuthUser] { return linkOf[AuthUser](o.node,
 // CreatedBy follows the link created-by. created-by. The device sets it.
 func (o CmCert) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 
-// Email returns email. email.
+// Email returns email. email. The device sets it.
 func (o CmCert) Email() (string, error) { return text(o.node, "email") }
 
-// ExpirationDate returns expiration-date. expiration-date.
+// ExpirationDate returns expiration-date. expiration-date. The device sets it.
 func (o CmCert) ExpirationDate() (int64, error) { return integer(o.node, "expiration-date") }
 
-// ExpirationString returns expiration-string. expiration-string.
+// ExpirationString returns expiration-string. expiration-string. The device sets it.
 func (o CmCert) ExpirationString() (string, error) { return text(o.node, "expiration-string") }
 
 // Fingerprint returns fingerprint. fingerprint.
 func (o CmCert) Fingerprint() (string, error) { return text(o.node, "fingerprint") }
 
-// IsBundle returns is-bundle. is-bundle. Default: false.
+// IsBundle returns is-bundle. is-bundle. Default: false. The device sets it.
 func (o CmCert) IsBundle() (string, error) { return text(o.node, "is-bundle") }
 
 // IsDynamic returns is-dynamic. is-dynamic. Default: false.
 func (o CmCert) IsDynamic() (string, error) { return text(o.node, "is-dynamic") }
 
-// Issuer returns issuer. issuer.
+// Issuer returns issuer. issuer. The device sets it.
 func (o CmCert) Issuer() (string, error) { return text(o.node, "issuer") }
 
-// KeyType returns key-type. key-type. Default: rsa-private.
+// KeyType returns key-type. key-type. Default: rsa-private. The device sets it.
 func (o CmCert) KeyType() (string, error) { return text(o.node, "key-type") }
 
 // LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
 func (o CmCert) LastUpdateTime() (time.Time, error) { return moment(o.node, "last-update-time") }
 
-// Mode returns mode. mode. Default: 0.
+// Mode returns mode. mode. Default: 0. The device sets it.
 func (o CmCert) Mode() (int64, error) { return integer(o.node, "mode") }
 
 // TmPartitionLink returns the link of [CmCert.TmPartition] with its state.
@@ -159,27 +159,27 @@ func (o CmCert) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o CmCert) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
-// Revision returns revision. revision. Default: 0.
+// Revision returns revision. revision. Default: 0. The device sets it.
 func (o CmCert) Revision() (int64, error) { return integer(o.node, "revision") }
 
-// SerialNumber returns serial-number. serial-number.
+// SerialNumber returns serial-number. serial-number. The device sets it.
 func (o CmCert) SerialNumber() (string, error) { return text(o.node, "serial-number") }
 
-// Size returns size. size.
+// Size returns size. size. The device sets it.
 func (o CmCert) Size() (int64, error) { return integer(o.node, "size") }
 
 // SourcePath returns source-path. source-path.
 func (o CmCert) SourcePath() (string, error) { return text(o.node, "source-path") }
 
-// Subject returns subject. subject.
+// Subject returns subject. subject. The device sets it.
 func (o CmCert) Subject() (string, error) { return text(o.node, "subject") }
 
-// SubjectAlternativeName returns subject-alternative-name. subject-alternative-name.
+// SubjectAlternativeName returns subject-alternative-name. subject-alternative-name. The device sets it.
 func (o CmCert) SubjectAlternativeName() (string, error) {
 	return text(o.node, "subject-alternative-name")
 }
 
-// SystemPath returns system-path. system-path.
+// SystemPath returns system-path. system-path. The device sets it.
 func (o CmCert) SystemPath() (string, error) { return text(o.node, "system-path") }
 
 // UpdatedByLink returns the link of [CmCert.UpdatedBy] with its state.
@@ -188,7 +188,7 @@ func (o CmCert) UpdatedByLink() Link[AuthUser] { return linkOf[AuthUser](o.node,
 // UpdatedBy follows the link updated-by. updated-by. The device sets it.
 func (o CmCert) UpdatedBy() (AuthUser, error) { return o.UpdatedByLink().Get() }
 
-// Version returns version. version.
+// Version returns version. version. The device sets it.
 func (o CmCert) Version() (int64, error) { return integer(o.node, "version") }
 
 // CmConfigSync is an object of the kind cm/config-sync.
@@ -329,7 +329,7 @@ func (o CmDevice) Cert() (CmCert, error) { return o.CertLink().Get() }
 // ChassisID returns chassis-id. chassis-id.
 func (o CmDevice) ChassisID() (string, error) { return text(o.node, "chassis-id") }
 
-// ChassisType returns chassis-type. chassis-type. Default: individual.
+// ChassisType returns chassis-type. chassis-type. Default: individual. The device sets it.
 func (o CmDevice) ChassisType() (CmDeviceChassisType, error) {
 	return word[CmDeviceChassisType](o.node, "chassis-type")
 }
@@ -349,7 +349,7 @@ func (o CmDevice) Description() (string, error) { return text(o.node, "descripti
 // Edition returns edition. edition.
 func (o CmDevice) Edition() (string, error) { return text(o.node, "edition") }
 
-// FailoverState returns failover-state. failover-state. Default: unknown.
+// FailoverState returns failover-state. failover-state. Default: unknown. The device sets it.
 func (o CmDevice) FailoverState() (CmDeviceFailoverState, error) {
 	return word[CmDeviceFailoverState](o.node, "failover-state")
 }
@@ -381,7 +381,7 @@ func (o CmDevice) MarketingName() (string, error) { return text(o.node, "marketi
 // MirrorIP returns mirror-ip. mirror-ip.
 func (o CmDevice) MirrorIP() (model.Address, error) { return address(o.node, "mirror-ip") }
 
-// MirrorSecondaryIP returns mirror-secondary-ip. mirror-secondary-ip.
+// MirrorSecondaryIP returns mirror-secondary-ip. mirror-secondary-ip. Default: any6.
 func (o CmDevice) MirrorSecondaryIP() (model.Address, error) {
 	return address(o.node, "mirror-secondary-ip")
 }
@@ -389,10 +389,10 @@ func (o CmDevice) MirrorSecondaryIP() (model.Address, error) {
 // MulticastInterface returns multicast-interface. multicast-interface.
 func (o CmDevice) MulticastInterface() (string, error) { return text(o.node, "multicast-interface") }
 
-// MulticastIP returns multicast-ip. multicast-ip.
+// MulticastIP returns multicast-ip. multicast-ip. Default: any6.
 func (o CmDevice) MulticastIP() (model.Address, error) { return address(o.node, "multicast-ip") }
 
-// MulticastPort returns multicast-port. multicast-port.
+// MulticastPort returns multicast-port. multicast-port. Default: 0.
 func (o CmDevice) MulticastPort() (int64, error) { return integer(o.node, "multicast-port") }
 
 // OptionalModules returns optional-modules. optional-modules.
@@ -414,7 +414,7 @@ func (o CmDevice) PlatformID() (string, error) { return text(o.node, "platform-i
 // Product returns product. product.
 func (o CmDevice) Product() (string, error) { return text(o.node, "product") }
 
-// SelfDevice returns self-device. self-device. Default: false.
+// SelfDevice returns self-device. self-device. Default: false. The device sets it.
 func (o CmDevice) SelfDevice() (CmDeviceSelfDevice, error) {
 	return word[CmDeviceSelfDevice](o.node, "self-device")
 }
@@ -635,7 +635,7 @@ func (o CmKey) CachePath() (string, error) { return text(o.node, "cache-path") }
 // CertificateText returns certificate-text. certificate-text.
 func (o CmKey) CertificateText() (string, error) { return text(o.node, "certificate-text") }
 
-// Checksum returns checksum. checksum.
+// Checksum returns checksum. checksum. The device sets it.
 func (o CmKey) Checksum() (string, error) { return text(o.node, "checksum") }
 
 // CreateTime returns create-time. create-time. Unit: seconds since 1970. The device sets it.
@@ -650,16 +650,16 @@ func (o CmKey) CreatedBy() (AuthUser, error) { return o.CreatedByLink().Get() }
 // IsDynamic returns is-dynamic. is-dynamic. Default: false.
 func (o CmKey) IsDynamic() (string, error) { return text(o.node, "is-dynamic") }
 
-// KeySize returns key-size. key-size.
+// KeySize returns key-size. key-size. The device sets it.
 func (o CmKey) KeySize() (int64, error) { return integer(o.node, "key-size") }
 
-// KeyType returns key-type. key-type. Default: rsa-private.
+// KeyType returns key-type. key-type. Default: rsa-private. The device sets it.
 func (o CmKey) KeyType() (CmKeyKeyType, error) { return word[CmKeyKeyType](o.node, "key-type") }
 
 // LastUpdateTime returns last-update-time. last-update-time. Unit: seconds since 1970. The device sets it.
 func (o CmKey) LastUpdateTime() (time.Time, error) { return moment(o.node, "last-update-time") }
 
-// Mode returns mode. mode. Default: 0.
+// Mode returns mode. mode. Default: 0. The device sets it.
 func (o CmKey) Mode() (int64, error) { return integer(o.node, "mode") }
 
 // TmPartitionLink returns the link of [CmKey.TmPartition] with its state.
@@ -670,21 +670,21 @@ func (o CmKey) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o CmKey) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
-// Revision returns revision. revision. Default: 0.
+// Revision returns revision. revision. Default: 0. The device sets it.
 func (o CmKey) Revision() (int64, error) { return integer(o.node, "revision") }
 
-// SecurityType returns security-type. security-type. Default: normal.
+// SecurityType returns security-type. security-type. Default: normal. The device sets it.
 func (o CmKey) SecurityType() (CmKeySecurityType, error) {
 	return word[CmKeySecurityType](o.node, "security-type")
 }
 
-// Size returns size. size.
+// Size returns size. size. The device sets it.
 func (o CmKey) Size() (int64, error) { return integer(o.node, "size") }
 
 // SourcePath returns source-path. source-path.
 func (o CmKey) SourcePath() (string, error) { return text(o.node, "source-path") }
 
-// SystemPath returns system-path. system-path.
+// SystemPath returns system-path. system-path. The device sets it.
 func (o CmKey) SystemPath() (string, error) { return text(o.node, "system-path") }
 
 // UpdatedByLink returns the link of [CmKey.UpdatedBy] with its state.
@@ -849,7 +849,7 @@ func (o CmTrafficGroup) AppServiceLink() Link[SysApplicationService] {
 // AppService follows the link app-service. app-service.
 func (o CmTrafficGroup) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
-// AutoFailbackEnabled returns auto-failback-enabled. auto-failback-enabled.
+// AutoFailbackEnabled returns auto-failback-enabled. auto-failback-enabled. Default: false.
 func (o CmTrafficGroup) AutoFailbackEnabled() (CmTrafficGroupAutoFailbackEnabled, error) {
 	return word[CmTrafficGroupAutoFailbackEnabled](o.node, "auto-failback-enabled")
 }
@@ -879,7 +879,7 @@ func (o CmTrafficGroup) HaGroup() (SysHaGroup, error) { return o.HaGroupLink().G
 // HaLoadFactor returns ha-load-factor. ha-load-factor. Default: 1.
 func (o CmTrafficGroup) HaLoadFactor() (int64, error) { return integer(o.node, "ha-load-factor") }
 
-// IsFloating returns is-floating. is-floating. Default: true.
+// IsFloating returns is-floating. is-floating. Default: true. The device sets it.
 func (o CmTrafficGroup) IsFloating() (CmTrafficGroupIsFloating, error) {
 	return word[CmTrafficGroupIsFloating](o.node, "is-floating")
 }
@@ -895,7 +895,7 @@ func (o CmTrafficGroup) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o CmTrafficGroup) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
-// UnitID returns unit-id. unit-id.
+// UnitID returns unit-id. unit-id. The device sets it.
 func (o CmTrafficGroup) UnitID() (int64, error) { return integer(o.node, "unit-id") }
 
 // HaOrder follows the links ha-order. ha-order.
@@ -1040,7 +1040,7 @@ func (o CmTrustDomain) Sha1Fingerprint() (string, error) { return text(o.node, "
 // Signature returns signature. signature.
 func (o CmTrustDomain) Signature() (string, error) { return text(o.node, "signature") }
 
-// Status returns status. status. Default: not-set.
+// Status returns status. status. Default: not-set. The device sets it.
 func (o CmTrustDomain) Status() (CmTrustDomainStatus, error) {
 	return word[CmTrustDomainStatus](o.node, "status")
 }

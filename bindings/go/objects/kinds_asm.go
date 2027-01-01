@@ -2600,13 +2600,13 @@ func (o ASMPoliciesGwtProfileDefenseAttributes) Ref() Ref[ASMPoliciesGwtProfileD
 }
 
 // MaximumTotalLengthOfGWTData returns maximum-total-length-of-g-w-t-data. maximum-total-length-of-g-w-t-data.
-func (o ASMPoliciesGwtProfileDefenseAttributes) MaximumTotalLengthOfGWTData() (int64, error) {
-	return integer(o.node, "maximum-total-length-of-g-w-t-data")
+func (o ASMPoliciesGwtProfileDefenseAttributes) MaximumTotalLengthOfGWTData() (Number, error) {
+	return number(o.node, "maximum-total-length-of-g-w-t-data")
 }
 
 // MaximumValueLength returns maximum-value-length. maximum-value-length.
-func (o ASMPoliciesGwtProfileDefenseAttributes) MaximumValueLength() (int64, error) {
-	return integer(o.node, "maximum-value-length")
+func (o ASMPoliciesGwtProfileDefenseAttributes) MaximumValueLength() (Number, error) {
+	return number(o.node, "maximum-value-length")
 }
 
 // TolerateGWTParsingWarnings returns tolerate-g-w-t-parsing-warnings. tolerate-g-w-t-parsing-warnings.

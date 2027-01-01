@@ -2084,6 +2084,27 @@ func (o GTMMonitorExternal) Timeout() (int64, error) { return integer(o.node, "t
 // UserDefined returns user-defined. user-defined.
 func (o GTMMonitorExternal) UserDefined() (string, error) { return text(o.node, "user-defined") }
 
+// GTMMonitorExternalUserDefined is an object of the kind gtm/monitor/external/user-defined.
+//
+// gtm/monitor/external/user-defined.
+//
+// Kind gtm/monitor/external/user-defined. Access: read.
+type GTMMonitorExternalUserDefined struct{ node }
+
+// KindGTMMonitorExternalUserDefined is the kind of [GTMMonitorExternalUserDefined], for a load.
+const KindGTMMonitorExternalUserDefined = "gtm/monitor/external/user-defined"
+
+// Kind returns gtm/monitor/external/user-defined.
+func (GTMMonitorExternalUserDefined) Kind() string { return KindGTMMonitorExternalUserDefined }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o GTMMonitorExternalUserDefined) Ref() Ref[GTMMonitorExternalUserDefined] {
+	return Ref[GTMMonitorExternalUserDefined]{o.NativeKey()}
+}
+
+// Value returns value. value.
+func (o GTMMonitorExternalUserDefined) Value() (string, error) { return text(o.node, "value") }
+
 // GTMMonitorFirepass is an object of the kind gtm/monitor/firepass.
 //
 // gtm/monitor/firepass.

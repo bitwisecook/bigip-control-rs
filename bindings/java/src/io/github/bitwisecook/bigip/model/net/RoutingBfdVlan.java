@@ -37,7 +37,7 @@ public final class RoutingBfdVlan extends TypedObject implements Named<RoutingBf
     }
 
     /**
-     * enabled.
+     * enabled. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -48,7 +48,7 @@ public final class RoutingBfdVlan extends TypedObject implements Named<RoutingBf
     }
 
     /**
-     * interval.
+     * interval. Default: <code>50</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -59,7 +59,7 @@ public final class RoutingBfdVlan extends TypedObject implements Named<RoutingBf
     }
 
     /**
-     * minrx.
+     * minrx. Default: <code>50</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -70,7 +70,7 @@ public final class RoutingBfdVlan extends TypedObject implements Named<RoutingBf
     }
 
     /**
-     * multiplier.
+     * multiplier. Default: <code>10</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

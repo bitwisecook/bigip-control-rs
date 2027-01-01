@@ -103,13 +103,13 @@ class Cert(Object):
         """cache-path."""
     @property
     def certificate_key_size(self) -> int | None:
-        """certificate-key-size."""
+        """certificate-key-size. The device sets it."""
     @property
     def certificate_text(self) -> str | None:
         """certificate-text."""
     @property
     def checksum(self) -> str | None:
-        """checksum."""
+        """checksum. The device sets it."""
     @property
     def create_time(self) -> datetime | None:
         """create-time. Unit: seconds since 1970. The device sets it."""
@@ -118,64 +118,64 @@ class Cert(Object):
         """created-by. The device sets it."""
     @property
     def email(self) -> str | None:
-        """email."""
+        """email. The device sets it."""
     @property
     def expiration_date(self) -> int | None:
-        """expiration-date."""
+        """expiration-date. The device sets it."""
     @property
     def expiration_string(self) -> str | None:
-        """expiration-string."""
+        """expiration-string. The device sets it."""
     @property
     def fingerprint(self) -> str | None:
         """fingerprint."""
     @property
     def is_bundle(self) -> str | None:
-        """is-bundle. Default: ``false``."""
+        """is-bundle. Default: ``false``. The device sets it."""
     @property
     def is_dynamic(self) -> str | None:
         """is-dynamic. Default: ``false``."""
     @property
     def issuer(self) -> str | None:
-        """issuer."""
+        """issuer. The device sets it."""
     @property
     def key_type(self) -> str | None:
-        """key-type. Default: ``rsa-private``."""
+        """key-type. Default: ``rsa-private``. The device sets it."""
     @property
     def last_update_time(self) -> datetime | None:
         """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def mode(self) -> int | None:
-        """mode. Default: ``0``."""
+        """mode. Default: ``0``. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
-        """revision. Default: ``0``."""
+        """revision. Default: ``0``. The device sets it."""
     @property
     def serial_number(self) -> str | None:
-        """serial-number."""
+        """serial-number. The device sets it."""
     @property
     def size(self) -> int | None:
-        """size."""
+        """size. The device sets it."""
     @property
     def source_path(self) -> str | None:
         """source-path."""
     @property
     def subject(self) -> str | None:
-        """subject."""
+        """subject. The device sets it."""
     @property
     def subject_alternative_name(self) -> str | None:
-        """subject-alternative-name."""
+        """subject-alternative-name. The device sets it."""
     @property
     def system_path(self) -> str | None:
-        """system-path."""
+        """system-path. The device sets it."""
     @property
     def updated_by(self) -> _auth.User | None:
         """updated-by. The device sets it."""
     @property
     def version(self) -> int | None:
-        """version."""
+        """version. The device sets it."""
 
 class ConfigSync(Object):
     """cm/config-sync.
@@ -254,7 +254,7 @@ class DeviceObject(Object):
         """chassis-id."""
     @property
     def chassis_type(self) -> DeviceChassisType | None:
-        """chassis-type. Default: ``individual``."""
+        """chassis-type. Default: ``individual``. The device sets it."""
     @property
     def comment(self) -> str | None:
         """comment."""
@@ -272,7 +272,7 @@ class DeviceObject(Object):
         """edition."""
     @property
     def failover_state(self) -> DeviceFailoverState | None:
-        """failover-state. Default: ``unknown``."""
+        """failover-state. Default: ``unknown``. The device sets it."""
     @property
     def ha_capacity(self) -> int | None:
         """ha-capacity. Default: ``0``."""
@@ -299,16 +299,16 @@ class DeviceObject(Object):
         """mirror-ip."""
     @property
     def mirror_secondary_ip(self) -> addresses.Address | None:
-        """mirror-secondary-ip."""
+        """mirror-secondary-ip. Default: ``any6``."""
     @property
     def multicast_interface(self) -> str | None:
         """multicast-interface."""
     @property
     def multicast_ip(self) -> addresses.Address | None:
-        """multicast-ip."""
+        """multicast-ip. Default: ``any6``."""
     @property
     def multicast_port(self) -> int | None:
-        """multicast-port."""
+        """multicast-port. Default: ``0``."""
     @property
     def optional_modules(self) -> tuple[str, ...] | None:
         """optional-modules."""
@@ -323,7 +323,7 @@ class DeviceObject(Object):
         """product."""
     @property
     def self_device(self) -> DeviceSelfDevice | None:
-        """self-device. Default: ``false``."""
+        """self-device. Default: ``false``. The device sets it."""
     @property
     def time_limited_modules(self) -> tuple[str, ...] | None:
         """time-limited-modules."""
@@ -471,7 +471,7 @@ class KeyObject(Object):
         """certificate-text."""
     @property
     def checksum(self) -> str | None:
-        """checksum."""
+        """checksum. The device sets it."""
     @property
     def create_time(self) -> datetime | None:
         """create-time. Unit: seconds since 1970. The device sets it."""
@@ -483,34 +483,34 @@ class KeyObject(Object):
         """is-dynamic. Default: ``false``."""
     @property
     def key_size(self) -> int | None:
-        """key-size."""
+        """key-size. The device sets it."""
     @property
     def key_type(self) -> KeyKeyType | None:
-        """key-type. Default: ``rsa-private``."""
+        """key-type. Default: ``rsa-private``. The device sets it."""
     @property
     def last_update_time(self) -> datetime | None:
         """last-update-time. Unit: seconds since 1970. The device sets it."""
     @property
     def mode(self) -> int | None:
-        """mode. Default: ``0``."""
+        """mode. Default: ``0``. The device sets it."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
-        """revision. Default: ``0``."""
+        """revision. Default: ``0``. The device sets it."""
     @property
     def security_type(self) -> KeySecurityType | None:
-        """security-type. Default: ``normal``."""
+        """security-type. Default: ``normal``. The device sets it."""
     @property
     def size(self) -> int | None:
-        """size."""
+        """size. The device sets it."""
     @property
     def source_path(self) -> str | None:
         """source-path."""
     @property
     def system_path(self) -> str | None:
-        """system-path."""
+        """system-path. The device sets it."""
     @property
     def updated_by(self) -> _auth.User | None:
         """updated-by. The device sets it."""
@@ -599,7 +599,7 @@ class TrafficGroup(Object):
         """app-service."""
     @property
     def auto_failback_enabled(self) -> TrafficGroupAutoFailbackEnabled | None:
-        """auto-failback-enabled."""
+        """auto-failback-enabled. Default: ``false``."""
     @property
     def auto_failback_time(self) -> int | None:
         """auto-failback-time. Default: ``60``."""
@@ -620,7 +620,7 @@ class TrafficGroup(Object):
         """ha-load-factor. Default: ``1``."""
     @property
     def is_floating(self) -> TrafficGroupIsFloating | None:
-        """is-floating. Default: ``true``."""
+        """is-floating. Default: ``true``. The device sets it."""
     @property
     def mac(self) -> str | None:
         """mac."""
@@ -629,7 +629,7 @@ class TrafficGroup(Object):
         """tm-partition."""
     @property
     def unit_id(self) -> int | None:
-        """unit-id."""
+        """unit-id. The device sets it."""
     @property
     def ha_order(self) -> Links[DeviceObject]:
         """ha-order."""
@@ -750,7 +750,7 @@ class TrustDomain(Object):
         """signature."""
     @property
     def status(self) -> TrustDomainStatus | None:
-        """status. Default: ``not-set``."""
+        """status. Default: ``not-set``. The device sets it."""
     @property
     def trust_group(self) -> DeviceGroup | None:
         """trust-group."""

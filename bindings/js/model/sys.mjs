@@ -455,7 +455,7 @@ export const {
   ]],
   ["CryptoCertValidatorCrl", "sys/crypto/cert-validator/crl", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
-    ["internalProxy", "internal-proxy", "text"],
+    ["internalProxy", "internal-proxy", "link", { to: ["sys/internal-proxy"] }],
     ["strictRevocationCheck", "strict-revocation-check", "text", { switch: ["enabled", "disabled"] }],
   ]],
   ["CryptoCertValidatorOcsp", "sys/crypto/cert-validator/ocsp", "read", [
@@ -626,13 +626,13 @@ export const {
     ["sslLogLevel", "ssl-log-level", "text", { words: ["alert", "critical", "debug", "emergency", "error", "informational", "notice", "warning"] }],
   ]],
   ["Datastor", "sys/datastor", "read", [
-    ["cacheSize", "cache-size", "integer"],
+    ["cacheSize", "cache-size", "integer", { fixed: true }],
     ["dedupCacheWeight", "dedup-cache-weight", "integer"],
     ["description", "description", "text"],
     ["disk", "disk", "text", { switch: ["enabled", "disabled"] }],
     ["highWaterMark", "high-water-mark", "integer"],
     ["lowWaterMark", "low-water-mark", "integer"],
-    ["storeSize", "store-size", "integer"],
+    ["storeSize", "store-size", "integer", { fixed: true }],
     ["webCacheWeight", "web-cache-weight", "integer"],
   ]],
   ["Db", "sys/db", "manage", [
@@ -1692,7 +1692,7 @@ export const {
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
     ["build", "build", "text"],
     ["checksum", "checksum", "text"],
-    ["deviceAgent", "device-agent", "text"],
+    ["deviceAgent", "device-agent", "text", { fixed: true }],
     ["id", "id", "text"],
     ["product", "product", "text"],
     ["resourceId", "resource-id", "text"],
@@ -1706,7 +1706,7 @@ export const {
     ["build", "build", "text"],
     ["buildDate", "build-date", "text"],
     ["checksum", "checksum", "text"],
-    ["deviceAgent", "device-agent", "text"],
+    ["deviceAgent", "device-agent", "text", { fixed: true }],
     ["fileSize", "file-size", "text"],
     ["lastModified", "last-modified", "text"],
     ["product", "product", "text"],

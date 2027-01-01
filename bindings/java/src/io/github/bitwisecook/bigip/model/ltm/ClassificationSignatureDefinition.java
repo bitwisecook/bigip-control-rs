@@ -153,7 +153,7 @@ public final class ClassificationSignatureDefinition extends TypedObject
     }
 
     /**
-     * progress-status. Default: <code>none</code>.
+     * progress-status. Default: <code>none</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

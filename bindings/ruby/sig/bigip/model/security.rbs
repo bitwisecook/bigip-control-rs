@@ -188,7 +188,7 @@ module BigIP
         # current-version-create-datetime.
         def current_version_create_datetime: () -> String?
 
-        # download-available. Default: <tt>no</tt>.
+        # download-available. Default: <tt>no</tt>. The device sets it.
         def download_available: () -> String?
 
         # file.
@@ -209,7 +209,7 @@ module BigIP
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
-        # progress-status. Default: <tt>none</tt>.
+        # progress-status. Default: <tt>none</tt>. The device sets it.
         def progress_status: () -> String?
 
         # progress-status-datetime. Unit: seconds since 1970. The device sets it.
@@ -2252,7 +2252,7 @@ module BigIP
         # current-version-create-datetime.
         def current_version_create_datetime: () -> String?
 
-        # download-available. Default: <tt>no</tt>.
+        # download-available. Default: <tt>no</tt>. The device sets it.
         def download_available: () -> String?
 
         # file.
@@ -2273,7 +2273,7 @@ module BigIP
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
-        # progress-status. Default: <tt>none</tt>.
+        # progress-status. Default: <tt>none</tt>. The device sets it.
         def progress_status: () -> String?
 
         # progress-status-datetime. Unit: seconds since 1970. The device sets it.
@@ -3610,7 +3610,7 @@ module BigIP
         # rows-in-use.
         def rows_in_use: () -> Integer?
 
-        # table. Default: <tt>error</tt>.
+        # table. Default: <tt>error</tt>. The device sets it.
         def table: () -> String?
       end
 
@@ -3630,7 +3630,7 @@ module BigIP
         # Each link of the object, with its state.
         def links: () -> DatasyncGlobalProfileLinks
 
-        # activation-epoch. Default: <tt>2147483647</tt>.
+        # activation-epoch. Default: <tt>auto</tt>.
         def activation_epoch: () -> (Integer | :auto | String)?
 
         # app-service.
@@ -3639,10 +3639,10 @@ module BigIP
         # create-timestamp. Default: <tt>0</tt>.
         def create_timestamp: () -> Integer?
 
-        # deactivation-epoch. Default: <tt>2147483647</tt>.
+        # deactivation-epoch. Default: <tt>always-active</tt>.
         def deactivation_epoch: () -> (Integer | :deactivated | :always_active | String)?
 
-        # grace-time. Default: <tt>2147483647</tt>.
+        # grace-time. Default: <tt>default</tt>.
         def grace_time: () -> (Integer | :default | String)?
 
         # hash-alg. Default: <tt>default</tt>.
@@ -3654,10 +3654,10 @@ module BigIP
         # master-key. Default: <tt>auto</tt>.
         def master_key: () -> String?
 
-        # max-rows. Default: <tt>2147483647</tt>.
+        # max-rows. Default: <tt>default</tt>.
         def max_rows: () -> (Integer | :default | String)?
 
-        # min-rows. Default: <tt>2147483647</tt>.
+        # min-rows. Default: <tt>default</tt>.
         def min_rows: () -> (Integer | :default | String)?
 
         # mode-of-op. Default: <tt>default</tt>.
@@ -3669,13 +3669,13 @@ module BigIP
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
-        # regen-interval. Default: <tt>2147483647</tt>.
+        # regen-interval. Default: <tt>default</tt>.
         def regen_interval: () -> (Integer | :default | :none | String)?
 
-        # regen-time-offset. Default: <tt>2147483647</tt>.
+        # regen-time-offset. Default: <tt>default</tt>.
         def regen_time_offset: () -> (Integer | :default | String)?
 
-        # rsa-bits. Default: <tt>2147483647</tt>.
+        # rsa-bits. Default: <tt>default</tt>.
         def rsa_bits: () -> (Integer | :default | :none | String)?
 
         # rsa-exp. Default: <tt>default</tt>.
@@ -10735,11 +10735,11 @@ module BigIP
         # port-lists.
         def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
 
-        # proxy-arp.
+        # proxy-arp. Default: <tt>disabled</tt>.
         def proxy_arp: () -> bool?
         def proxy_arp?: () -> bool
 
-        # route-advertisement.
+        # route-advertisement. Default: <tt>disabled</tt>.
         def route_advertisement: () -> bool?
         def route_advertisement?: () -> bool
 
@@ -10810,13 +10810,13 @@ module BigIP
         # Each link of the object, with its state.
         def links: () -> NatPolicyRuleNextHopLinks
 
-        # gw.
+        # gw. Default: <tt>any6</tt>.
         def gw: () -> ::BigIP::Address?
 
         # pool.
         def pool: () -> (::BigIP::Model::Ltm::Pool)?
 
-        # type.
+        # type. Default: <tt>default</tt>.
         def `type`: () -> (:default | :pool | :gateway | :vlan | String)?
 
         # vlan.
@@ -11133,7 +11133,7 @@ module BigIP
         # zombie-timeout. Default: <tt>0</tt>.
         def zombie_timeout: () -> Integer?
 
-        # periodic-refresh-log.
+        # periodic-refresh-log. Default: <tt>0</tt>.
         def periodic_refresh_log: () -> Integer?
       end
 

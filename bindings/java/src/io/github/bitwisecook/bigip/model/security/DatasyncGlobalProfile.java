@@ -42,7 +42,7 @@ public final class DatasyncGlobalProfile extends TypedObject
     }
 
     /**
-     * activation-epoch. Default: <code>2147483647</code>.
+     * activation-epoch. Default: <code>auto</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -88,7 +88,7 @@ public final class DatasyncGlobalProfile extends TypedObject
     }
 
     /**
-     * deactivation-epoch. Default: <code>2147483647</code>.
+     * deactivation-epoch. Default: <code>always-active</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -99,7 +99,7 @@ public final class DatasyncGlobalProfile extends TypedObject
     }
 
     /**
-     * grace-time. Default: <code>2147483647</code>.
+     * grace-time. Default: <code>default</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -143,7 +143,7 @@ public final class DatasyncGlobalProfile extends TypedObject
     }
 
     /**
-     * max-rows. Default: <code>2147483647</code>.
+     * max-rows. Default: <code>default</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -154,7 +154,7 @@ public final class DatasyncGlobalProfile extends TypedObject
     }
 
     /**
-     * min-rows. Default: <code>2147483647</code>.
+     * min-rows. Default: <code>default</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -209,7 +209,7 @@ public final class DatasyncGlobalProfile extends TypedObject
     }
 
     /**
-     * regen-interval. Default: <code>2147483647</code>.
+     * regen-interval. Default: <code>default</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -220,7 +220,7 @@ public final class DatasyncGlobalProfile extends TypedObject
     }
 
     /**
-     * regen-time-offset. Default: <code>2147483647</code>.
+     * regen-time-offset. Default: <code>default</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -231,7 +231,7 @@ public final class DatasyncGlobalProfile extends TypedObject
     }
 
     /**
-     * rsa-bits. Default: <code>2147483647</code>.
+     * rsa-bits. Default: <code>default</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

@@ -143,7 +143,7 @@ public final class AaaRadius extends TypedObject implements Named<AaaRadius> {
     }
 
     /**
-     * nas-ip-address.
+     * nas-ip-address. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -154,7 +154,7 @@ public final class AaaRadius extends TypedObject implements Named<AaaRadius> {
     }
 
     /**
-     * nas-ipv6-address.
+     * nas-ipv6-address. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

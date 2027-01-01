@@ -121,11 +121,11 @@ class Cert : public ::bigip::model::Typed<Cert> {
     }
     /** cache-path. */
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
-    /** certificate-key-size. */
+    /** certificate-key-size. The device sets it. */
     ::std::optional<::std::int64_t> certificate_key_size() const { return integer_("certificate-key-size"); }
     /** certificate-text. */
     ::std::optional<::std::string> certificate_text() const { return text_("certificate-text"); }
-    /** checksum. */
+    /** checksum. The device sets it. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
     /** create-time. Unit: seconds since 1970. The device sets it. */
     ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
@@ -133,49 +133,49 @@ class Cert : public ::bigip::model::Typed<Cert> {
     ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
         return link_<::bigip::model::auth::User>("created-by");
     }
-    /** email. */
+    /** email. The device sets it. */
     ::std::optional<::std::string> email() const { return text_("email"); }
-    /** expiration-date. */
+    /** expiration-date. The device sets it. */
     ::std::optional<::std::int64_t> expiration_date() const { return integer_("expiration-date"); }
-    /** expiration-string. */
+    /** expiration-string. The device sets it. */
     ::std::optional<::std::string> expiration_string() const { return text_("expiration-string"); }
     /** fingerprint. */
     ::std::optional<::std::string> fingerprint() const { return text_("fingerprint"); }
-    /** is-bundle. Default: `false`. */
+    /** is-bundle. Default: `false`. The device sets it. */
     ::std::optional<::std::string> is_bundle() const { return text_("is-bundle"); }
     /** is-dynamic. Default: `false`. */
     ::std::optional<::std::string> is_dynamic() const { return text_("is-dynamic"); }
-    /** issuer. */
+    /** issuer. The device sets it. */
     ::std::optional<::std::string> issuer() const { return text_("issuer"); }
-    /** key-type. Default: `rsa-private`. */
+    /** key-type. Default: `rsa-private`. The device sets it. */
     ::std::optional<::std::string> key_type() const { return text_("key-type"); }
     /** last-update-time. Unit: seconds since 1970. The device sets it. */
     ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
-    /** mode. Default: `0`. */
+    /** mode. Default: `0`. The device sets it. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
-    /** revision. Default: `0`. */
+    /** revision. Default: `0`. The device sets it. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
-    /** serial-number. */
+    /** serial-number. The device sets it. */
     ::std::optional<::std::string> serial_number() const { return text_("serial-number"); }
-    /** size. */
+    /** size. The device sets it. */
     ::std::optional<::std::int64_t> size() const { return integer_("size"); }
     /** source-path. */
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
-    /** subject. */
+    /** subject. The device sets it. */
     ::std::optional<::std::string> subject() const { return text_("subject"); }
-    /** subject-alternative-name. */
+    /** subject-alternative-name. The device sets it. */
     ::std::optional<::std::string> subject_alternative_name() const { return text_("subject-alternative-name"); }
-    /** system-path. */
+    /** system-path. The device sets it. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
     /** updated-by. The device sets it. */
     ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
         return link_<::bigip::model::auth::User>("updated-by");
     }
-    /** version. */
+    /** version. The device sets it. */
     ::std::optional<::std::int64_t> version() const { return integer_("version"); }
 };
 
@@ -269,7 +269,7 @@ class DeviceObject : public ::bigip::model::Typed<DeviceObject> {
     ::bigip::model::Link<::bigip::model::cm::Cert> cert() const { return link_<::bigip::model::cm::Cert>("cert"); }
     /** chassis-id. */
     ::std::optional<::std::string> chassis_id() const { return text_("chassis-id"); }
-    /** chassis-type. Default: `individual`. */
+    /** chassis-type. Default: `individual`. The device sets it. */
     ::std::optional<::bigip::model::Word<DeviceChassisType>> chassis_type() const {
         return word_<DeviceChassisType>("chassis-type");
     }
@@ -283,7 +283,7 @@ class DeviceObject : public ::bigip::model::Typed<DeviceObject> {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** edition. */
     ::std::optional<::std::string> edition() const { return text_("edition"); }
-    /** failover-state. Default: `unknown`. */
+    /** failover-state. Default: `unknown`. The device sets it. */
     ::std::optional<::bigip::model::Word<DeviceFailoverState>> failover_state() const {
         return word_<DeviceFailoverState>("failover-state");
     }
@@ -305,13 +305,13 @@ class DeviceObject : public ::bigip::model::Typed<DeviceObject> {
     ::std::optional<::std::string> marketing_name() const { return text_("marketing-name"); }
     /** mirror-ip. */
     ::std::optional<::bigip::Address> mirror_ip() const { return address_("mirror-ip"); }
-    /** mirror-secondary-ip. */
+    /** mirror-secondary-ip. Default: `any6`. */
     ::std::optional<::bigip::Address> mirror_secondary_ip() const { return address_("mirror-secondary-ip"); }
     /** multicast-interface. */
     ::std::optional<::std::string> multicast_interface() const { return text_("multicast-interface"); }
-    /** multicast-ip. */
+    /** multicast-ip. Default: `any6`. */
     ::std::optional<::bigip::Address> multicast_ip() const { return address_("multicast-ip"); }
-    /** multicast-port. */
+    /** multicast-port. Default: `0`. */
     ::std::optional<::std::int64_t> multicast_port() const { return integer_("multicast-port"); }
     /** optional-modules. */
     ::std::optional<::std::vector<::std::string>> optional_modules() const {
@@ -325,7 +325,7 @@ class DeviceObject : public ::bigip::model::Typed<DeviceObject> {
     ::std::optional<::std::string> platform_id() const { return text_("platform-id"); }
     /** product. */
     ::std::optional<::std::string> product() const { return text_("product"); }
-    /** self-device. Default: `false`. */
+    /** self-device. Default: `false`. The device sets it. */
     ::std::optional<::bigip::model::Word<DeviceSelfDevice>> self_device() const {
         return word_<DeviceSelfDevice>("self-device");
     }
@@ -486,7 +486,7 @@ class KeyObject : public ::bigip::model::Typed<KeyObject> {
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** certificate-text. */
     ::std::optional<::std::string> certificate_text() const { return text_("certificate-text"); }
-    /** checksum. */
+    /** checksum. The device sets it. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
     /** create-time. Unit: seconds since 1970. The device sets it. */
     ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
@@ -496,29 +496,29 @@ class KeyObject : public ::bigip::model::Typed<KeyObject> {
     }
     /** is-dynamic. Default: `false`. */
     ::std::optional<::std::string> is_dynamic() const { return text_("is-dynamic"); }
-    /** key-size. */
+    /** key-size. The device sets it. */
     ::std::optional<::std::int64_t> key_size() const { return integer_("key-size"); }
-    /** key-type. Default: `rsa-private`. */
+    /** key-type. Default: `rsa-private`. The device sets it. */
     ::std::optional<::bigip::model::Word<KeyKeyType>> key_type() const { return word_<KeyKeyType>("key-type"); }
     /** last-update-time. Unit: seconds since 1970. The device sets it. */
     ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
-    /** mode. Default: `0`. */
+    /** mode. Default: `0`. The device sets it. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
-    /** revision. Default: `0`. */
+    /** revision. Default: `0`. The device sets it. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
-    /** security-type. Default: `normal`. */
+    /** security-type. Default: `normal`. The device sets it. */
     ::std::optional<::bigip::model::Word<KeySecurityType>> security_type() const {
         return word_<KeySecurityType>("security-type");
     }
-    /** size. */
+    /** size. The device sets it. */
     ::std::optional<::std::int64_t> size() const { return integer_("size"); }
     /** source-path. */
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
-    /** system-path. */
+    /** system-path. The device sets it. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
     /** updated-by. The device sets it. */
     ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
@@ -649,7 +649,7 @@ class TrafficGroup : public ::bigip::model::Typed<TrafficGroup> {
     ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
-    /** auto-failback-enabled. */
+    /** auto-failback-enabled. Default: `false`. */
     ::std::optional<::bigip::model::Word<TrafficGroupAutoFailbackEnabled>> auto_failback_enabled() const {
         return word_<TrafficGroupAutoFailbackEnabled>("auto-failback-enabled");
     }
@@ -669,7 +669,7 @@ class TrafficGroup : public ::bigip::model::Typed<TrafficGroup> {
     }
     /** ha-load-factor. Default: `1`. */
     ::std::optional<::std::int64_t> ha_load_factor() const { return integer_("ha-load-factor"); }
-    /** is-floating. Default: `true`. */
+    /** is-floating. Default: `true`. The device sets it. */
     ::std::optional<::bigip::model::Word<TrafficGroupIsFloating>> is_floating() const {
         return word_<TrafficGroupIsFloating>("is-floating");
     }
@@ -679,7 +679,7 @@ class TrafficGroup : public ::bigip::model::Typed<TrafficGroup> {
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
-    /** unit-id. */
+    /** unit-id. The device sets it. */
     ::std::optional<::std::int64_t> unit_id() const { return integer_("unit-id"); }
     /** ha-order. */
     ::bigip::model::Links<::bigip::model::cm::DeviceObject> ha_order() const {
@@ -782,7 +782,7 @@ class TrustDomain : public ::bigip::model::Typed<TrustDomain> {
     ::std::optional<::std::string> sha1_fingerprint() const { return text_("sha1-fingerprint"); }
     /** signature. */
     ::std::optional<::std::string> signature() const { return text_("signature"); }
-    /** status. Default: `not-set`. */
+    /** status. Default: `not-set`. The device sets it. */
     ::std::optional<::bigip::model::Word<TrustDomainStatus>> status() const {
         return word_<TrustDomainStatus>("status");
     }

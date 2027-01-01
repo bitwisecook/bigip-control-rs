@@ -52,7 +52,7 @@ public final class RoutingBgpPeerGroup extends TypedObject implements Named<Rout
     }
 
     /**
-     * allow-infinite-hold-time.
+     * allow-infinite-hold-time. Default: <code>enabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -85,7 +85,7 @@ public final class RoutingBgpPeerGroup extends TypedObject implements Named<Rout
     }
 
     /**
-     * connect-timer.
+     * connect-timer. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -107,7 +107,7 @@ public final class RoutingBgpPeerGroup extends TypedObject implements Named<Rout
     }
 
     /**
-     * ebgp-multihop.
+     * ebgp-multihop. Default: <code>1</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -118,7 +118,7 @@ public final class RoutingBgpPeerGroup extends TypedObject implements Named<Rout
     }
 
     /**
-     * enabled.
+     * enabled. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -129,7 +129,7 @@ public final class RoutingBgpPeerGroup extends TypedObject implements Named<Rout
     }
 
     /**
-     * enforce-multihop.
+     * enforce-multihop. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -151,7 +151,7 @@ public final class RoutingBgpPeerGroup extends TypedObject implements Named<Rout
     }
 
     /**
-     * hold-time.
+     * hold-time. Default: <code>90</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -162,7 +162,7 @@ public final class RoutingBgpPeerGroup extends TypedObject implements Named<Rout
     }
 
     /**
-     * keep-alive.
+     * keep-alive. Default: <code>30</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -184,7 +184,7 @@ public final class RoutingBgpPeerGroup extends TypedObject implements Named<Rout
     }
 
     /**
-     * passive.
+     * passive. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -195,7 +195,7 @@ public final class RoutingBgpPeerGroup extends TypedObject implements Named<Rout
     }
 
     /**
-     * port.
+     * port. Default: <code>179</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -217,7 +217,7 @@ public final class RoutingBgpPeerGroup extends TypedObject implements Named<Rout
     }
 
     /**
-     * restart-time.
+     * restart-time. Default: <code>1</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -239,7 +239,7 @@ public final class RoutingBgpPeerGroup extends TypedObject implements Named<Rout
     }
 
     /**
-     * version.
+     * version. Default: <code>4</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

@@ -139,7 +139,7 @@ public final class Interface extends TypedObject implements Named<Interface> {
     }
 
     /**
-     * if-index. Default: <code>0</code>.
+     * if-index. Default: <code>0</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -172,7 +172,7 @@ public final class Interface extends TypedObject implements Named<Interface> {
     }
 
     /**
-     * mac-address.
+     * mac-address. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -194,7 +194,7 @@ public final class Interface extends TypedObject implements Named<Interface> {
     }
 
     /**
-     * media-active. Default: <code>none</code>.
+     * media-active. Default: <code>none</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -216,7 +216,7 @@ public final class Interface extends TypedObject implements Named<Interface> {
     }
 
     /**
-     * media-max. Default: <code>none</code>.
+     * media-max. Default: <code>none</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -249,7 +249,7 @@ public final class Interface extends TypedObject implements Named<Interface> {
     }
 
     /**
-     * mtu. Default: <code>1500</code>.
+     * mtu. Default: <code>1500</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

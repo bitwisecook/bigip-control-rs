@@ -53,14 +53,14 @@
     }}
     AntiFraudEngineUpdate {read {
         current_version_create_datetime {current-version-create-datetime text 1 {} {} 0 {}}
-        download_available {download-available text 1 {} {} 0 {}}
+        download_available {download-available text 0 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
         install_datetime {install-datetime time 0 {} {} 0 {}}
         install_user {install-user link 0 auth/user {} 0 {}}
         message {message text 1 {} {} 0 {}}
         tm_name {tm-name text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        progress_status {progress-status text 1 {} {} 0 {}}
+        progress_status {progress-status text 0 {} {} 0 {}}
         progress_status_datetime {progress-status-datetime time 0 {} {} 0 {}}
         readme {readme text 1 {} {} 0 {}}
     }}
@@ -625,14 +625,14 @@
     }}
     AntiFraudSignaturesUpdate {read {
         current_version_create_datetime {current-version-create-datetime text 1 {} {} 0 {}}
-        download_available {download-available text 1 {} {} 0 {}}
+        download_available {download-available text 0 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
         install_datetime {install-datetime time 0 {} {} 0 {}}
         install_user {install-user link 0 auth/user {} 0 {}}
         message {message text 1 {} {} 0 {}}
         tm_name {tm-name text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        progress_status {progress-status text 1 {} {} 0 {}}
+        progress_status {progress-status text 0 {} {} 0 {}}
         progress_status_datetime {progress-status-datetime time 0 {} {} 0 {}}
         readme {readme text 1 {} {} 0 {}}
         update_automatically {update-automatically switch 1 {} {enabled disabled} 1 {}}
@@ -976,7 +976,7 @@
         profile_chksum {profile-chksum integer 1 {} {} 0 {}}
         rows_available {rows-available integer 1 {} {} 0 {}}
         rows_in_use {rows-in-use integer 1 {} {} 0 {}}
-        table {table text 1 {} {} 0 {}}
+        table {table text 0 {} {} 0 {}}
     }}
     DatasyncGlobalProfile {read {
         activation_epoch {activation-epoch integer-or-word 1 {} auto 0 {}}

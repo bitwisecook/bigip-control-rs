@@ -7,94 +7,6 @@
 
 import type * as $ from "../../workload/_values.mjs";
 
-type PolicyPolicyItemAgentsKind =
-  | "apm/policy/agent/aaa-active-directory"
-  | "apm/policy/agent/aaa-client-cert"
-  | "apm/policy/agent/aaa-crldp"
-  | "apm/policy/agent/aaa-f5-mfa-device-registration"
-  | "apm/policy/agent/aaa-f5-mfa-user-verification"
-  | "apm/policy/agent/aaa-http"
-  | "apm/policy/agent/aaa-identity"
-  | "apm/policy/agent/aaa-ldap"
-  | "apm/policy/agent/aaa-localdb"
-  | "apm/policy/agent/aaa-madm"
-  | "apm/policy/agent/aaa-managed-endpoint-notification"
-  | "apm/policy/agent/aaa-managed-endpoint-query"
-  | "apm/policy/agent/aaa-managed-endpoint-status"
-  | "apm/policy/agent/aaa-oauth"
-  | "apm/policy/agent/aaa-ocsp"
-  | "apm/policy/agent/aaa-radius"
-  | "apm/policy/agent/aaa-rsa-aa"
-  | "apm/policy/agent/aaa-saml"
-  | "apm/policy/agent/aaa-securid"
-  | "apm/policy/agent/acct-radius"
-  | "apm/policy/agent/acct-tacacsplus"
-  | "apm/policy/agent/api-authentication"
-  | "apm/policy/agent/api-rate-limiting"
-  | "apm/policy/agent/api-server-selection"
-  | "apm/policy/agent/application-filter-lookup"
-  | "apm/policy/agent/application-lookup"
-  | "apm/policy/agent/category-lookup"
-  | "apm/policy/agent/client-information"
-  | "apm/policy/agent/decision-box"
-  | "apm/policy/agent/dynamic-acl"
-  | "apm/policy/agent/email"
-  | "apm/policy/agent/ending-abort"
-  | "apm/policy/agent/ending-allow"
-  | "apm/policy/agent/ending-deny"
-  | "apm/policy/agent/ending-redirect"
-  | "apm/policy/agent/ending-reject"
-  | "apm/policy/agent/endpoint-check-machine-cert"
-  | "apm/policy/agent/endpoint-check-software"
-  | "apm/policy/agent/endpoint-linux-check-file"
-  | "apm/policy/agent/endpoint-linux-check-process"
-  | "apm/policy/agent/endpoint-mac-check-file"
-  | "apm/policy/agent/endpoint-mac-check-process"
-  | "apm/policy/agent/endpoint-machine-info"
-  | "apm/policy/agent/endpoint-windows-browser-cache-cleaner"
-  | "apm/policy/agent/endpoint-windows-check-file"
-  | "apm/policy/agent/endpoint-windows-check-process"
-  | "apm/policy/agent/endpoint-windows-check-registry"
-  | "apm/policy/agent/endpoint-windows-group-policy"
-  | "apm/policy/agent/endpoint-windows-info-os"
-  | "apm/policy/agent/endpoint-windows-protected-workspace"
-  | "apm/policy/agent/event-wait"
-  | "apm/policy/agent/external-logon-page"
-  | "apm/policy/agent/http-connector"
-  | "apm/policy/agent/http-header-modify"
-  | "apm/policy/agent/ip-geolocation-lookup"
-  | "apm/policy/agent/ip-reputation-lookup"
-  | "apm/policy/agent/irule-event"
-  | "apm/policy/agent/kerberos"
-  | "apm/policy/agent/l7-protocol-lookup"
-  | "apm/policy/agent/localdb"
-  | "apm/policy/agent/logging"
-  | "apm/policy/agent/logon-page"
-  | "apm/policy/agent/message-box"
-  | "apm/policy/agent/oam"
-  | "apm/policy/agent/oauth-authz"
-  | "apm/policy/agent/okta-mfa"
-  | "apm/policy/agent/otp-generate"
-  | "apm/policy/agent/otp-verify"
-  | "apm/policy/agent/protocol-lookup"
-  | "apm/policy/agent/proxy-select"
-  | "apm/policy/agent/request-classification"
-  | "apm/policy/agent/resource-assign"
-  | "apm/policy/agent/response-analytics"
-  | "apm/policy/agent/response-selection"
-  | "apm/policy/agent/route-domain-selection"
-  | "apm/policy/agent/server-cert-response-control"
-  | "apm/policy/agent/server-cert-status"
-  | "apm/policy/agent/service-connect"
-  | "apm/policy/agent/session-check"
-  | "apm/policy/agent/ssl-bypass-lookup"
-  | "apm/policy/agent/ssl-bypass-set"
-  | "apm/policy/agent/ssl-check"
-  | "apm/policy/agent/sso-configuration-select"
-  | "apm/policy/agent/tacacsplus"
-  | "apm/policy/agent/url-filter-lookup"
-  | "apm/policy/agent/variable-assign";
-
 /** The fields of a component of the kind `apm/aaa/active-directory`. */
 export type AaaActiveDirectorySpec<S extends $.Scope = $.Scope> = {
   /** admin-encrypted-password. */
@@ -916,9 +828,9 @@ export type AaaRadiusSpec<S extends $.Scope = $.Scope> = {
   readonly "mode"?: $.Value<S, "acct" | "auth" | "both">;
   /** nas-identifier. */
   readonly "nas-identifier"?: $.Value<S, string>;
-  /** nas-ip-address. */
+  /** nas-ip-address. Default: `any6`. */
   readonly "nas-ip-address"?: $.Value<S, $.Word<"any6" | "none">>;
-  /** nas-ipv6-address. */
+  /** nas-ipv6-address. Default: `any6`. */
   readonly "nas-ipv6-address"?: $.Value<S, $.Word<"any6" | "none">>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
@@ -1121,9 +1033,9 @@ export type AaaSamlIdpAutomationUses<S extends $.Scope = $.Scope> = {
 export type AaaSamlIdpConnectorSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
-  /** artifact-resolution-service-addr. */
+  /** artifact-resolution-service-addr. Default: `any6`. */
   readonly "artifact-resolution-service-addr"?: $.Value<S, $.Word<"any6">>;
-  /** artifact-resolution-service-port. */
+  /** artifact-resolution-service-port. Default: `0`. */
   readonly "artifact-resolution-service-port"?: $.Value<S, number>;
   /** artifact-resolution-service-url. */
   readonly "artifact-resolution-service-url"?: $.Value<S, string>;
@@ -1159,7 +1071,7 @@ export type AaaSamlIdpConnectorSpec<S extends $.Scope = $.Scope> = {
   readonly "serverssl-profile-name"?: $.Link<S, "ltm/profile/server-ssl">;
   /** sign-artifact-resolution-rq. Default: `false`. */
   readonly "sign-artifact-resolution-rq"?: $.Value<S, "true" | "false">;
-  /** signature-type. Default: `rsa-sha1`. */
+  /** signature-type. Default: `rsa-sha256`. */
   readonly "signature-type"?: $.Value<
     S,
     $.Word<"rsa-sha1" | "rsa-sha384" | "rsa-sha512">
@@ -3535,13 +3447,13 @@ export type PolicyAgentKerberosSpec<S extends $.Scope = $.Scope> = {
   readonly "max-logon-attempt"?: $.Value<S, number>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
-  /** request-based-auth. Default: `true`. */
+  /** request-based-auth. Default: `false`. */
   readonly "request-based-auth"?: $.Value<S, "true" | "false">;
   /** server. */
   readonly "server"?: $.Link<S, "apm/aaa/kerberos">;
   /** extract-group-sids. Default: `false`. */
   readonly "extract-group-sids"?: $.Value<S, "true" | "false">;
-  /** group-sids-sess-var. */
+  /** group-sids-sess-var. Default: `session.kerberos.last.groupsids`. */
   readonly "group-sids-sess-var"?: $.Value<S, string>;
 };
 
@@ -4367,20 +4279,15 @@ export type PolicyImageFileUses<S extends $.Scope = $.Scope> = {
 export type PolicyPolicyItemSpec<S extends $.Scope = $.Scope> = {
   /** Caption. */
   readonly "caption"?: $.Value<S, string>;
-  /** Colour. Default: `1`. */
+  /** Colour. Default: `0`. */
   readonly "color"?: $.Value<S, number>;
-  /** Item type. Default: `action`. */
+  /** Item type. Default: `entry`. */
   readonly "item-type"?: $.Value<
     S,
-    $.Word<"action" | "last" | "macro-call" | "terminal-out">
+    $.Word<
+      "action" | "ending" | "entry" | "last" | "macro-call" | "terminal-out"
+    >
   >;
-  /** Agents. */
-  readonly "agents"?: $.Refs<S, PolicyPolicyItemAgentsKind>;
-};
-
-/** The components that a component of the kind `apm/policy/policy-item` uses. */
-export type PolicyPolicyItemUses<S extends $.Scope = $.Scope> = {
-  readonly "agents"?: $.Names<S, PolicyPolicyItemAgentsKind>;
 };
 
 /** The fields of a component of the kind `apm/policy/psync-data`. */
@@ -4546,7 +4453,7 @@ export type ProfileAccessSpec<S extends $.Scope = $.Scope> = {
   /** cpc-log-level. */
   readonly "cpc-log-level"?: $.Value<
     S,
-    $.Word<"critical" | "error" | "trace" | "warning">
+    $.Word<"critical" | "error" | "info" | "trace" | "warning">
   >;
   /** customization-key. */
   readonly "customization-key"?: $.Value<S, string>;
@@ -4559,7 +4466,10 @@ export type ProfileAccessSpec<S extends $.Scope = $.Scope> = {
   /** samesite-cookie. */
   readonly "samesite-cookie"?: $.Value<S, "true" | "false">;
   /** samesite-cookie-attr-value. */
-  readonly "samesite-cookie-attr-value"?: $.Value<S, $.Word<"lax" | "none">>;
+  readonly "samesite-cookie-attr-value"?: $.Value<
+    S,
+    $.Word<"lax" | "none" | "strict">
+  >;
   /** webtop-redirect-on-root-uri. */
   readonly "webtop-redirect-on-root-uri"?: $.Value<S, "true" | "false">;
 };
@@ -5250,7 +5160,7 @@ export type ResourceNetworkAccessSpec<S extends $.Scope = $.Scope> = {
     S,
     "true" | "false"
   >;
-  /** address-space-protect. Default: `false`. */
+  /** address-space-protect. Default: `true`. */
   readonly "address-space-protect"?: $.Value<S, "true" | "false">;
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
@@ -5271,7 +5181,7 @@ export type ResourceNetworkAccessSpec<S extends $.Scope = $.Scope> = {
   >;
   /** client-proxy. Default: `false`. */
   readonly "client-proxy"?: $.Value<S, "true" | "false">;
-  /** client-proxy-address. */
+  /** client-proxy-address. Default: `any6`. */
   readonly "client-proxy-address"?: $.Value<S, $.Word<"any6">>;
   /** client-proxy-enforce-subnets. Default: `true`. */
   readonly "client-proxy-enforce-subnets"?: $.Value<S, "true" | "false">;
@@ -5284,7 +5194,7 @@ export type ResourceNetworkAccessSpec<S extends $.Scope = $.Scope> = {
   >;
   /** client-proxy-local-bypass. Default: `false`. */
   readonly "client-proxy-local-bypass"?: $.Value<S, "true" | "false">;
-  /** client-proxy-port. */
+  /** client-proxy-port. Default: `0`. */
   readonly "client-proxy-port"?: $.Value<S, number | "none">;
   /** client-proxy-script. */
   readonly "client-proxy-script"?: $.Value<S, string>;
@@ -5307,11 +5217,11 @@ export type ResourceNetworkAccessSpec<S extends $.Scope = $.Scope> = {
   readonly "description"?: $.Value<S, string>;
   /** dns-enforce-search-order. Default: `true`. */
   readonly "dns-enforce-search-order"?: $.Value<S, "true" | "false">;
-  /** dns-primary. */
+  /** dns-primary. Default: `any6`. */
   readonly "dns-primary"?: $.Value<S, $.Word<"any6">>;
   /** dns-register-connection. */
   readonly "dns-register-connection"?: $.Value<S, "true" | "false">;
-  /** dns-secondary. */
+  /** dns-secondary. Default: `any6`. */
   readonly "dns-secondary"?: $.Value<S, $.Word<"any6">>;
   /** dns-suffix. */
   readonly "dns-suffix"?: $.Value<S, string>;
@@ -5333,9 +5243,9 @@ export type ResourceNetworkAccessSpec<S extends $.Scope = $.Scope> = {
   readonly "ipv6-address-space-exclude-subnet"?: $.Value<S, readonly string[]>;
   /** ipv6-address-space-include-subnet. */
   readonly "ipv6-address-space-include-subnet"?: $.Value<S, readonly string[]>;
-  /** ipv6-dns-primary. */
+  /** ipv6-dns-primary. Default: `any6`. */
   readonly "ipv6-dns-primary"?: $.Value<S, $.Word<"any6">>;
-  /** ipv6-dns-secondary. */
+  /** ipv6-dns-secondary. Default: `any6`. */
   readonly "ipv6-dns-secondary"?: $.Value<S, $.Word<"any6">>;
   /** ipv6-leasepool-name. */
   readonly "ipv6-leasepool-name"?: $.Link<S, "apm/resource/ipv6-leasepool">;
@@ -5382,9 +5292,9 @@ export type ResourceNetworkAccessSpec<S extends $.Scope = $.Scope> = {
       | "webssh"
     >
   >;
-  /** wins-primary. */
+  /** wins-primary. Default: `any6`. */
   readonly "wins-primary"?: $.Value<S, $.Word<"any6">>;
-  /** wins-secondary. */
+  /** wins-secondary. Default: `any6`. */
   readonly "wins-secondary"?: $.Value<S, $.Word<"any6">>;
 };
 
@@ -5443,7 +5353,7 @@ export type ResourcePortalAccessSpec<S extends $.Scope = $.Scope> = {
   readonly "path-match-case"?: $.Value<S, "true" | "false">;
   /** proxy-host. */
   readonly "proxy-host"?: $.Value<S, string>;
-  /** proxy-port. */
+  /** proxy-port. Default: `0`. */
   readonly "proxy-port"?: $.Value<S, number>;
   /** publish-on-webtop. Default: `false`. */
   readonly "publish-on-webtop"?: $.Value<S, "true" | "false">;
@@ -5873,7 +5783,7 @@ export type ResourceWebtopSpec<S extends $.Scope = $.Scope> = {
   readonly "sandbox-file"?: $.Value<S, string>;
   /** show-search. Default: `true`. */
   readonly "show-search"?: $.Value<S, "true" | "false">;
-  /** show-url-entry-field. Default: `true`. */
+  /** show-url-entry-field. Default: `false`. */
   readonly "show-url-entry-field"?: $.Value<S, "true" | "false">;
   /** warn-when-closed. Default: `true`. */
   readonly "warn-when-closed"?: $.Value<S, "false" | "true">;
@@ -6563,7 +6473,7 @@ export type SsoSamlSpConnectorSpec<S extends $.Scope = $.Scope> = {
   readonly "serverssl-profile-name"?: $.Value<S, string>;
   /** sign-artifact-resolution-rq. Default: `false`. */
   readonly "sign-artifact-resolution-rq"?: $.Value<S, string>;
-  /** signature-type. Default: `rsa-sha1`. */
+  /** signature-type. Default: `rsa-sha256`. */
   readonly "signature-type"?: $.Value<
     S,
     "rsa-sha1" | "rsa-sha256" | "rsa-sha384" | "rsa-sha512"
@@ -7228,10 +7138,7 @@ export interface Components<S extends $.Scope> {
     spec: PolicyImageFileSpec<S>;
     uses: PolicyImageFileUses<S>;
   };
-  "apm/policy/policy-item": {
-    spec: PolicyPolicyItemSpec<S>;
-    uses: PolicyPolicyItemUses<S>;
-  };
+  "apm/policy/policy-item": { spec: PolicyPolicyItemSpec<S> };
   "apm/policy/psync-data": {
     spec: PolicyPsyncDataSpec<S>;
     uses: PolicyPsyncDataUses<S>;

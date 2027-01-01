@@ -179,7 +179,7 @@ func (o CLIGlobalSettings) Audit() (bool, error) { return flag(o.node, "audit") 
 // Description returns description. description.
 func (o CLIGlobalSettings) Description() (string, error) { return text(o.node, "description") }
 
-// IdleTimeout returns idle-timeout. idle-timeout. Default: 0.
+// IdleTimeout returns idle-timeout. idle-timeout. Default: disabled.
 func (o CLIGlobalSettings) IdleTimeout() (Number, error) { return number(o.node, "idle-timeout") }
 
 // ScfBackupNumber returns scf-backup-number. scf-backup-number.

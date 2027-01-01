@@ -73,7 +73,7 @@ export class Deduplication extends $kinds.KindObject<
   get codec(): $kinds.Word<"sdd-v2" | "sdd-v3"> | null;
   /** description. */
   get description(): string | null;
-  /** dictionary-size. Default: `128`. */
+  /** dictionary-size. Default: `128`. The device sets it. */
   get dictionarySize(): number | null;
   /** disabled. Default: `true`. */
   get disabled(): boolean | null;
@@ -321,7 +321,7 @@ export class RemoteEndpoint extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** dedup-action. */
   get dedupAction(): $kinds.Word<"none" | "cache-refresh"> | null;
-  /** dedup-codec. Default: `sdd-v2`. */
+  /** dedup-codec. Default: `sdd-v2`. The device sets it. */
   get dedupCodec(): $kinds.Word<"sdd-v2" | "sdd-v3"> | null;
   /** description. */
   get description(): string | null;

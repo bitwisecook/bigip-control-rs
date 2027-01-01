@@ -276,7 +276,7 @@
         last_update_user {last-update-user link 0 auth/user {} 0 {}}
         message {message text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        progress_status {progress-status words 1 {} {none success failure} 0 {}}
+        progress_status {progress-status words 0 {} {none success failure} 0 {}}
     }}
     ClassificationSignatureUpdateSchedule {read {
         auto_update_disabled {auto-update-disabled flag 1 {} {} 0 {}}
@@ -1331,7 +1331,10 @@
         time_until_up {time-until-up integer 1 {} {} 0 {}}
         timeout {timeout integer 1 {} {} 0 {}}
         up_interval {up-interval integer 1 {} {} 0 {}}
-        user_defined {user-defined texts 1 {} {} 0 {}}
+        user_defined {user-defined text 1 {} {} 0 {}}
+    }}
+    MonitorExternalUserDefined {read {
+        value {value text 1 {} {} 0 {}}
     }}
     MonitorFirepass {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1864,7 +1867,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         time_until_up {time-until-up integer 1 {} {} 0 {}}
         timeout {timeout integer 1 {} {} 0 {}}
-        user_defined {user-defined texts 1 {} {} 0 {}}
+        user_defined {user-defined text 1 {} {} 0 {}}
         version {version integer-or-word 1 {} {none v1} 0 {}}
     }}
     MonitorSnmpDcaBase {read {
@@ -1877,9 +1880,15 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         time_until_up {time-until-up integer 1 {} {} 0 {}}
         timeout {timeout integer 1 {} {} 0 {}}
-        user_defined {user-defined texts 1 {} {} 0 {}}
+        user_defined {user-defined text 1 {} {} 0 {}}
         version {version integer-or-word 1 {} {none v1} 0 {}}
         cpu_coefficient {cpu-coefficient integer-or-word 1 {} none 0 {}}
+    }}
+    MonitorSnmpDcaBaseUserDefined {read {
+        value {value text 1 {} {} 0 {}}
+    }}
+    MonitorSnmpDcaUserDefined {read {
+        value {value text 1 {} {} 0 {}}
     }}
     MonitorSoap {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -2868,7 +2877,7 @@
         source_ip_whitelist {source-ip-whitelist link 1 {ltm/data-group/external ltm/data-group/internal} {} 0 {}}
         c3d_client_fallback_cert {c3d-client-fallback-cert link 1 sys/file/ssl-cert {} 0 {}}
         c3d_ocsp {c3d-ocsp link 1 {ltm/profile/ocsp-stapling-params sys/crypto/cert-validator/ocsp} {} 0 {}}
-        crl {crl text 0 {} {} 0 {}}
+        crl {crl link 0 sys/crypto/cert-validator/crl {} 0 {}}
         cert_key_chain {cert-key-chain parts 1 ltm/profile/client-ssl/cert-key-chain {} 0 {}}
     }}
     ProfileClientSslCertKeyChain {manage {
@@ -4349,10 +4358,10 @@
         ip_idle_timeout {ip-idle-timeout integer-or-word 1 {} indefinite 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         tcp_idle_timeout {tcp-idle-timeout integer-or-word 1 {} indefinite 0 {}}
-        traffic_acceleration_status {traffic-acceleration-status text 1 {} {} 0 {}}
+        traffic_acceleration_status {traffic-acceleration-status text 0 {} {} 0 {}}
         traffic_group {traffic-group link-or-word 1 cm/traffic-group {default non-default} 0 {}}
         udp_idle_timeout {udp-idle-timeout integer-or-word 1 {} indefinite 0 {}}
-        unit {unit integer 1 {} {} 0 {}}
+        unit {unit integer 0 {} {} 0 {}}
     }}
     SnatMetadata {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -4367,7 +4376,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        traffic_acceleration_status {traffic-acceleration-status text 1 {} {} 0 {}}
+        traffic_acceleration_status {traffic-acceleration-status text 0 {} {} 0 {}}
         members {members links 1 ltm/snat-translation {} 0 {}}
     }}
     TacdbCustomdb {read {
@@ -4549,16 +4558,16 @@
         connection_limit {connection-limit integer 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
         enabled {enabled switch 1 {} {yes no} 1 {}}
-        floating {floating text 1 {} {} 0 {}}
+        floating {floating text 0 {} {} 0 {}}
         icmp_echo {icmp-echo words 1 {} {enabled disabled selective always any all} 0 {}}
-        inherited_traffic_group {inherited-traffic-group text 1 {} {} 0 {}}
+        inherited_traffic_group {inherited-traffic-group text 0 {} {} 0 {}}
         mask {mask address 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         route_advertisement {route-advertisement words 1 {} {enabled disabled selective always any all} 1 {}}
         server_scope {server-scope words 1 {} {all any none} 1 {}}
         spanning {spanning switch 1 {} {enabled disabled} 1 {}}
         traffic_group {traffic-group link 1 cm/traffic-group {} 0 {}}
-        unit {unit integer 1 {} {} 0 {}}
+        unit {unit integer 0 {} {} 0 {}}
         metadata {metadata block-map 0 ltm/virtual-address/metadata {} 0 {}}
     }}
     VirtualAddressMetadata {read {

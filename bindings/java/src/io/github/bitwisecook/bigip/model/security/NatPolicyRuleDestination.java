@@ -63,7 +63,7 @@ public final class NatPolicyRuleDestination extends TypedObject
     }
 
     /**
-     * proxy-arp.
+     * proxy-arp. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -74,7 +74,7 @@ public final class NatPolicyRuleDestination extends TypedObject
     }
 
     /**
-     * route-advertisement.
+     * route-advertisement. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

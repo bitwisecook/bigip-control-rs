@@ -64,7 +64,7 @@ public final class AaaActiveDirectoryDomainController extends TypedObject
     }
 
     /**
-     * ip.
+     * ip. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

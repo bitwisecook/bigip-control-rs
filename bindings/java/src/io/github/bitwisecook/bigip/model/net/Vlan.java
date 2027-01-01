@@ -176,7 +176,7 @@ public final class Vlan extends TypedObject implements Named<Vlan> {
     }
 
     /**
-     * if-index. Default: <code>0</code>.
+     * if-index. Default: <code>0</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -297,7 +297,7 @@ public final class Vlan extends TypedObject implements Named<Vlan> {
     }
 
     /**
-     * fwd-mode.
+     * fwd-mode. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

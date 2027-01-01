@@ -97,7 +97,7 @@ public final class CryptoClient extends TypedObject implements Named<CryptoClien
     }
 
     /**
-     * max-retries. Default: <code>65535</code>.
+     * max-retries. Default: <code>infinite</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

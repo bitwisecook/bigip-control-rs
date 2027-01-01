@@ -100,7 +100,7 @@ public final class TunnelsTunnel extends TypedObject implements Named<TunnelsTun
     }
 
     /**
-     * if-index. Default: <code>0</code>.
+     * if-index. Default: <code>0</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -122,7 +122,7 @@ public final class TunnelsTunnel extends TypedObject implements Named<TunnelsTun
     }
 
     /**
-     * local-address.
+     * local-address. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -199,7 +199,7 @@ public final class TunnelsTunnel extends TypedObject implements Named<TunnelsTun
     }
 
     /**
-     * remote-address.
+     * remote-address. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -210,7 +210,7 @@ public final class TunnelsTunnel extends TypedObject implements Named<TunnelsTun
     }
 
     /**
-     * secondary-address.
+     * secondary-address. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -221,7 +221,7 @@ public final class TunnelsTunnel extends TypedObject implements Named<TunnelsTun
     }
 
     /**
-     * tos. Default: <code>65535</code>.
+     * tos. Default: <code>preserve</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

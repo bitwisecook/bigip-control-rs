@@ -55,8 +55,6 @@ export type ApplicationSpec<S extends $.Scope = $.Scope> = {
   readonly "perf-monitor-data-retention-period"?: $.Value<S, number>;
   /** policy. */
   readonly "policy"?: $.Link<S, "wam/policy">;
-  /** predefined. Default: `no`. */
-  readonly "predefined"?: $.Value<S, string>;
   /** roi-report-collect-statistics. */
   readonly "roi-report-collect-statistics"?: $.Value<
     S,

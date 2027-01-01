@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Address;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
@@ -53,14 +54,14 @@ public final class RoutingRouteMapEntrySet extends TypedObject
     }
 
     /**
-     * atomic-aggregate.
+     * atomic-aggregate. Default: <code>unset</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> atomicAggregate() {
-        return readText("atomic-aggregate");
+    public Optional<ValueOrText<AtomicAggregate>> atomicAggregate() {
+        return readOpenWord("atomic-aggregate", AtomicAggregate.values());
     }
 
     /**
@@ -75,14 +76,14 @@ public final class RoutingRouteMapEntrySet extends TypedObject
     }
 
     /**
-     * local-preference.
+     * local-preference. Default: <code>unset</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public OptionalLong localPreference() {
-        return readInteger("local-preference");
+    public Optional<NumberOrWord> localPreference() {
+        return readNumberOrWord("local-preference");
     }
 
     /**
@@ -108,25 +109,25 @@ public final class RoutingRouteMapEntrySet extends TypedObject
     }
 
     /**
-     * tag.
+     * tag. Default: <code>unset</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public OptionalLong tag() {
-        return readInteger("tag");
+    public Optional<NumberOrWord> tag() {
+        return readNumberOrWord("tag");
     }
 
     /**
-     * weight.
+     * weight. Default: <code>unset</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public OptionalLong weight() {
-        return readInteger("weight");
+    public Optional<NumberOrWord> weight() {
+        return readNumberOrWord("weight");
     }
 
     /**
@@ -204,6 +205,28 @@ public final class RoutingRouteMapEntrySet extends TypedObject
      */
     public Optional<RoutingRouteMapEntrySetMetric> metric() {
         return readBlock("metric", RoutingRouteMapEntrySetMetric.class);
+    }
+
+    /** The words of <code>atomic-aggregate</code>. */
+    public enum AtomicAggregate implements Word {
+        /** <code>false</code>. */
+        FALSE("false"),
+        /** <code>true</code>. */
+        TRUE("true"),
+        /** <code>unset</code>. */
+        UNSET("unset"),
+        ;
+
+        private final String text;
+
+        AtomicAggregate(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 
     /** The words of <code>level</code>. */

@@ -100,7 +100,7 @@ class Deduplication(Object):
         """description."""
     @property
     def dictionary_size(self) -> int | None:
-        """dictionary-size. Default: ``128``."""
+        """dictionary-size. Default: ``128``. The device sets it."""
     @property
     def disabled(self) -> bool | None:
         """disabled. Default: ``true``."""
@@ -500,7 +500,7 @@ class RemoteEndpoint(Object):
         """dedup-action."""
     @property
     def dedup_codec(self) -> RemoteEndpointDedupCodec | None:
-        """dedup-codec. Default: ``sdd-v2``."""
+        """dedup-codec. Default: ``sdd-v2``. The device sets it."""
     @property
     def description(self) -> str | None:
         """description."""

@@ -88,7 +88,7 @@ public final class KeyObject extends TypedObject implements Named<KeyObject> {
     }
 
     /**
-     * checksum.
+     * checksum. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -143,7 +143,7 @@ public final class KeyObject extends TypedObject implements Named<KeyObject> {
     }
 
     /**
-     * key-size.
+     * key-size. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -154,7 +154,7 @@ public final class KeyObject extends TypedObject implements Named<KeyObject> {
     }
 
     /**
-     * key-type. Default: <code>rsa-private</code>.
+     * key-type. Default: <code>rsa-private</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -176,7 +176,7 @@ public final class KeyObject extends TypedObject implements Named<KeyObject> {
     }
 
     /**
-     * mode. Default: <code>0</code>.
+     * mode. Default: <code>0</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -209,7 +209,7 @@ public final class KeyObject extends TypedObject implements Named<KeyObject> {
     }
 
     /**
-     * revision. Default: <code>0</code>.
+     * revision. Default: <code>0</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -220,7 +220,7 @@ public final class KeyObject extends TypedObject implements Named<KeyObject> {
     }
 
     /**
-     * security-type. Default: <code>normal</code>.
+     * security-type. Default: <code>normal</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -231,7 +231,7 @@ public final class KeyObject extends TypedObject implements Named<KeyObject> {
     }
 
     /**
-     * size.
+     * size. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -253,7 +253,7 @@ public final class KeyObject extends TypedObject implements Named<KeyObject> {
     }
 
     /**
-     * system-path.
+     * system-path. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -44,8 +48,8 @@ public final class RoutingRouteMapEntrySetCommunity extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> additive() {
-        return readText("additive");
+    public Optional<ValueOrText<Additive>> additive() {
+        return readOpenWord("additive", Additive.values());
     }
 
     /**
@@ -55,8 +59,30 @@ public final class RoutingRouteMapEntrySetCommunity extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> exactSet() {
-        return readText("exact-set");
+    public Optional<ValueOrText<ExactSet>> exactSet() {
+        return readOpenWord("exact-set", ExactSet.values());
+    }
+
+    /**
+     * list.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RoutingCommunityList> list() {
+        return listLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #list}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<RoutingCommunityList>> listLink() {
+        return readLink("list", RoutingCommunityList.class);
     }
 
     /**
@@ -66,7 +92,51 @@ public final class RoutingRouteMapEntrySetCommunity extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> value() {
-        return readText("value");
+    public Optional<List<String>> value() {
+        return readList("value", text -> text);
+    }
+
+    /** The words of <code>additive</code>. */
+    public enum Additive implements Word {
+        /** <code>false</code>. */
+        FALSE("false"),
+        /** <code>true</code>. */
+        TRUE("true"),
+        /** <code>unset</code>. */
+        UNSET("unset"),
+        ;
+
+        private final String text;
+
+        Additive(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>exact-set</code>. */
+    public enum ExactSet implements Word {
+        /** <code>false</code>. */
+        FALSE("false"),
+        /** <code>true</code>. */
+        TRUE("true"),
+        /** <code>unset</code>. */
+        UNSET("unset"),
+        ;
+
+        private final String text;
+
+        ExactSet(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

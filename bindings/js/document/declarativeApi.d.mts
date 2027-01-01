@@ -19,7 +19,7 @@ export class Application extends $documents.DocumentObject {
   get partition(): $documents.DeviceLink<$auth.Partition>;
   get resources(): readonly Resource[];
   /**
-   * The objects of the document as a view, for `ltm.Virtual.allIn(view)` for example. It has no device.
+   * The objects of the document as a view, for `view.all(ltm.Virtual)` for example. It has no device.
    * The document can have more objects than this view: one of an unknown kind is not in it.
    */
   get view(): $documents.View;

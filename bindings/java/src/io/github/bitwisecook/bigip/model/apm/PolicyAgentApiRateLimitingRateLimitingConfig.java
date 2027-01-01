@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/policy/agent/api-rate-limiting/rate-limiting-configs.
@@ -63,5 +64,16 @@ public final class PolicyAgentApiRateLimitingRateLimitingConfig extends TypedObj
         return readLink(
                 "rate-limiting-config",
                 io.github.bitwisecook.bigip.model.apiprotection.RateLimitingConfig.class);
+    }
+
+    /**
+     * weight. Default: <code>1</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong weight() {
+        return readInteger("weight");
     }
 }

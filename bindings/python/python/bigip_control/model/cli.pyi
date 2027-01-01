@@ -143,7 +143,7 @@ class GlobalSettings(Object):
         """description."""
     @property
     def idle_timeout(self) -> int | str | None:
-        """idle-timeout. Default: ``0``."""
+        """idle-timeout. Default: ``disabled``."""
     @property
     def scf_backup_number(self) -> int | None:
         """scf-backup-number."""

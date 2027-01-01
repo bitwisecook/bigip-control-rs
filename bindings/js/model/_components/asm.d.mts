@@ -650,9 +650,9 @@ export type PolicySpec<S extends $.Scope = $.Scope> = {
   /** Behavioural enforcement. */
   readonly "enable-behavioral-enforcement"?: $.Value<S, boolean>;
   /** Maximum cookie header length. */
-  readonly "maximum-cookie-header-length"?: $.Value<S, string>;
+  readonly "maximum-cookie-header-length"?: $.Value<S, $.Word<"any">>;
   /** Maximum HTTP header length. */
-  readonly "maximum-http-header-length"?: $.Value<S, string>;
+  readonly "maximum-http-header-length"?: $.Value<S, $.Word<"any">>;
   /** Database protection. */
   readonly "database-protection-enabled"?: $.Value<S, boolean>;
   /** Source of the user for database protection. */

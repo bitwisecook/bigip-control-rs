@@ -87,7 +87,7 @@ public final class ManagementRoute extends TypedObject implements Named<Manageme
     }
 
     /**
-     * mtu. Default: <code>1500</code>.
+     * mtu. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

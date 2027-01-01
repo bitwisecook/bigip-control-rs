@@ -165,7 +165,7 @@ class GlobalSettings : public ::bigip::model::Typed<GlobalSettings> {
     ::std::optional<bool> audit() const { return flag_("audit"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** idle-timeout. Default: `0`. */
+    /** idle-timeout. Default: `disabled`. */
     ::std::optional<::bigip::model::NumberOrWord> idle_timeout() const { return number_("idle-timeout"); }
     /** scf-backup-number. */
     ::std::optional<::std::int64_t> scf_backup_number() const { return integer_("scf-backup-number"); }

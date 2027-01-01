@@ -384,7 +384,7 @@ export type CryptoCertValidatorCrlSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** internal-proxy. */
-  readonly "internal-proxy"?: $.Value<S, string>;
+  readonly "internal-proxy"?: $.Link<S, "sys/internal-proxy">;
   /** strict-revocation-check. Default: `disabled`. */
   readonly "strict-revocation-check"?: $.Value<S, "disabled" | "enabled">;
 };
@@ -392,6 +392,7 @@ export type CryptoCertValidatorCrlSpec<S extends $.Scope = $.Scope> = {
 /** The components that a component of the kind `sys/crypto/cert-validator/crl` uses. */
 export type CryptoCertValidatorCrlUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "internal-proxy"?: $.NameOf<S, "sys/internal-proxy">;
 };
 
 /** The fields of a component of the kind `sys/crypto/cert-validator/ocsp`. */
@@ -400,7 +401,7 @@ export type CryptoCertValidatorOcspSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** cache-error-timeout. Default: `3600`. */
   readonly "cache-error-timeout"?: $.Value<S, number>;
-  /** cache-timeout. Default: `-1`. */
+  /** cache-timeout. Default: `indefinite`. */
   readonly "cache-timeout"?: $.Value<S, number | "indefinite">;
   /** clock-skew. Default: `300`. */
   readonly "clock-skew"?: $.Value<S, number>;
@@ -428,7 +429,7 @@ export type CryptoCertValidatorOcspSpec<S extends $.Scope = $.Scope> = {
   readonly "signer-key-passphrase"?: $.Secret;
   /** status-age. Default: `0`. */
   readonly "status-age"?: $.Value<S, number>;
-  /** strict-resp-cert-check. Default: `disabled`. */
+  /** strict-resp-cert-check. Default: `enabled`. */
   readonly "strict-resp-cert-check"?: $.Value<S, "disabled" | "enabled">;
   /** timeout. Default: `8`. */
   readonly "timeout"?: $.Value<S, number | "indefinite">;
@@ -470,7 +471,7 @@ export type CryptoClientSpec<S extends $.Scope = $.Scope> = {
   readonly "enabled"?: $.Value<S, boolean>;
   /** heartbeat. Default: `30`. */
   readonly "heartbeat"?: $.Value<S, number>;
-  /** max-retries. Default: `65535`. */
+  /** max-retries. Default: `infinite`. */
   readonly "max-retries"?: $.Value<S, number | "infinite">;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
@@ -833,8 +834,6 @@ export type DaemonLogSettingsTmmSpec<S extends $.Scope = $.Scope> = {
 
 /** The fields of a component of the kind `sys/datastor`. */
 export type DatastorSpec<S extends $.Scope = $.Scope> = {
-  /** cache-size. Default: `0`. */
-  readonly "cache-size"?: $.Value<S, number>;
   /** dedup-cache-weight. Default: `10`. */
   readonly "dedup-cache-weight"?: $.Value<S, number>;
   /** description. */
@@ -845,8 +844,6 @@ export type DatastorSpec<S extends $.Scope = $.Scope> = {
   readonly "high-water-mark"?: $.Value<S, number>;
   /** low-water-mark. Default: `80`. */
   readonly "low-water-mark"?: $.Value<S, number>;
-  /** store-size. Default: `0`. */
-  readonly "store-size"?: $.Value<S, number>;
   /** web-cache-weight. Default: `10`. */
   readonly "web-cache-weight"?: $.Value<S, number>;
 };
@@ -1626,7 +1623,7 @@ export type FolderSpec<S extends $.Scope = $.Scope> = {
   readonly "inherited-devicegroup"?: $.Value<S, $.Word<"false" | "true">>;
   /** inherited-traffic-group. Default: `false`. */
   readonly "inherited-traffic-group"?: $.Value<S, $.Word<"false" | "true">>;
-  /** no-ref-check. */
+  /** no-ref-check. Default: `false`. */
   readonly "no-ref-check"?: $.Value<S, "false" | "true">;
   /** traffic-group. Default: `default`. */
   readonly "traffic-group"?: $.Link<
@@ -2812,7 +2809,7 @@ export type SnmpTrapsSpec<S extends $.Scope = $.Scope> = {
   readonly "host"?: $.Value<S, string>;
   /** network. */
   readonly "network"?: $.Value<S, string>;
-  /** port. */
+  /** port. Default: `162`. */
   readonly "port"?: $.Value<S, number>;
   /** privacy-password. */
   readonly "privacy-password"?: $.Secret;
@@ -3059,11 +3056,11 @@ export type UrlDbDownloadScheduleSpec<S extends $.Scope = $.Scope> = {
   readonly "description"?: $.Value<S, string>;
   /** download-now. Default: `false`. */
   readonly "download-now"?: $.Value<S, "true" | "false">;
-  /** end-time. Default: `10800`. */
+  /** end-time. Default: `3:00`. */
   readonly "end-time"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
-  /** start-time. Default: `3600`. */
+  /** start-time. Default: `1:00`. */
   readonly "start-time"?: $.Value<S, string>;
   /** status. Default: `true`. */
   readonly "status"?: $.Value<S, "true" | "false">;

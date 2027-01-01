@@ -25,31 +25,31 @@
     Cert {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
-        certificate_key_size {certificate-key-size integer 1 {} {} 0 {}}
+        certificate_key_size {certificate-key-size integer 0 {} {} 0 {}}
         certificate_text {certificate-text text 1 {} {} 0 {}}
-        checksum {checksum text 1 {} {} 0 {}}
+        checksum {checksum text 0 {} {} 0 {}}
         create_time {create-time time 0 {} {} 0 {}}
         created_by {created-by link 0 auth/user {} 0 {}}
-        email {email text 1 {} {} 0 {}}
-        expiration_date {expiration-date integer 1 {} {} 0 {}}
-        expiration_string {expiration-string text 1 {} {} 0 {}}
+        email {email text 0 {} {} 0 {}}
+        expiration_date {expiration-date integer 0 {} {} 0 {}}
+        expiration_string {expiration-string text 0 {} {} 0 {}}
         fingerprint {fingerprint text 1 {} {} 0 {}}
-        is_bundle {is-bundle text 1 {} false 0 {}}
+        is_bundle {is-bundle text 0 {} false 0 {}}
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
-        issuer {issuer text 1 {} {} 0 {}}
-        key_type {key-type text 1 {} {} 0 {}}
+        issuer {issuer text 0 {} {} 0 {}}
+        key_type {key-type text 0 {} {} 0 {}}
         last_update_time {last-update-time time 0 {} {} 0 {}}
-        mode {mode integer 1 {} {} 0 {}}
+        mode {mode integer 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        revision {revision integer 1 {} {} 0 {}}
-        serial_number {serial-number text 1 {} {} 0 {}}
-        size {size integer 1 {} {} 0 {}}
+        revision {revision integer 0 {} {} 0 {}}
+        serial_number {serial-number text 0 {} {} 0 {}}
+        size {size integer 0 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
-        subject {subject text 1 {} {} 0 {}}
-        subject_alternative_name {subject-alternative-name text 1 {} {} 0 {}}
-        system_path {system-path text 1 {} {} 0 {}}
+        subject {subject text 0 {} {} 0 {}}
+        subject_alternative_name {subject-alternative-name text 0 {} {} 0 {}}
+        system_path {system-path text 0 {} {} 0 {}}
         updated_by {updated-by link 0 auth/user {} 0 {}}
-        version {version integer 1 {} {} 0 {}}
+        version {version integer 0 {} {} 0 {}}
     }}
     ConfigSync {refer {
     }}
@@ -60,13 +60,13 @@
         build {build text 1 {} {} 0 {}}
         cert {cert link 1 cm/cert {} 0 {}}
         chassis_id {chassis-id text 1 {} {} 0 {}}
-        chassis_type {chassis-type words 1 {} {individual viprion} 0 {}}
+        chassis_type {chassis-type words 0 {} {individual viprion} 0 {}}
         comment {comment text 1 {} {} 0 {}}
         configsync_ip {configsync-ip address 1 {} {} 0 {}}
         contact {contact text 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
         edition {edition text 1 {} {} 0 {}}
-        failover_state {failover-state words 1 {} {active standby unknown} 0 {}}
+        failover_state {failover-state words 0 {} {active standby unknown} 0 {}}
         ha_capacity {ha-capacity integer 1 {} {} 0 {}}
         hostname {hostname text 1 {} {} 0 {}}
         inactive_modules {inactive-modules text 1 {} {} 0 {}}
@@ -83,7 +83,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         platform_id {platform-id text 1 {} {} 0 {}}
         product {product text 1 {} {} 0 {}}
-        self_device {self-device words 1 {} {true false} 0 {}}
+        self_device {self-device words 0 {} {true false} 0 {}}
         time_limited_modules {time-limited-modules texts 1 {} {} 0 {}}
         time_zone {time-zone text 1 {} {} 0 {}}
         unicast_address {unicast-address text 1 {} {} 0 {}}
@@ -114,20 +114,20 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         cache_path {cache-path text 1 {} {} 0 {}}
         certificate_text {certificate-text text 1 {} {} 0 {}}
-        checksum {checksum text 1 {} {} 0 {}}
+        checksum {checksum text 0 {} {} 0 {}}
         create_time {create-time time 0 {} {} 0 {}}
         created_by {created-by link 0 auth/user {} 0 {}}
         is_dynamic {is-dynamic text 1 {} {} 0 {}}
-        key_size {key-size integer 1 {} {} 0 {}}
-        key_type {key-type words 1 {} {rsa-private dsa-private} 0 {}}
+        key_size {key-size integer 0 {} {} 0 {}}
+        key_type {key-type words 0 {} {rsa-private dsa-private} 0 {}}
         last_update_time {last-update-time time 0 {} {} 0 {}}
-        mode {mode integer 1 {} {} 0 {}}
+        mode {mode integer 0 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        revision {revision integer 1 {} {} 0 {}}
-        security_type {security-type words 1 {} {normal fips password nethsm} 0 {}}
-        size {size integer 1 {} {} 0 {}}
+        revision {revision integer 0 {} {} 0 {}}
+        security_type {security-type words 0 {} {normal fips password nethsm} 0 {}}
+        size {size integer 0 {} {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
-        system_path {system-path text 1 {} {} 0 {}}
+        system_path {system-path text 0 {} {} 0 {}}
         updated_by {updated-by link 0 auth/user {} 0 {}}
     }}
     RemoveFromTrust {read {
@@ -150,10 +150,10 @@
         failover_method {failover-method words 1 {} {ha-score ha-order} 1 {}}
         ha_group {ha-group link 1 sys/ha-group {} 0 {}}
         ha_load_factor {ha-load-factor integer 1 {} {} 0 {}}
-        is_floating {is-floating words 1 {} {false true} 0 {}}
+        is_floating {is-floating words 0 {} {false true} 0 {}}
         mac {mac text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        unit_id {unit-id integer 1 {} {} 0 {}}
+        unit_id {unit-id integer 0 {} {} 0 {}}
         ha_order {ha-order links 1 cm/device {} 0 {}}
         monitor {monitor block 0 cm/traffic-group/monitor {} 0 {}}
     }}
@@ -177,7 +177,7 @@
         serial {serial text 1 {} {} 0 {}}
         sha1_fingerprint {sha1-fingerprint text 1 {} {} 0 {}}
         signature {signature text 1 {} {} 0 {}}
-        status {status words 1 {} {initialized not-set} 0 {}}
+        status {status words 0 {} {initialized not-set} 0 {}}
         trust_group {trust-group link 1 cm/device-group {} 0 {}}
         username {username text 1 {} {} 0 {}}
         delete {delete texts 1 {} {} 0 {}}

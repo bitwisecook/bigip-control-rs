@@ -2005,7 +2005,16 @@ impl<'v> CryptoCertValidatorCrl<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn internal_proxy(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn internal_proxy(&self) -> Result<Option<InternalProxy<'v>>, Error> {
+        self.0.link("internal-proxy")
+    }
+
+    /// The full path of the target of [`internal_proxy`](Self::internal_proxy), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn internal_proxy_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("internal-proxy")
     }
 
@@ -2051,7 +2060,7 @@ impl<'v> CryptoCertValidatorOcsp<'v> {
         self.0.integer("cache-error-timeout")
     }
 
-    /// cache-timeout. Default: `-1`.
+    /// cache-timeout. Default: `indefinite`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -2221,7 +2230,7 @@ impl<'v> CryptoCertValidatorOcsp<'v> {
         self.0.integer("status-age")
     }
 
-    /// strict-resp-cert-check. Default: `disabled`.
+    /// strict-resp-cert-check. Default: `enabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -2408,7 +2417,7 @@ impl<'v> CryptoClient<'v> {
         self.0.integer("heartbeat")
     }
 
-    /// max-retries. Default: `65535`.
+    /// max-retries. Default: `infinite`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -3785,7 +3794,7 @@ read_kind! {
 }
 
 impl<'v> Datastor<'v> {
-    /// cache-size. Default: `0`.
+    /// cache-size. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -3833,7 +3842,7 @@ impl<'v> Datastor<'v> {
         self.0.integer("low-water-mark")
     }
 
-    /// store-size. Default: `0`.
+    /// store-size. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -8606,7 +8615,7 @@ impl<'v> Folder<'v> {
         self.0.word("inherited-traffic-group")
     }
 
-    /// no-ref-check.
+    /// no-ref-check. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -12460,7 +12469,7 @@ impl<'v> ManagementRoute<'v> {
         self.0.address("gateway")
     }
 
-    /// mtu. Default: `1500`.
+    /// mtu. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -14389,7 +14398,7 @@ impl<'v> SnmpTraps<'v> {
         self.0.text("network")
     }
 
-    /// port.
+    /// port. Default: `162`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -14737,7 +14746,7 @@ impl<'v> SoftwareBlockDeviceHotfix<'v> {
         self.0.text("checksum")
     }
 
-    /// device-agent. Default: `not-a-block-device`.
+    /// device-agent. Default: `not-a-block-device`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -14851,7 +14860,7 @@ impl<'v> SoftwareBlockDeviceImage<'v> {
         self.0.text("checksum")
     }
 
-    /// device-agent. Default: `not-a-block-device`.
+    /// device-agent. Default: `not-a-block-device`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -16223,7 +16232,7 @@ impl<'v> UrlDbDownloadSchedule<'v> {
         self.0.flag("download-now")
     }
 
-    /// end-time. Default: `10800`.
+    /// end-time. Default: `3:00`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -16249,7 +16258,7 @@ impl<'v> UrlDbDownloadSchedule<'v> {
         self.0.text("tm-partition")
     }
 
-    /// start-time. Default: `3600`.
+    /// start-time. Default: `1:00`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.

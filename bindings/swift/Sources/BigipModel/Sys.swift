@@ -2088,8 +2088,13 @@ extension Sys {
         }
 
         /// internal-proxy.
-        public var internalProxy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("internal-proxy") }
+        public var internalProxy: BigipModel.Sys.InternalProxy? {
+            get throws(BigipErrors.BigipError) { try internalProxyLink?.target }
+        }
+
+        /// The link of `internalProxy`, with the name of its target. It does not follow the link.
+        public var internalProxyLink: BigipModel.Link<BigipModel.Sys.InternalProxy>? {
+            get throws(BigipErrors.BigipError) { try _link("internal-proxy") }
         }
 
         /// strict-revocation-check. Default: `disabled`.
@@ -2128,7 +2133,7 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try _integer("cache-error-timeout") }
         }
 
-        /// cache-timeout. Default: `-1`.
+        /// cache-timeout. Default: `indefinite`.
         public var cacheTimeout: BigipModel.NumberOrWord? {
             get throws(BigipErrors.BigipError) { try _number("cache-timeout") }
         }
@@ -2228,7 +2233,7 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try _integer("status-age") }
         }
 
-        /// strict-resp-cert-check. Default: `disabled`.
+        /// strict-resp-cert-check. Default: `enabled`.
         public var strictRespCertCheck: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("strict-resp-cert-check") }
         }
@@ -2412,7 +2417,7 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try _integer("heartbeat") }
         }
 
-        /// max-retries. Default: `65535`.
+        /// max-retries. Default: `infinite`.
         public var maxRetries: BigipModel.NumberOrWord? {
             get throws(BigipErrors.BigipError) { try _number("max-retries") }
         }
@@ -4485,7 +4490,7 @@ extension Sys {
             self.observation = observation
         }
 
-        /// cache-size. Default: `0`.
+        /// cache-size. Default: `0`. The device sets it.
         public var cacheSize: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("cache-size") }
         }
@@ -4515,7 +4520,7 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try _integer("low-water-mark") }
         }
 
-        /// store-size. Default: `0`.
+        /// store-size. Default: `0`. The device sets it.
         public var storeSize: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("store-size") }
         }
@@ -8161,7 +8166,7 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try _word("inherited-traffic-group") }
         }
 
-        /// no-ref-check.
+        /// no-ref-check. Default: `false`.
         public var noRefCheck: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("no-ref-check") }
         }
@@ -13085,7 +13090,7 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try _address("gateway") }
         }
 
-        /// mtu. Default: `1500`.
+        /// mtu. Default: `0`.
         public var mtu: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("mtu") }
         }
@@ -15418,7 +15423,7 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try _text("network") }
         }
 
-        /// port.
+        /// port. Default: `162`.
         public var port: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("port") }
         }
@@ -15900,7 +15905,7 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try _text("checksum") }
         }
 
-        /// device-agent. Default: `not-a-block-device`.
+        /// device-agent. Default: `not-a-block-device`. The device sets it.
         public var deviceAgent: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("device-agent") }
         }
@@ -15981,7 +15986,7 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try _text("checksum") }
         }
 
-        /// device-agent. Default: `not-a-block-device`.
+        /// device-agent. Default: `not-a-block-device`. The device sets it.
         public var deviceAgent: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("device-agent") }
         }
@@ -18013,7 +18018,7 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try _flag("download-now") }
         }
 
-        /// end-time. Default: `10800`.
+        /// end-time. Default: `3:00`.
         public var endTime: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("end-time") }
         }
@@ -18028,7 +18033,7 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
-        /// start-time. Default: `3600`.
+        /// start-time. Default: `1:00`.
         public var startTime: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("start-time") }
         }

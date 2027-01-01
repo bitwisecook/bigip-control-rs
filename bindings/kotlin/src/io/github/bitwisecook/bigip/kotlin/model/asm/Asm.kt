@@ -1834,12 +1834,12 @@ val PoliciesGwtProfile.defenseAttributes: PoliciesGwtProfileDefenseAttributes?
     get() = defenseAttributes().orElse(null)
 
 /** maximum-total-length-of-g-w-t-data. */
-val PoliciesGwtProfileDefenseAttributes.maximumTotalLengthOfGWTData: Long?
-    get() = maximumTotalLengthOfGWTData().orNull()
+val PoliciesGwtProfileDefenseAttributes.maximumTotalLengthOfGWTData: NumberOrWord?
+    get() = maximumTotalLengthOfGWTData().orElse(null)
 
 /** maximum-value-length. */
-val PoliciesGwtProfileDefenseAttributes.maximumValueLength: Long?
-    get() = maximumValueLength().orNull()
+val PoliciesGwtProfileDefenseAttributes.maximumValueLength: NumberOrWord?
+    get() = maximumValueLength().orElse(null)
 
 /** tolerate-g-w-t-parsing-warnings. */
 val PoliciesGwtProfileDefenseAttributes.tolerateGWTParsingWarnings: Boolean?

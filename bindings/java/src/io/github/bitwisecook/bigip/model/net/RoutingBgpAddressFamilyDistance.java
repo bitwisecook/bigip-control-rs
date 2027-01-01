@@ -38,7 +38,7 @@ public final class RoutingBgpAddressFamilyDistance extends TypedObject
     }
 
     /**
-     * external.
+     * external. Default: <code>20</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -49,7 +49,7 @@ public final class RoutingBgpAddressFamilyDistance extends TypedObject
     }
 
     /**
-     * internal.
+     * internal. Default: <code>200</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -60,7 +60,7 @@ public final class RoutingBgpAddressFamilyDistance extends TypedObject
     }
 
     /**
-     * local.
+     * local. Default: <code>200</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

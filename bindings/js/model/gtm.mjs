@@ -338,7 +338,7 @@ export const {
     ["probeTimeout", "probe-timeout", "integer"],
     ["run", "run", "link", { to: ["sys/file/external-monitor"] }],
     ["timeout", "timeout", "integer"],
-    ["userDefined", "user-defined", "text"],
+    ["userDefined", "user-defined", "structure"],
   ]],
   ["MonitorFirepass", "gtm/monitor/firepass", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],

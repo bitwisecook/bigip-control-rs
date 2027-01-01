@@ -9,10 +9,10 @@ import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.Optional;
-import java.util.OptionalLong;
 
 /**
  * asm/policies/gwt-profiles/defense-attributes.
@@ -45,8 +45,8 @@ public final class PoliciesGwtProfileDefenseAttributes extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public OptionalLong maximumTotalLengthOfGWTData() {
-        return readInteger("maximum-total-length-of-g-w-t-data");
+    public Optional<NumberOrWord> maximumTotalLengthOfGWTData() {
+        return readNumberOrWord("maximum-total-length-of-g-w-t-data");
     }
 
     /**
@@ -56,8 +56,8 @@ public final class PoliciesGwtProfileDefenseAttributes extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public OptionalLong maximumValueLength() {
-        return readInteger("maximum-value-length");
+    public Optional<NumberOrWord> maximumValueLength() {
+        return readNumberOrWord("maximum-value-length");
     }
 
     /**

@@ -122,7 +122,7 @@ public final class ResourceNetworkAccess extends TypedObject
     }
 
     /**
-     * address-space-protect. Default: <code>false</code>.
+     * address-space-protect. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -234,7 +234,7 @@ public final class ResourceNetworkAccess extends TypedObject
     }
 
     /**
-     * client-proxy-address.
+     * client-proxy-address. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -289,7 +289,7 @@ public final class ResourceNetworkAccess extends TypedObject
     }
 
     /**
-     * client-proxy-port.
+     * client-proxy-port. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -423,7 +423,7 @@ public final class ResourceNetworkAccess extends TypedObject
     }
 
     /**
-     * dns-primary.
+     * dns-primary. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -445,7 +445,7 @@ public final class ResourceNetworkAccess extends TypedObject
     }
 
     /**
-     * dns-secondary.
+     * dns-secondary. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -566,7 +566,7 @@ public final class ResourceNetworkAccess extends TypedObject
     }
 
     /**
-     * ipv6-dns-primary.
+     * ipv6-dns-primary. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -577,7 +577,7 @@ public final class ResourceNetworkAccess extends TypedObject
     }
 
     /**
-     * ipv6-dns-secondary.
+     * ipv6-dns-secondary. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -820,7 +820,7 @@ public final class ResourceNetworkAccess extends TypedObject
     }
 
     /**
-     * wins-primary.
+     * wins-primary. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -831,7 +831,7 @@ public final class ResourceNetworkAccess extends TypedObject
     }
 
     /**
-     * wins-secondary.
+     * wins-secondary. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

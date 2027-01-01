@@ -972,6 +972,9 @@ class CryptoCertValidatorCrlLinks(ObjectLinks):
     @property
     def app_service(self) -> Link[ApplicationService]:
         """app-service."""
+    @property
+    def internal_proxy(self) -> Link[InternalProxy]:
+        """internal-proxy."""
 
 class CryptoCertValidatorCrl(Object):
     """sys/crypto/cert-validator/crl.
@@ -986,7 +989,7 @@ class CryptoCertValidatorCrl(Object):
     def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
-    def internal_proxy(self) -> str | None:
+    def internal_proxy(self) -> InternalProxy | None:
         """internal-proxy."""
     @property
     def strict_revocation_check(self) -> bool | None:
@@ -1043,7 +1046,7 @@ class CryptoCertValidatorOcsp(Object):
         """cache-error-timeout. Default: ``3600``."""
     @property
     def cache_timeout(self) -> int | str | None:
-        """cache-timeout. Default: ``-1``."""
+        """cache-timeout. Default: ``indefinite``."""
     @property
     def clock_skew(self) -> int | None:
         """clock-skew. Default: ``300``."""
@@ -1085,7 +1088,7 @@ class CryptoCertValidatorOcsp(Object):
         """status-age. Default: ``0``."""
     @property
     def strict_resp_cert_check(self) -> bool | None:
-        """strict-resp-cert-check. Default: ``disabled``."""
+        """strict-resp-cert-check. Default: ``enabled``."""
     @property
     def timeout(self) -> int | str | None:
         """timeout. Default: ``8``."""
@@ -1176,7 +1179,7 @@ class CryptoClient(Object):
         """heartbeat. Default: ``30``."""
     @property
     def max_retries(self) -> int | str | None:
-        """max-retries. Default: ``65535``."""
+        """max-retries. Default: ``infinite``."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -1946,7 +1949,7 @@ class Datastor(Object):
 
     @property
     def cache_size(self) -> int | None:
-        """cache-size. Default: ``0``."""
+        """cache-size. Default: ``0``. The device sets it."""
     @property
     def dedup_cache_weight(self) -> int | None:
         """dedup-cache-weight. Default: ``10``."""
@@ -1964,7 +1967,7 @@ class Datastor(Object):
         """low-water-mark. Default: ``80``."""
     @property
     def store_size(self) -> int | None:
-        """store-size. Default: ``0``."""
+        """store-size. Default: ``0``. The device sets it."""
     @property
     def web_cache_weight(self) -> int | None:
         """web-cache-weight. Default: ``10``."""
@@ -4094,7 +4097,7 @@ class Folder(Object):
         """inherited-traffic-group. Default: ``false``."""
     @property
     def no_ref_check(self) -> bool | None:
-        """no-ref-check."""
+        """no-ref-check. Default: ``false``."""
     @property
     def traffic_group(self) -> _cm.TrafficGroup | str | None:
         """traffic-group. Default: ``default``."""
@@ -6227,7 +6230,7 @@ class ManagementRoute(Object):
         """gateway."""
     @property
     def mtu(self) -> int | None:
-        """mtu. Default: ``1500``."""
+        """mtu. Default: ``0``."""
     @property
     def network(self) -> addresses.Network | None:
         """network."""
@@ -7283,7 +7286,7 @@ class SnmpTraps(Object):
         """network."""
     @property
     def port(self) -> int | None:
-        """port."""
+        """port. Default: ``162``."""
     @property
     def privacy_password(self) -> str | None:
         """privacy-password."""
@@ -7435,7 +7438,7 @@ class SoftwareBlockDeviceHotfix(Object):
         """checksum."""
     @property
     def device_agent(self) -> str | None:
-        """device-agent. Default: ``not-a-block-device``."""
+        """device-agent. Default: ``not-a-block-device``. The device sets it."""
     @property
     def id(self) -> str | None:
         """id."""
@@ -7488,7 +7491,7 @@ class SoftwareBlockDeviceImage(Object):
         """checksum."""
     @property
     def device_agent(self) -> str | None:
-        """device-agent. Default: ``not-a-block-device``."""
+        """device-agent. Default: ``not-a-block-device``. The device sets it."""
     @property
     def file_size(self) -> str | None:
         """file-size."""
@@ -8247,13 +8250,13 @@ class UrlDbDownloadSchedule(Object):
         """download-now. Default: ``false``."""
     @property
     def end_time(self) -> str | None:
-        """end-time. Default: ``10800``."""
+        """end-time. Default: ``3:00``."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def start_time(self) -> str | None:
-        """start-time. Default: ``3600``."""
+        """start-time. Default: ``1:00``."""
     @property
     def status(self) -> bool | None:
         """status. Default: ``true``."""

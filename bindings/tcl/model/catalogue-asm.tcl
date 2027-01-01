@@ -486,8 +486,8 @@
         defense_attributes {defense-attributes block 0 asm/policies/gwt-profiles/defense-attributes {} 0 {}}
     }}
     PoliciesGwtProfileDefenseAttributes {read {
-        maximum_total_length_of_g_w_t_data {maximum-total-length-of-g-w-t-data integer 1 {} {} 0 {}}
-        maximum_value_length {maximum-value-length integer 1 {} {} 0 {}}
+        maximum_total_length_of_g_w_t_data {maximum-total-length-of-g-w-t-data integer-or-word 1 {} any 0 {}}
+        maximum_value_length {maximum-value-length integer-or-word 1 {} any 0 {}}
         tolerate_g_w_t_parsing_warnings {tolerate-g-w-t-parsing-warnings flag 1 {} {} 0 {}}
     }}
     PoliciesHistoryRevision {read {
@@ -600,8 +600,8 @@
         trust_xff {trust-xff flag 1 {} {} 0 {}}
         enable_event_correlation {enable-event-correlation flag 1 {} {} 0 {}}
         enable_behavioral_enforcement {enable-behavioral-enforcement flag 1 {} {} 0 {}}
-        maximum_cookie_header_length {maximum-cookie-header-length text 1 {} {} 0 {}}
-        maximum_http_header_length {maximum-http-header-length text 1 {} {} 0 {}}
+        maximum_cookie_header_length {maximum-cookie-header-length text 1 {} any 0 {}}
+        maximum_http_header_length {maximum-http-header-length text 1 {} any 0 {}}
         database_protection_enabled {database-protection-enabled flag 1 {} {} 0 {}}
         database_protection_user_source {database-protection-user-source words 1 {} {apm login-pages} 1 {}}
         inspect_http_uploads {inspect-http-uploads flag 1 {} {} 0 {}}

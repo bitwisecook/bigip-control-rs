@@ -153,7 +153,7 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _text("cache-path") }
         }
 
-        /// certificate-key-size.
+        /// certificate-key-size. The device sets it.
         public var certificateKeySize: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("certificate-key-size") }
         }
@@ -163,7 +163,7 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _text("certificate-text") }
         }
 
-        /// checksum.
+        /// checksum. The device sets it.
         public var checksum: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("checksum") }
         }
@@ -183,17 +183,17 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _link("created-by") }
         }
 
-        /// email.
+        /// email. The device sets it.
         public var email: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("email") }
         }
 
-        /// expiration-date.
+        /// expiration-date. The device sets it.
         public var expirationDate: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("expiration-date") }
         }
 
-        /// expiration-string.
+        /// expiration-string. The device sets it.
         public var expirationString: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("expiration-string") }
         }
@@ -203,7 +203,7 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _text("fingerprint") }
         }
 
-        /// is-bundle. Default: `false`.
+        /// is-bundle. Default: `false`. The device sets it.
         public var isBundle: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("is-bundle") }
         }
@@ -213,12 +213,12 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _text("is-dynamic") }
         }
 
-        /// issuer.
+        /// issuer. The device sets it.
         public var issuer: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("issuer") }
         }
 
-        /// key-type. Default: `rsa-private`.
+        /// key-type. Default: `rsa-private`. The device sets it.
         public var keyType: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("key-type") }
         }
@@ -228,7 +228,7 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _time("last-update-time") }
         }
 
-        /// mode. Default: `0`.
+        /// mode. Default: `0`. The device sets it.
         public var mode: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("mode") }
         }
@@ -243,17 +243,17 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
-        /// revision. Default: `0`.
+        /// revision. Default: `0`. The device sets it.
         public var revision: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("revision") }
         }
 
-        /// serial-number.
+        /// serial-number. The device sets it.
         public var serialNumber: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("serial-number") }
         }
 
-        /// size.
+        /// size. The device sets it.
         public var size: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("size") }
         }
@@ -263,17 +263,17 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _text("source-path") }
         }
 
-        /// subject.
+        /// subject. The device sets it.
         public var subject: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("subject") }
         }
 
-        /// subject-alternative-name.
+        /// subject-alternative-name. The device sets it.
         public var subjectAlternativeName: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("subject-alternative-name") }
         }
 
-        /// system-path.
+        /// system-path. The device sets it.
         public var systemPath: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("system-path") }
         }
@@ -288,7 +288,7 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _link("updated-by") }
         }
 
-        /// version.
+        /// version. The device sets it.
         public var version: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("version") }
         }
@@ -365,7 +365,7 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _text("chassis-id") }
         }
 
-        /// chassis-type. Default: `individual`.
+        /// chassis-type. Default: `individual`. The device sets it.
         public var chassisType: ChassisType? {
             get throws(BigipErrors.BigipError) { try _word("chassis-type") }
         }
@@ -395,7 +395,7 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _text("edition") }
         }
 
-        /// failover-state. Default: `unknown`.
+        /// failover-state. Default: `unknown`. The device sets it.
         public var failoverState: FailoverState? {
             get throws(BigipErrors.BigipError) { try _word("failover-state") }
         }
@@ -445,7 +445,7 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _address("mirror-ip") }
         }
 
-        /// mirror-secondary-ip.
+        /// mirror-secondary-ip. Default: `any6`.
         public var mirrorSecondaryIp: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("mirror-secondary-ip") }
         }
@@ -455,12 +455,12 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _text("multicast-interface") }
         }
 
-        /// multicast-ip.
+        /// multicast-ip. Default: `any6`.
         public var multicastIp: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("multicast-ip") }
         }
 
-        /// multicast-port.
+        /// multicast-port. Default: `0`.
         public var multicastPort: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("multicast-port") }
         }
@@ -490,7 +490,7 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _text("product") }
         }
 
-        /// self-device. Default: `false`.
+        /// self-device. Default: `false`. The device sets it.
         public var selfDevice: SelfDevice? {
             get throws(BigipErrors.BigipError) { try _word("self-device") }
         }
@@ -842,7 +842,7 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _text("certificate-text") }
         }
 
-        /// checksum.
+        /// checksum. The device sets it.
         public var checksum: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("checksum") }
         }
@@ -867,12 +867,12 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _text("is-dynamic") }
         }
 
-        /// key-size.
+        /// key-size. The device sets it.
         public var keySize: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("key-size") }
         }
 
-        /// key-type. Default: `rsa-private`.
+        /// key-type. Default: `rsa-private`. The device sets it.
         public var keyType: KeyType? {
             get throws(BigipErrors.BigipError) { try _word("key-type") }
         }
@@ -882,7 +882,7 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _time("last-update-time") }
         }
 
-        /// mode. Default: `0`.
+        /// mode. Default: `0`. The device sets it.
         public var mode: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("mode") }
         }
@@ -897,17 +897,17 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
-        /// revision. Default: `0`.
+        /// revision. Default: `0`. The device sets it.
         public var revision: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("revision") }
         }
 
-        /// security-type. Default: `normal`.
+        /// security-type. Default: `normal`. The device sets it.
         public var securityType: SecurityType? {
             get throws(BigipErrors.BigipError) { try _word("security-type") }
         }
 
-        /// size.
+        /// size. The device sets it.
         public var size: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("size") }
         }
@@ -917,7 +917,7 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _text("source-path") }
         }
 
-        /// system-path.
+        /// system-path. The device sets it.
         public var systemPath: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("system-path") }
         }
@@ -1105,7 +1105,7 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
-        /// auto-failback-enabled.
+        /// auto-failback-enabled. Default: `false`.
         public var autoFailbackEnabled: AutoFailbackEnabled? {
             get throws(BigipErrors.BigipError) { try _word("auto-failback-enabled") }
         }
@@ -1145,7 +1145,7 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _integer("ha-load-factor") }
         }
 
-        /// is-floating. Default: `true`.
+        /// is-floating. Default: `true`. The device sets it.
         public var isFloating: IsFloating? {
             get throws(BigipErrors.BigipError) { try _word("is-floating") }
         }
@@ -1165,7 +1165,7 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
-        /// unit-id.
+        /// unit-id. The device sets it.
         public var unitId: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("unit-id") }
         }
@@ -1425,7 +1425,7 @@ extension Cm {
             get throws(BigipErrors.BigipError) { try _text("signature") }
         }
 
-        /// status. Default: `not-set`.
+        /// status. Default: `not-set`. The device sets it.
         public var status: Status? {
             get throws(BigipErrors.BigipError) { try _word("status") }
         }

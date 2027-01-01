@@ -321,7 +321,7 @@ class AuthLdap(Object):
         """bind-pw."""
     @property
     def bind_timeout(self) -> int | None:
-        """bind-timeout. Default: ``30``."""
+        """bind-timeout. Default: ``5``."""
     @property
     def check_host_attr(self) -> bool | None:
         """check-host-attr. Default: ``disabled``."""
@@ -369,7 +369,7 @@ class AuthLdap(Object):
         """search-base-dn."""
     @property
     def search_timeout(self) -> int | None:
-        """search-timeout. Default: ``30``."""
+        """search-timeout. Default: ``5``."""
     @property
     def servers(self) -> tuple[addresses.Address | str, ...] | None:
         """servers."""
@@ -1414,7 +1414,7 @@ class ClassificationSignatureDefinition(Object):
         """tm-partition."""
     @property
     def progress_status(self) -> ClassificationSignatureDefinitionProgressStatus | None:
-        """progress-status. Default: ``none``."""
+        """progress-status. Default: ``none``. The device sets it."""
 
 class ClassificationSignatureUpdateScheduleAutoUpdateInterval(Word):
     """The words of ``ClassificationSignatureUpdateSchedule.auto_update_interval``."""
@@ -6240,8 +6240,18 @@ class MonitorExternal(Object):
     def up_interval(self) -> int | None:
         """up-interval."""
     @property
-    def user_defined(self) -> tuple[str, ...] | None:
+    def user_defined(self) -> str | None:
         """user-defined."""
+
+class MonitorExternalUserDefined(Object):
+    """ltm/monitor/external/user-defined.
+
+    Kind ``ltm/monitor/external/user-defined``. Access: read.
+    """
+
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class MonitorFirepassLinks(ObjectLinks):
     """The state of each link of a ``ltm/monitor/firepass``."""
@@ -8442,7 +8452,7 @@ class MonitorSnmpDca(Object):
     def timeout(self) -> int | None:
         """timeout."""
     @property
-    def user_defined(self) -> tuple[str, ...] | None:
+    def user_defined(self) -> str | None:
         """user-defined."""
     @property
     def version(self) -> int | str | None:
@@ -8498,7 +8508,7 @@ class MonitorSnmpDcaBase(Object):
     def timeout(self) -> int | None:
         """timeout."""
     @property
-    def user_defined(self) -> tuple[str, ...] | None:
+    def user_defined(self) -> str | None:
         """user-defined."""
     @property
     def version(self) -> int | str | None:
@@ -8506,6 +8516,26 @@ class MonitorSnmpDcaBase(Object):
     @property
     def cpu_coefficient(self) -> int | str | None:
         """cpu-coefficient."""
+
+class MonitorSnmpDcaBaseUserDefined(Object):
+    """ltm/monitor/snmp-dca-base/user-defined.
+
+    Kind ``ltm/monitor/snmp-dca-base/user-defined``. Access: read.
+    """
+
+    @property
+    def value(self) -> str | None:
+        """value."""
+
+class MonitorSnmpDcaUserDefined(Object):
+    """ltm/monitor/snmp-dca/user-defined.
+
+    Kind ``ltm/monitor/snmp-dca/user-defined``. Access: read.
+    """
+
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class MonitorSoapParameterType(Word):
     """The words of ``MonitorSoap.parameter_type``."""
@@ -10715,7 +10745,7 @@ class PolicyRule(Object):
         """description."""
     @property
     def ordinal(self) -> int | None:
-        """ordinal."""
+        """ordinal. Default: ``0``."""
     @property
     def actions(self) -> Mapping[str, PolicyRuleAction]:
         """actions."""
@@ -10804,7 +10834,7 @@ class PolicyRuleAction(Object):
         """clone-pool."""
     @property
     def code(self) -> int | None:
-        """code."""
+        """code. Default: ``0``."""
     @property
     def compress(self) -> bool | None:
         """compress."""
@@ -10849,7 +10879,7 @@ class PolicyRuleAction(Object):
         """expiry."""
     @property
     def expiry_secs(self) -> int | None:
-        """expiry-secs."""
+        """expiry-secs. Default: ``0``."""
     @property
     def expression(self) -> str | None:
         """expression."""
@@ -10918,7 +10948,7 @@ class PolicyRuleAction(Object):
         """l7dos."""
     @property
     def length(self) -> int | None:
-        """length."""
+        """length. Default: ``0``."""
     @property
     def location(self) -> str | None:
         """location."""
@@ -10948,7 +10978,7 @@ class PolicyRuleAction(Object):
         """node."""
     @property
     def offset(self) -> int | None:
-        """offset."""
+        """offset. Default: ``0``."""
     @property
     def path(self) -> str | None:
         """path."""
@@ -10969,7 +10999,7 @@ class PolicyRuleAction(Object):
         """pool."""
     @property
     def port(self) -> int | None:
-        """port."""
+        """port. Default: ``0``."""
     @property
     def priority(self) -> str | None:
         """priority."""
@@ -11050,7 +11080,7 @@ class PolicyRuleAction(Object):
         """ssl-session-id."""
     @property
     def status(self) -> int | None:
-        """status."""
+        """status. Default: ``0``."""
     @property
     def tcl(self) -> bool | None:
         """tcl."""
@@ -11062,7 +11092,7 @@ class PolicyRuleAction(Object):
         """text."""
     @property
     def timeout(self) -> int | None:
-        """timeout."""
+        """timeout. Default: ``0``."""
     @property
     def uie(self) -> bool | None:
         """uie."""
@@ -11080,7 +11110,7 @@ class PolicyRuleAction(Object):
         """vlan."""
     @property
     def vlan_id(self) -> int | None:
-        """vlan-id."""
+        """vlan-id. Default: ``0``."""
     @property
     def wam(self) -> bool | None:
         """wam."""
@@ -11265,7 +11295,7 @@ class PolicyRuleCondition(Object):
         """http-version."""
     @property
     def index(self) -> int | None:
-        """index."""
+        """index. Default: ``0``."""
     @property
     def internal(self) -> bool | None:
         """internal."""
@@ -12841,6 +12871,9 @@ class ProfileClientSslLinks(ObjectLinks):
         self,
     ) -> Link[ProfileOcspStaplingParams | _sys.CryptoCertValidatorOcsp]:
         """c3d-ocsp."""
+    @property
+    def crl(self) -> Link[_sys.CryptoCertValidatorCrl]:
+        """crl."""
 
 class ProfileClientSsl(Object):
     """Client SSL profile.
@@ -13108,7 +13141,7 @@ class ProfileClientSsl(Object):
     ) -> ProfileOcspStaplingParams | _sys.CryptoCertValidatorOcsp | None:
         """c3d-ocsp."""
     @property
-    def crl(self) -> str | None:
+    def crl(self) -> _sys.CryptoCertValidatorCrl | None:
         """crl."""
     @property
     def cert_key_chain(self) -> Mapping[str, ProfileClientSslCertKeyChain]:
@@ -18306,7 +18339,7 @@ class ProfileOcspStaplingParams(Object):
         """cache-error-timeout. Default: ``3600``."""
     @property
     def cache_timeout(self) -> int | str | None:
-        """cache-timeout. Default: ``-1``."""
+        """cache-timeout. Default: ``indefinite``."""
     @property
     def clock_skew(self) -> int | None:
         """clock-skew. Default: ``300``."""
@@ -18342,7 +18375,7 @@ class ProfileOcspStaplingParams(Object):
         """status-age. Default: ``0``."""
     @property
     def strict_resp_cert_check(self) -> bool | None:
-        """strict-resp-cert-check. Default: ``disabled``."""
+        """strict-resp-cert-check. Default: ``enabled``."""
     @property
     def timeout(self) -> int | None:
         """timeout. Default: ``8``."""
@@ -23306,25 +23339,25 @@ class SnatTranslation(Object):
         """inherited-traffic-group."""
     @property
     def ip_idle_timeout(self) -> int | str | None:
-        """ip-idle-timeout. Default: ``-1``."""
+        """ip-idle-timeout. Default: ``indefinite``."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def tcp_idle_timeout(self) -> int | str | None:
-        """tcp-idle-timeout. Default: ``-1``."""
+        """tcp-idle-timeout. Default: ``indefinite``."""
     @property
     def traffic_acceleration_status(self) -> str | None:
-        """traffic-acceleration-status. Default: ``none``."""
+        """traffic-acceleration-status. Default: ``none``. The device sets it."""
     @property
     def traffic_group(self) -> _cm.TrafficGroup | str | None:
         """traffic-group."""
     @property
     def udp_idle_timeout(self) -> int | str | None:
-        """udp-idle-timeout. Default: ``-1``."""
+        """udp-idle-timeout. Default: ``indefinite``."""
     @property
     def unit(self) -> int | None:
-        """unit. Default: ``1``."""
+        """unit. Default: ``1``. The device sets it."""
 
 class SnatMetadataLinks(ObjectLinks):
     """The state of each link of a ``ltm/snat/metadata``."""
@@ -23408,7 +23441,7 @@ class Snatpool(Object):
         """tm-partition."""
     @property
     def traffic_acceleration_status(self) -> str | None:
-        """traffic-acceleration-status. Default: ``none``."""
+        """traffic-acceleration-status. Default: ``none``. The device sets it."""
     @property
     def members(self) -> Links[SnatTranslation]:
         """members."""
@@ -24148,7 +24181,7 @@ class Virtual(Object):
         """app-cloud-security-services."""
     @property
     def auto_discovery(self) -> bool | None:
-        """auto-discovery."""
+        """auto-discovery. Default: ``disabled``."""
     @property
     def creation_time(self) -> datetime | None:
         """creation-time. Unit: seconds since 1970. The device sets it."""
@@ -24718,13 +24751,13 @@ class VirtualAddress(Object):
         """enabled. Default: ``yes``."""
     @property
     def floating(self) -> str | None:
-        """floating. Default: ``enabled``."""
+        """floating. Default: ``enabled``. The device sets it."""
     @property
     def icmp_echo(self) -> VirtualAddressIcmpEcho | None:
         """icmp-echo. Default: ``enabled``."""
     @property
     def inherited_traffic_group(self) -> str | None:
-        """inherited-traffic-group."""
+        """inherited-traffic-group. The device sets it."""
     @property
     def mask(self) -> addresses.Address | None:
         """mask."""
@@ -24745,7 +24778,7 @@ class VirtualAddress(Object):
         """traffic-group."""
     @property
     def unit(self) -> int | None:
-        """unit. Default: ``1``."""
+        """unit. Default: ``1``. The device sets it."""
     @property
     def metadata(self) -> Mapping[str, VirtualAddressMetadata]:
         """metadata."""
@@ -26887,6 +26920,7 @@ __all__ = [
     "MonitorDnsQtype",
     "MonitorExternal",
     "MonitorExternalLinks",
+    "MonitorExternalUserDefined",
     "MonitorFirepass",
     "MonitorFirepassLinks",
     "MonitorFtp",
@@ -26959,7 +26993,9 @@ __all__ = [
     "MonitorSnmpDcaAgentType",
     "MonitorSnmpDcaBase",
     "MonitorSnmpDcaBaseLinks",
+    "MonitorSnmpDcaBaseUserDefined",
     "MonitorSnmpDcaLinks",
+    "MonitorSnmpDcaUserDefined",
     "MonitorSoap",
     "MonitorSoapLinks",
     "MonitorSoapParameterType",

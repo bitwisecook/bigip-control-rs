@@ -108,7 +108,7 @@ export class GlobalSettings extends $kinds.KindObject<
   get audit(): boolean | null;
   /** description. */
   get description(): string | null;
-  /** idle-timeout. Default: `0`. */
+  /** idle-timeout. Default: `disabled`. */
   get idleTimeout(): number | "disabled" | null;
   /** scf-backup-number. */
   get scfBackupNumber(): number | null;

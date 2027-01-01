@@ -140,7 +140,7 @@ extension Auth {
             get throws(BigipErrors.BigipError) { try _text("bind-pw") }
         }
 
-        /// bind-timeout. Default: `30`.
+        /// bind-timeout. Default: `5`.
         public var bindTimeout: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("bind-timeout") }
         }
@@ -225,7 +225,7 @@ extension Auth {
             get throws(BigipErrors.BigipError) { try _text("search-base-dn") }
         }
 
-        /// search-timeout. Default: `30`.
+        /// search-timeout. Default: `5`.
         public var searchTimeout: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("search-timeout") }
         }
@@ -486,7 +486,7 @@ extension Auth {
             get throws(BigipErrors.BigipError) { try _text("bind-pw") }
         }
 
-        /// bind-timeout. Default: `30`.
+        /// bind-timeout. Default: `5`.
         public var bindTimeout: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("bind-timeout") }
         }
@@ -571,7 +571,7 @@ extension Auth {
             get throws(BigipErrors.BigipError) { try _text("search-base-dn") }
         }
 
-        /// search-timeout. Default: `30`.
+        /// search-timeout. Default: `5`.
         public var searchTimeout: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("search-timeout") }
         }

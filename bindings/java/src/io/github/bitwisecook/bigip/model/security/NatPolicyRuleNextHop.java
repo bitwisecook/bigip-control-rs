@@ -41,7 +41,7 @@ public final class NatPolicyRuleNextHop extends TypedObject implements Named<Nat
     }
 
     /**
-     * gw.
+     * gw. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -74,7 +74,7 @@ public final class NatPolicyRuleNextHop extends TypedObject implements Named<Nat
     }
 
     /**
-     * type.
+     * type. Default: <code>default</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

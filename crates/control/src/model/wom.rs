@@ -142,7 +142,7 @@ impl<'v> Deduplication<'v> {
         self.0.text("description")
     }
 
-    /// dictionary-size. Default: `128`.
+    /// dictionary-size. Default: `128`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -872,7 +872,7 @@ impl<'v> RemoteEndpoint<'v> {
         self.0.word("dedup-action")
     }
 
-    /// dedup-codec. Default: `sdd-v2`.
+    /// dedup-codec. Default: `sdd-v2`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.

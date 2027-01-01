@@ -47,6 +47,7 @@ import io.github.bitwisecook.bigip.model.gtm.ListenerSourceAddressTranslation
 import io.github.bitwisecook.bigip.model.gtm.MonitorBigip
 import io.github.bitwisecook.bigip.model.gtm.MonitorBigipLink
 import io.github.bitwisecook.bigip.model.gtm.MonitorExternal
+import io.github.bitwisecook.bigip.model.gtm.MonitorExternalUserDefined
 import io.github.bitwisecook.bigip.model.gtm.MonitorFirepass
 import io.github.bitwisecook.bigip.model.gtm.MonitorFtp
 import io.github.bitwisecook.bigip.model.gtm.MonitorGatewayIcmp
@@ -1176,6 +1177,10 @@ val MonitorExternal.timeout: Long?
 /** user-defined. */
 val MonitorExternal.userDefined: String?
     get() = userDefined().orElse(null)
+
+/** value. */
+val MonitorExternalUserDefined.value: String?
+    get() = value().orElse(null)
 
 /** app-service. */
 val MonitorFirepass.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?

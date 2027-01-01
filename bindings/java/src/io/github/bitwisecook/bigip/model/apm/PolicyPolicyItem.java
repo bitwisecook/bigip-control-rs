@@ -8,15 +8,14 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
-import io.github.bitwisecook.bigip.model.BigipObject;
 import io.github.bitwisecook.bigip.model.Link;
-import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -55,7 +54,7 @@ public final class PolicyPolicyItem extends TypedObject implements Named<PolicyP
     }
 
     /**
-     * Colour. Default: <code>1</code>.
+     * Colour. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -66,7 +65,7 @@ public final class PolicyPolicyItem extends TypedObject implements Named<PolicyP
     }
 
     /**
-     * Item type. Default: <code>action</code>.
+     * Item type. Default: <code>entry</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -74,17 +73,6 @@ public final class PolicyPolicyItem extends TypedObject implements Named<PolicyP
      */
     public Optional<ValueOrText<ItemType>> itemType() {
         return readOpenWord("item-type", ItemType.values());
-    }
-
-    /**
-     * Agents.
-     *
-     * @return the object at the end of each link, in order
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Links<BigipObject> agents() {
-        return readLinks("agents", null, BigipObject.class);
     }
 
     /**
@@ -166,10 +154,25 @@ public final class PolicyPolicyItem extends TypedObject implements Named<PolicyP
         return readBlocks("rules", PolicyPolicyItemRule.class);
     }
 
+    /**
+     * agents.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyPolicyItemAgent> agents() {
+        return readParts("agents", PolicyPolicyItemAgent.class);
+    }
+
     /** The words of <code>item-type</code>. */
     public enum ItemType implements Word {
         /** <code>action</code>. */
         ACTION("action"),
+        /** <code>ending</code>. */
+        ENDING("ending"),
+        /** <code>entry</code>. */
+        ENTRY("entry"),
         /** <code>last</code>. */
         LAST("last"),
         /** <code>macro-call</code>. */

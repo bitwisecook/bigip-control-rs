@@ -156,7 +156,7 @@ impl<'v> Cert<'v> {
         self.0.text("cache-path")
     }
 
-    /// certificate-key-size.
+    /// certificate-key-size. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -172,7 +172,7 @@ impl<'v> Cert<'v> {
         self.0.text("certificate-text")
     }
 
-    /// checksum.
+    /// checksum. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -206,7 +206,7 @@ impl<'v> Cert<'v> {
         self.0.text("created-by")
     }
 
-    /// email.
+    /// email. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -214,7 +214,7 @@ impl<'v> Cert<'v> {
         self.0.text("email")
     }
 
-    /// expiration-date.
+    /// expiration-date. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -222,7 +222,7 @@ impl<'v> Cert<'v> {
         self.0.integer("expiration-date")
     }
 
-    /// expiration-string.
+    /// expiration-string. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -238,7 +238,7 @@ impl<'v> Cert<'v> {
         self.0.text("fingerprint")
     }
 
-    /// is-bundle. Default: `false`.
+    /// is-bundle. Default: `false`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -254,7 +254,7 @@ impl<'v> Cert<'v> {
         self.0.text("is-dynamic")
     }
 
-    /// issuer.
+    /// issuer. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -262,7 +262,7 @@ impl<'v> Cert<'v> {
         self.0.text("issuer")
     }
 
-    /// key-type. Default: `rsa-private`.
+    /// key-type. Default: `rsa-private`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -278,7 +278,7 @@ impl<'v> Cert<'v> {
         self.0.time("last-update-time")
     }
 
-    /// mode. Default: `0`.
+    /// mode. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -304,7 +304,7 @@ impl<'v> Cert<'v> {
         self.0.text("tm-partition")
     }
 
-    /// revision. Default: `0`.
+    /// revision. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -312,7 +312,7 @@ impl<'v> Cert<'v> {
         self.0.integer("revision")
     }
 
-    /// serial-number.
+    /// serial-number. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -320,7 +320,7 @@ impl<'v> Cert<'v> {
         self.0.text("serial-number")
     }
 
-    /// size.
+    /// size. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -336,7 +336,7 @@ impl<'v> Cert<'v> {
         self.0.text("source-path")
     }
 
-    /// subject.
+    /// subject. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -344,7 +344,7 @@ impl<'v> Cert<'v> {
         self.0.text("subject")
     }
 
-    /// subject-alternative-name.
+    /// subject-alternative-name. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -352,7 +352,7 @@ impl<'v> Cert<'v> {
         self.0.text("subject-alternative-name")
     }
 
-    /// system-path.
+    /// system-path. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -378,7 +378,7 @@ impl<'v> Cert<'v> {
         self.0.text("updated-by")
     }
 
-    /// version.
+    /// version. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -469,7 +469,7 @@ impl<'v> DeviceObject<'v> {
         self.0.text("chassis-id")
     }
 
-    /// chassis-type. Default: `individual`.
+    /// chassis-type. Default: `individual`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -517,7 +517,7 @@ impl<'v> DeviceObject<'v> {
         self.0.text("edition")
     }
 
-    /// failover-state. Default: `unknown`.
+    /// failover-state. Default: `unknown`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -598,7 +598,7 @@ impl<'v> DeviceObject<'v> {
         self.0.address("mirror-ip")
     }
 
-    /// mirror-secondary-ip.
+    /// mirror-secondary-ip. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -614,7 +614,7 @@ impl<'v> DeviceObject<'v> {
         self.0.text("multicast-interface")
     }
 
-    /// multicast-ip.
+    /// multicast-ip. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -622,7 +622,7 @@ impl<'v> DeviceObject<'v> {
         self.0.address("multicast-ip")
     }
 
-    /// multicast-port.
+    /// multicast-port. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -672,7 +672,7 @@ impl<'v> DeviceObject<'v> {
         self.0.text("product")
     }
 
-    /// self-device. Default: `false`.
+    /// self-device. Default: `false`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -960,7 +960,7 @@ impl<'v> KeyObject<'v> {
         self.0.text("certificate-text")
     }
 
-    /// checksum.
+    /// checksum. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -1002,7 +1002,7 @@ impl<'v> KeyObject<'v> {
         self.0.text("is-dynamic")
     }
 
-    /// key-size.
+    /// key-size. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -1010,7 +1010,7 @@ impl<'v> KeyObject<'v> {
         self.0.integer("key-size")
     }
 
-    /// key-type. Default: `rsa-private`.
+    /// key-type. Default: `rsa-private`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -1026,7 +1026,7 @@ impl<'v> KeyObject<'v> {
         self.0.time("last-update-time")
     }
 
-    /// mode. Default: `0`.
+    /// mode. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -1052,7 +1052,7 @@ impl<'v> KeyObject<'v> {
         self.0.text("tm-partition")
     }
 
-    /// revision. Default: `0`.
+    /// revision. Default: `0`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -1060,7 +1060,7 @@ impl<'v> KeyObject<'v> {
         self.0.integer("revision")
     }
 
-    /// security-type. Default: `normal`.
+    /// security-type. Default: `normal`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -1068,7 +1068,7 @@ impl<'v> KeyObject<'v> {
         self.0.word("security-type")
     }
 
-    /// size.
+    /// size. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -1084,7 +1084,7 @@ impl<'v> KeyObject<'v> {
         self.0.text("source-path")
     }
 
-    /// system-path.
+    /// system-path. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -1209,7 +1209,7 @@ impl<'v> TrafficGroup<'v> {
         self.0.text("app-service")
     }
 
-    /// auto-failback-enabled.
+    /// auto-failback-enabled. Default: `false`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -1275,7 +1275,7 @@ impl<'v> TrafficGroup<'v> {
         self.0.integer("ha-load-factor")
     }
 
-    /// is-floating. Default: `true`.
+    /// is-floating. Default: `true`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -1309,7 +1309,7 @@ impl<'v> TrafficGroup<'v> {
         self.0.text("tm-partition")
     }
 
-    /// unit-id.
+    /// unit-id. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -1570,7 +1570,7 @@ impl<'v> TrustDomain<'v> {
         self.0.text("signature")
     }
 
-    /// status. Default: `not-set`.
+    /// status. Default: `not-set`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.

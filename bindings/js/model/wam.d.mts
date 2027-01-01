@@ -94,7 +94,7 @@ export class Application extends $kinds.KindObject<
   get policy(): Policy | null;
   /** The full path that `policy` gives, also if the load did not read the object. */
   get policyName(): string | null;
-  /** predefined. Default: `no`. */
+  /** predefined. Default: `no`. The device sets it. */
   get predefined(): string | null;
   /** roi-report-collect-statistics. */
   get roiReportCollectStatistics():

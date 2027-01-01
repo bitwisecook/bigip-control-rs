@@ -562,8 +562,6 @@ export type MonitorExternalSpec<S extends $.Scope = $.Scope> = {
   readonly "run"?: $.Link<S, "sys/file/external-monitor">;
   /** timeout. */
   readonly "timeout"?: $.Value<S, number>;
-  /** user-defined. */
-  readonly "user-defined"?: $.Value<S, string>;
 };
 
 /** The components that a component of the kind `gtm/monitor/external` uses. */

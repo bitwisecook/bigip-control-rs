@@ -302,7 +302,7 @@ impl<'v> Application<'v> {
         self.0.text("policy")
     }
 
-    /// predefined. Default: `no`.
+    /// predefined. Default: `no`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.

@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -45,8 +47,8 @@ public final class RoutingRouteMapEntryMatchExtcommunity extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> exactMatch() {
-        return readText("exact-match");
+    public Optional<ValueOrText<ExactMatch>> exactMatch() {
+        return readOpenWord("exact-match", ExactMatch.values());
     }
 
     /**
@@ -69,5 +71,27 @@ public final class RoutingRouteMapEntryMatchExtcommunity extends TypedObject
      */
     public Optional<Link<RoutingExtcommunityList>> listLink() {
         return readLink("list", RoutingExtcommunityList.class);
+    }
+
+    /** The words of <code>exact-match</code>. */
+    public enum ExactMatch implements Word {
+        /** <code>false</code>. */
+        FALSE("false"),
+        /** <code>true</code>. */
+        TRUE("true"),
+        /** <code>unset</code>. */
+        UNSET("unset"),
+        ;
+
+        private final String text;
+
+        ExactMatch(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -764,7 +764,7 @@ class AntiFraudEngineUpdate : public ::bigip::model::Typed<AntiFraudEngineUpdate
     ::std::optional<::std::string> current_version_create_datetime() const {
         return text_("current-version-create-datetime");
     }
-    /** download-available. Default: `no`. */
+    /** download-available. Default: `no`. The device sets it. */
     ::std::optional<::std::string> download_available() const { return text_("download-available"); }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
@@ -782,7 +782,7 @@ class AntiFraudEngineUpdate : public ::bigip::model::Typed<AntiFraudEngineUpdate
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
-    /** progress-status. Default: `none`. */
+    /** progress-status. Default: `none`. The device sets it. */
     ::std::optional<::std::string> progress_status() const { return text_("progress-status"); }
     /** progress-status-datetime. Unit: seconds since 1970. The device sets it. */
     ::std::optional<::bigip::model::Time> progress_status_datetime() const { return time_("progress-status-datetime"); }
@@ -3437,7 +3437,7 @@ class AntiFraudSignaturesUpdate : public ::bigip::model::Typed<AntiFraudSignatur
     ::std::optional<::std::string> current_version_create_datetime() const {
         return text_("current-version-create-datetime");
     }
-    /** download-available. Default: `no`. */
+    /** download-available. Default: `no`. The device sets it. */
     ::std::optional<::std::string> download_available() const { return text_("download-available"); }
     /** file. */
     ::std::optional<::std::string> file() const { return text_("file"); }
@@ -3455,7 +3455,7 @@ class AntiFraudSignaturesUpdate : public ::bigip::model::Typed<AntiFraudSignatur
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
-    /** progress-status. Default: `none`. */
+    /** progress-status. Default: `none`. The device sets it. */
     ::std::optional<::std::string> progress_status() const { return text_("progress-status"); }
     /** progress-status-datetime. Unit: seconds since 1970. The device sets it. */
     ::std::optional<::bigip::model::Time> progress_status_datetime() const { return time_("progress-status-datetime"); }
@@ -5488,7 +5488,7 @@ class DatasyncDeviceStats : public ::bigip::model::Typed<DatasyncDeviceStats> {
     ::std::optional<::std::int64_t> rows_available() const { return integer_("rows-available"); }
     /** rows-in-use. */
     ::std::optional<::std::int64_t> rows_in_use() const { return integer_("rows-in-use"); }
-    /** table. Default: `error`. */
+    /** table. Default: `error`. The device sets it. */
     ::std::optional<::std::string> table() const { return text_("table"); }
 };
 
@@ -5519,7 +5519,7 @@ class DatasyncGlobalProfile : public ::bigip::model::Typed<DatasyncGlobalProfile
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     DatasyncGlobalProfile(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<DatasyncGlobalProfile>(::std::move(view), observation) {}
-    /** activation-epoch. Default: `2147483647`. */
+    /** activation-epoch. Default: `auto`. */
     ::std::optional<::bigip::model::NumberOrWord> activation_epoch() const { return number_("activation-epoch"); }
     /** app-service. */
     ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
@@ -5527,9 +5527,9 @@ class DatasyncGlobalProfile : public ::bigip::model::Typed<DatasyncGlobalProfile
     }
     /** create-timestamp. Default: `0`. */
     ::std::optional<::std::int64_t> create_timestamp() const { return integer_("create-timestamp"); }
-    /** deactivation-epoch. Default: `2147483647`. */
+    /** deactivation-epoch. Default: `always-active`. */
     ::std::optional<::bigip::model::NumberOrWord> deactivation_epoch() const { return number_("deactivation-epoch"); }
-    /** grace-time. Default: `2147483647`. */
+    /** grace-time. Default: `default`. */
     ::std::optional<::bigip::model::NumberOrWord> grace_time() const { return number_("grace-time"); }
     /** hash-alg. Default: `default`. */
     ::std::optional<::std::string> hash_alg() const { return text_("hash-alg"); }
@@ -5537,9 +5537,9 @@ class DatasyncGlobalProfile : public ::bigip::model::Typed<DatasyncGlobalProfile
     ::std::optional<::std::string> mac_alg() const { return text_("mac-alg"); }
     /** master-key. Default: `auto`. */
     ::std::optional<::std::string> master_key() const { return text_("master-key"); }
-    /** max-rows. Default: `2147483647`. */
+    /** max-rows. Default: `default`. */
     ::std::optional<::bigip::model::NumberOrWord> max_rows() const { return number_("max-rows"); }
-    /** min-rows. Default: `2147483647`. */
+    /** min-rows. Default: `default`. */
     ::std::optional<::bigip::model::NumberOrWord> min_rows() const { return number_("min-rows"); }
     /** mode-of-op. Default: `default`. */
     ::std::optional<::std::string> mode_of_op() const { return text_("mode-of-op"); }
@@ -5549,11 +5549,11 @@ class DatasyncGlobalProfile : public ::bigip::model::Typed<DatasyncGlobalProfile
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
-    /** regen-interval. Default: `2147483647`. */
+    /** regen-interval. Default: `default`. */
     ::std::optional<::bigip::model::NumberOrWord> regen_interval() const { return number_("regen-interval"); }
-    /** regen-time-offset. Default: `2147483647`. */
+    /** regen-time-offset. Default: `default`. */
     ::std::optional<::bigip::model::NumberOrWord> regen_time_offset() const { return number_("regen-time-offset"); }
-    /** rsa-bits. Default: `2147483647`. */
+    /** rsa-bits. Default: `default`. */
     ::std::optional<::bigip::model::NumberOrWord> rsa_bits() const { return number_("rsa-bits"); }
     /** rsa-exp. Default: `default`. */
     ::std::optional<::bigip::model::Word<DatasyncGlobalProfileRsaExp>> rsa_exp() const {
@@ -15374,9 +15374,9 @@ class NatPolicyRuleDestination : public ::bigip::model::Typed<NatPolicyRuleDesti
     ::bigip::model::Links<::bigip::model::Object> port_lists() const {
         return links_<::bigip::model::Object>("port-lists");
     }
-    /** proxy-arp. */
+    /** proxy-arp. Default: `disabled`. */
     ::std::optional<bool> proxy_arp() const { return flag_("proxy-arp"); }
-    /** route-advertisement. */
+    /** route-advertisement. Default: `disabled`. */
     ::std::optional<bool> route_advertisement() const { return flag_("route-advertisement"); }
     /** addresses. */
     ::bigip::model::Parts<::bigip::model::security::NatPolicyRuleDestinationAddress> addresses() const {
@@ -15461,11 +15461,11 @@ class NatPolicyRuleNextHop : public ::bigip::model::Typed<NatPolicyRuleNextHop> 
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     NatPolicyRuleNextHop(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<NatPolicyRuleNextHop>(::std::move(view), observation) {}
-    /** gw. */
+    /** gw. Default: `any6`. */
     ::std::optional<::bigip::Address> gw() const { return address_("gw"); }
     /** pool. */
     ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
-    /** type. */
+    /** type. Default: `default`. */
     ::std::optional<::bigip::model::Word<NatPolicyRuleNextHopType>> type() const {
         return word_<NatPolicyRuleNextHopType>("type");
     }
@@ -15841,7 +15841,7 @@ class NatSourceTranslationPortBlockAllocation : public ::bigip::model::Typed<Nat
     ::std::optional<::std::int64_t> client_block_limit() const { return integer_("client-block-limit"); }
     /** zombie-timeout. Default: `0`. */
     ::std::optional<::std::int64_t> zombie_timeout() const { return integer_("zombie-timeout"); }
-    /** periodic-refresh-log. */
+    /** periodic-refresh-log. Default: `0`. */
     ::std::optional<::std::int64_t> periodic_refresh_log() const { return integer_("periodic-refresh-log"); }
 };
 

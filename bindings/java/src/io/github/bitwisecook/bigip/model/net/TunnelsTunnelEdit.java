@@ -127,27 +127,6 @@ public final class TunnelsTunnelEdit extends Edit {
     }
 
     /**
-     * Sets: if-index. Default: <code>0</code>.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public TunnelsTunnelEdit setIfIndex(long value) {
-        change("if-index", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>if-index</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public TunnelsTunnelEdit clearIfIndex() {
-        clearField("if-index");
-        return this;
-    }
-
-    /**
      * Sets: key. Default: <code>0</code>.
      *
      * @param value the value
@@ -169,7 +148,7 @@ public final class TunnelsTunnelEdit extends Edit {
     }
 
     /**
-     * Sets: local-address.
+     * Sets: local-address. Default: <code>any6</code>.
      *
      * @param value the value
      * @return this edit
@@ -293,7 +272,7 @@ public final class TunnelsTunnelEdit extends Edit {
     }
 
     /**
-     * Sets: remote-address.
+     * Sets: remote-address. Default: <code>any6</code>.
      *
      * @param value the value
      * @return this edit
@@ -314,7 +293,7 @@ public final class TunnelsTunnelEdit extends Edit {
     }
 
     /**
-     * Sets: secondary-address.
+     * Sets: secondary-address. Default: <code>any6</code>.
      *
      * @param value the value
      * @return this edit
@@ -335,7 +314,7 @@ public final class TunnelsTunnelEdit extends Edit {
     }
 
     /**
-     * Sets: tos. Default: <code>65535</code>.
+     * Sets: tos. Default: <code>preserve</code>.
      *
      * @param value the value
      * @return this edit
@@ -356,7 +335,7 @@ public final class TunnelsTunnelEdit extends Edit {
     }
 
     /**
-     * Sets: tos. Default: <code>65535</code>.
+     * Sets: tos. Default: <code>preserve</code>.
      *
      * @param value the value
      * @return this edit

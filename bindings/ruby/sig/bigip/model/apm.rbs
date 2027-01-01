@@ -142,7 +142,7 @@ module BigIP
         # app-service.
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
-        # ip.
+        # ip. Default: <tt>any6</tt>.
         def ip: () -> ::BigIP::Address?
       end
 
@@ -1443,10 +1443,10 @@ module BigIP
         # nas-identifier.
         def nas_identifier: () -> String?
 
-        # nas-ip-address.
+        # nas-ip-address. Default: <tt>any6</tt>.
         def nas_ip_address: () -> ::BigIP::Address?
 
-        # nas-ipv6-address.
+        # nas-ipv6-address. Default: <tt>any6</tt>.
         def nas_ipv6_address: () -> ::BigIP::Address?
 
         # tm-partition.
@@ -1736,10 +1736,10 @@ module BigIP
         # app-service.
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
-        # artifact-resolution-service-addr.
+        # artifact-resolution-service-addr. Default: <tt>any6</tt>.
         def artifact_resolution_service_addr: () -> ::BigIP::Address?
 
-        # artifact-resolution-service-port.
+        # artifact-resolution-service-port. Default: <tt>0</tt>.
         def artifact_resolution_service_port: () -> Integer?
 
         # artifact-resolution-service-url.
@@ -1795,8 +1795,8 @@ module BigIP
         def sign_artifact_resolution_rq: () -> bool?
         def sign_artifact_resolution_rq?: () -> bool
 
-        # signature-type. Default: <tt>rsa-sha1</tt>.
-        def signature_type: () -> (:rsa_sha1 | :rsa_sha384 | :rsa_sha512 | String)?
+        # signature-type. Default: <tt>rsa-sha256</tt>.
+        def signature_type: () -> String?
 
         # single-logout-binding. Default: <tt>http-post</tt>.
         def single_logout_binding: () -> String?
@@ -4909,6 +4909,9 @@ module BigIP
 
         # rate-limiting-config.
         def rate_limiting_config: () -> (::BigIP::Model::ApiProtection::RateLimitingConfig)?
+
+        # weight. Default: <tt>1</tt>.
+        def weight: () -> Integer?
       end
 
       # The state of each link of a <tt>apm/policy/agent/api-rate-limiting/rate-limiting-configs</tt>.
@@ -6087,7 +6090,7 @@ module BigIP
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
-        # request-based-auth. Default: <tt>true</tt>.
+        # request-based-auth. Default: <tt>false</tt>.
         def request_based_auth: () -> bool?
         def request_based_auth?: () -> bool
 
@@ -6098,7 +6101,7 @@ module BigIP
         def extract_group_sids: () -> bool?
         def extract_group_sids?: () -> bool
 
-        # group-sids-sess-var.
+        # group-sids-sess-var. Default: <tt>session.kerberos.last.groupsids</tt>.
         def group_sids_sess_var: () -> String?
       end
 
@@ -7460,14 +7463,11 @@ module BigIP
         # Caption.
         def caption: () -> String?
 
-        # Colour. Default: <tt>1</tt>.
+        # Colour. Default: <tt>0</tt>.
         def color: () -> Integer?
 
-        # Item type. Default: <tt>action</tt>.
-        def item_type: () -> (:action | :last | :macro_call | :terminal_out | String)?
-
-        # Agents.
-        def agents: () -> ::BigIP::Model::Links[::BigIP::Model::KindObject]
+        # Item type. Default: <tt>entry</tt>.
+        def item_type: () -> (:action | :ending | :entry | :last | :macro_call | :terminal_out | String)?
 
         # app-service.
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
@@ -7484,11 +7484,13 @@ module BigIP
 
         # rules.
         def rules: () -> Array[::BigIP::Model::Apm::PolicyPolicyItemRule]
+
+        # agents.
+        def agents: () -> Hash[String, ::BigIP::Model::Apm::PolicyPolicyItemAgent]
       end
 
       # The state of each link of a <tt>apm/policy/policy-item</tt>.
       class PolicyPolicyItemLinks < ::BigIP::Model::ObjectLinks
-        def agents: () -> Array[::BigIP::Model::Link[::BigIP::Model::KindObject]]
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
@@ -7503,20 +7505,15 @@ module BigIP
         # Gives <tt>caption</tt> its default.
         def clear_caption: () -> self
 
-        # Colour. Default: <tt>1</tt>.
+        # Colour. Default: <tt>0</tt>.
         def color=: ((Integer | ::BigIP::Model::later) value) -> void
         # Gives <tt>color</tt> its default.
         def clear_color: () -> self
 
-        # Item type. Default: <tt>action</tt>.
-        def item_type=: ((:action | :last | :macro_call | :terminal_out | String | ::BigIP::Model::later) value) -> void
+        # Item type. Default: <tt>entry</tt>.
+        def item_type=: ((:action | :ending | :entry | :last | :macro_call | :terminal_out | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>item-type</tt> its default.
         def clear_item_type: () -> self
-
-        # Agents.
-        def agents=: ((Array[::BigIP::Model::KindObject | ::BigIP::Key | String] | ::BigIP::Model::later) value) -> void
-        # Gives <tt>agents</tt> its default.
-        def clear_agents: () -> self
 
         # app-service.
         def app_service=: ((::BigIP::Model::Sys::ApplicationService | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
@@ -7537,6 +7534,17 @@ module BigIP
         def tm_partition=: ((::BigIP::Model::Auth::Partition | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>tm-partition</tt> its default.
         def clear_tm_partition: () -> self
+      end
+
+      # apm/policy/policy-item/agents.
+      #
+      # Kind <tt>apm/policy/policy-item/agents</tt>. Access: read.
+      class PolicyPolicyItemAgent < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # type. Default: <tt>ending-section</tt>.
+        def `type`: () -> (:ending_section | :aaa_active_directory | :aaa_client_cert | :aaa_crldp | :aaa_f5_mfa_device_registration | :aaa_f5_mfa_user_verification | :aaa_http | :aaa_identity | :aaa_ldap | :aaa_localdb | :aaa_madm | :aaa_managed_endpoint_notification | :aaa_managed_endpoint_query | :aaa_managed_endpoint_status | :aaa_ntlm | :aaa_oam | :aaa_oauth | :aaa_ocsp | :aaa_radius | :aaa_rsa_aa | :aaa_saml | :aaa_securid | :aaa_tacacsplus | :acct_radius | :acct_tacacsplus | :api_authentication | :api_rate_limiting | :api_server_selection | :application_filter_lookup | :application_lookup | :category_lookup | :client_information | :connectivity_resource | :decision_box | :dynamic_acl | :email | :ending_abort | :ending_redirect | :ending_reject | :endpoint_check_machine_cert | :endpoint_check_software | :endpoint_linux_check_file | :endpoint_linux_check_process | :endpoint_mac_check_file | :endpoint_mac_checkprocess | String)?
       end
 
       # apm/policy/policy-item/rules.
@@ -7949,7 +7957,7 @@ module BigIP
         def cpc_inspection_enabled?: () -> bool
 
         # cpc-log-level.
-        def cpc_log_level: () -> (:critical | :error | :trace | :warning | String)?
+        def cpc_log_level: () -> (:critical | :error | :info | :trace | :warning | String)?
 
         # customization-key.
         def customization_key: () -> String?
@@ -7969,7 +7977,7 @@ module BigIP
         def samesite_cookie?: () -> bool
 
         # samesite-cookie-attr-value.
-        def samesite_cookie_attr_value: () -> (:lax | :none | String)?
+        def samesite_cookie_attr_value: () -> (:lax | :none | :strict | String)?
 
         # webtop-redirect-on-root-uri.
         def webtop_redirect_on_root_uri: () -> bool?
@@ -8392,48 +8400,48 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # device-lock-complexity.
+        # device-lock-complexity. Default: <tt>medium</tt>.
         def device_lock_complexity: () -> (:none | :low | :medium | :high | String)?
 
-        # device-lock-method.
+        # device-lock-method. Default: <tt>numeric</tt>.
         def device_lock_method: () -> (:alphabetic | :alphanumeric | :any | :numeric | String)?
 
-        # enable-mobilesafe.
+        # enable-mobilesafe. Default: <tt>false</tt>.
         def enable_mobilesafe: () -> bool?
         def enable_mobilesafe?: () -> bool
 
-        # enforce-device-lock.
+        # enforce-device-lock. Default: <tt>true</tt>.
         def enforce_device_lock: () -> bool?
         def enforce_device_lock?: () -> bool
 
-        # enforce-logon-mode.
+        # enforce-logon-mode. Default: <tt>false</tt>.
         def enforce_logon_mode: () -> bool?
         def enforce_logon_mode?: () -> bool
 
-        # logon-mode.
+        # logon-mode. Default: <tt>native</tt>.
         def logon_mode: () -> (:native | :web | String)?
 
-        # max-inactivity-time.
+        # max-inactivity-time. Default: <tt>5</tt>.
         def max_inactivity_time: () -> Integer?
 
-        # min-passcode-length.
+        # min-passcode-length. Default: <tt>4</tt>.
         def min_passcode_length: () -> Integer?
 
         # mobilesafe-server.
         def mobilesafe_server: () -> String?
 
-        # require-device-auth.
+        # require-device-auth. Default: <tt>false</tt>.
         def require_device_auth: () -> bool?
         def require_device_auth?: () -> bool
 
-        # save-password.
+        # save-password. Default: <tt>false</tt>.
         def save_password: () -> bool?
         def save_password?: () -> bool
 
-        # save-password-method.
+        # save-password-method. Default: <tt>disk</tt>.
         def save_password_method: () -> (:disk | :memory | String)?
 
-        # save-password-timeout.
+        # save-password-timeout. Default: <tt>240</tt>.
         def save_password_timeout: () -> Integer?
       end
 
@@ -8444,41 +8452,41 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # device-lock-method.
+        # device-lock-method. Default: <tt>numeric</tt>.
         def device_lock_method: () -> (:alphabetic | :alphanumeric | :any | :numeric | String)?
 
-        # enable-mobilesafe.
+        # enable-mobilesafe. Default: <tt>false</tt>.
         def enable_mobilesafe: () -> bool?
         def enable_mobilesafe?: () -> bool
 
-        # enforce-device-lock.
+        # enforce-device-lock. Default: <tt>true</tt>.
         def enforce_device_lock: () -> bool?
         def enforce_device_lock?: () -> bool
 
-        # enforce-logon-mode.
+        # enforce-logon-mode. Default: <tt>false</tt>.
         def enforce_logon_mode: () -> bool?
         def enforce_logon_mode?: () -> bool
 
-        # logon-mode.
+        # logon-mode. Default: <tt>native</tt>.
         def logon_mode: () -> (:native | :web | String)?
 
-        # max-inactivity-time.
+        # max-inactivity-time. Default: <tt>5</tt>.
         def max_inactivity_time: () -> Integer?
 
-        # min-passcode-length.
+        # min-passcode-length. Default: <tt>4</tt>.
         def min_passcode_length: () -> Integer?
 
         # mobilesafe-server.
         def mobilesafe_server: () -> String?
 
-        # save-password.
+        # save-password. Default: <tt>false</tt>.
         def save_password: () -> bool?
         def save_password?: () -> bool
 
-        # save-password-method.
+        # save-password-method. Default: <tt>disk</tt>.
         def save_password_method: () -> (:disk | :memory | String)?
 
-        # save-password-timeout.
+        # save-password-timeout. Default: <tt>240</tt>.
         def save_password_timeout: () -> Integer?
       end
 
@@ -8489,21 +8497,21 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # enforce-logon-mode.
+        # enforce-logon-mode. Default: <tt>false</tt>.
         def enforce_logon_mode: () -> bool?
         def enforce_logon_mode?: () -> bool
 
-        # logon-mode.
+        # logon-mode. Default: <tt>native</tt>.
         def logon_mode: () -> (:native | :web | String)?
 
-        # save-password.
+        # save-password. Default: <tt>false</tt>.
         def save_password: () -> bool?
         def save_password?: () -> bool
 
-        # save-password-method.
+        # save-password-method. Default: <tt>disk</tt>.
         def save_password_method: () -> (:disk | :memory | String)?
 
-        # save-password-timeout.
+        # save-password-timeout. Default: <tt>240</tt>.
         def save_password_timeout: () -> Integer?
       end
 
@@ -8514,7 +8522,7 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # component-update.
+        # component-update. Default: <tt>yes</tt>.
         def component_update: () -> (:yes | :prompt | :no | String)?
 
         # enable-system-browser.
@@ -8524,11 +8532,11 @@ module BigIP
         # location-dns.
         def location_dns: () -> Array[String]?
 
-        # reuse-winlogon-creds.
+        # reuse-winlogon-creds. Default: <tt>false</tt>.
         def reuse_winlogon_creds: () -> bool?
         def reuse_winlogon_creds?: () -> bool
 
-        # reuse-winlogon-session.
+        # reuse-winlogon-session. Default: <tt>false</tt>.
         def reuse_winlogon_session: () -> bool?
         def reuse_winlogon_session?: () -> bool
 
@@ -8536,21 +8544,21 @@ module BigIP
         def run_logoff_script: () -> bool?
         def run_logoff_script?: () -> bool
 
-        # save-password.
+        # save-password. Default: <tt>false</tt>.
         def save_password: () -> bool?
         def save_password?: () -> bool
 
-        # save-password-method.
+        # save-password-method. Default: <tt>disk</tt>.
         def save_password_method: () -> (:disk | :memory | String)?
 
-        # save-password-timeout.
+        # save-password-timeout. Default: <tt>240</tt>.
         def save_password_timeout: () -> Integer?
 
-        # save-servers-on-exit.
+        # save-servers-on-exit. Default: <tt>true</tt>.
         def save_servers_on_exit: () -> bool?
         def save_servers_on_exit?: () -> bool
 
-        # warn-before-script-launch.
+        # warn-before-script-launch. Default: <tt>true</tt>.
         def warn_before_script_launch: () -> bool?
         def warn_before_script_launch?: () -> bool
       end
@@ -8562,35 +8570,35 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # enable-mobilesafe.
+        # enable-mobilesafe. Default: <tt>false</tt>.
         def enable_mobilesafe: () -> bool?
         def enable_mobilesafe?: () -> bool
 
-        # enforce-logon-mode.
+        # enforce-logon-mode. Default: <tt>false</tt>.
         def enforce_logon_mode: () -> bool?
         def enforce_logon_mode?: () -> bool
 
-        # logon-mode.
+        # logon-mode. Default: <tt>native</tt>.
         def logon_mode: () -> (:native | :web | String)?
 
         # mobilesafe-server.
         def mobilesafe_server: () -> String?
 
-        # require-device-auth.
+        # require-device-auth. Default: <tt>false</tt>.
         def require_device_auth: () -> bool?
         def require_device_auth?: () -> bool
 
-        # save-password.
+        # save-password. Default: <tt>false</tt>.
         def save_password: () -> bool?
         def save_password?: () -> bool
 
-        # save-password-method.
+        # save-password-method. Default: <tt>disk</tt>.
         def save_password_method: () -> (:disk | :memory | String)?
 
-        # save-password-timeout.
+        # save-password-timeout. Default: <tt>240</tt>.
         def save_password_timeout: () -> Integer?
 
-        # vod-disconnect-timeout.
+        # vod-disconnect-timeout. Default: <tt>2</tt>.
         def vod_disconnect_timeout: () -> Integer?
       end
 
@@ -8601,35 +8609,35 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # enable-mobilesafe.
+        # enable-mobilesafe. Default: <tt>false</tt>.
         def enable_mobilesafe: () -> bool?
         def enable_mobilesafe?: () -> bool
 
-        # enforce-logon-mode.
+        # enforce-logon-mode. Default: <tt>false</tt>.
         def enforce_logon_mode: () -> bool?
         def enforce_logon_mode?: () -> bool
 
-        # enforce-pin-lock.
+        # enforce-pin-lock. Default: <tt>true</tt>.
         def enforce_pin_lock: () -> bool?
         def enforce_pin_lock?: () -> bool
 
-        # logon-mode.
+        # logon-mode. Default: <tt>native</tt>.
         def logon_mode: () -> (:native | :web | String)?
 
-        # max-grace-period.
+        # max-grace-period. Default: <tt>2</tt>.
         def max_grace_period: () -> Integer?
 
         # mobilesafe-server.
         def mobilesafe_server: () -> String?
 
-        # save-password.
+        # save-password. Default: <tt>false</tt>.
         def save_password: () -> bool?
         def save_password?: () -> bool
 
-        # save-password-method.
+        # save-password-method. Default: <tt>disk</tt>.
         def save_password_method: () -> (:disk | :memory | String)?
 
-        # save-password-timeout.
+        # save-password-timeout. Default: <tt>240</tt>.
         def save_password_timeout: () -> Integer?
       end
 
@@ -8640,27 +8648,27 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # component-update.
+        # component-update. Default: <tt>yes</tt>.
         def component_update: () -> (:yes | :prompt | :no | String)?
 
-        # enforce-logon-mode.
+        # enforce-logon-mode. Default: <tt>false</tt>.
         def enforce_logon_mode: () -> bool?
         def enforce_logon_mode?: () -> bool
 
         # location-dns.
         def location_dns: () -> Array[String]?
 
-        # logon-mode.
+        # logon-mode. Default: <tt>native</tt>.
         def logon_mode: () -> (:native | :web | String)?
 
-        # save-password.
+        # save-password. Default: <tt>false</tt>.
         def save_password: () -> bool?
         def save_password?: () -> bool
 
-        # save-password-method.
+        # save-password-method. Default: <tt>disk</tt>.
         def save_password_method: () -> (:disk | :memory | String)?
 
-        # save-password-timeout.
+        # save-password-timeout. Default: <tt>240</tt>.
         def save_password_timeout: () -> Integer?
       end
 
@@ -9521,22 +9529,22 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # compression-adaptive.
+        # compression-adaptive. Default: <tt>true</tt>.
         def compression_adaptive: () -> String?
 
-        # compression-bzip2.
+        # compression-bzip2. Default: <tt>true</tt>.
         def compression_bzip2: () -> String?
 
-        # compression-deflate.
+        # compression-deflate. Default: <tt>true</tt>.
         def compression_deflate: () -> String?
 
-        # compression-lzo.
+        # compression-lzo. Default: <tt>true</tt>.
         def compression_lzo: () -> String?
 
-        # compression-null.
+        # compression-null. Default: <tt>true</tt>.
         def compression_null: () -> String?
 
-        # deflate-level.
+        # deflate-level. Default: <tt>1</tt>.
         def deflate_level: () -> Integer?
 
         # description.
@@ -9545,10 +9553,10 @@ module BigIP
         # host.
         def host: () -> String?
 
-        # ip.
+        # ip. Default: <tt>any6</tt>.
         def ip: () -> ::BigIP::Address?
 
-        # local-ip.
+        # local-ip. Default: <tt>any6</tt>.
         def local_ip: () -> ::BigIP::Address?
 
         # log.
@@ -9557,7 +9565,7 @@ module BigIP
         # order.
         def order: () -> Integer?
 
-        # os-type.
+        # os-type. Default: <tt>windows</tt>.
         def os_type: () -> (:android | :ios | :mac | :unix | :windows | String)?
 
         # param.
@@ -9836,7 +9844,7 @@ module BigIP
         def address_space_local_subnets_excluded: () -> bool?
         def address_space_local_subnets_excluded?: () -> bool
 
-        # address-space-protect. Default: <tt>false</tt>.
+        # address-space-protect. Default: <tt>true</tt>.
         def address_space_protect: () -> bool?
         def address_space_protect?: () -> bool
 
@@ -9868,7 +9876,7 @@ module BigIP
         def client_proxy: () -> bool?
         def client_proxy?: () -> bool
 
-        # client-proxy-address.
+        # client-proxy-address. Default: <tt>any6</tt>.
         def client_proxy_address: () -> ::BigIP::Address?
 
         # client-proxy-enforce-subnets. Default: <tt>true</tt>.
@@ -9886,7 +9894,7 @@ module BigIP
         def client_proxy_local_bypass: () -> bool?
         def client_proxy_local_bypass?: () -> bool
 
-        # client-proxy-port.
+        # client-proxy-port. Default: <tt>0</tt>.
         def client_proxy_port: () -> (Integer | :none | String)?
 
         # client-proxy-script.
@@ -9920,14 +9928,14 @@ module BigIP
         def dns_enforce_search_order: () -> bool?
         def dns_enforce_search_order?: () -> bool
 
-        # dns-primary.
+        # dns-primary. Default: <tt>any6</tt>.
         def dns_primary: () -> ::BigIP::Address?
 
         # dns-register-connection.
         def dns_register_connection: () -> bool?
         def dns_register_connection?: () -> bool
 
-        # dns-secondary.
+        # dns-secondary. Default: <tt>any6</tt>.
         def dns_secondary: () -> ::BigIP::Address?
 
         # dns-suffix.
@@ -9963,10 +9971,10 @@ module BigIP
         # ipv6-address-space-include-subnet.
         def ipv6_address_space_include_subnet: () -> Array[String]?
 
-        # ipv6-dns-primary.
+        # ipv6-dns-primary. Default: <tt>any6</tt>.
         def ipv6_dns_primary: () -> ::BigIP::Address?
 
-        # ipv6-dns-secondary.
+        # ipv6-dns-secondary. Default: <tt>any6</tt>.
         def ipv6_dns_secondary: () -> ::BigIP::Address?
 
         # ipv6-leasepool-name.
@@ -10028,10 +10036,10 @@ module BigIP
         # type. Default: <tt>network-access</tt>.
         def `type`: () -> (:network_access | :app_tunnel | :last | :remote_desktop | :web_application | :saml | :webssh | String)?
 
-        # wins-primary.
+        # wins-primary. Default: <tt>any6</tt>.
         def wins_primary: () -> ::BigIP::Address?
 
-        # wins-secondary.
+        # wins-secondary. Default: <tt>any6</tt>.
         def wins_secondary: () -> ::BigIP::Address?
 
         # optimized-app.
@@ -10078,22 +10086,22 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # compression-adaptive.
+        # compression-adaptive. Default: <tt>true</tt>.
         def compression_adaptive: () -> String?
 
-        # compression-bzip2.
+        # compression-bzip2. Default: <tt>true</tt>.
         def compression_bzip2: () -> String?
 
-        # compression-deflate.
+        # compression-deflate. Default: <tt>true</tt>.
         def compression_deflate: () -> String?
 
-        # compression-lzo.
+        # compression-lzo. Default: <tt>true</tt>.
         def compression_lzo: () -> String?
 
-        # compression-null.
+        # compression-null. Default: <tt>true</tt>.
         def compression_null: () -> String?
 
-        # deflate-level.
+        # deflate-level. Default: <tt>1</tt>.
         def deflate_level: () -> Integer?
 
         # host.
@@ -10102,8 +10110,8 @@ module BigIP
         # port-range.
         def port_range: () -> String?
 
-        # subnet.
-        def subnet: () -> String?
+        # subnet. Default: <tt>::/0</tt>.
+        def subnet: () -> ::BigIP::Network?
       end
 
       # apm/resource/portal-access.
@@ -10177,7 +10185,7 @@ module BigIP
         # proxy-host.
         def proxy_host: () -> String?
 
-        # proxy-port.
+        # proxy-port. Default: <tt>0</tt>.
         def proxy_port: () -> Integer?
 
         # publish-on-webtop. Default: <tt>false</tt>.
@@ -10222,14 +10230,14 @@ module BigIP
         # compression-type.
         def compression_type: () -> (:gzip | :none | String)?
 
-        # home-tab.
+        # home-tab. Default: <tt>true</tt>.
         def home_tab: () -> bool?
         def home_tab?: () -> bool
 
         # host.
         def host: () -> String?
 
-        # link-type.
+        # link-type. Default: <tt>uri</tt>.
         def link_type: () -> (:hosted_content | :uri | String)?
 
         # log.
@@ -10247,11 +10255,11 @@ module BigIP
         # scheme.
         def scheme: () -> (:any | :http | :https | String)?
 
-        # session-timeout.
+        # session-timeout. Default: <tt>true</tt>.
         def session_timeout: () -> bool?
         def session_timeout?: () -> bool
 
-        # session-update.
+        # session-update. Default: <tt>true</tt>.
         def session_update: () -> bool?
         def session_update?: () -> bool
 
@@ -10880,7 +10888,7 @@ module BigIP
         def show_search: () -> bool?
         def show_search?: () -> bool
 
-        # show-url-entry-field. Default: <tt>true</tt>.
+        # show-url-entry-field. Default: <tt>false</tt>.
         def show_url_entry_field: () -> bool?
         def show_url_entry_field?: () -> bool
 
@@ -12235,7 +12243,7 @@ module BigIP
         # sign-artifact-resolution-rq. Default: <tt>false</tt>.
         def sign_artifact_resolution_rq: () -> String?
 
-        # signature-type. Default: <tt>rsa-sha1</tt>.
+        # signature-type. Default: <tt>rsa-sha256</tt>.
         def signature_type: () -> (:rsa_sha1 | :rsa_sha256 | :rsa_sha384 | :rsa_sha512 | String)?
 
         # single-logout-binding. Default: <tt>http-post</tt>.

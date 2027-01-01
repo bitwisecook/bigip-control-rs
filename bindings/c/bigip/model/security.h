@@ -7819,7 +7819,7 @@ static inline bigip_got bigip_security_anti_fraud_engine_update_get_current_vers
     bigip_security_anti_fraud_engine_update object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "current-version-create-datetime", value, error);
 }
-/** download-available. Default: `no`. */
+/** download-available. Default: `no`. The device sets it. */
 static inline bigip_got bigip_security_anti_fraud_engine_update_get_download_available(
     bigip_security_anti_fraud_engine_update object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "download-available", value, error);
@@ -7868,7 +7868,7 @@ static inline bigip_got bigip_security_anti_fraud_engine_update_get_tm_partition
     bigip_security_anti_fraud_engine_update object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** progress-status. Default: `none`. */
+/** progress-status. Default: `none`. The device sets it. */
 static inline bigip_got bigip_security_anti_fraud_engine_update_get_progress_status(
     bigip_security_anti_fraud_engine_update object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "progress-status", value, error);
@@ -12194,7 +12194,7 @@ bigip_security_anti_fraud_signatures_update_get_current_version_create_datetime(
     bigip_security_anti_fraud_signatures_update object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "current-version-create-datetime", value, error);
 }
-/** download-available. Default: `no`. */
+/** download-available. Default: `no`. The device sets it. */
 static inline bigip_got bigip_security_anti_fraud_signatures_update_get_download_available(
     bigip_security_anti_fraud_signatures_update object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "download-available", value, error);
@@ -12241,7 +12241,7 @@ static inline bigip_got bigip_security_anti_fraud_signatures_update_get_tm_parti
     bigip_security_anti_fraud_signatures_update object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** progress-status. Default: `none`. */
+/** progress-status. Default: `none`. The device sets it. */
 static inline bigip_got bigip_security_anti_fraud_signatures_update_get_progress_status(
     bigip_security_anti_fraud_signatures_update object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "progress-status", value, error);
@@ -15453,7 +15453,7 @@ bigip_security_datasync_device_stats_get_rows_in_use(bigip_security_datasync_dev
                                                      int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "rows-in-use", value, error);
 }
-/** table. Default: `error`. */
+/** table. Default: `error`. The device sets it. */
 static inline bigip_got
 bigip_security_datasync_device_stats_get_table(bigip_security_datasync_device_stats object,
                                                const char **value, bigip_error **error) {
@@ -15489,7 +15489,7 @@ bigip_security_datasync_global_profile_next(const bigip_view *view, size_t *curs
     return bigip_model_next(view, "security/datasync/global-profile", cursor, &object->object,
                             error);
 }
-/** activation-epoch. Default: `2147483647`. */
+/** activation-epoch. Default: `auto`. */
 static inline bigip_got bigip_security_datasync_global_profile_get_activation_epoch(
     bigip_security_datasync_global_profile object, bigip_number_or_word *value,
     bigip_error **error) {
@@ -15511,13 +15511,13 @@ static inline bigip_got bigip_security_datasync_global_profile_get_create_timest
     bigip_security_datasync_global_profile object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "create-timestamp", value, error);
 }
-/** deactivation-epoch. Default: `2147483647`. */
+/** deactivation-epoch. Default: `always-active`. */
 static inline bigip_got bigip_security_datasync_global_profile_get_deactivation_epoch(
     bigip_security_datasync_global_profile object, bigip_number_or_word *value,
     bigip_error **error) {
     return bigip_model_integer_or_word(object.object, "deactivation-epoch", value, error);
 }
-/** grace-time. Default: `2147483647`. */
+/** grace-time. Default: `default`. */
 static inline bigip_got
 bigip_security_datasync_global_profile_get_grace_time(bigip_security_datasync_global_profile object,
                                                       bigip_number_or_word *value,
@@ -15542,14 +15542,14 @@ bigip_security_datasync_global_profile_get_master_key(bigip_security_datasync_gl
                                                       const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "master-key", value, error);
 }
-/** max-rows. Default: `2147483647`. */
+/** max-rows. Default: `default`. */
 static inline bigip_got
 bigip_security_datasync_global_profile_get_max_rows(bigip_security_datasync_global_profile object,
                                                     bigip_number_or_word *value,
                                                     bigip_error **error) {
     return bigip_model_integer_or_word(object.object, "max-rows", value, error);
 }
-/** min-rows. Default: `2147483647`. */
+/** min-rows. Default: `default`. */
 static inline bigip_got
 bigip_security_datasync_global_profile_get_min_rows(bigip_security_datasync_global_profile object,
                                                     bigip_number_or_word *value,
@@ -15579,19 +15579,19 @@ static inline bigip_got bigip_security_datasync_global_profile_get_tm_partition_
     bigip_security_datasync_global_profile object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** regen-interval. Default: `2147483647`. */
+/** regen-interval. Default: `default`. */
 static inline bigip_got bigip_security_datasync_global_profile_get_regen_interval(
     bigip_security_datasync_global_profile object, bigip_number_or_word *value,
     bigip_error **error) {
     return bigip_model_integer_or_word(object.object, "regen-interval", value, error);
 }
-/** regen-time-offset. Default: `2147483647`. */
+/** regen-time-offset. Default: `default`. */
 static inline bigip_got bigip_security_datasync_global_profile_get_regen_time_offset(
     bigip_security_datasync_global_profile object, bigip_number_or_word *value,
     bigip_error **error) {
     return bigip_model_integer_or_word(object.object, "regen-time-offset", value, error);
 }
-/** rsa-bits. Default: `2147483647`. */
+/** rsa-bits. Default: `default`. */
 static inline bigip_got
 bigip_security_datasync_global_profile_get_rsa_bits(bigip_security_datasync_global_profile object,
                                                     bigip_number_or_word *value,
@@ -31302,12 +31302,12 @@ static inline bigip_got bigip_security_nat_policy_rule_destination_next_port_lis
     bigip_object *target, bigip_error **error) {
     return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
 }
-/** proxy-arp. */
+/** proxy-arp. Default: `disabled`. */
 static inline bigip_got bigip_security_nat_policy_rule_destination_get_proxy_arp(
     bigip_security_nat_policy_rule_destination object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "proxy-arp", value, error);
 }
-/** route-advertisement. */
+/** route-advertisement. Default: `disabled`. */
 static inline bigip_got bigip_security_nat_policy_rule_destination_get_route_advertisement(
     bigip_security_nat_policy_rule_destination object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "route-advertisement", value, error);
@@ -31420,7 +31420,7 @@ bigip_security_nat_policy_rule_next_hop_of(bigip_object any,
                                            bigip_security_nat_policy_rule_next_hop *object) {
     return bigip_model_of(any, "security/nat/policy/rules/next-hop", &object->object);
 }
-/** gw. */
+/** gw. Default: `any6`. */
 static inline bigip_got
 bigip_security_nat_policy_rule_next_hop_get_gw(bigip_security_nat_policy_rule_next_hop object,
                                                const bigip_endpoint **value, bigip_error **error) {
@@ -31442,7 +31442,7 @@ static inline bigip_got bigip_security_nat_policy_rule_next_hop_get_type_text(
     bigip_security_nat_policy_rule_next_hop object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "type", value, error);
 }
-/** type. */
+/** type. Default: `default`. */
 static inline bigip_got bigip_security_nat_policy_rule_next_hop_get_type(
     bigip_security_nat_policy_rule_next_hop object,
     bigip_security_nat_policy_rule_next_hop_type *value, bigip_error **error) {
@@ -32090,7 +32090,7 @@ bigip_security_nat_source_translation_port_block_allocation_get_zombie_timeout(
     bigip_error **error) {
     return bigip_model_integer(object.object, "zombie-timeout", value, error);
 }
-/** periodic-refresh-log. */
+/** periodic-refresh-log. Default: `0`. */
 static inline bigip_got
 bigip_security_nat_source_translation_port_block_allocation_get_periodic_refresh_log(
     bigip_security_nat_source_translation_port_block_allocation object, int64_t *value,

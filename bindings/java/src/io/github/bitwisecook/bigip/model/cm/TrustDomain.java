@@ -275,7 +275,7 @@ public final class TrustDomain extends TypedObject implements Named<TrustDomain>
     }
 
     /**
-     * status. Default: <code>not-set</code>.
+     * status. Default: <code>not-set</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

@@ -62,7 +62,7 @@ public final class GlobalSettings extends TypedObject implements Named<GlobalSet
     }
 
     /**
-     * idle-timeout. Default: <code>0</code>.
+     * idle-timeout. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

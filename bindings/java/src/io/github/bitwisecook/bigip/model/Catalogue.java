@@ -16,7 +16,7 @@ public final class Catalogue {
 
     /** The digest of the compiled catalogue, as <code>sha256:</code> and hex. */
     public static final String DIGEST =
-            "sha256:1b5b9a86a4e1b522d5d55d9a57977f33aae9aa32498969edd176a6e7a372ee99";
+            "sha256:e1bf574ce8e04e30f3505751ee464f092da8e7544244a2d4cda9bf06ff29e38b";
 
     /** The package of each module, in name order. */
     public static final List<String> PACKAGES =
@@ -757,6 +757,8 @@ public final class Catalogue {
                     "io.github.bitwisecook.bigip.model.apm.PolicyCustomizationSource",
             "apm/policy/image-file", "io.github.bitwisecook.bigip.model.apm.PolicyImageFile",
             "apm/policy/policy-item", "io.github.bitwisecook.bigip.model.apm.PolicyPolicyItem",
+            "apm/policy/policy-item/agents",
+                    "io.github.bitwisecook.bigip.model.apm.PolicyPolicyItemAgent",
             "apm/policy/policy-item/rules",
                     "io.github.bitwisecook.bigip.model.apm.PolicyPolicyItemRule",
             "apm/policy/psync-data", "io.github.bitwisecook.bigip.model.apm.PolicyPsyncData",
@@ -1358,6 +1360,8 @@ public final class Catalogue {
             "gtm/monitor/bigip", "io.github.bitwisecook.bigip.model.gtm.MonitorBigip",
             "gtm/monitor/bigip-link", "io.github.bitwisecook.bigip.model.gtm.MonitorBigipLink",
             "gtm/monitor/external", "io.github.bitwisecook.bigip.model.gtm.MonitorExternal",
+            "gtm/monitor/external/user-defined",
+                    "io.github.bitwisecook.bigip.model.gtm.MonitorExternalUserDefined",
             "gtm/monitor/firepass", "io.github.bitwisecook.bigip.model.gtm.MonitorFirepass",
             "gtm/monitor/ftp", "io.github.bitwisecook.bigip.model.gtm.MonitorFtp",
             "gtm/monitor/gateway-icmp", "io.github.bitwisecook.bigip.model.gtm.MonitorGatewayIcmp",
@@ -1779,6 +1783,8 @@ public final class Catalogue {
             "ltm/monitor/diameter", "io.github.bitwisecook.bigip.model.ltm.MonitorDiameter",
             "ltm/monitor/dns", "io.github.bitwisecook.bigip.model.ltm.MonitorDns",
             "ltm/monitor/external", "io.github.bitwisecook.bigip.model.ltm.MonitorExternal",
+            "ltm/monitor/external/user-defined",
+                    "io.github.bitwisecook.bigip.model.ltm.MonitorExternalUserDefined",
             "ltm/monitor/firepass", "io.github.bitwisecook.bigip.model.ltm.MonitorFirepass",
             "ltm/monitor/ftp", "io.github.bitwisecook.bigip.model.ltm.MonitorFtp",
             "ltm/monitor/gateway-icmp", "io.github.bitwisecook.bigip.model.ltm.MonitorGatewayIcmp",
@@ -1810,6 +1816,10 @@ public final class Catalogue {
             "ltm/monitor/smtp", "io.github.bitwisecook.bigip.model.ltm.MonitorSmtp",
             "ltm/monitor/snmp-dca", "io.github.bitwisecook.bigip.model.ltm.MonitorSnmpDca",
             "ltm/monitor/snmp-dca-base", "io.github.bitwisecook.bigip.model.ltm.MonitorSnmpDcaBase",
+            "ltm/monitor/snmp-dca-base/user-defined",
+                    "io.github.bitwisecook.bigip.model.ltm.MonitorSnmpDcaBaseUserDefined",
+            "ltm/monitor/snmp-dca/user-defined",
+                    "io.github.bitwisecook.bigip.model.ltm.MonitorSnmpDcaUserDefined",
             "ltm/monitor/soap", "io.github.bitwisecook.bigip.model.ltm.MonitorSoap",
             "ltm/monitor/tcp", "io.github.bitwisecook.bigip.model.ltm.MonitorTcp",
             "ltm/monitor/tcp-echo", "io.github.bitwisecook.bigip.model.ltm.MonitorTcpEcho",

@@ -2621,6 +2621,23 @@ impl<'v> MonitorExternal<'v> {
 }
 
 read_kind! {
+    /// gtm/monitor/external/user-defined.
+    ///
+    /// Kind `gtm/monitor/external/user-defined`. Access: read.
+    MonitorExternalUserDefined, "gtm/monitor/external/user-defined", Read
+}
+
+impl<'v> MonitorExternalUserDefined<'v> {
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
+    }
+}
+
+read_kind! {
     /// gtm/monitor/firepass.
     ///
     /// Kind `gtm/monitor/firepass`. Access: read.

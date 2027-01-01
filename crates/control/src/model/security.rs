@@ -365,7 +365,7 @@ impl<'v> AntiFraudEngineUpdate<'v> {
         self.0.text("current-version-create-datetime")
     }
 
-    /// download-available. Default: `no`.
+    /// download-available. Default: `no`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -441,7 +441,7 @@ impl<'v> AntiFraudEngineUpdate<'v> {
         self.0.text("tm-partition")
     }
 
-    /// progress-status. Default: `none`.
+    /// progress-status. Default: `none`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -4963,7 +4963,7 @@ impl<'v> AntiFraudSignaturesUpdate<'v> {
         self.0.text("current-version-create-datetime")
     }
 
-    /// download-available. Default: `no`.
+    /// download-available. Default: `no`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -5039,7 +5039,7 @@ impl<'v> AntiFraudSignaturesUpdate<'v> {
         self.0.text("tm-partition")
     }
 
-    /// progress-status. Default: `none`.
+    /// progress-status. Default: `none`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -7910,7 +7910,7 @@ impl<'v> DatasyncDeviceStats<'v> {
         self.0.integer("rows-in-use")
     }
 
-    /// table. Default: `error`.
+    /// table. Default: `error`. The device sets it.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -7927,7 +7927,7 @@ read_kind! {
 }
 
 impl<'v> DatasyncGlobalProfile<'v> {
-    /// activation-epoch. Default: `2147483647`.
+    /// activation-epoch. Default: `auto`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -7961,7 +7961,7 @@ impl<'v> DatasyncGlobalProfile<'v> {
         self.0.integer("create-timestamp")
     }
 
-    /// deactivation-epoch. Default: `2147483647`.
+    /// deactivation-epoch. Default: `always-active`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -7969,7 +7969,7 @@ impl<'v> DatasyncGlobalProfile<'v> {
         self.0.integer_or("deactivation-epoch")
     }
 
-    /// grace-time. Default: `2147483647`.
+    /// grace-time. Default: `default`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -8001,7 +8001,7 @@ impl<'v> DatasyncGlobalProfile<'v> {
         self.0.text("master-key")
     }
 
-    /// max-rows. Default: `2147483647`.
+    /// max-rows. Default: `default`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -8009,7 +8009,7 @@ impl<'v> DatasyncGlobalProfile<'v> {
         self.0.integer_or("max-rows")
     }
 
-    /// min-rows. Default: `2147483647`.
+    /// min-rows. Default: `default`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -8051,7 +8051,7 @@ impl<'v> DatasyncGlobalProfile<'v> {
         self.0.text("tm-partition")
     }
 
-    /// regen-interval. Default: `2147483647`.
+    /// regen-interval. Default: `default`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -8059,7 +8059,7 @@ impl<'v> DatasyncGlobalProfile<'v> {
         self.0.integer_or("regen-interval")
     }
 
-    /// regen-time-offset. Default: `2147483647`.
+    /// regen-time-offset. Default: `default`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -8067,7 +8067,7 @@ impl<'v> DatasyncGlobalProfile<'v> {
         self.0.integer_or("regen-time-offset")
     }
 
-    /// rsa-bits. Default: `2147483647`.
+    /// rsa-bits. Default: `default`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -23578,7 +23578,7 @@ impl<'v> NatPolicyRuleDestination<'v> {
         self.0.links("port-lists")
     }
 
-    /// proxy-arp.
+    /// proxy-arp. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -23586,7 +23586,7 @@ impl<'v> NatPolicyRuleDestination<'v> {
         self.0.flag("proxy-arp")
     }
 
-    /// route-advertisement.
+    /// route-advertisement. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -23691,7 +23691,7 @@ read_kind! {
 }
 
 impl<'v> NatPolicyRuleNextHop<'v> {
-    /// gw.
+    /// gw. Default: `any6`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -23717,7 +23717,7 @@ impl<'v> NatPolicyRuleNextHop<'v> {
         self.0.text("pool")
     }
 
-    /// type.
+    /// type. Default: `default`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -24383,7 +24383,7 @@ impl NatSourceTranslationPortBlockAllocation<'_> {
         self.0.integer("zombie-timeout")
     }
 
-    /// periodic-refresh-log.
+    /// periodic-refresh-log. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.

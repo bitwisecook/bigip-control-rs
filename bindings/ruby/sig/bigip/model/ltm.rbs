@@ -230,7 +230,7 @@ module BigIP
         # bind-pw.
         def bind_pw: () -> String?
 
-        # bind-timeout. Default: <tt>30</tt>.
+        # bind-timeout. Default: <tt>5</tt>.
         def bind_timeout: () -> Integer?
 
         # check-host-attr. Default: <tt>disabled</tt>.
@@ -283,7 +283,7 @@ module BigIP
         # search-base-dn.
         def search_base_dn: () -> String?
 
-        # search-timeout. Default: <tt>30</tt>.
+        # search-timeout. Default: <tt>5</tt>.
         def search_timeout: () -> Integer?
 
         # servers.
@@ -1159,7 +1159,7 @@ module BigIP
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
-        # progress-status. Default: <tt>none</tt>.
+        # progress-status. Default: <tt>none</tt>. The device sets it.
         def progress_status: () -> (:none | :success | :failure | String)?
       end
 
@@ -5423,7 +5423,7 @@ module BigIP
         def up_interval: () -> Integer?
 
         # user-defined.
-        def user_defined: () -> Array[String]?
+        def user_defined: () -> String?
       end
 
       # The state of each link of a <tt>ltm/monitor/external</tt>.
@@ -5432,6 +5432,17 @@ module BigIP
         def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::MonitorExternal]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def run: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileExternalMonitor]
+      end
+
+      # ltm/monitor/external/user-defined.
+      #
+      # Kind <tt>ltm/monitor/external/user-defined</tt>. Access: read.
+      class MonitorExternalUserDefined < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # value.
+        def value: () -> String?
       end
 
       # ltm/monitor/firepass.
@@ -7434,7 +7445,7 @@ module BigIP
         def timeout: () -> Integer?
 
         # user-defined.
-        def user_defined: () -> Array[String]?
+        def user_defined: () -> String?
 
         # version.
         def version: () -> (Integer | :none | :v1 | String)?
@@ -7485,7 +7496,7 @@ module BigIP
         def timeout: () -> Integer?
 
         # user-defined.
-        def user_defined: () -> Array[String]?
+        def user_defined: () -> String?
 
         # version.
         def version: () -> (Integer | :none | :v1 | String)?
@@ -7499,6 +7510,28 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::MonitorSnmpDcaBase]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # ltm/monitor/snmp-dca-base/user-defined.
+      #
+      # Kind <tt>ltm/monitor/snmp-dca-base/user-defined</tt>. Access: read.
+      class MonitorSnmpDcaBaseUserDefined < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # value.
+        def value: () -> String?
+      end
+
+      # ltm/monitor/snmp-dca/user-defined.
+      #
+      # Kind <tt>ltm/monitor/snmp-dca/user-defined</tt>. Access: read.
+      class MonitorSnmpDcaUserDefined < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # value.
+        def value: () -> String?
       end
 
       # ltm/monitor/soap.
@@ -9572,7 +9605,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # ordinal.
+        # ordinal. Default: <tt>0</tt>.
         def ordinal: () -> Integer?
 
         # actions.
@@ -9641,7 +9674,7 @@ module BigIP
         # clone-pool.
         def clone_pool: () -> (::BigIP::Model::Ltm::Pool)?
 
-        # code.
+        # code. Default: <tt>0</tt>.
         def code: () -> Integer?
 
         # compress.
@@ -9697,7 +9730,7 @@ module BigIP
         # expiry.
         def expiry: () -> String?
 
-        # expiry-secs.
+        # expiry-secs. Default: <tt>0</tt>.
         def expiry_secs: () -> Integer?
 
         # expression.
@@ -9779,7 +9812,7 @@ module BigIP
         def l7dos: () -> bool?
         def l7dos?: () -> bool
 
-        # length.
+        # length. Default: <tt>0</tt>.
         def length: () -> Integer?
 
         # location.
@@ -9811,7 +9844,7 @@ module BigIP
         # node.
         def node: () -> ::BigIP::Address?
 
-        # offset.
+        # offset. Default: <tt>0</tt>.
         def offset: () -> Integer?
 
         # path.
@@ -9835,7 +9868,7 @@ module BigIP
         # pool.
         def pool: () -> (::BigIP::Model::Ltm::Pool)?
 
-        # port.
+        # port. Default: <tt>0</tt>.
         def port: () -> Integer?
 
         # priority.
@@ -9933,7 +9966,7 @@ module BigIP
         def ssl_session_id: () -> bool?
         def ssl_session_id?: () -> bool
 
-        # status.
+        # status. Default: <tt>0</tt>.
         def status: () -> Integer?
 
         # tcl.
@@ -9947,7 +9980,7 @@ module BigIP
         # text.
         def text: () -> String?
 
-        # timeout.
+        # timeout. Default: <tt>0</tt>.
         def timeout: () -> Integer?
 
         # uie.
@@ -9967,7 +10000,7 @@ module BigIP
         # vlan.
         def vlan: () -> (::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup)?
 
-        # vlan-id.
+        # vlan-id. Default: <tt>0</tt>.
         def vlan_id: () -> Integer?
 
         # wam.
@@ -10209,7 +10242,7 @@ module BigIP
         def http_version: () -> bool?
         def http_version?: () -> bool
 
-        # index.
+        # index. Default: <tt>0</tt>.
         def index: () -> Integer?
 
         # internal.
@@ -11707,7 +11740,7 @@ module BigIP
         def c3d_ocsp: () -> (::BigIP::Model::Ltm::ProfileOcspStaplingParams | ::BigIP::Model::Sys::CryptoCertValidatorOcsp)?
 
         # crl.
-        def crl: () -> String?
+        def crl: () -> (::BigIP::Model::Sys::CryptoCertValidatorCrl)?
 
         # cert-key-chain.
         def cert_key_chain: () -> Hash[String, ::BigIP::Model::Ltm::ProfileClientSslCertKeyChain]
@@ -11736,6 +11769,7 @@ module BigIP
         def source_ip_whitelist: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::DataGroupExternal | ::BigIP::Model::Ltm::DataGroupInternal]
         def c3d_client_fallback_cert: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
         def c3d_ocsp: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileOcspStaplingParams | ::BigIP::Model::Sys::CryptoCertValidatorOcsp]
+        def crl: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::CryptoCertValidatorCrl]
       end
 
       # The changes to one <tt>ltm/profile/client-ssl</tt> in a transaction. Assign a field to set it, and call its
@@ -15629,7 +15663,7 @@ module BigIP
         # cache-error-timeout. Default: <tt>3600</tt>.
         def cache_error_timeout: () -> Integer?
 
-        # cache-timeout. Default: <tt>-1</tt>.
+        # cache-timeout. Default: <tt>indefinite</tt>.
         def cache_timeout: () -> (Integer | :indefinite | String)?
 
         # clock-skew. Default: <tt>300</tt>.
@@ -15665,7 +15699,7 @@ module BigIP
         # status-age. Default: <tt>0</tt>.
         def status_age: () -> Integer?
 
-        # strict-resp-cert-check. Default: <tt>disabled</tt>.
+        # strict-resp-cert-check. Default: <tt>enabled</tt>.
         def strict_resp_cert_check: () -> bool?
         def strict_resp_cert_check?: () -> bool
 
@@ -19757,25 +19791,25 @@ module BigIP
         # inherited-traffic-group.
         def inherited_traffic_group: () -> String?
 
-        # ip-idle-timeout. Default: <tt>-1</tt>.
+        # ip-idle-timeout. Default: <tt>indefinite</tt>.
         def ip_idle_timeout: () -> (Integer | :indefinite | String)?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
-        # tcp-idle-timeout. Default: <tt>-1</tt>.
+        # tcp-idle-timeout. Default: <tt>indefinite</tt>.
         def tcp_idle_timeout: () -> (Integer | :indefinite | String)?
 
-        # traffic-acceleration-status. Default: <tt>none</tt>.
+        # traffic-acceleration-status. Default: <tt>none</tt>. The device sets it.
         def traffic_acceleration_status: () -> String?
 
         # traffic-group.
         def traffic_group: () -> (::BigIP::Model::Cm::TrafficGroup | :default | :non_default | String)?
 
-        # udp-idle-timeout. Default: <tt>-1</tt>.
+        # udp-idle-timeout. Default: <tt>indefinite</tt>.
         def udp_idle_timeout: () -> (Integer | :indefinite | String)?
 
-        # unit. Default: <tt>1</tt>.
+        # unit. Default: <tt>1</tt>. The device sets it.
         def unit: () -> Integer?
       end
 
@@ -19854,7 +19888,7 @@ module BigIP
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
-        # traffic-acceleration-status. Default: <tt>none</tt>.
+        # traffic-acceleration-status. Default: <tt>none</tt>. The device sets it.
         def traffic_acceleration_status: () -> String?
 
         # members.
@@ -20454,7 +20488,7 @@ module BigIP
         # app-cloud-security-services.
         def app_cloud_security_services: () -> Array[String]?
 
-        # auto-discovery.
+        # auto-discovery. Default: <tt>disabled</tt>.
         def auto_discovery: () -> bool?
         def auto_discovery?: () -> bool
 
@@ -20889,13 +20923,13 @@ module BigIP
         def enabled: () -> bool?
         def enabled?: () -> bool
 
-        # floating. Default: <tt>enabled</tt>.
+        # floating. Default: <tt>enabled</tt>. The device sets it.
         def floating: () -> String?
 
         # icmp-echo. Default: <tt>enabled</tt>.
         def icmp_echo: () -> (:enabled | :disabled | :selective | :always | :any | :all | String)?
 
-        # inherited-traffic-group.
+        # inherited-traffic-group. The device sets it.
         def inherited_traffic_group: () -> String?
 
         # mask.
@@ -20917,7 +20951,7 @@ module BigIP
         # traffic-group.
         def traffic_group: () -> (::BigIP::Model::Cm::TrafficGroup)?
 
-        # unit. Default: <tt>1</tt>.
+        # unit. Default: <tt>1</tt>. The device sets it.
         def unit: () -> Integer?
 
         # metadata.

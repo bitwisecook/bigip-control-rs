@@ -604,7 +604,7 @@ public final class PolicyRuleCondition extends TypedObject implements Named<Poli
     }
 
     /**
-     * index.
+     * index. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

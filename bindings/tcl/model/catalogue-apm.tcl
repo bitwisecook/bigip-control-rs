@@ -461,7 +461,7 @@
         secondary_idp_certificate {secondary-idp-certificate link 1 sys/file/ssl-cert {} 0 {}}
         serverssl_profile_name {serverssl-profile-name link 1 ltm/profile/server-ssl {} 0 {}}
         sign_artifact_resolution_rq {sign-artifact-resolution-rq switch 1 {} {true false} 1 {}}
-        signature_type {signature-type words 1 {} {rsa-sha1 rsa-sha384 rsa-sha512} 0 {}}
+        signature_type {signature-type text 1 {} {rsa-sha1 rsa-sha384 rsa-sha512} 0 {}}
         single_logout_binding {single-logout-binding text 1 {} http-post 0 {}}
         single_logout_response_uri {single-logout-response-uri text 1 {} {} 0 {}}
         single_logout_uri {single-logout-uri text 1 {} {} 0 {}}
@@ -1202,6 +1202,7 @@
     }}
     PolicyAgentApiRateLimitingRateLimitingConfig {read {
         rate_limiting_config {rate-limiting-config link 1 api-protection/rate-limiting-config {} 0 {}}
+        weight {weight integer 1 {} {} 0 {}}
     }}
     PolicyAgentApiServerSelection {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1747,13 +1748,16 @@
     PolicyPolicyItem {manage {
         caption {caption text 1 {} {} 0 {}}
         color {color integer 1 {} {} 0 {}}
-        item_type {item-type words 1 {} {action last macro-call terminal-out} 0 {}}
-        agents {agents links 1 {apm/policy/agent/aaa-active-directory apm/policy/agent/aaa-client-cert apm/policy/agent/aaa-crldp apm/policy/agent/aaa-f5-mfa-device-registration apm/policy/agent/aaa-f5-mfa-user-verification apm/policy/agent/aaa-http apm/policy/agent/aaa-identity apm/policy/agent/aaa-ldap apm/policy/agent/aaa-localdb apm/policy/agent/aaa-madm apm/policy/agent/aaa-managed-endpoint-notification apm/policy/agent/aaa-managed-endpoint-query apm/policy/agent/aaa-managed-endpoint-status apm/policy/agent/aaa-oauth apm/policy/agent/aaa-ocsp apm/policy/agent/aaa-radius apm/policy/agent/aaa-rsa-aa apm/policy/agent/aaa-saml apm/policy/agent/aaa-securid apm/policy/agent/acct-radius apm/policy/agent/acct-tacacsplus apm/policy/agent/api-authentication apm/policy/agent/api-rate-limiting apm/policy/agent/api-server-selection apm/policy/agent/application-filter-lookup apm/policy/agent/application-lookup apm/policy/agent/category-lookup apm/policy/agent/client-information apm/policy/agent/decision-box apm/policy/agent/dynamic-acl apm/policy/agent/email apm/policy/agent/ending-abort apm/policy/agent/ending-allow apm/policy/agent/ending-deny apm/policy/agent/ending-redirect apm/policy/agent/ending-reject apm/policy/agent/endpoint-check-machine-cert apm/policy/agent/endpoint-check-software apm/policy/agent/endpoint-linux-check-file apm/policy/agent/endpoint-linux-check-process apm/policy/agent/endpoint-mac-check-file apm/policy/agent/endpoint-mac-check-process apm/policy/agent/endpoint-machine-info apm/policy/agent/endpoint-windows-browser-cache-cleaner apm/policy/agent/endpoint-windows-check-file apm/policy/agent/endpoint-windows-check-process apm/policy/agent/endpoint-windows-check-registry apm/policy/agent/endpoint-windows-group-policy apm/policy/agent/endpoint-windows-info-os apm/policy/agent/endpoint-windows-protected-workspace apm/policy/agent/event-wait apm/policy/agent/external-logon-page apm/policy/agent/http-connector apm/policy/agent/http-header-modify apm/policy/agent/ip-geolocation-lookup apm/policy/agent/ip-reputation-lookup apm/policy/agent/irule-event apm/policy/agent/kerberos apm/policy/agent/l7-protocol-lookup apm/policy/agent/localdb apm/policy/agent/logging apm/policy/agent/logon-page apm/policy/agent/message-box apm/policy/agent/oam apm/policy/agent/oauth-authz apm/policy/agent/okta-mfa apm/policy/agent/otp-generate apm/policy/agent/otp-verify apm/policy/agent/protocol-lookup apm/policy/agent/proxy-select apm/policy/agent/request-classification apm/policy/agent/resource-assign apm/policy/agent/response-analytics apm/policy/agent/response-selection apm/policy/agent/route-domain-selection apm/policy/agent/server-cert-response-control apm/policy/agent/server-cert-status apm/policy/agent/service-connect apm/policy/agent/session-check apm/policy/agent/ssl-bypass-lookup apm/policy/agent/ssl-bypass-set apm/policy/agent/ssl-check apm/policy/agent/sso-configuration-select apm/policy/agent/tacacsplus apm/policy/agent/url-filter-lookup apm/policy/agent/variable-assign} {} 0 {}}
+        item_type {item-type words 1 {} {action ending entry last macro-call terminal-out} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         loop {loop switch 1 {} {true false} 1 {}}
         macro {macro text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         rules {rules block-list 0 apm/policy/policy-item/rules {} 0 {}}
+        agents {agents block-map 0 apm/policy/policy-item/agents {} 0 {}}
+    }}
+    PolicyPolicyItemAgent {read {
+        type {type words 1 {} {ending-section aaa-active-directory aaa-client-cert aaa-crldp aaa-f5-mfa-device-registration aaa-f5-mfa-user-verification aaa-http aaa-identity aaa-ldap aaa-localdb aaa-madm aaa-managed-endpoint-notification aaa-managed-endpoint-query aaa-managed-endpoint-status aaa-ntlm aaa-oam aaa-oauth aaa-ocsp aaa-radius aaa-rsa-aa aaa-saml aaa-securid aaa-tacacsplus acct-radius acct-tacacsplus api-authentication api-rate-limiting api-server-selection application-filter-lookup application-lookup category-lookup client-information connectivity-resource decision-box dynamic-acl email ending-abort ending-redirect ending-reject endpoint-check-machine-cert endpoint-check-software endpoint-linux-check-file endpoint-linux-check-process endpoint-mac-check-file endpoint-mac-checkprocess} 0 {}}
     }}
     PolicyPolicyItemRule {read {
         caption {caption text 1 {} {} 0 {}}
@@ -1863,13 +1867,13 @@
         log_settings {log-settings links 1 apm/log-setting {} 0 {}}
         cpc_check_interval {cpc-check-interval integer 0 {} {} 0 {}}
         cpc_inspection_enabled {cpc-inspection-enabled switch 0 {} {true false} 1 {}}
-        cpc_log_level {cpc-log-level words 0 {} {critical error trace warning} 0 {}}
+        cpc_log_level {cpc-log-level words 0 {} {critical error info trace warning} 0 {}}
         customization_key {customization-key text 0 {} {} 0 {}}
         enforce_policy {enforce-policy switch 0 {} {true false} 1 {}}
         kerberos_auth_name {kerberos-auth-name text 0 {} {} 0 {}}
         named_scope {named-scope text 0 {} {} 0 {}}
         samesite_cookie {samesite-cookie switch 0 {} {true false} 1 {}}
-        samesite_cookie_attr_value {samesite-cookie-attr-value words 0 {} {lax none} 0 {}}
+        samesite_cookie_attr_value {samesite-cookie-attr-value words 0 {} {lax none strict} 0 {}}
         webtop_redirect_on_root_uri {webtop-redirect-on-root-uri switch 0 {} {true false} 1 {}}
         sandboxes {sandboxes block-map 0 apm/profile/access/sandboxes {} 0 {}}
     }}
@@ -2359,7 +2363,7 @@
         deflate_level {deflate-level integer 1 {} {} 0 {}}
         host {host text 1 {} {} 0 {}}
         port_range {port-range text 1 {} {} 0 {}}
-        subnet {subnet text 1 {} {} 0 {}}
+        subnet {subnet network 1 {} {} 0 {}}
     }}
     ResourcePortalAccess {read {
         acl_order {acl-order integer 1 {} {} 0 {}}

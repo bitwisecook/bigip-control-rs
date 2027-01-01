@@ -41,7 +41,7 @@ public final class ResourceAppTunnelApp extends TypedObject implements Named<Res
     }
 
     /**
-     * compression-adaptive.
+     * compression-adaptive. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -52,7 +52,7 @@ public final class ResourceAppTunnelApp extends TypedObject implements Named<Res
     }
 
     /**
-     * compression-bzip2.
+     * compression-bzip2. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -63,7 +63,7 @@ public final class ResourceAppTunnelApp extends TypedObject implements Named<Res
     }
 
     /**
-     * compression-deflate.
+     * compression-deflate. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -74,7 +74,7 @@ public final class ResourceAppTunnelApp extends TypedObject implements Named<Res
     }
 
     /**
-     * compression-lzo.
+     * compression-lzo. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -85,7 +85,7 @@ public final class ResourceAppTunnelApp extends TypedObject implements Named<Res
     }
 
     /**
-     * compression-null.
+     * compression-null. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -96,7 +96,7 @@ public final class ResourceAppTunnelApp extends TypedObject implements Named<Res
     }
 
     /**
-     * deflate-level.
+     * deflate-level. Default: <code>1</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -129,7 +129,7 @@ public final class ResourceAppTunnelApp extends TypedObject implements Named<Res
     }
 
     /**
-     * ip.
+     * ip. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -140,7 +140,7 @@ public final class ResourceAppTunnelApp extends TypedObject implements Named<Res
     }
 
     /**
-     * local-ip.
+     * local-ip. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -173,7 +173,7 @@ public final class ResourceAppTunnelApp extends TypedObject implements Named<Res
     }
 
     /**
-     * os-type.
+     * os-type. Default: <code>windows</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

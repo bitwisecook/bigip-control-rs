@@ -461,7 +461,7 @@ static inline bigip_got bigip_cli_global_settings_get_description(bigip_cli_glob
                                                                   bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
-/** idle-timeout. Default: `0`. */
+/** idle-timeout. Default: `disabled`. */
 static inline bigip_got bigip_cli_global_settings_get_idle_timeout(bigip_cli_global_settings object,
                                                                    bigip_number_or_word *value,
                                                                    bigip_error **error) {

@@ -130,7 +130,7 @@ module BigIP
         # policy.
         def policy: () -> (::BigIP::Model::Wam::Policy)?
 
-        # predefined. Default: <tt>no</tt>.
+        # predefined. Default: <tt>no</tt>. The device sets it.
         def predefined: () -> String?
 
         # roi-report-collect-statistics.

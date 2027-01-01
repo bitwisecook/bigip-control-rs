@@ -61,7 +61,7 @@ public final class RoutingBgpNeighborAddressFamilyDefaultOriginate extends Typed
     }
 
     /**
-     * state.
+     * state. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

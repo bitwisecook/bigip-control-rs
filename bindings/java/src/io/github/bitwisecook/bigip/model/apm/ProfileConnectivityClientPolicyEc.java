@@ -41,7 +41,7 @@ public final class ProfileConnectivityClientPolicyEc extends TypedObject
     }
 
     /**
-     * component-update.
+     * component-update. Default: <code>yes</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -74,7 +74,7 @@ public final class ProfileConnectivityClientPolicyEc extends TypedObject
     }
 
     /**
-     * reuse-winlogon-creds.
+     * reuse-winlogon-creds. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -85,7 +85,7 @@ public final class ProfileConnectivityClientPolicyEc extends TypedObject
     }
 
     /**
-     * reuse-winlogon-session.
+     * reuse-winlogon-session. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -107,7 +107,7 @@ public final class ProfileConnectivityClientPolicyEc extends TypedObject
     }
 
     /**
-     * save-password.
+     * save-password. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -118,7 +118,7 @@ public final class ProfileConnectivityClientPolicyEc extends TypedObject
     }
 
     /**
-     * save-password-method.
+     * save-password-method. Default: <code>disk</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -129,7 +129,7 @@ public final class ProfileConnectivityClientPolicyEc extends TypedObject
     }
 
     /**
-     * save-password-timeout.
+     * save-password-timeout. Default: <code>240</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -140,7 +140,7 @@ public final class ProfileConnectivityClientPolicyEc extends TypedObject
     }
 
     /**
-     * save-servers-on-exit.
+     * save-servers-on-exit. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -151,7 +151,7 @@ public final class ProfileConnectivityClientPolicyEc extends TypedObject
     }
 
     /**
-     * warn-before-script-launch.
+     * warn-before-script-launch. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

@@ -80,7 +80,7 @@ val CertLdap.bindDn: String?
 val CertLdap.bindPw: String?
     get() = bindPw().orElse(null)
 
-/** bind-timeout. Default: `30`. */
+/** bind-timeout. Default: `5`. */
 val CertLdap.bindTimeout: Long?
     get() = bindTimeout().orNull()
 
@@ -148,7 +148,7 @@ val CertLdap.scope: CertLdap.Scope?
 val CertLdap.searchBaseDn: String?
     get() = searchBaseDn().orElse(null)
 
-/** search-timeout. Default: `30`. */
+/** search-timeout. Default: `5`. */
 val CertLdap.searchTimeout: Long?
     get() = searchTimeout().orNull()
 
@@ -232,7 +232,7 @@ val Ldap.bindDn: String?
 val Ldap.bindPw: String?
     get() = bindPw().orElse(null)
 
-/** bind-timeout. Default: `30`. */
+/** bind-timeout. Default: `5`. */
 val Ldap.bindTimeout: Long?
     get() = bindTimeout().orNull()
 
@@ -300,7 +300,7 @@ val Ldap.scope: Ldap.Scope?
 val Ldap.searchBaseDn: String?
     get() = searchBaseDn().orElse(null)
 
-/** search-timeout. Default: `30`. */
+/** search-timeout. Default: `5`. */
 val Ldap.searchTimeout: Long?
     get() = searchTimeout().orNull()
 

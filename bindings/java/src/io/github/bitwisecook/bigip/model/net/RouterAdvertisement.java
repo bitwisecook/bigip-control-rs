@@ -219,7 +219,7 @@ public final class RouterAdvertisement extends TypedObject implements Named<Rout
     }
 
     /**
-     * router-lifetime. Default: <code>65535</code>.
+     * router-lifetime. Default: <code>default</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

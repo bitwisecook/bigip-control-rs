@@ -104,7 +104,7 @@ export type AuthLdapSpec<S extends $.Scope = $.Scope> = {
   readonly "bind-dn"?: $.Value<S, string>;
   /** bind-pw. */
   readonly "bind-pw"?: $.Secret;
-  /** bind-timeout. Default: `30`. */
+  /** bind-timeout. Default: `5`. */
   readonly "bind-timeout"?: $.Value<S, number>;
   /** check-host-attr. Default: `disabled`. */
   readonly "check-host-attr"?: $.Value<S, "disabled" | "enabled">;
@@ -136,7 +136,7 @@ export type AuthLdapSpec<S extends $.Scope = $.Scope> = {
   readonly "scope"?: $.Value<S, "base" | "one" | "sub">;
   /** search-base-dn. */
   readonly "search-base-dn"?: $.Value<S, string>;
-  /** search-timeout. Default: `30`. */
+  /** search-timeout. Default: `5`. */
   readonly "search-timeout"?: $.Value<S, number>;
   /** servers. */
   readonly "servers"?: $.Value<S, readonly string[]>;
@@ -632,11 +632,6 @@ export type ClassificationSignatureDefinitionSpec<S extends $.Scope = $.Scope> =
     readonly "message"?: $.Value<S, string>;
     /** tm-partition. */
     readonly "tm-partition"?: $.Link<S, "auth/partition">;
-    /** progress-status. Default: `none`. */
-    readonly "progress-status"?: $.Value<
-      S,
-      $.Word<"none" | "success" | "failure">
-    >;
   };
 
 /** The components that a component of the kind `ltm/classification/signature-definition` uses. */
@@ -2763,8 +2758,6 @@ export type MonitorExternalSpec<S extends $.Scope = $.Scope> = {
   readonly "timeout"?: $.Value<S, number>;
   /** up-interval. */
   readonly "up-interval"?: $.Value<S, number>;
-  /** user-defined. */
-  readonly "user-defined"?: $.Value<S, readonly string[]>;
 };
 
 /** The components that a component of the kind `ltm/monitor/external` uses. */
@@ -4053,8 +4046,6 @@ export type MonitorSnmpDcaSpec<S extends $.Scope = $.Scope> = {
   readonly "time-until-up"?: $.Value<S, number>;
   /** timeout. */
   readonly "timeout"?: $.Value<S, number>;
-  /** user-defined. */
-  readonly "user-defined"?: $.Value<S, readonly string[]>;
   /** version. */
   readonly "version"?: $.Value<S, number | "none" | "v1">;
 };
@@ -4086,8 +4077,6 @@ export type MonitorSnmpDcaBaseSpec<S extends $.Scope = $.Scope> = {
   readonly "time-until-up"?: $.Value<S, number>;
   /** timeout. */
   readonly "timeout"?: $.Value<S, number>;
-  /** user-defined. */
-  readonly "user-defined"?: $.Value<S, readonly string[]>;
   /** version. */
   readonly "version"?: $.Value<S, number | "none" | "v1">;
   /** cpu-coefficient. */
@@ -6010,7 +5999,7 @@ export type ProfileClientSslSpec<S extends $.Scope = $.Scope> = {
     "ltm/profile/ocsp-stapling-params" | "sys/crypto/cert-validator/ocsp"
   >;
   /** crl. */
-  readonly "crl"?: $.Value<S, string>;
+  readonly "crl"?: $.Link<S, "sys/crypto/cert-validator/crl">;
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** alert-timeout. */
@@ -6036,6 +6025,7 @@ export type ProfileClientSslUses<S extends $.Scope = $.Scope> = {
     S,
     "ltm/profile/ocsp-stapling-params" | "sys/crypto/cert-validator/ocsp"
   >;
+  readonly "crl"?: $.NameOf<S, "sys/crypto/cert-validator/crl">;
 };
 
 /** The fields of a component of the kind `ltm/profile/connector`. */
@@ -7443,7 +7433,7 @@ export type ProfileOcspStaplingParamsSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** cache-error-timeout. Default: `3600`. */
   readonly "cache-error-timeout"?: $.Value<S, number>;
-  /** cache-timeout. Default: `-1`. */
+  /** cache-timeout. Default: `indefinite`. */
   readonly "cache-timeout"?: $.Value<S, number | "indefinite">;
   /** clock-skew. Default: `300`. */
   readonly "clock-skew"?: $.Value<S, number>;
@@ -7467,7 +7457,7 @@ export type ProfileOcspStaplingParamsSpec<S extends $.Scope = $.Scope> = {
   readonly "signer-key-passphrase"?: $.Secret;
   /** status-age. Default: `0`. */
   readonly "status-age"?: $.Value<S, number>;
-  /** strict-resp-cert-check. Default: `disabled`. */
+  /** strict-resp-cert-check. Default: `enabled`. */
   readonly "strict-resp-cert-check"?: $.Value<S, "enabled" | "disabled">;
   /** timeout. Default: `8`. */
   readonly "timeout"?: $.Value<S, number>;
@@ -9130,24 +9120,20 @@ export type SnatTranslationSpec<S extends $.Scope = $.Scope> = {
   readonly "enabled"?: $.Value<S, boolean>;
   /** inherited-traffic-group. */
   readonly "inherited-traffic-group"?: $.Value<S, string>;
-  /** ip-idle-timeout. Default: `-1`. */
+  /** ip-idle-timeout. Default: `indefinite`. */
   readonly "ip-idle-timeout"?: $.Value<S, number | "indefinite">;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
-  /** tcp-idle-timeout. Default: `-1`. */
+  /** tcp-idle-timeout. Default: `indefinite`. */
   readonly "tcp-idle-timeout"?: $.Value<S, number | "indefinite">;
-  /** traffic-acceleration-status. Default: `none`. */
-  readonly "traffic-acceleration-status"?: $.Value<S, string>;
   /** traffic-group. */
   readonly "traffic-group"?: $.Link<
     S,
     "cm/traffic-group",
     "default" | "non-default"
   >;
-  /** udp-idle-timeout. Default: `-1`. */
+  /** udp-idle-timeout. Default: `indefinite`. */
   readonly "udp-idle-timeout"?: $.Value<S, number | "indefinite">;
-  /** unit. Default: `1`. */
-  readonly "unit"?: $.Value<S, number>;
 };
 
 /** The components that a component of the kind `ltm/snat-translation` uses. */
@@ -9165,8 +9151,6 @@ export type SnatpoolSpec<S extends $.Scope = $.Scope> = {
   readonly "description"?: $.Value<S, string>;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
-  /** traffic-acceleration-status. Default: `none`. */
-  readonly "traffic-acceleration-status"?: $.Value<S, string>;
   /** members. */
   readonly "members"?: $.Addresses<S, "ltm/snat-translation">;
 };
@@ -9496,7 +9480,7 @@ export type VirtualSpec<S extends $.Scope = $.Scope> = {
   readonly "reject"?: $.Value<S, boolean>;
   /** app-cloud-security-services. */
   readonly "app-cloud-security-services"?: $.Value<S, readonly string[]>;
-  /** auto-discovery. */
+  /** auto-discovery. Default: `disabled`. */
   readonly "auto-discovery"?: $.Value<S, "enabled" | "disabled">;
   /** ephemeral-auth-access-config. */
   readonly "ephemeral-auth-access-config"?: $.Link<
@@ -9573,15 +9557,11 @@ export type VirtualAddressSpec<S extends $.Scope = $.Scope> = {
   readonly "description"?: $.Value<S, string>;
   /** enabled. Default: `yes`. */
   readonly "enabled"?: $.Value<S, "yes" | "no">;
-  /** floating. Default: `enabled`. */
-  readonly "floating"?: $.Value<S, string>;
   /** icmp-echo. Default: `enabled`. */
   readonly "icmp-echo"?: $.Value<
     S,
     $.Word<"enabled" | "disabled" | "selective" | "always" | "any" | "all">
   >;
-  /** inherited-traffic-group. */
-  readonly "inherited-traffic-group"?: $.Value<S, string>;
   /** mask. */
   readonly "mask"?: $.Value<S, string>;
   /** tm-partition. */
@@ -9597,8 +9577,6 @@ export type VirtualAddressSpec<S extends $.Scope = $.Scope> = {
   readonly "spanning"?: $.Value<S, "enabled" | "disabled">;
   /** traffic-group. */
   readonly "traffic-group"?: $.Link<S, "cm/traffic-group">;
-  /** unit. Default: `1`. */
-  readonly "unit"?: $.Value<S, number>;
 };
 
 /** The components that a component of the kind `ltm/virtual-address` uses. */

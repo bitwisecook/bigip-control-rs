@@ -76,7 +76,7 @@ public final class Trunk extends TypedObject implements Named<Trunk> {
     }
 
     /**
-     * cfg-mbr-count. Default: <code>0</code>.
+     * cfg-mbr-count. Default: <code>0</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -109,7 +109,7 @@ public final class Trunk extends TypedObject implements Named<Trunk> {
     }
 
     /**
-     * id. Default: <code>65535</code>.
+     * id. Default: <code>65535</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -175,7 +175,7 @@ public final class Trunk extends TypedObject implements Named<Trunk> {
     }
 
     /**
-     * media. Default: <code>none</code>.
+     * media. Default: <code>none</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -230,7 +230,7 @@ public final class Trunk extends TypedObject implements Named<Trunk> {
     }
 
     /**
-     * working-mbr-count. Default: <code>0</code>.
+     * working-mbr-count. Default: <code>0</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

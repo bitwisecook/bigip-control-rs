@@ -128,7 +128,7 @@ public final class SnmpTraps extends TypedObject implements Named<SnmpTraps> {
     }
 
     /**
-     * port.
+     * port. Default: <code>162</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

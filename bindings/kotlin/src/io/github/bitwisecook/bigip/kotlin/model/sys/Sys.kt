@@ -1009,8 +1009,12 @@ val CryptoCertValidatorCrl.appServiceLink: Link<ApplicationService>?
     get() = appServiceLink().orElse(null)
 
 /** internal-proxy. */
-val CryptoCertValidatorCrl.internalProxy: String?
+val CryptoCertValidatorCrl.internalProxy: InternalProxy?
     get() = internalProxy().orElse(null)
+
+/** The link of [internalProxy], with the name of its target. It does not follow the link. */
+val CryptoCertValidatorCrl.internalProxyLink: Link<InternalProxy>?
+    get() = internalProxyLink().orElse(null)
 
 /** strict-revocation-check. Default: `disabled`. */
 val CryptoCertValidatorCrl.strictRevocationCheck: Boolean?
@@ -1028,7 +1032,7 @@ val CryptoCertValidatorOcsp.appServiceLink: Link<ApplicationService>?
 val CryptoCertValidatorOcsp.cacheErrorTimeout: Long?
     get() = cacheErrorTimeout().orNull()
 
-/** cache-timeout. Default: `-1`. */
+/** cache-timeout. Default: `indefinite`. */
 val CryptoCertValidatorOcsp.cacheTimeout: NumberOrWord?
     get() = cacheTimeout().orElse(null)
 
@@ -1110,7 +1114,7 @@ val CryptoCertValidatorOcsp.signerKeyPassphrase: String?
 val CryptoCertValidatorOcsp.statusAge: Long?
     get() = statusAge().orNull()
 
-/** strict-resp-cert-check. Default: `disabled`. */
+/** strict-resp-cert-check. Default: `enabled`. */
 val CryptoCertValidatorOcsp.strictRespCertCheck: Boolean?
     get() = strictRespCertCheck().orElse(null)
 
@@ -1182,7 +1186,7 @@ val CryptoClient.enabled: Boolean?
 val CryptoClient.heartbeat: Long?
     get() = heartbeat().orNull()
 
-/** max-retries. Default: `65535`. */
+/** max-retries. Default: `infinite`. */
 val CryptoClient.maxRetries: NumberOrWord?
     get() = maxRetries().orElse(null)
 
@@ -1610,7 +1614,7 @@ val DaemonLogSettingsTmm.pvaLogLevel: DaemonLogSettingsTmm.PvaLogLevel?
 val DaemonLogSettingsTmm.sslLogLevel: DaemonLogSettingsTmm.SslLogLevel?
     get() = sslLogLevel().orElse(null)
 
-/** cache-size. Default: `0`. */
+/** cache-size. Default: `0`. The device sets it. */
 val Datastor.cacheSize: Long?
     get() = cacheSize().orNull()
 
@@ -1634,7 +1638,7 @@ val Datastor.highWaterMark: Long?
 val Datastor.lowWaterMark: Long?
     get() = lowWaterMark().orNull()
 
-/** store-size. Default: `0`. */
+/** store-size. Default: `0`. The device sets it. */
 val Datastor.storeSize: Long?
     get() = storeSize().orNull()
 
@@ -3738,7 +3742,7 @@ val Folder.inheritedDevicegroup: ValueOrText<Folder.InheritedDevicegroup>?
 val Folder.inheritedTrafficGroup: ValueOrText<Folder.InheritedTrafficGroup>?
     get() = inheritedTrafficGroup().orElse(null)
 
-/** no-ref-check. */
+/** no-ref-check. Default: `false`. */
 val Folder.noRefCheck: Boolean?
     get() = noRefCheck().orElse(null)
 
@@ -5070,7 +5074,7 @@ val ManagementRoute.description: String?
 val ManagementRoute.gateway: Address?
     get() = gateway().orElse(null)
 
-/** mtu. Default: `1500`. */
+/** mtu. Default: `0`. */
 val ManagementRoute.mtu: Long?
     get() = mtu().orNull()
 
@@ -5739,7 +5743,7 @@ val SnmpTraps.host: String?
 val SnmpTraps.network: String?
     get() = network().orElse(null)
 
-/** port. */
+/** port. Default: `162`. */
 val SnmpTraps.port: Long?
     get() = port().orNull()
 
@@ -5859,7 +5863,7 @@ val SoftwareBlockDeviceHotfix.build: String?
 val SoftwareBlockDeviceHotfix.checksum: String?
     get() = checksum().orElse(null)
 
-/** device-agent. Default: `not-a-block-device`. */
+/** device-agent. Default: `not-a-block-device`. The device sets it. */
 val SoftwareBlockDeviceHotfix.deviceAgent: String?
     get() = deviceAgent().orElse(null)
 
@@ -5911,7 +5915,7 @@ val SoftwareBlockDeviceImage.buildDate: String?
 val SoftwareBlockDeviceImage.checksum: String?
     get() = checksum().orElse(null)
 
-/** device-agent. Default: `not-a-block-device`. */
+/** device-agent. Default: `not-a-block-device`. The device sets it. */
 val SoftwareBlockDeviceImage.deviceAgent: String?
     get() = deviceAgent().orElse(null)
 
@@ -6351,7 +6355,7 @@ val UrlDbDownloadSchedule.description: String?
 val UrlDbDownloadSchedule.downloadNow: Boolean?
     get() = downloadNow().orElse(null)
 
-/** end-time. Default: `10800`. */
+/** end-time. Default: `3:00`. */
 val UrlDbDownloadSchedule.endTime: String?
     get() = endTime().orElse(null)
 
@@ -6363,7 +6367,7 @@ val UrlDbDownloadSchedule.tmPartition: io.github.bitwisecook.bigip.model.auth.Pa
 val UrlDbDownloadSchedule.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
     get() = tmPartitionLink().orElse(null)
 
-/** start-time. Default: `3600`. */
+/** start-time. Default: `1:00`. */
 val UrlDbDownloadSchedule.startTime: String?
     get() = startTime().orElse(null)
 

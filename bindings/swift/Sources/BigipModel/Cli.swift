@@ -200,7 +200,7 @@ extension Cli {
             get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
-        /// idle-timeout. Default: `0`.
+        /// idle-timeout. Default: `disabled`.
         public var idleTimeout: BigipModel.NumberOrWord? {
             get throws(BigipErrors.BigipError) { try _number("idle-timeout") }
         }

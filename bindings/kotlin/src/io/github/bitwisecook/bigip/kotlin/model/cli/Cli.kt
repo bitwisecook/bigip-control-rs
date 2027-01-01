@@ -104,7 +104,7 @@ val GlobalSettings.audit: Boolean?
 val GlobalSettings.description: String?
     get() = description().orElse(null)
 
-/** idle-timeout. Default: `0`. */
+/** idle-timeout. Default: `disabled`. */
 val GlobalSettings.idleTimeout: NumberOrWord?
     get() = idleTimeout().orElse(null)
 

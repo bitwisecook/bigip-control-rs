@@ -93,7 +93,7 @@ public final class NatSourceTranslationPortBlockAllocation extends TypedObject
     }
 
     /**
-     * periodic-refresh-log.
+     * periodic-refresh-log. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

@@ -1541,9 +1541,14 @@ func (o SysCryptoCertValidatorCRL) AppService() (SysApplicationService, error) {
 	return o.AppServiceLink().Get()
 }
 
-// InternalProxy returns internal-proxy. internal-proxy.
-func (o SysCryptoCertValidatorCRL) InternalProxy() (string, error) {
-	return text(o.node, "internal-proxy")
+// InternalProxyLink returns the link of [SysCryptoCertValidatorCRL.InternalProxy] with its state.
+func (o SysCryptoCertValidatorCRL) InternalProxyLink() Link[SysInternalProxy] {
+	return linkOf[SysInternalProxy](o.node, "internal-proxy")
+}
+
+// InternalProxy follows the link internal-proxy. internal-proxy.
+func (o SysCryptoCertValidatorCRL) InternalProxy() (SysInternalProxy, error) {
+	return o.InternalProxyLink().Get()
 }
 
 // StrictRevocationCheck returns strict-revocation-check. strict-revocation-check. Default: disabled.
@@ -1603,7 +1608,7 @@ func (o SysCryptoCertValidatorOCSP) CacheErrorTimeout() (int64, error) {
 	return integer(o.node, "cache-error-timeout")
 }
 
-// CacheTimeout returns cache-timeout. cache-timeout. Default: -1.
+// CacheTimeout returns cache-timeout. cache-timeout. Default: indefinite.
 func (o SysCryptoCertValidatorOCSP) CacheTimeout() (Number, error) {
 	return number(o.node, "cache-timeout")
 }
@@ -1697,7 +1702,7 @@ func (o SysCryptoCertValidatorOCSP) SignerKeyPassphrase() (string, error) {
 // StatusAge returns status-age. status-age. Default: 0.
 func (o SysCryptoCertValidatorOCSP) StatusAge() (int64, error) { return integer(o.node, "status-age") }
 
-// StrictRespCertCheck returns strict-resp-cert-check. strict-resp-cert-check. Default: disabled.
+// StrictRespCertCheck returns strict-resp-cert-check. strict-resp-cert-check. Default: enabled.
 func (o SysCryptoCertValidatorOCSP) StrictRespCertCheck() (bool, error) {
 	return flag(o.node, "strict-resp-cert-check")
 }
@@ -1835,7 +1840,7 @@ func (o SysCryptoClient) Enabled() (bool, error) { return flag(o.node, "enabled"
 // Heartbeat returns heartbeat. heartbeat. Default: 30.
 func (o SysCryptoClient) Heartbeat() (int64, error) { return integer(o.node, "heartbeat") }
 
-// MaxRetries returns max-retries. max-retries. Default: 65535.
+// MaxRetries returns max-retries. max-retries. Default: infinite.
 func (o SysCryptoClient) MaxRetries() (Number, error) { return number(o.node, "max-retries") }
 
 // TmPartitionLink returns the link of [SysCryptoClient.TmPartition] with its state.
@@ -3265,7 +3270,7 @@ func (SysDatastor) Kind() string { return KindSysDatastor }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysDatastor) Ref() Ref[SysDatastor] { return Ref[SysDatastor]{o.NativeKey()} }
 
-// CacheSize returns cache-size. cache-size. Default: 0.
+// CacheSize returns cache-size. cache-size. Default: 0. The device sets it.
 func (o SysDatastor) CacheSize() (int64, error) { return integer(o.node, "cache-size") }
 
 // DedupCacheWeight returns dedup-cache-weight. dedup-cache-weight. Default: 10.
@@ -3283,7 +3288,7 @@ func (o SysDatastor) HighWaterMark() (int64, error) { return integer(o.node, "hi
 // LowWaterMark returns low-water-mark. low-water-mark. Default: 80.
 func (o SysDatastor) LowWaterMark() (int64, error) { return integer(o.node, "low-water-mark") }
 
-// StoreSize returns store-size. store-size. Default: 0.
+// StoreSize returns store-size. store-size. Default: 0. The device sets it.
 func (o SysDatastor) StoreSize() (int64, error) { return integer(o.node, "store-size") }
 
 // WebCacheWeight returns web-cache-weight. web-cache-weight. Default: 10.
@@ -6228,7 +6233,7 @@ func (o SysFolder) InheritedTrafficGroup() (SysFolderInheritedTrafficGroup, erro
 	return word[SysFolderInheritedTrafficGroup](o.node, "inherited-traffic-group")
 }
 
-// NoRefCheck returns no-ref-check. no-ref-check.
+// NoRefCheck returns no-ref-check. no-ref-check. Default: false.
 func (o SysFolder) NoRefCheck() (bool, error) { return flag(o.node, "no-ref-check") }
 
 // TrafficGroupLink returns the link of [SysFolder.TrafficGroup] with its state.
@@ -9618,7 +9623,7 @@ func (o SysManagementRoute) Description() (string, error) { return text(o.node, 
 // Gateway returns gateway. gateway.
 func (o SysManagementRoute) Gateway() (model.Address, error) { return address(o.node, "gateway") }
 
-// MTU returns mtu. mtu. Default: 1500.
+// MTU returns mtu. mtu. Default: 0.
 func (o SysManagementRoute) MTU() (int64, error) { return integer(o.node, "mtu") }
 
 // Network returns network. network.
@@ -11578,7 +11583,7 @@ func (o SysSNMPTraps) Host() (string, error) { return text(o.node, "host") }
 // Network returns network. network.
 func (o SysSNMPTraps) Network() (string, error) { return text(o.node, "network") }
 
-// Port returns port. port.
+// Port returns port. port. Default: 162.
 func (o SysSNMPTraps) Port() (int64, error) { return integer(o.node, "port") }
 
 // PrivacyPassword returns privacy-password. privacy-password.
@@ -11837,7 +11842,7 @@ func (o SysSoftwareBlockDeviceHotfix) Build() (string, error) { return text(o.no
 // Checksum returns checksum. checksum.
 func (o SysSoftwareBlockDeviceHotfix) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// DeviceAgent returns device-agent. device-agent. Default: not-a-block-device.
+// DeviceAgent returns device-agent. device-agent. Default: not-a-block-device. The device sets it.
 func (o SysSoftwareBlockDeviceHotfix) DeviceAgent() (string, error) {
 	return text(o.node, "device-agent")
 }
@@ -11902,7 +11907,7 @@ func (o SysSoftwareBlockDeviceImage) BuildDate() (string, error) { return text(o
 // Checksum returns checksum. checksum.
 func (o SysSoftwareBlockDeviceImage) Checksum() (string, error) { return text(o.node, "checksum") }
 
-// DeviceAgent returns device-agent. device-agent. Default: not-a-block-device.
+// DeviceAgent returns device-agent. device-agent. Default: not-a-block-device. The device sets it.
 func (o SysSoftwareBlockDeviceImage) DeviceAgent() (string, error) {
 	return text(o.node, "device-agent")
 }
@@ -13260,7 +13265,7 @@ func (o SysURLDBDownloadSchedule) Description() (string, error) { return text(o.
 // DownloadNow returns download-now. download-now. Default: false.
 func (o SysURLDBDownloadSchedule) DownloadNow() (bool, error) { return flag(o.node, "download-now") }
 
-// EndTime returns end-time. end-time. Default: 10800.
+// EndTime returns end-time. end-time. Default: 3:00.
 func (o SysURLDBDownloadSchedule) EndTime() (string, error) { return text(o.node, "end-time") }
 
 // TmPartitionLink returns the link of [SysURLDBDownloadSchedule.TmPartition] with its state.
@@ -13273,7 +13278,7 @@ func (o SysURLDBDownloadSchedule) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
 }
 
-// StartTime returns start-time. start-time. Default: 3600.
+// StartTime returns start-time. start-time. Default: 1:00.
 func (o SysURLDBDownloadSchedule) StartTime() (string, error) { return text(o.node, "start-time") }
 
 // Status returns status. status. Default: true.

@@ -567,7 +567,7 @@ static inline bigip_got bigip_wom_deduplication_get_description(bigip_wom_dedupl
                                                                 bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
-/** dictionary-size. Default: `128`. */
+/** dictionary-size. Default: `128`. The device sets it. */
 static inline bigip_got bigip_wom_deduplication_get_dictionary_size(bigip_wom_deduplication object,
                                                                     int64_t *value,
                                                                     bigip_error **error) {
@@ -1272,7 +1272,7 @@ bigip_wom_remote_endpoint_get_dedup_codec_text(bigip_wom_remote_endpoint object,
                                                bigip_error **error) {
     return bigip_model_text(object.object, "dedup-codec", value, error);
 }
-/** dedup-codec. Default: `sdd-v2`. */
+/** dedup-codec. Default: `sdd-v2`. The device sets it. */
 static inline bigip_got
 bigip_wom_remote_endpoint_get_dedup_codec(bigip_wom_remote_endpoint object,
                                           bigip_wom_remote_endpoint_dedup_codec *value,

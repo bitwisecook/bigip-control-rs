@@ -160,7 +160,7 @@ val Application.policy: Policy?
 val Application.policyLink: Link<Policy>?
     get() = policyLink().orElse(null)
 
-/** predefined. Default: `no`. */
+/** predefined. Default: `no`. The device sets it. */
 val Application.predefined: String?
     get() = predefined().orElse(null)
 

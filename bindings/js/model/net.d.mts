@@ -91,9 +91,9 @@ export class BwcPolicy extends $kinds.KindObject<
   get description(): string | null;
   /** dynamic. Default: `disabled`. */
   get dynamic(): boolean | null;
-  /** ip-tos. Default: `255`. */
+  /** ip-tos. Default: `pass-through`. */
   get ipTos(): number | "pass-through" | null;
-  /** link-qos. Default: `255`. */
+  /** link-qos. Default: `pass-through`. */
   get linkQos(): number | "pass-through" | null;
   /** log-period. Default: `2048`. */
   get logPeriod(): number | null;
@@ -601,27 +601,27 @@ export class Interface extends $kinds.KindObject<
     | null;
   /** if-alias. */
   get ifAlias(): string | null;
-  /** if-index. Default: `0`. */
+  /** if-index. Default: `0`. The device sets it. */
   get ifIndex(): number | null;
   /** lldp-admin. Default: `txonly`. */
   get lldpAdmin(): $kinds.Word<"disable" | "rxonly" | "txonly" | "txrx"> | null;
   /** lldp-tlvmap. Default: `130943`. */
   get lldpTlvmap(): number | null;
-  /** mac-address. */
+  /** mac-address. The device sets it. */
   get macAddress(): string | null;
   /** media. Default: `none`. */
   get media(): $kinds.Word<"auto" | "no-phy"> | null;
-  /** media-active. Default: `none`. */
+  /** media-active. Default: `none`. The device sets it. */
   get mediaActive(): string | null;
   /** media-fixed. Default: `auto`. */
   get mediaFixed(): $kinds.Word<"auto" | "no-phy"> | null;
-  /** media-max. Default: `none`. */
+  /** media-max. Default: `none`. The device sets it. */
   get mediaMax(): string | null;
   /** media-sfp. Default: `auto`. */
   get mediaSfp(): $kinds.Word<"auto" | "no-phy"> | null;
   /** module-description. */
   get moduleDescription(): string | null;
-  /** mtu. Default: `1500`. */
+  /** mtu. Default: `1500`. The device sets it. */
   get mtu(): number | null;
   /** port-fwd-mode. Default: `l3`. */
   get portFwdMode(): $kinds.Word<"l3" | "passive" | "virtual-wire"> | null;
@@ -1971,7 +1971,7 @@ export class RouterAdvertisement extends $kinds.KindObject<
   get reachableTime(): number | null;
   /** retransmit-timer. Default: `0`. */
   get retransmitTimer(): number | null;
-  /** router-lifetime. Default: `65535`. */
+  /** router-lifetime. Default: `default`. */
   get routerLifetime(): number | "default" | null;
   /** unmanaged. Default: `false`. */
   get unmanaged(): boolean | null;
@@ -2056,10 +2056,10 @@ export class RoutingAccessListEntry extends $kinds.KindObject<
   /** The object that has this part. */
   get parent(): RoutingAccessList;
   /** action. */
-  get action(): string | null;
+  get action(): $kinds.Word<"deny" | "permit"> | null;
   /** destination. */
   get destination(): string | null;
-  /** exact-match. */
+  /** exact-match. Default: `disabled`. */
   get exactMatch(): boolean | null;
   /** source. */
   get source(): string | null;
@@ -2102,7 +2102,7 @@ export class RoutingAsPathEntry extends $kinds.KindObject<
   /** The object that has this part. */
   get parent(): RoutingAsPath;
   /** action. */
-  get action(): $kinds.Word<"permit"> | null;
+  get action(): $kinds.Word<"deny" | "permit"> | null;
   /** regex. */
   get regex(): string | null;
 }
@@ -2151,11 +2151,11 @@ export class RoutingBfdMultihopPeer extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** The object that has this part. */
   get parent(): RoutingBfd;
-  /** interval. */
+  /** interval. Default: `50`. */
   get interval(): string | null;
-  /** minrx. */
+  /** minrx. Default: `50`. */
   get minrx(): string | null;
-  /** multiplier. */
+  /** multiplier. Default: `10`. */
   get multiplier(): string | null;
 }
 
@@ -2171,13 +2171,13 @@ export class RoutingBfdVlan extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** The object that has this part. */
   get parent(): RoutingBfd;
-  /** enabled. */
+  /** enabled. Default: `true`. */
   get enabled(): boolean | null;
-  /** interval. */
+  /** interval. Default: `50`. */
   get interval(): string | null;
-  /** minrx. */
+  /** minrx. Default: `50`. */
   get minrx(): string | null;
-  /** multiplier. */
+  /** multiplier. Default: `10`. */
   get multiplier(): string | null;
 }
 
@@ -2267,7 +2267,7 @@ export class RoutingBgpDistance extends $kinds.KindObject<
   get accessList(): RoutingAccessList | null;
   /** The full path that `accessList` gives, also if the load did not read the object. */
   get accessListName(): string | null;
-  /** distance. */
+  /** distance. Default: `1`. */
   get distance(): number | null;
 }
 
@@ -2285,43 +2285,43 @@ export class RoutingBgpNeighbor extends $kinds.KindObject<
   get parent(): RoutingBgp;
   /** advertisement-interval. */
   get advertisementInterval(): number | null;
-  /** allow-infinite-hold-time. */
+  /** allow-infinite-hold-time. Default: `enabled`. */
   get allowInfiniteHoldTime(): boolean | null;
   /** as-origination-interval. */
   get asOriginationInterval(): number | null;
   /** collide-established. */
   get collideEstablished(): boolean | null;
-  /** connect-timer. */
+  /** connect-timer. Default: `0`. */
   get connectTimer(): number | null;
   /** description. */
   get description(): string | null;
-  /** ebgp-multihop. */
+  /** ebgp-multihop. Default: `1`. */
   get ebgpMultihop(): number | null;
-  /** enabled. */
+  /** enabled. Default: `true`. */
   get enabled(): boolean | null;
-  /** enforce-multihop. */
+  /** enforce-multihop. Default: `disabled`. */
   get enforceMultihop(): boolean | null;
   /** fall-over. */
-  get fallOver(): string | null;
-  /** hold-time. */
+  get fallOver(): $kinds.Word<"bfd" | "bfd-multihop"> | null;
+  /** hold-time. Default: `90`. */
   get holdTime(): number | null;
-  /** keep-alive. */
+  /** keep-alive. Default: `30`. */
   get keepAlive(): number | null;
   /** local-as. */
   get localAs(): number | null;
-  /** passive. */
+  /** passive. Default: `disabled`. */
   get passive(): boolean | null;
   /** peer-group. */
   get peerGroup(): string | null;
-  /** port. */
+  /** port. Default: `179`. */
   get port(): number | null;
   /** remote-as. */
   get remoteAs(): number | null;
-  /** restart-time. */
+  /** restart-time. Default: `1`. */
   get restartTime(): number | null;
   /** update-source. */
   get updateSource(): string | null;
-  /** version. */
+  /** version. Default: `4`. */
   get version(): number | null;
   /** vlan. */
   get vlan(): Vlan | null;
@@ -2363,41 +2363,41 @@ export class RoutingBgpPeerGroup extends $kinds.KindObject<
   get parent(): RoutingBgp;
   /** advertisement-interval. */
   get advertisementInterval(): number | null;
-  /** allow-infinite-hold-time. */
+  /** allow-infinite-hold-time. Default: `enabled`. */
   get allowInfiniteHoldTime(): boolean | null;
   /** as-origination-interval. */
   get asOriginationInterval(): number | null;
   /** collide-established. */
   get collideEstablished(): boolean | null;
-  /** connect-timer. */
+  /** connect-timer. Default: `0`. */
   get connectTimer(): number | null;
   /** description. */
   get description(): string | null;
-  /** ebgp-multihop. */
+  /** ebgp-multihop. Default: `1`. */
   get ebgpMultihop(): number | null;
-  /** enabled. */
+  /** enabled. Default: `true`. */
   get enabled(): boolean | null;
-  /** enforce-multihop. */
+  /** enforce-multihop. Default: `disabled`. */
   get enforceMultihop(): boolean | null;
   /** fall-over. */
   get fallOver(): $kinds.Word<"bfd" | "bfd-multihop"> | null;
-  /** hold-time. */
+  /** hold-time. Default: `90`. */
   get holdTime(): number | null;
-  /** keep-alive. */
+  /** keep-alive. Default: `30`. */
   get keepAlive(): number | null;
   /** local-as. */
   get localAs(): number | null;
-  /** passive. */
+  /** passive. Default: `disabled`. */
   get passive(): boolean | null;
-  /** port. */
+  /** port. Default: `179`. */
   get port(): number | null;
   /** remote-as. */
   get remoteAs(): number | null;
-  /** restart-time. */
+  /** restart-time. Default: `1`. */
   get restartTime(): number | null;
   /** update-source. */
   get updateSource(): string | null;
-  /** version. */
+  /** version. Default: `4`. */
   get version(): number | null;
 }
 
@@ -2440,7 +2440,9 @@ export class RoutingCommunityListEntry extends $kinds.KindObject<
   /** The object that has this part. */
   get parent(): RoutingCommunityList;
   /** action. */
-  get action(): string | null;
+  get action(): $kinds.Word<"deny" | "permit"> | null;
+  /** community. */
+  get community(): readonly string[] | null;
   /** regex. */
   get regex(): string | null;
 }
@@ -2542,7 +2544,7 @@ export class RoutingExtcommunityListEntry extends $kinds.KindObject<
   /** The object that has this part. */
   get parent(): RoutingExtcommunityList;
   /** action. */
-  get action(): string | null;
+  get action(): $kinds.Word<"deny" | "permit"> | null;
   /** regex. */
   get regex(): string | null;
   /** rt. */
@@ -2588,7 +2590,7 @@ export class RoutingPrefixListEntry extends $kinds.KindObject<
   /** The object that has this part. */
   get parent(): RoutingPrefixList;
   /** action. */
-  get action(): string | null;
+  get action(): $kinds.Word<"deny" | "permit"> | null;
   /** prefix. */
   get prefix(): string | null;
   /** prefix-len-range. */
@@ -2666,7 +2668,7 @@ export class RoutingRouteMapEntry extends $kinds.KindObject<
   /** The object that has this part. */
   get parent(): RoutingRouteMap;
   /** action. */
-  get action(): string | null;
+  get action(): $kinds.Word<"deny" | "permit"> | null;
 }
 
 /**
@@ -2701,7 +2703,7 @@ export class Self extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
-  /** floating. */
+  /** floating. The device sets it. */
   get floating(): $kinds.Word<"disabled"> | null;
   /** fw-enforced-policy. */
   get fwEnforcedPolicy(): $security.FirewallPolicy | null;
@@ -2711,7 +2713,7 @@ export class Self extends $kinds.KindObject<
   get fwStagedPolicy(): $security.FirewallPolicy | null;
   /** The full path that `fwStagedPolicy` gives, also if the load did not read the object. */
   get fwStagedPolicyName(): string | null;
-  /** inherited-traffic-group. */
+  /** inherited-traffic-group. The device sets it. */
   get inheritedTrafficGroup(): $kinds.Word<"false"> | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
@@ -2725,7 +2727,7 @@ export class Self extends $kinds.KindObject<
   get trafficGroup(): $cm.TrafficGroup | null;
   /** The full path that `trafficGroup` gives, also if the load did not read the object. */
   get trafficGroupName(): string | null;
-  /** unit. */
+  /** unit. The device sets it. */
   get unit(): number | null;
   /** vlan. */
   get vlan(): TunnelsTunnel | Vlan | VlanGroup | null;
@@ -3143,7 +3145,7 @@ export class Trunk extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** bandwidth. Default: `0`. */
   get bandwidth(): number | null;
-  /** cfg-mbr-count. Default: `0`. */
+  /** cfg-mbr-count. Default: `0`. The device sets it. */
   get cfgMbrCount(): number | null;
   /** description. */
   get description(): string | null;
@@ -3151,7 +3153,7 @@ export class Trunk extends $kinds.KindObject<
   get distributionHash():
     | $kinds.Word<"dst-mac" | "src-dst-ipport" | "src-dst-mac">
     | null;
-  /** id. Default: `65535`. */
+  /** id. Default: `65535`. The device sets it. */
   get id(): number | null;
   /** lacp. Default: `disabled`. */
   get lacp(): boolean | null;
@@ -3163,7 +3165,7 @@ export class Trunk extends $kinds.KindObject<
   get linkSelectPolicy(): $kinds.Word<"auto" | "maximum-bandwidth"> | null;
   /** mac-address. */
   get macAddress(): string | null;
-  /** media. Default: `none`. */
+  /** media. Default: `none`. The device sets it. */
   get media(): string | null;
   /** qinq-ethertype. Default: `0x8100`. */
   get qinqEthertype(): string | null;
@@ -3173,7 +3175,7 @@ export class Trunk extends $kinds.KindObject<
   get stpReset(): boolean | null;
   /** type. Default: `normal`. */
   get type(): string | null;
-  /** working-mbr-count. Default: `0`. */
+  /** working-mbr-count. Default: `0`. The device sets it. */
   get workingMbrCount(): number | null;
   /** interfaces. */
   get interfaces(): $kinds.Links<Interface>;
@@ -3557,11 +3559,11 @@ export class TunnelsTunnel extends $kinds.KindObject<
   get description(): string | null;
   /** idle-timeout. Default: `300`. */
   get idleTimeout(): number | null;
-  /** if-index. Default: `0`. */
+  /** if-index. Default: `0`. The device sets it. */
   get ifIndex(): number | null;
   /** key. Default: `0`. */
   get key(): number | null;
-  /** local-address. */
+  /** local-address. Default: `any6`. */
   get localAddress(): $kinds.Word<"any6"> | null;
   /** mode. Default: `bidirectional`. */
   get mode(): $kinds.Word<"bidirectional" | "inbound" | "outbound"> | null;
@@ -3575,11 +3577,11 @@ export class TunnelsTunnel extends $kinds.KindObject<
   get profile(): TunnelsTunnelProfileTarget | null;
   /** The full path that `profile` gives, also if the load did not read the object. */
   get profileName(): string | null;
-  /** remote-address. */
+  /** remote-address. Default: `any6`. */
   get remoteAddress(): $kinds.Word<"any6"> | null;
-  /** secondary-address. */
+  /** secondary-address. Default: `any6`. */
   get secondaryAddress(): $kinds.Word<"any6"> | null;
-  /** tos. Default: `65535`. */
+  /** tos. Default: `preserve`. */
   get tos(): number | "preserve" | null;
   /** traffic-group. */
   get trafficGroup(): $cm.TrafficGroup | null;
@@ -3601,11 +3603,9 @@ export interface TunnelsTunnelFields {
   description?: string;
   /** idle-timeout. Default: `300`. */
   idleTimeout?: number | bigint;
-  /** if-index. Default: `0`. */
-  ifIndex?: number | bigint;
   /** key. Default: `0`. */
   key?: number | bigint;
-  /** local-address. */
+  /** local-address. Default: `any6`. */
   localAddress?: $kinds.Word<"any6">;
   /** mode. Default: `bidirectional`. */
   mode?: "bidirectional" | "inbound" | "outbound";
@@ -3615,11 +3615,11 @@ export interface TunnelsTunnelFields {
   tmPartition?: $kinds.LinkInput<"auth/partition">;
   /** profile. */
   profile?: $kinds.LinkInput<TunnelsTunnelProfileTarget["kind"]>;
-  /** remote-address. */
+  /** remote-address. Default: `any6`. */
   remoteAddress?: $kinds.Word<"any6">;
-  /** secondary-address. */
+  /** secondary-address. Default: `any6`. */
   secondaryAddress?: $kinds.Word<"any6">;
-  /** tos. Default: `65535`. */
+  /** tos. Default: `preserve`. */
   tos?: number | bigint | "preserve";
   /** traffic-group. */
   trafficGroup?: $kinds.LinkInput<"cm/traffic-group">;
@@ -3780,7 +3780,7 @@ export class Vlan extends $kinds.KindObject<
   get failsafeTimeout(): number | null;
   /** hardware-syncookie. Default: `disabled`. */
   get hardwareSyncookie(): boolean | null;
-  /** if-index. Default: `0`. */
+  /** if-index. Default: `0`. The device sets it. */
   get ifIndex(): number | null;
   /** learning. Default: `enable-forward`. */
   get learning():
@@ -3806,7 +3806,7 @@ export class Vlan extends $kinds.KindObject<
   get dagAdjustment():
     | $kinds.Word<"none" | "bit-roll" | "xor-5mid-xor-5low" | "nibble-roll">
     | null;
-  /** fwd-mode. */
+  /** fwd-mode. The device sets it. */
   get fwdMode(): $kinds.Word<"l3" | "passive" | "virtual-wire" | "none"> | null;
   /** ipv6-prefix-len. Default: `128`. */
   get ipv6PrefixLen(): number | null;
@@ -3850,7 +3850,7 @@ export class VlanGroup extends $kinds.KindObject<
   get bridgeTraffic(): boolean | null;
   /** description. */
   get description(): string | null;
-  /** if-index. Default: `0`. */
+  /** if-index. Default: `0`. The device sets it. */
   get ifIndex(): number | null;
   /** migration-keepalive. Default: `disabled`. */
   get migrationKeepalive(): boolean | null;

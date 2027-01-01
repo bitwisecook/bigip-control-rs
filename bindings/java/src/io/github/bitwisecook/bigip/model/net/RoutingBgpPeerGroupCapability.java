@@ -38,7 +38,7 @@ public final class RoutingBgpPeerGroupCapability extends TypedObject
     }
 
     /**
-     * dynamic.
+     * dynamic. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -49,7 +49,7 @@ public final class RoutingBgpPeerGroupCapability extends TypedObject
     }
 
     /**
-     * route-refresh.
+     * route-refresh. Default: <code>enabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

@@ -770,7 +770,9 @@ export class CryptoCertValidatorCrl extends $kinds.KindObject<
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
   /** internal-proxy. */
-  get internalProxy(): string | null;
+  get internalProxy(): InternalProxy | null;
+  /** The full path that `internalProxy` gives, also if the load did not read the object. */
+  get internalProxyName(): string | null;
   /** strict-revocation-check. Default: `disabled`. */
   get strictRevocationCheck(): boolean | null;
 }
@@ -791,7 +793,7 @@ export class CryptoCertValidatorOcsp extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** cache-error-timeout. Default: `3600`. */
   get cacheErrorTimeout(): number | null;
-  /** cache-timeout. Default: `-1`. */
+  /** cache-timeout. Default: `indefinite`. */
   get cacheTimeout(): number | "indefinite" | null;
   /** clock-skew. Default: `300`. */
   get clockSkew(): number | null;
@@ -835,7 +837,7 @@ export class CryptoCertValidatorOcsp extends $kinds.KindObject<
   get signerKeyPassphrase(): never;
   /** status-age. Default: `0`. */
   get statusAge(): number | null;
-  /** strict-resp-cert-check. Default: `disabled`. */
+  /** strict-resp-cert-check. Default: `enabled`. */
   get strictRespCertCheck(): boolean | null;
   /** timeout. Default: `8`. */
   get timeout(): number | "indefinite" | null;
@@ -899,7 +901,7 @@ export class CryptoClient extends $kinds.KindObject<
   get enabled(): boolean | null;
   /** heartbeat. Default: `30`. */
   get heartbeat(): number | null;
-  /** max-retries. Default: `65535`. */
+  /** max-retries. Default: `infinite`. */
   get maxRetries(): number | "infinite" | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
@@ -1493,7 +1495,7 @@ export class Datastor extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/datastor";
   static readonly ACCESS: "read";
-  /** cache-size. Default: `0`. */
+  /** cache-size. Default: `0`. The device sets it. */
   get cacheSize(): number | null;
   /** dedup-cache-weight. Default: `10`. */
   get dedupCacheWeight(): number | null;
@@ -1505,7 +1507,7 @@ export class Datastor extends $kinds.KindObject<
   get highWaterMark(): number | null;
   /** low-water-mark. Default: `80`. */
   get lowWaterMark(): number | null;
-  /** store-size. Default: `0`. */
+  /** store-size. Default: `0`. The device sets it. */
   get storeSize(): number | null;
   /** web-cache-weight. Default: `10`. */
   get webCacheWeight(): number | null;
@@ -3119,7 +3121,7 @@ export class Folder extends $kinds.KindObject<
   get inheritedDevicegroup(): $kinds.Word<"false" | "true"> | null;
   /** inherited-traffic-group. Default: `false`. */
   get inheritedTrafficGroup(): $kinds.Word<"false" | "true"> | null;
-  /** no-ref-check. */
+  /** no-ref-check. Default: `false`. */
   get noRefCheck(): boolean | null;
   /** traffic-group. Default: `default`. */
   get trafficGroup(): $cm.TrafficGroup | "default" | "non-default" | null;
@@ -4724,7 +4726,7 @@ export class ManagementRoute extends $kinds.KindObject<
   get description(): string | null;
   /** gateway. */
   get gateway(): string | null;
-  /** mtu. Default: `1500`. */
+  /** mtu. Default: `0`. */
   get mtu(): number | null;
   /** network. */
   get network(): string | null;
@@ -5558,7 +5560,7 @@ export class SnmpTraps extends $kinds.KindObject<
   get host(): string | null;
   /** network. */
   get network(): string | null;
-  /** port. */
+  /** port. Default: `162`. */
   get port(): number | null;
   /**
    * privacy-password.
@@ -5656,7 +5658,7 @@ export class SoftwareBlockDeviceHotfix extends $kinds.KindObject<
   get build(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** device-agent. Default: `not-a-block-device`. */
+  /** device-agent. Default: `not-a-block-device`. The device sets it. */
   get deviceAgent(): string | null;
   /** id. */
   get id(): string | null;
@@ -5694,7 +5696,7 @@ export class SoftwareBlockDeviceImage extends $kinds.KindObject<
   get buildDate(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** device-agent. Default: `not-a-block-device`. */
+  /** device-agent. Default: `not-a-block-device`. The device sets it. */
   get deviceAgent(): string | null;
   /** file-size. */
   get fileSize(): string | null;
@@ -6383,13 +6385,13 @@ export class UrlDbDownloadSchedule extends $kinds.KindObject<
   get description(): string | null;
   /** download-now. Default: `false`. */
   get downloadNow(): boolean | null;
-  /** end-time. Default: `10800`. */
+  /** end-time. Default: `3:00`. */
   get endTime(): string | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
-  /** start-time. Default: `3600`. */
+  /** start-time. Default: `1:00`. */
   get startTime(): string | null;
   /** status. Default: `true`. */
   get status(): boolean | null;

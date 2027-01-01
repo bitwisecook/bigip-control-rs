@@ -944,7 +944,7 @@ export class Do extends $documents.DocumentObject {
   get targetTokens(): ReadonlyMap<string, string> | string | null;
   get targetUsername(): string | null;
   /**
-   * The objects of the document as a view, for `ltm.Virtual.allIn(view)` for example. It has no device.
+   * The objects of the document as a view, for `view.all(ltm.Virtual)` for example. It has no device.
    * The document can have more objects than this view: one of an unknown kind is not in it.
    */
   get view(): $documents.View;
@@ -1133,7 +1133,7 @@ export class Device extends $documents.DocumentObject {
   >;
   get webhook(): string | null;
   /**
-   * The objects of the document as a view, for `ltm.Virtual.allIn(view)` for example. It has no device.
+   * The objects of the document as a view, for `view.all(ltm.Virtual)` for example. It has no device.
    * The document can have more objects than this view: one of an unknown kind is not in it.
    */
   get view(): $documents.View;
@@ -6011,6 +6011,7 @@ export type GslbServerVirtualServersMonitorsDevice =
   | $gtm.MonitorBigip
   | $gtm.MonitorBigipLink
   | $gtm.MonitorExternal
+  | $gtm.MonitorExternalUserDefined
   | $gtm.MonitorFirepass
   | $gtm.MonitorFtp
   | $gtm.MonitorGatewayIcmp

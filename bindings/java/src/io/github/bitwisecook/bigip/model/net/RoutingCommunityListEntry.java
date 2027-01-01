@@ -10,7 +10,10 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -44,8 +47,19 @@ public final class RoutingCommunityListEntry extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> action() {
-        return readText("action");
+    public Optional<ValueOrText<Action>> action() {
+        return readOpenWord("action", Action.values());
+    }
+
+    /**
+     * community.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> community() {
+        return readList("community", text -> text);
     }
 
     /**
@@ -57,5 +71,25 @@ public final class RoutingCommunityListEntry extends TypedObject
      */
     public Optional<String> regex() {
         return readText("regex");
+    }
+
+    /** The words of <code>action</code>. */
+    public enum Action implements Word {
+        /** <code>deny</code>. */
+        DENY("deny"),
+        /** <code>permit</code>. */
+        PERMIT("permit"),
+        ;
+
+        private final String text;
+
+        Action(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

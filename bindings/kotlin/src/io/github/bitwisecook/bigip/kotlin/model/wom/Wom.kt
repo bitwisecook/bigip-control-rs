@@ -70,7 +70,7 @@ val Deduplication.codec: Deduplication.Codec?
 val Deduplication.description: String?
     get() = description().orElse(null)
 
-/** dictionary-size. Default: `128`. */
+/** dictionary-size. Default: `128`. The device sets it. */
 val Deduplication.dictionarySize: Long?
     get() = dictionarySize().orNull()
 
@@ -363,7 +363,7 @@ val RemoteEndpoint.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.Ap
 val RemoteEndpoint.dedupAction: RemoteEndpoint.DedupAction?
     get() = dedupAction().orElse(null)
 
-/** dedup-codec. Default: `sdd-v2`. */
+/** dedup-codec. Default: `sdd-v2`. The device sets it. */
 val RemoteEndpoint.dedupCodec: ValueOrText<RemoteEndpoint.DedupCodec>?
     get() = dedupCodec().orElse(null)
 

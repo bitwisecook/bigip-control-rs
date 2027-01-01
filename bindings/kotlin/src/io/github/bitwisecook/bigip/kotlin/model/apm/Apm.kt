@@ -226,6 +226,7 @@ import io.github.bitwisecook.bigip.model.apm.PolicyCustomizationLanguages
 import io.github.bitwisecook.bigip.model.apm.PolicyCustomizationSource
 import io.github.bitwisecook.bigip.model.apm.PolicyImageFile
 import io.github.bitwisecook.bigip.model.apm.PolicyPolicyItem
+import io.github.bitwisecook.bigip.model.apm.PolicyPolicyItemAgent
 import io.github.bitwisecook.bigip.model.apm.PolicyPolicyItemEdit
 import io.github.bitwisecook.bigip.model.apm.PolicyPolicyItemRule
 import io.github.bitwisecook.bigip.model.apm.PolicyPsyncData
@@ -463,7 +464,7 @@ val AaaActiveDirectoryDomainController.appServiceLink:
     Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
     get() = appServiceLink().orElse(null)
 
-/** ip. */
+/** ip. Default: `any6`. */
 val AaaActiveDirectoryDomainController.ip: Address?
     get() = ip().orElse(null)
 
@@ -1898,11 +1899,11 @@ val AaaRadius.mode: AaaRadius.Mode?
 val AaaRadius.nasIdentifier: String?
     get() = nasIdentifier().orElse(null)
 
-/** nas-ip-address. */
+/** nas-ip-address. Default: `any6`. */
 val AaaRadius.nasIpAddress: Address?
     get() = nasIpAddress().orElse(null)
 
-/** nas-ipv6-address. */
+/** nas-ipv6-address. Default: `any6`. */
 val AaaRadius.nasIpv6Address: Address?
     get() = nasIpv6Address().orElse(null)
 
@@ -2252,11 +2253,11 @@ val AaaSamlIdpConnector.appServiceLink:
     Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
     get() = appServiceLink().orElse(null)
 
-/** artifact-resolution-service-addr. */
+/** artifact-resolution-service-addr. Default: `any6`. */
 val AaaSamlIdpConnector.artifactResolutionServiceAddr: Address?
     get() = artifactResolutionServiceAddr().orElse(null)
 
-/** artifact-resolution-service-port. */
+/** artifact-resolution-service-port. Default: `0`. */
 val AaaSamlIdpConnector.artifactResolutionServicePort: Long?
     get() = artifactResolutionServicePort().orNull()
 
@@ -2353,8 +2354,8 @@ val AaaSamlIdpConnector.serversslProfileNameLink:
 val AaaSamlIdpConnector.signArtifactResolutionRq: Boolean?
     get() = signArtifactResolutionRq().orElse(null)
 
-/** signature-type. Default: `rsa-sha1`. */
-val AaaSamlIdpConnector.signatureType: ValueOrText<AaaSamlIdpConnector.SignatureType>?
+/** signature-type. Default: `rsa-sha256`. */
+val AaaSamlIdpConnector.signatureType: String?
     get() = signatureType().orElse(null)
 
 /** single-logout-binding. Default: `http-post`. */
@@ -5315,6 +5316,10 @@ val PolicyAgentApiRateLimitingRateLimitingConfig.rateLimitingConfigLink:
     Link<io.github.bitwisecook.bigip.model.apiprotection.RateLimitingConfig>?
     get() = rateLimitingConfigLink().orElse(null)
 
+/** weight. Default: `1`. */
+val PolicyAgentApiRateLimitingRateLimitingConfig.weight: Long?
+    get() = weight().orNull()
+
 /** app-service. */
 val PolicyAgentApiServerSelection.appService:
     io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -6377,7 +6382,7 @@ val PolicyAgentKerberos.tmPartition: io.github.bitwisecook.bigip.model.auth.Part
 val PolicyAgentKerberos.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
     get() = tmPartitionLink().orElse(null)
 
-/** request-based-auth. Default: `true`. */
+/** request-based-auth. Default: `false`. */
 val PolicyAgentKerberos.requestBasedAuth: Boolean?
     get() = requestBasedAuth().orElse(null)
 
@@ -6393,7 +6398,7 @@ val PolicyAgentKerberos.serverLink: Link<AaaKerberos>?
 val PolicyAgentKerberos.extractGroupSids: Boolean?
     get() = extractGroupSids().orElse(null)
 
-/** group-sids-sess-var. */
+/** group-sids-sess-var. Default: `session.kerberos.last.groupsids`. */
 val PolicyAgentKerberos.groupSidsSessVar: String?
     get() = groupSidsSessVar().orElse(null)
 
@@ -7656,17 +7661,13 @@ val PolicyImageFile.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth.U
 val PolicyPolicyItem.caption: String?
     get() = caption().orElse(null)
 
-/** Colour. Default: `1`. */
+/** Colour. Default: `0`. */
 val PolicyPolicyItem.color: Long?
     get() = color().orNull()
 
-/** Item type. Default: `action`. */
+/** Item type. Default: `entry`. */
 val PolicyPolicyItem.itemType: ValueOrText<PolicyPolicyItem.ItemType>?
     get() = itemType().orElse(null)
-
-/** Agents. */
-val PolicyPolicyItem.agents: Links<BigipObject>
-    get() = agents()
 
 /** app-service. */
 val PolicyPolicyItem.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -7696,6 +7697,10 @@ val PolicyPolicyItem.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.aut
 val PolicyPolicyItem.rules: List<PolicyPolicyItemRule>
     get() = rules()
 
+/** agents. */
+val PolicyPolicyItem.agents: Map<String, PolicyPolicyItemAgent>
+    get() = agents()
+
 /**
  * Edits a `apm/policy/policy-item` in this transaction, in a block or with the edit that it
  * returns. No I/O.
@@ -7712,25 +7717,18 @@ var PolicyPolicyItemEdit.caption: String
         setCaption(value)
     }
 
-/** Colour. Default: `1`. */
+/** Colour. Default: `0`. */
 var PolicyPolicyItemEdit.color: Long
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("color")
     set(value) {
         setColor(value)
     }
 
-/** Item type. Default: `action`. */
+/** Item type. Default: `entry`. */
 var PolicyPolicyItemEdit.itemType: ValueOrText<PolicyPolicyItem.ItemType>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("item-type")
     set(value) {
         setItemType(value)
-    }
-
-/** Agents. */
-var PolicyPolicyItemEdit.agents: List<Target>
-    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("agents")
-    set(value) {
-        setAgents(value)
     }
 
 /** app-service. */
@@ -7760,6 +7758,10 @@ var PolicyPolicyItemEdit.tmPartition: Named<io.github.bitwisecook.bigip.model.au
     set(value) {
         setTmPartition(value)
     }
+
+/** type. Default: `ending-section`. */
+val PolicyPolicyItemAgent.type: ValueOrText<PolicyPolicyItemAgent.Type>?
+    get() = type().orElse(null)
 
 /** caption. */
 val PolicyPolicyItemRule.caption: String?
@@ -8769,38 +8771,38 @@ val ProfileConnectivityClientPolicy.oauth: ProfileConnectivityClientPolicyOauth?
 val ProfileConnectivityClientPolicy.servers: ProfileConnectivityClientPolicyServers?
     get() = servers().orElse(null)
 
-/** device-lock-complexity. */
+/** device-lock-complexity. Default: `medium`. */
 val ProfileConnectivityClientPolicyAndroidEc.deviceLockComplexity:
     ProfileConnectivityClientPolicyAndroidEc.DeviceLockComplexity?
     get() = deviceLockComplexity().orElse(null)
 
-/** device-lock-method. */
+/** device-lock-method. Default: `numeric`. */
 val ProfileConnectivityClientPolicyAndroidEc.deviceLockMethod:
     ProfileConnectivityClientPolicyAndroidEc.DeviceLockMethod?
     get() = deviceLockMethod().orElse(null)
 
-/** enable-mobilesafe. */
+/** enable-mobilesafe. Default: `false`. */
 val ProfileConnectivityClientPolicyAndroidEc.enableMobilesafe: Boolean?
     get() = enableMobilesafe().orElse(null)
 
-/** enforce-device-lock. */
+/** enforce-device-lock. Default: `true`. */
 val ProfileConnectivityClientPolicyAndroidEc.enforceDeviceLock: Boolean?
     get() = enforceDeviceLock().orElse(null)
 
-/** enforce-logon-mode. */
+/** enforce-logon-mode. Default: `false`. */
 val ProfileConnectivityClientPolicyAndroidEc.enforceLogonMode: Boolean?
     get() = enforceLogonMode().orElse(null)
 
-/** logon-mode. */
+/** logon-mode. Default: `native`. */
 val ProfileConnectivityClientPolicyAndroidEc.logonMode:
     ProfileConnectivityClientPolicyAndroidEc.LogonMode?
     get() = logonMode().orElse(null)
 
-/** max-inactivity-time. */
+/** max-inactivity-time. Default: `5`. */
 val ProfileConnectivityClientPolicyAndroidEc.maxInactivityTime: Long?
     get() = maxInactivityTime().orNull()
 
-/** min-passcode-length. */
+/** min-passcode-length. Default: `4`. */
 val ProfileConnectivityClientPolicyAndroidEc.minPasscodeLength: Long?
     get() = minPasscodeLength().orNull()
 
@@ -8808,50 +8810,50 @@ val ProfileConnectivityClientPolicyAndroidEc.minPasscodeLength: Long?
 val ProfileConnectivityClientPolicyAndroidEc.mobilesafeServer: String?
     get() = mobilesafeServer().orElse(null)
 
-/** require-device-auth. */
+/** require-device-auth. Default: `false`. */
 val ProfileConnectivityClientPolicyAndroidEc.requireDeviceAuth: Boolean?
     get() = requireDeviceAuth().orElse(null)
 
-/** save-password. */
+/** save-password. Default: `false`. */
 val ProfileConnectivityClientPolicyAndroidEc.savePassword: Boolean?
     get() = savePassword().orElse(null)
 
-/** save-password-method. */
+/** save-password-method. Default: `disk`. */
 val ProfileConnectivityClientPolicyAndroidEc.savePasswordMethod:
     ProfileConnectivityClientPolicyAndroidEc.SavePasswordMethod?
     get() = savePasswordMethod().orElse(null)
 
-/** save-password-timeout. */
+/** save-password-timeout. Default: `240`. */
 val ProfileConnectivityClientPolicyAndroidEc.savePasswordTimeout: Long?
     get() = savePasswordTimeout().orNull()
 
-/** device-lock-method. */
+/** device-lock-method. Default: `numeric`. */
 val ProfileConnectivityClientPolicyAndroidEp.deviceLockMethod:
     ProfileConnectivityClientPolicyAndroidEp.DeviceLockMethod?
     get() = deviceLockMethod().orElse(null)
 
-/** enable-mobilesafe. */
+/** enable-mobilesafe. Default: `false`. */
 val ProfileConnectivityClientPolicyAndroidEp.enableMobilesafe: Boolean?
     get() = enableMobilesafe().orElse(null)
 
-/** enforce-device-lock. */
+/** enforce-device-lock. Default: `true`. */
 val ProfileConnectivityClientPolicyAndroidEp.enforceDeviceLock: Boolean?
     get() = enforceDeviceLock().orElse(null)
 
-/** enforce-logon-mode. */
+/** enforce-logon-mode. Default: `false`. */
 val ProfileConnectivityClientPolicyAndroidEp.enforceLogonMode: Boolean?
     get() = enforceLogonMode().orElse(null)
 
-/** logon-mode. */
+/** logon-mode. Default: `native`. */
 val ProfileConnectivityClientPolicyAndroidEp.logonMode:
     ProfileConnectivityClientPolicyAndroidEp.LogonMode?
     get() = logonMode().orElse(null)
 
-/** max-inactivity-time. */
+/** max-inactivity-time. Default: `5`. */
 val ProfileConnectivityClientPolicyAndroidEp.maxInactivityTime: Long?
     get() = maxInactivityTime().orNull()
 
-/** min-passcode-length. */
+/** min-passcode-length. Default: `4`. */
 val ProfileConnectivityClientPolicyAndroidEp.minPasscodeLength: Long?
     get() = minPasscodeLength().orNull()
 
@@ -8859,42 +8861,42 @@ val ProfileConnectivityClientPolicyAndroidEp.minPasscodeLength: Long?
 val ProfileConnectivityClientPolicyAndroidEp.mobilesafeServer: String?
     get() = mobilesafeServer().orElse(null)
 
-/** save-password. */
+/** save-password. Default: `false`. */
 val ProfileConnectivityClientPolicyAndroidEp.savePassword: Boolean?
     get() = savePassword().orElse(null)
 
-/** save-password-method. */
+/** save-password-method. Default: `disk`. */
 val ProfileConnectivityClientPolicyAndroidEp.savePasswordMethod:
     ProfileConnectivityClientPolicyAndroidEp.SavePasswordMethod?
     get() = savePasswordMethod().orElse(null)
 
-/** save-password-timeout. */
+/** save-password-timeout. Default: `240`. */
 val ProfileConnectivityClientPolicyAndroidEp.savePasswordTimeout: Long?
     get() = savePasswordTimeout().orNull()
 
-/** enforce-logon-mode. */
+/** enforce-logon-mode. Default: `false`. */
 val ProfileConnectivityClientPolicyChromeosEc.enforceLogonMode: Boolean?
     get() = enforceLogonMode().orElse(null)
 
-/** logon-mode. */
+/** logon-mode. Default: `native`. */
 val ProfileConnectivityClientPolicyChromeosEc.logonMode:
     ProfileConnectivityClientPolicyChromeosEc.LogonMode?
     get() = logonMode().orElse(null)
 
-/** save-password. */
+/** save-password. Default: `false`. */
 val ProfileConnectivityClientPolicyChromeosEc.savePassword: Boolean?
     get() = savePassword().orElse(null)
 
-/** save-password-method. */
+/** save-password-method. Default: `disk`. */
 val ProfileConnectivityClientPolicyChromeosEc.savePasswordMethod:
     ProfileConnectivityClientPolicyChromeosEc.SavePasswordMethod?
     get() = savePasswordMethod().orElse(null)
 
-/** save-password-timeout. */
+/** save-password-timeout. Default: `240`. */
 val ProfileConnectivityClientPolicyChromeosEc.savePasswordTimeout: Long?
     get() = savePasswordTimeout().orNull()
 
-/** component-update. */
+/** component-update. Default: `yes`. */
 val ProfileConnectivityClientPolicyEc.componentUpdate:
     ProfileConnectivityClientPolicyEc.ComponentUpdate?
     get() = componentUpdate().orElse(null)
@@ -8907,11 +8909,11 @@ val ProfileConnectivityClientPolicyEc.enableSystemBrowser: Boolean?
 val ProfileConnectivityClientPolicyEc.locationDns: List<String>?
     get() = locationDns().orElse(null)
 
-/** reuse-winlogon-creds. */
+/** reuse-winlogon-creds. Default: `false`. */
 val ProfileConnectivityClientPolicyEc.reuseWinlogonCreds: Boolean?
     get() = reuseWinlogonCreds().orElse(null)
 
-/** reuse-winlogon-session. */
+/** reuse-winlogon-session. Default: `false`. */
 val ProfileConnectivityClientPolicyEc.reuseWinlogonSession: Boolean?
     get() = reuseWinlogonSession().orElse(null)
 
@@ -8919,36 +8921,36 @@ val ProfileConnectivityClientPolicyEc.reuseWinlogonSession: Boolean?
 val ProfileConnectivityClientPolicyEc.runLogoffScript: Boolean?
     get() = runLogoffScript().orElse(null)
 
-/** save-password. */
+/** save-password. Default: `false`. */
 val ProfileConnectivityClientPolicyEc.savePassword: Boolean?
     get() = savePassword().orElse(null)
 
-/** save-password-method. */
+/** save-password-method. Default: `disk`. */
 val ProfileConnectivityClientPolicyEc.savePasswordMethod:
     ProfileConnectivityClientPolicyEc.SavePasswordMethod?
     get() = savePasswordMethod().orElse(null)
 
-/** save-password-timeout. */
+/** save-password-timeout. Default: `240`. */
 val ProfileConnectivityClientPolicyEc.savePasswordTimeout: Long?
     get() = savePasswordTimeout().orNull()
 
-/** save-servers-on-exit. */
+/** save-servers-on-exit. Default: `true`. */
 val ProfileConnectivityClientPolicyEc.saveServersOnExit: Boolean?
     get() = saveServersOnExit().orElse(null)
 
-/** warn-before-script-launch. */
+/** warn-before-script-launch. Default: `true`. */
 val ProfileConnectivityClientPolicyEc.warnBeforeScriptLaunch: Boolean?
     get() = warnBeforeScriptLaunch().orElse(null)
 
-/** enable-mobilesafe. */
+/** enable-mobilesafe. Default: `false`. */
 val ProfileConnectivityClientPolicyIosEc.enableMobilesafe: Boolean?
     get() = enableMobilesafe().orElse(null)
 
-/** enforce-logon-mode. */
+/** enforce-logon-mode. Default: `false`. */
 val ProfileConnectivityClientPolicyIosEc.enforceLogonMode: Boolean?
     get() = enforceLogonMode().orElse(null)
 
-/** logon-mode. */
+/** logon-mode. Default: `native`. */
 val ProfileConnectivityClientPolicyIosEc.logonMode: ProfileConnectivityClientPolicyIosEc.LogonMode?
     get() = logonMode().orElse(null)
 
@@ -8956,44 +8958,44 @@ val ProfileConnectivityClientPolicyIosEc.logonMode: ProfileConnectivityClientPol
 val ProfileConnectivityClientPolicyIosEc.mobilesafeServer: String?
     get() = mobilesafeServer().orElse(null)
 
-/** require-device-auth. */
+/** require-device-auth. Default: `false`. */
 val ProfileConnectivityClientPolicyIosEc.requireDeviceAuth: Boolean?
     get() = requireDeviceAuth().orElse(null)
 
-/** save-password. */
+/** save-password. Default: `false`. */
 val ProfileConnectivityClientPolicyIosEc.savePassword: Boolean?
     get() = savePassword().orElse(null)
 
-/** save-password-method. */
+/** save-password-method. Default: `disk`. */
 val ProfileConnectivityClientPolicyIosEc.savePasswordMethod:
     ProfileConnectivityClientPolicyIosEc.SavePasswordMethod?
     get() = savePasswordMethod().orElse(null)
 
-/** save-password-timeout. */
+/** save-password-timeout. Default: `240`. */
 val ProfileConnectivityClientPolicyIosEc.savePasswordTimeout: Long?
     get() = savePasswordTimeout().orNull()
 
-/** vod-disconnect-timeout. */
+/** vod-disconnect-timeout. Default: `2`. */
 val ProfileConnectivityClientPolicyIosEc.vodDisconnectTimeout: Long?
     get() = vodDisconnectTimeout().orNull()
 
-/** enable-mobilesafe. */
+/** enable-mobilesafe. Default: `false`. */
 val ProfileConnectivityClientPolicyIosEp.enableMobilesafe: Boolean?
     get() = enableMobilesafe().orElse(null)
 
-/** enforce-logon-mode. */
+/** enforce-logon-mode. Default: `false`. */
 val ProfileConnectivityClientPolicyIosEp.enforceLogonMode: Boolean?
     get() = enforceLogonMode().orElse(null)
 
-/** enforce-pin-lock. */
+/** enforce-pin-lock. Default: `true`. */
 val ProfileConnectivityClientPolicyIosEp.enforcePinLock: Boolean?
     get() = enforcePinLock().orElse(null)
 
-/** logon-mode. */
+/** logon-mode. Default: `native`. */
 val ProfileConnectivityClientPolicyIosEp.logonMode: ProfileConnectivityClientPolicyIosEp.LogonMode?
     get() = logonMode().orElse(null)
 
-/** max-grace-period. */
+/** max-grace-period. Default: `2`. */
 val ProfileConnectivityClientPolicyIosEp.maxGracePeriod: Long?
     get() = maxGracePeriod().orNull()
 
@@ -9001,25 +9003,25 @@ val ProfileConnectivityClientPolicyIosEp.maxGracePeriod: Long?
 val ProfileConnectivityClientPolicyIosEp.mobilesafeServer: String?
     get() = mobilesafeServer().orElse(null)
 
-/** save-password. */
+/** save-password. Default: `false`. */
 val ProfileConnectivityClientPolicyIosEp.savePassword: Boolean?
     get() = savePassword().orElse(null)
 
-/** save-password-method. */
+/** save-password-method. Default: `disk`. */
 val ProfileConnectivityClientPolicyIosEp.savePasswordMethod:
     ProfileConnectivityClientPolicyIosEp.SavePasswordMethod?
     get() = savePasswordMethod().orElse(null)
 
-/** save-password-timeout. */
+/** save-password-timeout. Default: `240`. */
 val ProfileConnectivityClientPolicyIosEp.savePasswordTimeout: Long?
     get() = savePasswordTimeout().orNull()
 
-/** component-update. */
+/** component-update. Default: `yes`. */
 val ProfileConnectivityClientPolicyMacosEc.componentUpdate:
     ProfileConnectivityClientPolicyMacosEc.ComponentUpdate?
     get() = componentUpdate().orElse(null)
 
-/** enforce-logon-mode. */
+/** enforce-logon-mode. Default: `false`. */
 val ProfileConnectivityClientPolicyMacosEc.enforceLogonMode: Boolean?
     get() = enforceLogonMode().orElse(null)
 
@@ -9027,21 +9029,21 @@ val ProfileConnectivityClientPolicyMacosEc.enforceLogonMode: Boolean?
 val ProfileConnectivityClientPolicyMacosEc.locationDns: List<String>?
     get() = locationDns().orElse(null)
 
-/** logon-mode. */
+/** logon-mode. Default: `native`. */
 val ProfileConnectivityClientPolicyMacosEc.logonMode:
     ProfileConnectivityClientPolicyMacosEc.LogonMode?
     get() = logonMode().orElse(null)
 
-/** save-password. */
+/** save-password. Default: `false`. */
 val ProfileConnectivityClientPolicyMacosEc.savePassword: Boolean?
     get() = savePassword().orElse(null)
 
-/** save-password-method. */
+/** save-password-method. Default: `disk`. */
 val ProfileConnectivityClientPolicyMacosEc.savePasswordMethod:
     ProfileConnectivityClientPolicyMacosEc.SavePasswordMethod?
     get() = savePasswordMethod().orElse(null)
 
-/** save-password-timeout. */
+/** save-password-timeout. Default: `240`. */
 val ProfileConnectivityClientPolicyMacosEc.savePasswordTimeout: Long?
     get() = savePasswordTimeout().orNull()
 
@@ -9882,27 +9884,27 @@ val ResourceAppTunnel.type: ValueOrText<ResourceAppTunnel.Type>?
 val ResourceAppTunnel.apps: Map<String, ResourceAppTunnelApp>
     get() = apps()
 
-/** compression-adaptive. */
+/** compression-adaptive. Default: `true`. */
 val ResourceAppTunnelApp.compressionAdaptive: String?
     get() = compressionAdaptive().orElse(null)
 
-/** compression-bzip2. */
+/** compression-bzip2. Default: `true`. */
 val ResourceAppTunnelApp.compressionBzip2: String?
     get() = compressionBzip2().orElse(null)
 
-/** compression-deflate. */
+/** compression-deflate. Default: `true`. */
 val ResourceAppTunnelApp.compressionDeflate: String?
     get() = compressionDeflate().orElse(null)
 
-/** compression-lzo. */
+/** compression-lzo. Default: `true`. */
 val ResourceAppTunnelApp.compressionLzo: String?
     get() = compressionLzo().orElse(null)
 
-/** compression-null. */
+/** compression-null. Default: `true`. */
 val ResourceAppTunnelApp.compressionNull: String?
     get() = compressionNull().orElse(null)
 
-/** deflate-level. */
+/** deflate-level. Default: `1`. */
 val ResourceAppTunnelApp.deflateLevel: Long?
     get() = deflateLevel().orNull()
 
@@ -9914,11 +9916,11 @@ val ResourceAppTunnelApp.description: String?
 val ResourceAppTunnelApp.host: String?
     get() = host().orElse(null)
 
-/** ip. */
+/** ip. Default: `any6`. */
 val ResourceAppTunnelApp.ip: Address?
     get() = ip().orElse(null)
 
-/** local-ip. */
+/** local-ip. Default: `any6`. */
 val ResourceAppTunnelApp.localIp: Address?
     get() = localIp().orElse(null)
 
@@ -9930,7 +9932,7 @@ val ResourceAppTunnelApp.log: ValueOrText<ResourceAppTunnelApp.Log>?
 val ResourceAppTunnelApp.order: Long?
     get() = order().orNull()
 
-/** os-type. */
+/** os-type. Default: `windows`. */
 val ResourceAppTunnelApp.osType: ValueOrText<ResourceAppTunnelApp.OsType>?
     get() = osType().orElse(null)
 
@@ -10182,7 +10184,7 @@ val ResourceNetworkAccess.addressSpaceLocDnsServersExcluded: Boolean?
 val ResourceNetworkAccess.addressSpaceLocalSubnetsExcluded: Boolean?
     get() = addressSpaceLocalSubnetsExcluded().orElse(null)
 
-/** address-space-protect. Default: `false`. */
+/** address-space-protect. Default: `true`. */
 val ResourceNetworkAccess.addressSpaceProtect: Boolean?
     get() = addressSpaceProtect().orElse(null)
 
@@ -10223,7 +10225,7 @@ val ResourceNetworkAccess.clientPowerManagement: ResourceNetworkAccess.ClientPow
 val ResourceNetworkAccess.clientProxy: Boolean?
     get() = clientProxy().orElse(null)
 
-/** client-proxy-address. */
+/** client-proxy-address. Default: `any6`. */
 val ResourceNetworkAccess.clientProxyAddress: Address?
     get() = clientProxyAddress().orElse(null)
 
@@ -10243,7 +10245,7 @@ val ResourceNetworkAccess.clientProxyIgnoreAutoConfigError: Boolean?
 val ResourceNetworkAccess.clientProxyLocalBypass: Boolean?
     get() = clientProxyLocalBypass().orElse(null)
 
-/** client-proxy-port. */
+/** client-proxy-port. Default: `0`. */
 val ResourceNetworkAccess.clientProxyPort: NumberOrWord?
     get() = clientProxyPort().orElse(null)
 
@@ -10293,7 +10295,7 @@ val ResourceNetworkAccess.description: String?
 val ResourceNetworkAccess.dnsEnforceSearchOrder: Boolean?
     get() = dnsEnforceSearchOrder().orElse(null)
 
-/** dns-primary. */
+/** dns-primary. Default: `any6`. */
 val ResourceNetworkAccess.dnsPrimary: Address?
     get() = dnsPrimary().orElse(null)
 
@@ -10301,7 +10303,7 @@ val ResourceNetworkAccess.dnsPrimary: Address?
 val ResourceNetworkAccess.dnsRegisterConnection: Boolean?
     get() = dnsRegisterConnection().orElse(null)
 
-/** dns-secondary. */
+/** dns-secondary. Default: `any6`. */
 val ResourceNetworkAccess.dnsSecondary: Address?
     get() = dnsSecondary().orElse(null)
 
@@ -10345,11 +10347,11 @@ val ResourceNetworkAccess.ipv6AddressSpaceExcludeSubnet: List<String>?
 val ResourceNetworkAccess.ipv6AddressSpaceIncludeSubnet: List<String>?
     get() = ipv6AddressSpaceIncludeSubnet().orElse(null)
 
-/** ipv6-dns-primary. */
+/** ipv6-dns-primary. Default: `any6`. */
 val ResourceNetworkAccess.ipv6DnsPrimary: Address?
     get() = ipv6DnsPrimary().orElse(null)
 
-/** ipv6-dns-secondary. */
+/** ipv6-dns-secondary. Default: `any6`. */
 val ResourceNetworkAccess.ipv6DnsSecondary: Address?
     get() = ipv6DnsSecondary().orElse(null)
 
@@ -10438,11 +10440,11 @@ val ResourceNetworkAccess.syncWithActiveDirectory: Boolean?
 val ResourceNetworkAccess.type: ValueOrText<ResourceNetworkAccess.Type>?
     get() = type().orElse(null)
 
-/** wins-primary. */
+/** wins-primary. Default: `any6`. */
 val ResourceNetworkAccess.winsPrimary: Address?
     get() = winsPrimary().orElse(null)
 
-/** wins-secondary. */
+/** wins-secondary. Default: `any6`. */
 val ResourceNetworkAccess.winsSecondary: Address?
     get() = winsSecondary().orElse(null)
 
@@ -10458,27 +10460,27 @@ val ResourceNetworkAccess.addressSpaceExclude: Map<String, ResourceNetworkAccess
 val ResourceNetworkAccess.addressSpaceInclude: Map<String, ResourceNetworkAccessAddressSpaceInclude>
     get() = addressSpaceInclude()
 
-/** compression-adaptive. */
+/** compression-adaptive. Default: `true`. */
 val ResourceNetworkAccessOptimizedApp.compressionAdaptive: String?
     get() = compressionAdaptive().orElse(null)
 
-/** compression-bzip2. */
+/** compression-bzip2. Default: `true`. */
 val ResourceNetworkAccessOptimizedApp.compressionBzip2: String?
     get() = compressionBzip2().orElse(null)
 
-/** compression-deflate. */
+/** compression-deflate. Default: `true`. */
 val ResourceNetworkAccessOptimizedApp.compressionDeflate: String?
     get() = compressionDeflate().orElse(null)
 
-/** compression-lzo. */
+/** compression-lzo. Default: `true`. */
 val ResourceNetworkAccessOptimizedApp.compressionLzo: String?
     get() = compressionLzo().orElse(null)
 
-/** compression-null. */
+/** compression-null. Default: `true`. */
 val ResourceNetworkAccessOptimizedApp.compressionNull: String?
     get() = compressionNull().orElse(null)
 
-/** deflate-level. */
+/** deflate-level. Default: `1`. */
 val ResourceNetworkAccessOptimizedApp.deflateLevel: Long?
     get() = deflateLevel().orNull()
 
@@ -10490,8 +10492,8 @@ val ResourceNetworkAccessOptimizedApp.host: String?
 val ResourceNetworkAccessOptimizedApp.portRange: String?
     get() = portRange().orElse(null)
 
-/** subnet. */
-val ResourceNetworkAccessOptimizedApp.subnet: String?
+/** subnet. Default: `::/0`. */
+val ResourceNetworkAccessOptimizedApp.subnet: Network?
     get() = subnet().orElse(null)
 
 /** acl-order. Default: `0`. */
@@ -10579,7 +10581,7 @@ val ResourcePortalAccess.pathMatchCase: Boolean?
 val ResourcePortalAccess.proxyHost: String?
     get() = proxyHost().orElse(null)
 
-/** proxy-port. */
+/** proxy-port. Default: `0`. */
 val ResourcePortalAccess.proxyPort: Long?
     get() = proxyPort().orNull()
 
@@ -10612,7 +10614,7 @@ val ResourcePortalAccessItem.clientCachingType:
 val ResourcePortalAccessItem.compressionType: ValueOrText<ResourcePortalAccessItem.CompressionType>?
     get() = compressionType().orElse(null)
 
-/** home-tab. */
+/** home-tab. Default: `true`. */
 val ResourcePortalAccessItem.homeTab: Boolean?
     get() = homeTab().orElse(null)
 
@@ -10620,7 +10622,7 @@ val ResourcePortalAccessItem.homeTab: Boolean?
 val ResourcePortalAccessItem.host: String?
     get() = host().orElse(null)
 
-/** link-type. */
+/** link-type. Default: `uri`. */
 val ResourcePortalAccessItem.linkType: ValueOrText<ResourcePortalAccessItem.LinkType>?
     get() = linkType().orElse(null)
 
@@ -10644,11 +10646,11 @@ val ResourcePortalAccessItem.port: Long?
 val ResourcePortalAccessItem.scheme: ValueOrText<ResourcePortalAccessItem.Scheme>?
     get() = scheme().orElse(null)
 
-/** session-timeout. */
+/** session-timeout. Default: `true`. */
 val ResourcePortalAccessItem.sessionTimeout: Boolean?
     get() = sessionTimeout().orElse(null)
 
-/** session-update. */
+/** session-update. Default: `true`. */
 val ResourcePortalAccessItem.sessionUpdate: Boolean?
     get() = sessionUpdate().orElse(null)
 
@@ -11357,7 +11359,7 @@ val ResourceWebtop.sandboxFile: String?
 val ResourceWebtop.showSearch: Boolean?
     get() = showSearch().orElse(null)
 
-/** show-url-entry-field. Default: `true`. */
+/** show-url-entry-field. Default: `false`. */
 val ResourceWebtop.showUrlEntryField: Boolean?
     get() = showUrlEntryField().orElse(null)
 
@@ -12746,7 +12748,7 @@ val SsoSamlSpConnector.serversslProfileName: String?
 val SsoSamlSpConnector.signArtifactResolutionRq: String?
     get() = signArtifactResolutionRq().orElse(null)
 
-/** signature-type. Default: `rsa-sha1`. */
+/** signature-type. Default: `rsa-sha256`. */
 val SsoSamlSpConnector.signatureType: SsoSamlSpConnector.SignatureType?
     get() = signatureType().orElse(null)
 

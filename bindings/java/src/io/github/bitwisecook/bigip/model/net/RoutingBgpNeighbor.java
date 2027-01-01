@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Map;
 import java.util.Optional;
@@ -51,7 +53,7 @@ public final class RoutingBgpNeighbor extends TypedObject implements Named<Routi
     }
 
     /**
-     * allow-infinite-hold-time.
+     * allow-infinite-hold-time. Default: <code>enabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -84,7 +86,7 @@ public final class RoutingBgpNeighbor extends TypedObject implements Named<Routi
     }
 
     /**
-     * connect-timer.
+     * connect-timer. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -106,7 +108,7 @@ public final class RoutingBgpNeighbor extends TypedObject implements Named<Routi
     }
 
     /**
-     * ebgp-multihop.
+     * ebgp-multihop. Default: <code>1</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -117,7 +119,7 @@ public final class RoutingBgpNeighbor extends TypedObject implements Named<Routi
     }
 
     /**
-     * enabled.
+     * enabled. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -128,7 +130,7 @@ public final class RoutingBgpNeighbor extends TypedObject implements Named<Routi
     }
 
     /**
-     * enforce-multihop.
+     * enforce-multihop. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -145,12 +147,12 @@ public final class RoutingBgpNeighbor extends TypedObject implements Named<Routi
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fallOver() {
-        return readText("fall-over");
+    public Optional<ValueOrText<FallOver>> fallOver() {
+        return readOpenWord("fall-over", FallOver.values());
     }
 
     /**
-     * hold-time.
+     * hold-time. Default: <code>90</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -161,7 +163,7 @@ public final class RoutingBgpNeighbor extends TypedObject implements Named<Routi
     }
 
     /**
-     * keep-alive.
+     * keep-alive. Default: <code>30</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -183,7 +185,7 @@ public final class RoutingBgpNeighbor extends TypedObject implements Named<Routi
     }
 
     /**
-     * passive.
+     * passive. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -205,7 +207,7 @@ public final class RoutingBgpNeighbor extends TypedObject implements Named<Routi
     }
 
     /**
-     * port.
+     * port. Default: <code>179</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -227,7 +229,7 @@ public final class RoutingBgpNeighbor extends TypedObject implements Named<Routi
     }
 
     /**
-     * restart-time.
+     * restart-time. Default: <code>1</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -249,7 +251,7 @@ public final class RoutingBgpNeighbor extends TypedObject implements Named<Routi
     }
 
     /**
-     * version.
+     * version. Default: <code>4</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -323,5 +325,27 @@ public final class RoutingBgpNeighbor extends TypedObject implements Named<Routi
      */
     public Optional<RoutingBgpNeighborGracefulShutdown> gracefulShutdown() {
         return readBlock("graceful-shutdown", RoutingBgpNeighborGracefulShutdown.class);
+    }
+
+    /** The words of <code>fall-over</code>. */
+    public enum FallOver implements Word {
+        /** <code>bfd</code>. */
+        BFD("bfd"),
+        /** <code>bfd-multihop</code>. */
+        BFD_MULTIHOP("bfd-multihop"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        FallOver(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

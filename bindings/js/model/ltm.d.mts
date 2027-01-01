@@ -141,7 +141,7 @@ export class AuthLdap extends $kinds.KindObject<
    * No read gives a secret, so this always throws.
    */
   get bindPw(): never;
-  /** bind-timeout. Default: `30`. */
+  /** bind-timeout. Default: `5`. */
   get bindTimeout(): number | null;
   /** check-host-attr. Default: `disabled`. */
   get checkHostAttr(): boolean | null;
@@ -175,7 +175,7 @@ export class AuthLdap extends $kinds.KindObject<
   get scope(): $kinds.Word<"base" | "one" | "sub"> | null;
   /** search-base-dn. */
   get searchBaseDn(): string | null;
-  /** search-timeout. Default: `30`. */
+  /** search-timeout. Default: `5`. */
   get searchTimeout(): number | null;
   /** servers. */
   get servers(): readonly string[] | null;
@@ -888,7 +888,7 @@ export class ClassificationSignatureDefinition extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
-  /** progress-status. Default: `none`. */
+  /** progress-status. Default: `none`. The device sets it. */
   get progressStatus(): $kinds.Word<"success" | "failure"> | null;
 }
 
@@ -3717,7 +3717,7 @@ export class MonitorExternal extends $kinds.KindObject<
   /** up-interval. */
   get upInterval(): number | null;
   /** user-defined. */
-  get userDefined(): readonly string[] | null;
+  get userDefined(): string | null;
 }
 
 /**
@@ -5285,7 +5285,7 @@ export class MonitorSnmpDca extends $kinds.KindObject<
   /** timeout. */
   get timeout(): number | null;
   /** user-defined. */
-  get userDefined(): readonly string[] | null;
+  get userDefined(): string | null;
   /** version. */
   get version(): number | "none" | "v1" | null;
 }
@@ -5329,7 +5329,7 @@ export class MonitorSnmpDcaBase extends $kinds.KindObject<
   /** timeout. */
   get timeout(): number | null;
   /** user-defined. */
-  get userDefined(): readonly string[] | null;
+  get userDefined(): string | null;
   /** version. */
   get version(): number | "none" | "v1" | null;
   /** cpu-coefficient. */
@@ -6733,7 +6733,7 @@ export class PolicyRule extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
-  /** ordinal. */
+  /** ordinal. Default: `0`. */
   get ordinal(): number | null;
   /** actions. */
   get actions(): $kinds.Parts<PolicyRuleAction>;
@@ -6781,7 +6781,7 @@ export class PolicyRuleAction extends $kinds.KindObject<
   get clonePool(): Pool | null;
   /** The full path that `clonePool` gives, also if the load did not read the object. */
   get clonePoolName(): string | null;
-  /** code. */
+  /** code. Default: `0`. */
   get code(): number | null;
   /** compress. */
   get compress(): boolean | null;
@@ -6811,7 +6811,7 @@ export class PolicyRuleAction extends $kinds.KindObject<
   get enable(): boolean | null;
   /** expiry. */
   get expiry(): string | null;
-  /** expiry-secs. */
+  /** expiry-secs. Default: `0`. */
   get expirySecs(): number | null;
   /** expression. */
   get expression(): string | null;
@@ -6861,7 +6861,7 @@ export class PolicyRuleAction extends $kinds.KindObject<
   get key(): string | null;
   /** l7dos. */
   get l7dos(): boolean | null;
-  /** length. */
+  /** length. Default: `0`. */
   get length(): number | null;
   /** location. */
   get location(): string | null;
@@ -6881,7 +6881,7 @@ export class PolicyRuleAction extends $kinds.KindObject<
   get nexthop(): string | null;
   /** node. */
   get node(): string | null;
-  /** offset. */
+  /** offset. Default: `0`. */
   get offset(): number | null;
   /** path. */
   get path(): string | null;
@@ -6899,7 +6899,7 @@ export class PolicyRuleAction extends $kinds.KindObject<
   get pool(): Pool | null;
   /** The full path that `pool` gives, also if the load did not read the object. */
   get poolName(): string | null;
-  /** port. */
+  /** port. Default: `0`. */
   get port(): number | null;
   /** priority. */
   get priority(): string | null;
@@ -6957,7 +6957,7 @@ export class PolicyRuleAction extends $kinds.KindObject<
   get sslServerHello(): boolean | null;
   /** ssl-session-id. */
   get sslSessionId(): boolean | null;
-  /** status. */
+  /** status. Default: `0`. */
   get status(): number | null;
   /** tcl. */
   get tcl(): boolean | null;
@@ -6965,7 +6965,7 @@ export class PolicyRuleAction extends $kinds.KindObject<
   get tcpNagle(): boolean | null;
   /** text. */
   get text(): string | null;
-  /** timeout. */
+  /** timeout. Default: `0`. */
   get timeout(): number | null;
   /** uie. */
   get uie(): boolean | null;
@@ -6981,7 +6981,7 @@ export class PolicyRuleAction extends $kinds.KindObject<
   get vlan(): $net.TunnelsTunnel | $net.Vlan | $net.VlanGroup | null;
   /** The full path that `vlan` gives, also if the load did not read the object. */
   get vlanName(): string | null;
-  /** vlan-id. */
+  /** vlan-id. Default: `0`. */
   get vlanId(): number | null;
   /** wam. */
   get wam(): boolean | null;
@@ -7109,7 +7109,7 @@ export class PolicyRuleCondition extends $kinds.KindObject<
   get httpUserAgent(): boolean | null;
   /** http-version. */
   get httpVersion(): boolean | null;
-  /** index. */
+  /** index. Default: `0`. */
   get index(): number | null;
   /** internal. */
   get internal(): boolean | null;
@@ -8124,7 +8124,9 @@ export class ProfileClientSsl extends $kinds.KindObject<
   /** The full path that `c3dOcsp` gives, also if the load did not read the object. */
   get c3dOcspName(): string | null;
   /** crl. */
-  get crl(): string | null;
+  get crl(): $sys.CryptoCertValidatorCrl | null;
+  /** The full path that `crl` gives, also if the load did not read the object. */
+  get crlName(): string | null;
   /** cert-key-chain. */
   get certKeyChain(): $kinds.Parts<ProfileClientSslCertKeyChain>;
 }
@@ -10396,7 +10398,7 @@ export class ProfileOcspStaplingParams extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** cache-error-timeout. Default: `3600`. */
   get cacheErrorTimeout(): number | null;
-  /** cache-timeout. Default: `-1`. */
+  /** cache-timeout. Default: `indefinite`. */
   get cacheTimeout(): number | "indefinite" | null;
   /** clock-skew. Default: `300`. */
   get clockSkew(): number | null;
@@ -10434,7 +10436,7 @@ export class ProfileOcspStaplingParams extends $kinds.KindObject<
   get signerKeyPassphrase(): never;
   /** status-age. Default: `0`. */
   get statusAge(): number | null;
-  /** strict-resp-cert-check. Default: `disabled`. */
+  /** strict-resp-cert-check. Default: `enabled`. */
   get strictRespCertCheck(): boolean | null;
   /** timeout. Default: `8`. */
   get timeout(): number | null;
@@ -13107,23 +13109,23 @@ export class SnatTranslation extends $kinds.KindObject<
   get enabled(): boolean | null;
   /** inherited-traffic-group. */
   get inheritedTrafficGroup(): string | null;
-  /** ip-idle-timeout. Default: `-1`. */
+  /** ip-idle-timeout. Default: `indefinite`. */
   get ipIdleTimeout(): number | "indefinite" | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
-  /** tcp-idle-timeout. Default: `-1`. */
+  /** tcp-idle-timeout. Default: `indefinite`. */
   get tcpIdleTimeout(): number | "indefinite" | null;
-  /** traffic-acceleration-status. Default: `none`. */
+  /** traffic-acceleration-status. Default: `none`. The device sets it. */
   get trafficAccelerationStatus(): string | null;
   /** traffic-group. */
   get trafficGroup(): $cm.TrafficGroup | "default" | "non-default" | null;
   /** The full path that `trafficGroup` gives, also if the load did not read the object. */
   get trafficGroupName(): string | null;
-  /** udp-idle-timeout. Default: `-1`. */
+  /** udp-idle-timeout. Default: `indefinite`. */
   get udpIdleTimeout(): number | "indefinite" | null;
-  /** unit. Default: `1`. */
+  /** unit. Default: `1`. The device sets it. */
   get unit(): number | null;
 }
 
@@ -13147,7 +13149,7 @@ export class Snatpool extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
-  /** traffic-acceleration-status. Default: `none`. */
+  /** traffic-acceleration-status. Default: `none`. The device sets it. */
   get trafficAccelerationStatus(): string | null;
   /** members. */
   get members(): $kinds.Links<SnatTranslation>;
@@ -13651,7 +13653,7 @@ export class Virtual extends $kinds.KindObject<
   get trafficClasses(): $kinds.Links<TrafficClass>;
   /** app-cloud-security-services. */
   get appCloudSecurityServices(): readonly string[] | null;
-  /** auto-discovery. */
+  /** auto-discovery. Default: `disabled`. */
   get autoDiscovery(): boolean | null;
   /** creation-time. Unit: seconds since 1970. The device sets it. */
   get creationTime(): Date | null;
@@ -13867,7 +13869,7 @@ export class VirtualAddress extends $kinds.KindObject<
   get description(): string | null;
   /** enabled. Default: `yes`. */
   get enabled(): boolean | null;
-  /** floating. Default: `enabled`. */
+  /** floating. Default: `enabled`. The device sets it. */
   get floating(): string | null;
   /** icmp-echo. Default: `enabled`. */
   get icmpEcho():
@@ -13875,7 +13877,7 @@ export class VirtualAddress extends $kinds.KindObject<
       "enabled" | "disabled" | "selective" | "always" | "any" | "all"
     >
     | null;
-  /** inherited-traffic-group. */
+  /** inherited-traffic-group. The device sets it. */
   get inheritedTrafficGroup(): string | null;
   /** mask. */
   get mask(): string | null;
@@ -13897,7 +13899,7 @@ export class VirtualAddress extends $kinds.KindObject<
   get trafficGroup(): $cm.TrafficGroup | null;
   /** The full path that `trafficGroup` gives, also if the load did not read the object. */
   get trafficGroupName(): string | null;
-  /** unit. Default: `1`. */
+  /** unit. Default: `1`. The device sets it. */
   get unit(): number | null;
 }
 

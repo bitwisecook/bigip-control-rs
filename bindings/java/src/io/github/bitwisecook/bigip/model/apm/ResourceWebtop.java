@@ -197,7 +197,7 @@ public final class ResourceWebtop extends TypedObject implements Named<ResourceW
     }
 
     /**
-     * show-url-entry-field. Default: <code>true</code>.
+     * show-url-entry-field. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

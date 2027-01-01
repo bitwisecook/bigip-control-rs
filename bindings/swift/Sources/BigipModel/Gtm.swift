@@ -39,6 +39,7 @@ public enum Gtm {
         MonitorBigip.self,
         MonitorBigipLink.self,
         MonitorExternal.self,
+        MonitorExternalUserDefined.self,
         MonitorFirepass.self,
         MonitorFtp.self,
         MonitorGatewayIcmp.self,
@@ -2757,6 +2758,27 @@ extension Gtm {
         /// user-defined.
         public var userDefined: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("user-defined") }
+        }
+    }
+
+    /// gtm/monitor/external/user-defined.
+    ///
+    /// Kind `gtm/monitor/external/user-defined`. Access: read.
+    public struct MonitorExternalUserDefined: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/monitor/external/user-defined"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
         }
     }
 

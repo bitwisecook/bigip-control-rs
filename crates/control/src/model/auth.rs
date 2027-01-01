@@ -145,7 +145,7 @@ impl<'v> CertLdap<'v> {
         self.0.text("bind-pw")
     }
 
-    /// bind-timeout. Default: `30`.
+    /// bind-timeout. Default: `5`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -282,7 +282,7 @@ impl<'v> CertLdap<'v> {
         self.0.text("search-base-dn")
     }
 
-    /// search-timeout. Default: `30`.
+    /// search-timeout. Default: `5`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -504,7 +504,7 @@ impl<'v> Ldap<'v> {
         self.0.text("bind-pw")
     }
 
-    /// bind-timeout. Default: `30`.
+    /// bind-timeout. Default: `5`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -641,7 +641,7 @@ impl<'v> Ldap<'v> {
         self.0.text("search-base-dn")
     }
 
-    /// search-timeout. Default: `30`.
+    /// search-timeout. Default: `5`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.

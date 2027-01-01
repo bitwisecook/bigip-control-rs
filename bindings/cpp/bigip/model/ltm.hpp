@@ -235,6 +235,7 @@ class MonitorArp;
 class MonitorDiameter;
 class MonitorDns;
 class MonitorExternal;
+class MonitorExternalUserDefined;
 class MonitorFirepass;
 class MonitorFtp;
 class MonitorGatewayIcmp;
@@ -265,6 +266,8 @@ class MonitorSmb;
 class MonitorSmtp;
 class MonitorSnmpDca;
 class MonitorSnmpDcaBase;
+class MonitorSnmpDcaBaseUserDefined;
+class MonitorSnmpDcaUserDefined;
 class MonitorSoap;
 class MonitorTcp;
 class MonitorTcpEcho;
@@ -890,7 +893,7 @@ class AuthLdap : public ::bigip::model::Typed<AuthLdap> {
     ::std::optional<::std::string> bind_dn() const { return text_("bind-dn"); }
     /** bind-pw. */
     ::std::optional<::std::string> bind_pw() const { return text_("bind-pw"); }
-    /** bind-timeout. Default: `30`. */
+    /** bind-timeout. Default: `5`. */
     ::std::optional<::std::int64_t> bind_timeout() const { return integer_("bind-timeout"); }
     /** check-host-attr. Default: `disabled`. */
     ::std::optional<bool> check_host_attr() const { return flag_("check-host-attr"); }
@@ -924,7 +927,7 @@ class AuthLdap : public ::bigip::model::Typed<AuthLdap> {
     ::std::optional<::bigip::model::Word<AuthLdapScope>> scope() const { return word_<AuthLdapScope>("scope"); }
     /** search-base-dn. */
     ::std::optional<::std::string> search_base_dn() const { return text_("search-base-dn"); }
-    /** search-timeout. Default: `30`. */
+    /** search-timeout. Default: `5`. */
     ::std::optional<::std::int64_t> search_timeout() const { return integer_("search-timeout"); }
     /** servers. */
     ::std::optional<::std::vector<::bigip::model::ValueOrText<::bigip::Address>>> servers() const {
@@ -1980,7 +1983,7 @@ class ClassificationSignatureDefinition : public ::bigip::model::Typed<Classific
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
-    /** progress-status. Default: `none`. */
+    /** progress-status. Default: `none`. The device sets it. */
     ::std::optional<::bigip::model::Word<ClassificationSignatureDefinitionProgressStatus>> progress_status() const {
         return word_<ClassificationSignatureDefinitionProgressStatus>("progress-status");
     }
@@ -7239,7 +7242,25 @@ class MonitorExternal : public ::bigip::model::Typed<MonitorExternal> {
     /** up-interval. */
     ::std::optional<::std::int64_t> up_interval() const { return integer_("up-interval"); }
     /** user-defined. */
-    ::std::optional<::std::vector<::std::string>> user_defined() const { return list_<::std::string>("user-defined"); }
+    ::std::optional<::std::string> user_defined() const { return text_("user-defined"); }
+};
+
+/**
+ * ltm/monitor/external/user-defined.
+ *
+ * Kind `ltm/monitor/external/user-defined`. Access: read.
+ */
+class MonitorExternalUserDefined : public ::bigip::model::Typed<MonitorExternalUserDefined> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/monitor/external/user-defined";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorExternalUserDefined(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorExternalUserDefined>(::std::move(view), observation) {}
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
@@ -9017,7 +9038,7 @@ class MonitorSnmpDca : public ::bigip::model::Typed<MonitorSnmpDca> {
     /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
     /** user-defined. */
-    ::std::optional<::std::vector<::std::string>> user_defined() const { return list_<::std::string>("user-defined"); }
+    ::std::optional<::std::string> user_defined() const { return text_("user-defined"); }
     /** version. */
     ::std::optional<::bigip::model::NumberOrWord> version() const { return number_("version"); }
 };
@@ -9061,11 +9082,47 @@ class MonitorSnmpDcaBase : public ::bigip::model::Typed<MonitorSnmpDcaBase> {
     /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
     /** user-defined. */
-    ::std::optional<::std::vector<::std::string>> user_defined() const { return list_<::std::string>("user-defined"); }
+    ::std::optional<::std::string> user_defined() const { return text_("user-defined"); }
     /** version. */
     ::std::optional<::bigip::model::NumberOrWord> version() const { return number_("version"); }
     /** cpu-coefficient. */
     ::std::optional<::bigip::model::NumberOrWord> cpu_coefficient() const { return number_("cpu-coefficient"); }
+};
+
+/**
+ * ltm/monitor/snmp-dca-base/user-defined.
+ *
+ * Kind `ltm/monitor/snmp-dca-base/user-defined`. Access: read.
+ */
+class MonitorSnmpDcaBaseUserDefined : public ::bigip::model::Typed<MonitorSnmpDcaBaseUserDefined> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/monitor/snmp-dca-base/user-defined";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorSnmpDcaBaseUserDefined(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorSnmpDcaBaseUserDefined>(::std::move(view), observation) {}
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
+};
+
+/**
+ * ltm/monitor/snmp-dca/user-defined.
+ *
+ * Kind `ltm/monitor/snmp-dca/user-defined`. Access: read.
+ */
+class MonitorSnmpDcaUserDefined : public ::bigip::model::Typed<MonitorSnmpDcaUserDefined> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/monitor/snmp-dca/user-defined";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MonitorSnmpDcaUserDefined(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MonitorSnmpDcaUserDefined>(::std::move(view), observation) {}
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /** The words of `parameter-type` of `ltm/monitor/soap`. A field gives them as a bigip::model::Word. */
@@ -11050,7 +11107,7 @@ class PolicyRule : public ::bigip::model::Typed<PolicyRule> {
     }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** ordinal. */
+    /** ordinal. Default: `0`. */
     ::std::optional<::std::int64_t> ordinal() const { return integer_("ordinal"); }
     /** actions. */
     ::bigip::model::Parts<::bigip::model::ltm::PolicyRuleAction> actions() const {
@@ -11104,7 +11161,7 @@ class PolicyRuleAction : public ::bigip::model::Typed<PolicyRuleAction> {
     ::bigip::model::Link<::bigip::model::ltm::Pool> clone_pool() const {
         return link_<::bigip::model::ltm::Pool>("clone-pool");
     }
-    /** code. */
+    /** code. Default: `0`. */
     ::std::optional<::std::int64_t> code() const { return integer_("code"); }
     /** compress. */
     ::std::optional<bool> compress() const { return flag_("compress"); }
@@ -11134,7 +11191,7 @@ class PolicyRuleAction : public ::bigip::model::Typed<PolicyRuleAction> {
     ::std::optional<bool> enable() const { return flag_("enable"); }
     /** expiry. */
     ::std::optional<::std::string> expiry() const { return text_("expiry"); }
-    /** expiry-secs. */
+    /** expiry-secs. Default: `0`. */
     ::std::optional<::std::int64_t> expiry_secs() const { return integer_("expiry-secs"); }
     /** expression. */
     ::std::optional<::std::string> expression() const { return text_("expression"); }
@@ -11184,7 +11241,7 @@ class PolicyRuleAction : public ::bigip::model::Typed<PolicyRuleAction> {
     ::std::optional<::std::string> key() const { return text_("key"); }
     /** l7dos. */
     ::std::optional<bool> l7dos() const { return flag_("l7dos"); }
-    /** length. */
+    /** length. Default: `0`. */
     ::std::optional<::std::int64_t> length() const { return integer_("length"); }
     /** location. */
     ::std::optional<::std::string> location() const { return text_("location"); }
@@ -11204,7 +11261,7 @@ class PolicyRuleAction : public ::bigip::model::Typed<PolicyRuleAction> {
     ::std::optional<::bigip::Address> nexthop() const { return address_("nexthop"); }
     /** node. */
     ::std::optional<::bigip::Address> node() const { return address_("node"); }
-    /** offset. */
+    /** offset. Default: `0`. */
     ::std::optional<::std::int64_t> offset() const { return integer_("offset"); }
     /** path. */
     ::std::optional<::std::string> path() const { return text_("path"); }
@@ -11220,7 +11277,7 @@ class PolicyRuleAction : public ::bigip::model::Typed<PolicyRuleAction> {
     }
     /** pool. */
     ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
-    /** port. */
+    /** port. Default: `0`. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
     /** priority. */
     ::std::optional<::std::string> priority() const { return text_("priority"); }
@@ -11278,7 +11335,7 @@ class PolicyRuleAction : public ::bigip::model::Typed<PolicyRuleAction> {
     ::std::optional<bool> ssl_server_hello() const { return flag_("ssl-server-hello"); }
     /** ssl-session-id. */
     ::std::optional<bool> ssl_session_id() const { return flag_("ssl-session-id"); }
-    /** status. */
+    /** status. Default: `0`. */
     ::std::optional<::std::int64_t> status() const { return integer_("status"); }
     /** tcl. */
     ::std::optional<bool> tcl() const { return flag_("tcl"); }
@@ -11286,7 +11343,7 @@ class PolicyRuleAction : public ::bigip::model::Typed<PolicyRuleAction> {
     ::std::optional<bool> tcp_nagle() const { return flag_("tcp-nagle"); }
     /** text. */
     ::std::optional<::std::string> text() const { return text_("text"); }
-    /** timeout. */
+    /** timeout. Default: `0`. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
     /** uie. */
     ::std::optional<bool> uie() const { return flag_("uie"); }
@@ -11300,7 +11357,7 @@ class PolicyRuleAction : public ::bigip::model::Typed<PolicyRuleAction> {
     }
     /** vlan. */
     ::bigip::model::Link<::bigip::model::Object> vlan() const { return link_<::bigip::model::Object>("vlan"); }
-    /** vlan-id. */
+    /** vlan-id. Default: `0`. */
     ::std::optional<::std::int64_t> vlan_id() const { return integer_("vlan-id"); }
     /** wam. */
     ::std::optional<bool> wam() const { return flag_("wam"); }
@@ -11430,7 +11487,7 @@ class PolicyRuleCondition : public ::bigip::model::Typed<PolicyRuleCondition> {
     ::std::optional<bool> http_user_agent() const { return flag_("http-user-agent"); }
     /** http-version. */
     ::std::optional<bool> http_version() const { return flag_("http-version"); }
-    /** index. */
+    /** index. Default: `0`. */
     ::std::optional<::std::int64_t> index() const { return integer_("index"); }
     /** internal. */
     ::std::optional<bool> internal() const { return flag_("internal"); }
@@ -13496,7 +13553,9 @@ class ProfileClientSsl : public ::bigip::model::Typed<ProfileClientSsl> {
     /** c3d-ocsp. */
     ::bigip::model::Link<::bigip::model::Object> c3d_ocsp() const { return link_<::bigip::model::Object>("c3d-ocsp"); }
     /** crl. */
-    ::std::optional<::std::string> crl() const { return text_("crl"); }
+    ::bigip::model::Link<::bigip::model::sys::CryptoCertValidatorCrl> crl() const {
+        return link_<::bigip::model::sys::CryptoCertValidatorCrl>("crl");
+    }
     /** cert-key-chain. */
     ::bigip::model::Parts<::bigip::model::ltm::ProfileClientSslCertKeyChain> cert_key_chain() const {
         return parts_<::bigip::model::ltm::ProfileClientSslCertKeyChain>("cert-key-chain",
@@ -19861,7 +19920,7 @@ class ProfileOcspStaplingParams : public ::bigip::model::Typed<ProfileOcspStapli
     }
     /** cache-error-timeout. Default: `3600`. */
     ::std::optional<::std::int64_t> cache_error_timeout() const { return integer_("cache-error-timeout"); }
-    /** cache-timeout. Default: `-1`. */
+    /** cache-timeout. Default: `indefinite`. */
     ::std::optional<::bigip::model::NumberOrWord> cache_timeout() const { return number_("cache-timeout"); }
     /** clock-skew. Default: `300`. */
     ::std::optional<::std::int64_t> clock_skew() const { return integer_("clock-skew"); }
@@ -19897,7 +19956,7 @@ class ProfileOcspStaplingParams : public ::bigip::model::Typed<ProfileOcspStapli
     ::std::optional<::std::string> signer_key_passphrase() const { return text_("signer-key-passphrase"); }
     /** status-age. Default: `0`. */
     ::std::optional<::std::int64_t> status_age() const { return integer_("status-age"); }
-    /** strict-resp-cert-check. Default: `disabled`. */
+    /** strict-resp-cert-check. Default: `enabled`. */
     ::std::optional<bool> strict_resp_cert_check() const { return flag_("strict-resp-cert-check"); }
     /** timeout. Default: `8`. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
@@ -25618,23 +25677,23 @@ class SnatTranslation : public ::bigip::model::Typed<SnatTranslation> {
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
     /** inherited-traffic-group. */
     ::std::optional<::std::string> inherited_traffic_group() const { return text_("inherited-traffic-group"); }
-    /** ip-idle-timeout. Default: `-1`. */
+    /** ip-idle-timeout. Default: `indefinite`. */
     ::std::optional<::bigip::model::NumberOrWord> ip_idle_timeout() const { return number_("ip-idle-timeout"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
-    /** tcp-idle-timeout. Default: `-1`. */
+    /** tcp-idle-timeout. Default: `indefinite`. */
     ::std::optional<::bigip::model::NumberOrWord> tcp_idle_timeout() const { return number_("tcp-idle-timeout"); }
-    /** traffic-acceleration-status. Default: `none`. */
+    /** traffic-acceleration-status. Default: `none`. The device sets it. */
     ::std::optional<::std::string> traffic_acceleration_status() const { return text_("traffic-acceleration-status"); }
     /** traffic-group. */
     ::bigip::model::LinkOrWord<::bigip::model::cm::TrafficGroup> traffic_group() const {
         return link_or_word_<::bigip::model::cm::TrafficGroup>("traffic-group");
     }
-    /** udp-idle-timeout. Default: `-1`. */
+    /** udp-idle-timeout. Default: `indefinite`. */
     ::std::optional<::bigip::model::NumberOrWord> udp_idle_timeout() const { return number_("udp-idle-timeout"); }
-    /** unit. Default: `1`. */
+    /** unit. Default: `1`. The device sets it. */
     ::std::optional<::std::int64_t> unit() const { return integer_("unit"); }
 };
 
@@ -25708,7 +25767,7 @@ class Snatpool : public ::bigip::model::Typed<Snatpool> {
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
-    /** traffic-acceleration-status. Default: `none`. */
+    /** traffic-acceleration-status. Default: `none`. The device sets it. */
     ::std::optional<::std::string> traffic_acceleration_status() const { return text_("traffic-acceleration-status"); }
     /** members. */
     ::bigip::model::Links<::bigip::model::ltm::SnatTranslation> members() const {
@@ -26369,7 +26428,7 @@ class Virtual : public ::bigip::model::Typed<Virtual> {
     ::std::optional<::std::vector<::std::string>> app_cloud_security_services() const {
         return list_<::std::string>("app-cloud-security-services");
     }
-    /** auto-discovery. */
+    /** auto-discovery. Default: `disabled`. */
     ::std::optional<bool> auto_discovery() const { return flag_("auto-discovery"); }
     /** creation-time. Unit: seconds since 1970. The device sets it. */
     ::std::optional<::bigip::model::Time> creation_time() const { return time_("creation-time"); }
@@ -27199,13 +27258,13 @@ class VirtualAddress : public ::bigip::model::Typed<VirtualAddress> {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** enabled. Default: `yes`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** floating. Default: `enabled`. */
+    /** floating. Default: `enabled`. The device sets it. */
     ::std::optional<::std::string> floating() const { return text_("floating"); }
     /** icmp-echo. Default: `enabled`. */
     ::std::optional<::bigip::model::Word<VirtualAddressIcmpEcho>> icmp_echo() const {
         return word_<VirtualAddressIcmpEcho>("icmp-echo");
     }
-    /** inherited-traffic-group. */
+    /** inherited-traffic-group. The device sets it. */
     ::std::optional<::std::string> inherited_traffic_group() const { return text_("inherited-traffic-group"); }
     /** mask. */
     ::std::optional<::bigip::Address> mask() const { return address_("mask"); }
@@ -27227,7 +27286,7 @@ class VirtualAddress : public ::bigip::model::Typed<VirtualAddress> {
     ::bigip::model::Link<::bigip::model::cm::TrafficGroup> traffic_group() const {
         return link_<::bigip::model::cm::TrafficGroup>("traffic-group");
     }
-    /** unit. Default: `1`. */
+    /** unit. Default: `1`. The device sets it. */
     ::std::optional<::std::int64_t> unit() const { return integer_("unit"); }
     /** metadata. */
     ::bigip::model::Parts<::bigip::model::ltm::VirtualAddressMetadata> metadata() const {

@@ -170,7 +170,7 @@ extension Wom {
             get throws(BigipErrors.BigipError) { try _text("description") }
         }
 
-        /// dictionary-size. Default: `128`.
+        /// dictionary-size. Default: `128`. The device sets it.
         public var dictionarySize: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("dictionary-size") }
         }
@@ -871,7 +871,7 @@ extension Wom {
             get throws(BigipErrors.BigipError) { try _word("dedup-action") }
         }
 
-        /// dedup-codec. Default: `sdd-v2`.
+        /// dedup-codec. Default: `sdd-v2`. The device sets it.
         public var dedupCodec: DedupCodec? {
             get throws(BigipErrors.BigipError) { try _word("dedup-codec") }
         }

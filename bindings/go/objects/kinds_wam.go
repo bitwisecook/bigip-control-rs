@@ -309,7 +309,7 @@ func (o WamApplication) PolicyLink() Link[WamPolicy] { return linkOf[WamPolicy](
 // Policy follows the link policy. policy.
 func (o WamApplication) Policy() (WamPolicy, error) { return o.PolicyLink().Get() }
 
-// Predefined returns predefined. predefined. Default: no.
+// Predefined returns predefined. predefined. Default: no. The device sets it.
 func (o WamApplication) Predefined() (string, error) { return text(o.node, "predefined") }
 
 // RoiReportCollectStatistics returns roi-report-collect-statistics. roi-report-collect-statistics.

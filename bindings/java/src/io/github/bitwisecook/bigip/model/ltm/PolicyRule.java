@@ -75,7 +75,7 @@ public final class PolicyRule extends TypedObject implements Named<PolicyRule> {
     }
 
     /**
-     * ordinal.
+     * ordinal. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

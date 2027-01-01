@@ -66,7 +66,7 @@ export type GlobalSettingsSpec<S extends $.Scope = $.Scope> = {
   readonly "audit"?: $.Value<S, "disabled" | "enabled">;
   /** description. */
   readonly "description"?: $.Value<S, string>;
-  /** idle-timeout. Default: `0`. */
+  /** idle-timeout. Default: `disabled`. */
   readonly "idle-timeout"?: $.Value<S, number | "disabled">;
   /** scf-backup-number. */
   readonly "scf-backup-number"?: $.Value<S, number>;

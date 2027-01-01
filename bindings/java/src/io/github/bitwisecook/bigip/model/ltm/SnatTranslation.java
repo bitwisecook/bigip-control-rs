@@ -143,7 +143,7 @@ public final class SnatTranslation extends TypedObject implements Named<SnatTran
     }
 
     /**
-     * ip-idle-timeout. Default: <code>-1</code>.
+     * ip-idle-timeout. Default: <code>indefinite</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -176,7 +176,7 @@ public final class SnatTranslation extends TypedObject implements Named<SnatTran
     }
 
     /**
-     * tcp-idle-timeout. Default: <code>-1</code>.
+     * tcp-idle-timeout. Default: <code>indefinite</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -187,7 +187,7 @@ public final class SnatTranslation extends TypedObject implements Named<SnatTran
     }
 
     /**
-     * traffic-acceleration-status. Default: <code>none</code>.
+     * traffic-acceleration-status. Default: <code>none</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -210,7 +210,7 @@ public final class SnatTranslation extends TypedObject implements Named<SnatTran
     }
 
     /**
-     * udp-idle-timeout. Default: <code>-1</code>.
+     * udp-idle-timeout. Default: <code>indefinite</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -221,7 +221,7 @@ public final class SnatTranslation extends TypedObject implements Named<SnatTran
     }
 
     /**
-     * unit. Default: <code>1</code>.
+     * unit. Default: <code>1</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

@@ -817,7 +817,7 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _text("current-version-create-datetime") }
         }
 
-        /// download-available. Default: `no`.
+        /// download-available. Default: `no`. The device sets it.
         public var downloadAvailable: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("download-available") }
         }
@@ -862,7 +862,7 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
-        /// progress-status. Default: `none`.
+        /// progress-status. Default: `none`. The device sets it.
         public var progressStatus: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("progress-status") }
         }
@@ -4872,7 +4872,7 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _text("current-version-create-datetime") }
         }
 
-        /// download-available. Default: `no`.
+        /// download-available. Default: `no`. The device sets it.
         public var downloadAvailable: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("download-available") }
         }
@@ -4917,7 +4917,7 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
-        /// progress-status. Default: `none`.
+        /// progress-status. Default: `none`. The device sets it.
         public var progressStatus: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("progress-status") }
         }
@@ -8111,7 +8111,7 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _integer("rows-in-use") }
         }
 
-        /// table. Default: `error`.
+        /// table. Default: `error`. The device sets it.
         public var table: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("table") }
         }
@@ -8132,7 +8132,7 @@ extension Security {
             self.observation = observation
         }
 
-        /// activation-epoch. Default: `2147483647`.
+        /// activation-epoch. Default: `auto`.
         public var activationEpoch: BigipModel.NumberOrWord? {
             get throws(BigipErrors.BigipError) { try _number("activation-epoch") }
         }
@@ -8152,12 +8152,12 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _integer("create-timestamp") }
         }
 
-        /// deactivation-epoch. Default: `2147483647`.
+        /// deactivation-epoch. Default: `always-active`.
         public var deactivationEpoch: BigipModel.NumberOrWord? {
             get throws(BigipErrors.BigipError) { try _number("deactivation-epoch") }
         }
 
-        /// grace-time. Default: `2147483647`.
+        /// grace-time. Default: `default`.
         public var graceTime: BigipModel.NumberOrWord? {
             get throws(BigipErrors.BigipError) { try _number("grace-time") }
         }
@@ -8177,12 +8177,12 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _text("master-key") }
         }
 
-        /// max-rows. Default: `2147483647`.
+        /// max-rows. Default: `default`.
         public var maxRows: BigipModel.NumberOrWord? {
             get throws(BigipErrors.BigipError) { try _number("max-rows") }
         }
 
-        /// min-rows. Default: `2147483647`.
+        /// min-rows. Default: `default`.
         public var minRows: BigipModel.NumberOrWord? {
             get throws(BigipErrors.BigipError) { try _number("min-rows") }
         }
@@ -8207,17 +8207,17 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
-        /// regen-interval. Default: `2147483647`.
+        /// regen-interval. Default: `default`.
         public var regenInterval: BigipModel.NumberOrWord? {
             get throws(BigipErrors.BigipError) { try _number("regen-interval") }
         }
 
-        /// regen-time-offset. Default: `2147483647`.
+        /// regen-time-offset. Default: `default`.
         public var regenTimeOffset: BigipModel.NumberOrWord? {
             get throws(BigipErrors.BigipError) { try _number("regen-time-offset") }
         }
 
-        /// rsa-bits. Default: `2147483647`.
+        /// rsa-bits. Default: `default`.
         public var rsaBits: BigipModel.NumberOrWord? {
             get throws(BigipErrors.BigipError) { try _number("rsa-bits") }
         }
@@ -24477,12 +24477,12 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _links("port-lists") }
         }
 
-        /// proxy-arp.
+        /// proxy-arp. Default: `disabled`.
         public var proxyArp: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("proxy-arp") }
         }
 
-        /// route-advertisement.
+        /// route-advertisement. Default: `disabled`.
         public var routeAdvertisement: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("route-advertisement") }
         }
@@ -24575,7 +24575,7 @@ extension Security {
             self.observation = observation
         }
 
-        /// gw.
+        /// gw. Default: `any6`.
         public var gw: BigipModel.Address? {
             get throws(BigipErrors.BigipError) { try _address("gw") }
         }
@@ -24590,7 +24590,7 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _link("pool") }
         }
 
-        /// type.
+        /// type. Default: `default`.
         public var type: TypeObject? {
             get throws(BigipErrors.BigipError) { try _word("type") }
         }
@@ -25234,7 +25234,7 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _integer("zombie-timeout") }
         }
 
-        /// periodic-refresh-log.
+        /// periodic-refresh-log. Default: `0`.
         public var periodicRefreshLog: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("periodic-refresh-log") }
         }

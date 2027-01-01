@@ -50,9 +50,9 @@ export type BwcPolicySpec<S extends $.Scope = $.Scope> = {
   readonly "description"?: $.Value<S, string>;
   /** dynamic. Default: `disabled`. */
   readonly "dynamic"?: $.Value<S, "disabled" | "enabled">;
-  /** ip-tos. Default: `255`. */
+  /** ip-tos. Default: `pass-through`. */
   readonly "ip-tos"?: $.Value<S, number | "pass-through">;
-  /** link-qos. Default: `255`. */
+  /** link-qos. Default: `pass-through`. */
   readonly "link-qos"?: $.Value<S, number | "pass-through">;
   /** log-period. Default: `2048`. */
   readonly "log-period"?: $.Value<S, number>;
@@ -1150,7 +1150,7 @@ export type RouterAdvertisementSpec<S extends $.Scope = $.Scope> = {
   readonly "reachable-time"?: $.Value<S, number>;
   /** retransmit-timer. Default: `0`. */
   readonly "retransmit-timer"?: $.Value<S, number>;
-  /** router-lifetime. Default: `65535`. */
+  /** router-lifetime. Default: `default`. */
   readonly "router-lifetime"?: $.Value<S, number | "default">;
   /** unmanaged. Default: `false`. */
   readonly "unmanaged"?: $.Value<S, boolean>;
@@ -1874,11 +1874,9 @@ export type TunnelsTunnelSpec<S extends $.Scope = $.Scope> = {
   readonly "description"?: $.Value<S, string>;
   /** idle-timeout. Default: `300`. */
   readonly "idle-timeout"?: $.Value<S, number>;
-  /** if-index. Default: `0`. */
-  readonly "if-index"?: $.Value<S, number>;
   /** key. Default: `0`. */
   readonly "key"?: $.Value<S, number>;
-  /** local-address. */
+  /** local-address. Default: `any6`. */
   readonly "local-address"?: $.Value<S, $.Word<"any6">>;
   /** mode. Default: `bidirectional`. */
   readonly "mode"?: $.Value<S, "bidirectional" | "inbound" | "outbound">;
@@ -1888,11 +1886,11 @@ export type TunnelsTunnelSpec<S extends $.Scope = $.Scope> = {
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** profile. */
   readonly "profile"?: $.Link<S, `net/tunnels/${string}`>;
-  /** remote-address. */
+  /** remote-address. Default: `any6`. */
   readonly "remote-address"?: $.Value<S, $.Word<"any6">>;
-  /** secondary-address. */
+  /** secondary-address. Default: `any6`. */
   readonly "secondary-address"?: $.Value<S, $.Word<"any6">>;
-  /** tos. Default: `65535`. */
+  /** tos. Default: `preserve`. */
   readonly "tos"?: $.Value<S, number | "preserve">;
   /** traffic-group. */
   readonly "traffic-group"?: $.Link<S, "cm/traffic-group">;

@@ -87,7 +87,7 @@ public final class BwcPolicy extends TypedObject implements Named<BwcPolicy> {
     }
 
     /**
-     * ip-tos. Default: <code>255</code>.
+     * ip-tos. Default: <code>pass-through</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -98,7 +98,7 @@ public final class BwcPolicy extends TypedObject implements Named<BwcPolicy> {
     }
 
     /**
-     * link-qos. Default: <code>255</code>.
+     * link-qos. Default: <code>pass-through</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

@@ -197,7 +197,7 @@ public final class PolicyRuleAction extends TypedObject implements Named<PolicyR
     }
 
     /**
-     * code.
+     * code. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -362,7 +362,7 @@ public final class PolicyRuleAction extends TypedObject implements Named<PolicyR
     }
 
     /**
-     * expiry-secs.
+     * expiry-secs. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -638,7 +638,7 @@ public final class PolicyRuleAction extends TypedObject implements Named<PolicyR
     }
 
     /**
-     * length.
+     * length. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -748,7 +748,7 @@ public final class PolicyRuleAction extends TypedObject implements Named<PolicyR
     }
 
     /**
-     * offset.
+     * offset. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -847,7 +847,7 @@ public final class PolicyRuleAction extends TypedObject implements Named<PolicyR
     }
 
     /**
-     * port.
+     * port. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -1166,7 +1166,7 @@ public final class PolicyRuleAction extends TypedObject implements Named<PolicyR
     }
 
     /**
-     * status.
+     * status. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -1210,7 +1210,7 @@ public final class PolicyRuleAction extends TypedObject implements Named<PolicyR
     }
 
     /**
-     * timeout.
+     * timeout. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -1298,7 +1298,7 @@ public final class PolicyRuleAction extends TypedObject implements Named<PolicyR
     }
 
     /**
-     * vlan-id.
+     * vlan-id. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

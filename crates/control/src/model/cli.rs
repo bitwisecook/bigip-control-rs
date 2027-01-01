@@ -222,7 +222,7 @@ impl<'v> GlobalSettings<'v> {
         self.0.text("description")
     }
 
-    /// idle-timeout. Default: `0`.
+    /// idle-timeout. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.

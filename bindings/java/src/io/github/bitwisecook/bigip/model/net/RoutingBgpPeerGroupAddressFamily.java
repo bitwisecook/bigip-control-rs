@@ -11,8 +11,11 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/routing/bgp/peer-group/address-family.
@@ -39,7 +42,7 @@ public final class RoutingBgpPeerGroupAddressFamily extends TypedObject
     }
 
     /**
-     * activate.
+     * activate. Default: <code>enabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -56,8 +59,8 @@ public final class RoutingBgpPeerGroupAddressFamily extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> allowAsIn() {
-        return readText("allow-as-in");
+    public OptionalLong allowAsIn() {
+        return readInteger("allow-as-in");
     }
 
     /**
@@ -72,7 +75,7 @@ public final class RoutingBgpPeerGroupAddressFamily extends TypedObject
     }
 
     /**
-     * next-hop-self.
+     * next-hop-self. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -94,7 +97,7 @@ public final class RoutingBgpPeerGroupAddressFamily extends TypedObject
     }
 
     /**
-     * route-reflector-client.
+     * route-reflector-client. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -105,7 +108,7 @@ public final class RoutingBgpPeerGroupAddressFamily extends TypedObject
     }
 
     /**
-     * route-server-client.
+     * route-server-client. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -116,7 +119,18 @@ public final class RoutingBgpPeerGroupAddressFamily extends TypedObject
     }
 
     /**
-     * soft-reconfiguration-inbound.
+     * send-community.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<SendCommunity>> sendCommunity() {
+        return readOpenWord("send-community", SendCommunity.values());
+    }
+
+    /**
+     * soft-reconfiguration-inbound. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -155,8 +169,8 @@ public final class RoutingBgpPeerGroupAddressFamily extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> weight() {
-        return readText("weight");
+    public OptionalLong weight() {
+        return readInteger("weight");
     }
 
     /**
@@ -247,5 +261,29 @@ public final class RoutingBgpPeerGroupAddressFamily extends TypedObject
      */
     public Optional<RoutingBgpPeerGroupAddressFamilyRouteMap> routeMap() {
         return readBlock("route-map", RoutingBgpPeerGroupAddressFamilyRouteMap.class);
+    }
+
+    /** The words of <code>send-community</code>. */
+    public enum SendCommunity implements Word {
+        /** <code>both</code>. */
+        BOTH("both"),
+        /** <code>extended</code>. */
+        EXTENDED("extended"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>standard</code>. */
+        STANDARD("standard"),
+        ;
+
+        private final String text;
+
+        SendCommunity(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

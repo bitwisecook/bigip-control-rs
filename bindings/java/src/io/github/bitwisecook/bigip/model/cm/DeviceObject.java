@@ -133,7 +133,7 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
     }
 
     /**
-     * chassis-type. Default: <code>individual</code>.
+     * chassis-type. Default: <code>individual</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -199,7 +199,7 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
     }
 
     /**
-     * failover-state. Default: <code>unknown</code>.
+     * failover-state. Default: <code>unknown</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -309,7 +309,7 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
     }
 
     /**
-     * mirror-secondary-ip.
+     * mirror-secondary-ip. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -331,7 +331,7 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
     }
 
     /**
-     * multicast-ip.
+     * multicast-ip. Default: <code>any6</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -342,7 +342,7 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
     }
 
     /**
-     * multicast-port.
+     * multicast-port. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -408,7 +408,7 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
     }
 
     /**
-     * self-device. Default: <code>false</code>.
+     * self-device. Default: <code>false</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

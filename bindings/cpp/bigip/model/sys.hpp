@@ -1378,7 +1378,9 @@ class CryptoCertValidatorCrl : public ::bigip::model::Typed<CryptoCertValidatorC
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
     /** internal-proxy. */
-    ::std::optional<::std::string> internal_proxy() const { return text_("internal-proxy"); }
+    ::bigip::model::Link<::bigip::model::sys::InternalProxy> internal_proxy() const {
+        return link_<::bigip::model::sys::InternalProxy>("internal-proxy");
+    }
     /** strict-revocation-check. Default: `disabled`. */
     ::std::optional<bool> strict_revocation_check() const { return flag_("strict-revocation-check"); }
 };
@@ -1414,7 +1416,7 @@ class CryptoCertValidatorOcsp : public ::bigip::model::Typed<CryptoCertValidator
     }
     /** cache-error-timeout. Default: `3600`. */
     ::std::optional<::std::int64_t> cache_error_timeout() const { return integer_("cache-error-timeout"); }
-    /** cache-timeout. Default: `-1`. */
+    /** cache-timeout. Default: `indefinite`. */
     ::std::optional<::bigip::model::NumberOrWord> cache_timeout() const { return number_("cache-timeout"); }
     /** clock-skew. Default: `300`. */
     ::std::optional<::std::int64_t> clock_skew() const { return integer_("clock-skew"); }
@@ -1458,7 +1460,7 @@ class CryptoCertValidatorOcsp : public ::bigip::model::Typed<CryptoCertValidator
     ::std::optional<::std::string> signer_key_passphrase() const { return text_("signer-key-passphrase"); }
     /** status-age. Default: `0`. */
     ::std::optional<::std::int64_t> status_age() const { return integer_("status-age"); }
-    /** strict-resp-cert-check. Default: `disabled`. */
+    /** strict-resp-cert-check. Default: `enabled`. */
     ::std::optional<bool> strict_resp_cert_check() const { return flag_("strict-resp-cert-check"); }
     /** timeout. Default: `8`. */
     ::std::optional<::bigip::model::NumberOrWord> timeout() const { return number_("timeout"); }
@@ -1558,7 +1560,7 @@ class CryptoClient : public ::bigip::model::Typed<CryptoClient> {
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
     /** heartbeat. Default: `30`. */
     ::std::optional<::std::int64_t> heartbeat() const { return integer_("heartbeat"); }
-    /** max-retries. Default: `65535`. */
+    /** max-retries. Default: `infinite`. */
     ::std::optional<::bigip::model::NumberOrWord> max_retries() const { return number_("max-retries"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
@@ -2611,7 +2613,7 @@ class Datastor : public ::bigip::model::Typed<Datastor> {
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     Datastor(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<Datastor>(::std::move(view), observation) {}
-    /** cache-size. Default: `0`. */
+    /** cache-size. Default: `0`. The device sets it. */
     ::std::optional<::std::int64_t> cache_size() const { return integer_("cache-size"); }
     /** dedup-cache-weight. Default: `10`. */
     ::std::optional<::std::int64_t> dedup_cache_weight() const { return integer_("dedup-cache-weight"); }
@@ -2623,7 +2625,7 @@ class Datastor : public ::bigip::model::Typed<Datastor> {
     ::std::optional<::std::int64_t> high_water_mark() const { return integer_("high-water-mark"); }
     /** low-water-mark. Default: `80`. */
     ::std::optional<::std::int64_t> low_water_mark() const { return integer_("low-water-mark"); }
-    /** store-size. Default: `0`. */
+    /** store-size. Default: `0`. The device sets it. */
     ::std::optional<::std::int64_t> store_size() const { return integer_("store-size"); }
     /** web-cache-weight. Default: `10`. */
     ::std::optional<::std::int64_t> web_cache_weight() const { return integer_("web-cache-weight"); }
@@ -4686,7 +4688,7 @@ class Folder : public ::bigip::model::Typed<Folder> {
     ::std::optional<::bigip::model::Word<FolderInheritedTrafficGroup>> inherited_traffic_group() const {
         return word_<FolderInheritedTrafficGroup>("inherited-traffic-group");
     }
-    /** no-ref-check. */
+    /** no-ref-check. Default: `false`. */
     ::std::optional<bool> no_ref_check() const { return flag_("no-ref-check"); }
     /** traffic-group. Default: `default`. */
     ::bigip::model::LinkOrWord<::bigip::model::cm::TrafficGroup> traffic_group() const {
@@ -7420,7 +7422,7 @@ class ManagementRoute : public ::bigip::model::Typed<ManagementRoute> {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** gateway. */
     ::std::optional<::bigip::Address> gateway() const { return address_("gateway"); }
-    /** mtu. Default: `1500`. */
+    /** mtu. Default: `0`. */
     ::std::optional<::std::int64_t> mtu() const { return integer_("mtu"); }
     /** network. */
     ::std::optional<::bigip::Network> network() const { return network_("network"); }
@@ -8874,7 +8876,7 @@ class SnmpTraps : public ::bigip::model::Typed<SnmpTraps> {
     ::std::optional<::std::string> host() const { return text_("host"); }
     /** network. */
     ::std::optional<::std::string> network() const { return text_("network"); }
-    /** port. */
+    /** port. Default: `162`. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
     /** privacy-password. */
     ::std::optional<::std::string> privacy_password() const { return text_("privacy-password"); }
@@ -9057,7 +9059,7 @@ class SoftwareBlockDeviceHotfix : public ::bigip::model::Typed<SoftwareBlockDevi
     ::std::optional<::std::string> build() const { return text_("build"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** device-agent. Default: `not-a-block-device`. */
+    /** device-agent. Default: `not-a-block-device`. The device sets it. */
     ::std::optional<::std::string> device_agent() const { return text_("device-agent"); }
     /** id. */
     ::std::optional<::std::string> id() const { return text_("id"); }
@@ -9099,7 +9101,7 @@ class SoftwareBlockDeviceImage : public ::bigip::model::Typed<SoftwareBlockDevic
     ::std::optional<::std::string> build_date() const { return text_("build-date"); }
     /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** device-agent. Default: `not-a-block-device`. */
+    /** device-agent. Default: `not-a-block-device`. The device sets it. */
     ::std::optional<::std::string> device_agent() const { return text_("device-agent"); }
     /** file-size. */
     ::std::optional<::std::string> file_size() const { return text_("file-size"); }
@@ -10116,13 +10118,13 @@ class UrlDbDownloadSchedule : public ::bigip::model::Typed<UrlDbDownloadSchedule
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** download-now. Default: `false`. */
     ::std::optional<bool> download_now() const { return flag_("download-now"); }
-    /** end-time. Default: `10800`. */
+    /** end-time. Default: `3:00`. */
     ::std::optional<::std::string> end_time() const { return text_("end-time"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
-    /** start-time. Default: `3600`. */
+    /** start-time. Default: `1:00`. */
     ::std::optional<::std::string> start_time() const { return text_("start-time"); }
     /** status. Default: `true`. */
     ::std::optional<bool> status() const { return flag_("status"); }

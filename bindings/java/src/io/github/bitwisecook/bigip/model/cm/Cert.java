@@ -75,7 +75,7 @@ public final class Cert extends TypedObject implements Named<Cert> {
     }
 
     /**
-     * certificate-key-size.
+     * certificate-key-size. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -97,7 +97,7 @@ public final class Cert extends TypedObject implements Named<Cert> {
     }
 
     /**
-     * checksum.
+     * checksum. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -141,7 +141,7 @@ public final class Cert extends TypedObject implements Named<Cert> {
     }
 
     /**
-     * email.
+     * email. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -152,7 +152,7 @@ public final class Cert extends TypedObject implements Named<Cert> {
     }
 
     /**
-     * expiration-date.
+     * expiration-date. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -163,7 +163,7 @@ public final class Cert extends TypedObject implements Named<Cert> {
     }
 
     /**
-     * expiration-string.
+     * expiration-string. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -185,7 +185,7 @@ public final class Cert extends TypedObject implements Named<Cert> {
     }
 
     /**
-     * is-bundle. Default: <code>false</code>.
+     * is-bundle. Default: <code>false</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -207,7 +207,7 @@ public final class Cert extends TypedObject implements Named<Cert> {
     }
 
     /**
-     * issuer.
+     * issuer. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -218,7 +218,7 @@ public final class Cert extends TypedObject implements Named<Cert> {
     }
 
     /**
-     * key-type. Default: <code>rsa-private</code>.
+     * key-type. Default: <code>rsa-private</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -240,7 +240,7 @@ public final class Cert extends TypedObject implements Named<Cert> {
     }
 
     /**
-     * mode. Default: <code>0</code>.
+     * mode. Default: <code>0</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -273,7 +273,7 @@ public final class Cert extends TypedObject implements Named<Cert> {
     }
 
     /**
-     * revision. Default: <code>0</code>.
+     * revision. Default: <code>0</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -284,7 +284,7 @@ public final class Cert extends TypedObject implements Named<Cert> {
     }
 
     /**
-     * serial-number.
+     * serial-number. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -295,7 +295,7 @@ public final class Cert extends TypedObject implements Named<Cert> {
     }
 
     /**
-     * size.
+     * size. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -317,7 +317,7 @@ public final class Cert extends TypedObject implements Named<Cert> {
     }
 
     /**
-     * subject.
+     * subject. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -328,7 +328,7 @@ public final class Cert extends TypedObject implements Named<Cert> {
     }
 
     /**
-     * subject-alternative-name.
+     * subject-alternative-name. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -339,7 +339,7 @@ public final class Cert extends TypedObject implements Named<Cert> {
     }
 
     /**
-     * system-path.
+     * system-path. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -372,7 +372,7 @@ public final class Cert extends TypedObject implements Named<Cert> {
     }
 
     /**
-     * version.
+     * version. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

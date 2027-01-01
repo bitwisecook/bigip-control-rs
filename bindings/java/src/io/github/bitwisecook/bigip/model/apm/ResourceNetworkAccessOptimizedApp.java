@@ -9,6 +9,7 @@ import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.Optional;
@@ -39,7 +40,7 @@ public final class ResourceNetworkAccessOptimizedApp extends TypedObject
     }
 
     /**
-     * compression-adaptive.
+     * compression-adaptive. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -50,7 +51,7 @@ public final class ResourceNetworkAccessOptimizedApp extends TypedObject
     }
 
     /**
-     * compression-bzip2.
+     * compression-bzip2. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -61,7 +62,7 @@ public final class ResourceNetworkAccessOptimizedApp extends TypedObject
     }
 
     /**
-     * compression-deflate.
+     * compression-deflate. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -72,7 +73,7 @@ public final class ResourceNetworkAccessOptimizedApp extends TypedObject
     }
 
     /**
-     * compression-lzo.
+     * compression-lzo. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -83,7 +84,7 @@ public final class ResourceNetworkAccessOptimizedApp extends TypedObject
     }
 
     /**
-     * compression-null.
+     * compression-null. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -94,7 +95,7 @@ public final class ResourceNetworkAccessOptimizedApp extends TypedObject
     }
 
     /**
-     * deflate-level.
+     * deflate-level. Default: <code>1</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -127,13 +128,13 @@ public final class ResourceNetworkAccessOptimizedApp extends TypedObject
     }
 
     /**
-     * subnet.
+     * subnet. Default: <code>::/0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> subnet() {
-        return readText("subnet");
+    public Optional<Network> subnet() {
+        return readNetwork("subnet");
     }
 }

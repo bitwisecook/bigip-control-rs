@@ -88,7 +88,7 @@ public final class CertLdap extends TypedObject implements Named<CertLdap> {
     }
 
     /**
-     * bind-timeout. Default: <code>30</code>.
+     * bind-timeout. Default: <code>5</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -275,7 +275,7 @@ public final class CertLdap extends TypedObject implements Named<CertLdap> {
     }
 
     /**
-     * search-timeout. Default: <code>30</code>.
+     * search-timeout. Default: <code>5</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

@@ -205,7 +205,7 @@ class AaaActiveDirectoryDomainController(Object):
         """app-service."""
     @property
     def ip(self) -> addresses.Address | None:
-        """ip."""
+        """ip. Default: ``any6``."""
 
 class AaaCrldpLinks(ObjectLinks):
     """The state of each link of a ``apm/aaa/crldp``."""
@@ -1768,10 +1768,10 @@ class AaaRadius(Object):
         """nas-identifier."""
     @property
     def nas_ip_address(self) -> addresses.Address | None:
-        """nas-ip-address."""
+        """nas-ip-address. Default: ``any6``."""
     @property
     def nas_ipv6_address(self) -> addresses.Address | None:
-        """nas-ipv6-address."""
+        """nas-ipv6-address. Default: ``any6``."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
@@ -2108,13 +2108,6 @@ class AaaSamlIdpConnectorIdentityLocation(Word):
     ATTRIBUTE = "attribute"
     SUBJECT = "subject"
 
-class AaaSamlIdpConnectorSignatureType(Word):
-    """The words of ``AaaSamlIdpConnector.signature_type``."""
-
-    RSA_SHA1 = "rsa-sha1"
-    RSA_SHA384 = "rsa-sha384"
-    RSA_SHA512 = "rsa-sha512"
-
 class AaaSamlIdpConnectorSsoBinding(Word):
     """The words of ``AaaSamlIdpConnector.sso_binding``."""
 
@@ -2157,10 +2150,10 @@ class AaaSamlIdpConnector(Object):
         """app-service."""
     @property
     def artifact_resolution_service_addr(self) -> addresses.Address | None:
-        """artifact-resolution-service-addr."""
+        """artifact-resolution-service-addr. Default: ``any6``."""
     @property
     def artifact_resolution_service_port(self) -> int | None:
-        """artifact-resolution-service-port."""
+        """artifact-resolution-service-port. Default: ``0``."""
     @property
     def artifact_resolution_service_url(self) -> str | None:
         """artifact-resolution-service-url."""
@@ -2213,8 +2206,8 @@ class AaaSamlIdpConnector(Object):
     def sign_artifact_resolution_rq(self) -> bool | None:
         """sign-artifact-resolution-rq. Default: ``false``."""
     @property
-    def signature_type(self) -> AaaSamlIdpConnectorSignatureType | None:
-        """signature-type. Default: ``rsa-sha1``."""
+    def signature_type(self) -> str | None:
+        """signature-type. Default: ``rsa-sha256``."""
     @property
     def single_logout_binding(self) -> str | None:
         """single-logout-binding. Default: ``http-post``."""
@@ -5992,6 +5985,9 @@ class PolicyAgentApiRateLimitingRateLimitingConfig(Object):
     @property
     def rate_limiting_config(self) -> _api_protection.RateLimitingConfig | None:
         """rate-limiting-config."""
+    @property
+    def weight(self) -> int | None:
+        """weight. Default: ``1``."""
 
 class PolicyAgentApiServerSelectionLinks(ObjectLinks):
     """The state of each link of a ``apm/policy/agent/api-server-selection``."""
@@ -7407,7 +7403,7 @@ class PolicyAgentKerberos(Object):
         """tm-partition."""
     @property
     def request_based_auth(self) -> bool | None:
-        """request-based-auth. Default: ``true``."""
+        """request-based-auth. Default: ``false``."""
     @property
     def server(self) -> AaaKerberos | None:
         """server."""
@@ -7416,7 +7412,7 @@ class PolicyAgentKerberos(Object):
         """extract-group-sids. Default: ``false``."""
     @property
     def group_sids_sess_var(self) -> str | None:
-        """group-sids-sess-var."""
+        """group-sids-sess-var. Default: ``session.kerberos.last.groupsids``."""
 
 class PolicyAgentL7ProtocolLookupLinks(ObjectLinks):
     """The state of each link of a ``apm/policy/agent/l7-protocol-lookup``."""
@@ -9070,6 +9066,8 @@ class PolicyPolicyItemItemType(Word):
     """The words of ``PolicyPolicyItem.item_type``."""
 
     ACTION = "action"
+    ENDING = "ending"
+    ENTRY = "entry"
     LAST = "last"
     MACRO_CALL = "macro-call"
     TERMINAL_OUT = "terminal-out"
@@ -9077,9 +9075,6 @@ class PolicyPolicyItemItemType(Word):
 class PolicyPolicyItemLinks(ObjectLinks):
     """The state of each link of a ``apm/policy/policy-item``."""
 
-    @property
-    def agents(self) -> tuple[Link[Object], ...]:
-        """Agents."""
     @property
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
@@ -9101,13 +9096,10 @@ class PolicyPolicyItem(Object):
         """Caption."""
     @property
     def color(self) -> int | None:
-        """Colour. Default: ``1``."""
+        """Colour. Default: ``0``."""
     @property
     def item_type(self) -> PolicyPolicyItemItemType | None:
-        """Item type. Default: ``action``."""
-    @property
-    def agents(self) -> Links[Object]:
-        """Agents."""
+        """Item type. Default: ``entry``."""
     @property
     def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
@@ -9123,6 +9115,9 @@ class PolicyPolicyItem(Object):
     @property
     def rules(self) -> tuple[PolicyPolicyItemRule, ...]:
         """rules."""
+    @property
+    def agents(self) -> Mapping[str, PolicyPolicyItemAgent]:
+        """agents."""
     def _edit(self) -> PolicyPolicyItemEdit: ...
 
 class PolicyPolicyItemEdit(Edit):
@@ -9138,22 +9133,16 @@ class PolicyPolicyItemEdit(Edit):
     def clear_caption(self) -> None: ...
     @property
     def color(self) -> int | None:
-        """Colour. Default: ``1``."""
+        """Colour. Default: ``0``."""
     @color.setter
     def color(self, value: int) -> None: ...
     def clear_color(self) -> None: ...
     @property
     def item_type(self) -> PolicyPolicyItemItemType | None:
-        """Item type. Default: ``action``."""
+        """Item type. Default: ``entry``."""
     @item_type.setter
     def item_type(self, value: PolicyPolicyItemItemType | str) -> None: ...
     def clear_item_type(self) -> None: ...
-    @property
-    def agents(self) -> list[str] | None:
-        """Agents."""
-    @agents.setter
-    def agents(self, value: Iterable[Object | Key[Object] | str]) -> None: ...
-    def clear_agents(self) -> None: ...
     @property
     def app_service(self) -> str | None:
         """app-service."""
@@ -9182,6 +9171,65 @@ class PolicyPolicyItemEdit(Edit):
         self, value: _auth.Partition | Key[_auth.Partition] | str
     ) -> None: ...
     def clear_tm_partition(self) -> None: ...
+
+class PolicyPolicyItemAgentType(Word):
+    """The words of ``PolicyPolicyItemAgent.type``."""
+
+    ENDING_SECTION = "ending-section"
+    AAA_ACTIVE_DIRECTORY = "aaa-active-directory"
+    AAA_CLIENT_CERT = "aaa-client-cert"
+    AAA_CRLDP = "aaa-crldp"
+    AAA_F5_MFA_DEVICE_REGISTRATION = "aaa-f5-mfa-device-registration"
+    AAA_F5_MFA_USER_VERIFICATION = "aaa-f5-mfa-user-verification"
+    AAA_HTTP = "aaa-http"
+    AAA_IDENTITY = "aaa-identity"
+    AAA_LDAP = "aaa-ldap"
+    AAA_LOCALDB = "aaa-localdb"
+    AAA_MADM = "aaa-madm"
+    AAA_MANAGED_ENDPOINT_NOTIFICATION = "aaa-managed-endpoint-notification"
+    AAA_MANAGED_ENDPOINT_QUERY = "aaa-managed-endpoint-query"
+    AAA_MANAGED_ENDPOINT_STATUS = "aaa-managed-endpoint-status"
+    AAA_NTLM = "aaa-ntlm"
+    AAA_OAM = "aaa-oam"
+    AAA_OAUTH = "aaa-oauth"
+    AAA_OCSP = "aaa-ocsp"
+    AAA_RADIUS = "aaa-radius"
+    AAA_RSA_AA = "aaa-rsa-aa"
+    AAA_SAML = "aaa-saml"
+    AAA_SECURID = "aaa-securid"
+    AAA_TACACSPLUS = "aaa-tacacsplus"
+    ACCT_RADIUS = "acct-radius"
+    ACCT_TACACSPLUS = "acct-tacacsplus"
+    API_AUTHENTICATION = "api-authentication"
+    API_RATE_LIMITING = "api-rate-limiting"
+    API_SERVER_SELECTION = "api-server-selection"
+    APPLICATION_FILTER_LOOKUP = "application-filter-lookup"
+    APPLICATION_LOOKUP = "application-lookup"
+    CATEGORY_LOOKUP = "category-lookup"
+    CLIENT_INFORMATION = "client-information"
+    CONNECTIVITY_RESOURCE = "connectivity-resource"
+    DECISION_BOX = "decision-box"
+    DYNAMIC_ACL = "dynamic-acl"
+    EMAIL = "email"
+    ENDING_ABORT = "ending-abort"
+    ENDING_REDIRECT = "ending-redirect"
+    ENDING_REJECT = "ending-reject"
+    ENDPOINT_CHECK_MACHINE_CERT = "endpoint-check-machine-cert"
+    ENDPOINT_CHECK_SOFTWARE = "endpoint-check-software"
+    ENDPOINT_LINUX_CHECK_FILE = "endpoint-linux-check-file"
+    ENDPOINT_LINUX_CHECK_PROCESS = "endpoint-linux-check-process"
+    ENDPOINT_MAC_CHECK_FILE = "endpoint-mac-check-file"
+    ENDPOINT_MAC_CHECKPROCESS = "endpoint-mac-checkprocess"
+
+class PolicyPolicyItemAgent(Object):
+    """apm/policy/policy-item/agents.
+
+    Kind ``apm/policy/policy-item/agents``. Access: read.
+    """
+
+    @property
+    def type(self) -> PolicyPolicyItemAgentType | None:
+        """type. Default: ``ending-section``."""
 
 class PolicyPolicyItemRuleLinks(ObjectLinks):
     """The state of each link of a ``apm/policy/policy-item/rules``."""
@@ -9525,6 +9573,7 @@ class ProfileAccessCpcLogLevel(Word):
 
     CRITICAL = "critical"
     ERROR = "error"
+    INFO = "info"
     TRACE = "trace"
     WARNING = "warning"
 
@@ -9533,6 +9582,7 @@ class ProfileAccessSamesiteCookieAttrValue(Word):
 
     LAX = "lax"
     NONE = "none"
+    STRICT = "strict"
 
 class ProfileAccessLinks(ObjectLinks):
     """The state of each link of a ``apm/profile/access``."""
@@ -10266,47 +10316,47 @@ class ProfileConnectivityClientPolicyAndroidEc(Object):
     def device_lock_complexity(
         self,
     ) -> ProfileConnectivityClientPolicyAndroidEcDeviceLockComplexity | None:
-        """device-lock-complexity."""
+        """device-lock-complexity. Default: ``medium``."""
     @property
     def device_lock_method(
         self,
     ) -> ProfileConnectivityClientPolicyAndroidEcDeviceLockMethod | None:
-        """device-lock-method."""
+        """device-lock-method. Default: ``numeric``."""
     @property
     def enable_mobilesafe(self) -> bool | None:
-        """enable-mobilesafe."""
+        """enable-mobilesafe. Default: ``false``."""
     @property
     def enforce_device_lock(self) -> bool | None:
-        """enforce-device-lock."""
+        """enforce-device-lock. Default: ``true``."""
     @property
     def enforce_logon_mode(self) -> bool | None:
-        """enforce-logon-mode."""
+        """enforce-logon-mode. Default: ``false``."""
     @property
     def logon_mode(self) -> ProfileConnectivityClientPolicyAndroidEcLogonMode | None:
-        """logon-mode."""
+        """logon-mode. Default: ``native``."""
     @property
     def max_inactivity_time(self) -> int | None:
-        """max-inactivity-time."""
+        """max-inactivity-time. Default: ``5``."""
     @property
     def min_passcode_length(self) -> int | None:
-        """min-passcode-length."""
+        """min-passcode-length. Default: ``4``."""
     @property
     def mobilesafe_server(self) -> str | None:
         """mobilesafe-server."""
     @property
     def require_device_auth(self) -> bool | None:
-        """require-device-auth."""
+        """require-device-auth. Default: ``false``."""
     @property
     def save_password(self) -> bool | None:
-        """save-password."""
+        """save-password. Default: ``false``."""
     @property
     def save_password_method(
         self,
     ) -> ProfileConnectivityClientPolicyAndroidEcSavePasswordMethod | None:
-        """save-password-method."""
+        """save-password-method. Default: ``disk``."""
     @property
     def save_password_timeout(self) -> int | None:
-        """save-password-timeout."""
+        """save-password-timeout. Default: ``240``."""
 
 class ProfileConnectivityClientPolicyAndroidEpDeviceLockMethod(Word):
     """The words of ``ProfileConnectivityClientPolicyAndroidEp.device_lock_method``."""
@@ -10338,39 +10388,39 @@ class ProfileConnectivityClientPolicyAndroidEp(Object):
     def device_lock_method(
         self,
     ) -> ProfileConnectivityClientPolicyAndroidEpDeviceLockMethod | None:
-        """device-lock-method."""
+        """device-lock-method. Default: ``numeric``."""
     @property
     def enable_mobilesafe(self) -> bool | None:
-        """enable-mobilesafe."""
+        """enable-mobilesafe. Default: ``false``."""
     @property
     def enforce_device_lock(self) -> bool | None:
-        """enforce-device-lock."""
+        """enforce-device-lock. Default: ``true``."""
     @property
     def enforce_logon_mode(self) -> bool | None:
-        """enforce-logon-mode."""
+        """enforce-logon-mode. Default: ``false``."""
     @property
     def logon_mode(self) -> ProfileConnectivityClientPolicyAndroidEpLogonMode | None:
-        """logon-mode."""
+        """logon-mode. Default: ``native``."""
     @property
     def max_inactivity_time(self) -> int | None:
-        """max-inactivity-time."""
+        """max-inactivity-time. Default: ``5``."""
     @property
     def min_passcode_length(self) -> int | None:
-        """min-passcode-length."""
+        """min-passcode-length. Default: ``4``."""
     @property
     def mobilesafe_server(self) -> str | None:
         """mobilesafe-server."""
     @property
     def save_password(self) -> bool | None:
-        """save-password."""
+        """save-password. Default: ``false``."""
     @property
     def save_password_method(
         self,
     ) -> ProfileConnectivityClientPolicyAndroidEpSavePasswordMethod | None:
-        """save-password-method."""
+        """save-password-method. Default: ``disk``."""
     @property
     def save_password_timeout(self) -> int | None:
-        """save-password-timeout."""
+        """save-password-timeout. Default: ``240``."""
 
 class ProfileConnectivityClientPolicyChromeosEcLogonMode(Word):
     """The words of ``ProfileConnectivityClientPolicyChromeosEc.logon_mode``."""
@@ -10392,21 +10442,21 @@ class ProfileConnectivityClientPolicyChromeosEc(Object):
 
     @property
     def enforce_logon_mode(self) -> bool | None:
-        """enforce-logon-mode."""
+        """enforce-logon-mode. Default: ``false``."""
     @property
     def logon_mode(self) -> ProfileConnectivityClientPolicyChromeosEcLogonMode | None:
-        """logon-mode."""
+        """logon-mode. Default: ``native``."""
     @property
     def save_password(self) -> bool | None:
-        """save-password."""
+        """save-password. Default: ``false``."""
     @property
     def save_password_method(
         self,
     ) -> ProfileConnectivityClientPolicyChromeosEcSavePasswordMethod | None:
-        """save-password-method."""
+        """save-password-method. Default: ``disk``."""
     @property
     def save_password_timeout(self) -> int | None:
-        """save-password-timeout."""
+        """save-password-timeout. Default: ``240``."""
 
 class ProfileConnectivityClientPolicyEcComponentUpdate(Word):
     """The words of ``ProfileConnectivityClientPolicyEc.component_update``."""
@@ -10431,7 +10481,7 @@ class ProfileConnectivityClientPolicyEc(Object):
     def component_update(
         self,
     ) -> ProfileConnectivityClientPolicyEcComponentUpdate | None:
-        """component-update."""
+        """component-update. Default: ``yes``."""
     @property
     def enable_system_browser(self) -> bool | None:
         """enable-system-browser."""
@@ -10440,30 +10490,30 @@ class ProfileConnectivityClientPolicyEc(Object):
         """location-dns."""
     @property
     def reuse_winlogon_creds(self) -> bool | None:
-        """reuse-winlogon-creds."""
+        """reuse-winlogon-creds. Default: ``false``."""
     @property
     def reuse_winlogon_session(self) -> bool | None:
-        """reuse-winlogon-session."""
+        """reuse-winlogon-session. Default: ``false``."""
     @property
     def run_logoff_script(self) -> bool | None:
         """run-logoff-script."""
     @property
     def save_password(self) -> bool | None:
-        """save-password."""
+        """save-password. Default: ``false``."""
     @property
     def save_password_method(
         self,
     ) -> ProfileConnectivityClientPolicyEcSavePasswordMethod | None:
-        """save-password-method."""
+        """save-password-method. Default: ``disk``."""
     @property
     def save_password_timeout(self) -> int | None:
-        """save-password-timeout."""
+        """save-password-timeout. Default: ``240``."""
     @property
     def save_servers_on_exit(self) -> bool | None:
-        """save-servers-on-exit."""
+        """save-servers-on-exit. Default: ``true``."""
     @property
     def warn_before_script_launch(self) -> bool | None:
-        """warn-before-script-launch."""
+        """warn-before-script-launch. Default: ``true``."""
 
 class ProfileConnectivityClientPolicyIosEcLogonMode(Word):
     """The words of ``ProfileConnectivityClientPolicyIosEc.logon_mode``."""
@@ -10485,33 +10535,33 @@ class ProfileConnectivityClientPolicyIosEc(Object):
 
     @property
     def enable_mobilesafe(self) -> bool | None:
-        """enable-mobilesafe."""
+        """enable-mobilesafe. Default: ``false``."""
     @property
     def enforce_logon_mode(self) -> bool | None:
-        """enforce-logon-mode."""
+        """enforce-logon-mode. Default: ``false``."""
     @property
     def logon_mode(self) -> ProfileConnectivityClientPolicyIosEcLogonMode | None:
-        """logon-mode."""
+        """logon-mode. Default: ``native``."""
     @property
     def mobilesafe_server(self) -> str | None:
         """mobilesafe-server."""
     @property
     def require_device_auth(self) -> bool | None:
-        """require-device-auth."""
+        """require-device-auth. Default: ``false``."""
     @property
     def save_password(self) -> bool | None:
-        """save-password."""
+        """save-password. Default: ``false``."""
     @property
     def save_password_method(
         self,
     ) -> ProfileConnectivityClientPolicyIosEcSavePasswordMethod | None:
-        """save-password-method."""
+        """save-password-method. Default: ``disk``."""
     @property
     def save_password_timeout(self) -> int | None:
-        """save-password-timeout."""
+        """save-password-timeout. Default: ``240``."""
     @property
     def vod_disconnect_timeout(self) -> int | None:
-        """vod-disconnect-timeout."""
+        """vod-disconnect-timeout. Default: ``2``."""
 
 class ProfileConnectivityClientPolicyIosEpLogonMode(Word):
     """The words of ``ProfileConnectivityClientPolicyIosEp.logon_mode``."""
@@ -10533,33 +10583,33 @@ class ProfileConnectivityClientPolicyIosEp(Object):
 
     @property
     def enable_mobilesafe(self) -> bool | None:
-        """enable-mobilesafe."""
+        """enable-mobilesafe. Default: ``false``."""
     @property
     def enforce_logon_mode(self) -> bool | None:
-        """enforce-logon-mode."""
+        """enforce-logon-mode. Default: ``false``."""
     @property
     def enforce_pin_lock(self) -> bool | None:
-        """enforce-pin-lock."""
+        """enforce-pin-lock. Default: ``true``."""
     @property
     def logon_mode(self) -> ProfileConnectivityClientPolicyIosEpLogonMode | None:
-        """logon-mode."""
+        """logon-mode. Default: ``native``."""
     @property
     def max_grace_period(self) -> int | None:
-        """max-grace-period."""
+        """max-grace-period. Default: ``2``."""
     @property
     def mobilesafe_server(self) -> str | None:
         """mobilesafe-server."""
     @property
     def save_password(self) -> bool | None:
-        """save-password."""
+        """save-password. Default: ``false``."""
     @property
     def save_password_method(
         self,
     ) -> ProfileConnectivityClientPolicyIosEpSavePasswordMethod | None:
-        """save-password-method."""
+        """save-password-method. Default: ``disk``."""
     @property
     def save_password_timeout(self) -> int | None:
-        """save-password-timeout."""
+        """save-password-timeout. Default: ``240``."""
 
 class ProfileConnectivityClientPolicyMacosEcComponentUpdate(Word):
     """The words of ``ProfileConnectivityClientPolicyMacosEc.component_update``."""
@@ -10590,27 +10640,27 @@ class ProfileConnectivityClientPolicyMacosEc(Object):
     def component_update(
         self,
     ) -> ProfileConnectivityClientPolicyMacosEcComponentUpdate | None:
-        """component-update."""
+        """component-update. Default: ``yes``."""
     @property
     def enforce_logon_mode(self) -> bool | None:
-        """enforce-logon-mode."""
+        """enforce-logon-mode. Default: ``false``."""
     @property
     def location_dns(self) -> tuple[str, ...] | None:
         """location-dns."""
     @property
     def logon_mode(self) -> ProfileConnectivityClientPolicyMacosEcLogonMode | None:
-        """logon-mode."""
+        """logon-mode. Default: ``native``."""
     @property
     def save_password(self) -> bool | None:
-        """save-password."""
+        """save-password. Default: ``false``."""
     @property
     def save_password_method(
         self,
     ) -> ProfileConnectivityClientPolicyMacosEcSavePasswordMethod | None:
-        """save-password-method."""
+        """save-password-method. Default: ``disk``."""
     @property
     def save_password_timeout(self) -> int | None:
-        """save-password-timeout."""
+        """save-password-timeout. Default: ``240``."""
 
 class ProfileConnectivityClientPolicyOauthLinks(ObjectLinks):
     """The state of each link of a ``apm/profile/connectivity/client-policy/oauth``."""
@@ -11649,22 +11699,22 @@ class ResourceAppTunnelApp(Object):
 
     @property
     def compression_adaptive(self) -> str | None:
-        """compression-adaptive."""
+        """compression-adaptive. Default: ``true``."""
     @property
     def compression_bzip2(self) -> str | None:
-        """compression-bzip2."""
+        """compression-bzip2. Default: ``true``."""
     @property
     def compression_deflate(self) -> str | None:
-        """compression-deflate."""
+        """compression-deflate. Default: ``true``."""
     @property
     def compression_lzo(self) -> str | None:
-        """compression-lzo."""
+        """compression-lzo. Default: ``true``."""
     @property
     def compression_null(self) -> str | None:
-        """compression-null."""
+        """compression-null. Default: ``true``."""
     @property
     def deflate_level(self) -> int | None:
-        """deflate-level."""
+        """deflate-level. Default: ``1``."""
     @property
     def description(self) -> str | None:
         """description."""
@@ -11673,10 +11723,10 @@ class ResourceAppTunnelApp(Object):
         """host."""
     @property
     def ip(self) -> addresses.Address | None:
-        """ip."""
+        """ip. Default: ``any6``."""
     @property
     def local_ip(self) -> addresses.Address | None:
-        """local-ip."""
+        """local-ip. Default: ``any6``."""
     @property
     def log(self) -> ResourceAppTunnelAppLog | None:
         """log."""
@@ -11685,7 +11735,7 @@ class ResourceAppTunnelApp(Object):
         """order."""
     @property
     def os_type(self) -> ResourceAppTunnelAppOsType | None:
-        """os-type."""
+        """os-type. Default: ``windows``."""
     @property
     def param(self) -> str | None:
         """param."""
@@ -12061,7 +12111,7 @@ class ResourceNetworkAccess(Object):
         """address-space-local-subnets-excluded. Default: ``false``."""
     @property
     def address_space_protect(self) -> bool | None:
-        """address-space-protect. Default: ``false``."""
+        """address-space-protect. Default: ``true``."""
     @property
     def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
@@ -12090,7 +12140,7 @@ class ResourceNetworkAccess(Object):
         """client-proxy. Default: ``false``."""
     @property
     def client_proxy_address(self) -> addresses.Address | None:
-        """client-proxy-address."""
+        """client-proxy-address. Default: ``any6``."""
     @property
     def client_proxy_enforce_subnets(self) -> bool | None:
         """client-proxy-enforce-subnets. Default: ``true``."""
@@ -12105,7 +12155,7 @@ class ResourceNetworkAccess(Object):
         """client-proxy-local-bypass. Default: ``false``."""
     @property
     def client_proxy_port(self) -> int | str | None:
-        """client-proxy-port."""
+        """client-proxy-port. Default: ``0``."""
     @property
     def client_proxy_script(self) -> str | None:
         """client-proxy-script."""
@@ -12135,13 +12185,13 @@ class ResourceNetworkAccess(Object):
         """dns-enforce-search-order. Default: ``true``."""
     @property
     def dns_primary(self) -> addresses.Address | None:
-        """dns-primary."""
+        """dns-primary. Default: ``any6``."""
     @property
     def dns_register_connection(self) -> bool | None:
         """dns-register-connection."""
     @property
     def dns_secondary(self) -> addresses.Address | None:
-        """dns-secondary."""
+        """dns-secondary. Default: ``any6``."""
     @property
     def dns_suffix(self) -> str | None:
         """dns-suffix."""
@@ -12174,10 +12224,10 @@ class ResourceNetworkAccess(Object):
         """ipv6-address-space-include-subnet."""
     @property
     def ipv6_dns_primary(self) -> addresses.Address | None:
-        """ipv6-dns-primary."""
+        """ipv6-dns-primary. Default: ``any6``."""
     @property
     def ipv6_dns_secondary(self) -> addresses.Address | None:
-        """ipv6-dns-secondary."""
+        """ipv6-dns-secondary. Default: ``any6``."""
     @property
     def ipv6_leasepool_name(self) -> ResourceIpv6Leasepool | None:
         """ipv6-leasepool-name."""
@@ -12233,10 +12283,10 @@ class ResourceNetworkAccess(Object):
         """type. Default: ``network-access``."""
     @property
     def wins_primary(self) -> addresses.Address | None:
-        """wins-primary."""
+        """wins-primary. Default: ``any6``."""
     @property
     def wins_secondary(self) -> addresses.Address | None:
-        """wins-secondary."""
+        """wins-secondary. Default: ``any6``."""
     @property
     def optimized_app(self) -> Mapping[str, ResourceNetworkAccessOptimizedApp]:
         """optimized-app."""
@@ -12271,22 +12321,22 @@ class ResourceNetworkAccessOptimizedApp(Object):
 
     @property
     def compression_adaptive(self) -> str | None:
-        """compression-adaptive."""
+        """compression-adaptive. Default: ``true``."""
     @property
     def compression_bzip2(self) -> str | None:
-        """compression-bzip2."""
+        """compression-bzip2. Default: ``true``."""
     @property
     def compression_deflate(self) -> str | None:
-        """compression-deflate."""
+        """compression-deflate. Default: ``true``."""
     @property
     def compression_lzo(self) -> str | None:
-        """compression-lzo."""
+        """compression-lzo. Default: ``true``."""
     @property
     def compression_null(self) -> str | None:
-        """compression-null."""
+        """compression-null. Default: ``true``."""
     @property
     def deflate_level(self) -> int | None:
-        """deflate-level."""
+        """deflate-level. Default: ``1``."""
     @property
     def host(self) -> str | None:
         """host."""
@@ -12294,8 +12344,8 @@ class ResourceNetworkAccessOptimizedApp(Object):
     def port_range(self) -> str | None:
         """port-range."""
     @property
-    def subnet(self) -> str | None:
-        """subnet."""
+    def subnet(self) -> addresses.Network | None:
+        """subnet. Default: ``::/0``."""
 
 class ResourcePortalAccessLinkType(Word):
     """The words of ``ResourcePortalAccess.link_type``."""
@@ -12387,7 +12437,7 @@ class ResourcePortalAccess(Object):
         """proxy-host."""
     @property
     def proxy_port(self) -> int | None:
-        """proxy-port."""
+        """proxy-port. Default: ``0``."""
     @property
     def publish_on_webtop(self) -> bool | None:
         """publish-on-webtop. Default: ``false``."""
@@ -12463,13 +12513,13 @@ class ResourcePortalAccessItem(Object):
         """compression-type."""
     @property
     def home_tab(self) -> bool | None:
-        """home-tab."""
+        """home-tab. Default: ``true``."""
     @property
     def host(self) -> str | None:
         """host."""
     @property
     def link_type(self) -> ResourcePortalAccessItemLinkType | None:
-        """link-type."""
+        """link-type. Default: ``uri``."""
     @property
     def log(self) -> ResourcePortalAccessItemLog | None:
         """log."""
@@ -12487,10 +12537,10 @@ class ResourcePortalAccessItem(Object):
         """scheme."""
     @property
     def session_timeout(self) -> bool | None:
-        """session-timeout."""
+        """session-timeout. Default: ``true``."""
     @property
     def session_update(self) -> bool | None:
-        """session-update."""
+        """session-update. Default: ``true``."""
     @property
     def sso(self) -> Object | None:
         """sso."""
@@ -13264,7 +13314,7 @@ class ResourceWebtop(Object):
         """show-search. Default: ``true``."""
     @property
     def show_url_entry_field(self) -> bool | None:
-        """show-url-entry-field. Default: ``true``."""
+        """show-url-entry-field. Default: ``false``."""
     @property
     def warn_when_closed(self) -> bool | None:
         """warn-when-closed. Default: ``true``."""
@@ -14997,7 +15047,7 @@ class SsoSamlSpConnector(Object):
         """sign-artifact-resolution-rq. Default: ``false``."""
     @property
     def signature_type(self) -> SsoSamlSpConnectorSignatureType | None:
-        """signature-type. Default: ``rsa-sha1``."""
+        """signature-type. Default: ``rsa-sha256``."""
     @property
     def single_logout_binding(self) -> str | None:
         """single-logout-binding. Default: ``http-post``."""
@@ -15261,7 +15311,6 @@ __all__ = [
     "AaaSamlIdpConnectorEntry",
     "AaaSamlIdpConnectorIdentityLocation",
     "AaaSamlIdpConnectorLinks",
-    "AaaSamlIdpConnectorSignatureType",
     "AaaSamlIdpConnectorSsoBinding",
     "AaaSamlLinks",
     "AaaSamlSpScheme",
@@ -15675,6 +15724,8 @@ __all__ = [
     "PolicyImageFile",
     "PolicyImageFileLinks",
     "PolicyPolicyItem",
+    "PolicyPolicyItemAgent",
+    "PolicyPolicyItemAgentType",
     "PolicyPolicyItemEdit",
     "PolicyPolicyItemItemType",
     "PolicyPolicyItemLinks",

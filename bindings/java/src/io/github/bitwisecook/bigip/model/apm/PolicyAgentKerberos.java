@@ -96,7 +96,7 @@ public final class PolicyAgentKerberos extends TypedObject implements Named<Poli
     }
 
     /**
-     * request-based-auth. Default: <code>true</code>.
+     * request-based-auth. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -140,7 +140,7 @@ public final class PolicyAgentKerberos extends TypedObject implements Named<Poli
     }
 
     /**
-     * group-sids-sess-var.
+     * group-sids-sess-var. Default: <code>session.kerberos.last.groupsids</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

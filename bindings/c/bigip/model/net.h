@@ -1527,6 +1527,151 @@ bigip_net_rate_shaping_queue_type_from(const char *text) {
         text, bigip_net_rate_shaping_queue_type_words, 2);
 }
 
+/** The words of `action` of `net/routing/access-list/entries`. */
+typedef enum bigip_net_routing_access_list_entry_action {
+    BIGIP_NET_ROUTING_ACCESS_LIST_ENTRY_ACTION_UNRECOGNISED =
+        0,                                           /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_ACCESS_LIST_ENTRY_ACTION_DENY, /**< `deny` */
+    BIGIP_NET_ROUTING_ACCESS_LIST_ENTRY_ACTION_PERMIT, /**< `permit` */
+} bigip_net_routing_access_list_entry_action;
+
+static const char *const bigip_net_routing_access_list_entry_action_words[] = {"deny", "permit"};
+
+/** The word of a value, or NULL for BIGIP_NET_ROUTING_ACCESS_LIST_ENTRY_ACTION_UNRECOGNISED. */
+static inline const char *
+bigip_net_routing_access_list_entry_action_text(bigip_net_routing_access_list_entry_action value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_routing_access_list_entry_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_ROUTING_ACCESS_LIST_ENTRY_ACTION_UNRECOGNISED. */
+static inline bigip_net_routing_access_list_entry_action
+bigip_net_routing_access_list_entry_action_from(const char *text) {
+    return (bigip_net_routing_access_list_entry_action)bigip_model_word(
+        text, bigip_net_routing_access_list_entry_action_words, 2);
+}
+
+/** The words of `action` of `net/routing/as-path/entries`. */
+typedef enum bigip_net_routing_as_path_entry_action {
+    BIGIP_NET_ROUTING_AS_PATH_ENTRY_ACTION_UNRECOGNISED =
+        0,                                         /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_AS_PATH_ENTRY_ACTION_DENY,   /**< `deny` */
+    BIGIP_NET_ROUTING_AS_PATH_ENTRY_ACTION_PERMIT, /**< `permit` */
+} bigip_net_routing_as_path_entry_action;
+
+static const char *const bigip_net_routing_as_path_entry_action_words[] = {"deny", "permit"};
+
+/** The word of a value, or NULL for BIGIP_NET_ROUTING_AS_PATH_ENTRY_ACTION_UNRECOGNISED. */
+static inline const char *
+bigip_net_routing_as_path_entry_action_text(bigip_net_routing_as_path_entry_action value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_routing_as_path_entry_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_ROUTING_AS_PATH_ENTRY_ACTION_UNRECOGNISED. */
+static inline bigip_net_routing_as_path_entry_action
+bigip_net_routing_as_path_entry_action_from(const char *text) {
+    return (bigip_net_routing_as_path_entry_action)bigip_model_word(
+        text, bigip_net_routing_as_path_entry_action_words, 2);
+}
+
+/** The words of `fall-over` of `net/routing/bgp/neighbor`. */
+typedef enum bigip_net_routing_bgp_neighbor_fall_over {
+    BIGIP_NET_ROUTING_BGP_NEIGHBOR_FALL_OVER_UNRECOGNISED =
+        0,                                        /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_BGP_NEIGHBOR_FALL_OVER_BFD, /**< `bfd` */
+    BIGIP_NET_ROUTING_BGP_NEIGHBOR_FALL_OVER_BFD_MULTIHOP, /**< `bfd-multihop` */
+    BIGIP_NET_ROUTING_BGP_NEIGHBOR_FALL_OVER_NONE,         /**< `none` */
+} bigip_net_routing_bgp_neighbor_fall_over;
+
+static const char *const bigip_net_routing_bgp_neighbor_fall_over_words[] = {"bfd", "bfd-multihop",
+                                                                             "none"};
+
+/** The word of a value, or NULL for BIGIP_NET_ROUTING_BGP_NEIGHBOR_FALL_OVER_UNRECOGNISED. */
+static inline const char *
+bigip_net_routing_bgp_neighbor_fall_over_text(bigip_net_routing_bgp_neighbor_fall_over value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_net_routing_bgp_neighbor_fall_over_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_ROUTING_BGP_NEIGHBOR_FALL_OVER_UNRECOGNISED. */
+static inline bigip_net_routing_bgp_neighbor_fall_over
+bigip_net_routing_bgp_neighbor_fall_over_from(const char *text) {
+    return (bigip_net_routing_bgp_neighbor_fall_over)bigip_model_word(
+        text, bigip_net_routing_bgp_neighbor_fall_over_words, 3);
+}
+
+/** The words of `send-community` of `net/routing/bgp/neighbor/address-family`. */
+typedef enum bigip_net_routing_bgp_neighbor_address_family_send_community {
+    BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_SEND_COMMUNITY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_SEND_COMMUNITY_BOTH,     /**< `both` */
+    BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_SEND_COMMUNITY_EXTENDED, /**< `extended` */
+    BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_SEND_COMMUNITY_NONE,     /**< `none` */
+    BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_SEND_COMMUNITY_STANDARD, /**< `standard` */
+} bigip_net_routing_bgp_neighbor_address_family_send_community;
+
+static const char *const bigip_net_routing_bgp_neighbor_address_family_send_community_words[] = {
+    "both", "extended", "none", "standard"};
+
+/** The word of a value, or NULL for
+ * BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_SEND_COMMUNITY_UNRECOGNISED. */
+static inline const char *bigip_net_routing_bgp_neighbor_address_family_send_community_text(
+    bigip_net_routing_bgp_neighbor_address_family_send_community value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_net_routing_bgp_neighbor_address_family_send_community_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_SEND_COMMUNITY_UNRECOGNISED. */
+static inline bigip_net_routing_bgp_neighbor_address_family_send_community
+bigip_net_routing_bgp_neighbor_address_family_send_community_from(const char *text) {
+    return (bigip_net_routing_bgp_neighbor_address_family_send_community)bigip_model_word(
+        text, bigip_net_routing_bgp_neighbor_address_family_send_community_words, 4);
+}
+
+/** The words of `prefix-list` of `net/routing/bgp/neighbor/address-family/capability/orf`. */
+typedef enum bigip_net_routing_bgp_neighbor_address_family_capability_orf_prefix_list {
+    BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_CAPABILITY_ORF_PREFIX_LIST_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_CAPABILITY_ORF_PREFIX_LIST_BOTH, /**< `both` */
+    BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_CAPABILITY_ORF_PREFIX_LIST_DISABLED, /**<
+                                                                                          `disabled`
+                                                                                        */
+    BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_CAPABILITY_ORF_PREFIX_LIST_RECEIVE, /**< `receive`
+                                                                                       */
+    BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_CAPABILITY_ORF_PREFIX_LIST_SEND,    /**< `send` */
+} bigip_net_routing_bgp_neighbor_address_family_capability_orf_prefix_list;
+
+static const char *const
+    bigip_net_routing_bgp_neighbor_address_family_capability_orf_prefix_list_words[] = {
+        "both", "disabled", "receive", "send"};
+
+/** The word of a value, or NULL for
+ * BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_CAPABILITY_ORF_PREFIX_LIST_UNRECOGNISED. */
+static inline const char *
+bigip_net_routing_bgp_neighbor_address_family_capability_orf_prefix_list_text(
+    bigip_net_routing_bgp_neighbor_address_family_capability_orf_prefix_list value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_net_routing_bgp_neighbor_address_family_capability_orf_prefix_list_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_CAPABILITY_ORF_PREFIX_LIST_UNRECOGNISED. */
+static inline bigip_net_routing_bgp_neighbor_address_family_capability_orf_prefix_list
+bigip_net_routing_bgp_neighbor_address_family_capability_orf_prefix_list_from(const char *text) {
+    return (bigip_net_routing_bgp_neighbor_address_family_capability_orf_prefix_list)
+        bigip_model_word(
+            text, bigip_net_routing_bgp_neighbor_address_family_capability_orf_prefix_list_words,
+            4);
+}
+
 /** The words of `fall-over` of `net/routing/bgp/peer-group`. */
 typedef enum bigip_net_routing_bgp_peer_group_fall_over {
     BIGIP_NET_ROUTING_BGP_PEER_GROUP_FALL_OVER_UNRECOGNISED =
@@ -1554,6 +1699,76 @@ bigip_net_routing_bgp_peer_group_fall_over_from(const char *text) {
         text, bigip_net_routing_bgp_peer_group_fall_over_words, 3);
 }
 
+/** The words of `send-community` of `net/routing/bgp/peer-group/address-family`. */
+typedef enum bigip_net_routing_bgp_peer_group_address_family_send_community {
+    BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_SEND_COMMUNITY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_SEND_COMMUNITY_BOTH,     /**< `both` */
+    BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_SEND_COMMUNITY_EXTENDED, /**< `extended` */
+    BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_SEND_COMMUNITY_NONE,     /**< `none` */
+    BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_SEND_COMMUNITY_STANDARD, /**< `standard` */
+} bigip_net_routing_bgp_peer_group_address_family_send_community;
+
+static const char *const bigip_net_routing_bgp_peer_group_address_family_send_community_words[] = {
+    "both", "extended", "none", "standard"};
+
+/** The word of a value, or NULL for
+ * BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_SEND_COMMUNITY_UNRECOGNISED. */
+static inline const char *bigip_net_routing_bgp_peer_group_address_family_send_community_text(
+    bigip_net_routing_bgp_peer_group_address_family_send_community value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_net_routing_bgp_peer_group_address_family_send_community_words[(int)value -
+                                                                                      1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_SEND_COMMUNITY_UNRECOGNISED. */
+static inline bigip_net_routing_bgp_peer_group_address_family_send_community
+bigip_net_routing_bgp_peer_group_address_family_send_community_from(const char *text) {
+    return (bigip_net_routing_bgp_peer_group_address_family_send_community)bigip_model_word(
+        text, bigip_net_routing_bgp_peer_group_address_family_send_community_words, 4);
+}
+
+/** The words of `prefix-list` of `net/routing/bgp/peer-group/address-family/capability/orf`. */
+typedef enum bigip_net_routing_bgp_peer_group_address_family_capability_orf_prefix_list {
+    BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_CAPABILITY_ORF_PREFIX_LIST_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_CAPABILITY_ORF_PREFIX_LIST_BOTH, /**< `both` */
+    BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_CAPABILITY_ORF_PREFIX_LIST_DISABLED, /**<
+                                                                                            `disabled`
+                                                                                          */
+    BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_CAPABILITY_ORF_PREFIX_LIST_RECEIVE,  /**<
+                                                                                            `receive`
+                                                                                          */
+    BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_CAPABILITY_ORF_PREFIX_LIST_SEND, /**< `send` */
+} bigip_net_routing_bgp_peer_group_address_family_capability_orf_prefix_list;
+
+static const char *const
+    bigip_net_routing_bgp_peer_group_address_family_capability_orf_prefix_list_words[] = {
+        "both", "disabled", "receive", "send"};
+
+/** The word of a value, or NULL for
+ * BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_CAPABILITY_ORF_PREFIX_LIST_UNRECOGNISED. */
+static inline const char *
+bigip_net_routing_bgp_peer_group_address_family_capability_orf_prefix_list_text(
+    bigip_net_routing_bgp_peer_group_address_family_capability_orf_prefix_list value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_net_routing_bgp_peer_group_address_family_capability_orf_prefix_list_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_CAPABILITY_ORF_PREFIX_LIST_UNRECOGNISED. */
+static inline bigip_net_routing_bgp_peer_group_address_family_capability_orf_prefix_list
+bigip_net_routing_bgp_peer_group_address_family_capability_orf_prefix_list_from(const char *text) {
+    return (bigip_net_routing_bgp_peer_group_address_family_capability_orf_prefix_list)
+        bigip_model_word(
+            text, bigip_net_routing_bgp_peer_group_address_family_capability_orf_prefix_list_words,
+            4);
+}
+
 /** The words of `type` of `net/routing/community-list`. */
 typedef enum bigip_net_routing_community_list_type {
     BIGIP_NET_ROUTING_COMMUNITY_LIST_TYPE_UNRECOGNISED =
@@ -1577,6 +1792,31 @@ static inline bigip_net_routing_community_list_type
 bigip_net_routing_community_list_type_from(const char *text) {
     return (bigip_net_routing_community_list_type)bigip_model_word(
         text, bigip_net_routing_community_list_type_words, 2);
+}
+
+/** The words of `action` of `net/routing/community-list/entries`. */
+typedef enum bigip_net_routing_community_list_entry_action {
+    BIGIP_NET_ROUTING_COMMUNITY_LIST_ENTRY_ACTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_COMMUNITY_LIST_ENTRY_ACTION_DENY,   /**< `deny` */
+    BIGIP_NET_ROUTING_COMMUNITY_LIST_ENTRY_ACTION_PERMIT, /**< `permit` */
+} bigip_net_routing_community_list_entry_action;
+
+static const char *const bigip_net_routing_community_list_entry_action_words[] = {"deny", "permit"};
+
+/** The word of a value, or NULL for BIGIP_NET_ROUTING_COMMUNITY_LIST_ENTRY_ACTION_UNRECOGNISED. */
+static inline const char *bigip_net_routing_community_list_entry_action_text(
+    bigip_net_routing_community_list_entry_action value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_routing_community_list_entry_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_ROUTING_COMMUNITY_LIST_ENTRY_ACTION_UNRECOGNISED. */
+static inline bigip_net_routing_community_list_entry_action
+bigip_net_routing_community_list_entry_action_from(const char *text) {
+    return (bigip_net_routing_community_list_entry_action)bigip_model_word(
+        text, bigip_net_routing_community_list_entry_action_words, 2);
 }
 
 /** The words of `bfd` of `net/routing/debug`. */
@@ -1696,6 +1936,83 @@ bigip_net_routing_extcommunity_list_type_from(const char *text) {
         text, bigip_net_routing_extcommunity_list_type_words, 2);
 }
 
+/** The words of `action` of `net/routing/extcommunity-list/entries`. */
+typedef enum bigip_net_routing_extcommunity_list_entry_action {
+    BIGIP_NET_ROUTING_EXTCOMMUNITY_LIST_ENTRY_ACTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_EXTCOMMUNITY_LIST_ENTRY_ACTION_DENY,   /**< `deny` */
+    BIGIP_NET_ROUTING_EXTCOMMUNITY_LIST_ENTRY_ACTION_PERMIT, /**< `permit` */
+} bigip_net_routing_extcommunity_list_entry_action;
+
+static const char *const bigip_net_routing_extcommunity_list_entry_action_words[] = {"deny",
+                                                                                     "permit"};
+
+/** The word of a value, or NULL for BIGIP_NET_ROUTING_EXTCOMMUNITY_LIST_ENTRY_ACTION_UNRECOGNISED.
+ */
+static inline const char *bigip_net_routing_extcommunity_list_entry_action_text(
+    bigip_net_routing_extcommunity_list_entry_action value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_routing_extcommunity_list_entry_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_ROUTING_EXTCOMMUNITY_LIST_ENTRY_ACTION_UNRECOGNISED. */
+static inline bigip_net_routing_extcommunity_list_entry_action
+bigip_net_routing_extcommunity_list_entry_action_from(const char *text) {
+    return (bigip_net_routing_extcommunity_list_entry_action)bigip_model_word(
+        text, bigip_net_routing_extcommunity_list_entry_action_words, 2);
+}
+
+/** The words of `action` of `net/routing/prefix-list/entries`. */
+typedef enum bigip_net_routing_prefix_list_entry_action {
+    BIGIP_NET_ROUTING_PREFIX_LIST_ENTRY_ACTION_UNRECOGNISED =
+        0,                                           /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_PREFIX_LIST_ENTRY_ACTION_DENY, /**< `deny` */
+    BIGIP_NET_ROUTING_PREFIX_LIST_ENTRY_ACTION_PERMIT, /**< `permit` */
+} bigip_net_routing_prefix_list_entry_action;
+
+static const char *const bigip_net_routing_prefix_list_entry_action_words[] = {"deny", "permit"};
+
+/** The word of a value, or NULL for BIGIP_NET_ROUTING_PREFIX_LIST_ENTRY_ACTION_UNRECOGNISED. */
+static inline const char *
+bigip_net_routing_prefix_list_entry_action_text(bigip_net_routing_prefix_list_entry_action value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_routing_prefix_list_entry_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_ROUTING_PREFIX_LIST_ENTRY_ACTION_UNRECOGNISED. */
+static inline bigip_net_routing_prefix_list_entry_action
+bigip_net_routing_prefix_list_entry_action_from(const char *text) {
+    return (bigip_net_routing_prefix_list_entry_action)bigip_model_word(
+        text, bigip_net_routing_prefix_list_entry_action_words, 2);
+}
+
+/** The words of `action` of `net/routing/route-map/entries`. */
+typedef enum bigip_net_routing_route_map_entry_action {
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_ACTION_UNRECOGNISED =
+        0,                                           /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_ACTION_DENY,   /**< `deny` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_ACTION_PERMIT, /**< `permit` */
+} bigip_net_routing_route_map_entry_action;
+
+static const char *const bigip_net_routing_route_map_entry_action_words[] = {"deny", "permit"};
+
+/** The word of a value, or NULL for BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_ACTION_UNRECOGNISED. */
+static inline const char *
+bigip_net_routing_route_map_entry_action_text(bigip_net_routing_route_map_entry_action value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_net_routing_route_map_entry_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_ACTION_UNRECOGNISED. */
+static inline bigip_net_routing_route_map_entry_action
+bigip_net_routing_route_map_entry_action_from(const char *text) {
+    return (bigip_net_routing_route_map_entry_action)bigip_model_word(
+        text, bigip_net_routing_route_map_entry_action_words, 2);
+}
+
 /** The words of `origin` of `net/routing/route-map/entries/match`. */
 typedef enum bigip_net_routing_route_map_entry_match_origin {
     BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_ORIGIN_UNRECOGNISED =
@@ -1752,6 +2069,93 @@ bigip_net_routing_route_map_entry_match_route_type_from(const char *text) {
         text, bigip_net_routing_route_map_entry_match_route_type_words, 3);
 }
 
+/** The words of `exact-match` of `net/routing/route-map/entries/match/community`. */
+typedef enum bigip_net_routing_route_map_entry_match_community_exact_match {
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_COMMUNITY_EXACT_MATCH_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_COMMUNITY_EXACT_MATCH_FALSE, /**< `false` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_COMMUNITY_EXACT_MATCH_TRUE,  /**< `true` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_COMMUNITY_EXACT_MATCH_UNSET, /**< `unset` */
+} bigip_net_routing_route_map_entry_match_community_exact_match;
+
+static const char *const bigip_net_routing_route_map_entry_match_community_exact_match_words[] = {
+    "false", "true", "unset"};
+
+/** The word of a value, or NULL for
+ * BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_COMMUNITY_EXACT_MATCH_UNRECOGNISED. */
+static inline const char *bigip_net_routing_route_map_entry_match_community_exact_match_text(
+    bigip_net_routing_route_map_entry_match_community_exact_match value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_net_routing_route_map_entry_match_community_exact_match_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_COMMUNITY_EXACT_MATCH_UNRECOGNISED. */
+static inline bigip_net_routing_route_map_entry_match_community_exact_match
+bigip_net_routing_route_map_entry_match_community_exact_match_from(const char *text) {
+    return (bigip_net_routing_route_map_entry_match_community_exact_match)bigip_model_word(
+        text, bigip_net_routing_route_map_entry_match_community_exact_match_words, 3);
+}
+
+/** The words of `exact-match` of `net/routing/route-map/entries/match/extcommunity`. */
+typedef enum bigip_net_routing_route_map_entry_match_extcommunity_exact_match {
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_EXTCOMMUNITY_EXACT_MATCH_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_EXTCOMMUNITY_EXACT_MATCH_FALSE, /**< `false` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_EXTCOMMUNITY_EXACT_MATCH_TRUE,  /**< `true` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_EXTCOMMUNITY_EXACT_MATCH_UNSET, /**< `unset` */
+} bigip_net_routing_route_map_entry_match_extcommunity_exact_match;
+
+static const char *const bigip_net_routing_route_map_entry_match_extcommunity_exact_match_words[] =
+    {"false", "true", "unset"};
+
+/** The word of a value, or NULL for
+ * BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_EXTCOMMUNITY_EXACT_MATCH_UNRECOGNISED. */
+static inline const char *bigip_net_routing_route_map_entry_match_extcommunity_exact_match_text(
+    bigip_net_routing_route_map_entry_match_extcommunity_exact_match value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_net_routing_route_map_entry_match_extcommunity_exact_match_words[(int)value -
+                                                                                        1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_EXTCOMMUNITY_EXACT_MATCH_UNRECOGNISED. */
+static inline bigip_net_routing_route_map_entry_match_extcommunity_exact_match
+bigip_net_routing_route_map_entry_match_extcommunity_exact_match_from(const char *text) {
+    return (bigip_net_routing_route_map_entry_match_extcommunity_exact_match)bigip_model_word(
+        text, bigip_net_routing_route_map_entry_match_extcommunity_exact_match_words, 3);
+}
+
+/** The words of `atomic-aggregate` of `net/routing/route-map/entries/set`. */
+typedef enum bigip_net_routing_route_map_entry_set_atomic_aggregate {
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_ATOMIC_AGGREGATE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_ATOMIC_AGGREGATE_FALSE, /**< `false` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_ATOMIC_AGGREGATE_TRUE,  /**< `true` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_ATOMIC_AGGREGATE_UNSET, /**< `unset` */
+} bigip_net_routing_route_map_entry_set_atomic_aggregate;
+
+static const char *const bigip_net_routing_route_map_entry_set_atomic_aggregate_words[] = {
+    "false", "true", "unset"};
+
+/** The word of a value, or NULL for
+ * BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_ATOMIC_AGGREGATE_UNRECOGNISED. */
+static inline const char *bigip_net_routing_route_map_entry_set_atomic_aggregate_text(
+    bigip_net_routing_route_map_entry_set_atomic_aggregate value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_net_routing_route_map_entry_set_atomic_aggregate_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_ATOMIC_AGGREGATE_UNRECOGNISED. */
+static inline bigip_net_routing_route_map_entry_set_atomic_aggregate
+bigip_net_routing_route_map_entry_set_atomic_aggregate_from(const char *text) {
+    return (bigip_net_routing_route_map_entry_set_atomic_aggregate)bigip_model_word(
+        text, bigip_net_routing_route_map_entry_set_atomic_aggregate_words, 3);
+}
+
 /** The words of `level` of `net/routing/route-map/entries/set`. */
 typedef enum bigip_net_routing_route_map_entry_set_level {
     BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_LEVEL_UNRECOGNISED =
@@ -1806,6 +2210,64 @@ static inline bigip_net_routing_route_map_entry_set_origin
 bigip_net_routing_route_map_entry_set_origin_from(const char *text) {
     return (bigip_net_routing_route_map_entry_set_origin)bigip_model_word(
         text, bigip_net_routing_route_map_entry_set_origin_words, 4);
+}
+
+/** The words of `additive` of `net/routing/route-map/entries/set/community`. */
+typedef enum bigip_net_routing_route_map_entry_set_community_additive {
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_COMMUNITY_ADDITIVE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_COMMUNITY_ADDITIVE_FALSE, /**< `false` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_COMMUNITY_ADDITIVE_TRUE,  /**< `true` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_COMMUNITY_ADDITIVE_UNSET, /**< `unset` */
+} bigip_net_routing_route_map_entry_set_community_additive;
+
+static const char *const bigip_net_routing_route_map_entry_set_community_additive_words[] = {
+    "false", "true", "unset"};
+
+/** The word of a value, or NULL for
+ * BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_COMMUNITY_ADDITIVE_UNRECOGNISED. */
+static inline const char *bigip_net_routing_route_map_entry_set_community_additive_text(
+    bigip_net_routing_route_map_entry_set_community_additive value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_net_routing_route_map_entry_set_community_additive_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_COMMUNITY_ADDITIVE_UNRECOGNISED.
+ */
+static inline bigip_net_routing_route_map_entry_set_community_additive
+bigip_net_routing_route_map_entry_set_community_additive_from(const char *text) {
+    return (bigip_net_routing_route_map_entry_set_community_additive)bigip_model_word(
+        text, bigip_net_routing_route_map_entry_set_community_additive_words, 3);
+}
+
+/** The words of `exact-set` of `net/routing/route-map/entries/set/community`. */
+typedef enum bigip_net_routing_route_map_entry_set_community_exact_set {
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_COMMUNITY_EXACT_SET_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_COMMUNITY_EXACT_SET_FALSE, /**< `false` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_COMMUNITY_EXACT_SET_TRUE,  /**< `true` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_COMMUNITY_EXACT_SET_UNSET, /**< `unset` */
+} bigip_net_routing_route_map_entry_set_community_exact_set;
+
+static const char *const bigip_net_routing_route_map_entry_set_community_exact_set_words[] = {
+    "false", "true", "unset"};
+
+/** The word of a value, or NULL for
+ * BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_COMMUNITY_EXACT_SET_UNRECOGNISED. */
+static inline const char *bigip_net_routing_route_map_entry_set_community_exact_set_text(
+    bigip_net_routing_route_map_entry_set_community_exact_set value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_net_routing_route_map_entry_set_community_exact_set_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_COMMUNITY_EXACT_SET_UNRECOGNISED.
+ */
+static inline bigip_net_routing_route_map_entry_set_community_exact_set
+bigip_net_routing_route_map_entry_set_community_exact_set_from(const char *text) {
+    return (bigip_net_routing_route_map_entry_set_community_exact_set)bigip_model_word(
+        text, bigip_net_routing_route_map_entry_set_community_exact_set_words, 3);
 }
 
 /** The words of `type` of `net/routing/route-map/entries/set/metric`. */
@@ -3066,13 +3528,13 @@ static inline bigip_got bigip_net_bwc_policy_get_dynamic(bigip_net_bwc_policy ob
                                                          bigip_error **error) {
     return bigip_model_flag(object.object, "dynamic", value, error);
 }
-/** ip-tos. Default: `255`. */
+/** ip-tos. Default: `pass-through`. */
 static inline bigip_got bigip_net_bwc_policy_get_ip_tos(bigip_net_bwc_policy object,
                                                         bigip_number_or_word *value,
                                                         bigip_error **error) {
     return bigip_model_integer_or_word(object.object, "ip-tos", value, error);
 }
-/** link-qos. Default: `255`. */
+/** link-qos. Default: `pass-through`. */
 static inline bigip_got bigip_net_bwc_policy_get_link_qos(bigip_net_bwc_policy object,
                                                           bigip_number_or_word *value,
                                                           bigip_error **error) {
@@ -4801,7 +5263,7 @@ static inline bigip_got bigip_net_interface_get_if_alias(bigip_net_interface obj
                                                          const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "if-alias", value, error);
 }
-/** if-index. Default: `0`. */
+/** if-index. Default: `0`. The device sets it. */
 static inline bigip_got bigip_net_interface_get_if_index(bigip_net_interface object, int64_t *value,
                                                          bigip_error **error) {
     return bigip_model_integer(object.object, "if-index", value, error);
@@ -4827,7 +5289,7 @@ static inline bigip_got bigip_net_interface_get_lldp_tlvmap(bigip_net_interface 
                                                             int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "lldp-tlvmap", value, error);
 }
-/** mac-address. */
+/** mac-address. The device sets it. */
 static inline bigip_got bigip_net_interface_get_mac_address(bigip_net_interface object,
                                                             const char **value,
                                                             bigip_error **error) {
@@ -4838,7 +5300,7 @@ static inline bigip_got bigip_net_interface_get_media(bigip_net_interface object
                                                       const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "media", value, error);
 }
-/** media-active. Default: `none`. */
+/** media-active. Default: `none`. The device sets it. */
 static inline bigip_got bigip_net_interface_get_media_active(bigip_net_interface object,
                                                              const char **value,
                                                              bigip_error **error) {
@@ -4860,7 +5322,7 @@ static inline bigip_got bigip_net_interface_get_media_fixed(bigip_net_interface 
         *value = bigip_net_interface_media_fixed_from(text);
     return got;
 }
-/** media-max. Default: `none`. */
+/** media-max. Default: `none`. The device sets it. */
 static inline bigip_got bigip_net_interface_get_media_max(bigip_net_interface object,
                                                           const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "media-max", value, error);
@@ -4887,7 +5349,7 @@ static inline bigip_got bigip_net_interface_get_module_description(bigip_net_int
                                                                    bigip_error **error) {
     return bigip_model_text(object.object, "module-description", value, error);
 }
-/** mtu. Default: `1500`. */
+/** mtu. Default: `1500`. The device sets it. */
 static inline bigip_got bigip_net_interface_get_mtu(bigip_net_interface object, int64_t *value,
                                                     bigip_error **error) {
     return bigip_model_integer(object.object, "mtu", value, error);
@@ -11168,7 +11630,7 @@ bigip_net_router_advertisement_get_retransmit_timer(bigip_net_router_advertiseme
                                                     int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "retransmit-timer", value, error);
 }
-/** router-lifetime. Default: `65535`. */
+/** router-lifetime. Default: `default`. */
 static inline bigip_got bigip_net_router_advertisement_get_router_lifetime(
     bigip_net_router_advertisement object, bigip_number_or_word *value, bigip_error **error) {
     return bigip_model_integer_or_word(object.object, "router-lifetime", value, error);
@@ -11370,18 +11832,29 @@ bigip_net_routing_access_list_entry_of(bigip_object any,
                                        bigip_net_routing_access_list_entry *object) {
     return bigip_model_of(any, "net/routing/access-list/entries", &object->object);
 }
+/** The word of `action`, also one that this version does not know. */
+static inline bigip_got
+bigip_net_routing_access_list_entry_get_action_text(bigip_net_routing_access_list_entry object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "action", value, error);
+}
 /** action. */
 static inline bigip_got
 bigip_net_routing_access_list_entry_get_action(bigip_net_routing_access_list_entry object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "action", value, error);
+                                               bigip_net_routing_access_list_entry_action *value,
+                                               bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_net_routing_access_list_entry_get_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_routing_access_list_entry_action_from(text);
+    return got;
 }
 /** destination. */
 static inline bigip_got bigip_net_routing_access_list_entry_get_destination(
     bigip_net_routing_access_list_entry object, const bigip_endpoint **value, bigip_error **error) {
     return bigip_model_address(object.object, "destination", value, error);
 }
-/** exact-match. */
+/** exact-match. Default: `disabled`. */
 static inline bigip_got
 bigip_net_routing_access_list_entry_get_exact_match(bigip_net_routing_access_list_entry object,
                                                     bool *value, bigip_error **error) {
@@ -11476,11 +11949,22 @@ static inline bool bigip_net_routing_as_path_entry_of(bigip_object any,
                                                       bigip_net_routing_as_path_entry *object) {
     return bigip_model_of(any, "net/routing/as-path/entries", &object->object);
 }
+/** The word of `action`, also one that this version does not know. */
+static inline bigip_got
+bigip_net_routing_as_path_entry_get_action_text(bigip_net_routing_as_path_entry object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "action", value, error);
+}
 /** action. */
 static inline bigip_got
 bigip_net_routing_as_path_entry_get_action(bigip_net_routing_as_path_entry object,
-                                           const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "action", value, error);
+                                           bigip_net_routing_as_path_entry_action *value,
+                                           bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_net_routing_as_path_entry_get_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_routing_as_path_entry_action_from(text);
+    return got;
 }
 /** regex. */
 static inline bigip_got
@@ -11603,19 +12087,19 @@ bigip_net_routing_bfd_multihop_peer_of(bigip_object any,
                                        bigip_net_routing_bfd_multihop_peer *object) {
     return bigip_model_of(any, "net/routing/bfd/multihop-peer", &object->object);
 }
-/** interval. */
+/** interval. Default: `50`. */
 static inline bigip_got
 bigip_net_routing_bfd_multihop_peer_get_interval(bigip_net_routing_bfd_multihop_peer object,
                                                  const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "interval", value, error);
 }
-/** minrx. */
+/** minrx. Default: `50`. */
 static inline bigip_got
 bigip_net_routing_bfd_multihop_peer_get_minrx(bigip_net_routing_bfd_multihop_peer object,
                                               const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "minrx", value, error);
 }
-/** multiplier. */
+/** multiplier. Default: `10`. */
 static inline bigip_got
 bigip_net_routing_bfd_multihop_peer_get_multiplier(bigip_net_routing_bfd_multihop_peer object,
                                                    const char **value, bigip_error **error) {
@@ -11633,24 +12117,24 @@ static inline bool bigip_net_routing_bfd_vlan_of(bigip_object any,
                                                  bigip_net_routing_bfd_vlan *object) {
     return bigip_model_of(any, "net/routing/bfd/vlan", &object->object);
 }
-/** enabled. */
+/** enabled. Default: `true`. */
 static inline bigip_got bigip_net_routing_bfd_vlan_get_enabled(bigip_net_routing_bfd_vlan object,
                                                                bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "enabled", value, error);
 }
-/** interval. */
+/** interval. Default: `50`. */
 static inline bigip_got bigip_net_routing_bfd_vlan_get_interval(bigip_net_routing_bfd_vlan object,
                                                                 const char **value,
                                                                 bigip_error **error) {
     return bigip_model_text(object.object, "interval", value, error);
 }
-/** minrx. */
+/** minrx. Default: `50`. */
 static inline bigip_got bigip_net_routing_bfd_vlan_get_minrx(bigip_net_routing_bfd_vlan object,
                                                              const char **value,
                                                              bigip_error **error) {
     return bigip_model_text(object.object, "minrx", value, error);
 }
-/** multiplier. */
+/** multiplier. Default: `10`. */
 static inline bigip_got bigip_net_routing_bfd_vlan_get_multiplier(bigip_net_routing_bfd_vlan object,
                                                                   const char **value,
                                                                   bigip_error **error) {
@@ -11957,7 +12441,7 @@ bigip_net_routing_bgp_address_family_of(bigip_object any,
                                         bigip_net_routing_bgp_address_family *object) {
     return bigip_model_of(any, "net/routing/bgp/address-family", &object->object);
 }
-/** auto-summary. */
+/** auto-summary. Default: `disabled`. */
 static inline bigip_got
 bigip_net_routing_bgp_address_family_get_auto_summary(bigip_net_routing_bgp_address_family object,
                                                       bool *value, bigip_error **error) {
@@ -12047,17 +12531,17 @@ static inline bool bigip_net_routing_bgp_address_family_distance_of(
     bigip_object any, bigip_net_routing_bgp_address_family_distance *object) {
     return bigip_model_of(any, "net/routing/bgp/address-family/distance", &object->object);
 }
-/** external. */
+/** external. Default: `20`. */
 static inline bigip_got bigip_net_routing_bgp_address_family_distance_get_external(
     bigip_net_routing_bgp_address_family_distance object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "external", value, error);
 }
-/** internal. */
+/** internal. Default: `200`. */
 static inline bigip_got bigip_net_routing_bgp_address_family_distance_get_internal(
     bigip_net_routing_bgp_address_family_distance object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "internal", value, error);
 }
-/** local. */
+/** local. Default: `200`. */
 static inline bigip_got bigip_net_routing_bgp_address_family_distance_get_local(
     bigip_net_routing_bgp_address_family_distance object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "local", value, error);
@@ -12286,7 +12770,7 @@ bigip_net_routing_bgp_distance_get_access_list_name(bigip_net_routing_bgp_distan
                                                     const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "access-list", value, error);
 }
-/** distance. */
+/** distance. Default: `1`. */
 static inline bigip_got
 bigip_net_routing_bgp_distance_get_distance(bigip_net_routing_bgp_distance object, int64_t *value,
                                             bigip_error **error) {
@@ -12368,7 +12852,7 @@ bigip_net_routing_bgp_neighbor_get_advertisement_interval(bigip_net_routing_bgp_
                                                           int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "advertisement-interval", value, error);
 }
-/** allow-infinite-hold-time. */
+/** allow-infinite-hold-time. Default: `enabled`. */
 static inline bigip_got
 bigip_net_routing_bgp_neighbor_get_allow_infinite_hold_time(bigip_net_routing_bgp_neighbor object,
                                                             bool *value, bigip_error **error) {
@@ -12386,7 +12870,7 @@ bigip_net_routing_bgp_neighbor_get_collide_established(bigip_net_routing_bgp_nei
                                                        bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "collide-established", value, error);
 }
-/** connect-timer. */
+/** connect-timer. Default: `0`. */
 static inline bigip_got
 bigip_net_routing_bgp_neighbor_get_connect_timer(bigip_net_routing_bgp_neighbor object,
                                                  int64_t *value, bigip_error **error) {
@@ -12398,37 +12882,48 @@ bigip_net_routing_bgp_neighbor_get_description(bigip_net_routing_bgp_neighbor ob
                                                const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
-/** ebgp-multihop. */
+/** ebgp-multihop. Default: `1`. */
 static inline bigip_got
 bigip_net_routing_bgp_neighbor_get_ebgp_multihop(bigip_net_routing_bgp_neighbor object,
                                                  int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "ebgp-multihop", value, error);
 }
-/** enabled. */
+/** enabled. Default: `true`. */
 static inline bigip_got
 bigip_net_routing_bgp_neighbor_get_enabled(bigip_net_routing_bgp_neighbor object, bool *value,
                                            bigip_error **error) {
     return bigip_model_flag(object.object, "enabled", value, error);
 }
-/** enforce-multihop. */
+/** enforce-multihop. Default: `disabled`. */
 static inline bigip_got
 bigip_net_routing_bgp_neighbor_get_enforce_multihop(bigip_net_routing_bgp_neighbor object,
                                                     bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "enforce-multihop", value, error);
 }
+/** The word of `fall-over`, also one that this version does not know. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_fall_over_text(bigip_net_routing_bgp_neighbor object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "fall-over", value, error);
+}
 /** fall-over. */
 static inline bigip_got
 bigip_net_routing_bgp_neighbor_get_fall_over(bigip_net_routing_bgp_neighbor object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "fall-over", value, error);
+                                             bigip_net_routing_bgp_neighbor_fall_over *value,
+                                             bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_net_routing_bgp_neighbor_get_fall_over_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_routing_bgp_neighbor_fall_over_from(text);
+    return got;
 }
-/** hold-time. */
+/** hold-time. Default: `90`. */
 static inline bigip_got
 bigip_net_routing_bgp_neighbor_get_hold_time(bigip_net_routing_bgp_neighbor object, int64_t *value,
                                              bigip_error **error) {
     return bigip_model_integer(object.object, "hold-time", value, error);
 }
-/** keep-alive. */
+/** keep-alive. Default: `30`. */
 static inline bigip_got
 bigip_net_routing_bgp_neighbor_get_keep_alive(bigip_net_routing_bgp_neighbor object, int64_t *value,
                                               bigip_error **error) {
@@ -12440,7 +12935,7 @@ bigip_net_routing_bgp_neighbor_get_local_as(bigip_net_routing_bgp_neighbor objec
                                             bigip_error **error) {
     return bigip_model_integer(object.object, "local-as", value, error);
 }
-/** passive. */
+/** passive. Default: `disabled`. */
 static inline bigip_got
 bigip_net_routing_bgp_neighbor_get_passive(bigip_net_routing_bgp_neighbor object, bool *value,
                                            bigip_error **error) {
@@ -12452,7 +12947,7 @@ bigip_net_routing_bgp_neighbor_get_peer_group(bigip_net_routing_bgp_neighbor obj
                                               const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "peer-group", value, error);
 }
-/** port. */
+/** port. Default: `179`. */
 static inline bigip_got
 bigip_net_routing_bgp_neighbor_get_port(bigip_net_routing_bgp_neighbor object, int64_t *value,
                                         bigip_error **error) {
@@ -12464,7 +12959,7 @@ bigip_net_routing_bgp_neighbor_get_remote_as(bigip_net_routing_bgp_neighbor obje
                                              bigip_error **error) {
     return bigip_model_integer(object.object, "remote-as", value, error);
 }
-/** restart-time. */
+/** restart-time. Default: `1`. */
 static inline bigip_got
 bigip_net_routing_bgp_neighbor_get_restart_time(bigip_net_routing_bgp_neighbor object,
                                                 int64_t *value, bigip_error **error) {
@@ -12476,7 +12971,7 @@ bigip_net_routing_bgp_neighbor_get_update_source(bigip_net_routing_bgp_neighbor 
                                                  const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "update-source", value, error);
 }
-/** version. */
+/** version. Default: `4`. */
 static inline bigip_got
 bigip_net_routing_bgp_neighbor_get_version(bigip_net_routing_bgp_neighbor object, int64_t *value,
                                            bigip_error **error) {
@@ -12547,22 +13042,22 @@ static inline bool bigip_net_routing_bgp_neighbor_address_family_of(
     bigip_object any, bigip_net_routing_bgp_neighbor_address_family *object) {
     return bigip_model_of(any, "net/routing/bgp/neighbor/address-family", &object->object);
 }
-/** activate. */
+/** activate. Default: `enabled`. */
 static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_activate(
     bigip_net_routing_bgp_neighbor_address_family object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "activate", value, error);
 }
 /** allow-as-in. */
 static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_allow_as_in(
-    bigip_net_routing_bgp_neighbor_address_family object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "allow-as-in", value, error);
+    bigip_net_routing_bgp_neighbor_address_family object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "allow-as-in", value, error);
 }
 /** as-override. */
 static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_as_override(
     bigip_net_routing_bgp_neighbor_address_family object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "as-override", value, error);
 }
-/** next-hop-self. */
+/** next-hop-self. Default: `disabled`. */
 static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_next_hop_self(
     bigip_net_routing_bgp_neighbor_address_family object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "next-hop-self", value, error);
@@ -12572,17 +13067,33 @@ static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_remove
     bigip_net_routing_bgp_neighbor_address_family object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "remove-private-as", value, error);
 }
-/** route-reflector-client. */
+/** route-reflector-client. Default: `disabled`. */
 static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_route_reflector_client(
     bigip_net_routing_bgp_neighbor_address_family object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "route-reflector-client", value, error);
 }
-/** route-server-client. */
+/** route-server-client. Default: `disabled`. */
 static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_route_server_client(
     bigip_net_routing_bgp_neighbor_address_family object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "route-server-client", value, error);
 }
-/** soft-reconfiguration-inbound. */
+/** The word of `send-community`, also one that this version does not know. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_send_community_text(
+    bigip_net_routing_bgp_neighbor_address_family object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "send-community", value, error);
+}
+/** send-community. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_send_community(
+    bigip_net_routing_bgp_neighbor_address_family object,
+    bigip_net_routing_bgp_neighbor_address_family_send_community *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_net_routing_bgp_neighbor_address_family_get_send_community_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_routing_bgp_neighbor_address_family_send_community_from(text);
+    return got;
+}
+/** soft-reconfiguration-inbound. Default: `disabled`. */
 static inline bigip_got
 bigip_net_routing_bgp_neighbor_address_family_get_soft_reconfiguration_inbound(
     bigip_net_routing_bgp_neighbor_address_family object, bool *value, bigip_error **error) {
@@ -12601,8 +13112,8 @@ static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_unsupp
 }
 /** weight. */
 static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_weight(
-    bigip_net_routing_bgp_neighbor_address_family object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "weight", value, error);
+    bigip_net_routing_bgp_neighbor_address_family object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "weight", value, error);
 }
 /** attribute-unchanged. */
 static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_attribute_unchanged(
@@ -12718,7 +13229,7 @@ static inline bool bigip_net_routing_bgp_neighbor_address_family_capability_of(
     return bigip_model_of(any, "net/routing/bgp/neighbor/address-family/capability",
                           &object->object);
 }
-/** graceful-restart. */
+/** graceful-restart. Default: `enabled`. */
 static inline bigip_got
 bigip_net_routing_bgp_neighbor_address_family_capability_get_graceful_restart(
     bigip_net_routing_bgp_neighbor_address_family_capability object, bool *value,
@@ -12748,12 +13259,27 @@ static inline bool bigip_net_routing_bgp_neighbor_address_family_capability_orf_
     return bigip_model_of(any, "net/routing/bgp/neighbor/address-family/capability/orf",
                           &object->object);
 }
-/** prefix-list. */
+/** The word of `prefix-list`, also one that this version does not know. */
 static inline bigip_got
-bigip_net_routing_bgp_neighbor_address_family_capability_orf_get_prefix_list(
+bigip_net_routing_bgp_neighbor_address_family_capability_orf_get_prefix_list_text(
     bigip_net_routing_bgp_neighbor_address_family_capability_orf object, const char **value,
     bigip_error **error) {
     return bigip_model_text(object.object, "prefix-list", value, error);
+}
+/** prefix-list. Default: `disabled`. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_address_family_capability_orf_get_prefix_list(
+    bigip_net_routing_bgp_neighbor_address_family_capability_orf object,
+    bigip_net_routing_bgp_neighbor_address_family_capability_orf_prefix_list *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_net_routing_bgp_neighbor_address_family_capability_orf_get_prefix_list_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_net_routing_bgp_neighbor_address_family_capability_orf_prefix_list_from(text);
+    return got;
 }
 
 // net/routing/bgp/neighbor/address-family/default-originate
@@ -12784,7 +13310,7 @@ bigip_net_routing_bgp_neighbor_address_family_default_originate_get_route_map_na
     bigip_error **error) {
     return bigip_model_link_name(object.object, "route-map", value, error);
 }
-/** state. */
+/** state. Default: `disabled`. */
 static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_default_originate_get_state(
     bigip_net_routing_bgp_neighbor_address_family_default_originate object, bool *value,
     bigip_error **error) {
@@ -12846,15 +13372,27 @@ static inline bool bigip_net_routing_bgp_neighbor_address_family_filter_list_of(
 }
 /** in. */
 static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_filter_list_get_in(
+    bigip_net_routing_bgp_neighbor_address_family_filter_list object,
+    bigip_net_routing_access_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "in", &target->object, error);
+}
+/** The full path that `in` gives. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_filter_list_get_in_name(
     bigip_net_routing_bgp_neighbor_address_family_filter_list object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "in", value, error);
+    return bigip_model_link_name(object.object, "in", value, error);
 }
 /** out. */
 static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_filter_list_get_out(
+    bigip_net_routing_bgp_neighbor_address_family_filter_list object,
+    bigip_net_routing_access_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "out", &target->object, error);
+}
+/** The full path that `out` gives. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_filter_list_get_out_name(
     bigip_net_routing_bgp_neighbor_address_family_filter_list object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "out", value, error);
+    return bigip_model_link_name(object.object, "out", value, error);
 }
 
 // net/routing/bgp/neighbor/address-family/maximum-prefix
@@ -12871,19 +13409,19 @@ static inline bool bigip_net_routing_bgp_neighbor_address_family_maximum_prefix_
     return bigip_model_of(any, "net/routing/bgp/neighbor/address-family/maximum-prefix",
                           &object->object);
 }
-/** threshold. */
+/** threshold. Default: `1`. */
 static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_maximum_prefix_get_threshold(
-    bigip_net_routing_bgp_neighbor_address_family_maximum_prefix object, const char **value,
+    bigip_net_routing_bgp_neighbor_address_family_maximum_prefix object, int64_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "threshold", value, error);
+    return bigip_model_integer(object.object, "threshold", value, error);
 }
-/** value. */
+/** value. Default: `0`. */
 static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_maximum_prefix_get_value(
     bigip_net_routing_bgp_neighbor_address_family_maximum_prefix object, int64_t *value,
     bigip_error **error) {
     return bigip_model_integer(object.object, "value", value, error);
 }
-/** warning-only. */
+/** warning-only. Default: `enabled`. */
 static inline bigip_got
 bigip_net_routing_bgp_neighbor_address_family_maximum_prefix_get_warning_only(
     bigip_net_routing_bgp_neighbor_address_family_maximum_prefix object, bool *value,
@@ -13092,7 +13630,7 @@ bigip_net_routing_bgp_peer_group_get_advertisement_interval(bigip_net_routing_bg
                                                             int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "advertisement-interval", value, error);
 }
-/** allow-infinite-hold-time. */
+/** allow-infinite-hold-time. Default: `enabled`. */
 static inline bigip_got bigip_net_routing_bgp_peer_group_get_allow_infinite_hold_time(
     bigip_net_routing_bgp_peer_group object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "allow-infinite-hold-time", value, error);
@@ -13108,7 +13646,7 @@ bigip_net_routing_bgp_peer_group_get_collide_established(bigip_net_routing_bgp_p
                                                          bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "collide-established", value, error);
 }
-/** connect-timer. */
+/** connect-timer. Default: `0`. */
 static inline bigip_got
 bigip_net_routing_bgp_peer_group_get_connect_timer(bigip_net_routing_bgp_peer_group object,
                                                    int64_t *value, bigip_error **error) {
@@ -13120,19 +13658,19 @@ bigip_net_routing_bgp_peer_group_get_description(bigip_net_routing_bgp_peer_grou
                                                  const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
-/** ebgp-multihop. */
+/** ebgp-multihop. Default: `1`. */
 static inline bigip_got
 bigip_net_routing_bgp_peer_group_get_ebgp_multihop(bigip_net_routing_bgp_peer_group object,
                                                    int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "ebgp-multihop", value, error);
 }
-/** enabled. */
+/** enabled. Default: `true`. */
 static inline bigip_got
 bigip_net_routing_bgp_peer_group_get_enabled(bigip_net_routing_bgp_peer_group object, bool *value,
                                              bigip_error **error) {
     return bigip_model_flag(object.object, "enabled", value, error);
 }
-/** enforce-multihop. */
+/** enforce-multihop. Default: `disabled`. */
 static inline bigip_got
 bigip_net_routing_bgp_peer_group_get_enforce_multihop(bigip_net_routing_bgp_peer_group object,
                                                       bool *value, bigip_error **error) {
@@ -13155,13 +13693,13 @@ bigip_net_routing_bgp_peer_group_get_fall_over(bigip_net_routing_bgp_peer_group 
         *value = bigip_net_routing_bgp_peer_group_fall_over_from(text);
     return got;
 }
-/** hold-time. */
+/** hold-time. Default: `90`. */
 static inline bigip_got
 bigip_net_routing_bgp_peer_group_get_hold_time(bigip_net_routing_bgp_peer_group object,
                                                int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "hold-time", value, error);
 }
-/** keep-alive. */
+/** keep-alive. Default: `30`. */
 static inline bigip_got
 bigip_net_routing_bgp_peer_group_get_keep_alive(bigip_net_routing_bgp_peer_group object,
                                                 int64_t *value, bigip_error **error) {
@@ -13173,13 +13711,13 @@ bigip_net_routing_bgp_peer_group_get_local_as(bigip_net_routing_bgp_peer_group o
                                               int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "local-as", value, error);
 }
-/** passive. */
+/** passive. Default: `disabled`. */
 static inline bigip_got
 bigip_net_routing_bgp_peer_group_get_passive(bigip_net_routing_bgp_peer_group object, bool *value,
                                              bigip_error **error) {
     return bigip_model_flag(object.object, "passive", value, error);
 }
-/** port. */
+/** port. Default: `179`. */
 static inline bigip_got
 bigip_net_routing_bgp_peer_group_get_port(bigip_net_routing_bgp_peer_group object, int64_t *value,
                                           bigip_error **error) {
@@ -13191,7 +13729,7 @@ bigip_net_routing_bgp_peer_group_get_remote_as(bigip_net_routing_bgp_peer_group 
                                                int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "remote-as", value, error);
 }
-/** restart-time. */
+/** restart-time. Default: `1`. */
 static inline bigip_got
 bigip_net_routing_bgp_peer_group_get_restart_time(bigip_net_routing_bgp_peer_group object,
                                                   int64_t *value, bigip_error **error) {
@@ -13203,7 +13741,7 @@ bigip_net_routing_bgp_peer_group_get_update_source(bigip_net_routing_bgp_peer_gr
                                                    const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "update-source", value, error);
 }
-/** version. */
+/** version. Default: `4`. */
 static inline bigip_got
 bigip_net_routing_bgp_peer_group_get_version(bigip_net_routing_bgp_peer_group object,
                                              int64_t *value, bigip_error **error) {
@@ -13263,23 +13801,22 @@ static inline bool bigip_net_routing_bgp_peer_group_address_family_of(
     bigip_object any, bigip_net_routing_bgp_peer_group_address_family *object) {
     return bigip_model_of(any, "net/routing/bgp/peer-group/address-family", &object->object);
 }
-/** activate. */
+/** activate. Default: `enabled`. */
 static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_activate(
     bigip_net_routing_bgp_peer_group_address_family object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "activate", value, error);
 }
 /** allow-as-in. */
 static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_allow_as_in(
-    bigip_net_routing_bgp_peer_group_address_family object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "allow-as-in", value, error);
+    bigip_net_routing_bgp_peer_group_address_family object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "allow-as-in", value, error);
 }
 /** as-override. */
 static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_as_override(
     bigip_net_routing_bgp_peer_group_address_family object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "as-override", value, error);
 }
-/** next-hop-self. */
+/** next-hop-self. Default: `disabled`. */
 static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_next_hop_self(
     bigip_net_routing_bgp_peer_group_address_family object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "next-hop-self", value, error);
@@ -13289,17 +13826,34 @@ static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_remo
     bigip_net_routing_bgp_peer_group_address_family object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "remove-private-as", value, error);
 }
-/** route-reflector-client. */
+/** route-reflector-client. Default: `disabled`. */
 static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_route_reflector_client(
     bigip_net_routing_bgp_peer_group_address_family object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "route-reflector-client", value, error);
 }
-/** route-server-client. */
+/** route-server-client. Default: `disabled`. */
 static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_route_server_client(
     bigip_net_routing_bgp_peer_group_address_family object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "route-server-client", value, error);
 }
-/** soft-reconfiguration-inbound. */
+/** The word of `send-community`, also one that this version does not know. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_send_community_text(
+    bigip_net_routing_bgp_peer_group_address_family object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "send-community", value, error);
+}
+/** send-community. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_send_community(
+    bigip_net_routing_bgp_peer_group_address_family object,
+    bigip_net_routing_bgp_peer_group_address_family_send_community *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_net_routing_bgp_peer_group_address_family_get_send_community_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_routing_bgp_peer_group_address_family_send_community_from(text);
+    return got;
+}
+/** soft-reconfiguration-inbound. Default: `disabled`. */
 static inline bigip_got
 bigip_net_routing_bgp_peer_group_address_family_get_soft_reconfiguration_inbound(
     bigip_net_routing_bgp_peer_group_address_family object, bool *value, bigip_error **error) {
@@ -13319,9 +13873,8 @@ static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_unsu
 }
 /** weight. */
 static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_weight(
-    bigip_net_routing_bgp_peer_group_address_family object, const char **value,
-    bigip_error **error) {
-    return bigip_model_text(object.object, "weight", value, error);
+    bigip_net_routing_bgp_peer_group_address_family object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "weight", value, error);
 }
 /** attribute-unchanged. */
 static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_attribute_unchanged(
@@ -13438,7 +13991,7 @@ static inline bool bigip_net_routing_bgp_peer_group_address_family_capability_of
     return bigip_model_of(any, "net/routing/bgp/peer-group/address-family/capability",
                           &object->object);
 }
-/** graceful-restart. */
+/** graceful-restart. Default: `enabled`. */
 static inline bigip_got
 bigip_net_routing_bgp_peer_group_address_family_capability_get_graceful_restart(
     bigip_net_routing_bgp_peer_group_address_family_capability object, bool *value,
@@ -13468,12 +14021,27 @@ static inline bool bigip_net_routing_bgp_peer_group_address_family_capability_or
     return bigip_model_of(any, "net/routing/bgp/peer-group/address-family/capability/orf",
                           &object->object);
 }
-/** prefix-list. */
+/** The word of `prefix-list`, also one that this version does not know. */
 static inline bigip_got
-bigip_net_routing_bgp_peer_group_address_family_capability_orf_get_prefix_list(
+bigip_net_routing_bgp_peer_group_address_family_capability_orf_get_prefix_list_text(
     bigip_net_routing_bgp_peer_group_address_family_capability_orf object, const char **value,
     bigip_error **error) {
     return bigip_model_text(object.object, "prefix-list", value, error);
+}
+/** prefix-list. Default: `disabled`. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_address_family_capability_orf_get_prefix_list(
+    bigip_net_routing_bgp_peer_group_address_family_capability_orf object,
+    bigip_net_routing_bgp_peer_group_address_family_capability_orf_prefix_list *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_net_routing_bgp_peer_group_address_family_capability_orf_get_prefix_list_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_net_routing_bgp_peer_group_address_family_capability_orf_prefix_list_from(text);
+    return got;
 }
 
 // net/routing/bgp/peer-group/address-family/default-originate
@@ -13504,7 +14072,7 @@ bigip_net_routing_bgp_peer_group_address_family_default_originate_get_route_map_
     bigip_error **error) {
     return bigip_model_link_name(object.object, "route-map", value, error);
 }
-/** state. */
+/** state. Default: `disabled`. */
 static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_default_originate_get_state(
     bigip_net_routing_bgp_peer_group_address_family_default_originate object, bool *value,
     bigip_error **error) {
@@ -13567,15 +14135,27 @@ static inline bool bigip_net_routing_bgp_peer_group_address_family_filter_list_o
 }
 /** in. */
 static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_filter_list_get_in(
+    bigip_net_routing_bgp_peer_group_address_family_filter_list object,
+    bigip_net_routing_access_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "in", &target->object, error);
+}
+/** The full path that `in` gives. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_filter_list_get_in_name(
     bigip_net_routing_bgp_peer_group_address_family_filter_list object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "in", value, error);
+    return bigip_model_link_name(object.object, "in", value, error);
 }
 /** out. */
 static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_filter_list_get_out(
+    bigip_net_routing_bgp_peer_group_address_family_filter_list object,
+    bigip_net_routing_access_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "out", &target->object, error);
+}
+/** The full path that `out` gives. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_filter_list_get_out_name(
     bigip_net_routing_bgp_peer_group_address_family_filter_list object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "out", value, error);
+    return bigip_model_link_name(object.object, "out", value, error);
 }
 
 // net/routing/bgp/peer-group/address-family/maximum-prefix
@@ -13592,20 +14172,20 @@ static inline bool bigip_net_routing_bgp_peer_group_address_family_maximum_prefi
     return bigip_model_of(any, "net/routing/bgp/peer-group/address-family/maximum-prefix",
                           &object->object);
 }
-/** threshold. */
+/** threshold. Default: `1`. */
 static inline bigip_got
 bigip_net_routing_bgp_peer_group_address_family_maximum_prefix_get_threshold(
-    bigip_net_routing_bgp_peer_group_address_family_maximum_prefix object, const char **value,
+    bigip_net_routing_bgp_peer_group_address_family_maximum_prefix object, int64_t *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "threshold", value, error);
+    return bigip_model_integer(object.object, "threshold", value, error);
 }
-/** value. */
+/** value. Default: `0`. */
 static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_maximum_prefix_get_value(
     bigip_net_routing_bgp_peer_group_address_family_maximum_prefix object, int64_t *value,
     bigip_error **error) {
     return bigip_model_integer(object.object, "value", value, error);
 }
-/** warning-only. */
+/** warning-only. Default: `enabled`. */
 static inline bigip_got
 bigip_net_routing_bgp_peer_group_address_family_maximum_prefix_get_warning_only(
     bigip_net_routing_bgp_peer_group_address_family_maximum_prefix object, bool *value,
@@ -13702,12 +14282,12 @@ static inline bool bigip_net_routing_bgp_peer_group_capability_of(
     bigip_object any, bigip_net_routing_bgp_peer_group_capability *object) {
     return bigip_model_of(any, "net/routing/bgp/peer-group/capability", &object->object);
 }
-/** dynamic. */
+/** dynamic. Default: `disabled`. */
 static inline bigip_got bigip_net_routing_bgp_peer_group_capability_get_dynamic(
     bigip_net_routing_bgp_peer_group_capability object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "dynamic", value, error);
 }
-/** route-refresh. */
+/** route-refresh. Default: `enabled`. */
 static inline bigip_got bigip_net_routing_bgp_peer_group_capability_get_route_refresh(
     bigip_net_routing_bgp_peer_group_capability object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "route-refresh", value, error);
@@ -13726,19 +14306,19 @@ static inline bool bigip_net_routing_bgp_peer_group_capability_negotiate_of(
     bigip_object any, bigip_net_routing_bgp_peer_group_capability_negotiate *object) {
     return bigip_model_of(any, "net/routing/bgp/peer-group/capability-negotiate", &object->object);
 }
-/** override. */
+/** override. Default: `disabled`. */
 static inline bigip_got bigip_net_routing_bgp_peer_group_capability_negotiate_get_override(
     bigip_net_routing_bgp_peer_group_capability_negotiate object, bool *value,
     bigip_error **error) {
     return bigip_model_flag(object.object, "override", value, error);
 }
-/** state. */
+/** state. Default: `enabled`. */
 static inline bigip_got bigip_net_routing_bgp_peer_group_capability_negotiate_get_state(
     bigip_net_routing_bgp_peer_group_capability_negotiate object, bool *value,
     bigip_error **error) {
     return bigip_model_flag(object.object, "state", value, error);
 }
-/** strict-match. */
+/** strict-match. Default: `disabled`. */
 static inline bigip_got bigip_net_routing_bgp_peer_group_capability_negotiate_get_strict_match(
     bigip_net_routing_bgp_peer_group_capability_negotiate object, bool *value,
     bigip_error **error) {
@@ -13758,12 +14338,12 @@ static inline bool bigip_net_routing_bgp_peer_group_graceful_shutdown_of(
     bigip_object any, bigip_net_routing_bgp_peer_group_graceful_shutdown *object) {
     return bigip_model_of(any, "net/routing/bgp/peer-group/graceful-shutdown", &object->object);
 }
-/** mode. */
+/** mode. Default: `disabled`. */
 static inline bigip_got bigip_net_routing_bgp_peer_group_graceful_shutdown_get_mode(
     bigip_net_routing_bgp_peer_group_graceful_shutdown object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "mode", value, error);
 }
-/** timer. */
+/** timer. Default: `60`. */
 static inline bigip_got bigip_net_routing_bgp_peer_group_graceful_shutdown_get_timer(
     bigip_net_routing_bgp_peer_group_graceful_shutdown object, int64_t *value,
     bigip_error **error) {
@@ -13872,11 +14452,27 @@ bigip_net_routing_community_list_entry_of(bigip_object any,
                                           bigip_net_routing_community_list_entry *object) {
     return bigip_model_of(any, "net/routing/community-list/entries", &object->object);
 }
-/** action. */
-static inline bigip_got
-bigip_net_routing_community_list_entry_get_action(bigip_net_routing_community_list_entry object,
-                                                  const char **value, bigip_error **error) {
+/** The word of `action`, also one that this version does not know. */
+static inline bigip_got bigip_net_routing_community_list_entry_get_action_text(
+    bigip_net_routing_community_list_entry object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "action", value, error);
+}
+/** action. */
+static inline bigip_got bigip_net_routing_community_list_entry_get_action(
+    bigip_net_routing_community_list_entry object,
+    bigip_net_routing_community_list_entry_action *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_net_routing_community_list_entry_get_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_routing_community_list_entry_action_from(text);
+    return got;
+}
+/** community. */
+static inline bigip_got
+bigip_net_routing_community_list_entry_get_community(bigip_net_routing_community_list_entry object,
+                                                     bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "community", value, error);
 }
 /** regex. */
 static inline bigip_got
@@ -14052,10 +14648,21 @@ bigip_net_routing_extcommunity_list_entry_of(bigip_object any,
                                              bigip_net_routing_extcommunity_list_entry *object) {
     return bigip_model_of(any, "net/routing/extcommunity-list/entries", &object->object);
 }
-/** action. */
-static inline bigip_got bigip_net_routing_extcommunity_list_entry_get_action(
+/** The word of `action`, also one that this version does not know. */
+static inline bigip_got bigip_net_routing_extcommunity_list_entry_get_action_text(
     bigip_net_routing_extcommunity_list_entry object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "action", value, error);
+}
+/** action. */
+static inline bigip_got bigip_net_routing_extcommunity_list_entry_get_action(
+    bigip_net_routing_extcommunity_list_entry object,
+    bigip_net_routing_extcommunity_list_entry_action *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_net_routing_extcommunity_list_entry_get_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_routing_extcommunity_list_entry_action_from(text);
+    return got;
 }
 /** regex. */
 static inline bigip_got bigip_net_routing_extcommunity_list_entry_get_regex(
@@ -14160,11 +14767,22 @@ bigip_net_routing_prefix_list_entry_of(bigip_object any,
                                        bigip_net_routing_prefix_list_entry *object) {
     return bigip_model_of(any, "net/routing/prefix-list/entries", &object->object);
 }
+/** The word of `action`, also one that this version does not know. */
+static inline bigip_got
+bigip_net_routing_prefix_list_entry_get_action_text(bigip_net_routing_prefix_list_entry object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "action", value, error);
+}
 /** action. */
 static inline bigip_got
 bigip_net_routing_prefix_list_entry_get_action(bigip_net_routing_prefix_list_entry object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "action", value, error);
+                                               bigip_net_routing_prefix_list_entry_action *value,
+                                               bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_net_routing_prefix_list_entry_get_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_routing_prefix_list_entry_action_from(text);
+    return got;
 }
 /** prefix. */
 static inline bigip_got
@@ -14454,11 +15072,22 @@ static inline bool bigip_net_routing_route_map_entry_of(bigip_object any,
                                                         bigip_net_routing_route_map_entry *object) {
     return bigip_model_of(any, "net/routing/route-map/entries", &object->object);
 }
+/** The word of `action`, also one that this version does not know. */
+static inline bigip_got
+bigip_net_routing_route_map_entry_get_action_text(bigip_net_routing_route_map_entry object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "action", value, error);
+}
 /** action. */
 static inline bigip_got
 bigip_net_routing_route_map_entry_get_action(bigip_net_routing_route_map_entry object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "action", value, error);
+                                             bigip_net_routing_route_map_entry_action *value,
+                                             bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_net_routing_route_map_entry_get_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_routing_route_map_entry_action_from(text);
+    return got;
 }
 /** match. */
 static inline bigip_got
@@ -14501,11 +15130,12 @@ static inline bigip_got bigip_net_routing_route_map_entry_match_get_as_path_name
     bigip_net_routing_route_map_entry_match object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "as-path", value, error);
 }
-/** metric. */
+/** metric. Default: `unset`. */
 static inline bigip_got
 bigip_net_routing_route_map_entry_match_get_metric(bigip_net_routing_route_map_entry_match object,
-                                                   int64_t *value, bigip_error **error) {
-    return bigip_model_integer(object.object, "metric", value, error);
+                                                   bigip_number_or_word *value,
+                                                   bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "metric", value, error);
 }
 /** The word of `origin`, also one that this version does not know. */
 static inline bigip_got bigip_net_routing_route_map_entry_match_get_origin_text(
@@ -14539,11 +15169,11 @@ static inline bigip_got bigip_net_routing_route_map_entry_match_get_route_type(
         *value = bigip_net_routing_route_map_entry_match_route_type_from(text);
     return got;
 }
-/** tag. */
+/** tag. Default: `unset`. */
 static inline bigip_got
 bigip_net_routing_route_map_entry_match_get_tag(bigip_net_routing_route_map_entry_match object,
-                                                int64_t *value, bigip_error **error) {
-    return bigip_model_integer(object.object, "tag", value, error);
+                                                bigip_number_or_word *value, bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "tag", value, error);
 }
 /** vlan. */
 static inline bigip_got
@@ -14600,11 +15230,22 @@ static inline bool bigip_net_routing_route_map_entry_match_community_of(
     bigip_object any, bigip_net_routing_route_map_entry_match_community *object) {
     return bigip_model_of(any, "net/routing/route-map/entries/match/community", &object->object);
 }
-/** exact-match. */
-static inline bigip_got bigip_net_routing_route_map_entry_match_community_get_exact_match(
+/** The word of `exact-match`, also one that this version does not know. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_community_get_exact_match_text(
     bigip_net_routing_route_map_entry_match_community object, const char **value,
     bigip_error **error) {
     return bigip_model_text(object.object, "exact-match", value, error);
+}
+/** exact-match. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_community_get_exact_match(
+    bigip_net_routing_route_map_entry_match_community object,
+    bigip_net_routing_route_map_entry_match_community_exact_match *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_net_routing_route_map_entry_match_community_get_exact_match_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_routing_route_map_entry_match_community_exact_match_from(text);
+    return got;
 }
 /** list. */
 static inline bigip_got bigip_net_routing_route_map_entry_match_community_get_list(
@@ -14632,11 +15273,22 @@ static inline bool bigip_net_routing_route_map_entry_match_extcommunity_of(
     bigip_object any, bigip_net_routing_route_map_entry_match_extcommunity *object) {
     return bigip_model_of(any, "net/routing/route-map/entries/match/extcommunity", &object->object);
 }
-/** exact-match. */
-static inline bigip_got bigip_net_routing_route_map_entry_match_extcommunity_get_exact_match(
+/** The word of `exact-match`, also one that this version does not know. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_extcommunity_get_exact_match_text(
     bigip_net_routing_route_map_entry_match_extcommunity object, const char **value,
     bigip_error **error) {
     return bigip_model_text(object.object, "exact-match", value, error);
+}
+/** exact-match. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_extcommunity_get_exact_match(
+    bigip_net_routing_route_map_entry_match_extcommunity object,
+    bigip_net_routing_route_map_entry_match_extcommunity_exact_match *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_net_routing_route_map_entry_match_extcommunity_get_exact_match_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_routing_route_map_entry_match_extcommunity_exact_match_from(text);
+    return got;
 }
 /** list. */
 static inline bigip_got bigip_net_routing_route_map_entry_match_extcommunity_get_list(
@@ -14944,10 +15596,21 @@ static inline bigip_got bigip_net_routing_route_map_entry_set_get_as_path_prepen
     bigip_net_routing_route_map_entry_set object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "as-path-prepend", value, error);
 }
-/** atomic-aggregate. */
-static inline bigip_got bigip_net_routing_route_map_entry_set_get_atomic_aggregate(
+/** The word of `atomic-aggregate`, also one that this version does not know. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_get_atomic_aggregate_text(
     bigip_net_routing_route_map_entry_set object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "atomic-aggregate", value, error);
+}
+/** atomic-aggregate. Default: `unset`. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_get_atomic_aggregate(
+    bigip_net_routing_route_map_entry_set object,
+    bigip_net_routing_route_map_entry_set_atomic_aggregate *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_net_routing_route_map_entry_set_get_atomic_aggregate_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_routing_route_map_entry_set_atomic_aggregate_from(text);
+    return got;
 }
 /** The word of `level`, also one that this version does not know. */
 static inline bigip_got
@@ -14967,10 +15630,11 @@ bigip_net_routing_route_map_entry_set_get_level(bigip_net_routing_route_map_entr
         *value = bigip_net_routing_route_map_entry_set_level_from(text);
     return got;
 }
-/** local-preference. */
+/** local-preference. Default: `unset`. */
 static inline bigip_got bigip_net_routing_route_map_entry_set_get_local_preference(
-    bigip_net_routing_route_map_entry_set object, int64_t *value, bigip_error **error) {
-    return bigip_model_integer(object.object, "local-preference", value, error);
+    bigip_net_routing_route_map_entry_set object, bigip_number_or_word *value,
+    bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "local-preference", value, error);
 }
 /** The word of `origin`, also one that this version does not know. */
 static inline bigip_got
@@ -14995,17 +15659,17 @@ static inline bigip_got bigip_net_routing_route_map_entry_set_get_originator_id(
     bigip_error **error) {
     return bigip_model_address(object.object, "originator-id", value, error);
 }
-/** tag. */
+/** tag. Default: `unset`. */
 static inline bigip_got
 bigip_net_routing_route_map_entry_set_get_tag(bigip_net_routing_route_map_entry_set object,
-                                              int64_t *value, bigip_error **error) {
-    return bigip_model_integer(object.object, "tag", value, error);
+                                              bigip_number_or_word *value, bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "tag", value, error);
 }
-/** weight. */
+/** weight. Default: `unset`. */
 static inline bigip_got
 bigip_net_routing_route_map_entry_set_get_weight(bigip_net_routing_route_map_entry_set object,
-                                                 int64_t *value, bigip_error **error) {
-    return bigip_model_integer(object.object, "weight", value, error);
+                                                 bigip_number_or_word *value, bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "weight", value, error);
 }
 /** aggregator. */
 static inline bigip_got bigip_net_routing_route_map_entry_set_get_aggregator(
@@ -15082,10 +15746,11 @@ static inline bigip_got bigip_net_routing_route_map_entry_set_aggregator_get_add
     bigip_error **error) {
     return bigip_model_address(object.object, "address", value, error);
 }
-/** as. */
+/** as. Default: `unset`. */
 static inline bigip_got bigip_net_routing_route_map_entry_set_aggregator_get_as(
-    bigip_net_routing_route_map_entry_set_aggregator object, int64_t *value, bigip_error **error) {
-    return bigip_model_integer(object.object, "as", value, error);
+    bigip_net_routing_route_map_entry_set_aggregator object, bigip_number_or_word *value,
+    bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "as", value, error);
 }
 
 // net/routing/route-map/entries/set/community
@@ -15101,23 +15766,57 @@ static inline bool bigip_net_routing_route_map_entry_set_community_of(
     bigip_object any, bigip_net_routing_route_map_entry_set_community *object) {
     return bigip_model_of(any, "net/routing/route-map/entries/set/community", &object->object);
 }
-/** additive. */
-static inline bigip_got bigip_net_routing_route_map_entry_set_community_get_additive(
+/** The word of `additive`, also one that this version does not know. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_community_get_additive_text(
     bigip_net_routing_route_map_entry_set_community object, const char **value,
     bigip_error **error) {
     return bigip_model_text(object.object, "additive", value, error);
 }
-/** exact-set. */
-static inline bigip_got bigip_net_routing_route_map_entry_set_community_get_exact_set(
+/** additive. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_community_get_additive(
+    bigip_net_routing_route_map_entry_set_community object,
+    bigip_net_routing_route_map_entry_set_community_additive *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_net_routing_route_map_entry_set_community_get_additive_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_routing_route_map_entry_set_community_additive_from(text);
+    return got;
+}
+/** The word of `exact-set`, also one that this version does not know. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_community_get_exact_set_text(
     bigip_net_routing_route_map_entry_set_community object, const char **value,
     bigip_error **error) {
     return bigip_model_text(object.object, "exact-set", value, error);
 }
-/** value. */
-static inline bigip_got bigip_net_routing_route_map_entry_set_community_get_value(
+/** exact-set. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_community_get_exact_set(
+    bigip_net_routing_route_map_entry_set_community object,
+    bigip_net_routing_route_map_entry_set_community_exact_set *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_net_routing_route_map_entry_set_community_get_exact_set_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_routing_route_map_entry_set_community_exact_set_from(text);
+    return got;
+}
+/** list. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_community_get_list(
+    bigip_net_routing_route_map_entry_set_community object,
+    bigip_net_routing_community_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "list", &target->object, error);
+}
+/** The full path that `list` gives. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_community_get_list_name(
     bigip_net_routing_route_map_entry_set_community object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "value", value, error);
+    return bigip_model_link_name(object.object, "list", value, error);
+}
+/** value. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_community_get_value(
+    bigip_net_routing_route_map_entry_set_community object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "value", value, error);
 }
 
 // net/routing/route-map/entries/set/dampening
@@ -15133,27 +15832,27 @@ static inline bool bigip_net_routing_route_map_entry_set_dampening_of(
     bigip_object any, bigip_net_routing_route_map_entry_set_dampening *object) {
     return bigip_model_of(any, "net/routing/route-map/entries/set/dampening", &object->object);
 }
-/** reachability-half-life. */
+/** reachability-half-life. Default: `15`. */
 static inline bigip_got bigip_net_routing_route_map_entry_set_dampening_get_reachability_half_life(
     bigip_net_routing_route_map_entry_set_dampening object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "reachability-half-life", value, error);
 }
-/** reuse. */
+/** reuse. Default: `750`. */
 static inline bigip_got bigip_net_routing_route_map_entry_set_dampening_get_reuse(
     bigip_net_routing_route_map_entry_set_dampening object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "reuse", value, error);
 }
-/** suppress. */
+/** suppress. Default: `2000`. */
 static inline bigip_got bigip_net_routing_route_map_entry_set_dampening_get_suppress(
     bigip_net_routing_route_map_entry_set_dampening object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "suppress", value, error);
 }
-/** suppress-max. */
+/** suppress-max. Default: `60`. */
 static inline bigip_got bigip_net_routing_route_map_entry_set_dampening_get_suppress_max(
     bigip_net_routing_route_map_entry_set_dampening object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "suppress-max", value, error);
 }
-/** unreachability-half-life. */
+/** unreachability-half-life. Default: `1`. */
 static inline bigip_got
 bigip_net_routing_route_map_entry_set_dampening_get_unreachability_half_life(
     bigip_net_routing_route_map_entry_set_dampening object, int64_t *value, bigip_error **error) {
@@ -15175,15 +15874,15 @@ static inline bool bigip_net_routing_route_map_entry_set_extcommunity_of(
 }
 /** rt. */
 static inline bigip_got bigip_net_routing_route_map_entry_set_extcommunity_get_rt(
-    bigip_net_routing_route_map_entry_set_extcommunity object, const char **value,
+    bigip_net_routing_route_map_entry_set_extcommunity object, bigip_texts *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "rt", value, error);
+    return bigip_model_texts(object.object, "rt", value, error);
 }
 /** soo. */
 static inline bigip_got bigip_net_routing_route_map_entry_set_extcommunity_get_soo(
-    bigip_net_routing_route_map_entry_set_extcommunity object, const char **value,
+    bigip_net_routing_route_map_entry_set_extcommunity object, bigip_texts *value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "soo", value, error);
+    return bigip_model_texts(object.object, "soo", value, error);
 }
 
 // net/routing/route-map/entries/set/ip
@@ -15220,7 +15919,7 @@ static inline bool bigip_net_routing_route_map_entry_set_ip_next_hop_of(
     bigip_object any, bigip_net_routing_route_map_entry_set_ip_next_hop *object) {
     return bigip_model_of(any, "net/routing/route-map/entries/set/ip/next-hop", &object->object);
 }
-/** address. */
+/** address. Default: `255.255.255.255`. */
 static inline bigip_got bigip_net_routing_route_map_entry_set_ip_next_hop_get_address(
     bigip_net_routing_route_map_entry_set_ip_next_hop object, const bigip_endpoint **value,
     bigip_error **error) {
@@ -15261,13 +15960,13 @@ static inline bool bigip_net_routing_route_map_entry_set_ipv6_next_hop_of(
     bigip_object any, bigip_net_routing_route_map_entry_set_ipv6_next_hop *object) {
     return bigip_model_of(any, "net/routing/route-map/entries/set/ipv6/next-hop", &object->object);
 }
-/** address. */
+/** address. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
 static inline bigip_got bigip_net_routing_route_map_entry_set_ipv6_next_hop_get_address(
     bigip_net_routing_route_map_entry_set_ipv6_next_hop object, const bigip_endpoint **value,
     bigip_error **error) {
     return bigip_model_address(object.object, "address", value, error);
 }
-/** local. */
+/** local. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
 static inline bigip_got bigip_net_routing_route_map_entry_set_ipv6_next_hop_get_local(
     bigip_net_routing_route_map_entry_set_ipv6_next_hop object, const bigip_endpoint **value,
     bigip_error **error) {
@@ -15391,7 +16090,7 @@ static inline bigip_got bigip_net_self_get_description(bigip_net_self object, co
                                                        bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
-/** floating. */
+/** floating. The device sets it. */
 static inline bigip_got bigip_net_self_get_floating(bigip_net_self object, const char **value,
                                                     bigip_error **error) {
     return bigip_model_text(object.object, "floating", value, error);
@@ -15420,7 +16119,7 @@ static inline bigip_got bigip_net_self_get_fw_staged_policy_name(bigip_net_self 
                                                                  bigip_error **error) {
     return bigip_model_link_name(object.object, "fw-staged-policy", value, error);
 }
-/** inherited-traffic-group. */
+/** inherited-traffic-group. The device sets it. */
 static inline bigip_got bigip_net_self_get_inherited_traffic_group(bigip_net_self object,
                                                                    const char **value,
                                                                    bigip_error **error) {
@@ -15462,7 +16161,7 @@ static inline bigip_got bigip_net_self_get_traffic_group_name(bigip_net_self obj
                                                               bigip_error **error) {
     return bigip_model_link_name(object.object, "traffic-group", value, error);
 }
-/** unit. */
+/** unit. The device sets it. */
 static inline bigip_got bigip_net_self_get_unit(bigip_net_self object, int64_t *value,
                                                 bigip_error **error) {
     return bigip_model_integer(object.object, "unit", value, error);
@@ -18829,7 +19528,7 @@ static inline bigip_got bigip_net_trunk_get_bandwidth(bigip_net_trunk object, in
                                                       bigip_error **error) {
     return bigip_model_integer(object.object, "bandwidth", value, error);
 }
-/** cfg-mbr-count. Default: `0`. */
+/** cfg-mbr-count. Default: `0`. The device sets it. */
 static inline bigip_got bigip_net_trunk_get_cfg_mbr_count(bigip_net_trunk object, int64_t *value,
                                                           bigip_error **error) {
     return bigip_model_integer(object.object, "cfg-mbr-count", value, error);
@@ -18854,7 +19553,7 @@ static inline bigip_got bigip_net_trunk_get_distribution_hash(
         *value = bigip_net_trunk_distribution_hash_from(text);
     return got;
 }
-/** id. Default: `65535`. */
+/** id. Default: `65535`. The device sets it. */
 static inline bigip_got bigip_net_trunk_get_id(bigip_net_trunk object, int64_t *value,
                                                bigip_error **error) {
     return bigip_model_integer(object.object, "id", value, error);
@@ -18916,7 +19615,7 @@ static inline bigip_got bigip_net_trunk_get_mac_address(bigip_net_trunk object, 
                                                         bigip_error **error) {
     return bigip_model_text(object.object, "mac-address", value, error);
 }
-/** media. Default: `none`. */
+/** media. Default: `none`. The device sets it. */
 static inline bigip_got bigip_net_trunk_get_media(bigip_net_trunk object, const char **value,
                                                   bigip_error **error) {
     return bigip_model_text(object.object, "media", value, error);
@@ -18942,7 +19641,7 @@ static inline bigip_got bigip_net_trunk_get_type(bigip_net_trunk object, const c
                                                  bigip_error **error) {
     return bigip_model_text(object.object, "type", value, error);
 }
-/** working-mbr-count. Default: `0`. */
+/** working-mbr-count. Default: `0`. The device sets it. */
 static inline bigip_got bigip_net_trunk_get_working_mbr_count(bigip_net_trunk object,
                                                               int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "working-mbr-count", value, error);
@@ -20025,7 +20724,7 @@ static inline bigip_got bigip_net_tunnels_tunnel_get_idle_timeout(bigip_net_tunn
                                                                   bigip_error **error) {
     return bigip_model_integer(object.object, "idle-timeout", value, error);
 }
-/** if-index. Default: `0`. */
+/** if-index. Default: `0`. The device sets it. */
 static inline bigip_got bigip_net_tunnels_tunnel_get_if_index(bigip_net_tunnels_tunnel object,
                                                               int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "if-index", value, error);
@@ -20035,7 +20734,7 @@ static inline bigip_got bigip_net_tunnels_tunnel_get_key(bigip_net_tunnels_tunne
                                                          int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "key", value, error);
 }
-/** local-address. */
+/** local-address. Default: `any6`. */
 static inline bigip_got bigip_net_tunnels_tunnel_get_local_address(bigip_net_tunnels_tunnel object,
                                                                    const bigip_endpoint **value,
                                                                    bigip_error **error) {
@@ -20086,19 +20785,19 @@ static inline bigip_got bigip_net_tunnels_tunnel_get_profile_name(bigip_net_tunn
                                                                   bigip_error **error) {
     return bigip_model_link_name(object.object, "profile", value, error);
 }
-/** remote-address. */
+/** remote-address. Default: `any6`. */
 static inline bigip_got bigip_net_tunnels_tunnel_get_remote_address(bigip_net_tunnels_tunnel object,
                                                                     const bigip_endpoint **value,
                                                                     bigip_error **error) {
     return bigip_model_address(object.object, "remote-address", value, error);
 }
-/** secondary-address. */
+/** secondary-address. Default: `any6`. */
 static inline bigip_got
 bigip_net_tunnels_tunnel_get_secondary_address(bigip_net_tunnels_tunnel object,
                                                const bigip_endpoint **value, bigip_error **error) {
     return bigip_model_address(object.object, "secondary-address", value, error);
 }
-/** tos. Default: `65535`. */
+/** tos. Default: `preserve`. */
 static inline bigip_got bigip_net_tunnels_tunnel_get_tos(bigip_net_tunnels_tunnel object,
                                                          bigip_number_or_word *value,
                                                          bigip_error **error) {
@@ -20183,17 +20882,6 @@ static inline bigip_result
 bigip_net_tunnels_tunnel_clear_idle_timeout(bigip_net_tunnels_tunnel_edit edit,
                                             bigip_error **error) {
     return bigip_model_clear(&edit.edit, "idle-timeout", error);
-}
-/** Sets `if-index`. */
-static inline bigip_result bigip_net_tunnels_tunnel_set_if_index(bigip_net_tunnels_tunnel_edit edit,
-                                                                 int64_t value,
-                                                                 bigip_error **error) {
-    return bigip_model_set_integer(&edit.edit, "if-index", value, error);
-}
-/** Gives `if-index` back its default. */
-static inline bigip_result
-bigip_net_tunnels_tunnel_clear_if_index(bigip_net_tunnels_tunnel_edit edit, bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "if-index", error);
 }
 /** Sets `key`. */
 static inline bigip_result bigip_net_tunnels_tunnel_set_key(bigip_net_tunnels_tunnel_edit edit,
@@ -20754,7 +21442,7 @@ static inline bigip_got bigip_net_vlan_get_hardware_syncookie(bigip_net_vlan obj
                                                               bigip_error **error) {
     return bigip_model_flag(object.object, "hardware-syncookie", value, error);
 }
-/** if-index. Default: `0`. */
+/** if-index. Default: `0`. The device sets it. */
 static inline bigip_got bigip_net_vlan_get_if_index(bigip_net_vlan object, int64_t *value,
                                                     bigip_error **error) {
     return bigip_model_integer(object.object, "if-index", value, error);
@@ -20848,7 +21536,7 @@ static inline bigip_got bigip_net_vlan_get_fwd_mode_text(bigip_net_vlan object, 
                                                          bigip_error **error) {
     return bigip_model_text(object.object, "fwd-mode", value, error);
 }
-/** fwd-mode. */
+/** fwd-mode. The device sets it. */
 static inline bigip_got bigip_net_vlan_get_fwd_mode(bigip_net_vlan object,
                                                     bigip_net_vlan_fwd_mode *value,
                                                     bigip_error **error) {
@@ -20973,7 +21661,7 @@ static inline bigip_got bigip_net_vlan_group_get_description(bigip_net_vlan_grou
                                                              bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
-/** if-index. Default: `0`. */
+/** if-index. Default: `0`. The device sets it. */
 static inline bigip_got bigip_net_vlan_group_get_if_index(bigip_net_vlan_group object,
                                                           int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "if-index", value, error);

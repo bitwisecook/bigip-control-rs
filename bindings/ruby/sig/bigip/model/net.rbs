@@ -125,10 +125,10 @@ module BigIP
         def dynamic: () -> bool?
         def dynamic?: () -> bool
 
-        # ip-tos. Default: <tt>255</tt>.
+        # ip-tos. Default: <tt>pass-through</tt>.
         def ip_tos: () -> (Integer | :pass_through | String)?
 
-        # link-qos. Default: <tt>255</tt>.
+        # link-qos. Default: <tt>pass-through</tt>.
         def link_qos: () -> (Integer | :pass_through | String)?
 
         # log-period. Default: <tt>2048</tt>.
@@ -867,7 +867,7 @@ module BigIP
         # if-alias.
         def if_alias: () -> String?
 
-        # if-index. Default: <tt>0</tt>.
+        # if-index. Default: <tt>0</tt>. The device sets it.
         def if_index: () -> Integer?
 
         # lldp-admin. Default: <tt>txonly</tt>.
@@ -876,19 +876,19 @@ module BigIP
         # lldp-tlvmap. Default: <tt>130943</tt>.
         def lldp_tlvmap: () -> Integer?
 
-        # mac-address.
+        # mac-address. The device sets it.
         def mac_address: () -> String?
 
         # media. Default: <tt>none</tt>.
         def media: () -> String?
 
-        # media-active. Default: <tt>none</tt>.
+        # media-active. Default: <tt>none</tt>. The device sets it.
         def media_active: () -> String?
 
         # media-fixed. Default: <tt>auto</tt>.
         def media_fixed: () -> (:auto | :no_phy | String)?
 
-        # media-max. Default: <tt>none</tt>.
+        # media-max. Default: <tt>none</tt>. The device sets it.
         def media_max: () -> String?
 
         # media-sfp. Default: <tt>auto</tt>.
@@ -897,7 +897,7 @@ module BigIP
         # module-description.
         def module_description: () -> String?
 
-        # mtu. Default: <tt>1500</tt>.
+        # mtu. Default: <tt>1500</tt>. The device sets it.
         def mtu: () -> Integer?
 
         # port-fwd-mode. Default: <tt>l3</tt>.
@@ -3741,7 +3741,7 @@ module BigIP
         # retransmit-timer. Default: <tt>0</tt>.
         def retransmit_timer: () -> Integer?
 
-        # router-lifetime. Default: <tt>65535</tt>.
+        # router-lifetime. Default: <tt>default</tt>.
         def router_lifetime: () -> (Integer | :default | String)?
 
         # unmanaged. Default: <tt>false</tt>.
@@ -3849,12 +3849,12 @@ module BigIP
         ACCESS: String
 
         # action.
-        def action: () -> String?
+        def action: () -> (:deny | :permit | String)?
 
         # destination.
         def destination: () -> ::BigIP::Address?
 
-        # exact-match.
+        # exact-match. Default: <tt>disabled</tt>.
         def exact_match: () -> bool?
         def exact_match?: () -> bool
 
@@ -3899,7 +3899,7 @@ module BigIP
         ACCESS: String
 
         # action.
-        def action: () -> String?
+        def action: () -> (:deny | :permit | String)?
 
         # regex.
         def regex: () -> String?
@@ -3955,13 +3955,13 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # interval.
+        # interval. Default: <tt>50</tt>.
         def interval: () -> String?
 
-        # minrx.
+        # minrx. Default: <tt>50</tt>.
         def minrx: () -> String?
 
-        # multiplier.
+        # multiplier. Default: <tt>10</tt>.
         def multiplier: () -> String?
       end
 
@@ -3972,17 +3972,17 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # enabled.
+        # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
         def enabled?: () -> bool
 
-        # interval.
+        # interval. Default: <tt>50</tt>.
         def interval: () -> String?
 
-        # minrx.
+        # minrx. Default: <tt>50</tt>.
         def minrx: () -> String?
 
-        # multiplier.
+        # multiplier. Default: <tt>10</tt>.
         def multiplier: () -> String?
       end
 
@@ -4117,7 +4117,7 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # auto-summary.
+        # auto-summary. Default: <tt>disabled</tt>.
         def auto_summary: () -> bool?
         def auto_summary?: () -> bool
 
@@ -4158,13 +4158,13 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # external.
+        # external. Default: <tt>20</tt>.
         def external: () -> Integer?
 
-        # internal.
+        # internal. Default: <tt>200</tt>.
         def internal: () -> Integer?
 
-        # local.
+        # local. Default: <tt>200</tt>.
         def local: () -> Integer?
       end
 
@@ -4307,7 +4307,7 @@ module BigIP
         # access-list.
         def access_list: () -> (::BigIP::Model::Net::RoutingAccessList)?
 
-        # distance.
+        # distance. Default: <tt>1</tt>.
         def distance: () -> Integer?
       end
 
@@ -4366,7 +4366,7 @@ module BigIP
         # advertisement-interval.
         def advertisement_interval: () -> Integer?
 
-        # allow-infinite-hold-time.
+        # allow-infinite-hold-time. Default: <tt>enabled</tt>.
         def allow_infinite_hold_time: () -> bool?
         def allow_infinite_hold_time?: () -> bool
 
@@ -4377,55 +4377,55 @@ module BigIP
         def collide_established: () -> bool?
         def collide_established?: () -> bool
 
-        # connect-timer.
+        # connect-timer. Default: <tt>0</tt>.
         def connect_timer: () -> Integer?
 
         # description.
         def description: () -> String?
 
-        # ebgp-multihop.
+        # ebgp-multihop. Default: <tt>1</tt>.
         def ebgp_multihop: () -> Integer?
 
-        # enabled.
+        # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
         def enabled?: () -> bool
 
-        # enforce-multihop.
+        # enforce-multihop. Default: <tt>disabled</tt>.
         def enforce_multihop: () -> bool?
         def enforce_multihop?: () -> bool
 
         # fall-over.
-        def fall_over: () -> String?
+        def fall_over: () -> (:bfd | :bfd_multihop | :none | String)?
 
-        # hold-time.
+        # hold-time. Default: <tt>90</tt>.
         def hold_time: () -> Integer?
 
-        # keep-alive.
+        # keep-alive. Default: <tt>30</tt>.
         def keep_alive: () -> Integer?
 
         # local-as.
         def local_as: () -> Integer?
 
-        # passive.
+        # passive. Default: <tt>disabled</tt>.
         def passive: () -> bool?
         def passive?: () -> bool
 
         # peer-group.
         def peer_group: () -> String?
 
-        # port.
+        # port. Default: <tt>179</tt>.
         def port: () -> Integer?
 
         # remote-as.
         def remote_as: () -> Integer?
 
-        # restart-time.
+        # restart-time. Default: <tt>1</tt>.
         def restart_time: () -> Integer?
 
         # update-source.
         def update_source: () -> String?
 
-        # version.
+        # version. Default: <tt>4</tt>.
         def version: () -> Integer?
 
         # vlan.
@@ -4459,18 +4459,18 @@ module BigIP
         # Each link of the object, with its state.
         def links: () -> RoutingBgpNeighborAddressFamilyLinks
 
-        # activate.
+        # activate. Default: <tt>enabled</tt>.
         def activate: () -> bool?
         def activate?: () -> bool
 
         # allow-as-in.
-        def allow_as_in: () -> String?
+        def allow_as_in: () -> Integer?
 
         # as-override.
         def as_override: () -> bool?
         def as_override?: () -> bool
 
-        # next-hop-self.
+        # next-hop-self. Default: <tt>disabled</tt>.
         def next_hop_self: () -> bool?
         def next_hop_self?: () -> bool
 
@@ -4478,15 +4478,18 @@ module BigIP
         def remove_private_as: () -> bool?
         def remove_private_as?: () -> bool
 
-        # route-reflector-client.
+        # route-reflector-client. Default: <tt>disabled</tt>.
         def route_reflector_client: () -> bool?
         def route_reflector_client?: () -> bool
 
-        # route-server-client.
+        # route-server-client. Default: <tt>disabled</tt>.
         def route_server_client: () -> bool?
         def route_server_client?: () -> bool
 
-        # soft-reconfiguration-inbound.
+        # send-community.
+        def send_community: () -> (:both | :extended | :none | :standard | String)?
+
+        # soft-reconfiguration-inbound. Default: <tt>disabled</tt>.
         def soft_reconfiguration_inbound: () -> bool?
         def soft_reconfiguration_inbound?: () -> bool
 
@@ -4494,7 +4497,7 @@ module BigIP
         def unsuppress_map: () -> (::BigIP::Model::Net::RoutingRouteMap)?
 
         # weight.
-        def weight: () -> String?
+        def weight: () -> Integer?
 
         # attribute-unchanged.
         def attribute_unchanged: () -> ::BigIP::Model::Net::RoutingBgpNeighborAddressFamilyAttributeUnchanged?
@@ -4553,7 +4556,7 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # graceful-restart.
+        # graceful-restart. Default: <tt>enabled</tt>.
         def graceful_restart: () -> bool?
         def graceful_restart?: () -> bool
 
@@ -4568,8 +4571,8 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # prefix-list.
-        def prefix_list: () -> String?
+        # prefix-list. Default: <tt>disabled</tt>.
+        def prefix_list: () -> (:both | :disabled | :receive | :send | String)?
       end
 
       # net/routing/bgp/neighbor/address-family/default-originate.
@@ -4585,7 +4588,7 @@ module BigIP
         # route-map.
         def route_map: () -> (::BigIP::Model::Net::RoutingRouteMap)?
 
-        # state.
+        # state. Default: <tt>disabled</tt>.
         def state: () -> bool?
         def state?: () -> bool
       end
@@ -4625,11 +4628,20 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> RoutingBgpNeighborAddressFamilyFilterListLinks
+
         # in.
-        def in_: () -> String?
+        def in_: () -> (::BigIP::Model::Net::RoutingAccessList)?
 
         # out.
-        def `out`: () -> String?
+        def `out`: () -> (::BigIP::Model::Net::RoutingAccessList)?
+      end
+
+      # The state of each link of a <tt>net/routing/bgp/neighbor/address-family/filter-list</tt>.
+      class RoutingBgpNeighborAddressFamilyFilterListLinks < ::BigIP::Model::ObjectLinks
+        def in_: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingAccessList]
+        def `out`: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingAccessList]
       end
 
       # net/routing/bgp/neighbor/address-family/maximum-prefix.
@@ -4639,13 +4651,13 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # threshold.
-        def threshold: () -> String?
+        # threshold. Default: <tt>1</tt>.
+        def threshold: () -> Integer?
 
-        # value.
+        # value. Default: <tt>0</tt>.
         def value: () -> Integer?
 
-        # warning-only.
+        # warning-only. Default: <tt>enabled</tt>.
         def warning_only: () -> bool?
         def warning_only?: () -> bool
       end
@@ -4780,7 +4792,7 @@ module BigIP
         # advertisement-interval.
         def advertisement_interval: () -> Integer?
 
-        # allow-infinite-hold-time.
+        # allow-infinite-hold-time. Default: <tt>enabled</tt>.
         def allow_infinite_hold_time: () -> bool?
         def allow_infinite_hold_time?: () -> bool
 
@@ -4791,52 +4803,52 @@ module BigIP
         def collide_established: () -> bool?
         def collide_established?: () -> bool
 
-        # connect-timer.
+        # connect-timer. Default: <tt>0</tt>.
         def connect_timer: () -> Integer?
 
         # description.
         def description: () -> String?
 
-        # ebgp-multihop.
+        # ebgp-multihop. Default: <tt>1</tt>.
         def ebgp_multihop: () -> Integer?
 
-        # enabled.
+        # enabled. Default: <tt>true</tt>.
         def enabled: () -> bool?
         def enabled?: () -> bool
 
-        # enforce-multihop.
+        # enforce-multihop. Default: <tt>disabled</tt>.
         def enforce_multihop: () -> bool?
         def enforce_multihop?: () -> bool
 
         # fall-over.
         def fall_over: () -> (:bfd | :bfd_multihop | :none | String)?
 
-        # hold-time.
+        # hold-time. Default: <tt>90</tt>.
         def hold_time: () -> Integer?
 
-        # keep-alive.
+        # keep-alive. Default: <tt>30</tt>.
         def keep_alive: () -> Integer?
 
         # local-as.
         def local_as: () -> Integer?
 
-        # passive.
+        # passive. Default: <tt>disabled</tt>.
         def passive: () -> bool?
         def passive?: () -> bool
 
-        # port.
+        # port. Default: <tt>179</tt>.
         def port: () -> Integer?
 
         # remote-as.
         def remote_as: () -> Integer?
 
-        # restart-time.
+        # restart-time. Default: <tt>1</tt>.
         def restart_time: () -> Integer?
 
         # update-source.
         def update_source: () -> String?
 
-        # version.
+        # version. Default: <tt>4</tt>.
         def version: () -> Integer?
 
         # address-family.
@@ -4862,18 +4874,18 @@ module BigIP
         # Each link of the object, with its state.
         def links: () -> RoutingBgpPeerGroupAddressFamilyLinks
 
-        # activate.
+        # activate. Default: <tt>enabled</tt>.
         def activate: () -> bool?
         def activate?: () -> bool
 
         # allow-as-in.
-        def allow_as_in: () -> String?
+        def allow_as_in: () -> Integer?
 
         # as-override.
         def as_override: () -> bool?
         def as_override?: () -> bool
 
-        # next-hop-self.
+        # next-hop-self. Default: <tt>disabled</tt>.
         def next_hop_self: () -> bool?
         def next_hop_self?: () -> bool
 
@@ -4881,15 +4893,18 @@ module BigIP
         def remove_private_as: () -> bool?
         def remove_private_as?: () -> bool
 
-        # route-reflector-client.
+        # route-reflector-client. Default: <tt>disabled</tt>.
         def route_reflector_client: () -> bool?
         def route_reflector_client?: () -> bool
 
-        # route-server-client.
+        # route-server-client. Default: <tt>disabled</tt>.
         def route_server_client: () -> bool?
         def route_server_client?: () -> bool
 
-        # soft-reconfiguration-inbound.
+        # send-community.
+        def send_community: () -> (:both | :extended | :none | :standard | String)?
+
+        # soft-reconfiguration-inbound. Default: <tt>disabled</tt>.
         def soft_reconfiguration_inbound: () -> bool?
         def soft_reconfiguration_inbound?: () -> bool
 
@@ -4897,7 +4912,7 @@ module BigIP
         def unsuppress_map: () -> (::BigIP::Model::Net::RoutingRouteMap)?
 
         # weight.
-        def weight: () -> String?
+        def weight: () -> Integer?
 
         # attribute-unchanged.
         def attribute_unchanged: () -> ::BigIP::Model::Net::RoutingBgpPeerGroupAddressFamilyAttributeUnchanged?
@@ -4956,7 +4971,7 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # graceful-restart.
+        # graceful-restart. Default: <tt>enabled</tt>.
         def graceful_restart: () -> bool?
         def graceful_restart?: () -> bool
 
@@ -4971,8 +4986,8 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # prefix-list.
-        def prefix_list: () -> String?
+        # prefix-list. Default: <tt>disabled</tt>.
+        def prefix_list: () -> (:both | :disabled | :receive | :send | String)?
       end
 
       # net/routing/bgp/peer-group/address-family/default-originate.
@@ -4988,7 +5003,7 @@ module BigIP
         # route-map.
         def route_map: () -> (::BigIP::Model::Net::RoutingRouteMap)?
 
-        # state.
+        # state. Default: <tt>disabled</tt>.
         def state: () -> bool?
         def state?: () -> bool
       end
@@ -5028,11 +5043,20 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> RoutingBgpPeerGroupAddressFamilyFilterListLinks
+
         # in.
-        def in_: () -> String?
+        def in_: () -> (::BigIP::Model::Net::RoutingAccessList)?
 
         # out.
-        def `out`: () -> String?
+        def `out`: () -> (::BigIP::Model::Net::RoutingAccessList)?
+      end
+
+      # The state of each link of a <tt>net/routing/bgp/peer-group/address-family/filter-list</tt>.
+      class RoutingBgpPeerGroupAddressFamilyFilterListLinks < ::BigIP::Model::ObjectLinks
+        def in_: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingAccessList]
+        def `out`: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingAccessList]
       end
 
       # net/routing/bgp/peer-group/address-family/maximum-prefix.
@@ -5042,13 +5066,13 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # threshold.
-        def threshold: () -> String?
+        # threshold. Default: <tt>1</tt>.
+        def threshold: () -> Integer?
 
-        # value.
+        # value. Default: <tt>0</tt>.
         def value: () -> Integer?
 
-        # warning-only.
+        # warning-only. Default: <tt>enabled</tt>.
         def warning_only: () -> bool?
         def warning_only?: () -> bool
       end
@@ -5106,11 +5130,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # dynamic.
+        # dynamic. Default: <tt>disabled</tt>.
         def dynamic: () -> bool?
         def dynamic?: () -> bool
 
-        # route-refresh.
+        # route-refresh. Default: <tt>enabled</tt>.
         def route_refresh: () -> bool?
         def route_refresh?: () -> bool
       end
@@ -5122,15 +5146,15 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # override.
+        # override. Default: <tt>disabled</tt>.
         def override: () -> bool?
         def override?: () -> bool
 
-        # state.
+        # state. Default: <tt>enabled</tt>.
         def state: () -> bool?
         def state?: () -> bool
 
-        # strict-match.
+        # strict-match. Default: <tt>disabled</tt>.
         def strict_match: () -> bool?
         def strict_match?: () -> bool
       end
@@ -5142,11 +5166,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # mode.
+        # mode. Default: <tt>disabled</tt>.
         def mode: () -> bool?
         def mode?: () -> bool
 
-        # timer.
+        # timer. Default: <tt>60</tt>.
         def timer: () -> Integer?
       end
 
@@ -5190,7 +5214,10 @@ module BigIP
         ACCESS: String
 
         # action.
-        def action: () -> String?
+        def action: () -> (:deny | :permit | String)?
+
+        # community.
+        def community: () -> Array[String]?
 
         # regex.
         def regex: () -> String?
@@ -5268,7 +5295,7 @@ module BigIP
         ACCESS: String
 
         # action.
-        def action: () -> String?
+        def action: () -> (:deny | :permit | String)?
 
         # regex.
         def regex: () -> String?
@@ -5317,7 +5344,7 @@ module BigIP
         ACCESS: String
 
         # action.
-        def action: () -> String?
+        def action: () -> (:deny | :permit | String)?
 
         # prefix.
         def prefix: () -> ::BigIP::Address?
@@ -5465,7 +5492,7 @@ module BigIP
         ACCESS: String
 
         # action.
-        def action: () -> String?
+        def action: () -> (:deny | :permit | String)?
 
         # match.
         def match: () -> ::BigIP::Model::Net::RoutingRouteMapEntryMatch?
@@ -5487,8 +5514,8 @@ module BigIP
         # as-path.
         def as_path: () -> (::BigIP::Model::Net::RoutingAsPath)?
 
-        # metric.
-        def metric: () -> Integer?
+        # metric. Default: <tt>unset</tt>.
+        def metric: () -> (Integer | :unset | String)?
 
         # origin.
         def origin: () -> (:egp | :igp | :incomplete | :none | String)?
@@ -5496,8 +5523,8 @@ module BigIP
         # route-type.
         def route_type: () -> (:external_type_1 | :external_type_2 | :none | String)?
 
-        # tag.
-        def tag: () -> Integer?
+        # tag. Default: <tt>unset</tt>.
+        def tag: () -> (Integer | :unset | String)?
 
         # vlan.
         def vlan: () -> (::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup)?
@@ -5532,7 +5559,7 @@ module BigIP
         def links: () -> RoutingRouteMapEntryMatchCommunityLinks
 
         # exact-match.
-        def exact_match: () -> String?
+        def exact_match: () -> (:false | :true | :unset | String)?
 
         # list.
         def list: () -> (::BigIP::Model::Net::RoutingCommunityList)?
@@ -5554,7 +5581,7 @@ module BigIP
         def links: () -> RoutingRouteMapEntryMatchExtcommunityLinks
 
         # exact-match.
-        def exact_match: () -> String?
+        def exact_match: () -> (:false | :true | :unset | String)?
 
         # list.
         def list: () -> (::BigIP::Model::Net::RoutingExtcommunityList)?
@@ -5739,14 +5766,14 @@ module BigIP
         # as-path-prepend.
         def as_path_prepend: () -> Integer?
 
-        # atomic-aggregate.
-        def atomic_aggregate: () -> String?
+        # atomic-aggregate. Default: <tt>unset</tt>.
+        def atomic_aggregate: () -> (:false | :true | :unset | String)?
 
         # level.
         def level: () -> (:level_1 | :level_1_2 | :level_2 | :none | String)?
 
-        # local-preference.
-        def local_preference: () -> Integer?
+        # local-preference. Default: <tt>unset</tt>.
+        def local_preference: () -> (Integer | :unset | String)?
 
         # origin.
         def origin: () -> (:egp | :igp | :incomplete | :none | String)?
@@ -5754,11 +5781,11 @@ module BigIP
         # originator-id.
         def originator_id: () -> ::BigIP::Address?
 
-        # tag.
-        def tag: () -> Integer?
+        # tag. Default: <tt>unset</tt>.
+        def tag: () -> (Integer | :unset | String)?
 
-        # weight.
-        def weight: () -> Integer?
+        # weight. Default: <tt>unset</tt>.
+        def weight: () -> (Integer | :unset | String)?
 
         # aggregator.
         def aggregator: () -> ::BigIP::Model::Net::RoutingRouteMapEntrySetAggregator?
@@ -5792,8 +5819,8 @@ module BigIP
         # address.
         def address: () -> ::BigIP::Address?
 
-        # as.
-        def as: () -> Integer?
+        # as. Default: <tt>unset</tt>.
+        def as: () -> (Integer | :unset | String)?
       end
 
       # net/routing/route-map/entries/set/community.
@@ -5803,14 +5830,25 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> RoutingRouteMapEntrySetCommunityLinks
+
         # additive.
-        def additive: () -> String?
+        def additive: () -> (:false | :true | :unset | String)?
 
         # exact-set.
-        def exact_set: () -> String?
+        def exact_set: () -> (:false | :true | :unset | String)?
+
+        # list.
+        def list: () -> (::BigIP::Model::Net::RoutingCommunityList)?
 
         # value.
-        def value: () -> String?
+        def value: () -> Array[String]?
+      end
+
+      # The state of each link of a <tt>net/routing/route-map/entries/set/community</tt>.
+      class RoutingRouteMapEntrySetCommunityLinks < ::BigIP::Model::ObjectLinks
+        def list: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RoutingCommunityList]
       end
 
       # net/routing/route-map/entries/set/dampening.
@@ -5820,19 +5858,19 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # reachability-half-life.
+        # reachability-half-life. Default: <tt>15</tt>.
         def reachability_half_life: () -> Integer?
 
-        # reuse.
+        # reuse. Default: <tt>750</tt>.
         def reuse: () -> Integer?
 
-        # suppress.
+        # suppress. Default: <tt>2000</tt>.
         def suppress: () -> Integer?
 
-        # suppress-max.
+        # suppress-max. Default: <tt>60</tt>.
         def suppress_max: () -> Integer?
 
-        # unreachability-half-life.
+        # unreachability-half-life. Default: <tt>1</tt>.
         def unreachability_half_life: () -> Integer?
       end
 
@@ -5844,10 +5882,10 @@ module BigIP
         ACCESS: String
 
         # rt.
-        def rt: () -> String?
+        def rt: () -> Array[String]?
 
         # soo.
-        def soo: () -> String?
+        def soo: () -> Array[String]?
       end
 
       # net/routing/route-map/entries/set/ip.
@@ -5868,7 +5906,7 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # address.
+        # address. Default: <tt>255.255.255.255</tt>.
         def address: () -> ::BigIP::Address?
       end
 
@@ -5890,10 +5928,10 @@ module BigIP
         KIND: String
         ACCESS: String
 
-        # address.
+        # address. Default: <tt>ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</tt>.
         def address: () -> ::BigIP::Address?
 
-        # local.
+        # local. Default: <tt>ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</tt>.
         def local: () -> ::BigIP::Address?
       end
 
@@ -5941,7 +5979,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # floating.
+        # floating. The device sets it.
         def floating: () -> String?
 
         # fw-enforced-policy.
@@ -5950,7 +5988,7 @@ module BigIP
         # fw-staged-policy.
         def fw_staged_policy: () -> (::BigIP::Model::Security::FirewallPolicy)?
 
-        # inherited-traffic-group.
+        # inherited-traffic-group. The device sets it.
         def inherited_traffic_group: () -> String?
 
         # tm-partition.
@@ -5962,7 +6000,7 @@ module BigIP
         # traffic-group.
         def traffic_group: () -> (::BigIP::Model::Cm::TrafficGroup)?
 
-        # unit.
+        # unit. The device sets it.
         def unit: () -> Integer?
 
         # vlan.
@@ -7634,7 +7672,7 @@ module BigIP
         # bandwidth. Default: <tt>0</tt>.
         def bandwidth: () -> Integer?
 
-        # cfg-mbr-count. Default: <tt>0</tt>.
+        # cfg-mbr-count. Default: <tt>0</tt>. The device sets it.
         def cfg_mbr_count: () -> Integer?
 
         # description.
@@ -7643,7 +7681,7 @@ module BigIP
         # distribution-hash. Default: <tt>src-dst-ipport</tt>.
         def distribution_hash: () -> (:dst_mac | :src_dst_ipport | :src_dst_mac | String)?
 
-        # id. Default: <tt>65535</tt>.
+        # id. Default: <tt>65535</tt>. The device sets it.
         def id: () -> Integer?
 
         # lacp. Default: <tt>disabled</tt>.
@@ -7662,7 +7700,7 @@ module BigIP
         # mac-address.
         def mac_address: () -> String?
 
-        # media. Default: <tt>none</tt>.
+        # media. Default: <tt>none</tt>. The device sets it.
         def media: () -> String?
 
         # qinq-ethertype. Default: <tt>0x8100</tt>.
@@ -7679,7 +7717,7 @@ module BigIP
         # type. Default: <tt>normal</tt>.
         def `type`: () -> String?
 
-        # working-mbr-count. Default: <tt>0</tt>.
+        # working-mbr-count. Default: <tt>0</tt>. The device sets it.
         def working_mbr_count: () -> Integer?
 
         # interfaces.
@@ -8143,13 +8181,13 @@ module BigIP
         # idle-timeout. Default: <tt>300</tt>.
         def idle_timeout: () -> Integer?
 
-        # if-index. Default: <tt>0</tt>.
+        # if-index. Default: <tt>0</tt>. The device sets it.
         def if_index: () -> Integer?
 
         # key. Default: <tt>0</tt>.
         def key: () -> Integer?
 
-        # local-address.
+        # local-address. Default: <tt>any6</tt>.
         def local_address: () -> ::BigIP::Address?
 
         # mode. Default: <tt>bidirectional</tt>.
@@ -8164,13 +8202,13 @@ module BigIP
         # profile.
         def profile: () -> (::BigIP::Model::KindObject)?
 
-        # remote-address.
+        # remote-address. Default: <tt>any6</tt>.
         def remote_address: () -> ::BigIP::Address?
 
-        # secondary-address.
+        # secondary-address. Default: <tt>any6</tt>.
         def secondary_address: () -> ::BigIP::Address?
 
-        # tos. Default: <tt>65535</tt>.
+        # tos. Default: <tt>preserve</tt>.
         def tos: () -> (Integer | :preserve | String)?
 
         # traffic-group.
@@ -8218,17 +8256,12 @@ module BigIP
         # Gives <tt>idle-timeout</tt> its default.
         def clear_idle_timeout: () -> self
 
-        # if-index. Default: <tt>0</tt>.
-        def if_index=: ((Integer | ::BigIP::Model::later) value) -> void
-        # Gives <tt>if-index</tt> its default.
-        def clear_if_index: () -> self
-
         # key. Default: <tt>0</tt>.
         def key=: ((Integer | ::BigIP::Model::later) value) -> void
         # Gives <tt>key</tt> its default.
         def clear_key: () -> self
 
-        # local-address.
+        # local-address. Default: <tt>any6</tt>.
         def local_address=: ((::BigIP::Address | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>local-address</tt> its default.
         def clear_local_address: () -> self
@@ -8253,17 +8286,17 @@ module BigIP
         # Gives <tt>profile</tt> its default.
         def clear_profile: () -> self
 
-        # remote-address.
+        # remote-address. Default: <tt>any6</tt>.
         def remote_address=: ((::BigIP::Address | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>remote-address</tt> its default.
         def clear_remote_address: () -> self
 
-        # secondary-address.
+        # secondary-address. Default: <tt>any6</tt>.
         def secondary_address=: ((::BigIP::Address | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>secondary-address</tt> its default.
         def clear_secondary_address: () -> self
 
-        # tos. Default: <tt>65535</tt>.
+        # tos. Default: <tt>preserve</tt>.
         def tos=: ((Integer | :preserve | ::BigIP::Model::later) value) -> void
         # Gives <tt>tos</tt> its default.
         def clear_tos: () -> self
@@ -8452,7 +8485,7 @@ module BigIP
         def hardware_syncookie: () -> bool?
         def hardware_syncookie?: () -> bool
 
-        # if-index. Default: <tt>0</tt>.
+        # if-index. Default: <tt>0</tt>. The device sets it.
         def if_index: () -> Integer?
 
         # learning. Default: <tt>enable-forward</tt>.
@@ -8483,7 +8516,7 @@ module BigIP
         # dag-adjustment. Default: <tt>xor-5mid-xor-5low</tt>.
         def dag_adjustment: () -> (:none | :bit_roll | :xor_5mid_xor_5low | :nibble_roll | String)?
 
-        # fwd-mode.
+        # fwd-mode. The device sets it.
         def fwd_mode: () -> (:l3 | :passive | :virtual_wire | :none | String)?
 
         # ipv6-prefix-len. Default: <tt>128</tt>.
@@ -8541,7 +8574,7 @@ module BigIP
         # description.
         def description: () -> String?
 
-        # if-index. Default: <tt>0</tt>.
+        # if-index. Default: <tt>0</tt>. The device sets it.
         def if_index: () -> Integer?
 
         # migration-keepalive. Default: <tt>disabled</tt>.

@@ -324,7 +324,7 @@ func (o SecurityAntiFraudEngineUpdate) CurrentVersionCreateDatetime() (string, e
 	return text(o.node, "current-version-create-datetime")
 }
 
-// DownloadAvailable returns download-available. download-available. Default: no.
+// DownloadAvailable returns download-available. download-available. Default: no. The device sets it.
 func (o SecurityAntiFraudEngineUpdate) DownloadAvailable() (string, error) {
 	return text(o.node, "download-available")
 }
@@ -363,7 +363,7 @@ func (o SecurityAntiFraudEngineUpdate) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
 }
 
-// ProgressStatus returns progress-status. progress-status. Default: none.
+// ProgressStatus returns progress-status. progress-status. Default: none. The device sets it.
 func (o SecurityAntiFraudEngineUpdate) ProgressStatus() (string, error) {
 	return text(o.node, "progress-status")
 }
@@ -4314,7 +4314,7 @@ func (o SecurityAntiFraudSignaturesUpdate) CurrentVersionCreateDatetime() (strin
 	return text(o.node, "current-version-create-datetime")
 }
 
-// DownloadAvailable returns download-available. download-available. Default: no.
+// DownloadAvailable returns download-available. download-available. Default: no. The device sets it.
 func (o SecurityAntiFraudSignaturesUpdate) DownloadAvailable() (string, error) {
 	return text(o.node, "download-available")
 }
@@ -4353,7 +4353,7 @@ func (o SecurityAntiFraudSignaturesUpdate) TmPartition() (AuthPartition, error) 
 	return o.TmPartitionLink().Get()
 }
 
-// ProgressStatus returns progress-status. progress-status. Default: none.
+// ProgressStatus returns progress-status. progress-status. Default: none. The device sets it.
 func (o SecurityAntiFraudSignaturesUpdate) ProgressStatus() (string, error) {
 	return text(o.node, "progress-status")
 }
@@ -7277,7 +7277,7 @@ func (o SecurityDatasyncDeviceStats) RowsInUse() (int64, error) {
 	return integer(o.node, "rows-in-use")
 }
 
-// Table returns table. table. Default: error.
+// Table returns table. table. Default: error. The device sets it.
 func (o SecurityDatasyncDeviceStats) Table() (string, error) { return text(o.node, "table") }
 
 // SecurityDatasyncGlobalProfileRSAExp is a word of the method RSAExp of [SecurityDatasyncGlobalProfile]. A device of a later version
@@ -7319,7 +7319,7 @@ func (o SecurityDatasyncGlobalProfile) Ref() Ref[SecurityDatasyncGlobalProfile] 
 	return Ref[SecurityDatasyncGlobalProfile]{o.NativeKey()}
 }
 
-// ActivationEpoch returns activation-epoch. activation-epoch. Default: 2147483647.
+// ActivationEpoch returns activation-epoch. activation-epoch. Default: auto.
 func (o SecurityDatasyncGlobalProfile) ActivationEpoch() (Number, error) {
 	return number(o.node, "activation-epoch")
 }
@@ -7339,12 +7339,12 @@ func (o SecurityDatasyncGlobalProfile) CreateTimestamp() (int64, error) {
 	return integer(o.node, "create-timestamp")
 }
 
-// DeactivationEpoch returns deactivation-epoch. deactivation-epoch. Default: 2147483647.
+// DeactivationEpoch returns deactivation-epoch. deactivation-epoch. Default: always-active.
 func (o SecurityDatasyncGlobalProfile) DeactivationEpoch() (Number, error) {
 	return number(o.node, "deactivation-epoch")
 }
 
-// GraceTime returns grace-time. grace-time. Default: 2147483647.
+// GraceTime returns grace-time. grace-time. Default: default.
 func (o SecurityDatasyncGlobalProfile) GraceTime() (Number, error) {
 	return number(o.node, "grace-time")
 }
@@ -7358,10 +7358,10 @@ func (o SecurityDatasyncGlobalProfile) MACAlg() (string, error) { return text(o.
 // MasterKey returns master-key. master-key. Default: auto.
 func (o SecurityDatasyncGlobalProfile) MasterKey() (string, error) { return text(o.node, "master-key") }
 
-// MaxRows returns max-rows. max-rows. Default: 2147483647.
+// MaxRows returns max-rows. max-rows. Default: default.
 func (o SecurityDatasyncGlobalProfile) MaxRows() (Number, error) { return number(o.node, "max-rows") }
 
-// MinRows returns min-rows. min-rows. Default: 2147483647.
+// MinRows returns min-rows. min-rows. Default: default.
 func (o SecurityDatasyncGlobalProfile) MinRows() (Number, error) { return number(o.node, "min-rows") }
 
 // ModeOfOp returns mode-of-op. mode-of-op. Default: default.
@@ -7380,17 +7380,17 @@ func (o SecurityDatasyncGlobalProfile) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
 }
 
-// RegenInterval returns regen-interval. regen-interval. Default: 2147483647.
+// RegenInterval returns regen-interval. regen-interval. Default: default.
 func (o SecurityDatasyncGlobalProfile) RegenInterval() (Number, error) {
 	return number(o.node, "regen-interval")
 }
 
-// RegenTimeOffset returns regen-time-offset. regen-time-offset. Default: 2147483647.
+// RegenTimeOffset returns regen-time-offset. regen-time-offset. Default: default.
 func (o SecurityDatasyncGlobalProfile) RegenTimeOffset() (Number, error) {
 	return number(o.node, "regen-time-offset")
 }
 
-// RSABits returns rsa-bits. rsa-bits. Default: 2147483647.
+// RSABits returns rsa-bits. rsa-bits. Default: default.
 func (o SecurityDatasyncGlobalProfile) RSABits() (Number, error) { return number(o.node, "rsa-bits") }
 
 // RSAExp returns rsa-exp. rsa-exp. Default: default.
@@ -21709,10 +21709,10 @@ func (o SecurityNATPolicyRuleDestination) PortLists() Links[Object] {
 	return linksOf[Object](o.node, "port-lists", "")
 }
 
-// ProxyARP returns proxy-arp. proxy-arp.
+// ProxyARP returns proxy-arp. proxy-arp. Default: disabled.
 func (o SecurityNATPolicyRuleDestination) ProxyARP() (bool, error) { return flag(o.node, "proxy-arp") }
 
-// RouteAdvertisement returns route-advertisement. route-advertisement.
+// RouteAdvertisement returns route-advertisement. route-advertisement. Default: disabled.
 func (o SecurityNATPolicyRuleDestination) RouteAdvertisement() (bool, error) {
 	return flag(o.node, "route-advertisement")
 }
@@ -21836,7 +21836,7 @@ func (o SecurityNATPolicyRuleNextHop) Ref() Ref[SecurityNATPolicyRuleNextHop] {
 	return Ref[SecurityNATPolicyRuleNextHop]{o.NativeKey()}
 }
 
-// Gw returns gw. gw.
+// Gw returns gw. gw. Default: any6.
 func (o SecurityNATPolicyRuleNextHop) Gw() (model.Address, error) { return address(o.node, "gw") }
 
 // PoolLink returns the link of [SecurityNATPolicyRuleNextHop.Pool] with its state.
@@ -21847,7 +21847,7 @@ func (o SecurityNATPolicyRuleNextHop) PoolLink() Link[LTMPool] {
 // Pool follows the link pool. pool.
 func (o SecurityNATPolicyRuleNextHop) Pool() (LTMPool, error) { return o.PoolLink().Get() }
 
-// Type returns type. type.
+// Type returns type. type. Default: default.
 func (o SecurityNATPolicyRuleNextHop) Type() (SecurityNATPolicyRuleNextHopType, error) {
 	return word[SecurityNATPolicyRuleNextHopType](o.node, "type")
 }
@@ -22420,7 +22420,7 @@ func (o SecurityNATSourceTranslationPortBlockAllocation) ZombieTimeout() (int64,
 	return integer(o.node, "zombie-timeout")
 }
 
-// PeriodicRefreshLog returns periodic-refresh-log. periodic-refresh-log.
+// PeriodicRefreshLog returns periodic-refresh-log. periodic-refresh-log. Default: 0.
 func (o SecurityNATSourceTranslationPortBlockAllocation) PeriodicRefreshLog() (int64, error) {
 	return integer(o.node, "periodic-refresh-log")
 }

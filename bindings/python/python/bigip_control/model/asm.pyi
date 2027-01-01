@@ -1596,10 +1596,10 @@ class PoliciesGwtProfileDefenseAttributes(Object):
     """
 
     @property
-    def maximum_total_length_of_g_w_t_data(self) -> int | None:
+    def maximum_total_length_of_g_w_t_data(self) -> int | str | None:
         """maximum-total-length-of-g-w-t-data."""
     @property
-    def maximum_value_length(self) -> int | None:
+    def maximum_value_length(self) -> int | str | None:
         """maximum-value-length."""
     @property
     def tolerate_g_w_t_parsing_warnings(self) -> bool | None:

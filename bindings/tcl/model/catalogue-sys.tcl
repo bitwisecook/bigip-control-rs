@@ -239,7 +239,7 @@
     }}
     CryptoCertValidatorCrl {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        internal_proxy {internal-proxy text 1 {} {} 0 {}}
+        internal_proxy {internal-proxy link 1 sys/internal-proxy {} 0 {}}
         strict_revocation_check {strict-revocation-check switch 1 {} {enabled disabled} 1 {}}
     }}
     CryptoCertValidatorOcsp {read {
@@ -432,13 +432,13 @@
         ssl_log_level {ssl-log-level words 1 {} {alert critical debug emergency error informational notice warning} 1 {}}
     }}
     Datastor {read {
-        cache_size {cache-size integer 1 {} {} 0 {}}
+        cache_size {cache-size integer 0 {} {} 0 {}}
         dedup_cache_weight {dedup-cache-weight integer 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
         disk {disk switch 1 {} {enabled disabled} 1 {}}
         high_water_mark {high-water-mark integer 1 {} {} 0 {}}
         low_water_mark {low-water-mark integer 1 {} {} 0 {}}
-        store_size {store-size integer 1 {} {} 0 {}}
+        store_size {store-size integer 0 {} {} 0 {}}
         web_cache_weight {web-cache-weight integer 1 {} {} 0 {}}
     }}
     Db {manage {
@@ -1653,7 +1653,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         build {build text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        device_agent {device-agent text 1 {} {} 0 {}}
+        device_agent {device-agent text 0 {} {} 0 {}}
         id {id text 1 {} {} 0 {}}
         product {product text 1 {} {} 0 {}}
         resource_id {resource-id text 1 {} {} 0 {}}
@@ -1667,7 +1667,7 @@
         build {build text 1 {} {} 0 {}}
         build_date {build-date text 1 {} {} 0 {}}
         checksum {checksum text 1 {} {} 0 {}}
-        device_agent {device-agent text 1 {} {} 0 {}}
+        device_agent {device-agent text 0 {} {} 0 {}}
         file_size {file-size text 1 {} {} 0 {}}
         last_modified {last-modified text 1 {} {} 0 {}}
         product {product text 1 {} {} 0 {}}
