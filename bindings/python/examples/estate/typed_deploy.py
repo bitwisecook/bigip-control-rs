@@ -30,6 +30,8 @@ from bigip_control.model import ObjectId, ltm, parse_monitor_policy
 
 def explain_fixture(manifest, target: estate.FixtureBackend):
     deployment = estate.Estate(manifest, target)
+    # The preview has all the changes in their order. The last one publishes the application in
+    # DNS.
     preview: estate.EstatePreview = deployment.preview()
     raw_steps: list[estate.PreviewStep] = estate.preview(manifest, observed=target.observed)
     assert [step.action for step in preview.steps] == [step["action"] for step in raw_steps]
@@ -37,6 +39,7 @@ def explain_fixture(manifest, target: estate.FixtureBackend):
     assert publication.activation and publication.id == manifest.publication and not preview.diagnostics
     print(f"Preview: {len(preview.steps)} ordered changes; last {publication.id.kind}")
 
+    # Check the blockers first, and then deploy. The fixture makes each object in memory.
     check: estate.DeploymentCheck = deployment.check()
     assert check.ready and not check.blockers
     applied: estate.RehearsalResult = deployment.deploy()
@@ -45,6 +48,7 @@ def explain_fixture(manifest, target: estate.FixtureBackend):
     assert all(item.observation.state is ObservationState.VERSIONED_ABSENT for item in target.observed)
     print(f"Deploy: {applied.mode}; {len(applied.writes)} writes")
 
+    # This target knows nothing about the objects. The library then sends no write.
     missing = estate.FixtureBackend()
     blocked = estate.check_deployment(manifest, missing)
     assert not blocked.ready
@@ -54,6 +58,7 @@ def explain_fixture(manifest, target: estate.FixtureBackend):
     assert refused.failure and not refused.writes and not refused.pending
     print(f"Blocked: {len(blocked.blockers)} missing observations; zero writes")
 
+    # Do the deployment again, and take it back at the end.
     rollback = estate.rehearse(manifest, observed=target.observed, rollback_after_apply=True)
     restored: list[estate.FixtureWrite] = [write for write in rollback.writes if write.restoring]
     assert rollback.mode == "rolled_back" and not rollback.pending
@@ -169,11 +174,13 @@ if args.preview_drivers and not args.scf:
     parser.error("--preview-drivers requires --scf")
 
 # Give each object an identity: the device, the kind and the full path.
+# Name the objects of the application on the "east" device.
 backend = ObjectId.from_path("east", "ltm/pool", "/Common/checkout-backend")
 listener = ObjectId.from_path("east", "ltm/virtual", "/Common/checkout")
 # Without --scf, use this address for clients, and this pool member.
 destination = Endpoint.parse("192.0.2.10:443")
 members = [estate.PoolMemberSpec(address=Endpoint.parse("192.0.2.20:8443"))]
+# Take the address and the members from a saved configuration, if the user gives one.
 if args.scf:
     # Read the address and the pool from a snapshot.
     device = Adaptor.open({"east": ArchiveDriver(Connection.file(args.scf))}).device("east")
@@ -203,6 +210,7 @@ if args.preview_drivers:
 
 
 # The simulated target has none of the objects at the start.
+# The target starts without the objects, and it has a revision for each of them.
 target = estate.FixtureBackend(
     observed=[
         estate.ObservedObject(obj.id, Observation(ObservationState.VERSIONED_ABSENT, "fixture-baseline"))
@@ -215,6 +223,7 @@ if args.explain:
     raise SystemExit(0)
 
 
+# Check the deployment, and continue only if there is no blocker.
 deployment = estate.Estate(manifest, target)
 # Make sure that nothing prevents the deployment, and then deploy.
 check = deployment.check()

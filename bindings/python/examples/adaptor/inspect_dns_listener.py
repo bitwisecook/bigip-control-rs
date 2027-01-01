@@ -38,6 +38,7 @@ gtm listener /Common/review-dns {
 
 
 def inspect_listener(device: Device) -> gtm.Listener:
+    # Load only the listener. The empty `follow` list loads no other object.
     view = device.load(gtm.Listener, LISTENER, follow=[])
     listener = view.get(gtm.Listener, LISTENER)
     assert isinstance(listener, gtm.Listener)
@@ -46,6 +47,7 @@ def inspect_listener(device: Device) -> gtm.Listener:
     assert listener.vlans_enabled is True
     assert listener.vlans.names == ("/Common/dns-clients",)
     print(f"Listener: {listener.address}:{listener.port} {listener.ip_protocol}; VLAN {listener.vlans.names[0]}")
+    # The listener names a pool and a VLAN. The view has the names, but not these objects.
     links = listener.links
     assert isinstance(links, gtm.ListenerLinks)
     pool = links.pool
@@ -57,6 +59,7 @@ def inspect_listener(device: Device) -> gtm.Listener:
 
 
 def inspect_attachments(listener: gtm.Listener) -> str:
+    # A listener can have a profile on one side or on both sides of a connection.
     dns = listener.profiles[PROFILE]
     udp = listener.profiles["/Common/udp"]
     assert isinstance(dns, gtm.ListenerProfile)
@@ -68,6 +71,7 @@ def inspect_attachments(listener: gtm.Listener) -> str:
 
 
 def inspect_profile(device: Device, name: str) -> None:
+    # Load the DNS profile by the name from the listener.
     view = device.load(ltm.ProfileDns, name, follow=[])
     profile = view.get(ltm.ProfileDns, name)
     assert isinstance(profile, ltm.ProfileDns)
@@ -76,6 +80,7 @@ def inspect_profile(device: Device, name: str) -> None:
     print(f"DNS profile: GTM enabled; unhandled query action {profile.unhandled_query_action}")
     links = profile.links
     assert isinstance(links, ltm.ProfileDnsLinks)
+    # A profile takes the values that it does not set from its parent.
     parent = links.defaults_from
     assert parent.name == "/Common/dns-base" and parent.reason == "not-loaded"
     print(f"DNS profile parent: {parent.name} ({parent.reason})")
@@ -85,6 +90,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "dns-listener.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

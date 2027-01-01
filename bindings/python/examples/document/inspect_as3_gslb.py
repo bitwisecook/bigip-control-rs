@@ -62,6 +62,7 @@ DECLARATION = {
 
 
 def read_domain(document: Document) -> as3.GslbDomain:
+    # Start at the DNS name. The client gets an error answer when no pool is available.
     domain = document.at(f"{APPLICATION}/domain")
     assert isinstance(domain, as3.GslbDomain)
     assert domain.domain_name == "checkout.example.net"
@@ -75,6 +76,7 @@ def read_domain(document: Document) -> as3.GslbDomain:
 
 def read_pool_choice(domain: as3.GslbDomain) -> as3.GslbPool:
     assert domain.pools is not None
+    # Follow the reference to the pool. The pool is in the same declaration.
     (choice,) = domain.pools
     assert isinstance(choice, as3.GslbDomainPools) and choice.ratio == 3
     pool = choice.use
@@ -84,6 +86,7 @@ def read_pool_choice(domain: as3.GslbDomain) -> as3.GslbPool:
 
 
 def read_pool_policy(pool: as3.GslbPool) -> None:
+    # The declaration sets the TTL itself. `has` tells this apart from a default.
     assert pool.node.has("ttl")
     assert pool.ttl == 45 and pool.lb_mode_preferred == as3.GslbPoolLbModePreferred.RATIO
     print(f"Pool policy: {pool.lb_mode_preferred}; answer TTL {pool.ttl} s")
@@ -93,6 +96,8 @@ def read_a_pool(pool: as3.GslbPool) -> tuple[as3.GslbPoolMemberA, as3.GslbPoolMe
     assert isinstance(pool, as3.GslbPoolA) and pool.max_answers_returned == 1
     assert pool.members is not None and pool.monitors is not None
     local, spare = pool.members
+    # One monitor is in the declaration. The other one is an object on the device, so it stays a
+    # reference.
     monitor, external = pool.monitors
     assert isinstance(monitor, as3.GslbMonitor) and isinstance(external, DeviceLink)
     assert external.path == "/Common/tcp" and external.kinds == ("gtm/monitor/*",)
@@ -101,6 +106,8 @@ def read_a_pool(pool: as3.GslbPool) -> tuple[as3.GslbPoolMemberA, as3.GslbPoolMe
 
 
 def read_members(local: as3.GslbPoolMemberA, spare: as3.GslbPoolMemberA) -> as3.GslbServer:
+    # The members show the same difference. One server is declared, and the other one is on the
+    # device.
     server = local.server
     external = spare.server
     assert isinstance(server, as3.GslbServer) and isinstance(external, DeviceLink)
@@ -113,6 +120,7 @@ def read_members(local: as3.GslbPoolMemberA, spare: as3.GslbPoolMemberA) -> as3.
 
 def read_server(server: as3.GslbServer) -> tuple[as3.GslbDataCenter, as3.GslbServerDevice]:
     center = server.data_center
+    # A server has a data centre and its devices.
     (device,) = server.devices
     assert isinstance(center, as3.GslbDataCenter) and isinstance(device, as3.GslbServerDevice)
     print(f"Server: {server.node.path}; data centre {center.node.path}")
@@ -124,12 +132,14 @@ def read_bigip_server(server: as3.GslbServer) -> as3.GslbVirtualServer:
     assert server.server_type == as3.GslbServerServerType.BIGIP
     assert server.virtual_server_discovery_mode == as3.GslbServerVirtualServerDiscoveryMode.DISABLED
     assert server.virtual_servers is not None
+    # The discovery is off, so the declaration must list each virtual server.
     (listener,) = server.virtual_servers
     print(f"BIG-IP server: discovery {server.virtual_server_discovery_mode}; listener {listener.name}")
     return listener
 
 
 def read_site(center: as3.GslbDataCenter) -> None:
+    # The declaration names no prober pool, so the property is `None`.
     assert center.location == "East" and center.prober_pool is None
     print(f"Data centre: {center.location}; prober pool unspecified")
 
@@ -158,8 +168,10 @@ def read_tcp_monitor(monitor: as3.GslbMonitor) -> None:
 
 
 if __name__ == "__main__":
+    # Read the declaration and check it against the schema. This connects to no device.
     document = as3.parse(DECLARATION, as3.Adc)
     assert not document.findings
+    # Follow the path of a DNS answer: domain, pool, member, server and listener.
     domain = read_domain(document)
     pool = read_pool_choice(domain)
     read_pool_policy(pool)

@@ -15,6 +15,7 @@ from bigip_control.model import ltm
 
 
 def device_options(args):
+    # Use a saved configuration, or connect to the device from the environment variables.
     if args.archive:
         return ArchiveDriver(Connection.file(args.archive), format="scf"), Providers.in_memory()
     host = environ["BIGIP_HOST"]
@@ -32,6 +33,7 @@ def device_options(args):
 
 def read_listener(device: Device, path: str) -> ltm.Virtual:
     key = device.key(ltm.Virtual, path)
+    # Load only the virtual server.
     view = device.load(keys=[key])
     virtual = view.get(key)
     if virtual is None:
@@ -41,6 +43,7 @@ def read_listener(device: Device, path: str) -> ltm.Virtual:
     listener = virtual.destination
     if listener is None:
         raise SystemExit(f"{path} has no destination")
+    # The destination has an address, a route domain and a port. An archive gives no revision.
     domain = listener.route_domain if listener.route_domain is not None else "-"
     revision = virtual.observation.revision if virtual.observation else None
     links: ltm.VirtualLinks = virtual.links
@@ -53,6 +56,8 @@ def read_listener(device: Device, path: str) -> ltm.Virtual:
 
 def read_pool_and_rules(device: Device, path: str) -> None:
     key = device.key(ltm.Virtual, path)
+    # Follow the links to the pool, its members, their nodes and the iRules. One load reads them
+    # all.
     view = device.load(keys=[key], follow=["default_pool.members.node", "rules"])
     virtual = view.get(key)
     if virtual is None:

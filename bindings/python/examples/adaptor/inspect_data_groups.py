@@ -36,6 +36,8 @@ EXTERNAL = "/Common/regions"
 
 def read_internal(device: Device) -> None:
     name = "/Common/route-labels"
+    # An internal data group has its records in the configuration. Load it, and read two records
+    # by their keys.
     view = device.load(ltm.DataGroupInternal, name)
     internal = view.get(ltm.DataGroupInternal, name)
     assert internal is not None and internal.type == "string"
@@ -48,6 +50,8 @@ def read_internal(device: Device) -> None:
 
 
 def read_external(device: Device) -> None:
+    # An external data group has its records in a file. The configuration has only the name of the
+    # file.
     view = device.load(ltm.DataGroupExternal, EXTERNAL)
     external = view.get(ltm.DataGroupExternal, EXTERNAL)
     assert external is not None
@@ -58,6 +62,7 @@ def read_external(device: Device) -> None:
 
 
 def read_file(device: Device) -> None:
+    # Follow the link to the file object. It gives the size and the revision, but not the records.
     view = device.load(ltm.DataGroupExternal, EXTERNAL, follow=["external_file_name"])
     external = view.get(ltm.DataGroupExternal, EXTERNAL)
     assert external is not None
@@ -71,6 +76,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "data-groups.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

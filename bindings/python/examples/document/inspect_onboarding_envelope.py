@@ -19,8 +19,10 @@ RESPONSE_FIXTURE = {
 
 def inspect_envelope(wrapper: onboarding.Do) -> onboarding.Device:
     assert (wrapper.target_host, wrapper.target_port, wrapper.target_timeout) == ("device.example.test", 443, 45)
+    # The envelope tells where to send the declaration. The declaration is inside it.
     device = wrapper.declaration
     assert isinstance(device, onboarding.Device)
+    # Show the native objects that the declaration makes.
     view = wrapper.view
     ntp = view.all(sys.Ntp)[""]
     assert isinstance(ntp, sys.Ntp) and ntp.timezone == "UTC"
@@ -29,6 +31,7 @@ def inspect_envelope(wrapper: onboarding.Do) -> onboarding.Device:
 
 
 def inspect_controls(device: onboarding.Device) -> None:
+    # These flags ask for a task, and for a dry run that changes nothing.
     controls = device.controls
     assert isinstance(controls, onboarding.DeviceControls)
     assert device.async_ is True and controls.dry_run is True
@@ -39,6 +42,8 @@ def inspect_controls(device: onboarding.Device) -> None:
 
 
 def inspect_result() -> None:
+    # The device puts a result in its reply. A request must not have one, so the library reports
+    # it.
     response = onboarding.parse(RESPONSE_FIXTURE)
     (finding,) = response.findings
     assert finding.rule == "read_only" and finding.path == "/declaration/result"
@@ -51,6 +56,7 @@ def inspect_result() -> None:
 
 
 if __name__ == "__main__":
+    # Read the request and check it against the schema. This connects to no device.
     request = onboarding.parse(REQUEST)
     assert not request.findings
     wrapper = request.root

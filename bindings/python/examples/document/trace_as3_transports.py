@@ -42,6 +42,7 @@ DECLARATION = {
 
 
 def read_services(document: Document) -> tuple[as3.ServiceTcp, as3.ServiceUdp]:
+    # DNS uses UDP, and TCP for a large answer. Each service has its own class.
     tcp = document.at(f"{APPLICATION}/tcpService")
     udp = document.at(f"{APPLICATION}/udpService")
     assert isinstance(tcp, as3.ServiceTcp) and isinstance(udp, as3.ServiceUdp)
@@ -52,6 +53,7 @@ def read_services(document: Document) -> tuple[as3.ServiceTcp, as3.ServiceUdp]:
 
 
 def read_address(document: Document, tcp: as3.ServiceTcp, udp: as3.ServiceUdp) -> None:
+    # The two services share one address object. Its node gives the two places that use it.
     address = document.at(f"{APPLICATION}/address")
     assert isinstance(address, as3.ServiceAddress)
     assert str(address.virtual_address) == "192.0.2.53"
@@ -67,6 +69,8 @@ def read_address(document: Document, tcp: as3.ServiceTcp, udp: as3.ServiceUdp) -
 def read_tcp_profiles(tcp: as3.ServiceTcp) -> None:
     profiles = tcp.profile_tcp
     assert isinstance(profiles, as3.ServiceTcpProfileTcp)
+    # A TCP service can have another profile for each side. The profile for the server side is on
+    # the device.
     ingress = profiles.ingress
     egress = profiles.egress
     assert isinstance(ingress, as3.TcpProfile)
@@ -76,6 +80,7 @@ def read_tcp_profiles(tcp: as3.ServiceTcp) -> None:
 
 
 def read_udp_profile(udp: as3.ServiceUdp) -> None:
+    # With this option, the device selects a pool member for each datagram.
     profile = udp.profile_udp
     assert isinstance(profile, as3.UdpProfile)
     assert profile.idle_timeout == 45 and profile.datagram_load_balancing is True
@@ -83,6 +88,7 @@ def read_udp_profile(udp: as3.ServiceUdp) -> None:
 
 
 if __name__ == "__main__":
+    # Read the declaration and check it against the schema. This connects to no device.
     document = as3.parse(DECLARATION, as3.Adc)
     assert not document.findings
     tcp, udp = read_services(document)

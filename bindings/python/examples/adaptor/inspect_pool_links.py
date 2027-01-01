@@ -34,6 +34,7 @@ def inspect_pool_link(device: Device) -> ltm.Pool:
     assert isinstance(pool, ltm.Pool)
     links = pool.links
     assert isinstance(links, ltm.PoolLinks)
+    # The view does not have this device. The link still gives its name.
     link = links.gateway_failsafe_device
     assert link.name == "/Common/edge-peer" and link.reason == "not-loaded"
     print(f"Pool failsafe device: {link.name} ({link.reason})")
@@ -44,9 +45,11 @@ def inspect_member_link(device: Device, pool: ltm.Pool) -> ltm.Node:
     member = pool.members[MEMBER]
     links = member.links
     assert isinstance(links, ltm.PoolMemberLinks)
+    # A pool member refers to a node. The view has its name only.
     link = links.node
     assert link.name == NODE and link.reason == "not-loaded"
     print(f"Member node: {link.name} ({link.reason})")
+    # Follow the link through the members. The address is a property of the node.
     view = device.load(ltm.Pool, POOL, follow=["members.node"])
     loaded_pool = view.get(ltm.Pool, POOL)
     assert loaded_pool is not None
@@ -62,6 +65,8 @@ def inspect_member_link(device: Device, pool: ltm.Pool) -> ltm.Node:
 def inspect_node_links(node: ltm.Node) -> None:
     links = node.links
     assert isinstance(links, ltm.NodeLinks)
+    # The library could not parse this field in the file. It tells this, and the link gives an
+    # error.
     state = node.field_state("app-service")
     assert state.state == "opaque"
     try:
@@ -77,6 +82,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "pool-links.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

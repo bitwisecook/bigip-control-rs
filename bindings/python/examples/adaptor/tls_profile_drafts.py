@@ -16,6 +16,7 @@ FRONT_ROUTE = "/mgmt/tm/ltm/profile/client-ssl/~P~frontend"
 BACK_ROUTE = "/mgmt/tm/ltm/profile/server-ssl/~P~backend"
 
 
+# This carrier gives a client SSL profile and a server SSL profile. It accepts only reads.
 class Profiles(Exchange):
     verifies_tls = True
 
@@ -44,6 +45,8 @@ def preview_profile_edits() -> None:
         front = device.key(ProfileClientSsl, FRONT)
         back = device.key(ProfileServerSsl, BACK)
         baseline = device.load(keys=[front, back])
+        # A server SSL profile has two names. One is for the check of the certificate, and the
+        # other goes into the TLS handshake.
         observed: ProfileServerSsl = baseline[back]
         assert observed.authenticate_name == "old-backend.example.test"
         assert observed.server_name == "upstream-sni.example.test"
@@ -51,15 +54,18 @@ def preview_profile_edits() -> None:
 
         before = len(fixture.calls)
         transaction = device.transaction("review-profiles")
+        # Each class has its own fields. Put one new name in each draft.
         client: ProfileClientSslEdit = transaction.edit(front)
         server: ProfileServerSslEdit = transaction.edit(back)
         client.server_name = "web-new.example.test"
         server.authenticate_name = "new-backend.example.test"
         assert len(fixture.calls) == before
 
+        # Read the present state of the two profiles.
         transaction.load()
         reads = len(fixture.calls)
         preview = transaction.preview()
+        # One preview shows the two changes.
         targets = {change["key"]["name"]: (change["path"], change["edit"]["value"]) for change in preview.changes}
         assert targets == {
             FRONT: (["server-name"], "web-new.example.test"),

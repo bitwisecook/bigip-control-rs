@@ -42,6 +42,7 @@ DECLARATION = {
 def read_methods(document: Document) -> tuple[as3.Persist, as3.Persist]:
     service = document.at(f"{APPLICATION}/service")
     assert isinstance(service, as3.ServiceHttp)
+    # The service has a first method, and a second one for a client that does not use the first.
     (primary,) = service.persistence_methods
     fallback = service.fallback_persistence_method
     assert isinstance(primary, as3.Persist) and isinstance(fallback, as3.Persist)
@@ -53,6 +54,7 @@ def read_methods(document: Document) -> tuple[as3.Persist, as3.Persist]:
 
 def read_cookie_profile(cookie: as3.Persist) -> None:
     assert isinstance(cookie, as3.PersistCookie)
+    # The device puts this cookie in the response.
     assert cookie.cookie_method == as3.PersistCookieCookieMethod.INSERT
     assert cookie.cookie_name == "CHECKOUT_AFFINITY" and cookie.duration == 180
     print(f"Cookie: {cookie.cookie_name}; method {cookie.cookie_method}; duration {cookie.duration} s")
@@ -60,17 +62,20 @@ def read_cookie_profile(cookie: as3.Persist) -> None:
 
 def read_cookie_insert(profile: as3.Persist) -> None:
     assert isinstance(profile, as3.PersistCookieInsert)
+    # "Secure" keeps the cookie on HTTPS, and "HttpOnly" hides it from scripts in the page.
     assert profile.ttl == 60 and profile.secure and profile.http_only
     print(f"Cookie insert: TTL {profile.ttl} s; Secure {profile.secure}; HttpOnly {profile.http_only}")
 
 
 def read_source_address(source: as3.Persist) -> None:
     assert isinstance(source, as3.PersistSourceAddress)
+    # The clients of one /24 network go to the same server.
     assert str(source.address_mask) == "255.255.255.0" and source.duration == 120
     print(f"Source-address: mask {source.address_mask}; duration {source.duration} s")
 
 
 if __name__ == "__main__":
+    # Read the declaration and check it against the schema. This connects to no device.
     document = as3.parse(DECLARATION, as3.Adc)
     assert not document.findings
     primary, fallback = read_methods(document)

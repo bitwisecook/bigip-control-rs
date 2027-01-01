@@ -34,6 +34,7 @@ ltm virtual /Common/edge-listener {
 
 
 def read_profiles(device: Device) -> tuple[ltm.ProfileHttp, ltm.ProfileHttp2]:
+    # Load the virtual server with its profiles. Then select each profile by its class.
     view = device.load(ltm.Virtual, "/Common/edge-listener", follow=["profiles"])
     listener = view.get(ltm.Virtual, "/Common/edge-listener")
     assert listener is not None
@@ -46,6 +47,7 @@ def inspect_http(http: ltm.ProfileHttp) -> None:
     assert http.proxy_type == ltm.ProfileHttpProxyType.REVERSE
     assert http.request_chunking == ltm.ProfileHttpRequestChunking.PRESERVE
     links: ltm.ProfileHttpLinks = http.links
+    # This file has the parent of the HTTP profile, and the view has it too.
     parent = links.defaults_from
     assert parent.reason is None and parent.get().name == "/Common/http"
     print(
@@ -59,6 +61,8 @@ def inspect_http2(http2: ltm.ProfileHttp2) -> None:
     assert http2.concurrent_streams_per_connection == 24
     links: ltm.ProfileHttp2Links = http2.links
     parent = links.defaults_from
+    # The file does not have the parent of the HTTP/2 profile. The link gives its name and tells
+    # that it is not loaded.
     assert parent.name == "/Common/http2" and parent.reason == "not-loaded"
     modes = ", ".join(map(str, http2.activation_modes))
     print(
@@ -70,6 +74,8 @@ def inspect_http2(http2: ltm.ProfileHttp2) -> None:
 def inspect_attachment(device: Device) -> None:
     name = "/Common/edge-listener"
     path = "/Common/edge-h2"
+    # Load the virtual server without its profiles. The attachment tells on which side the profile
+    # works.
     shallow = device.load(ltm.Virtual, name).get(ltm.Virtual, name)
     assert shallow is not None
     attachment = shallow.links.profiles[path]
@@ -79,6 +85,7 @@ def inspect_attachment(device: Device) -> None:
     assert links.profile.name == path and links.profile.reason == "not-loaded"
     print(f"Attachment {attachment.name}: {attachment.context}; {links.profile.reason}")
 
+    # Follow the link of the attachment to read the profile itself.
     loaded = device.load(ltm.Virtual, name, follow=["profiles"]).get(ltm.Virtual, name)
     assert loaded is not None
     resolved = loaded.links.profiles[path]
@@ -95,6 +102,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "profiles.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

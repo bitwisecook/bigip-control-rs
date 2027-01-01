@@ -25,6 +25,8 @@ DECLARATION = {
 
 def inspect_members(pool: onboarding.GslbProberPool) -> None:
     assert pool.members is not None
+    # One server is in the declaration. The other one is already on the device, so it stays a
+    # reference.
     local, external = pool.members
     assert isinstance(local, onboarding.GslbProberPoolMembers)
     assert isinstance(external, onboarding.GslbProberPoolMembers)
@@ -45,6 +47,7 @@ def inspect_pool(document: Document) -> None:
     projected = pool.object
     assert isinstance(projected, gtm.ProberPool) and projected.enabled is True
     assert str(projected.load_balancing_mode) == str(pool.lb_mode)
+    # The native object keeps the two names as they are in the declaration.
     native_local = projected.members["reviewServer"]
     native_external = projected.members["/Common/externalServer"]
     assert isinstance(native_local, gtm.ProberPoolMember) and native_local.enabled is True
@@ -55,6 +58,7 @@ def inspect_pool(document: Document) -> None:
 def inspect_general(globals_: onboarding.GslbGlobals) -> None:
     general = globals_.general
     assert isinstance(general, onboarding.GslbGlobalsGeneral)
+    # These settings tell how the DNS devices of one group synchronise.
     assert general.synchronization_enabled is False and general.synchronize_zone_files is False
     assert general.synchronization_group_name == "reviewGroup"
     assert (general.synchronization_time_tolerance, general.synchronization_timeout) == (12, 90)
@@ -65,6 +69,7 @@ def inspect_globals(document: Document) -> None:
     globals_ = document.at("/Common/reviewGlobals")
     assert isinstance(globals_, onboarding.GslbGlobals)
     inspect_general(globals_)
+    # This part makes one native object, and that object has no name.
     (native,) = globals_.native_objects
     assert isinstance(native, gtm.GlobalSettingsGeneral) and native.name == ""
     assert native.synchronization is False and native.synchronize_zone_files is False
@@ -74,6 +79,7 @@ def inspect_globals(document: Document) -> None:
 
 
 if __name__ == "__main__":
+    # Read the declaration and check it against the schema. This connects to no device.
     document = onboarding.parse(DECLARATION)
     assert not document.findings
     inspect_pool(document)

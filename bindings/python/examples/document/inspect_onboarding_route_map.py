@@ -29,6 +29,7 @@ DECLARATION = {
 
 def inspect_entries(route: onboarding.RouteMap) -> onboarding.RouteMapEntries:
     assert route.entries is not None
+    # A route map has numbered entries. The device uses the first one that matches.
     first, last = route.entries
     assert isinstance(first, onboarding.RouteMapEntries)
     assert first.name == 10 and first.action == onboarding.RouteMapEntriesAction.PERMIT
@@ -39,6 +40,7 @@ def inspect_entries(route: onboarding.RouteMap) -> onboarding.RouteMapEntries:
 
 
 def inspect_prefix(match: onboarding.RouteMapPrefixMatch, expected: str) -> str:
+    # Follow the reference from the match to the prefix list.
     prefix_list = match.prefix_list
     assert isinstance(prefix_list, onboarding.RoutingPrefixList)
     assert prefix_list.entries is not None
@@ -53,6 +55,7 @@ def inspect_prefix(match: onboarding.RouteMapPrefixMatch, expected: str) -> str:
 def inspect_matches(entry: onboarding.RouteMapEntries) -> None:
     match = entry.match
     assert isinstance(match, onboarding.RouteMapEntriesMatch)
+    # The entry can match the address of a route, or its next hop.
     ipv4 = match.ipv4
     ipv6 = match.ipv6
     assert isinstance(ipv4, onboarding.RouteMapFamilyMatch)
@@ -67,6 +70,7 @@ def inspect_matches(entry: onboarding.RouteMapEntries) -> None:
 def inspect_projection(route: onboarding.RouteMap) -> None:
     native = route.object
     assert isinstance(native, net.RoutingRouteMap)
+    # The native object has the same entries, with the number as their name.
     native_first = native.entries["10"]
     native_last = native.entries["20"]
     assert isinstance(native_first, net.RoutingRouteMapEntry)
@@ -80,6 +84,7 @@ def inspect_route_domain(route: onboarding.RouteMap, native: net.RoutingRouteMap
     assert isinstance(domain, DeviceLink)
     links = native.links
     assert isinstance(links, net.RoutingRouteMapLinks)
+    # The route domain is on the device, so the link has only its name.
     relation = links.route_domain
     assert relation.name == domain.path == "/Common/0" and relation.reason == "not-loaded"
     try:
@@ -92,6 +97,7 @@ def inspect_route_domain(route: onboarding.RouteMap, native: net.RoutingRouteMap
 
 
 if __name__ == "__main__":
+    # Read the declaration and check it against the schema. This connects to no device.
     document = onboarding.parse(DECLARATION)
     assert not document.findings
     route_map = document.at("/Common/review")

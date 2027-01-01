@@ -41,6 +41,7 @@ net routing community-list /Common/reviewCommunityList {
 
 
 def inspect_prefix_list(device: Device) -> None:
+    # A prefix list permits or denies routes by their network. The entries have numbers as names.
     key = device.key(net.RoutingPrefixList, "/Common/reviewPrefixList")
     view = device.load(keys=[key])
     owner = view.get(key)
@@ -52,6 +53,8 @@ def inspect_prefix_fields(device: Device) -> None:
     key = device.key(net.RoutingPrefixList, "/Common/reviewPrefixList")
     view = device.load(keys=[key])
     owner = view.get(key)
+    # The library cannot parse the prefix of this entry. The field is "opaque", and a typed read
+    # gives an error.
     cidr = owner.entries["10"]
     assert isinstance(cidr, net.RoutingPrefixListEntry)
     assert (cidr.action, cidr.prefix_len_range) == ("permit", "24-28")
@@ -65,6 +68,7 @@ def inspect_prefix_fields(device: Device) -> None:
     else:
         raise AssertionError("Expected the typed prefix getter to refuse the opaque field")
 
+    # The prefix of this entry is an address, so the property gives it with its type.
     bare = owner.entries["20"]
     assert isinstance(bare, net.RoutingPrefixListEntry)
     assert str(bare.prefix) == "198.51.100.0" and bare.prefix_len_range == "24-32"
@@ -72,6 +76,8 @@ def inspect_prefix_fields(device: Device) -> None:
 
 
 def inspect_community_list(device: Device) -> None:
+    # A community list does the same with the communities of a BGP route. The type "expanded" uses
+    # regular expressions.
     key = device.key(net.RoutingCommunityList, "/Common/reviewCommunityList")
     view = device.load(keys=[key])
     policy = view.get(key)
@@ -85,6 +91,7 @@ def inspect_community_fields(device: Device) -> None:
     key = device.key(net.RoutingCommunityList, "/Common/reviewCommunityList")
     view = device.load(keys=[key])
     policy = view.get(key)
+    # Each entry has an action and a regular expression.
     permit = policy.entries["10"]
     deny = policy.entries["20"]
     assert isinstance(permit, net.RoutingCommunityListEntry)
@@ -98,6 +105,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "route-filters.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

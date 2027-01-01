@@ -24,6 +24,8 @@ sys log-rotate {
 
 
 def inspect_syslog(device: Device) -> None:
+    # The device has one object for syslog, so its name is empty. Two levels set the range of the
+    # messages.
     key = device.key(sys.Syslog, "")
     settings = device.load(keys=[key]).get(key)
     assert isinstance(settings, sys.Syslog) and settings.name == ""
@@ -35,6 +37,7 @@ def inspect_syslog(device: Device) -> None:
 
 
 def inspect_rotation(device: Device) -> None:
+    # This object sets how many old log files the device keeps, and when a file is too large.
     key = device.key(sys.LogRotate, "")
     rotation = device.load(keys=[key]).get(key)
     assert isinstance(rotation, sys.LogRotate) and rotation.name == ""
@@ -48,6 +51,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "logging.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

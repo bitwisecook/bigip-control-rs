@@ -14,6 +14,7 @@ from bigip_control.transport.fixture import FixtureDevice
 ACCOUNT = "fixture-reader"
 
 
+# This carrier gives the state of the device, as iControl REST does. It also keeps each request.
 class Reports(Exchange):
     verifies_tls = True
 
@@ -39,12 +40,14 @@ class Reports(Exchange):
 
 
 def read_identity(device: Device) -> None:
+    # Read the version and the build of BIG-IP.
     report: DeviceIdentity = device.identity()
     assert (report.version, report.build) == ("21.1.0.4", "0.0.3")
     print(f"Version: {report.version}; build {report.build}")
 
 
 def read_access(device: Device) -> None:
+    # Read the role of the account in each partition. This account can see only the partition `P`.
     report: Access | None = device.access()
     assert report is not None and (report.account, report.shell) == (ACCOUNT, "tmsh")
     assert report.roles == {"P": "operator"} and not report.sees_all_partitions
@@ -52,6 +55,7 @@ def read_access(device: Device) -> None:
 
 
 def read_licence(device: Device) -> None:
+    # Read the licence. A value that the device did not give is `None`.
     report: LicenseStatus = device.license_status()
     assert (report.licensed_version, report.license_end_date) == ("21.1.0", "2027/01/06")
     assert report.platform_id is None and report.service_check_date is None
@@ -61,12 +65,15 @@ def read_licence(device: Device) -> None:
 def show_readiness(report: BaselineReadiness, label: str) -> None:
     assert report.mcp_phase == "running" and report.config is True and report.configuration_ready
     assert report.license is False and report.provision is None
+    # The configuration is ready, and the licence is not. The state of the modules is unknown,
+    # because this account cannot read it.
     print(f"{label}: configuration {report.config}; licence {report.license}; provisioning {report.provision}")
 
 
 def read_sync() -> None:
     reports = Reports()
     connection = Connection.exchange(reports).with_account(ACCOUNT)
+    # Each read sends its own requests, and no read changes the device.
     with Adaptor.open({"edge": RestDriver(connection)}) as adaptor:
         device = adaptor.device("edge")
         read_identity(device)
@@ -81,6 +88,7 @@ async def read_async() -> None:
     connection = Connection.exchange(reports).with_account(ACCOUNT)
     async with AsyncAdaptor.open({"edge": RestDriver(connection)}) as adaptor:
         device = adaptor.device("edge")
+        # The adaptor for asyncio gives the same report.
         report: BaselineReadiness = await device.baseline_readiness()
         show_readiness(report, "Awaited")
     assert len(reports.requests) == 2 and reports.fixture.commits == 0

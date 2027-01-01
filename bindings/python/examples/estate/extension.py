@@ -62,6 +62,7 @@ from bigip_control.extension import (
 )
 from bigip_control.transport.fixture import FixtureDevice
 
+# This kind is not part of the library. The estate keeps it as an object of the user.
 VIP_POOL = "acme/vip-pool"
 
 # The estate has two devices, a role that selects units, and an address pool of your own kind.
@@ -95,21 +96,25 @@ components:
 AUTHORITIES = {"edge": {"edge-2": "edge-2"}}
 
 
+# Get the address pools of one unit.
 def vip_pools(unit: dict[str, Any]) -> list[dict[str, Any]]:
     return [item for item in unit.get("customs", []) if item["kind"] == VIP_POOL]
 
 
+# The role uses this function to select units that have an address pool.
 def has_pool(part: dict[str, Any]) -> list[str]:
     """Select the units that have an address pool."""
     return [unit["name"] for unit in part["units"] if vip_pools(unit)]
 
 
+# This rule gives a text for each fault. An empty list tells that the placement is good.
 def one_pool(placement: dict[str, Any]) -> list[str]:
     """Each unit needs only one pool, so that the address is not ambiguous."""
     units = placement["roles"]["edge"]
     return [f"{unit['name']} needs one address pool" for unit in units if len(vip_pools(unit)) != 1]
 
 
+# An allocator gives addresses. This one is in memory, and a real one calls your IPAM system.
 class Ipam:
     """An allocator in memory. Yours sends each call to your IPAM."""
 
@@ -165,6 +170,8 @@ class Ipam:
     def _change(self, held: Allocation, change: dict[str, Any]) -> Allocation:
         with self.lock:
             # The epoch goes up with each change. Refuse a caller that has an old copy.
+            # The epoch goes up with each change. An old epoch tells that another program changed
+            # the allocation.
             if self.held[held["operation"]]["epoch"] != held["epoch"]:
                 raise ExtensionError("acme.ipam.epoch", "the allocation changed", class_="stale", delivery="answered")
             now: Allocation = {**held, **change, "epoch": held["epoch"] + 1}  # type: ignore[typeddict-item]
@@ -181,6 +188,7 @@ class Ipam:
         return self._change(held, {"status": "released"})
 
 
+# This allocator keeps the proof that the library gives with a release.
 class ProofRecorder(Ipam):
     proof: Proof | None = None
 
@@ -190,6 +198,7 @@ class ProofRecorder(Ipam):
         return result
 
 
+# This allocator makes the reservation, but its reply is lost.
 class ReplyLossIpam(Ipam):
     def __init__(self) -> None:
         super().__init__("192.0.2.10")
@@ -208,6 +217,7 @@ class ReplyLossIpam(Ipam):
         return super().inspect(operation)
 
 
+# A naming policy makes the names of the objects. The version tells which rules made a name.
 class AcmeNames:
     """``VS_<application>_<address>``, in the folder of the placement."""
 
@@ -220,6 +230,7 @@ class AcmeNames:
 
 def render_name(request: NameRequest, prefixes: dict[str, str]) -> ProposedName | None:
     prefix = prefixes.get(request["kind"])
+    # Without a name from this policy, the library uses its own rules.
     if prefix is None:
         return None
     address = request["facts"]["address"]
@@ -232,11 +243,13 @@ def render_name(request: NameRequest, prefixes: dict[str, str]) -> ProposedName 
 
 
 def show_naming():
+    # Select the units, and then ask for the names of the objects there.
     estate = EstateDefinition.loads(ESTATE, functions=[has_pool, one_pool])
     placement = estate.snapshot().place("checkout", "edge")
     authorities: Authorities = AUTHORITIES
     facts: Facts = {name: {"address": "192.0.2.10"} for name in ("web", "backend")}
     policy: NamingPolicy = AcmeNames()
+    # One object is already on the device with its own name. The library keeps that name.
     kept: NameBinding = adopted("web", "edge-2", "ltm/virtual", "/P/web")
     names = names_for_placement(WORKLOAD, placement, authorities, policy, facts=facts, bound=[kept])
     proposed = next(name for name in names if name["kind"] == "ltm/pool")
@@ -247,11 +260,13 @@ def show_naming():
     reported = next(name for name in names if name["kind"] == "ltm/virtual")
     assert reported == kept
     print(f"Adopted: {kept['path']}")
+    # Another address and a new version of the policy do not change a name that is recorded.
     revised_facts: Facts = {name: {"address": "192.0.2.11"} for name in ("web", "backend")}
     policy.version = "acme-4"
     assert names_for_placement(WORKLOAD, placement, authorities, policy, facts=revised_facts, bound=names) == names
     print("Repeat: both recorded names preserved")
 
+    # A name in the workload that is different from the recorded name is refused.
     explicit = WORKLOAD.replace("kind: ltm/virtual", "kind: ltm/virtual\n    name: /P/new")
     try:
         names_for_placement(explicit, placement, authorities, policy, facts=facts, bound=names)
@@ -270,6 +285,7 @@ def check_reservation():
         with Adaptor.open({}, providers) as adaptor:
             allocations: Allocations = adaptor.allocations(provider.name)
             family: Family = "v4"
+            # Ask for free addresses. This reserves nothing.
             query: Query = {"scope": "fixture", "purpose": "public-web", "family": family, "limit": 1}
             snapshot: Candidates = allocations.candidates(query)
             candidate: Candidate = snapshot["candidates"][0]
@@ -277,6 +293,7 @@ def check_reservation():
             print(f"Candidates: {candidate['free']} free at revision {snapshot['revision']}")
 
             deadline = int(time.time()) + 600
+            # Reserve one address for a limited time. The journal records the reservation first.
             proposal: Proposal = {
                 "id": "checkout/web/v4", "scope": query["scope"], "pool": candidate["pool"],
                 "purpose": query["purpose"], "family": family, "units": 1, "until": deadline,
@@ -287,10 +304,12 @@ def check_reservation():
             identity: Identity = held["provider"]
             assert held["state"] == "held" and allocation["status"] == "tentative"
             print(f"Hold: {allocation['status']}; {identity['name']} version {identity['version']}; epoch {allocation['epoch']}")
+            # Ask for more time. The epoch goes up.
             renewed = allocations.renew(held["id"], deadline + 60)
             assert renewed["allocation"] is not None and renewed["allocation"]["epoch"] == allocation["epoch"] + 1
 
         with Adaptor.open({}, providers) as adaptor:
+            # Open the journal again, as another process does. The same reservation is there.
             reopened = adaptor.allocations(provider.name).check(held["id"])
             assert reopened["id"] == held["id"] and reopened["provider"] == identity
             assert reopened["allocation"] is not None
@@ -299,6 +318,7 @@ def check_reservation():
 
 
 def check_release() -> None:
+    # Follow an address to the end of its use.
     simulated = ProofRecorder("192.0.2.10")
     device = FixtureDevice.with_pool("/P/old", [("/P/web1:8443", 1)])
     device.add_listener("/P/web", "192.0.2.10:443")
@@ -308,6 +328,7 @@ def check_release() -> None:
         with Adaptor.open(drivers, providers) as adaptor:
             edge = adaptor.device("edge-2")
             key = edge.key("ltm/virtual", "/P/web")
+            # Claim the virtual server for the owner "payments".
             edge.adopt([key], owner="payments", managed=[], actor="fixture", approval="fixture only")
             allocations = adaptor.allocations(simulated.name)
             query: Query = {"scope": "fixture", "purpose": "public-web", "family": "v4", "limit": 1}
@@ -319,14 +340,18 @@ def check_release() -> None:
             held = allocations.reserve("release-1", proposal, candidates["revision"])
             listener: Object = {"authority": "edge-2", "kind": "ltm/virtual", "name": "/P/web"}
             binding: Binding = {"objects": [listener]}
+            # Commit the address, and record the object that uses it.
             active = allocations.commit(held["id"], binding)
             assert active["allocation"] is not None and active["allocation"]["status"] == "committed"
             print(f"Binding: committed for {listener['name']}")
 
+            # Stop the traffic of the virtual server. The library then sees that no connection is
+            # open.
             device.set_listener("/P/web", False, [0, 0])
             evidence = allocations.drain(held["id"])
             assert len(evidence["drained"]) == 1
             try:
+                # The configuration still uses the address, so the release is refused.
                 allocations.release(held["id"])
             except BigipError as error:
                 assert error.code == "bigip.allocation.in-use" and simulated.proof is None
@@ -334,10 +359,12 @@ def check_release() -> None:
             else:
                 raise AssertionError("Expected release to refuse the address still in use")
 
+            # Move the virtual server to another address.
             change = edge.transaction("move-off-address", owner="payments")
             change.set(key, ["destination"], "198.51.100.1:443")
             change.load()
             assert change.commit().committed
+            # Now the release is permitted. The allocator gets the proof with it.
             result = allocations.release(held["id"])
             proof: Proof | None = simulated.proof
             assert proof is not None and proof["unused"] == [listener]
@@ -346,6 +373,7 @@ def check_release() -> None:
 
 
 def check_uncertain_allocation() -> None:
+    # Reserve an address through the allocator that loses its reply.
     simulated = ReplyLossIpam()
     with TemporaryDirectory() as journal:
         providers = Providers.journal(Path(journal)).allocator(simulated)
@@ -358,6 +386,7 @@ def check_uncertain_allocation() -> None:
             query: Query = {"scope": "fixture", "purpose": "public-web", "family": "v4", "limit": 1}
             revision = allocations.candidates(query)["revision"]
             try:
+                # The program cannot know the result, so the error says "maybe-delivered".
                 allocations.reserve("release-1", proposal, revision)
             except InDoubtError as error:
                 assert error.delivery == "maybe-delivered"
@@ -365,14 +394,18 @@ def check_uncertain_allocation() -> None:
             else:
                 raise AssertionError("Expected an uncertain reservation")
 
+        # The allocator can now give its record.
         simulated.hide_record = False
         with Adaptor.open({}, providers) as adaptor:
             allocations = adaptor.allocations(simulated.name)
+            # Make the same request again. The library finds the first reservation and does not
+            # make a second one.
             record = allocations.reserve("release-1", proposal, revision)
             assert record["state"] == "held" and simulated.operations == [record["id"]]
             print("Reopened: first reservation found; one external reserve call")
 
 
+# This function fails if the library calls it. The saved answers must be sufficient.
 def replay_guard(function):
     def unexpected(*_arguments):
         raise AssertionError(f"Replay called {function.__name__}")
@@ -385,26 +418,31 @@ def inspect_placement() -> None:
     functions = [has_pool, one_pool]
     definition = EstateDefinition.loads(ESTATE, functions=functions)
     snapshot: EstateSnapshot = definition.snapshot()
+    # Find the object of the user in the estate.
     custom, = snapshot.customs(VIP_POOL)
     assert custom["name"] == "web"
     print(f"Custom kind: {custom['kind']} {custom['name']}")
 
     labels = {"site": "west"}
+    # Only the unit in the west has an address pool, so the library selects it.
     placement = snapshot.place("checkout", "edge", labels=labels)
     unit, = placement["roles"]["edge"]
     assert (unit["name"], unit["folder"]) == ("edge-2", "/P")
     print(f"Placement: {unit['name']} in {unit['folder']}")
 
     text = definition.dumps()
+    # Save the answers of the functions with the estate.
     saved_answers = json.loads(json.dumps(snapshot.answers()))
     assert saved_answers
     guards = [replay_guard(function) for function in functions]
     restored = EstateDefinition.loads(text, functions=guards)
+    # Load the estate again with the saved answers. The placement is the same.
     reopened = restored.snapshot(answers=saved_answers)
     assert reopened.place("checkout", "edge", labels=labels) == placement
     print("Replayed: same placement using saved answers")
 
     selected_change = {"unit": "edge-2", "action": "modify", "kind": "ltm pool", "path": "/P/service"}
+    # A change on the selected unit is good. A change on another unit is refused.
     reopened.check(placement, [selected_change])
     try:
         reopened.check(placement, [{**selected_change, "unit": "edge-1"}])
@@ -416,6 +454,7 @@ def inspect_placement() -> None:
 
 
 def check_refused_allocation() -> None:
+    # This pool has one address only.
     simulated = Ipam("192.0.2.10")
     with TemporaryDirectory() as journal:
         providers = Providers.journal(Path(journal)).allocator(simulated)
@@ -431,6 +470,7 @@ def check_refused_allocation() -> None:
             assert held["allocation"] is not None and held["allocation"]["status"] == "tentative"
             latest = allocations.candidates(query)
             try:
+                # The second request gets a refusal, and the first reservation stays.
                 allocations.reserve("release-2", {**proposal, "id": "reporting/web/v4"}, latest["revision"])
             except RefusedError as error:
                 assert error.code == "bigip.allocation.refused" and not error.retryable()
@@ -441,6 +481,7 @@ def check_refused_allocation() -> None:
                 raise AssertionError("Expected refusal of the occupied address")
 
 
+# This function joins all the parts: placement, address, names and change.
 def main(commit: bool) -> None:
     # Make a simulated device that has a pool and a virtual server.
     device = FixtureDevice.with_pool("/P/old", [("/P/web1:8443", 1)])
@@ -451,6 +492,7 @@ def main(commit: bool) -> None:
         adaptor = Adaptor.open({"edge-2": RestDriver(Connection.exchange(device))}, providers)
         edge = adaptor.device("edge-2")
         # A person made this virtual server. Adopt it, so that the library can change it.
+        # The virtual server is already there, so claim it first.
         edge.adopt([edge.key("ltm/virtual", "/P/web")], owner="payments", managed=[], actor="you", approval="CHG-1")
 
         # Read the estate with the two functions, and select a unit for the application.
@@ -461,6 +503,7 @@ def main(commit: bool) -> None:
         # Ask the allocator which address pools have a free address.
         allocations = adaptor.allocations("ipam")
         query: Query = {"scope": labels["scope"], "purpose": labels["purpose"], "family": "v4", "limit": 1}
+        # Ask for an address with the labels of the address pool, and reserve it.
         found = allocations.candidates(query)
         # Reserve one address for ten minutes.
         proposal: Proposal = {
@@ -479,6 +522,7 @@ def main(commit: bool) -> None:
         print("reserved", address)
 
         # Make a name for each object. The adopted virtual server keeps the name that it has.
+        # Make the names with the address as a fact.
         names = names_for_placement(
             WORKLOAD, placement, AUTHORITIES, AcmeNames(),
             facts={component: {"address": address} for component in ("web", "backend")},
@@ -488,11 +532,13 @@ def main(commit: bool) -> None:
             print(name["kind"], name["path"])
 
         # Put the application and the address into one transaction.
+        # Make one change for the unit, with the placement and the names.
         tx = Estate(adaptor).transaction("release-1", Stage("edge", ["edge-2"]))
         tx.use_placement(
             WORKLOAD, placement, AUTHORITIES, names=names, values={"web.destination": f"{address}:443"},
         )
         # Bind the address to the virtual server. The commit makes the allocation permanent.
+        # Bind the address to the change. The commit of the change also commits the address.
         tx.use_allocation(
             held["id"], {"objects": [{"authority": "edge-2", "kind": "ltm/virtual", "name": "/P/web"}]},
         )

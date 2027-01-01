@@ -17,6 +17,7 @@ def inspect_states(manifest, baseline, pool):
     own = next(item["desired"] for item in manifest["objects"] if item["id"] == asdict(pool))
     previous_value = {**own, "description": "previous"}
     present = {"owner": manifest["application"], "revision": "fixture-read"}
+    # Give the preview a different state of the same pool each time.
     cases = (
         ("unknown", estate.Observation(estate.ObservationState.UNKNOWN), "blocked"),
         ("absent", estate.Observation(estate.ObservationState.ABSENT), "blocked"),
@@ -29,6 +30,8 @@ def inspect_states(manifest, baseline, pool):
     for label, observation, action in cases:
         evidence = estate.ObservedObject(pool, observation)
         plan = estate.preview(manifest, observed=[*other, evidence])
+        # The preview does not write over an object that it does not know. It also needs a
+        # revision for an absent object.
         step = next(item for item in plan if item["id"] == asdict(pool))
         assert step["action"] == action
         if observation.state is estate.ObservationState.ABSENT:
@@ -40,6 +43,7 @@ parser = ArgumentParser(description=__doc__)
 parser.add_argument("fixture", nargs="?", type=Path, default=Path("fixtures/estate/checkout-rehearsal.json"))
 parser.add_argument("--states", action="store_true", help="Compare all observation states in the preview")
 args = parser.parse_args()
+# Read the estate and its saved state from a file. This connects to no device.
 fixture = json.loads(args.fixture.read_text(encoding="utf-8"))
 manifest = fixture["manifest"]
 baseline = [
@@ -59,6 +63,7 @@ if args.states:
     raise SystemExit(0)
 
 
+# Compare an absent pool that has a revision with an unknown one.
 other_objects = [item for item in baseline if item.id != pool]
 
 for observation in (
@@ -71,6 +76,7 @@ for observation in (
     print(observation.state.value, "->", step["action"])
 
 # Run the same deployment against two simulated targets.
+# One target accepts all changes. The other one refuses the last change, which is the publication.
 normal_target = estate.FixtureBackend(observed=baseline)
 refusing_target = estate.FixtureBackend(
     observed=baseline,
@@ -78,6 +84,7 @@ refusing_target = estate.FixtureBackend(
 )
 
 for target in (normal_target, refusing_target):
+    # After a refusal, the library takes its earlier changes back.
     deployment = estate.Estate(manifest, target)
     result = deployment.deploy()
     pool_after = next(item for item in result.observed if item.id == pool)

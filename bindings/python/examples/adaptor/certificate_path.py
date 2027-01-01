@@ -19,6 +19,7 @@ from bigip_control.model.ltm import (
 )
 from bigip_control.model.sys import FileSslCert, FileSslKey
 
+# These two paths go from a client SSL profile to the certificate and the key of each entry.
 FOLLOW = ["profiles.cert_key_chain.cert", "profiles.cert_key_chain.key"]
 
 
@@ -26,17 +27,25 @@ def entries(view: View, name: str) -> Iterator[tuple[ProfileClientSsl, ProfileCl
     server = view.get(Virtual, name)
     if server is None:
         raise KeyError(name)
+    # A virtual server can have many profiles. Use only the client SSL profiles, because they hold
+    # the certificates for clients.
     for profile in server.profiles.of(ProfileClientSsl):
+        # A profile can have more than one pair, for example one for RSA and one for ECDSA.
         for entry in profile.cert_key_chain.values():
             yield profile, entry
 
 
 def report(view: View, name: str) -> None:
     for _, entry in entries(view, name):
+        # Follow the links to the certificate and to the key. These steps use the view and read
+        # nothing.
         certificate, key = entry.cert, entry.key
         if certificate is None or key is None:
             continue
+        # Show the serial number. The library reads it from the certificate file.
         print("certificate", certificate.name, certificate.serial_number)
+        # Compare the public key of the certificate with the public key of the key. A key with a
+        # passphrase gives an error, because the archive does not show its public key.
         try:
             print("the pair matches" if certificate.matches(key) else "the pair does not match")
         except BigipError as error:
@@ -46,6 +55,7 @@ def report(view: View, name: str) -> None:
 def check_fixture(view: View) -> None:
     profile: ProfileClientSsl
     entry: ProfileClientSslCertKeyChain
+    # The checkout virtual server has one profile with one pair, and the pair matches.
     (profile, entry), = entries(view, "/Shop/checkout")
     certificate: FileSslCert | None = entry.cert
     key: FileSslKey | None = entry.key
@@ -56,11 +66,13 @@ def check_fixture(view: View) -> None:
     print(f"Client SSL: {profile.name}, entry {entry.name}")
     print(f"Pair matches: {certificate.name} and {key.name}")
 
+    # This virtual server has a certificate and a key that are not a pair.
     (_, mismatch), = entries(view, "/Shop/mismatch")
     assert mismatch.cert is not None and mismatch.key is not None
     assert not mismatch.cert.matches(mismatch.key)
     print(f"Pair differs: {mismatch.cert.name} and {mismatch.key.name}")
 
+    # The archive has no public key for this key. The answer is an error, and not "no match".
     (_, locked), = entries(view, "/Shop/locked")
     assert locked.cert is not None and locked.key is not None
     try:
@@ -73,24 +85,30 @@ def check_fixture(view: View) -> None:
 
 
 def check_links(view: View) -> None:
+    # A link gives the name of its object, and the reason when the view does not have that object.
     (profile, entry), = entries(view, "/Shop/checkout")
     profile_links: ProfileClientSslLinks = profile.links
     parent = profile_links.defaults_from
     assert parent.name == "/Common/clientssl" and parent.reason == "not-loaded"
     print(f"Parent profile: {parent.name}; {parent.reason}")
 
+    # The load followed these two links, so the view has both objects.
     entry_links: ProfileClientSslCertKeyChainLinks = entry.links
     assert entry_links.cert.reason is None and entry_links.key.reason is None
     assert entry_links.cert.get() == entry.cert and entry_links.key.get() == entry.key
     print(f"Entry certificate: {entry_links.cert.name}; loaded")
     print(f"Entry key: {entry_links.key.name}; loaded")
+    # The profile has no chain certificate. The link tells this, and it is not an error.
     assert entry_links.chain.name is None and entry_links.chain.reason == "not-configured"
     print(f"Optional chain: {entry_links.chain.reason}")
 
 
 def main(archive: str, selection: str) -> None:
+    # Open the archive as a device. A live device uses the same steps after this one.
     driver = ArchiveDriver(Connection.file(archive), format="ucs")
     with Adaptor.open({"backup": driver}) as adaptor:
+        # Load the virtual servers and all the objects on the two paths. This is the only step
+        # that reads.
         view = adaptor.device("backup").load(Virtual, follow=FOLLOW)
         if selection == "--check-fixture":
             check_fixture(view)

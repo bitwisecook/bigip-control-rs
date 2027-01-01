@@ -32,6 +32,8 @@ ltm virtual /Common/checkout {
 
 def inspect_cookie(device: Device) -> None:
     name = "/Common/cart-cookie"
+    # A persistence profile sends a client to the same server again. This one puts a cookie in the
+    # response.
     view = device.load(ltm.PersistenceCookie, name, follow=["defaults_from"])
     cookie = view.get(ltm.PersistenceCookie, name)
     assert cookie is not None
@@ -45,6 +47,7 @@ def inspect_cookie(device: Device) -> None:
 
 def inspect_fallback(device: Device) -> None:
     name = "/Common/checkout"
+    # A virtual server can have a second method, for a client that does not accept the first one.
     shallow = device.load(ltm.Virtual, name).get(ltm.Virtual, name)
     assert shallow is not None
     reference = shallow.links.fallback_persistence
@@ -53,6 +56,8 @@ def inspect_fallback(device: Device) -> None:
     view = device.load(ltm.Virtual, name, follow=["fallback_persistence"])
     followed = view.get(ltm.Virtual, name)
     assert followed is not None
+    # Follow the link. This method uses the address of the client, and the mask is for one network
+    # of clients.
     profile = followed.links.fallback_persistence.get()
     assert isinstance(profile, ltm.PersistenceSourceAddr)
     assert str(profile.mask) == "255.255.255.0" and profile.timeout == 120
@@ -67,6 +72,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "persistence.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

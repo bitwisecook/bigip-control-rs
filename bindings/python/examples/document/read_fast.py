@@ -18,6 +18,7 @@ BUILT_IN = {
 
 
 def read_http():
+    # The library knows the templates of F5. Their parameters have a class with types.
     definition = fast.parse(BUILT_IN).root
     assert isinstance(definition, fast.FastApplicationDefinitionBigipFastTemplatesHttp)
     parameters = definition.parameters
@@ -29,6 +30,7 @@ def read_http():
 
 
 def read_custom():
+    # The library does not know this template, so the parameters are a dictionary.
     definition = fast.parse({"name": "example/custom", "parameters": {"size": 5}}).root
     assert isinstance(definition, fast.FastApplicationDefinition)
     assert isinstance(definition.parameters, Mapping)

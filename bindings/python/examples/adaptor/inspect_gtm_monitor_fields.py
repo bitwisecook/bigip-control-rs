@@ -12,6 +12,7 @@ from bigip_control.model import gtm
 from bigip_control.transport.fixture import FixtureDevice
 
 
+# A source gives observations to the adaptor. This one takes them from a JSON file.
 class MonitorDefinitions:
     name = "fixture"
 
@@ -25,12 +26,14 @@ class MonitorDefinitions:
             record = Observation(key, source=self.name, complete=False)
             for name, value in definition["fields"].items():
                 record.set(name, FieldState.explicit(value))
+            # Mark a field that the source knows about, but did not read.
             for name in definition.get("unread", ()):
                 record.set(name, FieldState.unread("not part of this fixture read"))
             yield record
 
 
 def inspect_http(view: View, name: str) -> None:
+    # An unread field gives an error. The program never gets a wrong default value.
     http = view.get(gtm.MonitorHttp, name)
     assert http is not None
     assert (http.recv_status_code, http.probe_timeout) == ("200", 3)
@@ -45,6 +48,7 @@ def inspect_http(view: View, name: str) -> None:
 
 
 def inspect_https(view: View, name: str) -> None:
+    # The monitor sends this server name in the TLS handshake.
     https = view.get(gtm.MonitorHttps, name)
     assert https is not None
     assert (https.sni_server_name, https.recv_status_code) == ("health.example.test", "204")
@@ -52,6 +56,7 @@ def inspect_https(view: View, name: str) -> None:
 
 
 def inspect_tcp(view: View, name: str) -> None:
+    # The source does not have the last field at all, so its error has another code.
     tcp = view.get(gtm.MonitorTcp, name)
     assert tcp is not None
     assert (tcp.interval, tcp.timeout) == (5, 16)
@@ -66,6 +71,7 @@ def inspect_tcp(view: View, name: str) -> None:
 
 
 def inspect_half_open(view: View, name: str) -> None:
+    # This monitor sends a SYN and waits for the SYN-ACK. It does not complete the connection.
     half_open = view.get(gtm.MonitorTcpHalfOpen, name)
     assert half_open is not None
     assert (half_open.probe_attempts, half_open.probe_interval) == (2, 4)
@@ -138,6 +144,7 @@ def inspect_soap(view: View, name: str) -> None:
 
 
 def inspect_mssql(view: View, name: str) -> None:
+    # The database monitors send a query and look for a text in the result.
     mssql = view.get(gtm.MonitorMssql, name)
     assert mssql is not None
     assert (mssql.database, mssql.send, mssql.recv) == ("health_sql", "SELECT 1", "1")
@@ -216,6 +223,7 @@ def inspect_bigip_link(view: View, name: str) -> None:
 
 
 def inspect_external(view: View, name: str) -> None:
+    # The next two monitors run a program or a script from a file on the device.
     external = view.get(gtm.MonitorExternal, name)
     assert external is not None
     assert (external.args, external.user_defined, external.probe_timeout) == ("verify-only", "status=ready", 10)
@@ -290,6 +298,7 @@ def main() -> None:
 
     path = Path(__file__).with_name("gtm-monitor-fields.json")
     definitions = json.loads(path.read_text(encoding="utf-8"))
+    # Each kind of monitor has its own class, and its own function in this example.
     original = (
         (gtm.MonitorHttp, inspect_http),
         (gtm.MonitorHttps, inspect_https),
@@ -335,10 +344,12 @@ def main() -> None:
             example = tuple(by_name[name] for name in args.monitor)
         except KeyError as error:
             parser.error(f"unknown monitor kind {error.args[0]!r}")
+    # Open an adaptor and add the source. The device itself gets no request.
     fixture = FixtureDevice.with_pool("/Common/unused", [("/Common/backend:80", 1)])
     with Adaptor.open({"dns": RestDriver(Connection.exchange(fixture))}) as adaptor:
         adaptor.add_source("dns", MonitorDefinitions(definitions))
         device = adaptor.device("dns")
+        # Load all the selected monitors in one step, and then show each of them.
         keys = [device.key(kind, definitions[kind.KIND]["name"]) for kind, _ in example]
         view = device.load(keys=keys)
         for (_, inspect), key in zip(example, keys, strict=True):

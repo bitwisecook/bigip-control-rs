@@ -9,6 +9,8 @@ from bigip_control.driver.rest import Response
 from bigip_control.transport import Exchange, Request
 
 
+# This carrier gives the DNS settings as tmsh prints them. It accepts only the commands that it
+# knows.
 class DnsReports(Exchange):
     verifies_tls = True
 
@@ -35,24 +37,29 @@ def preview_dns() -> None:
     connection = Connection.shell_over_rest(Connection.exchange(reports))
     with Adaptor.open({"edge": TmshDriver(connection)}) as adaptor:
         device = adaptor.device("edge")
+        # Read the present settings of the management DNS.
         before = device.network_settings("dns")
         assert before["search"] == ["old.example"]
         assert before["name_servers"] == []
         print(f"Current DNS search list: {before['search']}")
 
         request_id = "fixture-dns-preview"
+        # Ask for an empty search list. The other fields of the DNS settings stay as they are.
         tx = device.network_baseline({"service": "dns", "search": []}, request_id=request_id)
         assert tx.request_id == request_id and tx.run is None
         assert reports.commands == ["list /sys dns all-properties"]
         tx.load()
         reads_at_preview = len(reports.commands)
+        # The preview sends nothing. It uses the state that `load` read.
         plan = tx.preview()
         assert len(reports.commands) == reads_at_preview
         fields = plan.as_dict()
         assert plan.is_ready() and not fields["blockers"]
+        # The change has one step, and the footprint tells which setting it owns.
         unit, = fields["units"]
         assert unit["footprint"] == ["device.management.dns.search"]
         assert unit["steps"] == [{"tmsh": "modify /sys dns search none"}]
+        # The library cannot take this change back by itself, and the preview tells this.
         warning, = fields["irreversible"]
         assert warning["code"] == "bigip.preview.irreversible"
         print(f"Proposed DNS search list: []; scope {unit['footprint'][0]}")

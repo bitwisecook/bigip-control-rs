@@ -32,6 +32,8 @@ def inspect_acl_inputs(document: Document) -> tuple[onboarding.RoutingAccessList
     assert isinstance(prefixes, onboarding.RoutingAccessList)
     assert isinstance(hosts, onboarding.RoutingAccessList)
     assert prefixes.entries is not None
+    # An access list has rules for a source and a destination. One list here uses networks, and
+    # the other one uses hosts.
     (rule,) = prefixes.entries
     assert isinstance(rule, onboarding.RoutingAccessListEntries)
     assert rule.action == onboarding.RoutingAccessListEntriesAction.PERMIT
@@ -42,6 +44,7 @@ def inspect_acl_inputs(document: Document) -> tuple[onboarding.RoutingAccessList
 
 
 def inspect_acl_projection(prefixes: onboarding.RoutingAccessList, hosts: onboarding.RoutingAccessList) -> None:
+    # Show the same lists as native objects.
     native_prefixes = prefixes.object
     native_hosts = hosts.object
     assert isinstance(native_prefixes, net.RoutingAccessList)
@@ -55,6 +58,8 @@ def inspect_acl_projection(prefixes: onboarding.RoutingAccessList, hosts: onboar
     assert prefix_entry.exact_match is True and host_entry.exact_match is True
     assert (str(host_entry.source), str(host_entry.destination)) == ("192.0.2.10", "198.51.100.20")
     print(f"Projected host ACL: {host_entry.source} to {host_entry.destination}, {host_entry.action}")
+    # The library could not parse the networks of this native entry, so a typed read gives an
+    # error.
     for getter in (lambda: prefix_entry.source, lambda: prefix_entry.destination):
         try:
             getter()
@@ -68,6 +73,8 @@ def inspect_acl_projection(prefixes: onboarding.RoutingAccessList, hosts: onboar
 def inspect_as_path(document: Document) -> onboarding.RoutingAsPath:
     route = document.at("/Common/reviewMap")
     assert isinstance(route, onboarding.RouteMap) and route.entries is not None
+    # The route map matches on the path of the autonomous systems. The rule is a regular
+    # expression.
     match = route.entries[0].match
     assert match is not None
     path = match.as_path
@@ -85,6 +92,7 @@ def inspect_as_path_projection(path: onboarding.RoutingAsPath) -> None:
     entry = native.entries["10"]
     assert isinstance(entry, net.RoutingAsPathEntry) and entry.regex == "^64512$"
     try:
+        # The library does not provide the action of this entry, and it tells so.
         _ = entry.action
     except UnsupportedError as error:
         assert error.code == "bigip.view.not-provided"
@@ -94,6 +102,7 @@ def inspect_as_path_projection(path: onboarding.RoutingAsPath) -> None:
 
 
 if __name__ == "__main__":
+    # Read the declaration and check it against the schema. This connects to no device.
     document = onboarding.parse(DECLARATION)
     assert not document.findings
     inspect_acl_projection(*inspect_acl_inputs(document))

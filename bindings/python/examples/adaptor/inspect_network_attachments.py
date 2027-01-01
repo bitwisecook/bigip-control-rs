@@ -44,12 +44,14 @@ net self /Common/app-self {
 
 def inspect_self_vlan(device: Device) -> None:
     key = device.key(net.Self, "/Common/app-self")
+    # Load the self IP address. It has the name of its VLAN only.
     self_ip = device.load(keys=[key]).get(key)
     assert isinstance(self_ip, net.Self) and str(self_ip.address) == "192.0.2.7/24"
     links = self_ip.links
     assert isinstance(links, net.SelfLinks)
     named = links.vlan
     assert named.name == "/Common/application" and named.reason == "not-loaded"
+    # Follow the link to get the VLAN as an object.
     followed = device.load(keys=[key], follow=["vlan"]).get(key)
     assert isinstance(followed, net.Self)
     vlan = followed.vlan
@@ -59,6 +61,7 @@ def inspect_self_vlan(device: Device) -> None:
 
 def inspect_vlan_references(device: Device) -> None:
     key = device.key(net.Vlan, "/Common/application")
+    # An object can also belong to an application service, and it is always in a partition.
     vlan = device.load(keys=[key]).get(key)
     assert isinstance(vlan, net.Vlan)
     links = vlan.links
@@ -76,6 +79,8 @@ def inspect_vlan_references(device: Device) -> None:
     assert isinstance(service, sys.ApplicationService)
     assert service.name == service_link.name
     try:
+        # The library could not parse the description in this file. A typed read gives an error
+        # and not an empty text.
         _ = service.description
     except NotLoadedError as error:
         assert error.code == "bigip.view.not-loaded"
@@ -87,6 +92,7 @@ def inspect_vlan_references(device: Device) -> None:
 
 def inspect_trunk_interfaces(device: Device) -> None:
     key = device.key(net.Trunk, "uplink")
+    # A trunk joins interfaces into one link. LACP finds an interface that does not work.
     trunk = device.load(keys=[key]).get(key)
     assert isinstance(trunk, net.Trunk) and trunk.cfg_mbr_count == 2
     assert trunk.lacp is True and trunk.lacp_mode == net.TrunkLacpMode.ACTIVE
@@ -108,6 +114,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "network.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

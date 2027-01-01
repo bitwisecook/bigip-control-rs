@@ -28,6 +28,8 @@ ADDRESS = "/Common/192.0.2.7%2"
 
 
 def compare_listeners(device: Device) -> None:
+    # Load all the virtual servers. Two of them use one address with different ports. `%2` is the
+    # route domain.
     view = device.load(ltm.Virtual)
     checkout = view.get(ltm.Virtual, "/Common/checkout")
     health = view.get(ltm.Virtual, "/Common/health")
@@ -42,6 +44,7 @@ def compare_listeners(device: Device) -> None:
 
 
 def inspect_address(device: Device) -> None:
+    # BIG-IP keeps the address as an object of its own, which the two virtual servers share.
     view = device.load(ltm.VirtualAddress, ADDRESS)
     address = view.get(ltm.VirtualAddress, ADDRESS)
     assert address is not None
@@ -53,6 +56,7 @@ def inspect_address(device: Device) -> None:
 
 
 def follow_traffic_group(device: Device) -> None:
+    # Follow the link. The traffic group moves the address to the other device at a failover.
     view = device.load(ltm.VirtualAddress, ADDRESS, follow=["traffic_group"])
     address = view.get(ltm.VirtualAddress, ADDRESS)
     assert address is not None
@@ -68,6 +72,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "address.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

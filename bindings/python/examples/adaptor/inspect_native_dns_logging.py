@@ -27,6 +27,7 @@ ltm profile dns /Common/reviewDns {
 
 
 def inspect_dns_log_settings(device: Device) -> None:
+    # The DNS profile switches the logging on, and names the logging profile.
     key = device.key(ltm.ProfileDns, "/Common/reviewDns")
     view = device.load(keys=[key])
     dns = view.get(key)
@@ -34,6 +35,7 @@ def inspect_dns_log_settings(device: Device) -> None:
     dns_links = dns.links
     selection = dns_links.log_profile
     assert selection.name == "/Common/reviewDnsLogging" and selection.reason == "not-loaded"
+    # Follow the link. The logging profile tells which parts go into each log line.
     followed_view = device.load(keys=[key], follow=["log-profile"])
     followed = followed_view.get(key)
     logging_result = followed.links.log_profile
@@ -51,6 +53,7 @@ def inspect_dns_log_settings(device: Device) -> None:
 
 
 def inspect_dns_log_publisher(device: Device) -> None:
+    # The logging profile names a publisher, which sends the lines to their destinations.
     key = device.key(ltm.ProfileDnsLogging, "/Common/reviewDnsLogging")
     view = device.load(keys=[key])
     logging = view.get(key)
@@ -70,6 +73,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "dns-logging.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

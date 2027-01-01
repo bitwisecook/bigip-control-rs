@@ -6,6 +6,7 @@ from bigip_control.document import DeviceLink, Document, onboarding
 from bigip_control.model import gtm
 
 HTTP_REQUEST = r"HEAD /ready HTTP/1.0\r\n\r\n"
+# All five monitors have these times.
 COMMON = {"class": "GSLBMonitor", "interval": 20, "timeout": 60, "probeTimeout": 6}
 DECLARATION = {
     "class": "Device", "schemaVersion": "1.47.0",
@@ -35,6 +36,7 @@ def inspect_gateway_icmp(document: Document) -> None:
     assert isinstance(icmp, onboarding.GslbMonitorGatewayIcmp)
     inspect_common(icmp)
     assert icmp.monitor_type == onboarding.GslbMonitorMonitorType.GATEWAY_ICMP
+    # A gateway ICMP monitor has no port, so the native object has an asterisk in its place.
     native_icmp = icmp.object
     assert isinstance(native_icmp, gtm.MonitorGatewayIcmp)
     assert native_icmp.destination == icmp.target == "192.0.2.61:*"
@@ -46,6 +48,7 @@ def inspect_http(document: Document) -> None:
     http = document.at("/Common/httpReview")
     assert isinstance(http, onboarding.GslbMonitorHttp)
     inspect_common(http)
+    # The monitor sends this request and looks for the text in the response.
     native_http = http.object
     assert isinstance(native_http, gtm.MonitorHttp)
     assert native_http.destination == http.target == "192.0.2.62:80"
@@ -62,6 +65,7 @@ def inspect_https(document: Document) -> None:
     assert native_https.destination == https.target == "192.0.2.63:443"
     assert native_https.send == https.send == HTTP_REQUEST and native_https.recv == https.receive == "200 OK"
     assert native_https.cipherlist == https.ciphers == "DEFAULT"
+    # The certificate must already be on the device, so the declaration has only a reference.
     cert = https.client_certificate
     assert isinstance(cert, DeviceLink)
     native_cert = native_https.links.cert
@@ -73,6 +77,7 @@ def inspect_tcp(document: Document) -> None:
     tcp = document.at("/Common/tcpReview")
     assert isinstance(tcp, onboarding.GslbMonitorTcp)
     inspect_common(tcp)
+    # A TCP monitor sends a text and looks for another one.
     native_tcp = tcp.object
     assert isinstance(native_tcp, gtm.MonitorTcp)
     assert native_tcp.destination == tcp.target == "192.0.2.64:2345"
@@ -84,6 +89,7 @@ def inspect_udp(document: Document) -> None:
     udp = document.at("/Common/udpReview")
     assert isinstance(udp, onboarding.GslbMonitorUdp)
     inspect_common(udp)
+    # UDP has no connection, so the number of the attempts is important.
     native_udp = udp.object
     assert isinstance(native_udp, gtm.MonitorUdp)
     assert native_udp.destination == udp.target == "192.0.2.65:3456"
@@ -94,6 +100,7 @@ def inspect_udp(document: Document) -> None:
 
 
 if __name__ == "__main__":
+    # Read the declaration and check it against the schema. This connects to no device.
     document = onboarding.parse(DECLARATION)
     assert not document.findings
     inspect_gateway_icmp(document)

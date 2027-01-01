@@ -24,6 +24,7 @@ sys httpd {
 
 
 def inspect_ssh(device: Device) -> None:
+    # The device has one object for SSH, so its name is empty.
     key = device.key(sys.Sshd, "")
     ssh = device.load(keys=[key]).get(key)
     assert isinstance(ssh, sys.Sshd)
@@ -35,6 +36,7 @@ def inspect_ssh(device: Device) -> None:
 
 
 def inspect_https(device: Device) -> None:
+    # The object for HTTPS controls the Configuration utility and iControl REST.
     key = device.key(sys.Httpd, "")
     https = device.load(keys=[key]).get(key)
     assert isinstance(https, sys.Httpd)
@@ -49,6 +51,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "management.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

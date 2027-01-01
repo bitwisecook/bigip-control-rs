@@ -31,6 +31,7 @@ ltm profile tcp-analytics /Common/reviewTcpAnalytics {
 
 
 def inspect_netflow(device: Device) -> None:
+    # A NetFlow profile sends records of the connections to a collector.
     key = device.key(ltm.ProfileNetflow, "/Common/reviewFlowRecords")
     profile = device.load(keys=[key]).get(key)
     assert isinstance(profile, ltm.ProfileNetflow)
@@ -40,6 +41,8 @@ def inspect_netflow(device: Device) -> None:
 
 
 def inspect_request_log(device: Device) -> None:
+    # A request log profile writes a line for an HTTP request, a response, or an error of the
+    # logging.
     key = device.key(ltm.ProfileRequestLog, "/Common/reviewRequestLogging")
     profile = device.load(keys=[key]).get(key)
     assert isinstance(profile, ltm.ProfileRequestLog)
@@ -53,6 +56,7 @@ def inspect_request_log(device: Device) -> None:
 
 
 def inspect_statistics(device: Device) -> None:
+    # A statistics profile gives names to counters. An iRule can then add to them.
     key = device.key(ltm.ProfileStatistics, "/Common/reviewCounters")
     profile = device.load(keys=[key]).get(key)
     assert isinstance(profile, ltm.ProfileStatistics)
@@ -61,6 +65,8 @@ def inspect_statistics(device: Device) -> None:
 
 
 def inspect_tcp_analytics(device: Device) -> None:
+    # Each of these switches adds one value to the TCP statistics, for example the country of the
+    # client.
     key = device.key(ltm.ProfileTcpAnalytics, "/Common/reviewTcpAnalytics")
     profile = device.load(keys=[key]).get(key)
     assert isinstance(profile, ltm.ProfileTcpAnalytics)
@@ -77,6 +83,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "telemetry-profiles.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

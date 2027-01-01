@@ -19,6 +19,7 @@ ltm pool /Common/checkout {
 """
 
 
+# The same code reads the pool from each source.
 def read_ratio(authority, driver):
     with Adaptor.open({authority: driver}) as adaptor:
         device = adaptor.device(authority)
@@ -29,6 +30,8 @@ def read_ratio(authority, driver):
 
 
 def read_management():
+    # Connect two drivers to one device. One of them uses iControl REST, and the other one uses
+    # tmsh.
     fixture = FixtureDevice.with_pool(POOL, [(MEMBER, 2)])
     rest = RestDriver(Connection.exchange(fixture))
     tmsh = TmshDriver(Connection.fixture(fixture))
@@ -44,6 +47,7 @@ def read_management():
 
 
 def read_archive():
+    # A saved configuration file is a source too. It gives the same class of object.
     archive = ArchiveDriver(Connection.bytes("checkout.scf", SCF), format="scf")
     assert read_ratio("archive", archive) == 2
     print("SCF: ratio 2")

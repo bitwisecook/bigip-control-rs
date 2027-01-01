@@ -29,6 +29,7 @@ DECLARATION = {
 
 def inspect_neighbor(bgp: onboarding.RoutingBgp) -> onboarding.RoutingBgpNeighbors:
     assert bgp.neighbors is not None
+    # Follow the reference from the neighbour to its peer group.
     (neighbor,) = bgp.neighbors
     assert isinstance(neighbor, onboarding.RoutingBgpNeighbors)
     peer_group = neighbor.peer_group
@@ -40,6 +41,7 @@ def inspect_neighbor(bgp: onboarding.RoutingBgp) -> onboarding.RoutingBgpNeighbo
 
 def inspect_neighbor_family(neighbor: onboarding.RoutingBgpNeighbors) -> None:
     assert neighbor.address_families is not None
+    # A neighbour has settings for IPv4 and for IPv6.
     (family,) = neighbor.address_families
     assert isinstance(family, onboarding.RoutingBgpNeighborsAddressFamilies)
     assert family.internet_protocol == onboarding.RoutingBgpNeighborsAddressFamiliesInternetProtocol.IPV4
@@ -51,6 +53,7 @@ def inspect_peer_family(neighbor: onboarding.RoutingBgpNeighbors) -> onboarding.
     peer = neighbor.peer_group
     assert isinstance(peer, onboarding.RoutingBgpPeerGroups)
     assert peer.remote_as == 64513 and peer.address_families is not None
+    # The neighbour takes the settings of its group when it has none of its own.
     (group_family,) = peer.address_families
     assert isinstance(group_family, onboarding.RoutingBgpPeerGroupsAddressFamilies)
     assert group_family.internet_protocol == onboarding.RoutingBgpPeerGroupsAddressFamiliesInternetProtocol.IPV4
@@ -60,6 +63,7 @@ def inspect_peer_family(neighbor: onboarding.RoutingBgpNeighbors) -> onboarding.
 
 
 def inspect_route_maps(group_family: onboarding.RoutingBgpPeerGroupsAddressFamilies) -> None:
+    # One route map works on the routes that come in, and the other one on the routes that go out.
     maps = group_family.route_map
     assert isinstance(maps, onboarding.RoutingBgpPeerGroupsAddressFamiliesRouteMap)
     inbound, outbound = maps.in_, maps.out
@@ -70,6 +74,7 @@ def inspect_route_maps(group_family: onboarding.RoutingBgpPeerGroupsAddressFamil
 
 
 def inspect_projection(bgp: onboarding.RoutingBgp) -> None:
+    # Show the same facts as native objects. The library makes them from the declaration.
     native = bgp.object
     assert isinstance(native, net.RoutingBgp)
     native_neighbor = native.neighbor["198.51.100.40"]
@@ -82,6 +87,7 @@ def inspect_projection(bgp: onboarding.RoutingBgp) -> None:
 
 
 if __name__ == "__main__":
+    # Read the declaration and check it against the schema. This connects to no device.
     document = onboarding.parse(DECLARATION)
     assert not document.findings
     bgp = document.at("/Common/reviewBgp")

@@ -52,6 +52,7 @@ def inspect_trunk(document: Document) -> None:
     assert trunk.lacp_enabled is True and trunk.lacp_mode == DeclaredTrunkMode.ACTIVE
     assert trunk.interfaces is not None
     assert all(isinstance(interface, DeviceLink) for interface in trunk.interfaces)
+    # An interface is always on the device, so each entry is a reference.
     interfaces = tuple(interface.path for interface in trunk.interfaces)
     assert interfaces == ("1.1", "1.2")
     assert all(interface.kinds == ("net/interface",) for interface in trunk.interfaces)
@@ -59,6 +60,7 @@ def inspect_trunk(document: Document) -> None:
     assert isinstance(native, net.Trunk) and native.name == "uplink"
     assert native.lacp is True and native.lacp_mode == NativeTrunkMode.ACTIVE
     assert native.distribution_hash == net.TrunkDistributionHash.SRC_DST_IPPORT
+    # The native object has links to the same interfaces. They are not loaded.
     links = native.links.interfaces
     assert tuple(link.name for link in links) == ("/Common/1.1", "/Common/1.2")
     assert all(link.reason == "not-loaded" for link in links)
@@ -66,6 +68,7 @@ def inspect_trunk(document: Document) -> None:
 
 
 def inspect_tunnels(document: Document) -> None:
+    # Two tunnels with different types have the same class in the declaration.
     overlay = document.at("/Common/overlay")
     transport = document.at("/Common/transport")
     assert isinstance(overlay, onboarding.TunnelVxlan) and isinstance(transport, onboarding.TunnelGre)
@@ -82,6 +85,8 @@ def inspect_tunnel_projection(tunnel: onboarding.Tunnel) -> net.TunnelsTunnel:
     assert str(native.remote_address) == str(tunnel.remote_address)
     assert (native.key, native.mtu) == (tunnel.key, tunnel.mtu)
     try:
+        # The library does not know which profile the device uses for this type, so the property
+        # gives an error.
         _ = native.profile
     except UnsupportedError as error:
         assert error.code == "bigip.view.not-provided"
@@ -96,6 +101,7 @@ def inspect_geneve(document: Document) -> None:
     geneve = document.at("/Common/geneveReview")
     assert isinstance(geneve, onboarding.TunnelGeneve)
     assert geneve.tunnel_type == onboarding.TunnelTunnelType.GENEVE
+    # With this option, the device finds the largest packet that the path permits.
     native = inspect_tunnel_projection(geneve)
     assert native.use_pmtu == geneve.use_pmtu is True
     print(f"GENEVE path MTU discovery: {geneve.use_pmtu}")
@@ -114,6 +120,7 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--additional-tunnels", action="store_true", help="read the GENEVE and TCP-forward examples")
     arguments = parser.parse_args()
+    # Read one of the declarations and check it against the schema. This connects to no device.
     document = onboarding.parse(ADDITIONAL_TUNNELS if arguments.additional_tunnels else DECLARATION)
     assert not document.findings
     if arguments.additional_tunnels:

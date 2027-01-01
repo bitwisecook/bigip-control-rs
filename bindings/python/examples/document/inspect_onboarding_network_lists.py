@@ -24,6 +24,7 @@ DECLARATION = {
 
 def inspect_rules(policy: onboarding.FirewallPolicy) -> onboarding.FirewallPolicyRules:
     assert policy.rules is not None
+    # The first rule accepts some sources. The last rule drops all other traffic.
     rule, default = policy.rules
     assert isinstance(rule, onboarding.FirewallPolicyRules)
     assert rule.name == "officeService" and rule.action == onboarding.FirewallPolicyRulesAction.ACCEPT
@@ -37,6 +38,7 @@ def inspect_source(rule: onboarding.FirewallPolicyRules) -> None:
     source = rule.source
     assert isinstance(source, onboarding.FirewallPolicyRulesSource)
     assert source.address_lists is not None and source.port_lists is not None
+    # Follow the references from the rule to its lists.
     (networks,) = source.address_lists
     (ports,) = source.port_lists
     assert isinstance(networks, onboarding.NetAddressList) and isinstance(ports, onboarding.NetPortList)
@@ -46,6 +48,7 @@ def inspect_source(rule: onboarding.FirewallPolicyRules) -> None:
 
 def inspect_networks(networks: onboarding.NetAddressList) -> None:
     assert networks.addresses == ("192.0.2.0/24", "198.51.100.40")
+    # A list makes a native object of its own.
     native_networks = networks.object
     assert isinstance(native_networks, net.AddressList)
     assert native_networks.description == networks.remark == "Reviewed sources"
@@ -53,6 +56,7 @@ def inspect_networks(networks: onboarding.NetAddressList) -> None:
 
 
 def inspect_ports(ports: onboarding.NetPortList) -> None:
+    # A port can be a number or a range.
     assert ports.ports == (443, "8443-8444")
     native_ports = ports.object
     assert isinstance(native_ports, net.PortList)
@@ -67,6 +71,7 @@ def inspect_projection(policy: onboarding.FirewallPolicy) -> None:
     assert set(native.rules) == {"officeService", "defaultDrop"}
     native_rule = native.rules["officeService"]
     assert isinstance(native_rule, security.FirewallPolicyRule)
+    # The library could not parse the rules of this native object, so a typed read gives an error.
     for getter in (lambda: native_rule.action, lambda: native_rule.ip_protocol, lambda: native_rule.log):
         try:
             getter()
@@ -75,6 +80,7 @@ def inspect_projection(policy: onboarding.FirewallPolicy) -> None:
         else:
             raise AssertionError("Expected the fixture projection to leave this rule field unread")
     try:
+        # The library does not provide this field at all, and that error is a different one.
         _ = native_rule.source_address_lists
     except UnsupportedError as error:
         assert error.code == "bigip.view.not-provided"
@@ -84,6 +90,7 @@ def inspect_projection(policy: onboarding.FirewallPolicy) -> None:
 
 
 if __name__ == "__main__":
+    # Read the declaration and check it against the schema. This connects to no device.
     document = onboarding.parse(DECLARATION)
     assert not document.findings
     policy = document.at("/Common/reviewPolicy")

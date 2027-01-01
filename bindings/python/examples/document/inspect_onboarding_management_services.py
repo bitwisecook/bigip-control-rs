@@ -7,6 +7,7 @@ from bigip_control.errors import UnsupportedError
 from bigip_control.model import sys
 
 
+# Make the declaration two times: with all the settings, and without them.
 def configuration(*, explicit: bool) -> dict:
     ssh = {"class": "SSHD"}
     https = {"class": "HTTPD"}
@@ -21,6 +22,8 @@ def configuration(*, explicit: bool) -> dict:
 def inspect_ssh(document: Document) -> None:
     ssh_declared = document.at("/Common/managementSsh")
     assert isinstance(ssh_declared, onboarding.Sshd)
+    # Compare the declaration with the native object. Some names are different, for example that
+    # of the banner.
     ssh_projected = ssh_declared.object
     assert isinstance(ssh_projected, sys.Sshd)
     assert ssh_declared.allow == ("198.51.100.0/24",) and ssh_projected.allow is not None
@@ -33,6 +36,7 @@ def inspect_ssh(document: Document) -> None:
 def inspect_https(document: Document) -> None:
     https_declared = document.at("/Common/managementHttps")
     assert isinstance(https_declared, onboarding.Httpd)
+    # Do the same for the HTTPS service.
     https_projected = https_declared.object
     assert isinstance(https_projected, sys.Httpd)
     assert https_projected.allow == https_declared.allow and https_projected.allow is not None
@@ -46,10 +50,12 @@ def inspect_defaults(document: Document) -> None:
     ssh = document.at("/Common/managementSsh")
     https = document.at("/Common/managementHttps")
     assert isinstance(ssh, onboarding.Sshd) and isinstance(https, onboarding.Httpd)
+    # The declaration gives the defaults of its schema.
     assert ssh.inactivity_timeout == 0
     assert (https.allow, https.auth_pam_idle_timeout, https.max_clients) == ("all", 1200, 10)
     projected = https.object
     try:
+        # The native object does not have a value that the declaration does not set.
         _ = projected.auth_pam_idle_timeout
     except UnsupportedError as error:
         assert error.code == "bigip.view.not-provided"
@@ -59,6 +65,7 @@ def inspect_defaults(document: Document) -> None:
 
 
 if __name__ == "__main__":
+    # Read each declaration and check it against the schema. This connects to no device.
     explicit = onboarding.parse(configuration(explicit=True))
     assert not explicit.findings
     inspect_ssh(explicit)

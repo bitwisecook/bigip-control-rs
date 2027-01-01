@@ -48,6 +48,7 @@ ltm virtual /Common/reviewWebListener {
 
 def load_listener(device: Device, name: str) -> tuple[ltm.Virtual, ltm.Virtual]:
     key = device.key(ltm.Virtual, name)
+    # Load the virtual server two times: first without its profiles, and then with them.
     shallow_view = device.load(keys=[key])
     followed_view = device.load(keys=[key], follow=["profiles"])
     before = shallow_view.get(key)
@@ -61,16 +62,19 @@ def read_attachment_target(
 ) -> object | None:
     attachment = before.links.profiles[path]
     assert isinstance(attachment, ltm.VirtualProfile) and str(attachment.context) == context
+    # The first view has the name of the profile, but not the profile itself.
     link = attachment.links.profile
     assert link.name == path and link.reason == "not-loaded"
     loaded = followed.links.profiles[path]
     assert loaded.context == attachment.context and loaded.links.profile.reason is None
+    # The second view followed the link, so it gives the profile with its own class.
     target = loaded.links.profile.get()
     print(f"Attachment {before.name}: {path}, context {attachment.context}; {link.reason} before follow")
     return target
 
 
 def inspect_oneconnect(before: ltm.Virtual, followed: ltm.Virtual) -> None:
+    # The OneConnect profile tells how many requests can use one server connection.
     reuse = read_attachment_target(before, followed, "/Common/reviewReuse", "all")
     assert isinstance(reuse, ltm.ProfileOneConnect)
     assert (reuse.max_reuse, reuse.max_age) == (16, 300)
@@ -78,6 +82,7 @@ def inspect_oneconnect(before: ltm.Virtual, followed: ltm.Virtual) -> None:
 
 
 def inspect_fastl4(before: ltm.Virtual, followed: ltm.Virtual) -> None:
+    # The FastL4 profile sets the idle timeout and the use of the hardware.
     flow = read_attachment_target(before, followed, "/Common/reviewFastFlow", "all")
     assert isinstance(flow, ltm.ProfileFastl4)
     assert flow.idle_timeout == 90 and flow.pva_acceleration == ltm.ProfileFastl4PvaAcceleration.NONE
@@ -85,6 +90,7 @@ def inspect_fastl4(before: ltm.Virtual, followed: ltm.Virtual) -> None:
 
 
 def inspect_compression(before: ltm.Virtual, followed: ltm.Virtual) -> None:
+    # The compression profile sets the smallest response that the device compresses.
     compress = read_attachment_target(before, followed, "/Common/reviewCompress", "all")
     assert isinstance(compress, ltm.ProfileHttpCompression)
     assert (compress.min_size, compress.gzip_level) == (512, 4)
@@ -92,6 +98,7 @@ def inspect_compression(before: ltm.Virtual, followed: ltm.Virtual) -> None:
 
 
 def inspect_websocket(before: ltm.Virtual, followed: ltm.Virtual) -> None:
+    # The WebSocket profile is on the client side only.
     socket = read_attachment_target(before, followed, "/Common/reviewSocket", "clientside")
     assert isinstance(socket, ltm.ProfileWebsocket)
     assert socket.window_bits == 15 and socket.compress_mode == ltm.ProfileWebsocketCompressMode.TYPED
@@ -102,6 +109,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "profile-attachments.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

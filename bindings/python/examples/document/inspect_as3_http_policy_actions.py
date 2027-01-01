@@ -7,6 +7,7 @@ from bigip_control.document import Document, as3
 APPLICATION = "/edge/web"
 
 
+# Make a rule with one condition on the path and one action.
 def path_rule(name: str, prefix: str, action: dict[str, object]) -> dict[str, object]:
     return {
         "name": name,
@@ -61,12 +62,14 @@ DECLARATION = {
 def read_policy(document: Document) -> dict[str, as3.EndpointPolicyRule]:
     service = document.at(f"{APPLICATION}/service")
     assert isinstance(service, as3.ServiceHttp)
+    # Follow the service to its policy. Then find each rule by its name.
     policy = service.policy_endpoint
     assert isinstance(policy, as3.EndpointPolicy) and policy.rules is not None
     return {rule.name: rule for rule in policy.rules}
 
 
 def read_path_match(rule: as3.EndpointPolicyRule) -> None:
+    # The condition looks at the start of the path in the request.
     (condition,) = rule.conditions
     assert isinstance(condition, as3.PolicyConditionHttpUri)
     assert condition.event == as3.PolicyConditionHttpUriEvent.REQUEST
@@ -78,6 +81,7 @@ def read_path_match(rule: as3.EndpointPolicyRule) -> None:
 
 
 def read_redirect(rule: as3.EndpointPolicyRule) -> None:
+    # This action sends the client to another address, and the request does not go to a pool.
     (redirect,) = rule.actions
     assert isinstance(redirect, as3.PolicyActionHttpRedirect)
     assert redirect.event == as3.PolicyActionHttpRedirectEvent.REQUEST
@@ -94,6 +98,7 @@ def read_header_action(rule: as3.EndpointPolicyRule) -> as3.PolicyActionHttpHead
 
 def read_insert(rule: as3.EndpointPolicyRule) -> None:
     action = read_header_action(rule)
+    # An insert adds a header. The header can then be there two times.
     insert = action.insert
     assert isinstance(insert, as3.PolicyActionHttpHeaderInsert)
     assert (insert.name, insert.value) == ("X-Documentation", "current")
@@ -102,6 +107,7 @@ def read_insert(rule: as3.EndpointPolicyRule) -> None:
 
 def read_replace(rule: as3.EndpointPolicyRule) -> None:
     action = read_header_action(rule)
+    # A replace gives the header a new value.
     replace = action.replace
     assert isinstance(replace, as3.PolicyActionHttpHeaderReplace)
     assert (replace.name, replace.value) == ("X-Documentation", "archive")
@@ -110,6 +116,7 @@ def read_replace(rule: as3.EndpointPolicyRule) -> None:
 
 def read_remove(rule: as3.EndpointPolicyRule) -> None:
     action = read_header_action(rule)
+    # A remove needs only the name.
     remove = action.remove
     assert isinstance(remove, as3.PolicyActionHttpHeaderRemove)
     assert remove.name == "X-Documentation"
@@ -117,6 +124,7 @@ def read_remove(rule: as3.EndpointPolicyRule) -> None:
 
 
 if __name__ == "__main__":
+    # Read the declaration and check it against the schema. This connects to no device.
     document = as3.parse(DECLARATION, as3.Adc)
     assert not document.findings
     rules = read_policy(document)

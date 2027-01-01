@@ -23,6 +23,7 @@ UDP = {
 
 def read_tcp_member(parameters: fast.TcpParameters) -> str:
     assert parameters.pool_members is not None
+    # This member has two addresses and one port.
     (tcp_member,) = parameters.pool_members
     assert isinstance(tcp_member, fast.TcpParametersPoolMembers)
     addresses = tuple(map(str, tcp_member.server_addresses))
@@ -31,6 +32,7 @@ def read_tcp_member(parameters: fast.TcpParameters) -> str:
 
 
 def read_tcp() -> None:
+    # Read the parameters of the TCP template. The result has the class for that template.
     document = fast.parse(TCP)
     assert not document.findings
     definition = document.root
@@ -46,6 +48,7 @@ def read_udp_member(parameters: fast.UdpParameters) -> str:
     assert parameters.existing_pool_members is not None
     (udp_member,) = parameters.existing_pool_members
     assert isinstance(udp_member, fast.UdpParametersExistingPoolMembers)
+    # This member refers to a node that is already on the device.
     node = udp_member.server_addresses
     assert isinstance(node, DeviceLink)
     assert node.path == "/Common/datagram-a" and node.kinds == ("ltm/node",)
@@ -54,6 +57,7 @@ def read_udp_member(parameters: fast.UdpParameters) -> str:
 
 
 def read_udp() -> None:
+    # Read the parameters of the UDP template. Its class has the same form of names.
     document = fast.parse(UDP)
     assert not document.findings
     definition = document.root

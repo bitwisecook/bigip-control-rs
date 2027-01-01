@@ -42,6 +42,7 @@ def read_group(document: Document) -> None:
     assert group.owner == "review-a.example.test"
     assert group.members == ("review-a.example.test", "review-b.example.test")
     print(f"Declared group: {group.type}; owner {group.owner}; members {', '.join(group.members)}")
+    # The group is the same on each device, so the library can make its native object.
     projected = group.object
     assert isinstance(projected, cm.DeviceGroup)
     assert projected.name == "/Common/group" and projected.network_failover is True
@@ -53,6 +54,8 @@ def require_device_identity(
     block: onboarding.ConfigSync | onboarding.FailoverUnicast | onboarding.FailoverMulticast,
 ) -> str:
     try:
+        # An address for the synchronisation belongs to one device. The declaration does not name
+        # that device, so the library refuses.
         _ = block.object
     except InvalidError as error:
         assert error.code == "bigip.document.device"
@@ -63,6 +66,7 @@ def require_device_identity(
 def read_sync(document: Document) -> None:
     sync = document.at("/Common/controlSync")
     assert isinstance(sync, onboarding.ConfigSync)
+    # The peers use this address to synchronise the configuration.
     assert str(sync.configsync_ip) == "192.0.2.10"
     print(f"Declared ConfigSync: {sync.configsync_ip}; projection {require_device_identity(sync)}")
 
@@ -71,6 +75,7 @@ def read_unicast(document: Document) -> None:
     unicast = document.at("/Common/controlFailover")
     assert isinstance(unicast, onboarding.FailoverUnicast)
     assert unicast.address_ports is not None
+    # The devices send their failover state to this address.
     (endpoint,) = unicast.address_ports
     assert isinstance(endpoint, onboarding.FailoverUnicastAddressPorts)
     assert str(endpoint.address) == "192.0.2.20" and endpoint.port == 1026
@@ -80,6 +85,7 @@ def read_unicast(document: Document) -> None:
 def read_multicast(document: Document) -> None:
     multicast = document.at("/Common/multicastFailover")
     assert isinstance(multicast, onboarding.FailoverMulticast)
+    # They can also send it to a multicast address on one interface.
     assert (multicast.address, multicast.interface, multicast.port) == ("233.252.0.10", "1.1", 1026)
     print(
         f"Declared failover multicast: {multicast.address}:{multicast.port} on {multicast.interface}; "
@@ -88,6 +94,7 @@ def read_multicast(document: Document) -> None:
 
 
 if __name__ == "__main__":
+    # Read the declaration and check it against the schema. This connects to no device.
     document = onboarding.parse(SAMPLE)
     assert not document.findings
     read_group(document)

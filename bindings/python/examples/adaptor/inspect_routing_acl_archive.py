@@ -43,6 +43,8 @@ net routing access-list /Common/review-acl {
 def read_prefix_entry(entry: net.RoutingAccessListEntry, sequence: str) -> None:
     assert isinstance(entry, net.RoutingAccessListEntry)
     assert (entry.action, entry.exact_match) == ("permit", True)
+    # The library cannot parse the prefix of these entries. The state is "opaque", and a typed
+    # read gives an error and not a wrong address.
     for field in ("source", "destination"):
         state = entry.field_state(field)
         assert state.state == "opaque" and state.value is None
@@ -56,12 +58,14 @@ def read_prefix_entry(entry: net.RoutingAccessListEntry, sequence: str) -> None:
 
 
 def read_saved_entries(device: Device) -> None:
+    # An access list of the routing process has numbered entries, each with an action.
     key = device.key(net.RoutingAccessList, "/Common/review-acl")
     view = device.load(keys=[key])
     acl = view.get(key)
     assert isinstance(acl, net.RoutingAccessList) and acl.description == "Synthetic archive rules"
     assert set(acl.entries) == {"10", "20", "30"}
     read_prefix_entry(acl.entries["10"], "10")
+    # This entry names two hosts, so the library gives their addresses.
     host = acl.entries["20"]
     assert isinstance(host, net.RoutingAccessListEntry)
     assert (str(host.source), str(host.destination)) == ("192.0.2.10", "198.51.100.20")
@@ -76,6 +80,7 @@ def read_route_domain(device: Device) -> None:
     acl = view.get(key)
     links = acl.links
     assert isinstance(links, net.RoutingAccessListLinks)
+    # The list belongs to one route domain. Load again and follow the link to read it.
     configured = links.route_domain
     assert configured.name == "/Common/reviewAclDomain" and configured.reason == "not-loaded"
     followed_view = device.load(keys=[key], follow=["route-domain"])
@@ -90,6 +95,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "routing-acl.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")
