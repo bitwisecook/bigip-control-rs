@@ -170,3 +170,5 @@ mod definitions;
 mod composition;
 
 mod inventory;
+
+mod vendor;

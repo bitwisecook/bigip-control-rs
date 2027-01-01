@@ -109,3 +109,24 @@ The producer and reader grants in these tests are synthetic. Publication is an
 embedded conditional operation. Distributed storage, subscriptions and device
 inventory adapters need separate tests. There are zero attempts against a
 device or external provider. T04 is eligible.
+
+## T04 qualified vendor comparisons
+
+T03 at `3cd71e22b` supplies the scoped observation boundary. This fixture
+slice covers I02, I09 and I12 for A19, A20, A25 and A26. With the build check
+removed, a B2 reference matched B1 observations on the consumed field. With
+the check restored, the same comparison fails before resolving any field.
+
+The comparator reuses the native object's observation, field state and
+provenance types. Tests distinguish equivalent effective values from different
+winning layers. A same-name customer object keeps its user classification
+even when all consumed values match. A truncated or conflicting parent and an
+unqualified pack default remain unknown, with exact affected fields visible.
+
+| Check | Result |
+|---|---|
+| `cargo +1.101.0 test --locked --offline -p bigip-estate --test estate_contract` | 34 passed, including 4 vendor comparison cases. |
+| `cargo +1.101.0 clippy --locked --offline -p bigip-estate --all-targets -- -D warnings` | Passed. |
+
+The bundle, capture and qualified defaults are fixture inputs. No actual product
+release, live adapter or broader vendor catalogue is certified. T05 is eligible.

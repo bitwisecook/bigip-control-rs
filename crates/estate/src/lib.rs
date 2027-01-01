@@ -44,6 +44,7 @@ mod placement;
 mod snapshot;
 mod text;
 mod traffic;
+pub mod vendor;
 
 pub use address::{Endpoint, Prefix};
 /// The address value of `bigip-object`, which an [`Endpoint`] holds.
