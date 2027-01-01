@@ -47,11 +47,23 @@ static jobject sources_tree(const jni_context *c, const bigip_observation *obser
     return keep(c, tree);
 }
 
+static jobject classification_tree(const jni_context *c, const bigip_observation *observation) {
+    const bigip_classification marker = bigip_observation_classification(observation);
+    if (marker.kind == BIGIP_CLASSIFICATION_UNKNOWN || !frame(c)) return NULL;
+    jobjectArray tree = objects(c, 4);
+    put(c, tree, 0, box(c, marker.kind));
+    put(c, tree, 1, text(c, marker.field));
+    put(c, tree, 2, text(c, marker.source));
+    if (marker.has_revision)
+        put(c, tree, 3, box(c, (int64_t)marker.revision));
+    return keep(c, tree);
+}
+
 /* Object[]{key, source, Long presence, Long revision or null, Object[] fields, Object[] parts,
- * Object[] sources}. */
+ * Object[] sources, Object[] classification or null}. */
 jobject observation_tree(const jni_context *c, const bigip_observation *observation) {
     if (observation == NULL || !frame(c)) return NULL;
-    jobjectArray tree = objects(c, 7);
+    jobjectArray tree = objects(c, 8);
     put(c, tree, 0, key_tree(c, bigip_observation_key(observation)));
     put(c, tree, 1, text(c, bigip_observation_source(observation)));
     put(c, tree, 2, box(c, bigip_observation_presence(observation)));
@@ -69,6 +81,7 @@ jobject observation_tree(const jni_context *c, const bigip_observation *observat
     for (size_t i = 0; i < part_count && !failed(c); ++i) put(c, parts, i, part_tree(c, observation, i));
     put(c, tree, 5, parts);
     put(c, tree, 6, sources_tree(c, observation));
+    put(c, tree, 7, classification_tree(c, observation));
     return keep(c, tree);
 }
 

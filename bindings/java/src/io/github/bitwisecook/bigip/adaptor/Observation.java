@@ -25,22 +25,43 @@ import java.util.OptionalLong;
  *     driver of {@code source} does not give it
  * @param differences each field that another driver gives with a different value: the driver and
  *     its value. The field keeps the value of the first driver in the order of the drivers
+ * @param classification class established by the observation, independent of the displayed fields
  */
 public record Observation(Key key, String source, Presence presence, OptionalLong revision,
                           Map<String, Field> fields, Map<String, Observation> parts,
-                          Map<String, String> sources, Map<String, List<SourceDifference.Other>> differences) {
+                          Map<String, String> sources, Map<String, List<SourceDifference.Other>> differences,
+                          ObjectClassification classification) {
     /** Keeps immutable copies that keep their order. */
     public Observation {
         Objects.requireNonNull(key, "key");
         Objects.requireNonNull(source, "source");
         Objects.requireNonNull(presence, "presence");
         Objects.requireNonNull(revision, "revision");
+        Objects.requireNonNull(classification, "classification");
         fields = Collections.unmodifiableMap(new LinkedHashMap<>(fields));
         parts = Collections.unmodifiableMap(new LinkedHashMap<>(parts));
         sources = Collections.unmodifiableMap(new LinkedHashMap<>(sources));
         var copy = new LinkedHashMap<String, List<SourceDifference.Other>>();
         differences.forEach((name, others) -> copy.put(name, List.copyOf(others)));
         differences = Collections.unmodifiableMap(copy);
+    }
+
+    /**
+     * Creates an observation without classification evidence.
+     *
+     * @param key object key
+     * @param source observation source
+     * @param presence whether the object exists
+     * @param revision unsigned revision, if supplied
+     * @param fields observed fields
+     * @param parts observed parts
+     * @param sources sources of individual fields
+     * @param differences disagreements between sources
+     */
+    public Observation(Key key, String source, Presence presence, OptionalLong revision,
+                       Map<String, Field> fields, Map<String, Observation> parts,
+                       Map<String, String> sources, Map<String, List<SourceDifference.Other>> differences) {
+        this(key, source, presence, revision, fields, parts, sources, differences, ObjectClassification.Unknown.INSTANCE);
     }
 
     /**

@@ -6715,6 +6715,18 @@ source = "bindings/tcl/model/kinds.tcl"
 fixture = "bindings/tcl/tests/driver/test-raw.tcl"
 manual = "docs/design/api/adaptor.html#identify-system-objects"
 
+[parity_contract.bindings.java]
+symbol = "Observation.classification"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/Observation.java"
+fixture = "bindings/java/test/adaptor/ClassificationTest.java"
+manual = "docs/design/api/adaptor.html#identify-system-objects"
+
+[parity_contract.bindings.kotlin]
+symbol = "Observation.objectClassification"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/ObjectClassification.kt"
+fixture = "bindings/kotlin/test/adaptor/ClassificationTest.kt"
+manual = "docs/design/api/adaptor.html#identify-system-objects"
+
 [parity_contract.bindings.wasm]
 symbol = "ObservedObject.classification"
 source = "bindings/wasm/src/front.rs"

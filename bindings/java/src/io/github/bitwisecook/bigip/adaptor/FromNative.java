@@ -50,6 +50,18 @@ final class FromNative {
             Optional.ofNullable(value(field[2])));
     }
 
+    private static ObjectClassification classification(Object tree) {
+        if (tree == null) return ObjectClassification.Unknown.INSTANCE;
+        var marker = (Object[]) tree;
+        var kind = switch ((int) number(marker[0])) {
+            case 1 -> ObjectClassification.Kind.SYSTEM;
+            case 2 -> ObjectClassification.Kind.USER;
+            default -> throw new IllegalStateException("Invalid native object classification");
+        };
+        var revision = marker[3] == null ? OptionalLong.empty() : OptionalLong.of(number(marker[3]));
+        return new ObjectClassification.Known(kind, text(marker[1]), text(marker[2]), revision);
+    }
+
     /**
      * Reads an observation. {@code others} gives, by key and then by field, the value of each other
      * driver of the device.
@@ -76,7 +88,7 @@ final class FromNative {
         return new Observation(key, text(parts[1]),
             presence > 0 ? Presence.PRESENT : presence == 0 ? Presence.ABSENT : Presence.UNKNOWN,
             parts[3] == null ? OptionalLong.empty() : OptionalLong.of(number(parts[3])), fields, pieces,
-            sources, others.getOrDefault(key, Map.of()));
+            sources, others.getOrDefault(key, Map.of()), classification(parts.length > 7 ? parts[7] : null));
     }
 
     static View view(Object tree) {

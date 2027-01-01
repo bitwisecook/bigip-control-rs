@@ -185,7 +185,10 @@ Python exposes an immutable `ObjectClassification` on
 with a string kind and optional marker provenance. Tcl returns the
 classification as a dictionary from `$object classification` and on each
 observation, including inventory rows. Use
-`dict get $observation classification kind` for the decision.
+`dict get $observation classification kind` for the decision. Java's
+`Observation.classification()` returns a typed result with optional marker
+revision. Kotlin's `Observation.objectClassification` extension exposes sealed
+`System`, `User`, and `Unknown` variants and retains revisions as `ULong?`.
 In Node.js, the async and sync `ObservedObject.classification` values
 use the same discriminated union, with exact `bigint` revisions in known
 classifications and decimal strings in JSON.
