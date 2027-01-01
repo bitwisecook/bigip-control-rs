@@ -8,53 +8,67 @@ A link must name a file that exists, and an anchor must name a heading of that
 file, with the slugs that GitHub makes. Links to other hosts are not checked, and
 text in code is not a link.
 
+The Markdown parser is `markdown-it-py`, only for this tool:
+pip install markdown-it-py==4.4.0
+
 Usage: python3 tools/check-links.py [paths...]
 """
 
 from __future__ import annotations
 
-import re
 import subprocess
 import sys
+from functools import cache
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parent.parent
-LINK = re.compile(r"(?<!!)\[(?:[^\]\[]|\[[^\]]*\])*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
-CODE = re.compile(r"(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)")
-HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
-FENCE = re.compile(r"^\s*(```|~~~)")
-ANCHOR_TAG = re.compile(r"<a\s+(?:name|id)=\"([^\"]+)\"")
+PARSER = MarkdownIt("commonmark").enable("table")
 
 
 def slug(text: str) -> str:
-    text = re.sub(r"`([^`]*)`", r"\1", text)
-    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
-    text = text.strip().lower()
-    text = re.sub(r"[^\w\- ]", "", text)
-    return text.replace(" ", "-")
+    return "".join(
+        "-" if c == " " else c for c in text.strip().lower() if c.isalnum() or c in "_- "
+    )
 
 
-def anchors(path: Path, cache: dict[Path, set[str]]) -> set[str]:
-    if path in cache:
-        return cache[path]
-    found: set[str] = set()
+class Anchors(HTMLParser):
+    """The names and the IDs of the HTML tags of a page."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.found: set[str] = set()
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.found.update(v for k, v in attrs if v and (k == "id" or (tag == "a" and k == "name")))
+
+
+@cache
+def parsed(path: Path) -> tuple[list[tuple[int, str]], set[str]]:
+    """The links of a page with their line, and its anchors."""
+    links: list[tuple[int, str]] = []
+    html = Anchors()
     counts: dict[str, int] = {}
-    fenced = False
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if FENCE.match(line):
-            fenced = not fenced
-            continue
-        if fenced:
-            continue
-        found.update(ANCHOR_TAG.findall(line))
-        match = HEADING.match(line)
-        if match:
-            base = slug(match.group(2))
+    heading = False
+    for block in PARSER.parse(path.read_text(encoding="utf-8")):
+        if block.type == "html_block":
+            html.feed(block.content)
+        for token in block.children or ():
+            if token.type == "link_open":
+                links.append(((block.map or [0])[0] + 1, str(token.attrs["href"])))
+            elif token.type == "html_inline":
+                html.feed(token.content)
+        if heading:
+            text = (t.content for t in block.children or () if t.type in ("text", "code_inline"))
+            base = slug("".join(text))
             number = counts.get(base, 0)
             counts[base] = number + 1
-            found.add(base if number == 0 else f"{base}-{number}")
-    cache[path] = found
-    return found
+            html.found.add(base if number == 0 else f"{base}-{number}")
+        heading = block.type == "heading_open"
+    return links, html.found
 
 
 def files(paths: list[str]) -> list[Path]:
@@ -71,34 +85,24 @@ def files(paths: list[str]) -> list[Path]:
 
 
 def main() -> int:
-    cache: dict[Path, set[str]] = {}
     errors = 0
     checked = 0
     for source in files(sys.argv[1:]):
-        fenced = False
-        for number, line in enumerate(source.read_text(encoding="utf-8").splitlines(), 1):
-            if FENCE.match(line):
-                fenced = not fenced
+        for number, target in parsed(source)[0]:
+            url = urlsplit(target)
+            # The manual build checks the pages of a generated manual.
+            if url.scheme or url.netloc or url.path.endswith(".html"):
                 continue
-            if fenced:
-                continue
-            for target in LINK.findall(CODE.sub("`code`", line)):
-                if re.match(r"^[a-z][a-z0-9+.-]*:", target) or target.startswith("//"):
-                    continue
-                path_part, _, anchor = target.partition("#")
-                if path_part.endswith(".html"):
-                    # A page of a generated manual; the manual build checks it.
-                    continue
-                checked += 1
-                resolved = (source.parent / path_part).resolve() if path_part else source
-                where = f"{source.relative_to(ROOT)}:{number}"
-                if not resolved.exists():
-                    print(f"{where}: no file {path_part}")
-                    errors += 1
-                    continue
-                if anchor and resolved.suffix == ".md" and anchor not in anchors(resolved, cache):
-                    print(f"{where}: no heading #{anchor} in {resolved.relative_to(ROOT)}")
-                    errors += 1
+            checked += 1
+            path, anchor = unquote(url.path), unquote(url.fragment)
+            resolved = (source.parent / path).resolve() if path else source
+            where = f"{source.relative_to(ROOT)}:{number}"
+            if not resolved.exists():
+                print(f"{where}: no file {path}")
+                errors += 1
+            elif anchor and resolved.suffix == ".md" and anchor not in parsed(resolved)[1]:
+                print(f"{where}: no heading #{anchor} in {resolved.relative_to(ROOT)}")
+                errors += 1
     print(f"{checked} links, {errors} broken")
     return 1 if errors else 0
 

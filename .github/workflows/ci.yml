@@ -68,7 +68,12 @@ jobs:
       - run: cargo fmt --all --check
       - run: python3 tools/check-layers.py
       - run: python3 tools/check-errors.py
-      - run: python3 tools/check-links.py
+      - name: Check the links of the Markdown files
+        run: |
+          python3 -m venv "$RUNNER_TEMP/links"
+          "$RUNNER_TEMP/links/bin/pip" install markdown-it-py==4.4.0
+          "$RUNNER_TEMP/links/bin/python" tools/tests/test_check_links.py
+          "$RUNNER_TEMP/links/bin/python" tools/check-links.py
       - run: mbx clippy --locked --workspace --all-features --all-targets -- -D warnings
       - run: mbx test --locked --workspace --all-features
       - run: tools/test-overlay-fixtures.sh
