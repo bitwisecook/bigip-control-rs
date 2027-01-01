@@ -12,6 +12,14 @@ A reader should be independently useful with an injected client, call and typed 
 
 ## Minimum public surface
 
+### First qualification milestone
+
+Start with contract, substitution and replay parity in the bindings. For a first reference host, qualify a small Rust path for supplied inventory, named associations, pinned shared content, address inspection and one membership source. Run a second, independent reader in Python behind the same binding contract. Give it identical visibility and fixture inputs. Check equal domain results and exclusions with distinct implementation provenance. Reopen an interrupted Rust-originated reservation from a Python host using the original journal key and a compatible inspector. Require zero duplicate sends. Reverse the language direction with the same wire fixtures.
+
+This pilot measures cost and proves portability. The delivery goal remains independent stock provider implementations in each binding language. Expand by operation with explicit maintainers and conformance evidence. Label a language that can replay a receipt separately from one with a qualified native provider. A hosted client counts only for the capability it actually implements.
+
+### Required operations
+
 | Capability | Each language exposes |
 |---|---|
 | Use | Construct one stock provider with typed settings and an injected client or approved client factory. Call a supported operation directly |

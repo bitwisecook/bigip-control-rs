@@ -11,7 +11,7 @@ A definition answers what is required. An assignment says where and under which 
 | Workload | Complete application contract, services, dependencies, acceptable behaviour and publication needs | Placement, traffic paths, sources, name and ownership rules, qualified mechanisms | Logical services projected into one or more authority plans |
 | Shared resource | Versioned reusable values, artefacts or independently deployed resources, intended consumers and exports | Target selection, local representation, publication and verification policy | Typed values or installed projections with scoped evidence |
 | Native onboarding | Desired baseline capabilities, parameters, scoped settings and readiness conditions | Physical identities, selected devices, ports, networks, addresses, peers, platform policy and bootstrap access | Per-member and group plans, then observed eligibility |
-| Estate | Inventory references, topology, provider routing, authority and operating policy | Actual facts, applicable assignments and previous bindings | A pinned, indexed snapshot plus its gaps |
+| Estate | Inventory selectors, topology, provider routing, authority and operating policy | Actual facts, applicable assignments and previous bindings | A scoped view combining the published design with independently versioned observations and placement claims |
 
 An estate may be a program producing items, a serialised definition, or a mixture. The proposed YAML is one authoring form. It does not replace the [estate text helper](../estate-definition.md#text). A program and a data file that produce the same validated values have the same meaning. A file cannot select executable code by path or import a module.
 
@@ -31,7 +31,7 @@ Assignment {
 Pin = {kind, id, revision, domain?, partition?}
 Parameter = {type, required, default?, allowed?, overrideBy?}
 Requirement = {contract, purpose, operations, constraints?, when?, scopeFrom?}
-Import = {pin, export, as: value | borrow | derive, representation?}
+Import = {pin, export, as: value | borrow | derive, representation?, selection?}
 Export = {type, from, scope, consumers?, evidence?}
 ```
 
@@ -104,7 +104,9 @@ A value import needs content integrity and access permission. An installed impor
 5. The consumer changes its pin under its own review. Preserve old edges through doubt and rollback. Deleting the consumer does not delete the provider.
 6. Transition `Active → Retiring` under the same exclusion used to attach. Block new edges. Recheck all live, pending, retained and external references. A gap blocks deletion. Verify absence before `Retired`. A cancelled retirement reopens with a new epoch.
 
-For example, publishing Shop WAF revision 13 has no automatic effect on revision 12 consumers. The host can query affected assignments, plan revision 13 installations, migrate consumers site by site and request retirement of 12. A retained T2 rollback remains a consumer.
+For example, publishing Shop WAF definition 13 has no automatic effect on definition 12 consumers. The host can query affected assignments, plan installations, migrate consumers site by site and request retirement. A retained T2 rollback remains a consumer.
+
+Keep the [definition revision, projection revision and verification evidence](shared-releases.md) separate. Installed imports select an exact projection by default. Explicit tracking is permitted only under a named transition policy. The pin on the import identifies the definition. Its resolved binding additionally stores the exact installation identity for each target, including the preceding release through migration.
 
 An editor may offer a floating selection such as “follow the production channel”. Resolve the channel under the caller's grant to an exact pin and content digest during authoring or preparation. Preserve the selection alongside its resolution. All admitted plans, retries and recovery use the frozen resolution. A channel move can trigger a new candidate through the host. A withdrawn release prevents new uses according to its policy. Retain the old evidence and an explicit safe recovery path.
 
@@ -180,6 +182,8 @@ Some customers already publish named definitions with ordered inheritance and wh
 Allow a later value to win only for a path declared replaceable by this mode. Record each discarded value and its origin in the redacted trace. Structured fields and lists replace as a unit unless a different typed operation is explicitly selected. This mode cannot turn a borrowed reference into an owned object, displace a mandatory security rule or bypass a conflict with another assignment.
 
 ## Estate body
+
+The following sections describe information used when binding an estate. Publish the design separately from discovered facts and secured claims. A static file can package the three for convenience. They retain independent identities and lifetimes in the [scoped input vector](admission.md#scoped-input-vector). The [routed example](examples/four-tier.yaml) and [separate inventory and claims](examples/four-tier-snapshot.yaml) illustrate that split.
 
 | Section | Contents and checks |
 |---|---|

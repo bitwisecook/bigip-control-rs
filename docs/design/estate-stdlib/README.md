@@ -1,12 +1,24 @@
 # Estate standard library and portable definitions
 
-**Design for review · draft 1 · no implementation or release commitment**
+**Design for review · draft 2 · no implementation or release commitment**
 
 A workload describes one running application. A native onboarding definition describes what a device or group must be able to do. A shared definition describes something other owners can use. **Each is portable. The estate gives each one its meaning on particular equipment.** The same planning interfaces apply to all three.
 
 **BIG-IP is the only initial device target.** The common model leaves room for other network devices. Switches, routers and firewalls contribute observed path constraints in this design. Their configuration stays with the external owner.
 
 An operator should be able to answer five questions before allowing a change. What requested this? Which system has authority to answer? Which values are already ours? What will be written, by whom and where? If the process disappears after a write, how will another process find out what happened?
+
+## What changed in draft 2
+
+The proposed first milestone is a read-only, hand-managed pair. Agree on the planning, evidence and execution contracts before expanding the provider matrix. The [five implementation gates](review.md#implementation-gates) describe what would count as evidence. None is claimed complete here.
+
+| Design decision | Worked test |
+|---|---|
+| [Replace placement and delivery independently](admission.md) | A new broker can deliver the same work to another permitted agent. A different target requires a new placement decision |
+| [Share continuity accounting across controllers](continuity.md) | Maintenance and pool replacement affect different native keys but cannot both remove the last spare path |
+| [Version shared projections independently](shared-releases.md) | Renew a leaf across two sites, retain the previous attachment and hold a site still serving the wrong leaf |
+| [Prove the complete traffic path](examples/four-tier.md) | The same Shop workload can use an HA pair or an estate with separate T3 SNAT pairs, priority failover and observed return hops |
+| [Enforce scoped reads and replay](inventory.md#scoped-views-and-links) | A changed grant invalidates both the visible snapshot and its stream position |
 
 ## Start here
 
@@ -18,7 +30,7 @@ An operator should be able to answer five questions before allowing a change. Wh
 | What can a user define, compose and override? | [Definitions and composition](definitions.md) |
 | What belongs in the common network model and what belongs to BIG-IP? | [Device boundary](device-boundary.md) |
 | What does an application or platform team actually write? | [Shop examples and expected plans](shop.md) and [input documents](examples/README.md) |
-| What does each member receive, including the idle peers? | [All nine selections by physical device](examples/device-views.md) |
+| What does each member receive, including the idle peers? | [Original nine selections](examples/device-views.md) and [three further selections with separate T3](examples/four-tier.md#physical-device-results) |
 | How would I adapt an integration for my environment? | [Provider recipe cards](examples/provider-recipes.md) |
 | What operations can any definition request? | [Interfaces, records and extensions](interfaces.md) |
 | Which fields must providers accept and return? | [Domain records and source selectors](records.md) |
@@ -74,7 +86,7 @@ Every arrow across an authority boundary carries a typed request, a scoped answe
 | Pure planning with explicit preparation stages | Read-only previews have no hidden reservations. Unknown values that change a write produce a subsequent exact plan. There is no mutable approved template. |
 | Immutable references and explicit ownership | A policy owner can release a policy independently. A dependent plan can wait for it and verify it. It cannot silently install, patch or delete it. |
 | Customer-defined IDs, bindings and rules | IDs can come from an existing service. Human aliases, native names, physical identity and control rights remain independently verifiable. |
-| Independent provider implementations in every binding language | Each language has usable functions, its own provider logic, tests and editable examples. Shared schemas, fixtures and planner validation keep them compatible. |
+| Independent provider implementations in every binding language | Keep the delivery goal. First prove portable contracts, one replaceable implementation and cross-language recovery. Qualify additional implementations in stages against the same fixtures. |
 | External scheduling | The SDK returns dependencies, evidence expiry, outstanding work and suggested wake conditions. The user decides when to run again. |
 
 ## Fit with this repository

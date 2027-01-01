@@ -94,11 +94,15 @@ These are contract families. A user implements the subset they advertise. The co
 | R | `inventory.snapshot / query / edges` | Scope and freshness, then predicate and projection or bounded traversal → snapshot, typed items and relationships |
 | R | `inventory.affected / changes_since` | Previous snapshot and changed identities or predicate domains → affected assignments, deltas or gap |
 | R | `inventory.get / coverage` | Exact qualified object key or bounded domain, snapshot and facets → row, evidence of absence or explicit gap. See [inventory contracts](inventory.md) |
+| R | `views.start / page / resolve_link / resume` | [Authorised view](inventory.md#scoped-views-and-links), purpose, pin and cursor → scoped rows, evidence and replay position or invalidation. The host owns live subscriptions |
 | E | `inventory.stage / publish / discard` | Producer grant, generation, manifest and conditions → staging or visibility receipt. Optional host-owned publication interface |
 | R | `vendor.coverage / list / get / describe / affected` | Product scope, versioned reference and requested information → coverage, entries, explanation or dependent uses |
 | P | `vendor.resolve / match / effective / compare` | Pinned [vendor entries](vendor-catalogue.md), target facts and constraints → compatible selections, observed matches, inheritance trace or differences |
 | R | `catalogue.get / consumers` | Pin and export, or projection and epoch → immutable definition or graph of live, pending and retained users |
 | P | `catalogue.project` | Definition, representation, target facts and pack → native projection, digest and obligations |
+| R | `projections.resolve` | [Exact pin or tracking policy](shared-releases.md), target and consumer → exact installed revision, epoch, proof or gap |
+| P | `projections.compare / verify` | Immutable projection pins, scoped evidence, consumers and policy → impact, proof requirements or attestation |
+| E | `projections.promote` | Verified owner release, expected head and consumer version, decision → conditional publication receipt |
 | E | `catalogue.publish / begin_retire / finish_retire` | Pin, content or proof, expected lifecycle version → new owner-controlled state |
 | E | `relationships.attach / detach` | Consumer, target, epoch, expected edge version and evidence → conditional edge receipt |
 | R | `artefacts.describe / open` | Immutable content pin, media type, limits and grant → metadata or protected stream verified by digest |
@@ -146,8 +150,12 @@ IPAM is the address profile of `capacity`. Preserve an ergonomic `ipam` facade o
 | E | `deployment.apply / compensate` | Approved device unit or delegated bundle, baseline and scope → existing qualified worker receipt |
 | E | `projection.write / remove` | Authorised source record, owned paths, prior revision and origin → conditional external update and readback |
 | P | `policy.evaluate / placement.rank / compose.bind / compose.overlay` | Typed input records and policy revision → decision, explanation, dependencies and effective values |
+| P | `capability.evaluate / placement.propose` | Typed candidate inputs and constraints → support or proposed cohort. Host draws enter as recorded inputs subject to [validation](admission.md) |
+| P | `delivery.route` | Opaque work reference and permitted dispatch keys → route hint. Host dispatch occurs only on committed work |
+| P | `continuity.affected / evaluate / recheck` | Footprint, complete affected graph, current charges, scenarios and obligations → [continuity decision](continuity.md) |
+| E | `continuity.claim / settle` | Conditional service transition with expected versions, charges and proofs → ledger receipt. Host-only operation, normally inside the common store commit |
 
-The host supplies approval, plan storage, input acceptance, work delivery, clock, evidence custody and telemetry through the existing ports. These are separate from functions a workload may invoke. A deployment cannot authorise itself, forge a clock, mark its own probe passed or direct a write through a read contract.
+The host supplies approval (`assignment.authorise`), plan storage, input acceptance, work delivery, clock, evidence custody and telemetry through the existing ports. These are separate from functions a workload may invoke. A deployment cannot authorise itself, forge a clock, mark its own probe passed or direct a write through a read contract. Route hints, continuity reservations, scope enforcement, verified joins, exact comparisons and writer permits belong to the planner or host boundary. A user rule cannot weaken them.
 
 ## Adding an operation
 

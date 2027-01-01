@@ -105,8 +105,4 @@ An engine that owns a tenant or application can own generated objects transitive
 
 ## Suggested order for a future implementation review
 
-1. **Read and explain.** Freeze schemas for questions, answers, origins, effective fields and coverage. Replay static, archived and remote evidence across languages. Verify that missing data cannot authorise a write.
-2. **Compile one complete path.** Resolve the simple website, shared HTTP profile and baseline in the pair. Compare to an equivalent hand-authored native projection and require traceability in both directions.
-3. **Prove durable preparation.** Exercise the last-address race, lost reply, new process, reissue and release, plus external parent and child IDs. Keep uncertain effects visible across host failover.
-4. **Prove composition at scale.** Add GTM, multiple T2 contributors, independent shared releases, internal services, mixed builds and selective invalidation. Qualify per capability, target and execution mechanism.
-5. **Qualify each stock provider in every language.** Run the same positive, negative, restart and delivery tests against independent implementations. Publish a support matrix at operation granularity. These are review milestones, with no implementation or vendor support claims in this proposal.
+Use the [five implementation gates](review.md#implementation-gates) for the SDK and reference host together. Begin with scoped reads on a pair, then prove native effects and durable allocation, the four-tier transition, controlled concurrency at scale and native coexistence with a tenant engine. Run the [binding pilot](bindings.md#first-qualification-milestone) through this sequence. Broaden stock integrations only after the stable contracts have survived actual recovery tests. Publish the evidence per operation and language.

@@ -2,6 +2,8 @@
 
 [Inputs](README.md) · [Expected counts and changes](../shop.md) · [Native object mapping](../integration.md#a-concrete-expansion)
 
+This page covers the first three estates. See the [fourth estate](four-tier.md) for a separate T3 SNAT layer. Its ingress restrictions, source translations and return path differ from those below.
+
 Choose the estate, a physical row and the workload revision. Read the member settings, then the named blocks in that column. The blocks contain the effective **managed intent** for these fixtures. Sharing a block between rows means the intended values are the same in that scope. There is no implicit default application on other devices. The planner must also report unobserved, unsupported and borrowed items as such.
 
 This is a review of proposed results. A loadable configuration additionally requires the target build and schema, real policy content, cryptographic material, expected existing objects and state, and an authorised writer. Nothing here reconstructs an appliance's unmanaged configuration or asserts a successful live deployment.

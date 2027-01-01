@@ -52,6 +52,8 @@ Hardware, software build, provisioned features, privileges and available observa
 | `observe / submit / inspect` | Scoped projection or permitted step → observation or attributable receipt | Use the existing adaptor and execution contracts |
 | `verify` | Expectations, evidence, coverage and scope → satisfied facets, output proposals or gaps | Preserve uncertainty when device state cannot be proved |
 
+Every projection and preparation must emit the [checked write footprint and verification obligations](admission.md#exact-footprints-and-observable-results), including generated objects, changes to shared attachments, domain replacement, apply, sync and save effects. The planner checks containment, direct and indirect ownership, and continuity before admission. An uncertain narrow footprint requires an authorised broader boundary or a refusal.
+
 These are responsibilities. Pure expansion and comparison belong in the relevant planner and pack. I/O stays in the adaptor and worker. Registration in a language cannot bypass a sealed submit permit. The initial implementation can use the existing BIG-IP types directly behind this boundary. A cross-vendor object database, common CLI language and separate network runtime are outside this proposal.
 
 ## A portability test for the design

@@ -80,3 +80,28 @@ An engineer asks why Shop's HTTP profile behaves differently at West.
 5. After correction a new generation satisfies the exact obligations. The approval identifies the new observations and material projection. Replaying the historical explanation continues to select the original pin.
 
 Test this with a one-file provider and two independent remote readers. Interleave a cancelled writer, stale publisher, duplicate commit, failed point index, repeated file path, expired page, cross-device lookup, filtered empty result, changed grants and a decoder upgrade. Check that offline browsing, historical comparison and qualification for change give distinct, explainable answers.
+
+## Scoped views and links
+
+Use the same qualified identities for investigation, editing, deployment review and audit. A view is an authorised projection of evidence. A row is useful even when there is no managed deployment. Preserve contrary evidence and a reason for every unresolved relationship.
+
+```text
+ViewRequest = (principal, purpose, permittedScope, viewKind, selector,
+               projection, snapshotPin?, order, limit, cursor?)
+ViewStart = (viewId, scopeDigest, accessEpoch, snapshotPin, replayPosition,
+             rows, coverage, cursor?, expiry)
+RowLink = (resourceType, qualifiedIdentity, incarnation, facet,
+           revisionOrSnapshot?, relation?, evidenceRef?)
+ViewDelta = (viewId, accessEpoch, predecessor, position,
+             affectedKeys, changes, coverage, invalidations)
+```
+
+1. **Constrain before computing.** Resolve tenant, object and field visibility inside the source query. Apply those constraints before joins, ranking, counts, facets, reverse-edge expansion, search suggestions or materialisation. Authorise both ends of a disclosed edge. Never obtain a global total and subtract hidden rows for display. Partition caches by effective visibility and policy epoch.
+2. **Link by identity.** Allow navigation from a native object to its physical incarnation, authority, estate revision, possible workload, deployment receipt and exact shared projection when authorised. A copied link carries no bearer grant. Resolve the requested facet under a fresh access check on every open. A replacement using the same display name never becomes the destination of a historical link.
+3. **Start a consistent view.** The host returns a pinned result and a replay position from one consistent cut, or a gap requiring a restart. Read subsequent pages against that cut. If supporting live updates, buffer authorised changes after the cut and apply them in order. Discard exact duplicates. A gap requires an explicitly bounded rescan. Revalidate each subscription on open, resume, delivery and grant change.
+4. **Invalidate both halves.** On an access change invalidate the snapshot, pagination and replay position together. Stop delivery, drop queued data for the former view, evict inaccessible local rows and obtain a new scoped view. On reconnect verify the cursor and authenticated principal before resuming. No stream processing runs inside the SDK between invocations.
+5. **Keep safety and disclosure independent.** A delegated worker can evaluate a wider precondition under its own grant. Return a scoped verdict with an opaque proof reference and a safe reason. If another tenant consumes the same resource, an operator might see only “shared precondition unsatisfied”. No hidden identity, count, ranking change or privileged row is returned. A caller's filtered graph can never prove a resource unused.
+
+Show planned placement, recorded deployment, current running configuration, saved configuration and independently observed service as separate facets. For a hand-managed pair an external metadata reader might associate a virtual with Shop while a name recogniser suggests a different workload. Present the dated results, matching method, strength and disagreement. Support investigation without an ownership claim. Require explicit reconciliation and adoption before management.
+
+A dashboard can receive every permitted health sample. Only a change to an actual dependency, predicate or material selection enters the [input vector](admission.md#scoped-input-vector). Preserve invalidation of negative queries and predicate matches. An added backend can be relevant even though it has no existing graph edge.

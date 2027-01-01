@@ -22,6 +22,8 @@ The [shared policy value](examples/policy.yaml) contains the default provider ca
 
 ## The nine expected combinations
 
+The original matrix below covers the three estates in `estates.yaml`. A [fourth estate](examples/four-tier.md#what-changes-by-workload) adds three comparisons using the very same workload pins. It keeps backend SNAT on static T3 pairs and requires per-path failover and reverse-flow evidence. Do not copy the automap settings below into that topology.
+
 Count one listener per logical native destination on each configuration authority, once for a synchronised pair. Count distinct managed address slots per site. The fixed T2 self addresses belong to onboarding. These counts exclude DNS listeners, monitors, profile dependencies, any implementation-specific helper objects and the external services.
 
 | Workload | Estate | Public edge listeners | T2 listeners | Private listeners | Address slots | Public answers |

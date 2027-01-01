@@ -11,6 +11,8 @@ Read these as data examples for design review. The proposed `estate.design/v1` d
 | [onboarding.yaml](onboarding.yaml) | One portable baseline for all three estates |
 | [policy.yaml](policy.yaml) | A shared typed value imported by the estates. Contains common purpose mappings, provider profiles and operating policy |
 | [estates.yaml](estates.yaml) | Pair, site with GTM and two-site global. Each supplies its devices, authority domains, placement and publication decisions |
+| [four-tier.yaml](four-tier.yaml) | Additional two-site estate design and assignment using the same Shop definition. T3 alone supplies backend SNAT |
+| [four-tier-snapshot.yaml](four-tier-snapshot.yaml) | Independently versioned observation set and example claims for the [routed estate](four-tier.md). Includes a spare T2 per site and four static T3 pairs |
 | [observations.yaml](observations.yaml) | Compact synthetic inventory and provider results. Only the sites selected by the estate enter a run |
 | [assignment.yaml](assignment.yaml) | The AWS Shop revision assigned to the single GTM site. Change the two pins and scope to explore the matrix in a separate fixture deployment |
 

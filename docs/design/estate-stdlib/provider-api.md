@@ -36,6 +36,8 @@ A provider emits typed **facts or effects**. It cannot change a different object
 
 ## Small domain interfaces
 
+The customer can also implement [capability evaluation, placement selection and delivery routing](admission.md). The common validator checks every proposed target. Evidence joins, material comparisons, ownership and execution admission stay invariant across replacements.
+
 The right column lists the smallest useful operation set for the stated use. Optional capabilities are negotiated separately. Method names are local views of the operation IDs in the [inventory](interfaces.md#public-operation-inventory).
 
 | A customer wants to supply | Public interface | Minimum implementation |

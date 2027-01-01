@@ -5,8 +5,8 @@
 ## The caller's view
 
 ```text
-PlanningInput = (assignment, definitionPins, estateSnapshot, priorBindings,
-                 facts, policy, packVersions, suppliedTime, budget)
+PlanningInput = (assignment, definitionPins, estateDesign, observationSet,
+                 claimSet, priorBindings, policy, packVersions, suppliedTime, budget)
 plan(input) → NeedsInputs | NeedsDependency | Preparation | Candidate | Blocked
 resume(continuation, acceptedAnswers, verifiedOutputs, suppliedTime) → same choices
 preview(candidate, observations) → Preview
@@ -30,18 +30,20 @@ These are the proposed high-level views of [intent planning](../api/intent.md), 
 
 A read-only tool can collect all reachable requirements and show a partial preview without a worker, journal or provider write grant. Mark unresolved values and their downstream effects as conditional. Do not assign illustrative addresses to the executable plan.
 
+Compile the [scoped input vector](admission.md#scoped-input-vector) from these separate inputs. Keep each selection rule and the relevant population boundary, prior binding generations, shared projection pins and complete authority membership. The authoring, preparation and exact approval views expose different permitted decisions. An externally supplied placement, manifest or decision must pass the same checks as a built-in one.
+
 ## Compilation passes
 
 1. **Resolve roots.** Authenticate scope. Pin assignments, imports, versioned policy, provider descriptors, module packs, source records and the accepted desired revision. Normalise identities or return explicit intake work.
 2. **Expand logical requirements.** Validate expressions, compose settings, expand bounded dimensions and build the service, dependency and publication graphs. Keep placements symbolic. Distinguish application behaviour, platform dependencies and device work. Reject cycles that have no qualified activation mechanism.
 3. **Request evidence.** Fetch the needed inventory slice, source answers, previous assignments, allocation and name bindings, ownership and current device projections. Carry coverage and unavailable candidates. Only the host performs I/O.
-4. **Consider placements.** Filter candidates by capabilities, observed readiness, paths in both directions, locality, visibility, constraints, permission, delivery, capacity and inverse requirements. Prefer valid prior placements. Apply the registered deterministic score and tie-break. Explain each rejection.
+4. **Consider placements.** Filter candidates by capabilities, observed readiness, paths in both directions, locality, visibility, constraints, permission, delivery, capacity and inverse requirements. Prefer valid prior placements. Apply the registered deterministic score and tie-break or validate a recorded external choice. Explain each rejection. [Seal selected slots](admission.md#pull-and-direct-placement) separately from the work delivery route.
 5. **Expand the selected path.** A logical listener can need several linked concrete listeners. Turn inter-authority relationships into endpoints or other declared projections. An object link requiring locality cannot become a path string on another authority. Account for all generated resources and repeat bounded placement when expansion creates new demands.
-6. **Select release stages.** For a new installation, prepare dependencies before exposure. For an update, include coexistence, drain and rollback. Validate control points, intermediate capacities, failure domains and irreversibility. A shared revision and a baseline have their own owners and approvals.
+6. **Select release stages.** For a new installation, prepare dependencies before exposure. For an update, include coexistence, drain and rollback. Validate control points, intermediate capacities, failure domains and irreversibility. A shared revision and a baseline have their own owners and approvals. Derive the [continuity obligations](continuity.md) for all affected consumers, including concurrent controllers.
 7. **Resolve reservation decisions.** Reuse bindings, record proposals or return a preparation stage. Search never performs a speculative reservation. A returned value that changes feasibility starts a new validated pass. Preserve or dispose of earlier holds explicitly.
 8. **Name and render.** Apply naming rules after selection. Derive canonical keys, claims, concrete links, pack projections, access profiles, native change units and expected values. Check collision domains, prior bindings, undeclared consumers, field ownership, engine footprints and output predicates again.
 9. **Validate and explain.** Produce a per-authority plan and a per-device view. Compare desired state with scoped evidence. Separate already satisfied, create, update, dependency, unknown, adoption, retirement and blocked outcomes. Verify effect order, exposure gates and inverses. Record rules, alternatives, evidence and source paths.
-10. **Admit, execute and observe.** Pin the exact candidate and scope. Authorise one qualified operation at a time through the existing ledger. Recheck grants, expiry, writer epoch and baselines before submission. Accept typed receipts, verify the required state and continue only through satisfied gates.
+10. **Admit, execute and observe.** Pin the exact candidate and scope. Check the [pack footprint](admission.md#exact-footprints-and-observable-results) and commit conditional availability reservations with the required native claims. Authorise one qualified operation at a time through the existing ledger. Recheck grants, expiry, writer epoch, baselines and remaining service capacity before submission. Accept typed receipts, verify the required state and continue only through satisfied gates.
 
 Bound search by deterministic counts of assignments, expansions, graph edges, fan-out and input rounds. Keep a distinct wall-clock limit for the caller. Roll back tentative accounting when rejecting a branch. Return `incomplete` when a budget runs out and `infeasible` only when all candidates in adequate coverage were considered. Never replace a live binding merely because a different unit scores higher.
 
@@ -49,7 +51,8 @@ Bound search by deterministic counts of assignments, expansions, graph edges, fa
 
 ```text
 AuthorityPlan = (authority, members, writerRule, delivery, resources,
-                 orderedUnits, claims, dependencies, gates, inverses, effects)
+                 orderedUnits, claims, dependencies, gates, inverses, effects,
+                 inputVectorRef, footprints, continuityTransitions)
 DeviceView = (physicalId, incarnation, memberLocalPlan, commonProjections,
               intendedWriterOrReceiver, requiredObservations, servingProofs)
 ResourceView = (logicalOrigins, nativeKey, management, effectiveFields,
@@ -146,6 +149,6 @@ The host retains the complete output envelopes and the evidence referenced by `p
 
 After a lost acknowledgement inspect the same attempt. After writer failover settle outstanding attempts and qualify the new writer. After a delayed result record the historical outcome even if it is ineligible for a current gate. A newly desired revision cannot erase an outstanding effect.
 
-Stop new exposure first. Inspect uncertain actions and preserve dependency edges. Reverse confirmed changes in reverse dependency order under the approved failure policy. Restore each peer's own baseline and sync again where required. Verify restoration and drain connections before retiring dependencies. An unqualified inverse, expired evidence or an external conflict yields a hold with recovery instructions. A disconnected site can allow an independent site to progress only if the latter's capacity, policy, routes and publication set do not depend on it.
+Stop new exposure first. Inspect uncertain actions and preserve dependency edges and continuity charges. [Requalify recovery against current facts](continuity.md#drain-withdrawal-and-recovery). Where the prior state is still safe and permitted, reverse confirmed changes in reverse dependency order and use each peer's applicable baseline and sync policy. Verify restoration and drain connections before retiring dependencies. A lost address, revoked identity, changed owner or unsafe inverse requires a different authorised recovery or a hold. A disconnected site can allow an independent site to progress only if the latter's capacity, policy, routes and publication set do not depend on it.
 
 The host receives outstanding operations, affected deployments, suggested observation deadlines and protected resources. Once the call returns, further work requires another explicit invocation.
