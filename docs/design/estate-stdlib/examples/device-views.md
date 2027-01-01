@@ -2,6 +2,8 @@
 
 [Inputs](README.md) · [Expected counts and changes](../shop.md) · [Native object mapping](../integration.md#a-concrete-expansion)
 
+The SDK deploys these configuration units in dependency order. A successful unit makes its dependent work eligible once the remaining inputs are bound. The live traffic checks, readiness decisions and publication holds below describe the optional controller rollout. Device-side monitors remain part of the rendered configuration.
+
 This page covers the first three estates. See the [fourth estate](four-tier.md) for a separate T3 SNAT layer. Its ingress restrictions, source translations and return path differ from those below.
 
 Choose the estate, a physical row and the workload revision. Read the member settings, then the named blocks in that column. The blocks contain the effective **managed intent** for these fixtures. Sharing a block between rows means the intended values are the same in that scope. There is no implicit default application on other devices. The planner must also report unobserved, unsupported and borrowed items as such.
@@ -86,7 +88,7 @@ For Web 3 record request ID, route, status, duration and upstream. Verify delive
 
 ### Ingress
 
-**Ingress 1** has a public TCP 443 virtual. **Ingress 2** also has an independent TCP 80 virtual. Both are restricted to VLAN 101. Keep application payloads unchanged. Borrow the verified platform SNAT pool for VLAN 108, `10.42.8.61` and `10.42.8.62` at East or `10.43.8.61` and `10.43.8.62` at West. The member-local self IPs remain separate. Use round-robin pools without persistence. T2 permits only those two translated sources in the same site. Hold if either the WAF or application needs the original client address. No TLS termination, HTTP policy, WAF or redirect at T1. Require both service-specific T2 proofs per port for initial or expanded exposure. The incident floor of one applies only to a separately admitted reduction after proven failure.
+**Ingress 1** has a public TCP 443 virtual. **Ingress 2** also has an independent TCP 80 virtual. Both are restricted to VLAN 101. Keep application payloads unchanged. Borrow the verified platform SNAT pool for VLAN 108, `10.42.8.61` and `10.42.8.62` at East or `10.43.8.61` and `10.43.8.62` at West. The member-local self IPs remain separate. Use round-robin pools without persistence. T2 permits only those two translated sources in the same site. Hold if either the WAF or application needs the original client address. No TLS termination, HTTP policy, WAF or redirect at T1. The SDK waits for the selected T2 deployments. In the managed example, the controller also requires both service-specific T2 checks per port at each site for initial or expanded exposure. The incident floor of one applies only to a separately admitted reduction after proven failure.
 
 | Site | Public destination | Pool for 443 | Additional pool for 80 |
 |---|---|---|---|
@@ -106,11 +108,11 @@ Only AWS Shop selects this block. Use one site-local VIP on VLAN 109, four disti
 | `otel.shop.internal` | `10.42.9.10:4317 → 10.42.5.11:4317, 10.42.5.12:4317` | `10.43.9.10:4317 → 10.43.5.11:4317, 10.43.5.12:4317` | Web and assets, collector readiness |
 | `logs.shop.internal` | `10.42.9.10:6514 → 10.42.6.11:6514` | `10.43.9.10:6514 → 10.43.6.11:6514` | Edge sender, TLS and log delivery |
 
-The private DNS owner publishes each A record only after its virtual server passes permitted and denied path tests, in the site-specific view with a TTL of 60 seconds. Verify resolution and use from the intended caller. No private name, port or address enters a public pool, route, redirect or wide IP.
+Each private A record becomes eligible when its own virtual server deployment succeeds and the address and site-specific view are known. Use a TTL of 60 seconds. In the managed rollout the controller tests permitted and denied paths before submitting each record, then verifies resolution and use from the intended caller. No private name, port or address enters a public pool, route, redirect or wide IP.
 
 ### DNS
 
-These are the final device views. Apply the [inside-out write order](../planning.md#inside-out-deployment). The first Shop DNS write follows verified public virtual servers, even when every address was known before deployment. An ACME validation record has a separate owner and cannot steer traffic.
+Successful public virtual server deployments satisfy the [SDK publication dependency](../planning.md#inside-out-deployment). Control Offsite can require additional service checks before the first DNS write. An ACME validation record has a separate owner and cannot steer traffic.
 
 **DNS East** has an eligible East server virtual representing `203.0.113.40:443`. **DNS Global** adds West at `198.51.100.40:443`. Each DNS authority needs its own qualified site and server references, server virtual entries, monitored A pool with the matching entries and A wide IP `shop.example.com`. The eligible set contains public addresses only. Balance eligible public answers by round robin without persistence at a TTL of 120 seconds. Use the same TTL for the external A record on the standalone pair. The 80 redirect has a separate readiness check on revisions 2 and 3. Prove delegation, desired answers, stale-answer handling and serving health before completing cutover.
 

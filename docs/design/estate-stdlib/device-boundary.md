@@ -12,9 +12,9 @@
 | Configuration authority | One device, a sync domain, a GTM domain or an engine-owned scope | Controller workspace, device-local configuration or routing instance |
 | Managed object key | Authority, kind and canonical object reference including full path and parent when applicable | Authority, kind and a typed interface, route, policy or list-entry key |
 | Address space and attachment | Route domain, VLAN, self IP, virtual address | VRF, subinterface, bridge domain, overlay segment or cloud subnet |
-| Delivery and activation | Running change, policy apply, save, ConfigSync and verified serving role | Candidate/commit, publish revision, controller task or replacement |
+| Delivery and activation | Running change, policy apply, save and ConfigSync when part of the declared unit | Candidate/commit, publish revision, controller task or replacement |
 | Traffic capability | TCP distribution, TLS termination, WAF enforcement or DNS answers | ACL enforcement, routing, switching or translation |
-| Verification | Object projection, member revision, serving listener and path evidence | Operational route, link, policy hit, reachability or configuration revision |
+| Verification | Object projection and member revision. Live traffic evidence belongs to a host | Operational route, link, policy hit, reachability or configuration revision |
 
 The planner works with logical requirements and typed projections. A device pack declares the semantics of its own native identifiers, constraints, state transitions and proof. External providers do not parse device paths.
 

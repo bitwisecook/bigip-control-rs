@@ -82,7 +82,7 @@ Take [Shop revision 1](examples/workloads.yaml) in the single-site GTM estate. T
 
 [Native tables](../../../crates/application/src/native/tables.rs) and [bridges](../../../crates/application/src/native/bridges.rs) already model specific relationships. The WAF bridge goes through an LTM policy rule and requires the appropriate web security profile, including `/Common/websecurity` for the existing path. The GTM bridge connects a pool entry through a server virtual entry. A named relationship is insufficient for either. If a target lacks a qualified representation, return a precise capability gap before scheduling any dependent work.
 
-Produce the before-image, desired owned fields, entry keys, prerequisites, proposed operation, verification, inverse or recovery boundary and reasons for each object. Produce a separate physical view per member. One group write can result in several peer verification obligations. For the pair-only estate replace the last three rows with an external record change. In the global estate move HTTP, WAF and TLS to each chosen T2 and feed [verified endpoints](planning.md#t2-selection-and-t1-pool-construction) into T1. Keep the website definition unchanged.
+Produce the before-image, desired owned fields, entry keys, prerequisites, proposed operation, verification, inverse or recovery boundary and reasons for each object. Produce a separate physical view per member. One group write can result in several peer verification obligations. For the pair-only estate replace the last three rows with an external record change. In the global estate move HTTP, WAF and TLS to each chosen T2 and feed [deployed endpoint values](planning.md#t2-selection-and-t1-pool-construction) into T1. Keep the website definition unchanged.
 
 `Plan::for_placement` accepts a rendered manifest, snapshot, placement and observations. It validates the application and supplies placement authorities. For its estate rule check an unobserved object can be treated as existing. This convention does not prove presence or absence for a change. Retain the explicit observed coverage, ownership, prerequisites and qualification checks before admission.
 
@@ -105,6 +105,19 @@ Produce the before-image, desired owned fields, entry keys, prerequisites, propo
 **Proposed journal.** Keep a conditional reverse index from stable slot and generation to source binding, journal key and external record. This can be a view of the same durable journal. Make a missing relationship recoverable through a scoped authoritative lookup where available. A new process looking up `Shop/public/East` reopens its previous reservation even if the current plan has a new run ID. It calls `check` or equivalent inspection. Each renewal, commit and release has its own command receipt and expected version while retaining the original reservation correlation. No second reservation engine is needed. Extend the [allocation tests](../../../crates/execution/tests/allocation.rs) with cross-session, missing-index and provider-version cases.
 
 ## Keep engine boundaries observable
+
+### Deployment outcomes
+
+Map native results into the [proposed deployment contract](planning.md#deployment-success-and-handover) at the boundary of the **declared unit**. These mappings illustrate the proposal. The existing engine types keep their own meaning.
+
+| Engine result | Proposed treatment |
+|---|---|
+| [Adaptor outcome](../../../crates/adaptor/src/port.rs) `Committed` with matching attempt and readback | Credit that committed work. Return success when all required effects of the unit have completed |
+| `Satisfied` | After identity, ownership and desired-state checks, reuse the deployment. Preserve that this run made no change |
+| `InDoubt`, a lost race or a refusal | Inspect uncertainty or report the conflict or failure. No successful edge from that attempt |
+| [AS3 result](../../../crates/application/src/as3/deployment.rs) | A finished task must cover every required tenant. Distinguish `Success` and `NoChange` from failure, cancellation or a task still running |
+
+The SDK reports the operation result and any material outputs. It does not convert an application test into an engine outcome. A controller that observes failed HTTPS after a successful AS3 deployment can hold the next call without replaying the tenant declaration.
 
 | Form | What the plan needs to retain |
 |---|---|

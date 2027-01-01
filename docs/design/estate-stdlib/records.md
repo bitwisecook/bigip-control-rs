@@ -57,18 +57,20 @@ Subject = (assignment, component, service, authority, incarnation,
            site?, attachment?, view?, transport?, port?)
 DependencyEdge = (producer: Subject, output, consumer: Subject,
                   beforeEffect, kind, joinKeys, origins)
-GateGroup = (edgeKind, scope, groupKey, expectedSubjects, selectionPin,
+DeploymentGroup = (edgeKind, scope, groupKey, expectedSubjects, selectionPin,
              relationshipRefs, coverage)
 DependencyProposal = (selectedPaths, requiredSubjects, edges, groups, reasons)
-CheckInput = (edge, deliveryPolicy, targetFacts, path, requiredFacets,
+
+Optional host records
+CheckInput = (edge, rolloutPolicy, targetFacts, path, requiredFacets,
               constraints, permittedEvidenceSources)
-CheckProposal = (outputs: [OutputSpec], vantage, membership, predicates,
+CheckProposal = (observations: [OutputSpec], vantage, membership, predicates,
                  requiredSourceCapabilities, reasons)
 ```
 
 In the authoring form, the name of the lookup is its key and `read` names the operation. Derive scope, projection and snapshot from the current planning question. Resolve each `from` selector to exact subject identities. Check expected cardinality **per subject**, including the subjects absent from the returned rows. Preserve explicit order for ranked alternatives. Canonicalise sets by typed identity. Carry coverage, source revision and expiry in `Reading<RelationshipSet>`.
 
-The rule may request more declared inputs through the decision envelope. Only fully bound subjects enter an executable stage. Validate the output schema against the consumer field or predicate. A group can require several producers without providing a field value. Compile the accepted result into [readiness gates and output references](planning.md#enforce-order-at-the-first-write). Include origins for each derived edge, including the field path, rule, lookup answer and applicable device constraint.
+The rule may request more declared inputs through the decision envelope. Only fully bound subjects enter an executable stage. Validate the output schema against the consumer field or predicate. A group can require several producers without providing a field value. Compile the accepted result into [deployment prerequisites and output references](planning.md#deployment-success-and-handover). The optional host records never participate in the deployment success calculation. Include origins for each derived edge, including the field path, rule, lookup answer and applicable device constraint.
 
 ## Identity and resource allocation
 

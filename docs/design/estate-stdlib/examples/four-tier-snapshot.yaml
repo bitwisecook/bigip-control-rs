@@ -102,13 +102,13 @@ sites:
     releaseGroup: public-ring
     ingressAdjacencies: [west-edge-a, west-edge-b]
 ---
-claimSet: routed-shop-claims@7
+claimSet: routed-shop-claims@8
 assignment: shop-four-tier
-assignmentRevision: "6"
+assignmentRevision: "9"
 scope: {tenant: commerce, environment: production, domain: example}
 inventory: routed-inventory@24
 policy: prior-then-spread@1
-selectionEpoch: 7
+selectionEpoch: 8
 exampleOnly: true
 placements:
   east: {web: [east-l7-1, east-l7-2], sealed: true, spare: east-l7-3, ingress: east-edge, private: east-services, dns: east-dns}

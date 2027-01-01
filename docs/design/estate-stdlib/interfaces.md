@@ -82,7 +82,7 @@ Inspection<T> = (originalOperationRef, observationRef, receipt: Receipt<T>)
 
 Use the same outcomes for an initial response, inspection and every executor. `Pending` means an identified attempt can still complete. `Applied` requires proof attributed to the effect. `Refused` records an explicit rejection. It does not resolve an earlier ambiguous send. `ProvedNoEffect` requires positive evidence that no effect occurred or can still complete. `Conflict` records incompatible evidence or an invalid precondition. `Unknown` protects the scope while attribution is missing. A provider's “absent” response on an eventually consistent lookup alone maps to `Unknown`. `Delivery` states what is known about sending, independently of the outcome.
 
-Record the provider's domain state separately, for example `Held`, `Committed` or `Released`. `Applied` means the provider operation took effect. Activation still requires its specified verification. Work identity, worker incarnation, grant, attempt, submission permit and result delivery follow the [execution protocol](../execution-contracts.md#work-identity-and-wire-protocol). A local timeout is independent of delivery certainty. A matching address alone cannot establish attribution. Each inverse, renewal, commit and release has its own effect identity and links to the original.
+Record the provider's domain state separately, for example `Held`, `Committed` or `Released`. `Applied` means the provider operation took effect. The SDK advances on successful completion of the declared deployment unit. A controller can evaluate service activation separately. Work identity, worker incarnation, grant, attempt, submission permit and result delivery follow the [execution protocol](../execution-contracts.md#work-identity-and-wire-protocol). A local timeout is independent of delivery certainty. A matching address alone cannot establish attribution. Each inverse, renewal, commit and release has its own effect identity and links to the original.
 
 ## Public operation inventory
 
@@ -98,7 +98,7 @@ These are contract families. A user implements the subset they advertise. The co
 | R | `inventory.snapshot / query / edges` | Scope and freshness, then predicate and projection or bounded traversal → snapshot, typed items and relationships |
 | R | `dependencies.lookup` | [DependencyLookup](records.md#dependency-resolution) → scoped relationship page. Optional customer reader for a relationship that an existing inventory operation cannot supply |
 | P | `dependencies.resolve` | Effective demands, permitted paths, placement and recorded answers → dependency proposal, further typed questions or refusal |
-| P | `dependencies.checks` | Edge, scoped facts and required guarantees → verification proposal, further typed questions or refusal. The planner enforces the minimum obligations |
+| P | `dependencies.checks` (host recipe) | Optional service tests from the resolved graph and a host policy. The controller consumes the recommendation outside SDK advancement |
 | R | `inventory.affected / changes_since` | Previous snapshot and changed identities or predicate domains → affected assignments, deltas or gap |
 | R | `inventory.get / coverage` | Exact qualified object key or bounded domain, snapshot and facets → row, evidence of absence or explicit gap. See [inventory contracts](inventory.md) |
 | R | `views.start / page / resolve_link / resume` | [Authorised view](inventory.md#scoped-views-and-links), purpose, pin and cursor → scoped rows, evidence and replay position or invalidation. The host owns live subscriptions |
@@ -154,12 +154,12 @@ IPAM is the address profile of `capacity`. Use the same `Hold` registration for 
 | P | `time.qualify` | Supplied samples, evidence and policy → trusted interval, remaining validity or refusal |
 | R | `device.observe / qualify` | Existing adaptor request, projection, identity and build → facets, supported mechanisms and limits |
 | R | `verify.probe / audit.compare` | Expected path or projection and scope → attributed evidence or discrepancies. Use pure comparison when observations are supplied. |
-| E | `deployment.apply / compensate` | Approved device unit or delegated bundle, baseline and scope → existing qualified worker receipt |
+| E | `deployment.apply / compensate` | Approved device unit or delegated bundle, baseline and scope → [correlated deployment outcome](planning.md#deployment-success-and-handover) and available outputs |
 | E | `projection.write / remove` | Authorised source record, owned paths, prior revision and origin → conditional external update and readback |
 | P | `policy.evaluate / placement.rank / compose.bind / compose.overlay` | Typed input records and policy revision → decision, explanation, dependencies and effective values |
 | P | `capability.evaluate / placement.propose` | Typed candidate inputs and constraints → support or proposed cohort. Host draws enter as recorded inputs subject to [validation](admission.md) |
 | P | `delivery.route` | Opaque work reference and permitted dispatch keys → route hint. Host dispatch occurs only on committed work |
-| P | `continuity.affected / evaluate / recheck` | Footprint, complete affected graph, current charges, scenarios and obligations → [continuity decision](continuity.md) |
+| P | `continuity.affected / evaluate / recheck` (host recipe) | Controller-owned capacity accounting and [rollout decision](continuity.md). No call is required to credit deployment success |
 | E | `continuity.claim / settle` | Conditional service transition with expected versions, charges and proofs → ledger receipt. Host-only operation, normally inside the common store commit |
 
 The host supplies approval (`assignment.authorise`), plan storage, input acceptance, work delivery, clock, evidence custody and telemetry through the existing ports. These are separate from functions a workload may invoke. A deployment cannot authorise itself, forge a clock, mark its own probe passed or direct a write through a read contract. Route hints, continuity reservations, scope enforcement, verified joins, exact comparisons and writer permits belong to the planner or host boundary. A user rule cannot weaken them.

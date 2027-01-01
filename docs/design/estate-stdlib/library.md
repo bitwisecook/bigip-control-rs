@@ -48,12 +48,12 @@ All pure helpers take explicit inputs. Where a helper needs information, return 
 
 ### Dependency recipes
 
-Ship two small, independently replaceable rules with fixtures in each binding. Either can use ordinary inventory and evidence providers. A user can also implement the [relationship reader](provider-api.md#small-domain-interfaces) alone and keep both rules.
+Supply the dependency rule for deployment and a separate recipe for controllers. A customer can implement just the [relationship reader](provider-api.md#small-domain-interfaces) with the stock deployment rule. Service tests are optional host integrations.
 
 | Rule | Behaviour and example |
 |---|---|
 | `std/path-dependencies@1` | Expand the selected traffic paths, actual use of shared exports, next hops, caller paths and publication targets. Join each role to the sealed placements. Emit provider-to-consumer edges and any additional estate groups. For direct exposure on a pair the listener feeds the DNS owner directly |
-| `std/service-checks@1` | Combine the delivery policy with the actual listener protocol, attachment, HA mode, allowed callers and effective security settings. A redirect needs an exact Location and status. An HTTPS application needs the selected identity, enforcement and application response. The same address can require both checks |
+| `std/service-checks@1` (host example) | Combine rollout policy, protocol, attachment, HA mode and security settings to recommend service probes. One successful device deployment can produce a redirect and HTTPS listener that the host tests separately |
 
 **Customer example.** The network team keeps release groups in an internal service. Register a reader for `dependencies.lookup` under the purpose `change-domains`. Bind the purpose to that service in the estate. In the [four-tier definition](examples/four-tier.yaml) change the `domains` lookup to the following form under a new estate revision.
 
@@ -70,27 +70,30 @@ The reader maps the site's canonical ID and incarnation to the external director
 
 ### Selecting the path and its checks by lookup
 
-A different estate offers two approved paths for the same HTTPS service. Some sites publish an LTM pair directly. Others use a separate ingress group and a pool of application devices. This fragment belongs to the estate's `spec`. Its role definitions, delivery policy import and provider grants are supplied separately. The two customer rules are examples a user can implement from scratch in any binding.
+A different estate offers two approved paths for the same HTTPS service. Some sites publish an LTM pair directly. Others use a separate ingress group and a pool of application devices. This fragment belongs to the estate's `spec`. Its role definitions, delivery policy import and provider grants are supplied separately. The first document is an estate fragment. The second is a separate controller configuration. A user can implement either rule from scratch in any binding.
 
 ```yaml
 bindings:
   site-design: network-directory
-  service-tests: monitoring-directory
 paths:
   direct: [edge, workload-http-origins]
   layered: [ingress, application, workload-http-origins]
 dependencies:
   policy: {import: delivery}
   resolve: customer/select-site-path@1
-  checks: customer/select-service-checks@2
   lookups:
     layout: {via: site-design, read: dependencies.lookup, relation: public-path, from: selected-sites, cardinality: exactly-one-per-site}
+---
+hostRollout:
+  bindings: {service-tests: monitoring-directory}
+  checks: customer/select-service-checks@2
+  lookups:
     probes: {via: service-tests, read: dependencies.lookup, relation: test-profile, from: selected-paths, cardinality: exactly-one-per-path}
 ```
 
-The first rule keys the layout query by site, space and exposure class. Its result selects an allowed path. The second query can now use that path, site and protocol to select an approved probe profile. Bind the profile's version, allowed source network, checks and signer to the gate. The profile describes which test to run. The assigned observer must return a fresh result for the actual target and revision.
+The first rule keys the layout query by site, space and exposure class. Its result selects an allowed path. After deployment planning the host can use that path, site and protocol to select an approved probe profile. The SDK does not query the monitoring directory. Bind the profile's version, allowed source network, checks and signer to the gate. The profile describes which test to run. The assigned observer must return a fresh result for the actual target and revision.
 
-| Recorded relationship answers | Derived order for the same listener |
+| Recorded relationship answers | Example controller rollout for the same listener |
 |---|---|
 | East → `direct`, East direct HTTPS → `edge-check@4` | Verify origins and shared controls, install the edge VIP, verify the pair and send an HTTPS request from the client network. Only then change that site's service DNS |
 | West → `layered`, West layered HTTPS → `handoff-and-edge@2` | Verify origins and shared controls, install on the selected application devices, prove every handoff from the ingress attachment, install ingress, verify client-side service, then qualify the destination for DNS |

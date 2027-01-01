@@ -2,6 +2,8 @@
 
 [Design index](../README.md) · [Estate](four-tier.yaml) · [Assignments](assignment.yaml) · [Observation and selection examples](four-tier-snapshot.yaml) · [Workloads](workloads.yaml) · [Continuity](../continuity.md)
 
+The device views specify what to deploy. The live path tests and failure rehearsals describe a controller's rollout policy. A [successful deployment](../planning.md#deployment-success-and-handover) satisfies the SDK dependency. Control Offsite owns the decision to wait for additional evidence.
+
 Choose `commerce/shop@3` unchanged. On the [small pair](device-views.md#pair) the same LTM group handles public HTTPS and the internal services. The [global example](device-views.md#global) uses automap for origin traffic. Here the estate requires separate, redundant egress authorities. The global projection would fail this estate's path check even if every HTTP probe passed.
 
 This is a synthetic reference case. The management addresses, prefixes, priority values, capacity figures, sync policy and observed selection are illustrative. No live evidence is bundled. The target release must support the chosen forwarding, pool, translation, return and failover behaviour in combination.
@@ -58,7 +60,7 @@ All 24 rows below are represented as 12 paired East and West identities. Prefix 
 
 Use the same [service-aware T1 checks](device-views.md#ingress) for the applicable ports. Keep the four-tier floor of two and preserve the original client source through T2. The [web](device-views.md#web) and [private](device-views.md#private) tables supply only the application fields, ports, checks, backend sockets, issued identities and caller classes. Replace their addressing, ingress and source translation instructions with this estate's rules. The two T2 listening addresses per site come from verified front-end outputs. A local self address needs qualification for the intended service. Otherwise return a requirement for a dedicated handoff VIP and preview the changed identity and paths before use.
 
-The example assumes independent site-sharded databases, one writer in each site. A single global writer requires the [remote-private variant](authoring.md#one-replicated-postgresql-database) and explicit cross-site egress and return evidence. With fixed handoff addresses, render the complete T1 and T2 candidate when selection is sealed. Use [the exact endpoint gate](../planning.md#a-fixed-address-evidence-gate) before admission of traffic, including application-aware checks of HTTPS and the redirect from ingress. Verify port lockdown and exclude management responses. A newly allocated, previously unknown handoff address requires a subsequent exact plan.
+The example assumes independent site-sharded databases, one writer in each site. A single global writer requires the [remote-private variant](authoring.md#one-replicated-postgresql-database) and explicit cross-site egress and return evidence. With fixed handoff addresses, render the complete T1 and T2 candidate when selection is sealed. Use the [deployment receipts and endpoint join](../planning.md#a-fixed-address-evidence-gate). The controller can then test HTTPS and the redirect from ingress. Verify port lockdown and exclude management responses. A newly allocated, previously unknown handoff address requires a subsequent exact plan.
 
 | Site | Public and internal destinations | T1 pool for each required port | Amber web / private gateway → backend source | Blue web / private gateway → backend source |
 |---|---|---|---|---|
@@ -75,7 +77,9 @@ F5 documents [routes through a gateway pool](https://docs.f5.com/cli/tmsh-refere
 
 The [estate rules](four-tier.yaml) select the lookup functions and the [site observations](four-tier-snapshot.yaml) supply gateway order, ingress adjacency and release group membership. The two sites share `public-ring` in this example. See [the same estate with different observations](README.md#same-estate-different-lookup) for two independent groups and an incomplete answer.
 
-Read the path diagram from client to origin for traffic. Work from origin to client for deployment. Prove the existing T3 gateways and return behaviour from qualified test paths. Prepare missing shared releases and the required private services. Verify each T2 handoff from the ingress attachment before writing anything for Shop on T1. Prove the actual routed round trip through each new T1 VIP before touching Shop on T0. Verify public answers last. The [eight-proof example](../shop.md#one-missing-proof) shows how a missing or expired result stops the release. Neither the observation of a T3 pair nor a successful config sync substitutes for serving evidence.
+For deployment, follow the resolved graph from origins towards clients. T3 supplies externally owned gateway facts. Successful shared and internal deployments feed the T2 stages. Once the four required T2 units succeed and their values are bound, BIG-IP Control offers T1. Successful T1 deployments expose the T0 step. The [eight-check example](../shop.md#one-missing-proof) is the controller's separate decision to delay otherwise eligible work.
+
+The rest of this chapter describes how a controller can qualify a production rollout and manage loss scenarios. None of the traffic rehearsals below is a mandatory SDK callback.
 
 ## Prove both directions
 

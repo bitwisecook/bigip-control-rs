@@ -2,6 +2,8 @@
 
 [Design index](README.md) · [Input documents](examples/README.md) · [Managed configuration by device](examples/device-views.md) · [Control Offsite review](review.md)
 
+**Read the examples in two layers.** [Successful deployments](planning.md#deployment-success-and-handover) release the SDK's configuration dependencies. A controller such as Control Offsite can apply the additional service tests described here before calling the SDK again. The same workload, estate and material outputs support either caller.
+
 The [three workload revisions](examples/workloads.yaml) describe the application at different levels of complexity. Each can be paired unchanged with the [pair, GTM and global estates](examples/estates.yaml) or the [routed four-tier estate](examples/four-tier.yaml). The following results are expected design outcomes with [synthetic observations](examples/observations.yaml). They are deliberately at the level of managed configuration and proof, independent of which qualified BIG-IP codec emits the change.
 
 ## Where the names come from
@@ -40,11 +42,11 @@ Count one listener per logical native destination on each configuration authorit
 
 ## 1. Website on one HA pair
 
-1. Resolve `shop-pair@4` to `commerce/shop@1` and `pair@18`. Join `baseline-pair` to the [member snapshot](examples/placements.yaml). Verify platform baseline 7 on `east-edge-a` and `east-edge-b`. Select one LTM configuration authority. The active role, eligible writer and sync direction require separate evidence.
+1. Resolve `shop-pair@7` to `commerce/shop@1` and `pair@19`. Join `baseline-pair` to the [member snapshot](examples/placements.yaml). Verify platform baseline 7 on `east-edge-a` and `east-edge-b`. Select one LTM configuration authority. The active role, eligible writer and sync direction require separate evidence.
 2. Resolve the workload, web and website backend identities. Join `release-shop-waf-pair` and `release-http-pair`. On an empty pair the [deployment policy](examples/README.md#deployment-policy-for-the-shop-examples) adds two owner stages. Security applies the WAF. Network platform qualifies the vendor parent and creates the HTTP profile. Verify both releases on both peers. On a populated pair reuse each verified pin independently. Resolve the public slot. On initial creation the selected local allocator supplies `203.0.113.40`. Verify the pinned certificate and key handle and TLS settings.
 3. Build the concrete projection below. Include local native reference keys, desired owned fields, dependencies and observed before-images. Every existing object needs ownership or a declared borrowed relationship.
 4. Qualify, review and admit the change. Verify durable address rights before possible exposure. Prepare the monitor, pool and client TLS assets. Prove the website minimum. Register the pending shared attachments and stage the listener for restricted testing. Verify sync, saved state and the actual serving role.
-5. Probe the VIP with the correct SNI and Host, expected certificate, WAF enforcement and response. Permit client access only after the restricted path passes. Confirm service from the client network. Only then publish the A record through the external authority and verify the answer and request by name. A changed DNS baseline holds the write.
+5. A successful virtual server deployment makes the external A record eligible. In the managed example, Control Offsite first probes the VIP with the correct SNI and Host, expected certificate, WAF enforcement and response. The controller can withhold the DNS change, then verify the answer and request by name after publication.
 
 | Concrete managed projection | Effective value |
 |---|---|
@@ -62,7 +64,7 @@ The writer's view shows one set of managed objects. The peer's view shows the sa
 
 On the same estate, changing revision 1 to 2 keeps the web identity and address. Both backends derive a five-second monitor with a 16-second timeout from `platform/health@2`, overriding its path to `/readyz`. The new rules select `/assets/` before the default website route. A second pool receives `192.0.2.31:8080` and `192.0.2.32:8080`, with the same health path and minimum of one. TCP 80 redirects to the fixed HTTPS host using 308 and retains path and query. Verify a representative website request, an asset request and the redirect. Neither the redirect nor a pool needs a second public VIP.
 
-With the GTM estate the pair is still the HTTPS authority. Prove delegation and any existing DNS ownership early. Defer the first Shop GTM write until the VIP passes the website, asset and redirect tests. Then create the required site/server representation, listener reference, monitored answer pool and A wide IP in dependency order. Verify the answer and served result. The private pair is idle for this workload. Moving an already live name from one authority to another needs an explicit transfer and convergence plan. Selecting another estate in the examples models a separate deployment.
+With the GTM estate the pair is still the HTTPS authority. Prove delegation and any existing DNS ownership early. The LTM virtual deployment satisfies the SDK dependency for GTM. In the managed example the controller delays the first Shop GTM write until the VIP passes the website, asset and redirect tests. Then create the required site/server representation, listener reference, monitored answer pool and A wide IP in dependency order. Verify the answer and served result. The private pair is idle for this workload. Moving an already live name from one authority to another needs an explicit transfer and convergence plan. Selecting another estate in the examples models a separate deployment.
 
 ## 3. AWS Shop across two sites
 
@@ -88,13 +90,13 @@ Edge log sender → private BIG-IP VIP → TLS syslog receivers
 | `west-l7-1`, `west-l7-2` | Independent listeners on `10.43.8.21` and `.22`, same policy pins, West origin pools and verified local handoff |
 | `east-services-a/b` | One private group on `10.42.9.10`, four source-restricted listeners, service pools and private-side SNAT |
 | `west-services-a/b` | One private group on `10.43.9.10`, equivalent West policy and site-local targets |
-| `dns-east`, `dns-west` | Two independent DNS writers in this example. Each projects the same eligible public sites for `shop.example.com` after the required readiness checks. No private records in the public answer set |
+| `dns-east`, `dns-west` | Two independent DNS writers in this example. Each projects the same eligible public sites for `shop.example.com` after both T1 deployments succeed. The host can hold either write for its own checks. No private records in the public answer set |
 
 The private tier here hosts internal application services. A different [four-layer example](../planning.md#four-layer-global-estate) uses a static egress tier and independently configured T1 peers. Both are legitimate estate choices. A planner must read the delivery mode and role graph each time.
 
 ### Resolved pool and certificate inputs
 
-The `origins` requirement names `application-origins`. `shop-global@6` selects `ec2`. The services mandate maps `commerce` and `shop-web` to `Application=shop` and `Component=web`. At East, EC2 membership uses the configured account, VPC, region, running state and application/component tags. Website yields `10.42.1.21:8443` and `.22:8443`, with both required ready. Assets yields `10.42.2.31:8443` and `.32:8443`, with at least one ready. T2 uses authenticated upstream TLS for the named backend and the verified trust bundle. West substitutes its `10.43` networks. A complete membership read is still subject to health and reachability tests.
+The `origins` requirement names `application-origins`. `shop-global@9` selects `ec2`. The services mandate maps `commerce` and `shop-web` to `Application=shop` and `Component=web`. At East, EC2 membership uses the configured account, VPC, region, running state and application/component tags. Website yields `10.42.1.21:8443` and `.22:8443`, with both required ready. Assets yields `10.42.2.31:8443` and `.32:8443`, with at least one ready. T2 uses authenticated upstream TLS for the named backend and the verified trust bundle. West substitutes its `10.43` networks. A complete membership read is still subject to health and reachability tests.
 
 The workload asks for a public server identity. The services mandate selects the issuer, custody scope and exact permitted TXT change. The certificate workflow obtains a pinned Let's Encrypt certificate for `shop.example.com` through the separate validation-zone grant. Assume an approved shared key custody domain for these T2 members and one issued version for this example. Each placement proves installation and the correct served leaf. An estate prohibiting key sharing must resolve separate key and issuance slots before preview. The previous working leaf remains protected during transition.
 
@@ -109,34 +111,34 @@ Each private name resolves to the same site-local private VIP in its own DNS vie
 
 ### Stage trace
 
-Use the [inside-out rule](planning.md#inside-out-deployment) for both global variants. This is one valid execution order for the [supplied facts](examples/README.md#same-estate-different-lookup). Each row waits only for its actual predecessors and declared barriers. Independent branches can run together. The rendered device views can all be reviewed in advance.
+The global estate joins all selected web authorities. The [four-tier variant](examples/README.md#same-estate-different-lookup) obtains the same group from inventory. Each row describes a dependency boundary. The SDK can offer independent branches concurrently. A direct caller uses the middle column. Control Offsite can also apply the right column before dispatching the next step.
 
-| Stage | Required before starting | Proof that releases the next work |
+| Stage | BIG-IP Control completion and outputs | Optional host rollout decision |
 |---|---|---|
-| Platform and inputs | Authenticated assignments, placement and approved reservations | Baselines, identities, address rights, selected targets, directory and EC2 sets. For routed egress verify T3 and both return paths from the relevant test attachments |
-| Shared and TLS | Selected web authorities and owner grants | Reuse or install HTTP, WAF, iRule and trust bundle. Verify every required installation, issuer result and key. The ACME TXT challenge is scoped to validation |
-| Private services | Fenced DB primary, healthy cache, collectors and log receivers, authorised routes and sources | Install private pools and monitors. Prove minimums, then the restricted virtuals on 5432, 6379, 4317 and 6514. Test permitted callers and denials against the VIP |
-| Internal DNS | Working destination for each name in its site and view | Publish private records only after their virtuals work. Verify application-side resolution and service use. Prove web and assets readiness through the required internal paths |
-| T2 | Working internal paths, verified shared installations, origin health and handoff address | Create pools and verify their minimums. Attach the security controls and test each listener from ingress on 443 and 80, including TLS, WAF, both routes, logging, redirect and return. Record the [exact endpoint set](planning.md#t2-selection-and-t1-pool-construction) |
-| T1 | All selected T2s and ports proved. No earlier Shop writes here | Build each same-site pool and VIP. Verify both peers, actual traffic owner, restricted path, then client access by VIP with correct hostname and both ports |
-| T0 or external public DNS | All intended VIPs working through to the application, current DNS baselines, delegation and health | Publish only the reviewed public answer set. Verify each writer, resolver view and end-to-end request by name |
-| Finish | Configuration, serving and retention evidence | Bindings, consumer edges, protected prior generation, outstanding observations and deadlines for the host |
+| Platform and inputs | Resolve placement, identity, address rights, private directory and EC2 sets. For the four-tier variant also bind the existing T3 gateways without a T3 write | Test the origin and return paths, including both T3 alternatives where present |
+| Shared and TLS | Deploy or reuse the exact HTTP profile, WAF, iRule and trust bundle. Bind the issued material and keys. Include required native policy apply and group operations | Check a staged attachment and security approval |
+| Private services | Deploy the four restricted virtuals on 5432, 6379, 4317 and 6514. Each successful virtual makes its own private record eligible | Test the database role, authenticated cache, telemetry, log delivery and caller isolation |
+| Internal DNS | Deploy the private records in the intended site view. Supply the completed dependencies to web | Check resolution and application-side use by name |
+| T2 | Deploy one unit per selected web authority. Bind the [deployed endpoints](planning.md#t2-selection-and-t1-pool-construction) and successful receipts. Four of four makes T1 eligible | Check eight handoff endpoints, including HTTPS, redirect, TLS, WAF, both routes and return |
+| T1 | Deploy the ingress pools and virtuals at both sites. Successful delivery of both site units makes T0 eligible | Test the real client path through each public VIP before submitting DNS |
+| T0 | Deploy each DNS writer's exact answer set. Return successful deployment when all required writes complete | Verify the authoritative and resolver views and an end-to-end request by name |
 
-For Shop 3, initial deployment requires proof of all four declared internal services. Runtime options such as bypassing an unavailable cache or continuing during an OTLP outage concern an already established service. They cannot silently waive initial readiness. Prove the log receiver with a test event first and the actual edge log after T2 exists. Likewise, use a direct VIP probe before private DNS and a by-name check afterwards.
+The workload's monitor configuration and failure behaviour are still rendered. A health monitor configured on the BIG-IP can govern forwarding independently of the SDK. Live readiness, acceptable degradation and aggregate service capacity are decisions for the controller.
 
 ### One missing proof
 
-In the four-tier estate the selected T2s are East 1 and 2, West 1 and 2. Both sites resolve to the same release group in `routed-inventory@24`. Shop 3 requires **eight distinct endpoint proofs**. Both public addresses and all pool members are already known. A [different grouping](examples/README.md#same-estate-different-lookup) changes who waits together.
+Four T2 devices each receive HTTPS and the redirect in a single deployment. Compare the SDK's response with the host's decision on the same recorded inputs.
 
-| Observation | First permitted action | Still withheld |
+| Event | SDK result | Control Offsite example |
 |---|---|---|
-| Seven proofs arrive. West 2 on `10.43.8.22:443` serves the wrong leaf | Inspect and repair that installation under its owner, then repeat the exact check | Zero T1 writes at either site and zero public DNS writes. The seven successful proofs cannot fill the missing slot |
-| West 2 passes. East 1's redirect evidence has expired | Refresh East 1 on `10.42.8.21:80`. Recheck every prerequisite under the same pins | T1 remains untouched. A replay of the earlier result cannot extend its validity |
-| All eight are current | Create T1 pools for each site's two endpoints on their respective ports, then the T1 virtuals | Zero public DNS writes |
-| Both pairs synced. West VIP fails the assets request | Diagnose West through the selected T2 and egress path. Recheck capacity and return traffic | Neither DNS writer may add Shop, even though East works |
-| Both VIPs pass all checks | Apply the reviewed GTM changes and verify both authoritative views and client requests | Hold completion if either writer is uncertain. Retain all possibly visible destinations |
+| Three T2 deployments succeed. West 2 is still running | Wait for that deployment. No T1 step eligible | Inspect the outstanding operation. A passing probe cannot complete it |
+| West 2 succeeds and returns its endpoint values | Both T1 steps eligible | West 2 on `10.43.8.22:443` serves the wrong leaf. Seven of eight checks pass. Hold both T1 calls |
+| West 2 passes on recheck. East 1's redirect observation has expired | Same four receipts, same eligible T1 steps | Refresh the redirect check at `10.42.8.21:80`. No T2 redeployment |
+| All eight service checks pass | T1 remains eligible | Submit T1 against the saved checkpoint |
+| Both T1 deployments succeed. West VIP fails an asset request | DNS is eligible | Withhold both DNS calls. Recheck the application path |
+| The VIPs pass and both DNS changes succeed | Deployment settled | Verify answers and requests by name, then record rollout completion |
 
-During an upgrade, preserve the prior verified path until its successor qualifies. A partial rollout would need its own reviewed membership, exposure policy and proof of remaining capacity. A timeout cannot select that rollout.
+If West 2 had failed to **install** the certificate, the T2 deployment would have failed. A wrong certificate **served** after successful installation leaves the receipt intact. A host that needs to change the configuration requests a repair with its own inputs and revision. A direct caller can proceed as soon as the middle column permits, without producing any of the service observations.
 
 ## A later AWS change
 

@@ -2,6 +2,8 @@
 
 [Design index](README.md) · [Bounded planner](planning.md) · [Service continuity](continuity.md) · [Host tests](review.md)
 
+**A host can pause between successful deployments.** Persist the [SDK checkpoint and eligible work](planning.md#deployment-success-and-handover) before making a separate service decision. If the controller holds T1, the SDK still reports the completed T2 deployments. When the hold clears, the controller requests T1 against the saved checkpoint. A host restart must recover its holds before dispatching eligible work.
+
 An agent needs to know what must stay true after settlement, how to observe it, and which change it may request when a condition fails. A device can react between host invocations only through behaviours already configured and qualified. The SDK runs no monitoring, scheduling or repair loop.
 
 ## One decision per call
@@ -31,6 +33,8 @@ An exhausted call budget returns a durable continuation, never an implicit empty
 
 ## What a settled plan returns
 
+The host combines deployment results with its own monitoring conditions. These continuing service conditions never delay SDK settlement.
+
 ```text
 Condition = (id, acceptedBinding, generation, subject, scope, protects,
              predicate, observationVantage, requiredCoverage, proofRefs,
@@ -41,7 +45,7 @@ MaintenanceRequest = (id, principal, goal, acceptedBinding, expectedGeneration,
                       policyPin, bounds, deadline, approvalRef?)
 ```
 
-The planner derives the conditions from accepted paths, expiries, retained objects and rollout policy. Each has a durable link to the current accepted state. The host can persist this paged result and replace it conditionally on a successor. An expired observation is unknown, with an explicit recheck action. A definite failure needs separate positive proof. A newer binding generation makes an old request stale.
+The host derives the conditions from accepted paths, expiries, retained objects and rollout policy. Each has a durable link to the current accepted state. The host can persist this paged result and replace it conditionally on a successor. An expired observation is unknown, with an explicit recheck action. A definite failure needs separate positive proof. A newer binding generation makes an old request stale.
 
 | Condition | Vantage and local reaction | Agent handover |
 |---|---|---|

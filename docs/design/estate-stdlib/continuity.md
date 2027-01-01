@@ -2,6 +2,8 @@
 
 [Design index](README.md) · [Admission](admission.md) · [Shared projections](shared-releases.md) · [Four-tier rehearsal](examples/four-tier.md)
 
+**This chapter describes a controller such as Control Offsite.** Its service graph, health checks, shared capacity ledger, approval workflow and claim protocol are host responsibilities. BIG-IP Control supplies the deployment graph, configuration footprint, operation results and next eligible steps. A direct SDK caller needs no continuity service. A controller enforcing a continuity policy must control dispatch, including retries, at every affected boundary.
+
 A maintenance drain, deployment, pool reconciliation and certificate rotation can all reduce the same service's capacity. They may use different controllers, plans, device credentials and native object keys. Every controller must account for its possible impact against the **same current serving commitments** before the first step that could remove capacity.
 
 ## Contract
@@ -28,13 +30,13 @@ The workload can demand an application floor. The estate adds site obligations, 
 
 | Operation | Inputs → result | Owner |
 |---|---|---|
-| `continuity.affected` | Footprint, reverse relationships and evidence → affected services, shared constraints and gaps | SDK derives the closure. A host index may supply edges |
-| `continuity.evaluate` | Policies, graph, existing charges and proposed transitions → decision with limiting path and margin | Pure SDK check used by every rollout |
+| `continuity.affected` | Footprint, reverse relationships and evidence → affected services, shared constraints and gaps | Host derives service impact from SDK dependencies and its own index |
+| `continuity.evaluate` | Policies, graph, existing charges and proposed transitions → decision with limiting path and margin | Controller policy over current serving facts |
 | `continuity.claim` | Expected versions, decision and transition ID → conditional reservation or conflict | Durable host authority, usually joined to admission |
-| `continuity.recheck` | Claim, current graph, current grants and proposed action → permit prerequisite or hold | SDK and ledger before each loss or activation |
-| `continuity.settle` | Claim, proven resulting state, outstanding effects and expected versions → revised graph and remaining protections | Durable authority conditional on SDK checks |
+| `continuity.recheck` | Claim, current graph, current grants and proposed action → permit prerequisite or hold | Controller and shared ledger before dispatch |
+| `continuity.settle` | Claim, proven resulting state, outstanding effects and expected versions → revised graph and remaining protections | Controller ledger using deployment outcomes and service evidence |
 
-These are planner and host interfaces. A workload can declare policy. It cannot grant itself continuity exceptions or send a claim.
+These are reference host interfaces. A workload can declare policy. It cannot grant itself continuity exceptions or send a claim.
 
 ## What counts as serving
 

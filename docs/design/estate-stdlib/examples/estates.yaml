@@ -1,16 +1,15 @@
 api: estate.design/draft-3
 kind: estate
 id: pair
-revision: "18"
+revision: "19"
 owner: network-platform
 imports:
   defaults: {pin: {kind: shared, id: platform/estate-policy, revision: "5"}, export: policy, as: value}
-  delivery: {pin: {kind: shared, id: platform/service-delivery, revision: "2"}, export: delivery, as: value}
+  delivery: {pin: {kind: shared, id: platform/service-delivery, revision: "3"}, export: delivery, as: value}
 spec:
   dependencies:
     policy: {import: delivery}
     resolve: std/path-dependencies@1
-    checks: std/service-checks@1
   policy: {import: defaults}
   inventory:
     source: siteDefaults
@@ -42,16 +41,15 @@ spec:
 api: estate.design/draft-3
 kind: estate
 id: gtm
-revision: "18"
+revision: "19"
 owner: network-platform
 imports:
   defaults: {pin: {kind: shared, id: platform/estate-policy, revision: "5"}, export: policy, as: value}
-  delivery: {pin: {kind: shared, id: platform/service-delivery, revision: "2"}, export: delivery, as: value}
+  delivery: {pin: {kind: shared, id: platform/service-delivery, revision: "3"}, export: delivery, as: value}
 spec:
   dependencies:
     policy: {import: delivery}
     resolve: std/path-dependencies@1
-    checks: std/service-checks@1
   policy: {import: defaults}
   inventory:
     source: inventory
@@ -93,16 +91,15 @@ spec:
 api: estate.design/draft-3
 kind: estate
 id: global
-revision: "18"
+revision: "19"
 owner: network-platform
 imports:
   defaults: {pin: {kind: shared, id: platform/estate-policy, revision: "5"}, export: policy, as: value}
-  delivery: {pin: {kind: shared, id: platform/service-delivery, revision: "2"}, export: delivery, as: value}
+  delivery: {pin: {kind: shared, id: platform/service-delivery, revision: "3"}, export: delivery, as: value}
 spec:
   dependencies:
     policy: {import: delivery}
     resolve: std/path-dependencies@1
-    checks: std/service-checks@1
     join: {edge: handoff, scope: all-selected}
   policy: {import: defaults}
   inventory:
@@ -121,7 +118,7 @@ spec:
     eligibleSites: [east, west]
     delegation: verify-gtm-authority
   placement:
-    handoff: verified-frontend-per-port
+    handoff: deployed-frontend-per-port
     selection: sealed-selection
     eligibility: approved-operation-and-path@1
     propose: prior-then-spread@1
@@ -138,7 +135,7 @@ spec:
       authority: {delivery: independent, serving: standalone, members: 1, writerRule: qualified-member}
       attachments: [handoff, origins, internal]
       capabilities: [tcp, http, tls, waf.enforce, irule]
-      handoff: {ingress: handoff, sourceSet: ingress-snat, destination: verified-frontend-per-port}
+      handoff: {ingress: handoff, sourceSet: ingress-snat, destination: deployed-frontend-per-port}
     private:
       perSite: 1
       authority: {delivery: manual-sync, serving: active-standby, members: 2, writerRule: qualified-group-writer}

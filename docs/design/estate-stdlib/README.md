@@ -10,6 +10,10 @@ An operator should be able to answer five questions before allowing a change. Wh
 
 ## Design baseline
 
+**BIG-IP Control orders configuration deployments. The host decides when to release traffic.** A successful deployment satisfies its [dependency in the SDK](planning.md#deployment-success-and-handover). The SDK reports the eligible successors and their inputs. A simple caller can proceed. Control Offsite can wait for an application probe, a maintenance window, a capacity check or a human decision before asking for the same next step. A controller hold leaves the successful deployment intact.
+
+Read the examples in two layers. Configuration, ownership, output binding and deployment results describe the SDK. Live service tests, approval workflows, coordinated traffic changes and ongoing recovery describe the [reference host](review.md#ownership-during-one-change).
+
 This is a pre-production redesign. Adopt one input format and one set of SDK contracts. We can replace the current native document, public method signatures and stored trial formats together. There is no requirement to read earlier drafts, provide old method aliases, build a converter or run two planners. [The SDK mapping](integration.md) identifies behaviour worth reusing and entry points we can remove.
 
 **A single assignment binds each root.** The [four estates](examples/README.md) contain roles and rules. [Observed membership](examples/placements.yaml), actual writers, placement claims and [the assignments](examples/assignment.yaml) have separate lifetimes. A workload declares the outcome it needs. Only the selected recipe and authority determine whether the plan needs to reserve, order, issue a challenge, commit or inspect.
@@ -23,13 +27,13 @@ The proposed first milestone is a read-only, hand-managed pair. Agree on the pla
 | Design decision | Worked test |
 |---|---|
 | [Resolve the dependency graph from estate inputs](planning.md#resolve-dependencies-from-the-estate) | Change [one inventory relationship](examples/README.md#same-estate-different-lookup) without changing the workload or estate. Explain why East can now install ingress while DNS still waits |
-| [Deploy from the inside out](planning.md#inside-out-deployment) | Install a missing [shared dependency](shared-releases.md#on-demand-installation) with Shop. Withhold one T2 proof and observe zero T1 writes. Withhold the VIP probe and observe zero service DNS writes |
+| [Deploy from the inside out](planning.md#inside-out-deployment) | Install a missing [shared dependency](shared-releases.md#on-demand-installation) with Shop. One unfinished T2 deployment blocks T1. Four successes make T1 eligible even if the host is waiting on a probe |
 | [Replace placement and delivery independently](admission.md) | A new broker can deliver the same work to another permitted agent. A different target requires a new placement decision |
-| [Share continuity accounting across controllers](continuity.md) | Maintenance and pool replacement affect different native keys but cannot both remove the last spare path |
+| [Coordinate service continuity in the host](continuity.md) | Maintenance and pool replacement affect different native keys but cannot both remove the last spare path under the example controller policy |
 | [Version shared projections independently](shared-releases.md) | Renew a leaf across two sites, retain the previous attachment and hold a site still serving the wrong leaf |
 | [Prove the complete traffic path](examples/four-tier.md) | The same Shop workload can use an HA pair or an estate with separate T3 SNAT pairs, priority failover and observed return hops |
 | [Enforce scoped reads and replay](inventory.md#scoped-views-and-links) | A changed grant invalidates both the visible snapshot and its stream position |
-| [Hand over to external agents](maintenance.md) | A dead replica can be isolated under a reviewed floor. A fixed T2 address needs a fresh proof before T1 activation |
+| [Hand over to external agents](maintenance.md) | Return the next eligible action and let the host hold it without redeploying its predecessor |
 | [Check the authoring boundary](examples/authoring.md) | Add Help alongside Store without editing a shared policy, placement rule or estate. Replace the appliance without republishing either assignment |
 
 For the reasoning behind these changes, compare the [original critique](critique.md) with the [decisions and remaining tests](review.md#response-to-the-first-review). The critique describes the earlier revision linked from its evidence. The revised fixtures are the proposed starting point.
@@ -82,7 +86,7 @@ Every arrow across an authority boundary carries a typed request, a scoped answe
 
 **The caller owns time between invocations.** BIG-IP Control can answer a question, calculate a plan, run a bounded part of an admitted operation, verify it or tell the caller what it still needs. It installs no daemon, watcher, renewal schedule or refresh loop. An AWS instance change on Tuesday has no effect until the customer's daemon, Control Offsite or a person supplies new evidence and requests work. A timer or event subscription in a host remains that host's responsibility.
 
-**The first write follows proof.** The estate chooses [dependency rules and lookups](definitions.md#estate-dependency-rules). Resolve the actual paths, consumers, required proofs and release groups. Render the complete proposal where possible. Execute from providers towards their consumers. In the [Shop trace](shop.md#stage-trace), shared releases and internal application paths support T2. Verified T2 service unlocks T1. A working public virtual server unlocks DNS. Withdrawal runs from the outside in.
+**The first write follows deployment success.** Estate lookups resolve the actual producers. In the [Shop trace](shop.md#stage-trace), shared releases and private services feed T2. Successful T2 deployments make T1 eligible. Successful virtual server deployments make service DNS eligible. The [host may wait longer](shop.md#one-missing-proof). Withdrawal follows references in reverse.
 
 ### The two-session test
 
@@ -100,7 +104,7 @@ Every arrow across an authority boundary carries a typed request, a scoped answe
 | Separate definitions, assignments and observed state | An onboarding template contains no hardwired peer, switch port or device address. A service definition contains no assumed tier count. A host may supply an explicit binding for small estates. |
 | Each source has authority over a scoped fact or field | The deployment ledger remembers relationships. It cannot certify current IP ownership, device readiness or the contents of an external registry. |
 | Pure planning with explicit preparation stages | Read-only previews have no hidden reservations. Unknown values that change a write produce a subsequent exact plan. There is no mutable approved template. |
-| Immutable references and explicit ownership | A policy owner can release a policy independently. A dependent plan can wait for it and verify it. It cannot silently install, patch or delete it. |
+| Immutable references and explicit ownership | A policy owner can release a policy independently. A consuming plan can include the authorised owner’s installation stage and wait for its successful deployment. The consumer cannot patch or delete another owner’s object. |
 | Customer-defined IDs, bindings and rules | IDs can come from an existing service. Human aliases, native names, physical identity and control rights remain independently verifiable. |
 | Full provider authoring in every binding | Ship stock providers once in Rust. Let customers implement any integration from scratch, including writes, inspection and recovery, using only the public binding and their own clients. [Prove this with stock modules disabled](bindings.md). |
 | External scheduling | The SDK returns dependencies, evidence expiry, outstanding work and suggested wake conditions. The user decides when to run again. |

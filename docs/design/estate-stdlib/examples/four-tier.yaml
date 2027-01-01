@@ -1,16 +1,15 @@
 api: estate.design/draft-3
 kind: estate
 id: four-tier
-revision: "2"
+revision: "3"
 owner: network-platform
 imports:
   common: {pin: {kind: shared, id: platform/estate-policy, revision: "5"}, export: policy, as: value}
-  delivery: {pin: {kind: shared, id: platform/service-delivery, revision: "2"}, export: delivery, as: value}
+  delivery: {pin: {kind: shared, id: platform/service-delivery, revision: "3"}, export: delivery, as: value}
 spec:
   dependencies:
     policy: {import: delivery}
     resolve: std/path-dependencies@1
-    checks: std/service-checks@1
     lookups:
       domains: {via: device-inventory, read: inventory.edges, relation: release-group, from: selected-sites, cardinality: exactly-one-per-site}
       adjacencies: {via: device-inventory, read: inventory.edges, relation: ingress-adjacency, from: selected-sites, cardinality: all-ingress-members}
@@ -48,7 +47,7 @@ spec:
       authority: {delivery: independent, serving: standalone, writerRule: qualified-member, members: 1}
       attachments: [dns]
       capabilities: [dns]
-      publish: verified-public-vips-only
+      publish: deployed-public-vips-only
     ingress:
       tier: T1
       perSiteVip: 1
@@ -56,7 +55,7 @@ spec:
       attachments: [public, handoff]
       capabilities: [tcp]
       virtual: {ingress: public, translateDestination: true, sourceTranslation: none, autoLastHop: require-effective}
-      membersFrom: {role: web, output: servingFrontend, join: [site, service, cohort, epoch, space, family, transport, port]}
+      membersFrom: {role: web, output: deployedFrontend, join: [site, service, cohort, epoch, space, family, transport, port]}
     web:
       tier: T2
       perSite: 2
@@ -64,7 +63,7 @@ spec:
       authority: {delivery: independent, serving: standalone, writerRule: qualified-member, members: 1}
       attachments: [handoff, web-transit]
       capabilities: [tcp, http, tls, waf.enforce, irule]
-      virtual: {ingress: handoff, restrictTo: ingress-attachments, destination: verified-frontend-per-port, sourceTranslation: none, autoLastHop: require-effective}
+      virtual: {ingress: handoff, restrictTo: ingress-attachments, destination: deployed-frontend-per-port, sourceTranslation: none, autoLastHop: require-effective}
       targets: workload-http-origins
       nextHop: web-egress
     private:
@@ -113,7 +112,7 @@ spec:
     activation: all-selected
     privateView: by-site
   placement:
-    handoff: verified-frontend-per-port
+    handoff: deployed-frontend-per-port
     eligibility: approved-operation-and-path@1
     propose: prior-then-spread@1
     selection: sealed-selection

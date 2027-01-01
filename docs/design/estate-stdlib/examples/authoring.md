@@ -2,6 +2,8 @@
 
 [Design index](../README.md) · [Definition documents](portable-roots.yaml) · [Assignments, inventory and claims](portable-assignments.yaml) · [Review of draft 1](../critique.md)
 
+These examples describe SDK deployments plus the additional rollout checks a controller can choose. The SDK exposes dependent steps after [successful deployment](../planning.md#deployment-success-and-handover). The controller owns any service test, maintenance hold or decision to delay DNS.
+
 Use the same model for a small pair and the [complete Shop matrix](README.md). An application asks for a service, shared content and evidence. The platform selects supported methods, translates business selectors and supplies the operating limits under which it can deliver that service.
 
 ## One assignment type
@@ -42,9 +44,9 @@ Report every implied operation in the preview, including its scope, owner and fa
 
 ## Shop binding decisions
 
-For a concrete example find `shop-global` at revision 6 in [the assignment set](assignment.yaml). Resolve `global@18`, `commerce/shop@3` and the two [Shop mandates](mandates.yaml). Use `baseline-global` for member readiness. Resolve `release-shop-waf-global`, `release-http-global`, `release-request-id-global` and `release-origin-trust-global` once per selected web authority. The installed definitions specify capabilities, never the number or identity of placements.
+For a concrete example find `shop-global` at revision 9 in [the assignment set](assignment.yaml). Resolve `global@19`, `commerce/shop@3` and the two [Shop mandates](mandates.yaml). Use `baseline-global` for member readiness. Resolve `release-shop-waf-global`, `release-http-global`, `release-request-id-global` and `release-origin-trust-global` once per selected web authority. The installed definitions specify capabilities, never the number or identity of placements.
 
-Read `global-inventory@17` and the separately identified `shop-global-claims@7` in [placements](placements.yaml). Join each selected authority to its members and check the estate role's writer rule against current evidence. A failed joining condition names both records and the stale or missing key. If a replacement member changes only the population, all of the above definitions and assignments retain their revisions. If a provider binding changes, check its authority and any existing effects before making another request.
+Read `global-inventory@17` and the separately identified `shop-global-claims@8` in [placements](placements.yaml). Join each selected authority to its members and check the estate role's writer rule against current evidence. A failed joining condition names both records and the stale or missing key. If a replacement member changes only the population, all of the above definitions and assignments retain their revisions. If a provider binding changes, check its authority and any existing effects before making another request.
 
 | Design choice | Effective contract |
 |---|---|
@@ -56,7 +58,7 @@ Read `global-inventory@17` and the separately identified `shop-global-claims@7` 
 | Private telemetry | For `exact-source-union` match both authorised networks with a qualified source-address list or equivalently checked policy on the internal listener. If the pack can express only one source, produce two disjoint [virtual server](https://docs.f5.com/cli/tmsh-reference/17.0.0/modules/ltm/ltm_virtual/) matches and recompute object counts, claims and probes. Never broaden the source prefix |
 | Backend ownership | Use the backend's own stable ID for pool and monitor naming. Both routes can use that pool without either listener owning its lifecycle |
 | PostgreSQL leader | Revision 3 explicitly declares independent site shards and one fenced writer per site. For one replicated database require exactly one fenced writer **per deployment**. Feed that same writer identity to all sites and prove the remote-private path, source restrictions, return, latency and failover. A read-only replica cannot satisfy writer readiness |
-| Probes and external operations | Declare private DNS, public DNS, certificate validation, log delivery, database leadership and authenticated DB and Redis probes as explicit recipe obligations. Require scoped grants or independently supplied proofs before activation |
+| Probes and external operations | Bind the DNS and issuance operations, database leader identity and device monitor credentials needed to render or deploy. A controller can separately require log delivery and authenticated database and Redis tests under its own grants before activation |
 
 A field that cannot be inferred safely remains unresolved. In particular a public traffic path with unknown client identity needs an explicit acceptance decision. The table counts in the Shop walkthrough describe intended logical listeners under the named assumptions. Physical projections and grants must be recomputed for the chosen carrier.
 
