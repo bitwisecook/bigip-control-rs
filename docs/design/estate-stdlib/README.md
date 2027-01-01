@@ -32,6 +32,7 @@ An operator should be able to answer five questions before allowing a change. Wh
 | What ships, how do integrations behave, and what can customers replace? | [Standard library catalogue](library.md) |
 | What does independent support in each language require? | [Language implementations and conformance](bindings.md) |
 | Where does Control Offsite plug in? What would invalidate this design? | [Host review and acceptance scenarios](review.md) |
+| What should change before this is built? | [Critique of draft 1](critique.md) |
 
 ## One planning model
 
