@@ -37,6 +37,7 @@ mod bash;
 pub mod blocking;
 mod connection;
 mod estate_allocation;
+mod estate_native;
 mod estate_preview;
 pub mod model;
 mod pool;
@@ -312,6 +313,9 @@ pub mod application {
     pub use bigip_application::association;
     /// Native workload documents and their checked device placement.
     pub mod native {
+        pub use crate::estate_native::{
+            DirectHttpsBindings, NativeStage, NativeStageInput, direct_https_document,
+        };
         pub use crate::workload_content::Artefacts;
         pub use crate::workload_placement::{
             PlacementAuthorities, compile_for_placement, names_for_placement,

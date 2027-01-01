@@ -152,6 +152,9 @@ pub struct Fact {
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct Footprint {
     pub representation: String,
+    /// Effective desired material. Two requests that touch the same native
+    /// resources with different settings need different graph identities.
+    pub material: Digest,
     pub changes: BTreeSet<ObjectId>,
     pub references: BTreeSet<ObjectId>,
     pub conflicts: BTreeSet<String>,

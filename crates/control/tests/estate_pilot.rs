@@ -4,9 +4,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_control::{
-    application::EstatePreview,
+    Edit,
+    application::{
+        EstatePreview,
+        native::{DirectHttpsBindings, NativeStage, NativeStageInput, direct_https_document},
+    },
     estate::{
-        Authority, AuthorityKind,
+        Authority, AuthorityKind, Placement, Unit,
         consistency::{Cut, Desired, Expectation, Facet, Member, Reading, Unknown, Verdict},
         definitions::{Digest, DocumentRole, Location, Position, read_stream},
         graph::{Class, Declaration, Footprint, Pack, Program, Target, Unsupported},
@@ -53,6 +57,7 @@ impl Pack for ReadOnlyPack {
         })?;
         Ok(Footprint {
             representation: "asm/policy".into(),
+            material: digest("shop-waf-r12"),
             changes: [ObjectId::new(
                 &authority.authority,
                 "asm/policy",
@@ -227,4 +232,157 @@ fn preview_requires_both_physical_members_when_only_one_can_be_observed() {
         Verdict::Unknown(Unknown::Missing)
     );
     assert!(!report.all_matched());
+}
+
+#[test]
+fn shop_one_lowers_through_sdk_placement_and_owns_only_its_native_edits() {
+    let definitions = read_stream(
+        "workloads.yaml",
+        include_str!("../../../docs/design/estate-stdlib/examples/workloads.yaml"),
+        &[DocumentRole::Definition; 3],
+    )
+    .unwrap();
+    let shop = &definitions[0];
+    let mut bindings = DirectHttpsBindings {
+        role: "edge",
+        virtual_name: "/Commerce/shop-listener",
+        monitor_name: "/Commerce/shop-ready",
+        pool_name: "/Commerce/shop-origin",
+        client_ssl_name: "/Commerce/shop-tls",
+        routing_policy_name: "/Commerce/shop-protect",
+        http_profile: "/Common/platform-http-four",
+        waf_policy: "/Common/shop-waf",
+        certificate: "/Commerce/shop-r8.crt",
+        private_key: "/Commerce/shop-r8.key",
+        tls_parent: "/Common/clientssl",
+        tls_cipher_group: "/Common/web-approved",
+        tls_options: "no-tlsv1 no-tlsv1.1",
+        address: "203.0.113.40".parse().unwrap(),
+    };
+    let selected = selected_pair();
+    let stamp = &selected.proposal().selected["pair"];
+    let placement = Placement {
+        application: "commerce/shop".into(),
+        roles: BTreeMap::from([(
+            "edge".into(),
+            vec![Unit {
+                name: "east-pair".into(),
+                devices: stamp.layout.members.iter().cloned().collect(),
+                folder: Some("/Commerce".into()),
+                ..Unit::default()
+            }],
+        )]),
+        authorities: BTreeMap::from([(stamp.authority.clone(), stamp.layout.clone())]),
+        ..Placement::default()
+    };
+    let authorities = BTreeMap::from([(
+        "edge".into(),
+        BTreeMap::from([("east-pair".into(), stamp.authority.clone())]),
+    )]);
+    let compile = |bindings: &DirectHttpsBindings<'_>| {
+        let (document, supplies) = direct_https_document(shop, bindings).unwrap();
+        assert_eq!(supplies.len(), 1);
+        assert!(
+            supplies["listener-destination"]
+                .as_str()
+                .unwrap()
+                .ends_with(":443")
+        );
+        NativeStage::compile(&NativeStageInput {
+            name: "shop-pair",
+            slot: "pair",
+            document: &document,
+            definition: shop.digest(),
+            supplies: &supplies,
+            placement: &placement,
+            qualified: &selected,
+            authorities: &authorities,
+        })
+        .unwrap()
+    };
+    let stage = compile(&bindings);
+    let declaration = Declaration {
+        name: "shop-pair".into(),
+        owner: "commerce".into(),
+        component: "web".into(),
+        purpose: "https".into(),
+        dimensions: BTreeMap::new(),
+        target: Target::Device {
+            slot: "pair".into(),
+        },
+        class: Class::Service,
+        outputs: BTreeMap::new(),
+        inputs: BTreeMap::new(),
+        dependencies: Vec::new(),
+        source: shop.location("/spec/listeners/web").unwrap(),
+    };
+    let footprint = stage.footprint(&declaration, Some(stamp)).unwrap();
+    assert_shop_footprint(&stage, &footprint, stamp, &bindings);
+    bindings.address = "203.0.113.41".parse().unwrap();
+    let changed = compile(&bindings)
+        .footprint(&declaration, Some(stamp))
+        .unwrap();
+    assert_eq!(footprint.changes, changed.changes);
+    assert_ne!(footprint.material, changed.material);
+    let mut foreign = declaration;
+    foreign.owner = "platform".into();
+    assert!(stage.footprint(&foreign, Some(stamp)).is_err());
+}
+
+fn assert_shop_footprint(
+    stage: &NativeStage,
+    footprint: &Footprint,
+    stamp: &AuthorityStamp,
+    bindings: &DirectHttpsBindings<'_>,
+) {
+    for (kind, name) in [
+        ("ltm/monitor/http", bindings.monitor_name),
+        ("ltm/pool", bindings.pool_name),
+        ("ltm/profile/client-ssl", bindings.client_ssl_name),
+        ("ltm/virtual", bindings.virtual_name),
+    ] {
+        assert!(
+            footprint
+                .changes
+                .contains(&ObjectId::new(&stamp.authority, kind, name)),
+            "{kind}"
+        );
+    }
+    assert!(
+        footprint
+            .changes
+            .iter()
+            .any(|entry| entry.is("ltm/policy/rules") && entry.name() == "protect")
+    );
+    assert_eq!(
+        footprint
+            .changes
+            .iter()
+            .filter(|entry| entry.is("ltm/pool/members"))
+            .count(),
+        2
+    );
+    for (kind, name) in [
+        ("asm/policy", bindings.waf_policy),
+        ("ltm/profile/http", bindings.http_profile),
+    ] {
+        let shared = ObjectId::new(&stamp.authority, kind, name);
+        assert!(footprint.references.contains(&shared));
+        assert!(!footprint.changes.contains(&shared));
+    }
+    assert!(
+        footprint
+            .required_facets
+            .contains(&(Facet::Saved, "configuration".into()))
+    );
+    assert!(
+        footprint
+            .required_facets
+            .contains(&(Facet::Active, "effective-attachment".into()))
+    );
+    assert!(stage.workload().edits().iter().any(|edit| matches!(
+        edit,
+        Edit::Ensure { key, fields } if key.kind.path() == "ltm/policy/rules"
+            && fields["actions"].to_string().contains("asm enable policy /Common/shop-waf")
+    )));
 }

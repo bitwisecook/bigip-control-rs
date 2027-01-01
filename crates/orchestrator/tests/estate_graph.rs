@@ -256,6 +256,7 @@ impl Pack for FixturePack {
         authority: Option<&AuthorityStamp>,
     ) -> Result<Footprint, Unsupported> {
         let mut footprint = Footprint {
+            material: digest(&unit.name),
             representation: "native-fixture@1".into(),
             changes: BTreeSet::new(),
             references: BTreeSet::new(),

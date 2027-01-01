@@ -287,3 +287,30 @@ projection against retirement.
 Provider and owner outcomes in these fixtures are synthetic. Shop's production
 native dispatch, current group delta, member inspection and shared-use fencing
 must also qualify through the public loop and the lab traces.
+
+## T13 native Shop rendering and ConfigSync delta guard
+
+The control fixture reads the Shop 1 definition, supplies the selected pair
+and stable native inputs, and compiles the resulting BIG-IP edits through the
+SDK placement bridge. It checks the monitor, members, TLS profile, managed WAF
+rule and virtual server, and checks that the imported HTTP profile and WAF
+policy are borrowed. Changing only the bound address changes the admitted
+material digest. The stage declares running, activation and save obligations
+for the selected members. The T12 failure fixture retains HTTP without
+releasing Shop when WAF activation fails.
+
+The guarded ConfigSync fixture checks both the exact reviewed group delta and
+peer membership/revisions. An unrelated policy field or partial group coverage
+blocks submission. Removing the comparison sends the command in the unrelated
+policy case. After a lost reply, reopening checks the original attempt on both
+peers and there is no second send.
+
+| Check | Result |
+|---|---|
+| `cargo +1.101.0 test --locked --offline -p bigip-control --test estate_pilot` | 2 passed. |
+| `cargo +1.101.0 test --locked --offline -p bigip-execution --test config_sync` | 5 passed. |
+| `cargo +1.101.0 test --locked --offline -p bigip-orchestrator --test estate_graph` | 9 passed. |
+
+The complete group delta in this fixture is supplied by the recording backend.
+A live appliance delta reader and live activation and save evidence are still
+required for the pair gate.
