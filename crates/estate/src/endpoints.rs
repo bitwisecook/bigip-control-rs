@@ -4,6 +4,7 @@
 //! Bounded endpoint reads through a selected and typed provider binding.
 
 pub mod consul;
+pub mod docker;
 pub mod kubernetes;
 
 use std::{

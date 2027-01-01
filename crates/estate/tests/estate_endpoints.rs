@@ -18,6 +18,9 @@ use serde_json::json;
 #[path = "estate_endpoints/consul.rs"]
 mod consul;
 
+#[path = "estate_endpoints/docker.rs"]
+mod docker;
+
 #[path = "estate_endpoints/kubernetes.rs"]
 mod kubernetes;
 

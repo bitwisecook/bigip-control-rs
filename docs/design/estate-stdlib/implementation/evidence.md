@@ -542,6 +542,14 @@ remove membership. Node address fallback requires an explicit selector. The
 endpoint fixtures passed eight cases. Consul and Kubernetes wire handling
 is exercised against injected responses. Live vendor versions are unqualified.
 
+The Docker Engine v1.45 reader inspects one pinned local bridge network and
+selects addresses for one fixed service port. It preserves the full container
+and endpoint IDs, treats bridge inspection as membership evidence, and keeps
+health unknown. Fixtures reject a different engine or network before dispatch,
+duplicate container IDs or addresses, partial coverage as removal evidence,
+and missing membership in a wire response. The Docker endpoint evidence uses
+injected API replies.
+
 ## Imported certificates and DNS publication recovery
 
 The imported certificate provider verifies the chain against the supplied issuer
