@@ -39,6 +39,9 @@ Install the tools for the packages that you want to build:
 | Python | maturin |
 | WebAssembly | The Rust target, and the wasm-bindgen version that `make tools` reports |
 
+The first build of the Go module needs about 6 GB of memory, because the module has
+a type for each kind of object. On a small machine, set `GOGC=50`.
+
 If your default clang does not have the WebAssembly target, set
 `CC_wasm32_unknown_unknown` to a clang that has it. To select a specific Tcl
 interpreter, set `BIGIP_TCLSH`. The Tcl builder looks for `tclsh9.0` first. It
