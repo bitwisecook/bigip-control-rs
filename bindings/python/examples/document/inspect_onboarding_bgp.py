@@ -29,6 +29,7 @@ def inspect_redistribution(bgp: onboarding.RoutingBgp) -> None:
     assert isinstance(family, onboarding.RoutingBgpAddressFamilies)
     assert family.internet_protocol == onboarding.RoutingBgpAddressFamiliesInternetProtocol.IPV4
     assert family.redistribution_list is not None
+    # BGP sends the static routes too, and the route map selects them.
     (rule,) = family.redistribution_list
     assert isinstance(rule, onboarding.RoutingBgpAddressFamiliesRedistributionList)
     assert rule.routing_protocol == onboarding.RoutingBgpAddressFamiliesRedistributionListRoutingProtocol.STATIC
@@ -41,6 +42,7 @@ def inspect_redistribution(bgp: onboarding.RoutingBgp) -> None:
 def inspect_restart(bgp: onboarding.RoutingBgp) -> None:
     restart = bgp.graceful_restart
     assert isinstance(restart, onboarding.RoutingBgpGracefulRestart)
+    # The neighbours keep the routes while the BGP process starts again.
     assert restart.graceful_reset_enabled is True
     assert (restart.restart_time, restart.stale_path_time) == (45, 180)
     print(f"Graceful restart: reset {restart.graceful_reset_enabled}, restart {restart.restart_time} s, stale path {restart.stale_path_time} s")
@@ -49,6 +51,7 @@ def inspect_restart(bgp: onboarding.RoutingBgp) -> None:
 def inspect_settings(bgp: onboarding.RoutingBgp) -> net.RoutingBgp:
     assert (bgp.local_as, bgp.router_id) == (64512, "192.0.2.50")
     assert (bgp.hold_time, bgp.keep_alive) == (120, 40)
+    # The native object has the same values.
     native = bgp.object
     assert isinstance(native, net.RoutingBgp)
     assert (native.local_as, str(native.router_id)) == (bgp.local_as, bgp.router_id)
@@ -62,6 +65,7 @@ def inspect_domain(bgp: onboarding.RoutingBgp, native: net.RoutingBgp) -> None:
     assert isinstance(declared, DeviceLink)
     references = native.links
     assert isinstance(references, net.RoutingBgpLinks)
+    # The route domain is on the device, so the link has only its name.
     link = references.route_domain
     assert link.name == declared.path == "/Common/0" and link.reason == "not-loaded"
     try:
@@ -74,6 +78,7 @@ def inspect_domain(bgp: onboarding.RoutingBgp, native: net.RoutingBgp) -> None:
 
 
 if __name__ == "__main__":
+    # Read the declaration and check it against the schema. This connects to no device.
     document = onboarding.parse(DECLARATION)
     assert not document.findings
     bgp = document.at("/Common/reviewBgp")

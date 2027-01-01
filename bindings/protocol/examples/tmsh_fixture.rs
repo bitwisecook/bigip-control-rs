@@ -9,6 +9,7 @@ use russh::{
 };
 use tokio::net::TcpListener;
 
+// The objects that the server gives come from a saved configuration.
 const SNAPSHOT: &str = include_str!("../../../fixtures/archive-objects.scf");
 const OBJECTS: [(&str, &str); 4] = [
     ("ltm virtual", "/Tenant/App/checkout"),
@@ -21,6 +22,7 @@ const FENCE: &[u8] = b"tmsh -q -c 'cd / ; list ltm data-group internal /Tenant/b
 
 struct Fixture;
 
+// Takes the place of a device that has an SSH server. It knows only the commands below.
 impl server::Server for Fixture {
     type Handler = Self;
 
@@ -32,6 +34,7 @@ impl server::Server for Fixture {
 impl server::Handler for Fixture {
     type Error = Error;
 
+    // One user can log in with a password.
     fn auth_password(
         &mut self,
         user: &str,
@@ -57,6 +60,8 @@ impl server::Handler for Fixture {
         Ok(())
     }
 
+    // Each command gives one object. The server also prints the command, so that a test can see
+    // what the program sent.
     fn exec_request(
         &mut self,
         channel: ChannelId,
@@ -71,6 +76,7 @@ impl server::Handler for Fixture {
                 || command
                     == format!("tmsh -q -c 'cd / ; list {kind} {name} all-properties'").as_bytes())
             .then(|| {
+                // Take the text of the object from the saved configuration.
                 let (_, tail) = SNAPSHOT.split_once(&header).expect("fixture object");
                 let (body, _) = tail.split_once("\n}\n").expect("fixture end");
                 (logical, format!("{header}{body}\n}}\n"))
@@ -91,6 +97,7 @@ impl server::Handler for Fixture {
             } else if command == b"true" || command.starts_with(FENCE) {
                 session.exit_status_request(channel, 0)?;
             } else {
+                // Each other command is an error.
                 println!("unexpected SSH command");
                 session.exit_status_request(channel, 1)?;
             }
@@ -102,6 +109,7 @@ impl server::Handler for Fixture {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // Use the key that the test made, so that the client can know the server.
     let path = std::env::args_os()
         .nth(1)
         .ok_or("expected an SSH fixture host key")?;
@@ -115,6 +123,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .enable_all()
         .build()?;
     runtime.block_on(async {
+        // Listen on this computer only, and print the port for the test.
         let socket = TcpListener::bind(("127.0.0.1", 0)).await?;
         println!("{}", socket.local_addr()?.port());
         std::io::stdout().flush()?;

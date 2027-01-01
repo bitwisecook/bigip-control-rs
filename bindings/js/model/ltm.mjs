@@ -1793,7 +1793,7 @@ export const {
     ["timeUntilUp", "time-until-up", "integer"],
     ["timeout", "timeout", "integer"],
     ["upInterval", "up-interval", "integer"],
-    ["userDefined", "user-defined", "structure"],
+    ["userDefined", "user-defined", "block-map", { to: ["ltm/monitor/external/user-defined"], fixed: true }],
   ]],
   ["MonitorExternalUserDefined", "ltm/monitor/external/user-defined", "read", [
     ["value", "value", "text"],
@@ -2329,7 +2329,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["timeUntilUp", "time-until-up", "integer"],
     ["timeout", "timeout", "integer"],
-    ["userDefined", "user-defined", "structure"],
+    ["userDefined", "user-defined", "block-map", { to: ["ltm/monitor/snmp-dca/user-defined"], fixed: true }],
     ["version", "version", "integer", { words: ["none", "v1"] }],
   ]],
   ["MonitorSnmpDcaBase", "ltm/monitor/snmp-dca-base", "read", [
@@ -2342,7 +2342,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["timeUntilUp", "time-until-up", "integer"],
     ["timeout", "timeout", "integer"],
-    ["userDefined", "user-defined", "structure"],
+    ["userDefined", "user-defined", "block-map", { to: ["ltm/monitor/snmp-dca-base/user-defined"], fixed: true }],
     ["version", "version", "integer", { words: ["none", "v1"] }],
     ["cpuCoefficient", "cpu-coefficient", "integer", { words: ["none"] }],
   ]],

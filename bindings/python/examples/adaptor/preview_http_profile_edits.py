@@ -18,6 +18,7 @@ LISTENER = "/P/listener"
 LISTENER_ROUTE = "/mgmt/tm/ltm/virtual/~P~listener"
 
 
+# This carrier gives two profiles and a virtual server. It accepts only reads.
 class Profiles(Exchange):
     verifies_tls = True
 
@@ -53,15 +54,17 @@ def preview_http(device: Device, exchange: Profiles) -> None:
     key = device.key(ltm.ProfileHttp, HTTP)
     transaction = device.transaction("review-http")
     before = len(exchange.gets)
+    # Each profile class has its own draft class, with a type for each field.
     draft: ltm.ProfileHttpEdit = transaction.edit(key)
     draft.request_chunking = ltm.ProfileHttpRequestChunking.RECHUNK
     assert len(exchange.gets) == before
 
+    # Read the present state. The preview after it sends nothing.
     transaction.load()
     reads = tuple(exchange.gets)
     preview = transaction.preview()
     (change,) = preview.changes
-    assert change["path"] == ["request-chunking"] and change["edit"]["value"] == "rechunk"
+    assert change.path == ("request-chunking",) and change.value == "rechunk"
     assert preview.is_ready() and tuple(exchange.gets) == reads and transaction.run is None
     print("HTTP draft: request chunking rechunk; preview ready")
 
@@ -70,6 +73,7 @@ def preview_http2(device: Device, exchange: Profiles) -> None:
     key = device.key(ltm.ProfileHttp2, HTTP2)
     transaction = device.transaction("review-http2")
     before = len(exchange.gets)
+    # Change the number of the streams that one connection can have.
     draft: ltm.ProfileHttp2Edit = transaction.edit(key)
     draft.concurrent_streams_per_connection = 32
     assert len(exchange.gets) == before
@@ -78,8 +82,9 @@ def preview_http2(device: Device, exchange: Profiles) -> None:
     reads = tuple(exchange.gets)
     preview = transaction.preview()
     (change,) = preview.changes
-    assert change["path"] == ["concurrent-streams-per-connection"]
-    assert change["before"] == 24 and change["edit"]["value"] == 32
+    assert change.path == ("concurrent-streams-per-connection",)
+    assert change.before.value == 24 and change.value == 32
+    # The library has no lab record for this field, so the preview has a blocker.
     (blocker,) = preview.blockers
     assert blocker.code == "bigip.qualify.capability"
     assert not preview.is_ready() and tuple(exchange.gets) == reads and transaction.run is None
@@ -89,6 +94,8 @@ def preview_http2(device: Device, exchange: Profiles) -> None:
 def preview_attachment(device: Device, exchange: Profiles) -> None:
     key = device.key(ltm.Virtual, LISTENER)
     transaction = device.transaction("review-profile-context")
+    # The attachment of a profile is a part of the virtual server. Change the side on which the
+    # profile works.
     virtual: ltm.VirtualEdit = transaction.edit(key)
     attachment: ltm.VirtualProfileEdit = virtual.profiles[HTTP2]
     attachment.context = ltm.VirtualProfileContext.SERVERSIDE
@@ -98,9 +105,9 @@ def preview_attachment(device: Device, exchange: Profiles) -> None:
     reads = tuple(exchange.gets)
     preview = transaction.preview()
     (change,) = preview.changes
-    assert change["key"]["name"] == LISTENER
-    assert change["path"] == ["profiles", HTTP2, "context"]
-    assert change["before"] == "clientside" and change["edit"]["value"] == "serverside"
+    assert change.key.name == LISTENER
+    assert change.path == ("profiles", HTTP2, "context")
+    assert change.before.value == "clientside" and change.value == "serverside"
     assert preview.is_ready() and tuple(exchange.gets) == reads and transaction.run is None
     print("Attachment draft: /P/edge-h2, clientside -> serverside")
 
@@ -109,6 +116,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--attachment", action="store_true", help="preview a named virtual profile attachment change")
     args = parser.parse_args()
+    # Open an adaptor on the carrier. Each part makes a preview and no commit.
     exchange = Profiles()
     with Adaptor.open({"edge": RestDriver(Connection.exchange(exchange))}) as adaptor:
         device = adaptor.device("edge")

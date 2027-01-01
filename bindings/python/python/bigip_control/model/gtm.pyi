@@ -1328,7 +1328,7 @@ class MonitorExternal(Object):
     def timeout(self) -> int | None:
         """timeout."""
     @property
-    def user_defined(self) -> str | None:
+    def user_defined(self) -> Mapping[str, MonitorExternalUserDefined]:
         """user-defined."""
 
 class MonitorExternalUserDefined(Object):

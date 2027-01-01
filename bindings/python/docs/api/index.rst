@@ -258,6 +258,85 @@ Read an outcome and revert a change
    bigip_control.CommitOutcome
    bigip_control.AsyncOutcome
 
+Read a preview and an audit
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A :class:`~bigip_control.Preview` and the audit of a
+:class:`~bigip_control.CommitOutcome` give these classes. Each object is a
+:class:`~bigip_control.Key`.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.preview.PreviewChange
+   bigip_control.preview.PreviewUnit
+   bigip_control.preview.PreviewGroup
+   bigip_control.preview.PreviewNotice
+   bigip_control.preview.AuditedField
+   bigip_control.preview.CommitAudit
+
+Read and synchronise a device group
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+:meth:`~bigip_control.Device.config_sync_group` reads one device of a group.
+The ConfigSync methods of an :class:`~bigip_control.Estate` read each peer, and
+can push the configuration of one device to the group.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.config_sync.ConfigSyncRevision
+   bigip_control.config_sync.ConfigSyncGroup
+   bigip_control.config_sync.ConfigSyncTarget
+   bigip_control.config_sync.ConfigSyncIntent
+   bigip_control.config_sync.ConfigSyncEvidence
+   bigip_control.config_sync.ConfigSyncPreview
+   bigip_control.config_sync.ConfigSyncRecord
+   bigip_control.config_sync.ConfigSyncReservation
+   bigip_control.estate.EstateClosure
+
+Read the software and the management network
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A :class:`~bigip_control.Device` gives these classes for its boot volumes, its ISO
+files, and the DNS and NTP lists of its management network.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.baseline.DnsSettings
+   bigip_control.baseline.NtpSettings
+   bigip_control.baseline.SoftwareRelease
+   bigip_control.baseline.SoftwareImage
+   bigip_control.baseline.SoftwareVolume
+   bigip_control.baseline.SoftwareInventory
+
+Read the state of Declarative Onboarding
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A :class:`~bigip_control.Device` gives these classes for the installed extension,
+its tasks, and the effect of a document.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.baseline.OnboardingExtension
+   bigip_control.baseline.OnboardingTask
+   bigip_control.baseline.OnboardingEntry
+   bigip_control.baseline.OnboardingRefusal
+   bigip_control.baseline.OnboardingObjectEffect
+   bigip_control.baseline.OnboardingCommunityEffect
+   bigip_control.baseline.OnboardingCommunityDifference
+   bigip_control.baseline.OnboardingModuleEffect
+   bigip_control.baseline.OnboardingPreview
+   bigip_control.baseline.OnboardingFieldChange
+   bigip_control.baseline.OnboardingUnmapped
+   bigip_control.baseline.OnboardingChanges
+
 Read errors from a view
 ~~~~~~~~~~~~~~~~~~~~~~~
 

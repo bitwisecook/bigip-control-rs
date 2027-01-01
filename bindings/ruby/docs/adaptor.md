@@ -52,12 +52,14 @@ matches and coverage. A part key includes the key of its parent.
 
 ```ruby
 types = BigIP::WorkloadAssociations
+# Your register says that this workload uses this pool.
 workload = types::WorkloadId.new(provider: "registry", name: "checkout")
 pool = adaptor.device("east").key("ltm/pool", "/Tenant/checkout")
 object = types::ObjectId.new(authority: "east", key: pool)
 match = types::Match.new(workload: workload, object: object)
 source = types::Source.new(source: "registry", revision: "r7", matches: [match])
 
+# Ask for the objects of the workload. The library calls your block, and does not read the device.
 report = adaptor.estate.workload_associations(workload, timeout: 1) do |_selected|
   [source]
 end
@@ -152,13 +154,17 @@ fixture and sends no writes.
 ```ruby
 require "bigip"
 
+# Make a pool with one member. The device is only in memory.
 fixture = BigIP::FixtureDevice.with_pool("/P/web", [["/P/node:80", 2]])
 rest = BigIP::RestDriver.new(BigIP::Connection.fixture(fixture))
+# Put a list of drivers behind a cache. The cache keeps an object for 60 seconds.
 drivers = BigIP::ListDriver.new([rest], rule: :ordered)
 cached = BigIP::CachedDriver.new(drivers, max_age: 60)
 device = BigIP::Adaptor.open({ "east" => cached }).device("east")
 key = device.key("ltm/pool", "/P/web")
+# `load` always reads from the device.
 puts device.load(key).observation(key).presence
+# `load_kept` can give the object from the cache, if it is less than 10 seconds old.
 puts device.load_kept(key, max_age: 10).observation(key).presence
 ```
 
@@ -565,15 +571,18 @@ closes the connection.
 ```ruby
 require "bigip"
 
+# The connection table needs the route domain of each address.
 exact_endpoint = lambda do |socket_address|
   host = "#{socket_address.ip}%#{route_domain}"
   literal = socket_address.ip.include?(":") ? "[#{host}]:#{socket_address.port}" : "#{host}:#{socket_address.port}"
   BigIP::Endpoint.parse(literal)
 end
 
+# Do a TLS handshake. The library calls the block while the connection is open.
 inspection = BigIP::TLS.inspect_handshake(
   endpoint, verification_name: "checkout.example", sni: :send, ca_pem: ca_pem, timeout: 5
 ) do |socket|
+  # Find the same connection on the device, in the time that is left.
   tuple = BigIP::TcpTuple.new(client: exact_endpoint.call(socket.local),
                               listener: exact_endpoint.call(socket.peer))
   sample = driver.exact_tcp_connection(expected_member, tuple, providers: providers, timeout: socket.remaining)

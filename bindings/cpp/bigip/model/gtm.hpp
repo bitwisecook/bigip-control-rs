@@ -1525,7 +1525,10 @@ class MonitorExternal : public ::bigip::model::Typed<MonitorExternal> {
     /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
     /** user-defined. */
-    ::std::optional<::std::string> user_defined() const { return text_("user-defined"); }
+    ::bigip::model::Parts<::bigip::model::gtm::MonitorExternalUserDefined> user_defined() const {
+        return block_map_<::bigip::model::gtm::MonitorExternalUserDefined>("user-defined",
+                                                                           "gtm/monitor/external/user-defined");
+    }
 };
 
 /**

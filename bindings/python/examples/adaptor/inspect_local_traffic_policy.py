@@ -32,6 +32,7 @@ ltm policy /Common/checkout-paths {
 
 
 def inspect_policy(device: Device) -> ltm.Policy:
+    # Load only the policy. It tells which profiles a virtual server must have to use it.
     view = device.load(ltm.Policy, POLICY, follow=[])
     policy = view.get(ltm.Policy, POLICY)
     assert isinstance(policy, ltm.Policy)
@@ -45,6 +46,7 @@ def inspect_policy(device: Device) -> ltm.Policy:
 
 
 def inspect_rules(policy: ltm.Policy) -> None:
+    # Each rule has a number. Sort the rules by it, because the device reads them in that order.
     saved = []
     for name, rule in policy.rules.items():
         assert isinstance(rule, ltm.PolicyRule)
@@ -57,6 +59,7 @@ def inspect_rules(policy: ltm.Policy) -> None:
 
 
 def inspect_strategy(device: Device) -> None:
+    # Follow the link to the strategy. This one stops at the first rule that matches.
     view = device.load(ltm.Policy, POLICY, follow=["strategy"])
     policy = view.get(ltm.Policy, POLICY)
     assert policy is not None
@@ -71,6 +74,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "policy.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

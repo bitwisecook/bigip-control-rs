@@ -9,6 +9,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+// Writes one secret field of an object in a checked transaction. The journal records a reference
+// to the secret, and not its value.
 static int checked_write(const bigip_connection *connection, const bigip_secret_resolver *resolver,
                          const char *authority, const char *journal, const char *kind,
                          const char *component, const char *object, const char *field,
@@ -25,6 +27,8 @@ static int checked_write(const bigip_connection *connection, const bigip_secret_
     const char *path[] = {field};
     const bigip_secret_token token = {.secret = secret};
     int status = EXIT_FAILURE;
+    // Open the device, and keep a journal on the disk. Each call gives its handle to the next one,
+    // and the first error stops the chain.
     if (drivers &&
         bigip_driver_rest(connection, &driver, &error) == BIGIP_SUCCEEDED &&
         bigip_drivers_add(drivers, authority, driver, &error) == BIGIP_SUCCEEDED &&
@@ -38,6 +42,7 @@ static int checked_write(const bigip_connection *connection, const bigip_secret_
         // The previous secret is unavailable, so an inverse cannot restore it.
         bigip_transaction_accept_irreversible(tx, &error) == BIGIP_SUCCEEDED &&
         bigip_transaction_commit(tx, NULL, &outcome, &error) == BIGIP_SUCCEEDED) {
+        // Tell if the device got a new value.
         printf("%s of %s %s: %s\n", field, component, object,
                bigip_outcome_committed(outcome) ? "committed" : "unchanged");
         status = EXIT_SUCCESS;
@@ -47,6 +52,7 @@ static int checked_write(const bigip_connection *connection, const bigip_secret_
         fputs("The checked transaction could not be opened\n", stderr);
     }
 
+    // Release the handles in the reverse order. A null pointer is permitted here.
     bigip_outcome_free(outcome);
     bigip_transaction_free(tx);
     bigip_key_free(key);

@@ -12,6 +12,7 @@ from typing import Any, Never
 from bigip_control.errors import DeadlineError, IntegrityError, InternalError, LostRaceError, NotFoundError
 
 
+# Make an error from its saved record. Each language of the library reads the same records.
 def replay_fixture(record: dict[str, Any]) -> Never:
     # This decoder is for test setup. Applications receive the exception from an SDK call.
     from bigip_control.errors import _make
@@ -21,6 +22,7 @@ def replay_fixture(record: dict[str, Any]) -> Never:
 
 def inspect_deadline(operation: Callable[[], Never]) -> None:
     try:
+        # The time was over before the library sent the change.
         operation()
     except DeadlineError as error:
         assert type(error) is DeadlineError
@@ -31,6 +33,8 @@ def inspect_deadline(operation: Callable[[], Never]) -> None:
 
 def inspect_lost_race(operation: Callable[[], Never]) -> None:
     try:
+        # Another run changed the objects first. The error names that run. Load again before the
+        # next try.
         operation()
     except LostRaceError as error:
         assert type(error) is LostRaceError and error.winner == "run-7.2"
@@ -41,6 +45,7 @@ def inspect_lost_race(operation: Callable[[], Never]) -> None:
 
 def inspect_integrity(operation: Callable[[], Never]) -> None:
     try:
+        # A saved record does not match its digest. The Python cause gives the first error.
         operation()
     except IntegrityError as error:
         cause = error.__cause__
@@ -52,6 +57,7 @@ def inspect_integrity(operation: Callable[[], Never]) -> None:
 
 def inspect_internal(operation: Callable[[], Never]) -> None:
     try:
+        # This is a fault of the library, and not of the device. Report it.
         operation()
     except InternalError as error:
         assert type(error) is InternalError and isinstance(error, RuntimeError)
@@ -61,6 +67,7 @@ def inspect_internal(operation: Callable[[], Never]) -> None:
 
 
 def main(path: Path) -> None:
+    # Read the records and give each of them to its function.
     fixture = json.loads(path.read_text(encoding="utf-8"))
     records = {case["name"]: case["record"] for case in fixture["cases"]}
     for key, inspect in (

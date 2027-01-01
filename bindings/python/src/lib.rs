@@ -30,6 +30,7 @@ mod observation;
 mod onboarding;
 mod persistence;
 mod preview;
+mod report;
 mod rrd_archive;
 mod run;
 mod secret;

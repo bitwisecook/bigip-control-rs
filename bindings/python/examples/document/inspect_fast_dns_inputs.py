@@ -23,6 +23,8 @@ STATIC = {
 
 
 def read_input(parameters: dict) -> fast.DnsParameters:
+    # Read the parameters of the FAST template and check them against its schema. This connects to
+    # no device.
     document = fast.parse({"name": "bigip-fast-templates/dns", "parameters": parameters})
     assert not document.findings
     definition = document.root
@@ -34,6 +36,7 @@ def read_input(parameters: dict) -> fast.DnsParameters:
 
 def read_discovery(dns: fast.DnsParameters) -> None:
     assert dns.use_sd and not dns.use_static_members and dns.service_discovery is not None
+    # The device gets the servers from a DNS name.
     (discovery,) = dns.service_discovery
     assert isinstance(discovery, fast.DnsParametersServiceDiscovery)
     assert discovery.sd_type == fast.DnsParametersServiceDiscoverySdType.FQDN
@@ -43,6 +46,7 @@ def read_discovery(dns: fast.DnsParameters) -> None:
 
 
 def read_new_monitor(dns: fast.DnsParameters) -> None:
+    # The template makes a new monitor, which asks for this name.
     assert dns.virtual_port == 53 and dns.enable_monitor and dns.make_monitor
     assert dns.monitor_query_name == "ready.example.test"
     assert dns.monitor_query_type == fast.DnsParametersMonitorQueryType.AAAA
@@ -53,6 +57,7 @@ def read_new_monitor(dns: fast.DnsParameters) -> None:
 
 def read_static(dns: fast.DnsParameters) -> None:
     assert dns.enable_monitor and not dns.make_monitor and not dns.use_sd
+    # Here the template uses a monitor that is already on the device, and a fixed list of servers.
     monitor = dns.monitor_name
     assert isinstance(monitor, DeviceLink)
     assert monitor.path == "/Common/verify-dns" and monitor.kinds == ("ltm/monitor/dns",)

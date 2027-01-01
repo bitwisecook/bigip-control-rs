@@ -53,7 +53,7 @@ components:
 """
         tx = device.workload(document, placement={"edge": "east-a"}, request_id="checkout")
         tx.load(timeout=10)
-        self.assertEqual([entry["name"] for entry in tx.preview().preserved], [WEB2])
+        self.assertEqual([entry.name for entry in tx.preview().preserved], [WEB2])
         self.assertEqual(device.transaction().preview().preserved, [])
 
     def test_the_inputs_of_an_iapp_give_a_warning(self) -> None:
@@ -72,8 +72,8 @@ components:
         preview = tx.preview()
         self.assertEqual(preview.blockers, [])
         [warning] = preview.warnings
-        self.assertEqual(warning["target"], "sys application service /P/shop.app/shop")
-        self.assertIn("a double quote or a backslash", warning["reason"])
+        self.assertEqual(warning.target, "sys application service /P/shop.app/shop")
+        self.assertIn("a double quote or a backslash", str(warning))
 
     def test_the_source_of_a_firewall_rule_is_in_effect_after_the_commit(self) -> None:
         old, new = "/P/partners", "/P/dns-clients"
@@ -110,7 +110,7 @@ components:
         preview = tx.preview()
         self.assertTrue(preview.is_ready())
         self.assertEqual(len(preview.in_place), 1)
-        self.assertIn("before the switch", preview.in_place[0]["reason"])
+        self.assertIn("before the switch", preview.in_place[0].reason)
         self.assertTrue(tx.commit(timeout=10).committed)
         # In place: no copy, and the item holds the change.
         self.assertEqual(lab.virtual_profiles("/P/vs"), ["/Common/http", "/P/portal"])
@@ -161,7 +161,7 @@ components:
         tx = adaptor.device("east-a").transaction()
         tx.pending(pool(POOL), ["description"], "the address of the cloud load balancer")
         tx.load()
-        self.assertEqual(tx.preview().changes[0]["classification"], "pending")
+        self.assertEqual(tx.preview().changes[0].classification, "pending")
         with self.assertRaises(BigipError) as raised:
             tx.qualify()
         self.assertEqual(raised.exception.code, "bigip.preview.pending")
@@ -185,11 +185,8 @@ components:
         tx.load(timeout=10)
         preview = tx.preview()
         self.assertTrue(preview.is_ready())
-        owner = {"kind": "ltm/pool", "name": POOL, "parent": None}
-        self.assertEqual(
-            [change["key"] for change in preview.changes],
-            [{"kind": members, "name": name, "parent": owner} for name in (web3.name, WEB1)],
-        )
+        self.assertEqual([change.key for change in preview.changes], [web3, web1])
+        self.assertEqual([change.operation for change in preview.changes], ["add", "delete"])
         self.assertTrue(tx.commit(timeout=10).committed)
         self.assertEqual((lab.ratio(POOL, web3.name), lab.ratio(POOL, WEB2)), (5, 1))
         self.assertEqual(set(device.load(keys=[key])[key].members), {WEB2, web3.name})
@@ -201,11 +198,11 @@ components:
         tx.converge(pool(POOL), {"description": "checkout"}, managed=["description"])
         tx.load()
         changes = tx.preview().changes
-        self.assertEqual([c["path"] for c in changes], [["description"]])
+        self.assertEqual([c.path for c in changes], [("description",)])
         tx = adaptor.device("east-a").transaction()
         tx.converge(pool(POOL), {"description": Pending("a later resource")})
         tx.load()
-        self.assertEqual(tx.preview().changes[0]["classification"], "pending")
+        self.assertEqual(tx.preview().changes[0].classification, "pending")
 
     def test_a_stored_preview_commits_from_another_adaptor(self) -> None:
         device = fixture()
@@ -242,8 +239,8 @@ components:
         # No record gives the secret that it replaces, so the step has no
         # inverse: the preview says so, and the commit needs an accept.
         [step] = tx.preview().irreversible
-        self.assertEqual(step["code"], "bigip.preview.irreversible")
-        self.assertIn("password", step["reason"])
+        self.assertEqual(step.code, "bigip.preview.irreversible")
+        self.assertIn("password", step.reason)
         with self.assertRaises(BigipError) as refused:
             tx.commit()
         self.assertEqual(refused.exception.code, "bigip.qualify.irreversible")

@@ -29,6 +29,7 @@ ltm snat-translation /Common/192.0.2.41 {
 
 def inspect_snat(device: Device) -> str:
     name = "/Common/checkout-snat"
+    # A SNAT changes the source address of a connection. This one takes the address from a pool.
     view = device.load(ltm.Snat, name)
     snat = view.get(ltm.Snat, name)
     assert snat is not None and snat.source_port == ltm.SnatSourcePort.PRESERVE
@@ -41,6 +42,7 @@ def inspect_snat(device: Device) -> str:
 
 
 def inspect_pool(device: Device, pool_name: str) -> ltm.Snatpool:
+    # Load the pool without its members. The names are there, but not the addresses.
     view = device.load(ltm.Snatpool, pool_name)
     shallow = view.get(ltm.Snatpool, pool_name)
     assert shallow is not None
@@ -49,6 +51,7 @@ def inspect_pool(device: Device, pool_name: str) -> ltm.Snatpool:
     assert all(member.reason == "not-loaded" for member in links.members)
     print(f"Saved translation names: {', '.join(shallow.members.names)}")
 
+    # Follow the links to the translation addresses.
     view = device.load(ltm.Snatpool, pool_name, follow=["members"])
     pool = view.get(ltm.Snatpool, pool_name)
     assert pool is not None and pool.members.names == shallow.members.names
@@ -62,6 +65,7 @@ def inspect_translations(pool: ltm.Snatpool) -> None:
         assert isinstance(member, ltm.SnatTranslation)
         assert member.address is not None
         links: ltm.SnatTranslationLinks = member.links
+        # Each address belongs to a traffic group, so it moves to the other device at a failover.
         group = links.traffic_group
         assert group.name == "/Common/checkout-traffic" and group.reason == "not-loaded"
         translations.append(str(member.address))
@@ -74,6 +78,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "snat.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

@@ -101,7 +101,9 @@ bound to one authorized BIG-IP.
 import init, * as wasm from "bigip-control-wasm";
 import { readProjectedInventory } from "bigip-control-wasm/browser";
 
+// Load the WebAssembly module first.
 await init();
+// Read the interval of each HTTP monitor in Common, 100 objects at a time.
 const inventory = await readProjectedInventory(
   {
     authority: "east",
@@ -113,6 +115,7 @@ const inventory = await readProjectedInventory(
   },
   {
     module: wasm,
+    // Name the device that must answer. Your relay sends each request to it.
     appliance: { member: verifiedMember, version: verifiedVersion, build: verifiedBuild },
     exchange: (path, signal) =>
       fetch("/bigip-relay" + path, { method: "GET", redirect: "error", signal }),
@@ -140,11 +143,13 @@ import init, { lookupConnections } from "bigip-control-wasm";
 import { BrowserRestDriver } from "bigip-control-wasm/browser";
 
 await init();
+// Name the device that must answer.
 const rest = new BrowserRestDriver("https://management.example", {
   member: "machineId:reviewed-member",
   version: "21.1.0.4",
   build: "0.0.5",
 }, lookupConnections);
+// Find the connections to port 443 that go to this pool member.
 const sample = await rest.lookupConnections({
   endpoints: { listener: { port: 443 }, origin: { ip: "192.0.2.25", port: 8443 } },
   maxRows: 100,
@@ -175,11 +180,14 @@ import init, { lookupConnections, persistenceCount } from "bigip-control-wasm";
 import { BrowserRestDriver } from "bigip-control-wasm/browser";
 
 await init();
+// Name the device that must answer.
 const rest = new BrowserRestDriver("https://management.example", {
   member: "machineId:reviewed-member",
   version: "21.1.0.4",
   build: "0.0.5",
 }, lookupConnections, persistenceCount);
+// Count the persistence records of one pool member. The device gives a number, and no addresses of
+// clients.
 const sample = await rest.persistenceCount({
   by: "poolMember",
   pool: "/Tenant/App/checkout",
@@ -220,13 +228,16 @@ import init, {
   NativeAdaptor, NativeDrivers, NativeFixture, useBrowserClock,
 } from "bigip-control-wasm";
 
+// Load the WebAssembly module, and give it the clock of the browser.
 await init();
 useBrowserClock();
+// Open an adaptor with one device. The device is only in memory.
 const fixture = NativeFixture.withPool("/Shop/App/web", "[]");
 const drivers = new NativeDrivers();
 drivers.addFixture("site", fixture);
 const adaptor = NativeAdaptor.open(drivers);
 const device = adaptor.device("site");
+// Put an AS3 declaration in a draft. This sends nothing to the device.
 const draft = device.as3Workload(JSON.stringify({
   class: "ADC", schemaVersion: "3.50.0",
   Shop: {
@@ -235,9 +246,11 @@ const draft = device.as3Workload(JSON.stringify({
   },
 }), "Shop", "payments", "shop-review");
 try {
+  // Show the owner and the ID that the draft keeps.
   const request = JSON.parse(draft.stored());
   console.log(request.owner, request.request_id);
 } finally {
+  // Release the memory of the module, in the reverse order.
   draft.free();
   device.free();
   adaptor.free();
@@ -366,9 +379,11 @@ import { certificateFindings, sslProfileFindings } from "bigip-control-wasm/brow
 
 let report, profiles;
 try {
+  // Get the facts about the certificates and the SSL profiles from the snapshot.
   report = certificateFindings(snapshot);
   profiles = sslProfileFindings(snapshot);
 } finally {
+  // The two results are plain objects, so you can release the snapshot.
   snapshot.free();
 }
 console.log(report.certificates, report.unread, profiles);
@@ -387,13 +402,16 @@ expiry evidence through the typed browser entry point.
 ```javascript
 import { certificateExpiryInventory } from "bigip-control-wasm/browser";
 
+// Load the certificate files. A file that the library cannot read stays in the list.
 const view = device.loadView("sys/file/ssl-cert", [], "[]", true, true);
 let inventory;
 try {
+  // The inventory is a plain object, so you can release the view.
   inventory = certificateExpiryInventory(view);
 } finally {
   view.free();
 }
+// Show the time at which each file expires, or the reason that there is no time.
 for (const file of inventory.files) {
   console.log(file.key.name, file.state === "expires" ? file.expiresUnixNs : file.state);
 }
@@ -514,6 +532,7 @@ import { importHTTPProbeEvidence, readHostedHTTPProbe, useModule } from "bigip-c
 await init();
 useModule(invoke);
 
+// Name the one request that a person approved: the address, the name, the place and the time.
 const selection = {
   target: {
     endpoint: "192.0.2.42:443",
@@ -531,7 +550,9 @@ const selection = {
   notAfterUnixNs: approvedEndNs,
 };
 
+// Your host sends the request. The library compares the reply with the selection.
 const live = await readHostedHTTPProbe(selection, enrolledHostProbe, signal);
+// The same rules apply to a receipt that you saved before.
 const saved = importHTTPProbeEvidence(selection, savedReceipt);
 console.log(live.status, saved.observedProtocol);
 ```
@@ -626,6 +647,7 @@ import init, * as wasm from "bigip-control-wasm";
 import { openLogReader } from "bigip-control-wasm/browser";
 
 await init();
+// Name the log and the device that it comes from.
 const logs = openLogReader({
   source: "ltm",
   authority: "site",
@@ -635,6 +657,7 @@ const logs = openLogReader({
 }, wasm);
 
 try {
+  // Give the next part of the log. The reader keeps a line that is not complete.
   const batch = logs.push(chunk, Date.now());
   console.log(batch.origin, batch.evidence);
 } finally {
@@ -662,12 +685,14 @@ import { decodeRrdHistory, useModule } from "bigip-control-wasm/browser";
 await init();
 useBrowserClock();
 useModule(invoke);
+// Ask for ten minutes of memory use, with one value for each minute.
 const query = {
   dataset: "memory",
   start: new Date("2026-12-29T07:00:00Z"),
   end: new Date("2026-12-29T07:10:00Z"),
   resolutionSeconds: 60,
 };
+// Read the file that the user saved. Nothing connects to a device.
 if (savedFile.size > 32 * 1024) throw new RangeError("RRD export exceeds 32 KiB");
 const history = decodeRrdHistory(query, await savedFile.text());
 ```
@@ -746,6 +771,7 @@ import init, { NativeInventorySet } from "bigip-control-wasm";
 import { BrowserInventorySet, inventoryRows } from "bigip-control-wasm/browser";
 
 await init();
+// Name the two groups of objects, and read them.
 const pools = { kind: "ltm/pool", partition: "Common" };
 const listeners = { kind: "ltm/virtual", partition: "Common" };
 const set = await BrowserInventorySet.open(NativeInventorySet, managementOrigin, expectedMember, [
@@ -754,9 +780,11 @@ const set = await BrowserInventorySet.open(NativeInventorySet, managementOrigin,
 ], { token, signal });
 
 try {
+  // Read only the pools again, and take a snapshot.
   await set.refresh([pools], { signal });
   const snapshot = set.snapshot();
   try {
+    // Show the first 50 pools, and the time at which the virtual servers were read.
     const scan = snapshot.scan(pools.kind, pools.partition);
     try {
       const page = scan.page(50);
@@ -801,6 +829,7 @@ and explicit route domains, the required ownership checks, a vantage and scope
 revision, and the inclusive window for the observation.
 
 ```ts
+// Name the one connection that a person approved, with its virtual server and its time.
 const review = reviewTCPConnection({
   expected: member,
   query: {
@@ -817,6 +846,7 @@ const review = reviewTCPConnection({
   notAfterUnixNs,
 });
 
+// Your host reads the connection table. The library compares the reply with the review.
 const sample = await readHostedTCPConnection(review, readFromAuthorizedHost, signal);
 console.log(sample.result.match);
 ```
@@ -843,6 +873,7 @@ When policy has an expected serving leaf, supply its SHA-256 digest too.
 Use an inclusive start window expressed in the authorized host's wall clock.
 
 ```ts
+// Name the one handshake that a person approved, with the certificate that it must give.
 const review = reviewTLSHandshake({
   target: {
     endpoint: "192.0.2.2:443",
@@ -857,6 +888,7 @@ const review = reviewTLSHandshake({
   notBeforeUnixNs,
   notAfterUnixNs,
 });
+// Your host does the handshake. The library compares the reply with the review.
 const handshake = await readHostedTLSHandshake(review, collectFromAuthorizedHost, signal);
 console.log(handshake.peer, handshake.target.sni);
 ```
@@ -883,6 +915,7 @@ For a floating address, include the reviewed traffic group, local CM name
 and complete peer set.
 
 ```ts
+// Connect the approved handshake with one virtual server of one device.
 const attribution = reviewTLSListener({
   handshake: handshakeReview,
   expected: member,
@@ -892,6 +925,8 @@ const attribution = reviewTLSListener({
     virtualAddress: "/Common/checkout-example-ip",
   },
 });
+// Your host does the handshake and reads the connection table. Show the device and the pool
+// member.
 const evidence = await readHostedTLSListener(attribution, collectFromAuthorizedHost, signal);
 console.log(evidence.sample.device.member, evidence.sample.result.connection.origin);
 ```
@@ -931,18 +966,21 @@ useModule(invoke, {
   workloadAssociations: { verify: verifyWorkloadAssociations, NativeAssociationIndex },
 });
 
+// Name the sites of the estate. This example connects to no device.
 const estate = AssociationEstate.open(["east"]);
 const checkout = { provider: "service-registry", name: "checkout" };
 const object = {
   authority: "east",
   key: objectKey({ kind: "ltm/virtual", name: "/Common/checkout" }),
 };
+// Give the records of your register. Each record connects a workload with an object.
 const index = estate.index([{
   source: "registry-snapshot",
   revision: "2026-12-27T09:00:00Z",
   associations: [{ workload: checkout, object }],
 }]);
 try {
+  // Find the workloads that use this virtual server.
   const report = index.workloadAssociations({ by: "object", object });
   console.log(report.sources[0].associations[0].workload.name);
 } finally {

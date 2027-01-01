@@ -82,12 +82,14 @@ journal. Use a fresh context for the lookup and the wait.
 <a id="go-resume-original-run"></a>
 
 ```go
+// Find the run by the request ID that you gave to the transaction.
 original, err := adaptor.RunForRequest(ctx, requestID)
 if err != nil {
     return err
 }
 defer original.Close()
 
+// Read the device to get the result. This does not send the change again.
 outcome, err := original.Outcome(ctx)
 if err != nil {
     return err

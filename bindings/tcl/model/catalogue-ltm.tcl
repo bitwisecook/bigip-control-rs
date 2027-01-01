@@ -1331,7 +1331,7 @@
         time_until_up {time-until-up integer 1 {} {} 0 {}}
         timeout {timeout integer 1 {} {} 0 {}}
         up_interval {up-interval integer 1 {} {} 0 {}}
-        user_defined {user-defined text 1 {} {} 0 {}}
+        user_defined {user-defined block-map 0 ltm/monitor/external/user-defined {} 0 {}}
     }}
     MonitorExternalUserDefined {read {
         value {value text 1 {} {} 0 {}}
@@ -1867,7 +1867,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         time_until_up {time-until-up integer 1 {} {} 0 {}}
         timeout {timeout integer 1 {} {} 0 {}}
-        user_defined {user-defined text 1 {} {} 0 {}}
+        user_defined {user-defined block-map 0 ltm/monitor/snmp-dca/user-defined {} 0 {}}
         version {version integer-or-word 1 {} {none v1} 0 {}}
     }}
     MonitorSnmpDcaBase {read {
@@ -1880,7 +1880,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         time_until_up {time-until-up integer 1 {} {} 0 {}}
         timeout {timeout integer 1 {} {} 0 {}}
-        user_defined {user-defined text 1 {} {} 0 {}}
+        user_defined {user-defined block-map 0 ltm/monitor/snmp-dca-base/user-defined {} 0 {}}
         version {version integer-or-word 1 {} {none v1} 0 {}}
         cpu_coefficient {cpu-coefficient integer-or-word 1 {} none 0 {}}
     }}

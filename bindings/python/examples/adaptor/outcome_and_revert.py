@@ -13,6 +13,7 @@ POOL = "/P/checkout"
 MEMBER = "/P/web1:8443"
 
 
+# Put a new ratio in a draft. The request ID gives the change a name.
 def change(device, request_id, ratio):
     tx = device.transaction(request_id)
     tx.edit(pool(POOL)).members["web1:8443"].ratio = ratio
@@ -23,18 +24,23 @@ def revert_sync():
     fixture = FixtureDevice.with_pool(POOL, [(MEMBER, 2)])
     with Adaptor.open({"east": RestDriver(Connection.exchange(fixture))}) as adaptor:
         device = adaptor.device("east")
+        # The member has the ratio 2 already. The commit sends no write, and its state is
+        # "satisfied".
         satisfied: CommitOutcome = change(device, "sync-satisfied", 2).commit()
         assert not satisfied.committed and satisfied.attempt is None
         assert satisfied.run.status().state == "satisfied"
         try:
+            # This run changed nothing, so it has nothing to take back.
             satisfied.revert()
         except InvalidError as error:
             assert error.code == "bigip.revert.not-owned"
         else:
             raise AssertionError("a satisfied run owns no change")
 
+        # This commit changes the ratio, so the run owns the change.
         forward = change(device, "sync-forward", 6).commit()
         assert forward.committed and fixture.ratio(POOL, MEMBER) == 6
+        # A revert is a new run. It writes the earlier value again.
         reverse = forward.revert()
         assert reverse.committed and reverse.run.id != forward.run.id
         assert fixture.ratio(POOL, MEMBER) == 2 and fixture.commits == 2
@@ -45,6 +51,7 @@ async def revert_async():
     fixture = FixtureDevice.with_pool(POOL, [(MEMBER, 2)])
     async with AsyncAdaptor.open({"east": RestDriver(Connection.exchange(fixture))}) as adaptor:
         device = adaptor.device("east")
+        # The adaptor for asyncio has the same three steps.
         satisfied: AsyncOutcome = await change(device, "async-satisfied", 2).commit()
         assert not satisfied.committed and satisfied.attempt is None
         assert (await satisfied.run.status()).state == "satisfied"

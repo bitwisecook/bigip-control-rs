@@ -21,6 +21,8 @@ def row(**entries: dict[str, int | str]) -> dict[str, object]:
     return {'nestedStats': {'entries': entries}}
 
 
+# This carrier gives saved replies of iControl REST. One counter is larger than 2 to the power of
+# 53, and one is not a number.
 class CapturedReplies(Exchange):
     replies = {
         '/mgmt/tm/ltm/virtual/stats': {'entries': {
@@ -49,17 +51,22 @@ def check_statistics() -> None:
     with Adaptor.open({'edge-a': RestDriver(Connection.exchange(CapturedReplies()))}) as adaptor:
         device = adaptor.device('edge-a')
         key = device.key(KIND, NAME)
+        # Load the object first. The statistics then belong to an object of this view.
         view = device.load(keys=[key])
         statistics: Statistics = device.statistics(view, KIND)
         assert statistics.view.same_facts(view)
         sample: StatisticSample
+        # The sample has the exact counter. REST gives no time of its own, so the time is empty.
         sample, = statistics.samples(key)
         assert sample.object == key and sample.values[PACKETS_IN] == 9_007_199_254_740_993 and PACKETS_OUT not in sample.values
         assert sample.source == 'rest' and sample.epoch is None and sample.time_unix_ns is None
         unjoined: UnjoinedStatisticRow
+        # This row names an object that the view does not have. The library shows it and does not
+        # drop it.
         unjoined, = statistics.unjoined
         assert unjoined.keys == {'tmName': '/P/unseen'} and unjoined.matches == []
         refused: RefusedStatistic
+        # This value is not a number. The library keeps its text and does not use zero.
         refused, = statistics.refused
         assert refused.statistic == PACKETS_OUT and refused.text == 'bad' and refused.object == key
         print(f'Packets in: {sample.values[PACKETS_IN]}; time {sample.time_unix_ns}')
@@ -68,6 +75,7 @@ def check_statistics() -> None:
 
 
 def check_workload() -> None:
+    # A workload with one pool and two members. The second member is not on the device.
     document = '''
 version: 1
 application: checkout
@@ -81,7 +89,9 @@ components:
 '''
     with Adaptor.open({'edge-a': RestDriver(Connection.exchange(CapturedReplies()))}) as adaptor:
         device = adaptor.device('edge-a')
+        # Read the state of each object of the workload. Nothing changes on the device.
         reports: list[ObjectStatus] = device.workload_status(document, placement={'edge': 'edge-a'})
+        # The state has three forms: a status, no status from the device, and no object.
         by_name = {report.key.name: report for report in reports}
         web = by_name['/P/web']
         node = by_name['/P/node:80']

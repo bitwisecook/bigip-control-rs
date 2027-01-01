@@ -20,6 +20,7 @@ ltm profile socks /Common/reviewSocks {
 
 
 def inspect_http_connect(device: Device) -> None:
+    # An HTTP CONNECT profile lets a client open a tunnel through the virtual server.
     key = device.key(ltm.ProfileHttpProxyConnect, "/Common/reviewConnect")
     view = device.load(keys=[key])
     connect = view.get(key)
@@ -29,6 +30,8 @@ def inspect_http_connect(device: Device) -> None:
 
 
 def inspect_socks(device: Device) -> None:
+    # A SOCKS profile does the same for SOCKS clients. Here it denies a connection that no rule
+    # permits.
     key = device.key(ltm.ProfileSocks, "/Common/reviewSocks")
     view = device.load(keys=[key])
     socks = view.get(key)
@@ -43,6 +46,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "proxy-profiles.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

@@ -34,6 +34,8 @@ ltm profile sctp /Common/reviewSctp {
 
 def inspect_ip_settings(ip: ltm.ProfileIpother) -> None:
     assert isinstance(ip, ltm.ProfileIpother)
+    # This profile is for a protocol other than TCP, UDP and SCTP. The mode "set" writes its own
+    # TTL into each packet.
     assert ip.idle_timeout == 120
     assert ip.ip_ttl_mode == ltm.ProfileIpotherIpTtlMode.SET
     assert (ip.ip_ttl_v4, ip.ip_ttl_v6) == (42, 50)
@@ -45,6 +47,7 @@ def inspect_ip_settings(ip: ltm.ProfileIpother) -> None:
 
 def inspect_sctp_settings(sctp: ltm.ProfileSctp) -> None:
     assert isinstance(sctp, ltm.ProfileSctp)
+    # An SCTP client can have more than one address. The profile permits this on the client side.
     assert (sctp.idle_timeout, sctp.heartbeat_interval, sctp.heartbeat_max_burst) == (240, 45, 2)
     assert sctp.client_side_multihoming is True
     print(
@@ -55,6 +58,7 @@ def inspect_sctp_settings(sctp: ltm.ProfileSctp) -> None:
 
 def inspect_ip_parent(device: Device) -> None:
     key = device.key(ltm.ProfileIpother, "/Common/reviewIp")
+    # Load the profile without its parent. Then load it again and follow the link.
     ip = device.load(keys=[key]).get(key)
     ip_links = ip.links
     ip_link = ip_links.defaults_from
@@ -66,6 +70,7 @@ def inspect_ip_parent(device: Device) -> None:
 
 def inspect_sctp_parent(device: Device) -> None:
     key = device.key(ltm.ProfileSctp, "/Common/reviewSctp")
+    # Do the same for the SCTP profile. Its parent has the same class.
     sctp = device.load(keys=[key]).get(key)
     sctp_links = sctp.links
     sctp_link = sctp_links.defaults_from
@@ -79,11 +84,13 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "transport-profiles.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")
             ip_key = device.key(ltm.ProfileIpother, "/Common/reviewIp")
             sctp_key = device.key(ltm.ProfileSctp, "/Common/reviewSctp")
+            # One load can read objects of different kinds.
             view = device.load(keys=[ip_key, sctp_key])
             inspect_ip_settings(view.get(ip_key))
             inspect_sctp_settings(view.get(sctp_key))

@@ -106,12 +106,15 @@ ruby bindings/ruby/examples/estate/estate.rb fixtures/estate/checkout-rehearsal.
 ```ruby
 require "bigip"
 
+# Open an estate from a file. Its devices are only in memory.
 estate = BigIP::EstateFixture.new("fixtures/estate/checkout-rehearsal.json")
+# Show the last step of the plan, and the objects that it waits for.
 publication = estate.preview.last
 puts [publication.action, publication.id.authority, publication.id.name].join(" ")
 publication.requires.each do |dependency|
   puts "requires #{dependency.authority} #{dependency.name}"
 end
+# Make sure that nothing blocks the deployment.
 check = estate.check
 puts "fixture ready: #{check.ready?}"
 ```

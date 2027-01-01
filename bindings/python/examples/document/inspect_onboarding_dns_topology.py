@@ -23,6 +23,7 @@ DECLARATION = {
 
 
 def inspect_site(server: onboarding.GslbServer) -> gtm.Server:
+    # Follow the reference from the server to its data centre.
     site = server.data_center
     assert isinstance(site, onboarding.GslbDataCenter)
     assert site.location == "Example site" and site.enabled is True
@@ -30,6 +31,7 @@ def inspect_site(server: onboarding.GslbServer) -> gtm.Server:
     assert site.prober_fallback == onboarding.GslbDataCenterProberFallback.NONE
     assert server.server_type == onboarding.GslbServerServerType.GENERIC_HOST
     assert server.virtual_server_discovery_mode == onboarding.GslbServerVirtualServerDiscoveryMode.DISABLED
+    # The native objects have the same link, and the library resolves it.
     native = server.object
     assert isinstance(native, gtm.Server) and native.product == "generic-host"
     assert str(native.virtual_server_discovery) == "disabled"
@@ -42,12 +44,15 @@ def inspect_site(server: onboarding.GslbServer) -> gtm.Server:
 
 
 def inspect_device(server: onboarding.GslbServer, native: gtm.Server) -> None:
+    # The device is behind a NAT, so it has an inside address and an outside address.
     (device,) = server.devices
     assert isinstance(device, onboarding.GslbServerDevices)
     assert (str(device.address), str(device.address_translation)) == ("198.51.100.40", "192.0.2.40")
     (projected,) = native.devices.values()
     assert isinstance(projected, gtm.ServerDevice) and projected.description == device.remark
     try:
+        # The library cannot show two addresses in this native property, so it gives an error and
+        # no wrong value.
         _ = projected.addresses
     except UnsupportedError as error:
         assert error.code == "bigip.view.not-provided"
@@ -58,6 +63,7 @@ def inspect_device(server: onboarding.GslbServer, native: gtm.Server) -> None:
 
 def inspect_virtual(server: onboarding.GslbServer, native: gtm.Server) -> None:
     assert server.virtual_servers is not None
+    # The virtual server has an outside address and an outside port too.
     (virtual,) = server.virtual_servers
     assert isinstance(virtual, onboarding.GslbServerVirtualServers) and virtual.name == "app"
     assert (str(virtual.address), virtual.port) == ("198.51.100.42", 443)
@@ -66,6 +72,7 @@ def inspect_virtual(server: onboarding.GslbServer, native: gtm.Server) -> None:
     assert str(projected.translation_address) == str(virtual.address_translation) == "192.0.2.42"
     assert projected.translation_port == virtual.address_translation_port == 8443
     try:
+        # This property has the same limit.
         _ = projected.destination
     except UnsupportedError as error:
         assert error.code == "bigip.view.not-provided"
@@ -76,6 +83,7 @@ def inspect_virtual(server: onboarding.GslbServer, native: gtm.Server) -> None:
 
 
 if __name__ == "__main__":
+    # Read the declaration and check it against the schema. This connects to no device.
     document = onboarding.parse(DECLARATION)
     assert not document.findings
     server = document.at("/Common/reviewServer")

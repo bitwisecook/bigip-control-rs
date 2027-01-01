@@ -25,10 +25,13 @@ ltm profile tcp /Common/checkout-client {
 
 
 def inspect_child(device: Device) -> None:
+    # Load only the profile. Its parent is not in the view.
     view = device.load(ltm.ProfileTcp, CHILD, follow=[])
     child = view.get(ltm.ProfileTcp, CHILD)
     assert isinstance(child, ltm.ProfileTcp)
     assert child.idle_timeout == 120 and child.nagle == ltm.ProfileTcpNagle.AUTO
+    # The profile does not set this field. The state is "unset", and the library does not put the
+    # value of the parent here.
     state = child.field_state("delayed-acks")
     assert state.state == "unset"
     print(f"Child: idle timeout {child.idle_timeout}; Nagle {child.nagle}; delayed ACKs {state.state}")
@@ -40,6 +43,7 @@ def inspect_child(device: Device) -> None:
 
 
 def inspect_parent(device: Device) -> None:
+    # Follow the link to the parent. The parent sets the field.
     view = device.load(ltm.ProfileTcp, CHILD, follow=["defaults-from"])
     child = view.get(ltm.ProfileTcp, CHILD)
     assert child is not None
@@ -55,6 +59,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "tcp-profiles.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

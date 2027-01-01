@@ -345,14 +345,18 @@ Load the certificate files, SSL profiles and cipher settings into one view.
 Include the parent profiles and any custom cipher groups and rules.
 
 ```tcl
+# Load the certificates, the SSL profiles and the cipher objects one time.
 set view [$device load -kinds {
     sys/file/ssl-cert ltm/profile/client-ssl ltm/profile/server-ssl ltm/cipher/group ltm/cipher/rule
 } -whole 1 -partial 1]
+# Get the facts from the view. This does not read the device.
 set certificates [$view certificate_findings]
 set profiles [$view ssl_profile_findings]
+# Show the file, the position in the file, and the time at which the certificate expires.
 foreach row [dict get $certificates certificates] {
     puts [list [dict get $row path] [dict get $row position] [dict get $row expires seconds]]
 }
+# Show each file that the library could not read, with the reason.
 foreach file [dict get $certificates unread] {
     puts stderr [list [dict get $file path] [dict get $file reason]]
 }

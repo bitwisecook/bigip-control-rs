@@ -8,6 +8,7 @@ from bigip_control.errors import UnsupportedError
 from bigip_control.model import auth
 from bigip_control.transport.fixture import FixtureDevice
 
+# Two ways to log in to the device, a role for a group of users, and a rule for passwords.
 LDAP = {
     "enabledSourceType": "ldap",
     "fallback": False,
@@ -32,6 +33,7 @@ PASSWORD = {"class": "PasswordPolicy", "lockoutDurationSeconds": 600, "maxLoginF
 
 
 def proposal(access: dict) -> Document:
+    # Put one part in a declaration, and check it against the schema.
     declaration = onboarding.parse({
         "class": "Device",
         "schemaVersion": "1.47.0",
@@ -51,6 +53,7 @@ def read_authentication(declaration: Document) -> onboarding.Authentication:
     assert isinstance(access, onboarding.Authentication)
     assert access.enabled_source_type == onboarding.AuthenticationEnabledSourceType.LDAP
     assert access.node.has("fallback") and access.fallback is False
+    # `object` shows the native object that this part makes on the device.
     source = access.object
     assert isinstance(source, auth.Source) and source.type == auth.SourceType.LDAP
     assert source.fallback is False
@@ -59,6 +62,8 @@ def read_authentication(declaration: Document) -> onboarding.Authentication:
 
 
 def read_local(declaration: Document) -> None:
+    # The declaration does not name a source. The library gives the default of the schema, and the
+    # native object tells that the field was not provided.
     local = declaration.at("/Common/access")
     assert isinstance(local, onboarding.AuthenticationLocal)
     assert not local.node.has("enabledSourceType")
@@ -76,6 +81,7 @@ def read_ldap_selection(access: onboarding.Authentication) -> tuple[onboarding.A
     assert isinstance(access, onboarding.AuthenticationWithLdap)
     settings = access.ldap
     assert isinstance(settings, onboarding.AuthenticationLdap)
+    # One LDAP part makes four native objects.
     source, remote_user, directory, certificate = access.native_objects
     assert isinstance(source, auth.Source) and isinstance(remote_user, auth.RemoteUser)
     assert isinstance(directory, auth.Ldap) and certificate.KIND == "sys/file/ssl-cert"
@@ -87,6 +93,7 @@ def read_ldap_settings(settings: onboarding.AuthenticationLdap, directory: auth.
     assert settings.servers == ("directory.example.test",) and settings.ssl_check_peer
     assert settings.ssl == onboarding.AuthenticationLdapSsl.START_TLS
     assert settings.bind_timeout == directory.bind_timeout == 8
+    # The schema has a default for this time, but the declaration does not set it.
     assert not settings.node.has("searchTimeout") and settings.search_timeout == 30
     try:
         _ = directory.search_timeout
@@ -101,6 +108,7 @@ def read_ldap_settings(settings: onboarding.AuthenticationLdap, directory: auth.
 
 
 def read_ldap_trust(trust: onboarding.AuthenticationLdapSslCaCert) -> onboarding.CertificateSource:
+    # The device needs only the CA certificate to verify the LDAP server.
     certificate = trust.certificate
     assert isinstance(certificate, onboarding.CertificateSource) and trust.private_key is None
     print("LDAP trust: CA certificate source; private key unspecified")
@@ -108,6 +116,7 @@ def read_ldap_trust(trust: onboarding.AuthenticationLdapSslCaCert) -> onboarding
 
 
 def read_certificate_source(certificate: onboarding.CertificateSource) -> None:
+    # The certificate comes from a URL. The library does not read it here.
     assert certificate.url == "https://ca.example.invalid/directory.pem" and certificate.base64 is None
     print(f"CA source URL: {certificate.url}; inline data unspecified")
 
@@ -117,6 +126,7 @@ def read_remote_defaults(access: onboarding.Authentication) -> None:
     assert isinstance(defaults, onboarding.AuthenticationRemoteUsersDefaults)
     assert defaults.role == onboarding.AuthenticationRemoteUsersDefaultsRole.AUDITOR
     assert defaults.partition_access == onboarding.AuthenticationRemoteUsersDefaultsPartitionAccess.COMMON
+    # A remote user without a role gets these rights.
     assert defaults.terminal_access == onboarding.AuthenticationRemoteUsersDefaultsTerminalAccess.DISABLED
     assert not defaults.node.has("terminalAccess")
     print(f"Remote defaults: {defaults.role}, partition {defaults.partition_access}; default terminal {defaults.terminal_access}")
@@ -134,6 +144,7 @@ def read_radius_selection(declaration: Document) -> onboarding.AuthenticationRad
         print(f"RADIUS proposal: parser fallback {radius_access.fallback}; projected fallback {error.code}")
     else:
         raise AssertionError("The projection must not supply the omitted fallback")
+    # RADIUS has its own settings, with one or two servers.
     radius = radius_access.radius
     assert isinstance(radius, onboarding.AuthenticationRadius)
     return radius
@@ -162,6 +173,7 @@ def read_role(declaration: Document) -> onboarding.RemoteAuthRole:
     role = declaration.at("/Common/readers")
     assert isinstance(role, onboarding.RemoteAuthRole)
     assert role.line_order == 1100 and role.role == onboarding.RemoteAuthRoleRole.AUDITOR
+    # The role gives its users the rights in one partition. The view does not have that partition.
     link = role.user_partition
     assert isinstance(link, DeviceLink) and link.path == "Common" and link.kinds == ("auth/partition",)
     projected = role.object
@@ -174,11 +186,13 @@ def read_role(declaration: Document) -> onboarding.RemoteAuthRole:
 def read_password_policy(declaration: Document) -> None:
     policy = declaration.at("/Common/password")
     assert isinstance(policy, onboarding.PasswordPolicy)
+    # The declaration and the native object use different names for the same value.
     assert policy.lockout_duration_seconds == policy.object.lockout_duration == 600
     assert policy.max_login_failures == policy.object.max_login_failures == 4
     print(f"Password proposal: {policy.max_login_failures} failures; lockout {policy.lockout_duration_seconds} s")
 
 
+# This source gives the saved state of a device, which is different from the declaration.
 class SavedAccess:
     """Supply separate synthetic observations instead of using the proposal as readback."""
 

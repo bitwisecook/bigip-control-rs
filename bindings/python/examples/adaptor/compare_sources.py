@@ -14,6 +14,8 @@ POLICIES = "/mgmt/tm/asm/policies"
 POLICY = f"{POLICIES}/fixture-policy"
 
 
+# This carrier gives one WAF policy. The caller sets its description, and if it has the readiness
+# period.
 class PolicyReplies(Exchange):
     verifies_tls = True
 
@@ -39,21 +41,30 @@ class PolicyReplies(Exchange):
 
 
 def compare() -> None:
+    # Make two sources for one device. They give different descriptions of the same policy. Only
+    # the second source has the readiness period.
     identity = FixtureDevice.with_pool("/P/node-pool", [("/P/node:80", 1)]).verified()
     first = PolicyReplies(identity, "First source", include_period=False)
     second = PolicyReplies(identity, "Second source", include_period=True)
     rest = RestDriver(Connection.exchange(first))
     tmsh = TmshDriver(Connection.fixture(identity), asm=Connection.exchange(second))
+    # Put REST first in the list. The adaptor keeps the value of the first source that has the
+    # field.
     with Adaptor.open({"edge": [rest, tmsh]}) as adaptor:
         device = adaptor.device("edge")
         key = device.key("asm/policy", NAME)
+        # Load the policy from both sources.
         view = device.load(keys=[key])
         observation = view.observation(key)
         assert observation is not None
+        # REST did not read this field, so the value comes from the second driver. The observation
+        # keeps the name of the source.
         assert observation.field("enforcement-readiness-period").value == 7
         assert observation.source_of("enforcement-readiness-period") == "tmsh"
         print("Unread field supplied by tmsh: enforcement-readiness-period")
 
+        # Both sources have a description, and the two texts are different. The view keeps the
+        # first one and records the difference.
         difference: SourceDifference
         difference, = view.differences()
         assert difference.key == key and difference.field == "description"
@@ -64,6 +75,7 @@ def compare() -> None:
         assert alternate == "tmsh" and field.value == "Second source"
         print(f"Kept {difference.field} from {difference.source}: {difference.kept.value}")
         print(f"Alternate from {alternate}: {field.value}")
+    # The device got no write.
     assert identity.commits == 0
 
 

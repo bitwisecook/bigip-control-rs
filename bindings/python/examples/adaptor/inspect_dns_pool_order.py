@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from bigip_control import Adaptor, ArchiveDriver, Connection, Device
 from bigip_control.model import gtm
 
+# A Wide IP with one pool, and that pool with two members.
 CONFIGURATION = """
 gtm wideip a /Common/checkout.example.test {
     pool-lb-mode ratio
@@ -36,6 +37,7 @@ gtm pool a /Common/checkout-dns {
 """
 
 
+# The same DNS name for IPv6, and an alias name.
 RECORD_TYPES = """
 gtm wideip aaaa /Common/checkout.example.test {
     pool-lb-mode ratio
@@ -78,6 +80,7 @@ gtm pool cname /Common/checkout-alias {
 """
 
 
+# One Wide IP and one pool for each of the record types MX, SRV and NAPTR.
 SERVICE_RECORDS = """
 gtm wideip mx /Common/checkout.example.test {
     pool-lb-mode ratio
@@ -144,6 +147,7 @@ POOL = "/Common/checkout-dns"
 
 
 def inspect_wide_ip(device: Device) -> gtm.WideipAPool:
+    # Load the Wide IP. Each entry of its pool list has its own order and ratio.
     view = device.load(gtm.WideipA, WIDE_IP)
     wide_ip = view.get(gtm.WideipA, WIDE_IP)
     assert wide_ip is not None and wide_ip.pool_lb_mode == gtm.WideipAPoolLbMode.RATIO
@@ -155,6 +159,7 @@ def inspect_wide_ip(device: Device) -> gtm.WideipAPool:
 
 
 def inspect_dns_pool(device: Device, pool_name: str) -> gtm.PoolA:
+    # Load the pool that the entry names. The TTL goes into the DNS answer.
     view = device.load(gtm.PoolA, pool_name)
     pool = view.get(gtm.PoolA, pool_name)
     assert pool is not None and pool.ttl == 45
@@ -169,6 +174,7 @@ def inspect_member(pool: gtm.PoolA) -> None:
         assert isinstance(member, gtm.PoolAMember)
         assert member.member_order is not None and member.ratio is not None
         entries.append((member.member_order, member.name, member.ratio))
+    # The device uses the members in this order.
     ordered = sorted(entries)
     assert ordered == [(0, "/Common/edge:checkout", 2), (1, "/Common/edge:backup", 5)]
     for member_order, name, ratio in ordered:
@@ -176,6 +182,8 @@ def inspect_member(pool: gtm.PoolA) -> None:
 
 
 def inspect_ipv6_entry(device: Device) -> gtm.WideipAaaaPool:
+    # A Wide IP has one object for each record type. The A object and the AAAA object can have the
+    # same name.
     ipv4 = device.load(gtm.WideipA, WIDE_IP).get(gtm.WideipA, WIDE_IP)
     ipv6 = device.load(gtm.WideipAaaa, WIDE_IP).get(gtm.WideipAaaa, WIDE_IP)
     assert ipv4 is not None and ipv6 is not None and ipv4.name == ipv6.name
@@ -188,6 +196,7 @@ def inspect_ipv6_entry(device: Device) -> gtm.WideipAaaaPool:
 
 
 def inspect_ipv6_pool(device: Device, pool_name: str) -> None:
+    # An AAAA pool has its own class, and its members have IPv6 addresses.
     view = device.load(gtm.PoolAaaa, pool_name)
     ipv6_pool = view.get(gtm.PoolAaaa, pool_name)
     assert ipv6_pool is not None and ipv6_pool.ttl == 45
@@ -203,6 +212,7 @@ def inspect_ipv6_pool(device: Device, pool_name: str) -> None:
 
 def inspect_alias_entry(device: Device) -> gtm.WideipCnamePool:
     alias_name = "/Common/alias.example.test"
+    # The alias name uses the first pool that is available.
     view = device.load(gtm.WideipCname, alias_name)
     alias = view.get(gtm.WideipCname, alias_name)
     assert alias is not None
@@ -215,6 +225,7 @@ def inspect_alias_entry(device: Device) -> gtm.WideipCnamePool:
 
 
 def inspect_alias_pool(device: Device, pool_name: str) -> None:
+    # The member of a CNAME pool is a DNS name, and not a virtual server.
     view = device.load(gtm.PoolCname, pool_name)
     alias_pool = view.get(gtm.PoolCname, pool_name)
     assert alias_pool is not None and alias_pool.ttl == 25
@@ -230,6 +241,7 @@ def inspect_alias_pool(device: Device, pool_name: str) -> None:
 
 
 def inspect_mx_entry(device: Device) -> gtm.WideipMxPool:
+    # An MX record tells where to send the mail for the name.
     view = device.load(gtm.WideipMx, WIDE_IP)
     wide_ip = view.get(gtm.WideipMx, WIDE_IP)
     assert wide_ip is not None and wide_ip.pool_lb_mode == gtm.WideipMxPoolLbMode.RATIO
@@ -241,6 +253,7 @@ def inspect_mx_entry(device: Device) -> gtm.WideipMxPool:
 
 
 def inspect_mx_pool(device: Device, pool_name: str) -> None:
+    # The member of an MX pool is the name of a mail server.
     view = device.load(gtm.PoolMx, pool_name)
     pool = view.get(gtm.PoolMx, pool_name)
     assert pool is not None and pool.ttl == 60
@@ -252,6 +265,7 @@ def inspect_mx_pool(device: Device, pool_name: str) -> None:
 
 def inspect_srv_entry(device: Device) -> gtm.WideipSrvPool:
     key = "/Common/_checkout._tcp.example.test"
+    # An SRV record gives the host and the port of a service.
     view = device.load(gtm.WideipSrv, key)
     wide_ip = view.get(gtm.WideipSrv, key)
     assert wide_ip is not None and wide_ip.pool_lb_mode == gtm.WideipSrvPoolLbMode.RATIO
@@ -263,6 +277,7 @@ def inspect_srv_entry(device: Device) -> gtm.WideipSrvPool:
 
 
 def inspect_srv_pool(device: Device, pool_name: str) -> None:
+    # The member of an SRV pool is the name of the host.
     view = device.load(gtm.PoolSrv, pool_name)
     pool = view.get(gtm.PoolSrv, pool_name)
     assert pool is not None and pool.ttl == 30
@@ -273,6 +288,7 @@ def inspect_srv_pool(device: Device, pool_name: str) -> None:
 
 
 def inspect_naptr_entry(device: Device) -> gtm.WideipNaptrPool:
+    # A NAPTR record tells a client which service to look for next.
     view = device.load(gtm.WideipNaptr, WIDE_IP)
     wide_ip = view.get(gtm.WideipNaptr, WIDE_IP)
     assert wide_ip is not None and wide_ip.pool_lb_mode == gtm.WideipNaptrPoolLbMode.RATIO
@@ -284,6 +300,7 @@ def inspect_naptr_entry(device: Device) -> gtm.WideipNaptrPool:
 
 
 def inspect_naptr_pool(device: Device, pool_name: str) -> None:
+    # The member of a NAPTR pool is the next name to look for.
     view = device.load(gtm.PoolNaptr, pool_name)
     pool = view.get(gtm.PoolNaptr, pool_name)
     assert pool is not None and pool.ttl == 90
@@ -305,6 +322,7 @@ if __name__ == "__main__":
         if args.service_records:
             configuration = SERVICE_RECORDS
         path.write_text(configuration, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

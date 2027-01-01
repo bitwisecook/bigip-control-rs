@@ -133,12 +133,15 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeout
 
 suspend fun waitForChange(tx: Transaction, adaptor: Adaptor, waitMillis: Long): Outcome {
+    // Start the change, and keep the ID of its run.
     val admitted = tx.submit()
     val runId = admitted.id
     return try {
         withTimeout(waitMillis) { admitted.outcome() }
     } catch (expired: TimeoutCancellationException) {
+        // The wait stopped, but the run continues. Stop here if the caller was cancelled.
         currentCoroutineContext().ensureActive()
+        // Wait for the result of the same run.
         val original = adaptor.run(runId)
         println(original.status().state())
         original.outcome()

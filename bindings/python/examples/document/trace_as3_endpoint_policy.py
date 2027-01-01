@@ -56,6 +56,7 @@ DECLARATION = {
 def read_policy(document: Document) -> tuple[as3.EndpointPolicyRule, as3.EndpointPolicyRule]:
     service = document.at(f"{APPLICATION}/service")
     assert isinstance(service, as3.ServiceHttp)
+    # Follow the service to its policy. The first rule that matches is the one in use.
     policy = service.policy_endpoint
     assert isinstance(policy, as3.EndpointPolicy)
     assert policy.strategy == as3.EndpointPolicyStrategy.FIRST_MATCH
@@ -75,6 +76,7 @@ def read_host_condition(rule: as3.EndpointPolicyRule) -> None:
     assert condition.type == as3.PolicyConditionType.HTTPHOST
     assert isinstance(condition, as3.PolicyConditionHttpHost)
     assert condition.event == as3.PolicyConditionHttpHostEvent.REQUEST
+    # The condition compares the host name of the request.
     compare = condition.host
     assert isinstance(compare, as3.PolicyCompareString)
     assert compare.operand == as3.PolicyCompareStringOperand.EQUALS
@@ -88,6 +90,8 @@ def read_forward_target(rule: as3.EndpointPolicyRule) -> as3.Pool | DeviceLink:
     assert action.type == as3.PolicyActionType.FORWARD
     assert isinstance(action, as3.PolicyActionForward)
     assert action.event == as3.PolicyActionForwardEvent.REQUEST
+    # The action sends the request to a pool. That pool can be in the declaration or on the
+    # device.
     select = action.select
     assert isinstance(select, as3.PolicyActionForwardSelect)
     target = select.pool
@@ -104,6 +108,7 @@ def read_targets(images: as3.EndpointPolicyRule, fallback: as3.EndpointPolicyRul
 
 
 if __name__ == "__main__":
+    # Read the declaration and check it against the schema. This connects to no device.
     document = as3.parse(DECLARATION, as3.Adc)
     assert not document.findings
     images, fallback = read_policy(document)

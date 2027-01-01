@@ -117,12 +117,15 @@ frees that error, then gets the admitted run from the transaction. It reads
 the status and recovers the only run in the fixture journal.
 
 ```c
+// The transaction keeps its run, also after an error.
 bigip_run *run = NULL;
 assert(bigip_transaction_run(tx, &run));
 if (print_state("state", run)) {
+    // Let the library find the result of each run that is not complete. It reads the device.
     bigip_run_statuses *statuses = NULL;
     assert(bigip_adaptor_recover(adaptor, NULL, &statuses, NULL) == BIGIP_SUCCEEDED);
     bigip_run_statuses_free(statuses);
+    // Open the same run by its ID, as a later process does, and show its result.
     bigip_run *later = NULL;
     assert(bigip_adaptor_run(adaptor, bigip_run_id(run), NULL, &later, NULL) ==
            BIGIP_SUCCEEDED);

@@ -11984,8 +11984,8 @@ extension Ltm {
         }
 
         /// user-defined.
-        public var userDefined: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("user-defined") }
+        public var userDefined: BigipModel.Parts<BigipModel.Ltm.MonitorExternalUserDefined> {
+            get throws(BigipErrors.BigipError) { try _parts("user-defined") }
         }
     }
 
@@ -15709,8 +15709,8 @@ extension Ltm {
         }
 
         /// user-defined.
-        public var userDefined: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("user-defined") }
+        public var userDefined: BigipModel.Parts<BigipModel.Ltm.MonitorSnmpDcaUserDefined> {
+            get throws(BigipErrors.BigipError) { try _parts("user-defined") }
         }
 
         /// version.
@@ -15833,8 +15833,8 @@ extension Ltm {
         }
 
         /// user-defined.
-        public var userDefined: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("user-defined") }
+        public var userDefined: BigipModel.Parts<BigipModel.Ltm.MonitorSnmpDcaBaseUserDefined> {
+            get throws(BigipErrors.BigipError) { try _parts("user-defined") }
         }
 
         /// version.

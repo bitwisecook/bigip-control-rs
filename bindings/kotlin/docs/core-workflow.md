@@ -102,6 +102,7 @@ a `UInt` route domain when matching an IP in that domain. Rows keep nullable
 ports and addresses on the origin leg and `ULong` traffic counters.
 
 ```kotlin
+// Look for connections from this client in route domain 7, to port 8443 of a pool member.
 val query = ConnectionLookup(
     endpoints = mapOf(
         ConnectionEnd.CLIENT to EndpointMatch(
@@ -111,6 +112,7 @@ val query = ConnectionLookup(
     ),
     maxRows = 200
 )
+// The device gives a maximum of 200 connections.
 val sample = driver.lookupConnections(query)
 ```
 
@@ -141,6 +143,7 @@ wait. [Shared persistence contract](../../protocol/docs/connection-sample.md#cou
 Use the suspending read on a native REST driver.
 
 ```kotlin
+// Read the interval of each HTTP monitor in Common, 100 objects at a time.
 val inventory = driver.inventory(
     InventoryRequest(
         authority = "site",
@@ -241,13 +244,16 @@ to follow a virtual server to its captured pool. The result uses
 absence, and insufficient evidence. A link lookup sends no device requests.
 
 ```kotlin
+// Read the virtual servers and the pools one time.
 rest.inventorySnapshot(listOf(
     InventoryRequest("site", "ltm/virtual", "Common", listOf("default-pool")),
     InventoryRequest("site", "ltm/pool", "Common"),
 )).use { snapshot ->
+    // Go through the virtual servers of the snapshot, 100 at a time.
     snapshot.scan(InventoryQuery("ltm/virtual", fields = listOf("default-pool"))).use { scan ->
         scan.page(100).use { first ->
             first.rows.forEach { println(it.key()) }
+            // The cursor is there only if there are more objects.
             first.next?.let { cursor ->
                 scan.page(100, cursor).use { next -> println(next.rows.size) }
             }
@@ -297,6 +303,7 @@ or opaque field, or IP and written route domain. Search and paging suspend
 without sending another device request.
 
 ```kotlin
+// Look for almost this name, and for this address in route domain 42.
 val query = InventorySearch(
     criteria = listOf(
         InventorySearch.Criterion.Name("checkot", maxEdits = 1u),
@@ -305,6 +312,7 @@ val query = InventorySearch(
     kind = "ltm/virtual",
     fields = listOf("destination"),
 )
+// The search uses the snapshot. It does not read from the device.
 snapshot.search(query).use { matches ->
     matches.page(50).use { page ->
         for (row in page.rows) println(row.key())

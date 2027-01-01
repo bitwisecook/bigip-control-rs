@@ -277,7 +277,7 @@
         probe_timeout {probe-timeout integer 1 {} {} 0 {}}
         run {run link 1 sys/file/external-monitor {} 0 {}}
         timeout {timeout integer 1 {} {} 0 {}}
-        user_defined {user-defined text 1 {} {} 0 {}}
+        user_defined {user-defined block-map 0 gtm/monitor/external/user-defined {} 0 {}}
     }}
     MonitorExternalUserDefined {read {
         value {value text 1 {} {} 0 {}}

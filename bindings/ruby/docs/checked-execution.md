@@ -63,8 +63,10 @@ before logging them.
 begin
   tx.commit
 rescue BigIP::InDoubtError => error
+  # The reply was lost. Find the run again by its ID, and read its state from the journal.
   run = adaptor.run(error.run_id)
   status = run.status
+  # Now read the device to get the result. This does not send the change again.
   outcome = run.outcome
   puts status.state
   puts outcome.committed?
@@ -97,13 +99,16 @@ Preserve the request ID and journal for
 
 ```ruby
 begin
+  # Wait for a maximum of one second.
   outcome = tx.commit(timeout: 1)
 rescue BigIP::WaitTimeoutError => error
+  # The wait stopped, but the run continues. If there is no run, the device has no change.
   run = error.run || tx.run
   raise if run.nil?
 
   status = run.status
   puts status.state
+  # Wait again for the same run, with a new time limit.
   outcome = run.outcome(timeout: 30)
 end
 ```

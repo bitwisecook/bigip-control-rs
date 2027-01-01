@@ -51,6 +51,7 @@ private func stalledListener() throws -> (Int32, String) {
     }
 }
 
+// Do a TLS handshake with a local test server, and examine the certificate that it serves.
 private func run() async throws {
     try require(CommandLine.arguments.count == 4, "expected endpoint and two public PEM roots")
     try require(ProcessInfo.processInfo.environment["PATH"] == "", "probe should run with an empty PATH")
@@ -58,11 +59,14 @@ private func run() async throws {
     let roots = Data(CommandLine.arguments[2].utf8)
     let unrelated = Data(CommandLine.arguments[3].utf8)
     let now = Int64(Date().timeIntervalSince1970)
+    // Do the handshake with a server name, and without one. A server can give another certificate
+    // for each.
     let named = try await TLSHandshake.probe(endpoint, verificationName: "localhost", sni: .send,
                                              caPEM: roots, timeout: .seconds(3))
     let fallback = try await TLSHandshake.probe(endpoint, verificationName: "localhost", sni: .omit,
                                                  caPEM: roots, timeout: .seconds(3))
     try require(named.sni == .send && fallback.sni == .omit, "unexpected SNI mode")
+    // The result has the end point, the verified name and the time.
     for observed in [named, fallback] {
         try require(observed.endpoint == endpoint && observed.verifiedName == "localhost", "unexpected peer")
         try require(observed.startedAt.unixSeconds >= now &&
@@ -71,8 +75,10 @@ private func run() async throws {
     }
     try require(named.trustRootsSHA256.count == 32 && named.trustRootsSHA256 == fallback.trustRootsSHA256,
                 "unexpected trust roots")
+    // This server has one certificate for both.
     try require(!named.leafDER.isEmpty && named.leafDER == fallback.leafDER, "unexpected serving leaf")
 
+    // A wrong root or a wrong name is an error, and not a result.
     try await expect("bigip.transport.certificate") {
         try await TLSHandshake.probe(endpoint, verificationName: "wrong.example", sni: .omit,
                                      caPEM: roots, timeout: .seconds(3))
@@ -86,6 +92,7 @@ private func run() async throws {
                                      caPEM: roots, timeout: .seconds(3))
     }
 
+    // The library refuses a time limit that is too short and a name with a zero in it.
     try await expect("bigip.swift.argument") {
         try await TLSHandshake.probe(endpoint, verificationName: "localhost", sni: .send,
                                      caPEM: roots, timeout: .microseconds(100))
@@ -95,6 +102,7 @@ private func run() async throws {
                                      caPEM: roots, timeout: .seconds(3))
     }
 
+    // This server accepts the connection, but it does not answer. The time limit stops the probe.
     let (listener, stalled) = try stalledListener()
     defer { close(listener) }
     try await expect("bigip.tls.probe-timeout") {

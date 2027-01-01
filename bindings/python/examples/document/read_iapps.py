@@ -18,12 +18,15 @@ SERVICE = {
 
 
 def read_service():
+    # Read the service from its REST form. This connects to no device.
     service = iapps.parse(SERVICE).root
     assert isinstance(service, iapps.Service)
+    # The template is on the device, so the service has a reference to it.
     template = service.template
     assert isinstance(template, DeviceLink)
     assert template.kinds == ("sys/application/template",)
     assert service.tables
+    # A table has names for its columns, and each row has the values in the same order.
     table = service.tables[0]
     assert isinstance(table, iapps.Table) and table.rows
     row = table.rows[0]

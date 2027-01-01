@@ -35,6 +35,7 @@ def read_address(document: Document) -> None:
     native_address = address.object
     assert isinstance(native_address, sys.ManagementIp) and native_address.name == str(address.address)
     try:
+        # The declaration does not set the MTU, so a typed read gives an error.
         _ = native_address.mtu
     except UnsupportedError as error:
         assert error.code == "bigip.view.not-provided"
@@ -46,6 +47,7 @@ def read_address(document: Document) -> None:
 def read_routes(document: Document) -> None:
     route = document.at("/Common/support")
     assert isinstance(route, onboarding.ManagementRoute)
+    # A route for the management port has its own class.
     native_route = route.object
     assert isinstance(native_route, sys.ManagementRoute)
     assert str(native_route.network) == str(route.network) == "198.51.100.0/24"
@@ -53,6 +55,7 @@ def read_routes(document: Document) -> None:
     assert native_route.mtu == route.mtu == 1400
     print(f"Management route {native_route.network} via {native_route.gateway}; MTU {native_route.mtu}")
 
+    # This route drops its traffic, so it has no gateway.
     discard = document.at("/Common/discard")
     assert isinstance(discard, onboarding.ManagementRoute)
     assert discard.type == DeclaredRouteType.BLACKHOLE and discard.gw is None
@@ -64,6 +67,7 @@ def read_modules(document: Document) -> None:
     modules = document.at("/Common/modules")
     assert isinstance(modules, onboarding.Provision)
     assert dict(modules.entries) == {"ltm": "nominal", "gtm": "none"}
+    # Each module of the declaration makes one native object.
     levels = {}
     for module in modules.native_objects:
         assert isinstance(module, sys.Provision)
@@ -73,6 +77,7 @@ def read_modules(document: Document) -> None:
 
 
 def read_saved_module(device: Device) -> None:
+    # Compare this with a saved configuration, where the module has another level.
     key = device.key(sys.Provision, "ltm")
     saved = device.load(keys=[key]).get(key)
     assert isinstance(saved, sys.Provision)
@@ -81,6 +86,7 @@ def read_saved_module(device: Device) -> None:
 
 
 if __name__ == "__main__":
+    # Read the declaration and check it against the schema. This connects to no device.
     document = onboarding.parse(SAMPLE)
     assert not document.findings
     read_address(document)
@@ -89,6 +95,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "saved.scf"
         path.write_text("sys provision ltm {\n    level minimum\n}\n", encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             read_saved_module(adaptor.device("archive"))

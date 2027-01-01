@@ -23,12 +23,14 @@ def require_https(document: Document) -> as3.ServiceHttps:
 def inspect_certificate(choice: as3.TlsServerCertificates) -> as3.Certificate:
     certificate = choice.certificate
     assert isinstance(certificate, as3.Certificate) and certificate.node.path == "/shop/web/certificate"
+    # Go from the certificate back to the place that uses it.
     reference, = certificate.node.used_by
     assert reference.object is choice and reference.path == "/shop/web/tls/certificates/0/certificate"
     return certificate
 
 
 def read_client_facing(service: as3.ServiceHttps) -> None:
+    # "TLS server" is the side of the clients, where the device is the server.
     server = service.server_tls
     assert isinstance(server, as3.TlsServer) and server.node.path == "/shop/web/tls"
     choice, = server.certificates
@@ -38,6 +40,8 @@ def read_client_facing(service: as3.ServiceHttps) -> None:
 
 
 def read_upstream(service: as3.ServiceHttps) -> None:
+    # "TLS client" is the side of the pool, where the device is the client. It verifies the
+    # certificate of the server.
     client = service.client_tls
     assert isinstance(client, as3.TlsClient) and client.node.path == UPSTREAM
     assert client.validate_certificate and client.server_name == "backend.example.test"
@@ -47,6 +51,7 @@ def read_upstream(service: as3.ServiceHttps) -> None:
 
 
 def trace_tls(source: Path) -> None:
+    # Read the declaration from a file, and add the second side to it. The file does not change.
     data = json.loads(source.read_text(encoding="utf-8"))
     data["controls"].pop("archiveTimestamp")
     web = data["shop"]["web"]
@@ -61,6 +66,8 @@ def trace_tls(source: Path) -> None:
     read_client_facing(service)
     read_upstream(service)
 
+    # Use a profile that is already on the device. The library then gives a reference and no
+    # object.
     existing = deepcopy(data)
     existing["shop"]["web"]["service"]["clientTLS"] = {"bigip": "/Common/serverssl"}
     referenced_service = require_https(as3.parse(existing, as3.Adc))

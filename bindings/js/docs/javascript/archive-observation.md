@@ -23,10 +23,13 @@ Explicitly load a new view to inspect another source or capture.
 import { Adaptor, ArchiveDriver, Connection } from "bigip-control";
 import { Virtual } from "bigip-control/model/ltm";
 
+// Open the saved configuration as a device.
 const driver = new ArchiveDriver(Connection.file("fixtures/archive-objects.scf"), { format: "scf" });
 const adaptor = await Adaptor.open({ archive: driver });
 const device = adaptor.device("archive");
+// Load the virtual servers, and follow their links. This is the only step that reads.
 const view = await device.load({ kind: "ltm/virtual", follow: ["default-pool.monitor", "rules"] });
+// Go from the virtual server to its pool. The link uses the view.
 const listener = view.get(Virtual, "/Tenant/App/checkout");
 console.log(listener?.defaultPool?.name);
 await adaptor.close();

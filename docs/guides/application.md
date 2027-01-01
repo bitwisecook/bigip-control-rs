@@ -91,6 +91,7 @@ scope, and move the traffic at the listener.
 ```python
 from bigip_control import release
 
+# Name the two versions. Give a reason for each scope that the release does not change.
 view: release.ReleaseView = {
     "application": "checkout",
     "blue_revision": "1",

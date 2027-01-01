@@ -28,6 +28,7 @@ def inspect_traffic_group(document: Document) -> None:
     assert isinstance(group, onboarding.TrafficGroup)
     assert group.failover_method == "ha-order" and group.auto_failback_enabled is True
     assert (group.auto_failback_time, group.ha_load_factor) == (120, 3)
+    # The first device of this list that is available takes the traffic group.
     assert group.ha_order is not None
     paths = tuple(link.path for link in group.ha_order)
     assert paths == ("/Common/site-a.example.test", "/Common/site-b.example.test")
@@ -38,6 +39,7 @@ def inspect_traffic_group(document: Document) -> None:
     assert native.auto_failback_time == 120 and native.ha_load_factor == 3
     assert tuple(link.name for link in native.links.ha_order) == paths
     assert all(link.reason == "not-loaded" for link in native.links.ha_order)
+    # This property is a word and not a boolean, because BIG-IP can have other words for it.
     flag = native.auto_failback_enabled
     assert flag is not None and str(flag) == "true" and flag.is_known
     print(f"Traffic group: {native.name}, {group.failover_method}, failback delay {group.auto_failback_time}")
@@ -49,12 +51,14 @@ def inspect_mac_source(document: Document) -> None:
     assert isinstance(mac, onboarding.MacMasquerade)
     source = mac.source
     assert isinstance(source, onboarding.MacMasqueradeSource) and source.interface == "1.1"
+    # This part gives a traffic group the MAC address of an interface.
     target = mac.traffic_group
     assert isinstance(target, DeviceLink)
     assert target.path == "/Common/traffic-group-1" and target.kinds == ("cm/traffic-group",)
     projected = mac.object
     assert isinstance(projected, cm.TrafficGroup) and projected.name == target.path
     try:
+        # Only the device knows the MAC address of its interface, so a typed read gives an error.
         _ = projected.mac
     except UnsupportedError as error:
         assert error.code == "bigip.view.not-provided"
@@ -69,6 +73,8 @@ def inspect_default_group(document: Document) -> None:
     target = mac.traffic_group
     assert isinstance(target, DeviceLink) and target.path == "/Common/traffic-group-1"
     try:
+        # Without a traffic group in the declaration, the library does not know which native
+        # object to make.
         _ = mac.object
     except InvalidError as error:
         assert error.code == "bigip.document.name"
@@ -78,6 +84,7 @@ def inspect_default_group(document: Document) -> None:
 
 
 if __name__ == "__main__":
+    # Read the declaration and check it against the schema. This connects to no device.
     document = onboarding.parse(DECLARATION)
     assert not document.findings
     inspect_traffic_group(document)

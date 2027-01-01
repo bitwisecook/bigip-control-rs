@@ -38,14 +38,17 @@ def read_pool_references(document: Document) -> None:
     local = document.at(f"{APPLICATION}/localService")
     existing = document.at(f"{APPLICATION}/existingService")
     assert isinstance(local, as3.ServiceHttp) and isinstance(existing, as3.ServiceHttp)
+    # This service uses a pool from the same declaration. The library gives the pool itself.
     pool = local.snat
     assert isinstance(pool, as3.SnatPool)
     assert pool.snat_addresses is not None
     addresses = tuple(str(address) for address in pool.snat_addresses)
     assert addresses == ("192.0.2.40", "192.0.2.41")
+    # Go in the other direction, from the pool to the places that use it.
     (reference,) = pool.node.used_by
     assert reference.path == f"{APPLICATION}/localService/snat/use"
     print(f"Declared pool {pool.node.path}: {', '.join(addresses)}")
+    # This service uses a pool that is already on the device, so the library gives a reference.
     link = existing.snat
     assert isinstance(link, DeviceLink)
     assert link.path == "/Common/approved-snat" and link.kinds == ("ltm/snatpool",)
@@ -53,6 +56,7 @@ def read_pool_references(document: Document) -> None:
 
 
 def read_translation(document: Document) -> None:
+    # A translation address can have its own limit of connections.
     translation = document.at(f"{APPLICATION}/reserved")
     assert isinstance(translation, as3.SnatTranslation)
     assert str(translation.address) == "192.0.2.42"
@@ -64,6 +68,7 @@ def read_translation(document: Document) -> None:
 
 
 if __name__ == "__main__":
+    # Read the declaration and check it against the schema. This connects to no device.
     document = as3.parse(DECLARATION, as3.Adc)
     assert not document.findings
     read_pool_references(document)

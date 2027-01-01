@@ -129,7 +129,7 @@ class CacheTest(unittest.TestCase):
         # The value before the change is that of the device, and not the kept one.
         tx = change(device, 7)
         tx.load()
-        self.assertTrue("2" not in str(tx.preview().changes[0]["before"]))
+        self.assertTrue("2" not in str(tx.preview().changes[0].before))
         with self.assertRaises(StaleError) as changed:
             device.adopt([pool(POOL)], owner="shop", actor="ops", approval="CHG-1", expected=kept)
         self.assertEqual(changed.exception.code, "bigip.adopt.changed")

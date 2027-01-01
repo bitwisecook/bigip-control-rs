@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from bigip_control import Adaptor, ArchiveDriver, Connection, Device
 from bigip_control.model import ltm, sys
 
+# A pool with two monitors and their parents.
 CONFIGURATION = r"""
 ltm monitor tcp /Common/checkout-tcp {
   defaults-from /Common/tcp
@@ -35,6 +36,7 @@ ltm pool /Common/checkout {
 
 HTTPS_MONITOR = "/Common/review-https"
 UDP_MONITOR = "/Common/review-udp"
+# An HTTPS monitor with its TLS profile, and a UDP monitor with its parent.
 SECURE_AND_DATAGRAM = r"""
 ltm monitor https /Common/review-https {
     defaults-from /Common/https
@@ -99,9 +101,11 @@ ltm monitor external /Common/checkExternal {
 """
 
 def inspect_pool(device: Device) -> tuple[ltm.MonitorTcp, ltm.MonitorHttp]:
+    # Load the pool with its monitors.
     view = device.load(ltm.Pool, "/Common/checkout", follow=["monitor"])
     pool = view.get(ltm.Pool, "/Common/checkout")
     assert pool is not None
+    # The pool is available when a minimum of one monitor has success.
     rule = pool.monitor
     assert rule is not None and rule.mode == "at_least" and rule.minimum == 1
     assert rule.monitors.names == ("/Common/checkout-tcp", "/Common/checkout-http")
@@ -112,6 +116,8 @@ def inspect_pool(device: Device) -> tuple[ltm.MonitorTcp, ltm.MonitorHttp]:
 
 
 def inspect_tcp(tcp: ltm.MonitorTcp) -> None:
+    # The timeout is three times the interval and one second more, which is the usual value of
+    # BIG-IP.
     assert tcp.interval == 5 and tcp.timeout == 16
     links: ltm.MonitorTcpLinks = tcp.links
     parent = links.defaults_from
@@ -122,10 +128,12 @@ def inspect_tcp(tcp: ltm.MonitorTcp) -> None:
 
 def inspect_http(device: Device, http: ltm.MonitorHttp) -> None:
     assert http.send.startswith("GET /status HTTP/1.0") and http.recv == "ready"
+    # Without the `follow` list, the view has the name of the parent only.
     shallow = device.load(ltm.MonitorHttp, http.name).get(ltm.MonitorHttp, http.name)
     assert shallow is not None
     links: ltm.MonitorHttpLinks = shallow.links
     assert links.defaults_from.reason == "not-loaded"
+    # Follow the link. The monitor has its own interval, and its parent has another one.
     view = device.load(ltm.MonitorHttp, http.name, follow=["defaults_from"])
     child = view.get(ltm.MonitorHttp, http.name)
     assert child is not None
@@ -138,6 +146,7 @@ def inspect_http(device: Device, http: ltm.MonitorHttp) -> None:
 
 
 def inspect_https_probe(device: Device) -> ltm.MonitorHttps:
+    # The HTTPS monitor sends this request and looks for the text "ready".
     view = device.load(ltm.MonitorHttps, HTTPS_MONITOR, follow=[])
     https = view.get(ltm.MonitorHttps, HTTPS_MONITOR)
     assert isinstance(https, ltm.MonitorHttps)
@@ -150,6 +159,7 @@ def inspect_https_probe(device: Device) -> ltm.MonitorHttps:
 def inspect_https_tls(device: Device, https: ltm.MonitorHttps) -> None:
     links = https.links
     assert isinstance(links, ltm.MonitorHttpsLinks)
+    # The server SSL profile of a monitor sets the server name of the TLS handshake.
     link = links.ssl_profile
     assert link.name == "/Common/review-tls" and link.reason == "not-loaded"
     followed = device.load(ltm.MonitorHttps, HTTPS_MONITOR, follow=["ssl-profile"])
@@ -162,6 +172,7 @@ def inspect_https_tls(device: Device, https: ltm.MonitorHttps) -> None:
 
 
 def inspect_udp_probe(device: Device) -> ltm.MonitorUdp:
+    # The address `*` is the address of each pool member.
     view = device.load(ltm.MonitorUdp, UDP_MONITOR, follow=[])
     udp = view.get(ltm.MonitorUdp, UDP_MONITOR)
     assert isinstance(udp, ltm.MonitorUdp)
@@ -174,6 +185,7 @@ def inspect_udp_probe(device: Device) -> ltm.MonitorUdp:
 def inspect_udp_parent(device: Device, udp: ltm.MonitorUdp) -> None:
     links = udp.links
     assert isinstance(links, ltm.MonitorUdpLinks)
+    # A monitor takes the values that it does not set from its parent.
     link = links.defaults_from
     assert link.name == "/Common/review-udp-parent" and link.reason == "not-loaded"
     followed = device.load(ltm.MonitorUdp, UDP_MONITOR, follow=["defaults-from"])
@@ -186,6 +198,8 @@ def inspect_udp_parent(device: Device, udp: ltm.MonitorUdp) -> None:
 
 
 def inspect_dns_query(device: Device) -> ltm.MonitorDns:
+    # This monitor asks for a name. It sets the result code and the type of the answer that it
+    # accepts.
     view = device.load(ltm.MonitorDns, DNS_MONITOR)
     dns = view.get(ltm.MonitorDns, DNS_MONITOR)
     assert isinstance(dns, ltm.MonitorDns)
@@ -201,6 +215,7 @@ def inspect_dns_query(device: Device) -> ltm.MonitorDns:
 def inspect_dns_parent(device: Device, dns: ltm.MonitorDns) -> None:
     links = dns.links
     assert isinstance(links, ltm.MonitorDnsLinks)
+    # The parent asks for another type of record.
     parent = links.defaults_from
     assert parent.name == "/Common/parentDns" and parent.reason == "not-loaded"
     view = device.load(ltm.MonitorDns, DNS_MONITOR, follow=["defaults-from"])
@@ -213,6 +228,7 @@ def inspect_dns_parent(device: Device, dns: ltm.MonitorDns) -> None:
 
 
 def inspect_external_monitor(device: Device) -> ltm.MonitorExternal:
+    # An external monitor runs a program from a file object.
     view = device.load(ltm.MonitorExternal, EXTERNAL_MONITOR)
     external = view.get(ltm.MonitorExternal, EXTERNAL_MONITOR)
     assert isinstance(external, ltm.MonitorExternal)
@@ -224,6 +240,8 @@ def inspect_external_monitor(device: Device) -> ltm.MonitorExternal:
 def inspect_external_file(device: Device, external: ltm.MonitorExternal) -> sys.FileExternalMonitor:
     links = external.links
     assert isinstance(links, ltm.MonitorExternalLinks)
+    # Follow the link to the file object. It gives the revision and the source, but not the
+    # program text.
     run = links.run
     assert run.name == "/Common/check-record" and run.reason == "not-loaded"
     view = device.load(ltm.MonitorExternal, EXTERNAL_MONITOR, follow=["run"])
@@ -238,6 +256,7 @@ def inspect_external_file(device: Device, external: ltm.MonitorExternal) -> sys.
 
 
 def inspect_external_ca(device: Device, script: sys.FileExternalMonitor) -> None:
+    # The device verifies the source of the file with a CA certificate.
     shallow = device.load(sys.FileExternalMonitor, script.name, follow=[])
     saved = shallow.get(sys.FileExternalMonitor, script.name)
     assert isinstance(saved, sys.FileExternalMonitor) and saved.certificate_verification is True
@@ -278,6 +297,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "monitors.scf"
         path.write_text(configurations[args.scenario], encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

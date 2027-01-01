@@ -653,6 +653,12 @@ view = "View"
 ordered = "driver.ListDriver"
 cache = "driver.CachedDriver"
 
+[diagram.python-present-copy]
+change = "Transaction#commit"
+read = "Device#present_copy"
+copy = "PresentCopy"
+follow = "Transaction#follow_copies"
+
 [diagram.python-driver-cache-status]
 ordered = "driver.ListDriver"
 cache = "driver.CacheStatus"

@@ -64,6 +64,7 @@ def inspect_server(device: Device) -> gtm.Server:
     assert isinstance(server, gtm.Server)
     links = server.links
     assert isinstance(links, gtm.ServerLinks)
+    # The server names its data centre. The view does not have that object yet.
     link = links.datacenter
     assert link.name == DATA_CENTRE and link.reason == "not-loaded"
     print(f"DNS server {server.name}: data centre {link.name} ({link.reason})")
@@ -71,6 +72,9 @@ def inspect_server(device: Device) -> gtm.Server:
 
 
 def inspect_devices(server: gtm.Server) -> None:
+    # Each device of the server has its own addresses. The library cannot read the second entry,
+    # because it has translated addresses. Its state is "unread", and the addresses are not
+    # guessed.
     plain = server.devices["edge-one"]
     translated = server.devices["edge-two"]
     assert isinstance(plain, gtm.ServerDevice)
@@ -84,6 +88,8 @@ def inspect_devices(server: gtm.Server) -> None:
 
 
 def inspect_virtual_server(server: gtm.Server) -> None:
+    # A virtual server entry gives the address that goes into a DNS answer, and the link that it
+    # uses.
     virtual = server.virtual_servers["/Common/checkout"]
     assert isinstance(virtual, gtm.ServerVirtualServer)
     destination = virtual.destination
@@ -98,6 +104,7 @@ def inspect_virtual_server(server: gtm.Server) -> None:
 
 
 def inspect_data_centre(device: Device) -> None:
+    # Load the server again and follow the link. The view now has the data centre too.
     view = device.load(gtm.Server, SERVER, follow=["datacenter"])
     server = view.get(gtm.Server, SERVER)
     assert server is not None
@@ -110,6 +117,7 @@ def inspect_data_centre(device: Device) -> None:
 
 
 def inspect_probe_preference(device: Device) -> None:
+    # The data centre tells which devices do the probes of its servers.
     view = device.load(gtm.Datacenter, DATA_CENTRE, follow=[])
     centre = view.get(gtm.Datacenter, DATA_CENTRE)
     assert isinstance(centre, gtm.Datacenter)
@@ -122,6 +130,7 @@ def inspect_probe_preference(device: Device) -> None:
 
 
 def inspect_prober_pool(device: Device) -> gtm.ProberPool:
+    # Follow the link to the pool of probe devices.
     view = device.load(gtm.Datacenter, DATA_CENTRE, follow=["prober-pool"])
     centre = view.get(gtm.Datacenter, DATA_CENTRE)
     assert centre is not None
@@ -134,6 +143,7 @@ def inspect_prober_pool(device: Device) -> gtm.ProberPool:
 
 
 def inspect_probe_members(pool: gtm.ProberPool) -> None:
+    # Sort the members by their configured order. A disabled member is in the list too.
     entries = []
     for member in pool.members.values():
         assert isinstance(member, gtm.ProberPoolMember)
@@ -152,6 +162,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "dns-server.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

@@ -120,15 +120,19 @@ wait and reads the original run if the child reports cancellation.
 import BigipAdaptor
 
 func cancelWait(_ tx: Transaction, with adaptor: Adaptor) async throws -> Outcome {
+    // Start the change, and keep the ID of its run.
     let admitted = try await tx.submit()
     let runID = admitted.id
+    // Wait in another task, and cancel that task.
     let waiter = Task { try await admitted.outcome() }
     waiter.cancel()
 
     do {
         return try await waiter.value
     } catch is CancellationError {
+        // The wait stopped, but the run continues. Stop here if the caller was cancelled.
         try Task.checkCancellation()
+        // Read the state of the same run from the journal, and wait for its result.
         let original = try await adaptor.run(runID)
         let recorded = try await original.status()
         print(recorded.state)

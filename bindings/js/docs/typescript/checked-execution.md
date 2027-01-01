@@ -34,15 +34,18 @@ async function settle(adaptor: Adaptor, tx: Transaction): Promise<boolean> {
     return (await tx.commit()).committed;
   } catch (error: unknown) {
     if (!isBigipError(error)) throw error;
+    // The reply was lost. Read the device to get the result of the same run.
     if (error.kind === "in-doubt") {
       const run = await adaptor.run(error.run.id);
       return (await run.outcome()).committed;
     }
+    // Some participants have the change, and some do not. Show the reason for each.
     if (error.kind === "partial") {
       for (const [participant, failure] of error.outcomes) {
         console.log(participant, failure?.code);
       }
     }
+    // Another error means that the device does not have the change.
     throw error;
   }
 }

@@ -34,6 +34,7 @@ sys software volume HD1.2 {
 
 
 def inspect_image(device: Device) -> None:
+    # An image is the file that an installation uses. "Verified" tells that the device checked it.
     key = device.key(sys.SoftwareImage, IMAGE)
     image = device.load(keys=[key]).get(key)
     assert isinstance(image, sys.SoftwareImage) and image.name == IMAGE
@@ -43,6 +44,8 @@ def inspect_image(device: Device) -> None:
 
 
 def inspect_volumes(device: Device) -> None:
+    # A volume is a place for one installed version. The device runs the active one, and the other
+    # one can have an installation in progress.
     current_key = device.key(sys.SoftwareVolume, "HD1.1")
     other_key = device.key(sys.SoftwareVolume, "HD1.2")
     view = device.load(keys=[current_key, other_key])
@@ -59,6 +62,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "software.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

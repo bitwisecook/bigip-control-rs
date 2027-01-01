@@ -16,12 +16,14 @@ from bigip_control.model import ObjectId
 
 def typed_release(description, *, direct=False) -> application.Release:
     strategy = description.get("rollout", {"strategy": "blue_green"})
+    # Blue/green moves all the traffic in one step. A canary moves it in some stages.
     if direct or strategy["strategy"] == "blue_green":
         rollout = application.BlueGreen()
     elif strategy["strategy"] == "canary":
         rollout = application.Canary(strategy["stages"])
     else:
         raise ValueError(f"Unknown strategy {strategy['strategy']!r}")
+    # Each site has one virtual server and two pools, one for each revision.
     ingress = {
         site: application.Ingress(
             ObjectId(**choice["listener"]),
@@ -36,17 +38,20 @@ def typed_release(description, *, direct=False) -> application.Release:
     )
 
 
+# A weight is in basis points: 10,000 is all the traffic.
 def weights(targets: tuple[application.WeightedTarget, ...]) -> str:
     return " ".join(f"{item.target.name}:{item.basis_points}" for item in targets)
 
 
 def show_allocation(stage: application.ReleaseStage, site: str, change: application.TrafficAllocation):
+    # The last stage is the promotion. The stages before it are for the canary.
     kind = "promotion" if stage.promotion else "canary"
     print(f"stage {stage.number} {kind} {site} {change.ingress.name}",
           f"before {weights(change.before)} after {weights(change.after)}")
 
 
 def show_step(stage: application.ReleaseStage, step: application.StageStep):
+    # A step must wait for the steps that it requires.
     action = "activate" if step.activation else "prepare"
     print(f"step {stage.number} {action} {step.id.authority} {step.id.name}",
           *(f"requires {item.authority} {item.name}" for item in step.requires))
@@ -67,6 +72,7 @@ def main():
     parser.add_argument("--typed", action="store_true", help="build the typed release inputs")
     parser.add_argument("--direct", action="store_true", help="plan a direct blue/green promotion")
     args = parser.parse_args()
+    # Read the release from a file. The plan connects to no device and changes nothing.
     description = json.loads(args.topology.read_text(encoding="utf-8"))
     if args.typed or args.direct:
         release = typed_release(description, direct=args.direct)

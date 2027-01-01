@@ -159,7 +159,7 @@ class GeneratedClassesTest(unittest.TestCase):
             ltm.VirtualEdit(tx, web).default_pool = right  # type: ignore[assignment]
             tx.load()
             [change] = tx.preview().changes
-            self.assertEqual(change["edit"]["value"], POOL)
+            self.assertEqual(change.value, POOL)
 
     def test_an_edit_class_sets_and_clears_through_the_transaction(self) -> None:
         fixture, device = opened()
@@ -181,7 +181,7 @@ class GeneratedClassesTest(unittest.TestCase):
         tx = device.transaction()
         ltm.PoolEdit(tx, pool(POOL)).description = "checkout"
         tx.load()
-        self.assertEqual([c["path"] for c in tx.preview().changes], [["description"]])
+        self.assertEqual([c.path for c in tx.preview().changes], [("description",)])
 
     def test_a_field_that_the_device_sets_has_no_edit(self) -> None:
         self.assertIn("fw_active", vars(ltm.Virtual))

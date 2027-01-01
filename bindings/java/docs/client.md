@@ -127,12 +127,15 @@ software identity. Duplicate object keys fail. Exact observation and link
 lookups use captured evidence.
 
 ```java
+// Read the virtual servers and the pools one time. Then go through the virtual servers, 100 at a
+// time.
 try (var snapshot = rest.inventorySnapshot(List.of(
         new InventoryRequest("site", "ltm/virtual", "Common", List.of("default-pool"), 100, 1_000),
         new InventoryRequest("site", "ltm/pool", "Common", List.of(), 100, 1_000))).join();
      var scan = snapshot.scan(new InventoryScan.Query("ltm/virtual")).join();
      var first = scan.page(100).join()) {
     first.rows().forEach(row -> System.out.println(row.key()));
+    // The cursor is there only if there are more objects.
     if (first.next().isPresent()) {
         try (var next = scan.page(100, first.next().orElseThrow()).join()) {
             System.out.println(next.rows().size());
@@ -158,10 +161,12 @@ device request. Predicates can match names, field values and states, or IP
 addresses in a written route domain.
 
 ```java
+// Look for almost this name, and for this address in route domain 42.
 var query = new InventorySearch(List.of(
     new InventorySearch.Name("checkot", 1),
     new InventorySearch.Address("192.0.2.1", Optional.of("destination"),
         new InventorySearch.ExactDomain(42))));
+// Read the virtual servers one time. The search uses the snapshot.
 try (var snapshot = rest.inventorySnapshot(List.of(
          new InventoryRequest("site", "ltm/virtual", "Common", List.of("destination"), 100, 1_000))).join();
      var matches = snapshot.search(query).join();

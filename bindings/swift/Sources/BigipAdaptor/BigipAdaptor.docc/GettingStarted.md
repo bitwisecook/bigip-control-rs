@@ -79,13 +79,16 @@ enrolled ``TCPEvidence/Identity`` and two literal endpoints with both ports and
 explicit route domains.
 
 ```swift
+// Name the two ends of one connection. `%0` is the route domain.
 let query = TCPEvidence.Tuple(
     client: Endpoint("192.0.2.1%0:51000")!,
     listener: Endpoint("192.0.2.2%0:443")!)
+// Find it in the connection table, and only at this virtual server.
 let sample = try await tmsh.tcpConnection(
     query, expected: enrolledMember,
     scope: .localListener(virtualServer: "/Common/web", virtualAddress: "/Common/192.0.2.2"),
     providers: providers, timeout: .seconds(5))
+// Show the pool member, if there is one such connection.
 if case let .unique(row) = sample.match {
     print(row.origin as Any)
 }

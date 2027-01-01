@@ -31,6 +31,8 @@ fn drivers(path: Option<&str>) -> Outcome<Driver> {
     })
 }
 
+// Reads the virtual servers, and follows their links to pools, members, nodes, monitors and
+// iRules.
 fn read(path: Option<&str>) -> Outcome<View> {
     let providers = Providers::in_memory().credentials(https::password());
     let adaptor = Adaptor::open([("site", drivers(path)?)], providers)?;
@@ -67,6 +69,7 @@ fn named(link: Result<Object<'_>, LinkError>) -> String {
     }
 }
 
+// Shows each virtual server and each pool, with its links in the two directions.
 fn show(view: &View) -> Outcome {
     for server in view.of_kind(&Kind::new("ltm virtual")) {
         let on = server.value("enabled") == Some(&Value::Flag(true));
@@ -87,6 +90,7 @@ fn show(view: &View) -> Outcome {
         if let Some(description) = pool.value("description") {
             println!("  description {description}");
         }
+        // The members are parts of the pool. Each has a link to its node.
         for member in pool.parts() {
             let destination =
                 bigip_adaptor::projection::pool_member_destination(member.view(), member.id())
@@ -102,6 +106,7 @@ fn show(view: &View) -> Outcome {
         for monitor in pool.link_states("monitor") {
             println!("  monitor {}", named(monitor));
         }
+        // A link also works backwards: this is each object that uses the pool.
         for user in pool.used_by() {
             let field = match user.via {
                 Via::Text => "in text".to_owned(),
@@ -117,6 +122,7 @@ fn show(view: &View) -> Outcome {
     Ok(())
 }
 
+// Tries to delete a pool, and shows why the library refuses it. Nothing goes to the device.
 fn refusals(view: &View, name: &str) -> Outcome {
     let mut draft = view.draft();
     draft.delete(find(view, "ltm pool", name)?)?;
@@ -136,6 +142,7 @@ fn refusals(view: &View, name: &str) -> Outcome {
     Ok(())
 }
 
+// Makes a draft with many changes, and gives the plan for them.
 fn change(view: &View, remove: bool) -> Outcome<Plan> {
     let server = find(view, "ltm virtual", "/Shop/checkout")?;
     let spare = find(view, "ltm virtual", "/Shop/checkout_v6")?;
@@ -146,16 +153,19 @@ fn change(view: &View, remove: bool) -> Outcome<Plan> {
     let mut members = blue.parts();
     let web2 = members.find(|member| member.name() == Some("/Common/web2:8443"));
 
+    // Rename three objects. The library changes each link to them.
     let mut draft = view.draft();
     draft.rename(blue, "/Shop/blue-old")?;
     draft.rename(green, "/Shop/green-live")?;
     draft.rename(find(view, "ltm node", "/Common/web1")?, "/Common/web1-a")?;
+    // Move the virtual server to the other pool, and change some properties.
     draft.link(server, "default-pool", [green])?;
     draft.set(server, "description", "Moved to green")?;
     draft.link(spare, "default-pool", [blue])?;
     draft.set(spare, "enabled", true)?;
     draft.set(web2.ok_or("the member is gone")?, "ratio", 5)?;
     draft.clear(blue, "description")?;
+    // Add a pool with one member.
     let canary = draft.add("ltm pool", "/Shop/canary")?;
     let node = find(view, "ltm node", "/Shop/v6")?;
     let member = draft.add_part(&canary, "ltm pool members", node, 8443)?;
@@ -187,6 +197,7 @@ fn change(view: &View, remove: bool) -> Outcome<Plan> {
     Ok(draft.preview_with(&rules)?)
 }
 
+// Shows the new value of each property.
 fn report_settings(settings: &Settings) {
     for (field, Setting { value, links }) in settings {
         let links = links.iter().map(|link| match link {
@@ -202,6 +213,7 @@ fn report_settings(settings: &Settings) {
     }
 }
 
+// Shows the steps of the plan in their order.
 fn report(plan: &Plan) {
     for item in &plan.review {
         println!("review {}: {} becomes {}", item.user, item.old, item.new);
@@ -233,10 +245,12 @@ fn run() -> Outcome {
     if args.next().is_some() {
         return Err("usage: objects [CONFIGURATION], or set BIGIP_HOST".into());
     }
+    // Show the configuration, and then two pools that the library does not delete.
     let view = read(path.as_deref())?;
     show(&view)?;
     refusals(&view, "/Shop/blue")?;
     refusals(&view, "/Shop/images")?;
+    // An object belongs to its view. A draft refuses an object of another view.
     let other = read(path.as_deref())?;
     if view
         .draft()

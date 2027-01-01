@@ -128,6 +128,7 @@ the estate use it. Use a device, group or role name in `-on` and `-used-by`.
 Use `-site` or `-endpoint` for a service outside the managed device inventory.
 
 ```tcl
+# The estate has one site, with two edge devices and a directory.
 estate shops
 site east
 device edge-a -site east
@@ -135,6 +136,7 @@ device edge-b -site east
 device directory-a -site east -kind identity
 group edge -members {edge-a edge-b}
 
+# Each provider has a kind, a place and the groups that use it.
 provider addresses -kind ipam -site east -endpoint ipam.example.test -used-by {edge}
 provider directory -kind active-directory -on {directory-a} -used-by {edge}
 provider sign-in -kind oidc -endpoint https://login.example.test -used-by {edge}

@@ -53,12 +53,14 @@ import (
 )
 
 func main() {
+    // This rule needs two monitors and has only one, so the library refuses it.
     _, err := model.ParseMonitorPolicy(context.Background(), bigip.Client{}, "min 2 of { /Common/tcp }")
 
     var rejection *bigip.APIError
     if !errors.As(err, &rejection) || !errors.Is(err, bigip.ErrInvalid) {
         log.Fatalf("expected an invalid monitor rule, got %v", err)
     }
+    // The code is the same in each language. Another try of the same rule gives the same error.
     fmt.Printf("%s, retryable=%t\n", rejection.Code, bigip.Retryable(err))
 }
 ```

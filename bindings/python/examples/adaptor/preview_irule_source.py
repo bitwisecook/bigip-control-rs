@@ -14,6 +14,7 @@ SOURCE = "when HTTP_REQUEST { pool /Common/review }"
 UPDATED_SOURCE = "when HTTP_REQUEST { pool /Common/review-next }"
 
 
+# This carrier gives one iRule, and it accepts only reads.
 class RuleFixture(Exchange):
     """Supply one saved rule and use the standard fixture for other read replies."""
 
@@ -42,6 +43,7 @@ def inspect_source(device: Device) -> ltm.Rule:
     assert isinstance(rule, ltm.Rule) and rule.definition == SOURCE
     links = rule.links
     assert isinstance(links, ltm.RuleLinks)
+    # This iRule has no signature, so the link tells "not-configured".
     link = links.signing_key
     assert link.name is None and link.reason == "not-configured"
     print(f"Rule: {rule.name}; signing-key link: {link.reason}")
@@ -52,31 +54,36 @@ def preview_whitespace(device: Device, rule: ltm.Rule) -> None:
     tx = device.transaction()
     draft = tx.edit(rule)
     assert isinstance(draft, ltm.RuleEdit)
+    # Add empty lines around the same text. BIG-IP does not keep them, so the preview has no
+    # change.
     draft.definition = f"\n \n{SOURCE}\n"
     tx.load(timeout=10)
     preview = tx.preview()
     (change,) = preview.changes
-    assert change["classification"] == "no_change"
+    assert change.classification == "no_change"
     assert not preview.units and not preview.blockers
-    print(f"Outer whitespace: {change['classification']}; units {len(preview.units)}")
+    print(f"Outer whitespace: {change.classification}; units {len(preview.units)}")
 
 
 def preview_source_change(device: Device, rule: ltm.Rule) -> None:
     tx = device.transaction()
     draft = tx.edit(rule)
     assert isinstance(draft, ltm.RuleEdit)
+    # Put another text in the draft. The object from the first load keeps its text.
     draft.definition = UPDATED_SOURCE
     assert rule.definition == SOURCE
     tx.load(timeout=10)
     preview = tx.preview()
+    # The preview has the two texts, so the user can compare them.
     (change,) = preview.changes
-    assert change["path"] == ["code"]
-    assert change["before"] == SOURCE and change["edit"]["value"] == UPDATED_SOURCE
+    assert change.path == ("code",)
+    assert change.before.value == SOURCE and change.value == UPDATED_SOURCE
     assert preview.is_ready() and len(preview.units) == 1
-    print(f"Changed source: {change['classification']}; units {len(preview.units)}")
+    print(f"Changed source: {change.classification}; units {len(preview.units)}")
 
 
 if __name__ == "__main__":
+    # Open an adaptor on the carrier. Then make the two previews.
     fixture = RuleFixture()
     with Adaptor.open({"review": RestDriver(Connection.exchange(fixture))}) as adaptor:
         device = adaptor.device("review")

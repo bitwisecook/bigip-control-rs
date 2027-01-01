@@ -12,7 +12,6 @@ use pyo3::prelude::*;
 
 use crate::call::wait;
 use crate::error::{core, raise};
-use crate::value::py_json;
 
 /// The status of a run, from the journal.
 #[pyclass(frozen, module = "bigip_control._native", name = "RunStatus")]
@@ -116,7 +115,10 @@ impl PyCommitOutcome {
     /// verdict, the read, and the three images of each field.
     #[getter]
     fn audit<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyAny>>> {
-        self.get().audit().map(|a| py_json(py, a)).transpose()
+        self.get()
+            .audit()
+            .map(|a| crate::preview::audit(py, a))
+            .transpose()
     }
 
     #[getter]

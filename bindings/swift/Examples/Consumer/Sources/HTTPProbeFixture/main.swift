@@ -23,6 +23,8 @@ private func expect(_ code: String, _ operation: () async throws -> HTTPProbe.Ev
     throw FixtureFailure(message: "expected HTTP probe failure \(code)")
 }
 
+// Send one HTTPS request to a local test server, and examine the evidence. Then show which
+// requests the library refuses.
 private func run() async throws {
     try require(CommandLine.arguments.count == 3, "expected endpoint and public PEM root")
     try require(ProcessInfo.processInfo.environment["PATH"] == "", "probe should run with an empty PATH")
@@ -30,12 +32,15 @@ private func run() async throws {
     guard let endpoint = HTTPProbe.SocketAddress(address) else {
         throw FixtureFailure(message: "invalid fixture address")
     }
+    // An end point is an address and a port. A DNS name is not permitted here, because the probe
+    // must know which server it reaches.
     let scoped = HTTPProbe.SocketAddress("[fe80::a%2]:443")
     try require(scoped?.description == "[fe80::a%2]:443" && scoped?.scopeID == 2, "lost IPv6 socket scope")
     try require(HTTPProbe.SocketAddress("localhost:443") == nil, "socket parser accepted DNS")
     try require(HTTPProbe.SocketAddress("127.0.0.1:0") == nil, "socket parser accepted port zero")
 
     let roots = Data(CommandLine.arguments[2].utf8)
+    // The caller gives the address, the name in the certificate, and the host name of the request.
     @Sendable func request(
         authority: String = "localhost", resource: String = "/health?view=short",
         pin: Data? = nil, timeout: Duration = .seconds(3)
@@ -46,6 +51,8 @@ private func run() async throws {
     }
 
     let before = Int64(Date.now.timeIntervalSince1970)
+    // Send the request. The evidence has the two ends of the connection, the time and the
+    // response.
     let evidence = try await HTTPProbe.observe(request())
     try require(evidence.vantage == "fixture" && evidence.scopeRevision == "scope-v1", "unexpected probe scope")
     try require(evidence.endpoint == endpoint && evidence.peer == endpoint && evidence.local != nil,
@@ -56,14 +63,18 @@ private func run() async throws {
                 evidence.headersElapsed > .zero, "missing probe time")
     try require(evidence.observedProtocol == .http11 && evidence.requestedProtocol == .http11 &&
                 evidence.method == .head && evidence.status == 302, "unexpected response")
+    // The library removes headers that can have private data, for example a cookie.
     try require(evidence.headers.contains { $0.name == "server-timing" && $0.value == "backend;dur=2" } &&
                 !evidence.headers.contains { $0.name == "location" || $0.name == "set-cookie" }, "unsafe headers")
+    // The evidence has the digest of the certificate and that of the trusted roots.
     guard let verified = evidence.verified, let rootDigest = verified.rootsSHA256 else {
         throw FixtureFailure(message: "missing TLS evidence")
     }
     try require(verified.name == "localhost" && verified.leafSHA256.count == 32 && rootDigest.count == 32,
                 "bad certificate fingerprint")
 
+    // Another certificate, another name, a resource with a host, and a very short time are
+    // refused.
     var wrong = verified.leafSHA256
     wrong[wrong.startIndex] ^= 1
     try await expect("bigip.http.probe-leaf") {
@@ -79,6 +90,7 @@ private func run() async throws {
         try await HTTPProbe.observe(request(timeout: .microseconds(100)))
     }
 
+    // Cancel a task before its probe starts. The server then gets no request.
     let (gate, start) = AsyncStream<Void>.makeStream()
     let cancelled = Task {
         for await _ in gate { break }

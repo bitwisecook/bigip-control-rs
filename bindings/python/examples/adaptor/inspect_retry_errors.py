@@ -11,6 +11,7 @@ from bigip_control.transport.fixture import FixtureDevice
 POOL = "/P/checkout"
 
 
+# This device answers that it has too many requests, and gives a time to wait.
 class RateLimited(Exchange):
     def send(self, request: Request) -> Response:
         assert request.method == "GET"
@@ -21,6 +22,7 @@ def inspect_limit() -> None:
     drivers = {"east": RestDriver(Connection.exchange(RateLimited()))}
     with Adaptor.open(drivers) as adaptor:
         try:
+            # The time to wait is too long for the library, so it gives the error to the program.
             adaptor.device("east").load(keys=[pool(POOL)])
         except ExhaustedError as error:
             assert error.code == "bigip.rest.429" and error.delivery == "answered"
@@ -33,11 +35,14 @@ def inspect_limit() -> None:
 
 def inspect_tries() -> None:
     fixture = FixtureDevice.with_pool(POOL, [("/P/node:80", 1)])
+    # Refuse the connection three times.
     for _ in range(3):
         fixture.fault("GET", "/mgmt/tm/ltm/pool", False)
     drivers = {"east": RestDriver(Connection.exchange(fixture))}
     with Adaptor.open(drivers) as adaptor:
         try:
+            # A read is safe to repeat, so the library tries three times. The error has the
+            # history of the tries.
             adaptor.device("east").load(keys=[pool(POOL)])
         except UnavailableError as error:
             tries: tuple[Try, ...] = error.attempts

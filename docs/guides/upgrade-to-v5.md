@@ -1,7 +1,6 @@
 # Change a program from `bigip-control-v4` to `bigip-control-v5`
 
-The version v5 has no tag yet. This page collects what changes for a program on the
-main branch.
+This page tells what changes for a program.
 
 ## All languages
 
@@ -24,6 +23,42 @@ main branch.
   account.
 - A preview or an unfinished run of v4 can be stale. Let each run end before you change
   the version.
+- The variables of an external monitor and of an SNMP DCA monitor, `user-defined`, are
+  objects with a name and a value. In v4 the field was a text, and a read of it failed if
+  the monitor had a variable.
+
+## Python
+
+These results are classes with typed attributes. In v4 they were dictionaries and lists.
+
+| Result | Class in v5 |
+| --- | --- |
+| `Preview.changes`, `units`, `groups` | `PreviewChange`, `PreviewUnit` and `PreviewGroup` of `bigip_control.preview` |
+| `Preview.irreversible`, `in_place`, `warnings` | `PreviewNotice` of `bigip_control.preview` |
+| `Preview.requirements`, `preserved` | `Key` |
+| `CommitOutcome.audit` | `CommitAudit` of `bigip_control.preview` |
+| `Device.config_sync_group` and the ConfigSync methods of `Estate` and `EstateTransaction` | the classes of `bigip_control.config_sync` |
+| `EstateStatus.closed` | `EstateClosure` of `bigip_control.estate`, with the time as a `datetime` |
+| `Device.network_settings` | `DnsSettings` or `NtpSettings` of `bigip_control.baseline` |
+| `Device.software_inventory` | `SoftwareInventory` of `bigip_control.baseline` |
+
+Change a key to an attribute, and the new value of a change to `value`:
+
+```python
+# v4
+change["path"] == ["description"] and change["edit"]["value"] == "checkout"
+# v5
+change.path == ("description",) and change.value == "checkout"
+```
+
+- `change.before` is a `FieldState`. Its `value` is the value before the change.
+- `Preview.as_dict()` keeps its form.
+- `Estate.audit_config_sync` takes one `ConfigSyncTarget`. In v4 it took the group, the
+  peers and the expected commit.
+- `preview_config_sync` and `apply_config_sync` take a `ConfigSyncIntent`.
+  `sync_group` takes a `ConfigSyncTarget`.
+- `network_baseline` takes `DnsSettings` or `NtpSettings`, for example
+  `DnsSettings(search=("example.net",))`.
 
 ## Java and Kotlin
 

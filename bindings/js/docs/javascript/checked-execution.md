@@ -72,9 +72,12 @@ import { InDoubtError } from "bigip-control";
 try {
   await tx.commit();
 } catch (error) {
+  // The reply was lost. The device can have the change, or not.
   if (!(error instanceof InDoubtError)) throw error;
+  // Find the run again by its ID, and read its state from the journal.
   const run = await adaptor.run(error.run.id);
   console.log((await run.status()).state);
+  // Now read the device to get the result. This does not send the change again.
   const settled = await run.outcome();
   console.log(settled.committed);
 }
@@ -96,10 +99,13 @@ signal to wait for that run.
 <!-- example-links: node-admission-boundary -->
 
 ```javascript
+// Start the commit, and wait until the request is at the driver.
 const committed = tx.commit({ signal: controller.signal });
 await driver.arrived;
+// Stop the wait. The promise gives the reason, but the run continues.
 controller.abort(reason);
 await assert.rejects(committed, error => error === reason);
+// Let the driver reply, and wait for the result of the same run.
 const admitted = tx.run;
 assert.ok(admitted);
 driver.release();

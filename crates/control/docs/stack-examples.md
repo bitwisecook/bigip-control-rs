@@ -32,17 +32,20 @@ use serde_json::json;
 use bigip_control::{ObjectId, estate::{CooperativeFence, lifecycle::{Change, CheckedChange, Observation}}};
 
 fn main() {
+    // The iRule is not on the device, and we have the revision of that fact.
     let object = ObjectId::new("east", "ltm/rule", "/Common/App/example");
     let expected = Observation::VersionedAbsent {
         revision: "fixture-absence-1".into(),
     };
     let desired = json!({"source": "when HTTP_REQUEST { }"});
+    // Ask for a change that is correct only if the iRule is still not there.
     let edit = CheckedChange {
         object: &object,
         expected: &expected,
         owner: "checkout",
         change: Change::Ensure(&desired),
     };
+    // The library knows the writes of this change, and the lock that it needs.
     assert!(edit.operations().is_some());
     assert!(CooperativeFence::for_change(edit).is_ok());
 }

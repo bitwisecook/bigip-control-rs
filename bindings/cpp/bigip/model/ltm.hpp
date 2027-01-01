@@ -7242,7 +7242,10 @@ class MonitorExternal : public ::bigip::model::Typed<MonitorExternal> {
     /** up-interval. */
     ::std::optional<::std::int64_t> up_interval() const { return integer_("up-interval"); }
     /** user-defined. */
-    ::std::optional<::std::string> user_defined() const { return text_("user-defined"); }
+    ::bigip::model::Parts<::bigip::model::ltm::MonitorExternalUserDefined> user_defined() const {
+        return block_map_<::bigip::model::ltm::MonitorExternalUserDefined>("user-defined",
+                                                                           "ltm/monitor/external/user-defined");
+    }
 };
 
 /**
@@ -9038,7 +9041,10 @@ class MonitorSnmpDca : public ::bigip::model::Typed<MonitorSnmpDca> {
     /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
     /** user-defined. */
-    ::std::optional<::std::string> user_defined() const { return text_("user-defined"); }
+    ::bigip::model::Parts<::bigip::model::ltm::MonitorSnmpDcaUserDefined> user_defined() const {
+        return block_map_<::bigip::model::ltm::MonitorSnmpDcaUserDefined>("user-defined",
+                                                                          "ltm/monitor/snmp-dca/user-defined");
+    }
     /** version. */
     ::std::optional<::bigip::model::NumberOrWord> version() const { return number_("version"); }
 };
@@ -9082,7 +9088,10 @@ class MonitorSnmpDcaBase : public ::bigip::model::Typed<MonitorSnmpDcaBase> {
     /** timeout. */
     ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
     /** user-defined. */
-    ::std::optional<::std::string> user_defined() const { return text_("user-defined"); }
+    ::bigip::model::Parts<::bigip::model::ltm::MonitorSnmpDcaBaseUserDefined> user_defined() const {
+        return block_map_<::bigip::model::ltm::MonitorSnmpDcaBaseUserDefined>("user-defined",
+                                                                              "ltm/monitor/snmp-dca-base/user-defined");
+    }
     /** version. */
     ::std::optional<::bigip::model::NumberOrWord> version() const { return number_("version"); }
     /** cpu-coefficient. */

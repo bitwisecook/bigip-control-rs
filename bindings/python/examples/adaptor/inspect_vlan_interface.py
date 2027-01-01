@@ -31,6 +31,7 @@ net interface 1.2 {
 
 def inspect_vlan_attachment(device: Device) -> net.VlanInterface:
     path = "/Common/edge-net"
+    # Load the VLAN. Each entry tells if the interface sends the packets with a VLAN tag.
     view = device.load(net.Vlan, path)
     vlan = view.get(net.Vlan, path)
     assert vlan is not None and vlan.tag == 230
@@ -44,6 +45,7 @@ def inspect_vlan_attachment(device: Device) -> net.VlanInterface:
 
 
 def inspect_interface(device: Device, attachment: net.VlanInterface) -> None:
+    # The entry has the name of the interface. Load that interface to read its own facts.
     view = device.load(net.Interface, attachment.name)
     interface = view.get(net.Interface, attachment.name)
     assert interface is not None and interface.if_index == 11
@@ -54,6 +56,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "vlan.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

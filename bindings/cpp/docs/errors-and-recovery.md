@@ -87,8 +87,10 @@ are unavailable, it propagates the cancellation to the caller.
 ```cpp
 bigip::Outcome commit_or_continue(bigip::Transaction &tx, const bigip::Adaptor &adaptor) {
     try {
+        // Wait for a maximum of 300 milliseconds.
         return tx.commit(bigip::Call{std::chrono::milliseconds{300}});
     } catch (const bigip::cancelled_error &problem) {
+        // The wait stopped, but the run continues. Wait for the same run with a new time limit.
         const bigip::Call fresh{std::chrono::seconds{10}};
         if (auto run = tx.run()) return run->outcome(fresh);
         if (const auto id = problem.run_id()) return adaptor.run(*id, fresh).outcome(fresh);

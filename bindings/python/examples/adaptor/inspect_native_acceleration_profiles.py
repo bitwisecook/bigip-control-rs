@@ -31,6 +31,7 @@ ltm profile traffic-acceleration /Common/reviewAcceleration {
 
 
 def inspect_fast_http(device: Device) -> None:
+    # A FastHTTP profile keeps connections to the servers in a pool, and uses them again.
     key = device.key(ltm.ProfileFasthttp, "/Common/reviewFastHttp")
     view = device.load(keys=[key])
     profile = view.get(key)
@@ -43,6 +44,7 @@ def inspect_fast_http(device: Device) -> None:
 
 
 def inspect_acceleration(device: Device) -> None:
+    # These three times are in milliseconds.
     key = device.key(ltm.ProfileTrafficAcceleration, "/Common/reviewAcceleration")
     view = device.load(keys=[key])
     profile = view.get(key)
@@ -59,6 +61,7 @@ def inspect_fast_http_parent(device: Device) -> None:
     view = device.load(keys=[key])
     fast = view.get(key)
     fast_links = fast.links
+    # The profile names its parent. Load it again with the link to read the value of the parent.
     link = fast_links.defaults_from
     assert link.name == "/Common/reviewFastHttpBase" and link.reason == "not-loaded"
     followed_view = device.load(keys=[key], follow=["defaults-from"])
@@ -74,6 +77,7 @@ def inspect_acceleration_parent(device: Device) -> None:
     view = device.load(keys=[key])
     acceleration = view.get(key)
     acceleration_links = acceleration.links
+    # The other profile type has the same link, but its parent has its own class.
     link = acceleration_links.defaults_from
     assert link.name == "/Common/reviewAccelerationBase" and link.reason == "not-loaded"
     followed_view = device.load(keys=[key], follow=["defaults-from"])
@@ -88,6 +92,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "acceleration-profiles.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

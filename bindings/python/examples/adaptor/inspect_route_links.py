@@ -35,12 +35,15 @@ ltm pool /Common/gateways {
 
 def inspect_group_route(device: Device) -> net.VlanGroup:
     key = device.key(net.Route, "/Common/through-group")
+    # A route can send its traffic to a VLAN or to a VLAN group. Load the route without that
+    # object.
     route = device.load(keys=[key]).get(key)
     assert isinstance(route, net.Route) and str(route.network) == "203.0.113.0/24"
     links = route.links
     assert isinstance(links, net.RouteLinks)
     attachment = links.interface
     assert attachment.name == "/Common/paired" and attachment.reason == "not-loaded"
+    # Follow the link. The object has its own class, so the program sees that it is a group.
     followed = device.load(keys=[key], follow=["interface"]).get(key)
     assert isinstance(followed, net.Route)
     group = followed.interface
@@ -52,6 +55,7 @@ def inspect_group_route(device: Device) -> net.VlanGroup:
 
 def inspect_group_members(device: Device, group: net.VlanGroup) -> None:
     key = device.key(net.VlanGroup, group.name)
+    # The members of a group can be VLANs or tunnels. `member_targets` gives links to both kinds.
     observed = device.load(keys=[key]).get(key)
     assert isinstance(observed, net.VlanGroup)
     shallow_links = observed.links
@@ -60,6 +64,7 @@ def inspect_group_members(device: Device, group: net.VlanGroup) -> None:
     assert tuple(member.name for member in configured) == ("/Common/application", "/Common/edge")
     assert all(member.reason == "not-loaded" for member in configured)
 
+    # Follow the members to read their tags.
     followed = device.load(keys=[key], follow=["members"]).get(key)
     assert isinstance(followed, net.VlanGroup)
     followed_links = followed.links
@@ -78,6 +83,7 @@ def inspect_group_members(device: Device, group: net.VlanGroup) -> None:
 
 def inspect_pool_route(device: Device) -> None:
     key = device.key(net.Route, "/Common/through-pool")
+    # This route uses a pool of gateways, and not one address.
     route = device.load(keys=[key]).get(key)
     assert isinstance(route, net.Route) and str(route.network) == "192.0.2.0/24"
     target = route.links.pool
@@ -93,6 +99,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "routes.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

@@ -106,10 +106,12 @@ tmsh message in the error.
 use bigip_control::{Call, driver::tmsh::query::Query};
 
 let call = Call::new();
+// List the pools through tmsh, and show their names.
 let pools = Query::list("ltm pool".parse()?).run(&call, &carrier)?;
 for pool in pools.entries.unwrap_or_default() {
     println!("{:?}", pool.name);
 }
+// `show` gives the state and the statistics, and `list` gives the configuration.
 let state = Query::show("ltm pool".parse()?)
     .named("/Common/checkout")
     .run(&call, &carrier)?;

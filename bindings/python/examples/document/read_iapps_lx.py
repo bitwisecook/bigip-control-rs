@@ -18,6 +18,7 @@ INPUT = {
 
 
 def read_block():
+    # Read the block. The type of each input sets the type of its value.
     block = iapps_lx.parse(INPUT).root
     assert isinstance(block, iapps_lx.Block) and block.input_properties
     number, reference = block.input_properties
@@ -30,6 +31,8 @@ def read_block():
 
 
 def read_transition_input() -> iapps_lx.Block:
+    # The state "BINDING" asks the device to activate the block. The device gives the ID and the
+    # generation later.
     document = iapps_lx.parse({
         **INPUT,
         "state": "BINDING",
@@ -53,6 +56,7 @@ def read_transition_input() -> iapps_lx.Block:
 
 
 def read_boolean(block: iapps_lx.Block) -> iapps_lx.PropertyBoolean:
+    # Find an input by its ID. A boolean input has its own class.
     option = next(prop for prop in block.input_properties if prop.id == "useCache")
     assert isinstance(option, iapps_lx.PropertyBoolean)
     assert option.type == iapps_lx.PropertyType.BOOLEAN and option.value is False
@@ -61,6 +65,7 @@ def read_boolean(block: iapps_lx.Block) -> iapps_lx.PropertyBoolean:
 
 
 def read_metadata(option: iapps_lx.PropertyBoolean) -> None:
+    # The metadata tells a user interface how to show the input.
     metadata = option.meta_data
     assert isinstance(metadata, iapps_lx.PropertyMetaData)
     assert metadata.display_name == "Use cache" and metadata.is_required is True
@@ -68,6 +73,7 @@ def read_metadata(option: iapps_lx.PropertyBoolean) -> None:
 
 
 def read_affinity(block: iapps_lx.Block) -> None:
+    # The policy tells on which device the processor runs.
     affinity = block.config_processor_affinity
     assert isinstance(affinity, iapps_lx.BlockConfigProcessorAffinity)
     assert affinity.processor_policy == "LOAD_BALANCED"

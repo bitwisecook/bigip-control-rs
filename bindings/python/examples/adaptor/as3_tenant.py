@@ -60,7 +60,7 @@ try:
     for problem in preview.blockers:
         print(f"stopped: {problem.code}: {problem}")
     for step in preview.irreversible:
-        print("no undo:", step["reason"])
+        print("no undo:", step)
 
     # Deploy the tenant. The library compares the stored declaration again before the request.
     # A change of a different program after the preview gives an error, and the device stays the same.

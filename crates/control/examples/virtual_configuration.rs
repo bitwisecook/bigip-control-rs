@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 
+//! Shows the address, the pool and the iRules of a virtual server.
+
 use std::{env, error::Error};
 
 use bigip_object::{FieldState, ObjectRef, Value};
@@ -8,12 +10,14 @@ use bigip_object::{FieldState, ObjectRef, Value};
 mod https;
 
 fn main() -> Result<(), Box<dyn Error>> {
+    // Load one virtual server from the device that the environment names.
     let path = env::args()
         .nth(1)
         .ok_or("supply the qualified virtual server path")?;
     let key = ObjectRef::new("ltm/virtual", &path);
     let view = https::load(&key)?;
     let server = view.observation(&key).ok_or("the server was not read")?;
+    // The address, the route domain and the port are separate values.
     let FieldState::Known {
         value: Value::Endpoint(listener),
         ..
@@ -30,6 +34,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         FieldState::Unset | FieldState::ExplicitNull => Vec::new(),
         _ => return Err(format!("the iRules of {path} are not known").into()),
     };
+    // Show a dash for a value that is not there.
     let or_dash = |value: Option<String>| value.unwrap_or_else(|| "-".into());
     println!(
         "{} {} {} {}",

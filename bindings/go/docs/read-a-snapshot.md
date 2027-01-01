@@ -101,6 +101,7 @@ each collection. Include `default-pool` in the listener projection, then
 follow it against the captured pool observations.
 
 ```go
+// Read the virtual servers and the pools one time, 100 objects at a time.
 snapshot, err := driver.InventorySnapshot(ctx, native.Providers{},
     native.InventoryRequest{
         Authority: "site", Kind: "ltm/virtual", Partition: "Common",
@@ -116,6 +117,7 @@ if err != nil {
 }
 defer snapshot.Close()
 
+// Follow the link from the virtual server to its pool. The link uses the snapshot.
 pool, reason, err := snapshot.Link(
     native.Key{Kind: "ltm/virtual", Name: "/Common/front"}, "default-pool",
 )
@@ -139,6 +141,7 @@ and provenance. `HasCoverage` reports whether the source proved coverage.
 A nil next cursor marks only the end of this scan.
 
 ```go
+// Go through the virtual servers of the snapshot, 100 at a time.
 scan, err := snapshot.Scan(ctx, native.InventoryQuery{
     Kind: "ltm/virtual", Partition: "Common", Fields: []string{"default-pool"},
 })
@@ -151,6 +154,7 @@ page, err := scan.Page(ctx, 100, nil)
 if err != nil {
     return err
 }
+// The cursor is there only if there are more objects.
 if page.Next != nil {
     defer page.Next.Close()
     nextPage, err := scan.Page(ctx, 100, page.Next)
@@ -173,6 +177,7 @@ written domain. Use `ExactInventoryDomain(0)` for explicit zero, or
 `UnqualifiedInventoryDomain()` to match addresses written without a domain.
 
 ```go
+// Find the virtual servers with almost this name, and with this address in route domain 42.
 matches, err := snapshot.Search(ctx, native.InventorySearch{
     Kind: "ltm/virtual",
     Partition: "Common",
@@ -186,6 +191,7 @@ if err != nil {
     return err
 }
 defer matches.Close()
+// Show the names of the first 50.
 page, err := matches.Page(ctx, 50, nil)
 if err != nil {
     return err

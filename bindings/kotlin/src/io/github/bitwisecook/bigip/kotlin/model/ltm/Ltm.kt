@@ -5578,8 +5578,8 @@ val MonitorExternal.upInterval: Long?
     get() = upInterval().orNull()
 
 /** user-defined. */
-val MonitorExternal.userDefined: String?
-    get() = userDefined().orElse(null)
+val MonitorExternal.userDefined: Map<String, MonitorExternalUserDefined>
+    get() = userDefined()
 
 /** value. */
 val MonitorExternalUserDefined.value: String?
@@ -7859,8 +7859,8 @@ val MonitorSnmpDca.timeout: Long?
     get() = timeout().orNull()
 
 /** user-defined. */
-val MonitorSnmpDca.userDefined: String?
-    get() = userDefined().orElse(null)
+val MonitorSnmpDca.userDefined: Map<String, MonitorSnmpDcaUserDefined>
+    get() = userDefined()
 
 /** version. */
 val MonitorSnmpDca.version: NumberOrWord?
@@ -7916,8 +7916,8 @@ val MonitorSnmpDcaBase.timeout: Long?
     get() = timeout().orNull()
 
 /** user-defined. */
-val MonitorSnmpDcaBase.userDefined: String?
-    get() = userDefined().orElse(null)
+val MonitorSnmpDcaBase.userDefined: Map<String, MonitorSnmpDcaBaseUserDefined>
+    get() = userDefined()
 
 /** version. */
 val MonitorSnmpDcaBase.version: NumberOrWord?

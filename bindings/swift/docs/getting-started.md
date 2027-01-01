@@ -269,11 +269,13 @@ HTTP/1.x also accepts a separate Host override.
 import BigipTransport
 
 if let endpoint = HTTPProbe.SocketAddress("192.0.2.10:443") {
+    // Send one request to this address, and make sure that the certificate has this name.
     let evidence = try await HTTPProbe.observe(.init(
         endpoint: endpoint, authority: "checkout.example",
         vantage: "support-eu1", scopeRevision: "checkout-v2",
         resource: "/health", wireProtocol: .http3, timeout: .seconds(2)
     ))
+    // Show the status, the address that answered, and the time to the headers.
     print(evidence.status, evidence.peer, evidence.headersElapsed)
 }
 ```
@@ -314,6 +316,7 @@ let observation = try await driver.observeTLSListener(
 import BigipTransport
 import Foundation
 
+// Do a TLS handshake without a server name. The device then gives its default certificate.
 let evidence = try await TLSHandshake.probe(
     endpoint,
     verificationName: "checkout.example",
@@ -346,9 +349,11 @@ import BigipDriver
 import BigipErrors
 import BigipTransport
 
+// Do a TLS handshake. The library calls the closure while the connection is open.
 let inspection = try await TLSHandshake.inspect(
     endpoint, verificationName: "checkout.example", sni: .send, caPEM: caPEM, timeout: .seconds(5)
 ) { socket in
+    // The connection table needs the route domain of each address.
     func withDomain(_ address: TLSHandshake.SocketAddress) throws -> Endpoint {
         let host = "\(address.ip)%\(routeDomain)"
         let literal = address.ip.contains(":") ? "[\(host)]:\(address.port)" : "\(host):\(address.port)"
@@ -357,6 +362,7 @@ let inspection = try await TLSHandshake.inspect(
         }
         return endpoint
     }
+    // Find the same connection on the device, in the time that is left.
     let tuple = try TCPEvidence.Tuple(client: withDomain(socket.local), listener: withDomain(socket.peer))
     let budget = try await socket.remaining()
     return try await driver.tcpConnection(tuple, expected: member, providers: providers, timeout: budget)

@@ -12,11 +12,13 @@ import BigipAdaptor
 import BigipDriver
 
 if let client = IPAddress("192.0.2.80") {
+    // Look for connections from this client in route domain 7, to port 8443 of a pool member.
     let query = ConnectionLookup(
         endpoints: [.client: .address(client, routeDomain: 7), .origin: .port(8443)],
         maxRows: 200
     )
     let sample = try await driver.lookupConnections(query)
+    // Show the client and the pool member of each connection.
     for connection in sample.connections {
         print(connection.client.ip, connection.origin?.ip as Any)
     }

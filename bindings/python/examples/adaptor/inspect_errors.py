@@ -16,6 +16,7 @@ WEB2 = "/P/web2:8443"
 
 
 def fixtures(*authorities):
+    # Each authority gets its own device in memory, with the same pool.
     devices = {
         name: FixtureDevice.with_pool(POOL, [(WEB1, 2), (WEB2, 1)])
         for name in authorities
@@ -35,11 +36,15 @@ def inspect_stale():
     drivers, devices = fixtures("east")
     device = devices["east"]
     with Adaptor.open(drivers) as adaptor:
+        # Load the state for the preview.
         transaction = adaptor.device("east").transaction("update-ratio")
         edit_ratio("east", transaction)
         transaction.load()
+        # Another person changes the pool after the load.
         device.operator_edit(POOL, WEB2, ratio=3)
         try:
+            # The check finds the change. Load again and look at the new preview before you
+            # continue.
             transaction.qualify()
         except StaleError as error:
             assert isinstance(error, BigipError)
@@ -59,8 +64,11 @@ def inspect_uncertainty():
         with Adaptor.open(drivers, providers=Providers.journal(journal)) as adaptor:
             transaction = adaptor.device("east").transaction("interrupted-ratio")
             edit_ratio("east", transaction)
+            # The device does the commit, but the reply is lost.
             device.fault("PATCH", "/mgmt/tm/transaction/", True)
             try:
+                # The program cannot know the result, so the error says "maybe-delivered". Do not
+                # send the change again.
                 transaction.commit()
             except InDoubtError as error:
                 attempt: LastAttempt = error.last_attempt
@@ -71,6 +79,8 @@ def inspect_uncertainty():
             else:
                 raise AssertionError("The fixture dropped the commit reply")
         assert device.commits == 1
+        # Open the journal again and find the same run. The library reads the device and sees that
+        # the change is there.
         with Adaptor.open(drivers, providers=Providers.journal(journal)) as adaptor:
             assert adaptor.run(ref.id).outcome().committed
         assert device.commits == 1 and device.ratio(POOL, WEB1) == 6
@@ -80,15 +90,20 @@ def inspect_uncertainty():
 def inspect_partial():
     drivers, devices = fixtures("east", "west")
     with Adaptor.open(drivers) as adaptor:
+        # Make one change on two devices. The policy "hold" keeps the change on a device that has
+        # it.
         estate = Estate(adaptor)
         transaction = estate.transaction("checkout", Stage("all", ["east", "west"]))
         transaction.policy = "hold"
         transaction.edit_each(edit_ratio)
         prepared = transaction.prepare()
         stage_id = prepared.id
+        # The west device refuses each commit, and the east device accepts it.
         for _ in range(8):
             devices["west"].fault("PATCH", "/mgmt/tm/transaction/", False)
         try:
+            # The error has one result for each authority. `None` tells that the change is
+            # complete.
             prepared.commit()
         except PartialError as error:
             assert error.code == "bigip.estate.partial"

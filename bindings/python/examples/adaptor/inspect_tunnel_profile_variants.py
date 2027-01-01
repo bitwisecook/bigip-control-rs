@@ -48,6 +48,7 @@ def inspect_geneve(device: Device) -> None:
     assert geneve.port == 6082 and geneve.flooding_type == net.TunnelsGeneveFloodingType.MULTIPOINT
     geneve_links = geneve.links
     assert isinstance(geneve_links, net.TunnelsGeneveLinks)
+    # Each profile names its parent. Load again with the link to compare the values.
     named = geneve_links.defaults_from
     assert named.name == "/Common/geneve-parent" and named.reason == "not-loaded"
     followed_geneve = device.load(keys=[key], follow=["defaults-from"]).get(key)
@@ -66,6 +67,7 @@ def inspect_gre(device: Device) -> None:
     assert gre.rx_csum is True and gre.tx_csum is True
     gre_links = gre.links
     assert isinstance(gre_links, net.TunnelsGreLinks)
+    # A GRE profile sets what goes into the tunnel, and if the packets have checksums.
     named = gre_links.defaults_from
     assert named.name == "/Common/gre-parent" and named.reason == "not-loaded"
     followed_gre = device.load(keys=[key], follow=["defaults-from"]).get(key)
@@ -85,6 +87,7 @@ def inspect_ipip(device: Device) -> None:
     assert ipip.proto == net.TunnelsIpipProto.IPV6 and ipip.ds_lite == net.TunnelsIpipDsLite.ENABLED
     ipip_links = ipip.links
     assert isinstance(ipip_links, net.TunnelsIpipLinks)
+    # An IP-in-IP profile sets the inner protocol. DS-Lite sends IPv4 through an IPv6 network.
     named = ipip_links.defaults_from
     assert named.name == "/Common/ipip-parent" and named.reason == "not-loaded"
     followed_ipip = device.load(keys=[key], follow=["defaults-from"]).get(key)
@@ -99,6 +102,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "profiles.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

@@ -5,7 +5,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from bigip_control import Adaptor, ArchiveDriver, Connection, Device
+from bigip_control import Adaptor, ArchiveDriver, Connection, Device, UnsupportedError
 from bigip_control.model import cm
 
 CONFIGURATION = """
@@ -35,6 +35,7 @@ cm device-group /Common/core {
 
 
 def inspect_group(device: Device) -> cm.DeviceGroup:
+    # Load the device group. It tells how the devices synchronise and which devices are members.
     view = device.load(cm.DeviceGroup, "/Common/core")
     group = view.get(cm.DeviceGroup, "/Common/core")
     assert group is not None
@@ -45,6 +46,7 @@ def inspect_group(device: Device) -> cm.DeviceGroup:
 
 
 def inspect_members(group: cm.DeviceGroup) -> cm.DeviceGroupDevice:
+    # Read the members by name. One of them is the leader for the synchronisation.
     east = group.devices["/Common/east.example.test"]
     west = group.devices["/Common/west.example.test"]
     assert isinstance(east, cm.DeviceGroupDevice) and isinstance(west, cm.DeviceGroupDevice)
@@ -54,19 +56,29 @@ def inspect_members(group: cm.DeviceGroup) -> cm.DeviceGroupDevice:
 
 
 def inspect_device(device: Device, member: cm.DeviceGroupDevice) -> None:
+    # Load the device object of that member. It has the addresses for ConfigSync and for
+    # management.
     view = device.load(cm.DeviceObject, member.name)
     peer = view.get(cm.DeviceObject, member.name)
     assert peer is not None and peer.hostname == "east.example.test"
     assert str(peer.configsync_ip) == "192.0.2.10" and str(peer.management_ip) == "198.51.100.10"
-    assert peer.failover_state == "unknown"
     print(f"Saved peer addresses: ConfigSync {peer.configsync_ip}; management {peer.management_ip}")
-    print(f"Failover state in this snapshot: {peer.failover_state}")
+    # A file cannot tell which device is active. The library raises an error and does not guess.
+    # Ask a live device for the state.
+    try:
+        state = peer.failover_state
+    except UnsupportedError as error:
+        assert error.code == "bigip.view.not-provided"
+        print("Failover state: not in the saved file")
+    else:
+        raise AssertionError(f"expected no state from a saved file, got {state}")
 
 
 if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "device-group.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

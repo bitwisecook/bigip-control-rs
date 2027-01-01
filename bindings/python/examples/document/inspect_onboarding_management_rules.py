@@ -32,6 +32,7 @@ def inspect_ends(rule: onboarding.ManagementIpFirewallRules) -> None:
     assert isinstance(source, onboarding.FirewallRuleEnd)
     assert isinstance(destination, onboarding.FirewallRuleEnd)
     assert source.address_lists is not None and destination.port_lists is not None
+    # The rule refers to lists of addresses and ports. Follow the references.
     (addresses,) = source.address_lists
     (ports,) = destination.port_lists
     assert isinstance(addresses, onboarding.FirewallAddressList)
@@ -43,6 +44,8 @@ def inspect_ends(rule: onboarding.ManagementIpFirewallRules) -> None:
 def inspect_declared(document: Document) -> onboarding.ManagementIpFirewall:
     management = document.at("/Common/managementAccess")
     assert isinstance(management, onboarding.ManagementIpFirewall) and management.rules is not None
+    # The order is important. The first rule permits the administrators, and the last rule drops
+    # all other traffic.
     accept, drop = management.rules
     assert isinstance(accept, onboarding.ManagementIpFirewallRules)
     assert (accept.name, drop.name) == ("approvedAdminSources", "defaultDrop")
@@ -59,12 +62,14 @@ def inspect_native(management: onboarding.ManagementIpFirewall) -> None:
     projected = management.object
     assert isinstance(projected, security.FirewallManagementIpRules)
     assert projected.name == "" and tuple(projected.rules) == ("approvedAdminSources", "defaultDrop")
+    # The native object has the same rules, and it gives them by name.
     allowed = projected.rules["approvedAdminSources"]
     dropped = projected.rules["defaultDrop"]
     assert isinstance(allowed, security.FirewallManagementIpRulesRules)
     assert (allowed.action, allowed.ip_protocol, allowed.log) == ("accept", "tcp", True)
     assert (dropped.action, dropped.log) == ("drop", True)
     try:
+        # The declaration does not set this field, so a typed read gives an error.
         _ = allowed.status
     except UnsupportedError as error:
         assert error.code == "bigip.view.not-provided"
@@ -74,6 +79,7 @@ def inspect_native(management: onboarding.ManagementIpFirewall) -> None:
 
 
 if __name__ == "__main__":
+    # Read the declaration and check it against the schema. This connects to no device.
     document = onboarding.parse(DECLARATION)
     assert not document.findings
     inspect_native(inspect_declared(document))

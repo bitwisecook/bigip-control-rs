@@ -18,6 +18,8 @@ def check_local_sources():
     env_name = prefix + "CHECKOUT_PROBE"
     os.environ[env_name] = "synthetic-env"
     try:
+        # Read a secret from an environment variable. The name has a prefix, and the library
+        # changes the letters to capitals.
         environment = EnvSecretResolver(prefix)
         lookup = SecretLookup("checkout-probe")
         assert environment.resolve(lookup) == "synthetic-env"
@@ -29,11 +31,13 @@ def check_local_sources():
         pairs = Path(directory) / "fixture.properties"
         dot_env.write_text(f'{prefix}CHECKOUT_PROBE="synthetic-dotenv"\n', encoding="utf-8")
         pairs.write_text("checkout-probe=synthetic-key-value\nbackup=synthetic-fallback\n", encoding="utf-8")
+        # Read a secret from a file with variables, and from a file with keys and values.
         dot_env_resolver = DotEnvSecretResolver(dot_env, prefix)
         pair_resolver = KeyValueSecretResolver(pairs)
         assert dot_env_resolver.resolve(lookup) == "synthetic-dotenv"
         assert pair_resolver.resolve(lookup) == "synthetic-key-value"
 
+        # A test can give the values itself. The last value for a name is the one in use.
         arguments = ArgumentSecretResolver([
             "--secret=checkout-probe=synthetic-first", "--secret", "checkout-probe=synthetic-last",
             "--", "--secret=checkout-probe=synthetic-ignored",
@@ -41,6 +45,7 @@ def check_local_sources():
         assert arguments.resolve(lookup) == "synthetic-last"
         print("Local sources: environment, dotenv, key-value and explicit test arguments verified")
 
+        # A chain asks each resolver in turn. The first value is the one in use.
         chain = ChainSecretResolver(arguments, pair_resolver)
         assert chain.resolve(lookup) == "synthetic-last"
         assert chain.resolve(SecretLookup("backup")) == "synthetic-fallback"
@@ -53,6 +58,8 @@ def check_local_sources():
             return "synthetic-fallback"
 
         try:
+            # A resolver without versions cannot give version 7. The chain stops here, so it does
+            # not use another secret by mistake.
             resolve(ChainSecretResolver(pair_resolver, fallback), SecretToken("checkout-probe", version="7"))
         except SecretError as error:
             assert error.reason is SecretReason.RESOLVER_FAILED and not calls

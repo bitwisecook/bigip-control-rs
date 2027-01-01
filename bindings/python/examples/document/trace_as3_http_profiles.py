@@ -10,6 +10,8 @@ from bigip_control.document import DeviceLink, as3
 
 
 def read_http_profile(service: as3.ServiceHttps) -> None:
+    # Follow the service to its HTTP profile. The profile sets the name that the clients see as
+    # the server.
     profile = service.profile_http
     assert isinstance(profile, as3.HttpProfile)
     assert profile.request_chunking == as3.HttpProfileRequestChunking.PRESERVE
@@ -28,6 +30,8 @@ def read_reverse_profile(service: as3.ServiceHttps) -> None:
 def read_http2_pair(service: as3.ServiceHttps) -> as3.Http2Profile:
     pair = service.profile_http2
     assert isinstance(pair, as3.ServiceHttpsProfileHttp2)
+    # The client side uses a profile from the declaration. The server side uses one that is on the
+    # device.
     ingress = pair.ingress
     egress = pair.egress
     assert isinstance(ingress, as3.Http2Profile) and ingress.node.path == "/shop/web/http2Settings"
@@ -38,6 +42,7 @@ def read_http2_pair(service: as3.ServiceHttps) -> as3.Http2Profile:
 
 
 def read_http2_profile(profile: as3.Http2Profile) -> None:
+    # The client and the device agree on HTTP/2 in the TLS handshake.
     assert profile.activation_mode == as3.Http2ProfileActivationMode.ALPN
     assert profile.concurrent_streams_per_connection == 32
     assert profile.connection_idle_timeout == 120
@@ -48,6 +53,7 @@ def read_http2_profile(profile: as3.Http2Profile) -> None:
 
 
 def trace_http_profiles(source: Path) -> None:
+    # Read the declaration from a file, and add two profiles to it. The file does not change.
     data = json.loads(source.read_text(encoding="utf-8"))
     data["controls"].pop("archiveTimestamp")
     web = data["shop"]["web"]
@@ -69,6 +75,7 @@ def trace_http_profiles(source: Path) -> None:
         "ingress": {"use": "http2Settings"},
         "egress": {"bigip": "/Common/http2"},
     }
+    # Check the new declaration against the schema. This connects to no device.
     document = as3.parse(data, as3.Adc)
     assert not document.findings
     service = document.at("/shop/web/service")

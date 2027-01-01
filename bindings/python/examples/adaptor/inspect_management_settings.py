@@ -32,6 +32,8 @@ sys ntp {
 
 
 def inspect_management_route(device: Device) -> None:
+    # The same network has two routes. One is for the management port, and the other is for the
+    # traffic.
     address = device.key(sys.ManagementIp, "198.51.100.7/24")
     support = device.key(sys.ManagementRoute, "/Common/support")
     application = device.key(net.Route, "/Common/application")
@@ -50,6 +52,7 @@ def inspect_management_route(device: Device) -> None:
 
 
 def inspect_resolvers(device: Device) -> None:
+    # The device has one object for its resolvers, so the name is empty.
     key = device.key(sys.Dns, "")
     dns = device.load(keys=[key]).get(key)
     assert isinstance(dns, sys.Dns) and dns.name == ""
@@ -60,6 +63,7 @@ def inspect_resolvers(device: Device) -> None:
 
 
 def inspect_time_sources(device: Device) -> None:
+    # The time servers are names here. A device must resolve them before it can use them.
     key = device.key(sys.Ntp, "")
     ntp = device.load(keys=[key]).get(key)
     assert isinstance(ntp, sys.Ntp) and ntp.name == ""
@@ -72,6 +76,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "management.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

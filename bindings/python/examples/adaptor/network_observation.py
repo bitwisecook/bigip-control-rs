@@ -6,6 +6,7 @@ from bigip_control import Adaptor, Connection, FieldState, Observation, RestDriv
 from bigip_control.model.net import Self, Trunk, Vlan
 from bigip_control.transport.fixture import FixtureDevice
 
+# One known field for each object.
 RECORDS = {
     ("net/vlan", "/P/frontend"): ("tag", 230),
     ("net/self", "/P/frontend-ip"): ("address", "192.0.2.7/24"),
@@ -13,6 +14,8 @@ RECORDS = {
 }
 
 
+# A source gives observations to the adaptor. The records are not complete, so the other fields
+# are unread.
 class Observations:
     name = "network-fixture"
 
@@ -27,6 +30,7 @@ class Observations:
 
 
 def inspect_network(view):
+    # Each object has its own class, and each field has its type.
     vlan = view.get(Vlan, "/P/frontend")
     self_ip = view.get(Self, "/P/frontend-ip")
     trunk = view.get(Trunk, "/P/uplink")
@@ -37,6 +41,7 @@ def inspect_network(view):
 
 
 def main():
+    # Open an adaptor and add the source. The device itself gets no request.
     fixture = FixtureDevice.with_pool("/P/unused", [("/P/test:80", 1)])
     with Adaptor.open({"site": RestDriver(Connection.exchange(fixture))}) as adaptor:
         adaptor.add_source("site", Observations())
@@ -46,6 +51,7 @@ def main():
             device.key(Self, "/P/frontend-ip"),
             device.key(Trunk, "/P/uplink"),
         ]
+        # Load the three objects in one step.
         inspect_network(device.load(keys=keys))
         assert not fixture.log
 

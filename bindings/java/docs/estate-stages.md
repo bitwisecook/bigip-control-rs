@@ -24,11 +24,14 @@ import io.github.bitwisecook.bigip.adaptor.WorkloadAssociations.*;
 import java.util.List;
 import java.util.Optional;
 
+// Your register says that this workload uses this pool.
 var workload = new WorkloadId("registry", "checkout");
 var object = new ObjectId("east-a", adaptor.device("east-a").key("ltm/pool", "/Tenant/checkout"));
 var source = new Source("registry", Optional.of("r7"),
     List.of(new Match(workload, object)), Optional.empty());
 try (var estate = adaptor.estate()) {
+    // Ask for the objects of the workload. The library calls your function, and does not read the
+    // device.
     var report = estate.workloadAssociations(workload, selected -> List.of(source));
     System.out.println(report.sources());
 }

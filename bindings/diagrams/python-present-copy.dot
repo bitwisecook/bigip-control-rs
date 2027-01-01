@@ -1,0 +1,13 @@
+digraph python_present_copy {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    change [label="Change through a copy"];
+    read [label="Ask the device for the copy"];
+    copy [label="Copy that traffic uses"];
+    follow [label="Edit under the name of the original"];
+    change -> read [label="After the switch"];
+    read -> copy [label="Key and version"];
+    change -> follow [label="Next draft"];
+    follow -> copy [label="Changes the copy"];
+}

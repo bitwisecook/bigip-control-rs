@@ -24,9 +24,9 @@
    committed attempt.
 
 .. py:attribute:: {{ objname }}.audit
-   :type: dict | None
+   :type: CommitAudit | None
 
-   The recorded audit when available. It can describe attempted units,
+   The recorded :class:`~bigip_control.preview.CommitAudit` when available. It can describe attempted units,
    verified effects and field values before and after the operation.
 
 {% if asynchronous %}

@@ -27,6 +27,8 @@ sys file ssl-key /Common/reviewMetadata.key {
 
 
 def read_metadata(device: Device) -> None:
+    # The configuration has facts about the files, but not the files. It can show the serial
+    # number, but it cannot show that the certificate and the key match.
     cert_key = device.key(sys.FileSslCert, "/Common/reviewLeaf.crt")
     key_record_key = device.key(sys.FileSslKey, "/Common/reviewMetadata.key")
     view = device.load(keys=[cert_key, key_record_key])
@@ -47,6 +49,7 @@ def read_issuer(device: Device) -> None:
     cert = view.get(key)
     links = cert.links
     assert isinstance(links, sys.FileSslCertLinks)
+    # The certificate names its issuer. Load again and follow the link to read that certificate.
     configured = links.issuer_cert
     assert configured.name == "/Common/reviewIssuer.crt" and configured.reason == "not-loaded"
     followed_view = device.load(keys=[key], follow=["issuer-cert"])
@@ -61,6 +64,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "tls-files.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

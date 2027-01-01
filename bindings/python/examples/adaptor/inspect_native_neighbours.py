@@ -35,6 +35,7 @@ net router-advertisement /Common/reviewRouterAdvertisement {
 
 
 def inspect_arp(device: Device) -> None:
+    # A static ARP entry gives the MAC address for an IPv4 address.
     key = device.key(net.Arp, "/Common/reviewNeighbourV4")
     view = device.load(keys=[key])
     arp = view.get(key)
@@ -45,6 +46,7 @@ def inspect_arp(device: Device) -> None:
 
 
 def inspect_ndp(device: Device) -> None:
+    # A static NDP entry does the same for an IPv6 address.
     key = device.key(net.Ndp, "/Common/reviewNeighbourV6")
     view = device.load(keys=[key])
     ndp = view.get(key)
@@ -55,6 +57,8 @@ def inspect_ndp(device: Device) -> None:
 
 
 def inspect_advertisement(device: Device) -> None:
+    # The device sends router advertisements to the hosts on a VLAN, at an interval between these
+    # two values.
     key = device.key(net.RouterAdvertisement, "/Common/reviewRouterAdvertisement")
     view = device.load(keys=[key])
     advertisement = view.get(key)
@@ -70,6 +74,8 @@ def inspect_advertised_prefix(device: Device) -> None:
     key = device.key(net.RouterAdvertisement, "/Common/reviewRouterAdvertisement")
     view = device.load(keys=[key])
     advertisement = view.get(key)
+    # A host makes its own address from the prefix. The two lifetimes tell for how long it can use
+    # that address.
     prefix = advertisement.prefixes["reviewLocalRange"]
     assert isinstance(prefix, net.RouterAdvertisementPrefix)
     assert str(prefix.prefix) == "2001:db8:20::" and prefix.prefix_length == 64
@@ -84,6 +90,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "neighbours.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             device = adaptor.device("archive")

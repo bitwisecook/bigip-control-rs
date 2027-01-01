@@ -19,6 +19,8 @@ private actor RetainedConnection {
     func store(_ connection: TLSHandshake.Connection) { value = connection }
 }
 
+// Show that each path of a virtual server gives the new certificate. A local test server takes the
+// place of the device.
 private func run() async throws {
     try require(CommandLine.arguments.count == 4, "expected the loopback endpoint and two CA roots")
     try require(ProcessInfo.processInfo.environment["PATH"] == "", "expected empty PATH")
@@ -29,9 +31,13 @@ private func run() async throws {
     let start = UInt64(Date().timeIntervalSince1970)
     let scope = String(repeating: "1", count: 64)
     let digest = String(repeating: "2", count: 64)
+    // A path is one way to a certificate: a server name that an iRule selects, or the default
+    // profile.
     let named = TLSRollout.Path(member: "lab2", listener: "/Common/shop",
                                 selector: .iRule("/Common/choose"), serverName: "localhost")
     let fallback = TLSRollout.Path(member: "lab2", listener: "/Common/shop", selector: .defaultProfile)
+    // The approval names each path, the certificate that must be there, and how old the evidence
+    // can be.
     let required = [named, fallback].map {
         TLSRollout.Required(path: $0, selectorDigest: digest, verificationName: "localhost", trustRevision: trust)
     }
@@ -40,10 +46,12 @@ private func run() async throws {
                            evidenceNotBefore: start, leafExpiresAt: start + 60,
                            maxEvidenceAge: 60, required: required)
     }
+    // First approve a certificate that the server does not give.
     let wrong = TLSRollout.Leaf(serial: "2", sha256: String(repeating: "0", count: 64))
     let initial = approval(wrong)
     let retained = RetainedConnection()
     var proofs: [TLSRollout.Handshake] = []
+    // Do one handshake for each path. The function tells which device answered.
     for path in [named, fallback] {
         let expectedSNI: TLSHandshake.SNI = path.serverName == nil ? .omit : .send
         let proof = try await TLSRollout.observeServing(initial, path: path, endpoint: endpoint,
@@ -58,6 +66,7 @@ private func run() async throws {
         try require(proof.path == path && proof.servingMember == path.member, "scope lost from the receipt")
         try require(proof.chainVerified && proof.freshHandshake && proof.trustRevision == trust &&
                     proof.verifiedName == "localhost" && proof.leaf?.serial == "2", "incomplete TLS evidence")
+        // The connection is closed after the function.
         if let socket = await retained.value {
             do {
                 _ = try await socket.remaining()
@@ -67,6 +76,7 @@ private func run() async throws {
         proofs.append(proof)
     }
     guard let leaf = proofs[0].leaf else { throw Failure(message: "missing decoded leaf") }
+    // Compare the evidence with the approval and with the configuration of the device.
     func verify(_ request: TLSRollout.Request, _ proof: [TLSRollout.Handshake]) throws -> TLSRollout.Verification {
         let now = UInt64(Date().timeIntervalSince1970)
         let inventory = TLSRollout.Inventory(scopeRevision: scope, complete: true, selections: [named, fallback].map {
@@ -74,10 +84,13 @@ private func run() async throws {
         })
         return try TLSRollout.verify(request, inventory: inventory, handshakes: proof, now: now)
     }
+    // The server gives another certificate, so the result is not complete.
     let held = try verify(initial, proofs)
     try require(held.selections.allSatisfy { $0.status == .wrongServedLeaf } && !held.complete, "wrong leaf passed")
+    // Now approve the certificate that the server gives. All the paths pass.
     let accepted = try verify(approval(leaf), proofs)
     try require(accepted.complete, "fresh matching rollout did not verify")
+    // The function can also say that it does not know the device. The path then does not pass.
     let unknown = try await TLSRollout.observeServing(initial, path: named, endpoint: endpoint,
                                                       caPEM: roots, timeout: .seconds(3)) { _ in .init() }
     try require(unknown.servingMember == nil && unknown.selectorDigest == nil, "unknown attribution was invented")
@@ -85,6 +98,7 @@ private func run() async throws {
     try require(ambiguous.selections.first?.status == .unverifiedMember && !ambiguous.complete,
                 "unknown member passed")
 
+    // An error of the function goes to the caller.
     do {
         _ = try await TLSRollout.observeServing(initial, path: fallback, endpoint: endpoint,
                                                 caPEM: roots, timeout: .seconds(3)) { _ in throw Refusal.attribution }
@@ -98,6 +112,7 @@ private func run() async throws {
         try require(error.detail.code == "bigip.transport.certificate", "unexpected trust refusal")
     }
 
+    // The library refuses a path that is not in the approval, and opens no connection.
     let unscoped = TLSRollout.Path(member: "lab3", listener: named.listener, selector: named.selector,
                                    serverName: named.serverName)
     do {

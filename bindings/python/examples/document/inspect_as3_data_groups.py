@@ -5,6 +5,7 @@
 from bigip_control.document import DeviceLink, Document, as3
 
 APPLICATION = "/edge/web"
+# Each group has another type of key. The last group takes its records from a file.
 DECLARATION = {
     "class": "ADC",
     "schemaVersion": "3.54.0",
@@ -44,6 +45,8 @@ DECLARATION = {
 def read_groups(document: Document) -> dict[str, as3.DataGroup]:
     groups = {}
     for name in ("hosts", "segments", "codes", "fileBacked"):
+        # Find the group by its path. The class tells if the records are in the declaration or in
+        # a file.
         group = document.at(f"{APPLICATION}/{name}")
         assert isinstance(group, as3.DataGroup)
         if isinstance(group, as3.DataGroupInternal):
@@ -58,6 +61,7 @@ def read_groups(document: Document) -> dict[str, as3.DataGroup]:
 
 def read_strings(string_group: as3.DataGroup) -> None:
     assert isinstance(string_group, as3.DataGroupInternalString)
+    # The second record has no value, so the property gives `None`.
     images, shop = string_group.records
     assert isinstance(images, as3.DataGroupRecordsStringRecords)
     assert isinstance(shop, as3.DataGroupRecordsStringRecords)
@@ -68,6 +72,7 @@ def read_strings(string_group: as3.DataGroup) -> None:
 
 def read_networks(network_group: as3.DataGroup) -> None:
     assert isinstance(network_group, as3.DataGroupInternalIp)
+    # A key of this type is a network, and the library parses it.
     (network_record,) = network_group.records
     assert isinstance(network_record, as3.DataGroupRecordsIpRecords)
     assert str(network_record.key) == "192.0.2.0/24" and network_record.value == "review"
@@ -76,6 +81,7 @@ def read_networks(network_group: as3.DataGroup) -> None:
 
 def read_integers(integer_group: as3.DataGroup) -> None:
     assert isinstance(integer_group, as3.DataGroupInternalInteger)
+    # A key of this type is a number.
     (integer_record,) = integer_group.records
     assert isinstance(integer_record, as3.DataGroupRecordsIntegerRecords)
     assert integer_record.key == 17 and integer_record.value == "review"
@@ -84,6 +90,7 @@ def read_integers(integer_group: as3.DataGroup) -> None:
 
 def read_file_reference(group: as3.DataGroup) -> None:
     assert isinstance(group, as3.DataGroupExternal)
+    # The file must already be on the device. The declaration has only a reference to it.
     link = group.data_group_file
     assert isinstance(link, DeviceLink)
     assert link.path == "/Common/checkout-file" and link.kinds == ("sys/file/data-group",)
@@ -91,6 +98,7 @@ def read_file_reference(group: as3.DataGroup) -> None:
 
 
 if __name__ == "__main__":
+    # Read the declaration and check it against the schema. This connects to no device.
     document = as3.parse(DECLARATION, as3.Adc)
     assert not document.findings
     groups = read_groups(document)

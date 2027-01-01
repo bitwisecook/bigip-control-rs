@@ -10,6 +10,7 @@ from bigip_control.document import onboarding
 from bigip_control.errors import InvalidError
 from bigip_control.model import sys
 
+# A declaration for Declarative Onboarding. It names two addresses of one device.
 DECLARATION = {
     "class": "Device", "schemaVersion": "1.47.0",
     "Common": {
@@ -29,12 +30,15 @@ sys state-mirroring {
 
 
 def inspect_declared() -> None:
+    # Read the declaration. This checks it against the schema and sends nothing.
     document = onboarding.parse(DECLARATION)
     assert not document.findings
     mirror = document.at("/Common/mirror")
     assert isinstance(mirror, onboarding.MirrorIp)
     assert (mirror.primary_ip, mirror.secondary_ip) == ("192.0.2.10", "198.51.100.10")
     try:
+        # The addresses are different on each device. Without a device, the library cannot make
+        # the native object.
         _ = mirror.object
     except InvalidError as error:
         assert error.code == "bigip.document.device"
@@ -44,6 +48,8 @@ def inspect_declared() -> None:
 
 
 def inspect_saved(device: Device) -> None:
+    # The saved configuration has one object for mirroring. It has the local addresses and those
+    # of the peer.
     key = device.key(sys.StateMirroring, "")
     mirroring = device.load(keys=[key]).get(key)
     assert isinstance(mirroring, sys.StateMirroring) and mirroring.name == ""
@@ -59,6 +65,7 @@ if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         path = Path(directory) / "mirroring.scf"
         path.write_text(CONFIGURATION, encoding="utf-8")
+        # Open the saved configuration as a device. The program connects to no BIG-IP and changes nothing.
         driver = ArchiveDriver(Connection.file(str(path)), format="scf")
         with Adaptor.open({"archive": driver}) as adaptor:
             inspect_saved(adaptor.device("archive"))
