@@ -660,6 +660,36 @@ fn an_activation_for_a_kind_without_a_choice_is_a_blocker() -> Result<(), Error>
 
 /// The profile of the virtual server, and the generation that the device
 /// records as current.
+#[test]
+fn a_copy_of_an_access_profile_in_a_folder_is_a_blocker() -> Result<(), Error> {
+    const PORTAL: &str = "/Tenant/App/portal";
+    let device = Device::default();
+    device.add_access_profile(PORTAL, 4);
+    device.add_access_policy(
+        PORTAL,
+        "/Tenant/App/portal_ap",
+        &[("/Tenant/App/portal_ent", "Start")],
+    );
+    device.add_virtual("/P/vs", &[PORTAL]);
+    let adaptor = open(&device)?;
+    let mut tx = adaptor.device("east-a")?.transaction(None);
+    let item = ObjectRef::new("apm/policy/policy-item", &format!("{PORTAL}_ent"));
+    tx.set(&item, &["caption"], Value::Text("Begin".into()));
+    tx.activation(
+        &ObjectRef::new("apm/profile/access", PORTAL),
+        bigip_control::Activation::Copy,
+    );
+    tx.load(&Call::new())?;
+    let codes: Vec<_> = tx
+        .preview()
+        .blockers
+        .iter()
+        .map(|one| one.code.clone())
+        .collect();
+    assert_eq!(codes, ["bigip.activation.kind"]);
+    Ok(())
+}
+
 fn access_in_effect(device: &Device) -> (String, String) {
     let profile = device.virtual_profiles("/P/vs").pop().unwrap();
     let key = ObjectRef::new("apm/profile/access", PROFILE);

@@ -56,6 +56,7 @@ const thrown = work => {
 
 {
   // An edit of an original can follow its copy.
+  const PORTAL = "/Common/portal";
   const { fixture, device } = site();
   fixture.addPortal(PORTAL);
   fixture.serve("/P/vs", PORTAL);
