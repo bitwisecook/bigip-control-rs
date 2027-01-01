@@ -241,3 +241,24 @@ journal and a fresh process. Neither run contacts an appliance. The public
 direct loop, native effect qualification, complete crash matrix through actual
 provider calls, and final conditional CARS settlement still require their
 implementation and evidence. T10 is eligible for stable identity records.
+
+## T10 stable identities and names
+
+The conditional history at `85384930e` is the prerequisite. This fixture
+slice covers I01, I05 and I08 for A07 and A08. With case-normalised native
+collision checking omitted, the second binding claimed the same name.
+The original assertion fails in that build and passes once the check is restored.
+
+The tests cover opaque IDs with leading zeroes, durable parented children,
+qualified alias reverse lookup, name reuse across accepted versions and
+separate mirror repair results. Both a re-read after reopening and a newer
+desired writer preserve the existing common name.
+
+| Check | Result |
+|---|---|
+| `cargo +1.101.0 test --locked --offline -p bigip-orchestrator --test estate_driver` | 11 passed, including 3 identity cases. |
+| `cargo +1.101.0 clippy --locked --offline -p bigip-orchestrator --all-targets -- -D warnings` | Passed. |
+
+These cases record supplied, attributed identities. They never issue a number
+or change an external mirror. Conditional acquisition and actual provider
+substitution still require the subsequent stages. T11 is eligible.

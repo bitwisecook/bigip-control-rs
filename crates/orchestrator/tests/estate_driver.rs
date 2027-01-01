@@ -607,3 +607,319 @@ fn pausing_preserves_eligibility_and_budget_limits_find_no_action() {
     assert_eq!(expired.action, None);
     assert_eq!(runner.version().unwrap(), committed.version);
 }
+
+use bigip_object::ObjectId;
+use bigip_orchestrator::estate::history::identity::{
+    Alias, AliasKey, CanonicalId, CaseRule, IdentityBinding, IdentityChange, IdentityGrant,
+    IdentityScope, Mirror, NativeName, PlacementKey, Subject,
+};
+
+fn canonical_id(value: &str) -> CanonicalId {
+    CanonicalId {
+        issuer: "corp".into(),
+        namespace: "services".into(),
+        value: value.into(),
+    }
+}
+
+fn identity_grant(run: Digest) -> IdentityGrant {
+    IdentityGrant {
+        scope: IdentityScope {
+            tenant: "commerce".into(),
+            domain: "branch".into(),
+        },
+        run,
+        deployment: request().deployment,
+        issuer: "corp".into(),
+        namespace: "services".into(),
+        permitted_folder: Some("/Commerce".into()),
+        allowed_authorities: vec!["east-edge".into(), "cmdb".into(), "ipam".into()],
+        case: CaseRule::AsciiFold,
+        expires: 200,
+    }
+}
+
+fn root_subject() -> Subject {
+    Subject::Root {
+        kind: "workload".into(),
+        stable_key: "commerce/shop".into(),
+        incarnation: "1".into(),
+    }
+}
+
+fn record_id(
+    runner: &mut History<FakeStore>,
+    grant: &IdentityGrant,
+    subject: Subject,
+    identity: CanonicalId,
+) {
+    let v = runner.version().unwrap();
+    let transition = Digest::of("identity-fixture", &(v, &subject)).unwrap();
+    runner
+        .record_identity(
+            v,
+            transition,
+            grant,
+            &IdentityChange::Bind(IdentityBinding {
+                scope: grant.scope.clone(),
+                subject,
+                identity,
+                generation: 1,
+                issuing_evidence: digest("verified-issuance"),
+            }),
+            100,
+        )
+        .unwrap();
+}
+
+#[test]
+fn opaque_id_parentage_and_sync_name_survive_new_desired_version() {
+    let store = FakeStore::default();
+    let mut runner = History::open("east".into(), store.clone()).unwrap();
+    let run = run_id(runner.accept(0, &request()).unwrap());
+    let grant = identity_grant(run);
+    let root = root_subject();
+    let child = Subject::Child {
+        parent: canonical_id("0048"),
+        kind: "listener".into(),
+        stable_key: "web".into(),
+        incarnation: "1".into(),
+    };
+    let placement = PlacementKey {
+        identity: canonical_id("0901"),
+        authority: "east-edge".into(),
+        slot: "web".into(),
+        member_incarnation: None,
+    };
+    let name = NativeName {
+        placement: placement.clone(),
+        object: ObjectId::new("east-edge", "ltm/virtual", "/Commerce/east-edge-0901-web"),
+        rule: "commerce.naming".into(),
+        revision: "3".into(),
+        evidence: digest("name-proof"),
+    };
+    assert!(matches!(
+        runner.record_identity(
+            1,
+            digest("name-without-id"),
+            &grant,
+            &IdentityChange::Name(name.clone()),
+            100
+        ),
+        Err(HistoryError::Ineligible)
+    ));
+    record_id(&mut runner, &grant, root.clone(), canonical_id("0048"));
+    record_id(&mut runner, &grant, child.clone(), canonical_id("0901"));
+    runner
+        .record_identity(
+            3,
+            digest("bind-name"),
+            &grant,
+            &IdentityChange::Name(name.clone()),
+            100,
+        )
+        .unwrap();
+
+    let new = Accept {
+        revision: "8".into(),
+        desired: digest("new-writer"),
+        request: digest("shop-new-run"),
+        expected_head: Some(1),
+        ..request()
+    };
+    let run = run_id(runner.accept(4, &new).unwrap());
+    let mut runner = History::open("east".into(), store).unwrap();
+    let grant = identity_grant(run);
+    assert_eq!(
+        runner
+            .identity_for(&grant, &root, 100)
+            .unwrap()
+            .unwrap()
+            .identity,
+        canonical_id("0048")
+    );
+    assert_eq!(
+        runner
+            .identity_by_value(&grant, &canonical_id("0901"), 100)
+            .unwrap()
+            .unwrap()
+            .subject,
+        child
+    );
+    assert_eq!(
+        runner.native_name(&grant, &placement, 100).unwrap(),
+        Some(name)
+    );
+    assert_eq!(
+        runner
+            .identity_by_value(&grant, &canonical_id("901"), 100)
+            .unwrap(),
+        None
+    );
+}
+
+#[test]
+fn ambiguous_aliases_and_case_collisions_do_not_overwrite_existing_bindings() {
+    let mut runner = History::open("east".into(), FakeStore::default()).unwrap();
+    let run = run_id(runner.accept(0, &request()).unwrap());
+    let grant = identity_grant(run);
+    record_id(&mut runner, &grant, root_subject(), canonical_id("0048"));
+    record_id(
+        &mut runner,
+        &grant,
+        Subject::Root {
+            kind: "workload".into(),
+            stable_key: "commerce/store".into(),
+            incarnation: "1".into(),
+        },
+        canonical_id("0049"),
+    );
+    let alias = Alias {
+        key: AliasKey {
+            authority: "cmdb".into(),
+            source_incarnation: "prod#1".into(),
+            native_scope: "applications".into(),
+            kind: "ci".into(),
+            native_id: "000912".into(),
+            object_incarnation: "3".into(),
+        },
+        identity: canonical_id("0048"),
+        evidence: digest("alias-proof"),
+        valid_until: 130,
+    };
+    runner
+        .record_identity(
+            3,
+            digest("alias-first"),
+            &grant,
+            &IdentityChange::Link(alias.clone()),
+            100,
+        )
+        .unwrap();
+    let competing = Alias {
+        identity: canonical_id("0049"),
+        ..alias.clone()
+    };
+    assert!(matches!(
+        runner.record_identity(
+            4,
+            digest("alias-competing"),
+            &grant,
+            &IdentityChange::Link(competing),
+            100
+        ),
+        Err(HistoryError::Conflict)
+    ));
+    assert_eq!(
+        runner.resolve_alias(&grant, &alias.key, 100).unwrap(),
+        Some(canonical_id("0048"))
+    );
+    assert_eq!(runner.resolve_alias(&grant, &alias.key, 130).unwrap(), None);
+
+    let name = |value, path| NativeName {
+        placement: PlacementKey {
+            identity: canonical_id(value),
+            authority: "east-edge".into(),
+            slot: "web".into(),
+            member_incarnation: None,
+        },
+        object: ObjectId::new("east-edge", "ltm/virtual", path),
+        rule: "commerce.naming".into(),
+        revision: "3".into(),
+        evidence: digest("name-proof"),
+    };
+    runner
+        .record_identity(
+            4,
+            digest("first-native-name"),
+            &grant,
+            &IdentityChange::Name(name("0048", "/Commerce/Shop")),
+            100,
+        )
+        .unwrap();
+    assert!(matches!(
+        runner.record_identity(
+            5,
+            digest("case-collision"),
+            &grant,
+            &IdentityChange::Name(name("0049", "/Commerce/shop")),
+            100
+        ),
+        Err(HistoryError::Conflict)
+    ));
+}
+
+#[test]
+fn an_unverified_mirror_is_the_only_one_offered_for_repair() {
+    let mut runner = History::open("east".into(), FakeStore::default()).unwrap();
+    let run = run_id(runner.accept(0, &request()).unwrap());
+    let grant = identity_grant(run);
+    let identity = canonical_id("0048");
+    record_id(&mut runner, &grant, root_subject(), identity.clone());
+    let mirror = |target: &str| Mirror {
+        identity: identity.clone(),
+        target: target.into(),
+        field: "selection".into(),
+        source_revision: "id@1".into(),
+        expected_target: digest("prior-target-revision"),
+        material: digest("expected-mirror-value"),
+    };
+    let cmdb = run_id(
+        runner
+            .record_identity(
+                2,
+                digest("cmdb"),
+                &grant,
+                &IdentityChange::Mirror(mirror("cmdb")),
+                100,
+            )
+            .unwrap(),
+    );
+    let ipam = run_id(
+        runner
+            .record_identity(
+                3,
+                digest("ipam"),
+                &grant,
+                &IdentityChange::Mirror(mirror("ipam")),
+                100,
+            )
+            .unwrap(),
+    );
+    let verify = |key, material| IdentityChange::VerifyMirror {
+        key,
+        material,
+        evidence: digest("mirror-readback"),
+    };
+    runner
+        .record_identity(
+            4,
+            digest("cmdb-complete"),
+            &grant,
+            &verify(cmdb, digest("expected-mirror-value")),
+            100,
+        )
+        .unwrap();
+    assert!(matches!(
+        runner.record_identity(
+            5,
+            digest("ipam-mismatch"),
+            &grant,
+            &verify(ipam, digest("unverified-effect")),
+            100
+        ),
+        Err(HistoryError::Conflict)
+    ));
+    assert_eq!(
+        runner.pending_mirrors(&grant, &identity, 100).unwrap(),
+        vec![(ipam, mirror("ipam"))]
+    );
+    assert_eq!(
+        runner
+            .identity_for(&grant, &root_subject(), 100)
+            .unwrap()
+            .unwrap()
+            .identity,
+        identity
+    );
+}

@@ -3,6 +3,7 @@
 
 //! One conditionally committed history per conflict domain.
 
+pub mod identity;
 #[cfg(unix)]
 mod local;
 mod transitions;
@@ -218,6 +219,7 @@ struct Image {
     late_outputs: BTreeMap<Digest, BindOutput>,
     claims: BTreeMap<String, Digest>,
     retained: BTreeMap<String, ClaimedRight>,
+    identities: identity::IdentityRecords,
 }
 
 impl Image {
@@ -235,6 +237,7 @@ impl Image {
             late_outputs: BTreeMap::new(),
             claims: BTreeMap::new(),
             retained: BTreeMap::new(),
+            identities: identity::IdentityRecords::default(),
         }
     }
 
