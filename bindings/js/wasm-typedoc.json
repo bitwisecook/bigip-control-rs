@@ -1,7 +1,7 @@
 {
   "extends": "./typedoc.json",
   "name": "BIG-IP browser binding",
-  "intentionallyNotExported": ["ErrorRecord", "RawTCPSample", "TCPWireRequest"],
+  "intentionallyNotExported": ["ErrorRecord", "KindOf", "ObjectClass", "RawTCPSample", "TCPWireRequest"],
   "entryPoints": [
     "browser.mts"
   ],

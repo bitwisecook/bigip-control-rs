@@ -2141,7 +2141,7 @@ context = "Device.caches gives one CacheStatus for each cache in the driver of t
 effect_title = "Read the counts of a cache"
 effect = ":meth:`Device.caches <bigip_control.adaptor.Device.caches>` makes no device request. While ``writes`` is more than zero, a write runs or is in doubt and the device answers each read. :meth:`Device.clear_caches <bigip_control.adaptor.Device.clear_caches>` empties the caches after a change by another program."
 usage = "The async fixture reads through one cache. Its kept answer is a hit, and its fresh load asks the source."
-diagram = "python-driver-reads"
+diagram = "python-driver-cache-status"
 example = "compose-python-drivers-example"
 snippet = "read_kept"
 terms = ["Driver", "Observation", "Fixture"]
@@ -2893,7 +2893,7 @@ diagram_id = "run-recovery-diagram"
 example = "run-recovery-python-example"
 example_id = "run-recovery-python-example"
 section_ids = ["run-status", "run-outcome", "run-stop", "run-recovery-example"]
-required_members = ["id", "status", "outcome", "stop"]
+required_members = ["id", "status", "outcome", "temporary_files", "stop"]
 snippet = "reopen_sync"
 terms = ["Run", "Journal", "In doubt", "Request ID"]
 
@@ -2907,7 +2907,7 @@ diagram_id = "async-run-recovery-diagram"
 example = "async-run-recovery-python-example"
 example_id = "async-run-recovery-python-example"
 section_ids = ["async-run-status", "async-run-outcome", "async-run-stop", "async-run-recovery-example"]
-required_members = ["id", "status", "outcome", "stop"]
+required_members = ["id", "status", "outcome", "temporary_files", "stop"]
 snippet = "reopen_async"
 terms = ["Run", "Journal", "In doubt"]
 

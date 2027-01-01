@@ -43,6 +43,9 @@ async def read_kept() -> None:
         fresh = (await async_device.load(keys=[key])).get(key)
         assert kept is not None and kept.members[MEMBER].ratio == 2
         assert fresh is not None and fresh.members[MEMBER].ratio == 3
+
+        status = async_device.caches()[0]
+        assert status.hits == 1
     assert wire.commits == 0
     print("Async: kept ratio 2, fresh ratio 3; zero commits")
 

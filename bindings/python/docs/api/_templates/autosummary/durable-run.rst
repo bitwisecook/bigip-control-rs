@@ -94,6 +94,17 @@ for ``satisfied``. An ``InDoubtError`` reports :term:`In doubt`: the
 device might have applied an effect. Keep the same run ID and inspect its
 status before making another change.
 
+{% if asynchronous %}
+.. py:method:: {{ objname }}.temporary_files() -> list[TemporaryFile]
+   :async:
+{% else %}
+.. py:method:: {{ objname }}.temporary_files() -> list[TemporaryFile]
+{% endif %}
+
+Gives the temporary files of an AS3 deployment, and says if each one was
+removed or left on the device. This reads only the journal. The list is empty
+while the run has no result.
+
 .. _{{ page }}-stop:
 
 Safe stop

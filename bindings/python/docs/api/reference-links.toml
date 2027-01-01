@@ -87,6 +87,7 @@ python-prepared-sync = "python-prepared-switch"
 python-prepared-async = "python-prepared-switch"
 durable-run-sync = "durable-run"
 durable-run-async = "durable-run"
+python-driver-cache-status = "python-driver-reads"
 
 [diagram.python-owning-layers]
 estate = "Estate"
@@ -652,6 +653,12 @@ view = "View"
 ordered = "driver.ListDriver"
 cache = "driver.CachedDriver"
 
+[diagram.python-driver-cache-status]
+ordered = "driver.ListDriver"
+cache = "driver.CacheStatus"
+load = "Device#load"
+view = "View"
+
 [family_examples.driver-reads]
 Adaptor = "Adaptor"
 RestDriver = "RestDriver"
@@ -679,6 +686,8 @@ TmshDriver = "TmshDriver"
 "blocking_device.load" = "Device#load"
 "async_device.load" = "AsyncDevice#load"
 "async_device.load_kept" = "AsyncDevice#load_kept"
+"async_device.caches" = "AsyncDevice#caches"
+"status.hits" = "driver.CacheStatus#hits"
 
 [family_examples.providers-journal]
 Adaptor = "Adaptor"
