@@ -59,12 +59,16 @@ def configure_catalogue_links(app, config):
 # where the implementation imports them only for type checking.
 def add_type_names():
     import bigip_control
+    from bigip_control import baseline, preview
     from bigip_control.document import _documents
     from bigip_control.model import _kinds
 
     for name in ("FieldState", "Key", "Observation", "Transaction"):
         setattr(_kinds, name, getattr(bigip_control, name))
     _documents.View = bigip_control.View
+    for module in (baseline, preview):
+        module.FieldState, module.Key = bigip_control.FieldState, bigip_control.Key
+    preview.FieldValue = int | str | bool | list[int | str | bool]
 
 
 def format_generated_defaults(_app, _what, name, _obj, _options, lines):

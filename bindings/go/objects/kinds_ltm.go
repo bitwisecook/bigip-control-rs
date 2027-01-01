@@ -10053,8 +10053,10 @@ func (o LTMMonitorExternal) Timeout() (int64, error) { return integer(o.node, "t
 // UpInterval returns up-interval. up-interval.
 func (o LTMMonitorExternal) UpInterval() (int64, error) { return integer(o.node, "up-interval") }
 
-// UserDefined returns user-defined. user-defined.
-func (o LTMMonitorExternal) UserDefined() (string, error) { return text(o.node, "user-defined") }
+// UserDefined returns the parts user-defined. user-defined.
+func (o LTMMonitorExternal) UserDefined() (Parts[LTMMonitorExternalUserDefined], error) {
+	return partsOf[LTMMonitorExternalUserDefined](o.node, "user-defined")
+}
 
 // LTMMonitorExternalUserDefined is an object of the kind ltm/monitor/external/user-defined.
 //
@@ -12817,8 +12819,10 @@ func (o LTMMonitorSNMPDca) TimeUntilUp() (int64, error) { return integer(o.node,
 // Timeout returns timeout. timeout.
 func (o LTMMonitorSNMPDca) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
-// UserDefined returns user-defined. user-defined.
-func (o LTMMonitorSNMPDca) UserDefined() (string, error) { return text(o.node, "user-defined") }
+// UserDefined returns the parts user-defined. user-defined.
+func (o LTMMonitorSNMPDca) UserDefined() (Parts[LTMMonitorSNMPDcaUserDefined], error) {
+	return partsOf[LTMMonitorSNMPDcaUserDefined](o.node, "user-defined")
+}
 
 // Version returns version. version.
 func (o LTMMonitorSNMPDca) Version() (Number, error) { return number(o.node, "version") }
@@ -12887,8 +12891,10 @@ func (o LTMMonitorSNMPDcaBase) TimeUntilUp() (int64, error) { return integer(o.n
 // Timeout returns timeout. timeout.
 func (o LTMMonitorSNMPDcaBase) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
-// UserDefined returns user-defined. user-defined.
-func (o LTMMonitorSNMPDcaBase) UserDefined() (string, error) { return text(o.node, "user-defined") }
+// UserDefined returns the parts user-defined. user-defined.
+func (o LTMMonitorSNMPDcaBase) UserDefined() (Parts[LTMMonitorSNMPDcaBaseUserDefined], error) {
+	return partsOf[LTMMonitorSNMPDcaBaseUserDefined](o.node, "user-defined")
+}
 
 // Version returns version. version.
 func (o LTMMonitorSNMPDcaBase) Version() (Number, error) { return number(o.node, "version") }

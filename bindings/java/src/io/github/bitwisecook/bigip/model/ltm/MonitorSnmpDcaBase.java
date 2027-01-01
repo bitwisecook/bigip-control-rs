@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -176,12 +177,12 @@ public final class MonitorSnmpDcaBase extends TypedObject implements Named<Monit
     /**
      * user-defined.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> userDefined() {
-        return readText("user-defined");
+    public Map<String, MonitorSnmpDcaBaseUserDefined> userDefined() {
+        return readParts("user-defined", MonitorSnmpDcaBaseUserDefined.class);
     }
 
     /**

@@ -29,6 +29,13 @@ class MonitorDefinitions:
             # Mark a field that the source knows about, but did not read.
             for name in definition.get("unread", ()):
                 record.set(name, FieldState.unread("not part of this fixture read"))
+            # A field can have blocks with a name, such as the variables of an external monitor.
+            for field, blocks in definition.get("blocks", {}).items():
+                for name, values in blocks.items():
+                    block = Observation(key.part(f"{key.kind}/{field}", name), source=self.name)
+                    for setting, value in values.items():
+                        block.set(setting, FieldState.explicit(value))
+                    record.add_block(field, block)
             yield record
 
 
@@ -227,7 +234,10 @@ def inspect_external(view: View, name: str) -> None:
     external = view.get(gtm.MonitorExternal, name)
     assert external is not None
     assert (external.args, external.probe_timeout) == ("verify-only", 10)
-    print(f"External: arguments {external.args}; "
+    # The monitor gives its variables to the program. Each one is an object with a name.
+    status = external.user_defined["STATUS"]
+    assert status.value == "ready"
+    print(f"External: arguments {external.args}; variable {status.name}={status.value}; "
           f"probe timeout {external.probe_timeout}")
 
 

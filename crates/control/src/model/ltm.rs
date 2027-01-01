@@ -12540,8 +12540,8 @@ impl<'v> MonitorExternal<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn user_defined(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("user-defined")
+    pub fn user_defined(&self) -> Result<BTreeMap<&'v str, MonitorExternalUserDefined<'v>>, Error> {
+        self.0.block_map("user-defined")
     }
 }
 
@@ -17631,8 +17631,8 @@ impl<'v> MonitorSnmpDca<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn user_defined(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("user-defined")
+    pub fn user_defined(&self) -> Result<BTreeMap<&'v str, MonitorSnmpDcaUserDefined<'v>>, Error> {
+        self.0.block_map("user-defined")
     }
 
     /// version.
@@ -17767,8 +17767,10 @@ impl<'v> MonitorSnmpDcaBase<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn user_defined(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("user-defined")
+    pub fn user_defined(
+        &self,
+    ) -> Result<BTreeMap<&'v str, MonitorSnmpDcaBaseUserDefined<'v>>, Error> {
+        self.0.block_map("user-defined")
     }
 
     /// version.

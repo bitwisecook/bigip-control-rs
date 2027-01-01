@@ -4779,7 +4779,7 @@ export class MonitorExternal extends $kinds.KindObject<
   /** up-interval. */
   get upInterval(): number | null;
   /** user-defined. */
-  get userDefined(): string | null;
+  get userDefined(): $kinds.Parts<MonitorExternalUserDefined>;
 }
 
 /**
@@ -4792,6 +4792,8 @@ export class MonitorExternalUserDefined extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/monitor/external/user-defined";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): MonitorExternal;
   /** value. */
   get value(): string | null;
 }
@@ -6361,7 +6363,7 @@ export class MonitorSnmpDca extends $kinds.KindObject<
   /** timeout. */
   get timeout(): number | null;
   /** user-defined. */
-  get userDefined(): string | null;
+  get userDefined(): $kinds.Parts<MonitorSnmpDcaUserDefined>;
   /** version. */
   get version(): number | "none" | "v1" | null;
 }
@@ -6405,7 +6407,7 @@ export class MonitorSnmpDcaBase extends $kinds.KindObject<
   /** timeout. */
   get timeout(): number | null;
   /** user-defined. */
-  get userDefined(): string | null;
+  get userDefined(): $kinds.Parts<MonitorSnmpDcaBaseUserDefined>;
   /** version. */
   get version(): number | "none" | "v1" | null;
   /** cpu-coefficient. */
@@ -6422,6 +6424,8 @@ export class MonitorSnmpDcaBaseUserDefined extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/monitor/snmp-dca-base/user-defined";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): MonitorSnmpDcaBase;
   /** value. */
   get value(): string | null;
 }
@@ -6436,6 +6440,8 @@ export class MonitorSnmpDcaUserDefined extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/monitor/snmp-dca/user-defined";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): MonitorSnmpDca;
   /** value. */
   get value(): string | null;
 }

@@ -337,6 +337,12 @@ impl PyObservation {
         Ok(())
     }
 
+    /// Adds a nested block to a field. The blocks keep their order.
+    fn add_block(&mut self, field: &str, block: &Self) {
+        let blocks = self.0.blocks.entry(field.into()).or_default();
+        blocks.push(block.0.clone());
+    }
+
     /// True when both give the same facts, whatever their sources.
     fn same_facts(&self, other: &Self) -> bool {
         self.0.same_facts(&other.0)

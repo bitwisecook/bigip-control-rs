@@ -550,9 +550,13 @@ fn add_planned(fields: &mut Vec<Field>, schema: &KindSchema, kinds: &Kinds) {
             continue;
         };
         let link = matches!(planned.form, Form::Link | Form::Links);
+        let nested = planned.form.is_nested();
         match fields.iter_mut().find(|field| field.id == planned.id) {
             None => fields.push(planned),
-            Some(field) if (link || planned.form.is_nested()) && field.form == Form::Text => {
+            Some(field)
+                if (link || nested) && field.form == Form::Text
+                    || nested && field.form == Form::Structure =>
+            {
                 field.form = planned.form;
                 field.to = planned.to;
                 field.words = planned.words;

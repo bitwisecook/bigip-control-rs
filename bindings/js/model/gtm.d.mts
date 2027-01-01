@@ -908,7 +908,7 @@ export class MonitorExternal extends $kinds.KindObject<
   /** timeout. */
   get timeout(): number | null;
   /** user-defined. */
-  get userDefined(): string | null;
+  get userDefined(): $kinds.Parts<MonitorExternalUserDefined>;
 }
 
 /**
@@ -921,6 +921,8 @@ export class MonitorExternalUserDefined extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/monitor/external/user-defined";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): MonitorExternal;
   /** value. */
   get value(): string | null;
 }

@@ -413,7 +413,7 @@ export const {
     ["probeTimeout", "probe-timeout", "integer"],
     ["run", "run", "link", { to: ["sys/file/external-monitor"] }],
     ["timeout", "timeout", "integer"],
-    ["userDefined", "user-defined", "structure"],
+    ["userDefined", "user-defined", "block-map", { to: ["gtm/monitor/external/user-defined"], fixed: true }],
   ]],
   ["MonitorExternalUserDefined", "gtm/monitor/external/user-defined", "read", [
     ["value", "value", "text"],

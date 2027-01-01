@@ -21104,11 +21104,23 @@ bigip_ltm_monitor_external_get_up_interval(bigip_ltm_monitor_external object, in
                                            bigip_error **error) {
     return bigip_model_integer(object.object, "up-interval", value, error);
 }
-/** user-defined. */
+/** user-defined. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got
-bigip_ltm_monitor_external_get_user_defined(bigip_ltm_monitor_external object, const char **value,
+bigip_ltm_monitor_external_get_user_defined(bigip_ltm_monitor_external object, const char *name,
+                                            bigip_ltm_monitor_external_user_defined *block,
                                             bigip_error **error) {
-    return bigip_model_text(object.object, "user-defined", value, error);
+    return bigip_model_block(object.object, "user-defined", "ltm/monitor/external/user-defined",
+                             name, &block->object, error);
+}
+/** user-defined. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_ltm_monitor_external_next_user_defined(bigip_ltm_monitor_external object, size_t *cursor,
+                                             bigip_ltm_monitor_external_user_defined *block,
+                                             bigip_error **error) {
+    return bigip_model_next_block(object.object, "user-defined",
+                                  "ltm/monitor/external/user-defined", cursor, &block->object,
+                                  error);
 }
 
 // ltm/monitor/external/user-defined
@@ -25283,11 +25295,23 @@ static inline bigip_got bigip_ltm_monitor_snmp_dca_get_timeout(bigip_ltm_monitor
                                                                bigip_error **error) {
     return bigip_model_integer(object.object, "timeout", value, error);
 }
-/** user-defined. */
+/** user-defined. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got
-bigip_ltm_monitor_snmp_dca_get_user_defined(bigip_ltm_monitor_snmp_dca object, const char **value,
+bigip_ltm_monitor_snmp_dca_get_user_defined(bigip_ltm_monitor_snmp_dca object, const char *name,
+                                            bigip_ltm_monitor_snmp_dca_user_defined *block,
                                             bigip_error **error) {
-    return bigip_model_text(object.object, "user-defined", value, error);
+    return bigip_model_block(object.object, "user-defined", "ltm/monitor/snmp-dca/user-defined",
+                             name, &block->object, error);
+}
+/** user-defined. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_ltm_monitor_snmp_dca_next_user_defined(bigip_ltm_monitor_snmp_dca object, size_t *cursor,
+                                             bigip_ltm_monitor_snmp_dca_user_defined *block,
+                                             bigip_error **error) {
+    return bigip_model_next_block(object.object, "user-defined",
+                                  "ltm/monitor/snmp-dca/user-defined", cursor, &block->object,
+                                  error);
 }
 /** version. */
 static inline bigip_got bigip_ltm_monitor_snmp_dca_get_version(bigip_ltm_monitor_snmp_dca object,
@@ -25394,11 +25418,21 @@ bigip_ltm_monitor_snmp_dca_base_get_timeout(bigip_ltm_monitor_snmp_dca_base obje
                                             bigip_error **error) {
     return bigip_model_integer(object.object, "timeout", value, error);
 }
-/** user-defined. */
-static inline bigip_got
-bigip_ltm_monitor_snmp_dca_base_get_user_defined(bigip_ltm_monitor_snmp_dca_base object,
-                                                 const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "user-defined", value, error);
+/** user-defined. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_monitor_snmp_dca_base_get_user_defined(
+    bigip_ltm_monitor_snmp_dca_base object, const char *name,
+    bigip_ltm_monitor_snmp_dca_base_user_defined *block, bigip_error **error) {
+    return bigip_model_block(object.object, "user-defined",
+                             "ltm/monitor/snmp-dca-base/user-defined", name, &block->object, error);
+}
+/** user-defined. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_ltm_monitor_snmp_dca_base_next_user_defined(
+    bigip_ltm_monitor_snmp_dca_base object, size_t *cursor,
+    bigip_ltm_monitor_snmp_dca_base_user_defined *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "user-defined",
+                                  "ltm/monitor/snmp-dca-base/user-defined", cursor, &block->object,
+                                  error);
 }
 /** version. */
 static inline bigip_got

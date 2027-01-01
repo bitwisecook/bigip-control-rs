@@ -653,6 +653,12 @@ view = "View"
 ordered = "driver.ListDriver"
 cache = "driver.CachedDriver"
 
+[diagram.python-present-copy]
+change = "Transaction#commit"
+read = "Device#present_copy"
+copy = "PresentCopy"
+follow = "Transaction#follow_copies"
+
 [diagram.python-driver-cache-status]
 ordered = "driver.ListDriver"
 cache = "driver.CacheStatus"
@@ -2500,6 +2506,7 @@ wmi_probe_timeout = "model.gtm.MonitorWmi#probe_timeout"
 "bigip_link.timeout" = "model.gtm.MonitorBigipLink#timeout"
 "gtm.MonitorExternal" = "model.gtm.MonitorExternal"
 "external.args" = "model.gtm.MonitorExternal#args"
+"external.user_defined" = "model.gtm.MonitorExternal#user_defined"
 "external.probe_timeout" = "model.gtm.MonitorExternal#probe_timeout"
 "gtm.MonitorScripted" = "model.gtm.MonitorScripted"
 "scripted.filename" = "model.gtm.MonitorScripted#filename"

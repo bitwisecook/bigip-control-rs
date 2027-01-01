@@ -94,7 +94,8 @@
   },
   "gtm/monitor/external": {
     "name": "/Common/example-external",
-    "fields": {"args": "verify-only", "probe-timeout": 10}
+    "fields": {"args": "verify-only", "probe-timeout": 10},
+    "blocks": {"user-defined": {"STATUS": {"value": "ready"}}}
   },
   "gtm/monitor/scripted": {
     "name": "/Common/example-scripted",

@@ -1078,7 +1078,7 @@ module BigIP
         def timeout: () -> Integer?
 
         # user-defined.
-        def user_defined: () -> String?
+        def user_defined: () -> Hash[String, ::BigIP::Model::Gtm::MonitorExternalUserDefined]
       end
 
       # The state of each link of a <tt>gtm/monitor/external</tt>.

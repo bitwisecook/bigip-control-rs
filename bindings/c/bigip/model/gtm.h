@@ -5526,11 +5526,23 @@ static inline bigip_got bigip_gtm_monitor_external_get_timeout(bigip_gtm_monitor
                                                                bigip_error **error) {
     return bigip_model_integer(object.object, "timeout", value, error);
 }
-/** user-defined. */
+/** user-defined. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got
-bigip_gtm_monitor_external_get_user_defined(bigip_gtm_monitor_external object, const char **value,
+bigip_gtm_monitor_external_get_user_defined(bigip_gtm_monitor_external object, const char *name,
+                                            bigip_gtm_monitor_external_user_defined *block,
                                             bigip_error **error) {
-    return bigip_model_text(object.object, "user-defined", value, error);
+    return bigip_model_block(object.object, "user-defined", "gtm/monitor/external/user-defined",
+                             name, &block->object, error);
+}
+/** user-defined. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_gtm_monitor_external_next_user_defined(bigip_gtm_monitor_external object, size_t *cursor,
+                                             bigip_gtm_monitor_external_user_defined *block,
+                                             bigip_error **error) {
+    return bigip_model_next_block(object.object, "user-defined",
+                                  "gtm/monitor/external/user-defined", cursor, &block->object,
+                                  error);
 }
 
 // gtm/monitor/external/user-defined

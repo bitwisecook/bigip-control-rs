@@ -6240,7 +6240,7 @@ class MonitorExternal(Object):
     def up_interval(self) -> int | None:
         """up-interval."""
     @property
-    def user_defined(self) -> str | None:
+    def user_defined(self) -> Mapping[str, MonitorExternalUserDefined]:
         """user-defined."""
 
 class MonitorExternalUserDefined(Object):
@@ -8452,7 +8452,7 @@ class MonitorSnmpDca(Object):
     def timeout(self) -> int | None:
         """timeout."""
     @property
-    def user_defined(self) -> str | None:
+    def user_defined(self) -> Mapping[str, MonitorSnmpDcaUserDefined]:
         """user-defined."""
     @property
     def version(self) -> int | str | None:
@@ -8508,7 +8508,7 @@ class MonitorSnmpDcaBase(Object):
     def timeout(self) -> int | None:
         """timeout."""
     @property
-    def user_defined(self) -> str | None:
+    def user_defined(self) -> Mapping[str, MonitorSnmpDcaBaseUserDefined]:
         """user-defined."""
     @property
     def version(self) -> int | str | None:

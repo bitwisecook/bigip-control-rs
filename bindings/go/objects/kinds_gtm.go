@@ -2081,8 +2081,10 @@ func (o GTMMonitorExternal) Run() (SysFileExternalMonitor, error) { return o.Run
 // Timeout returns timeout. timeout.
 func (o GTMMonitorExternal) Timeout() (int64, error) { return integer(o.node, "timeout") }
 
-// UserDefined returns user-defined. user-defined.
-func (o GTMMonitorExternal) UserDefined() (string, error) { return text(o.node, "user-defined") }
+// UserDefined returns the parts user-defined. user-defined.
+func (o GTMMonitorExternal) UserDefined() (Parts[GTMMonitorExternalUserDefined], error) {
+	return partsOf[GTMMonitorExternalUserDefined](o.node, "user-defined")
+}
 
 // GTMMonitorExternalUserDefined is an object of the kind gtm/monitor/external/user-defined.
 //

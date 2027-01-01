@@ -1175,8 +1175,8 @@ val MonitorExternal.timeout: Long?
     get() = timeout().orNull()
 
 /** user-defined. */
-val MonitorExternal.userDefined: String?
-    get() = userDefined().orElse(null)
+val MonitorExternal.userDefined: Map<String, MonitorExternalUserDefined>
+    get() = userDefined()
 
 /** value. */
 val MonitorExternalUserDefined.value: String?

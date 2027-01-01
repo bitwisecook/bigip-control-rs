@@ -55,6 +55,29 @@ fn a_nested_block_has_a_class_that_reads_its_fields() {
     assert!(plain.kind(&proxy.to[0]).is_none());
 }
 
+/// The catalogue can call the same field a structure and a list of blocks.
+#[test]
+fn each_field_with_blocks_in_the_schema_reads_them() {
+    let interface = built();
+    let mut blocks = 0;
+    for kind in interface.modules.iter().flat_map(|module| &module.kinds) {
+        let id = bigip_object::Kind::new(&kind.id);
+        let Some(schema) = bigip_adaptor::schema().get(&id) else {
+            continue;
+        };
+        let nested = schema.fields.iter().filter(|it| it.form.block().is_some());
+        for planned in nested {
+            let found = kind.fields.iter().find(|it| *it.id == *planned.name);
+            let field = found.unwrap_or_else(|| panic!("{} has no {}", kind.id, planned.name));
+            assert!(field.form.is_nested(), "{} {}", kind.id, field.id);
+            blocks += 1;
+        }
+    }
+    assert!(blocks > 500, "{blocks}");
+    let variables = field_of("gtm/monitor/external", "user-defined");
+    assert_eq!(variables.form, Form::Blocks { named: true });
+}
+
 #[test]
 fn a_reviewed_kind_is_managed_and_its_fields_have_the_names_of_each_language() {
     let interface = built();

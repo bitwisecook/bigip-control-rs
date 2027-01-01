@@ -2756,8 +2756,8 @@ extension Gtm {
         }
 
         /// user-defined.
-        public var userDefined: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("user-defined") }
+        public var userDefined: BigipModel.Parts<BigipModel.Gtm.MonitorExternalUserDefined> {
+            get throws(BigipErrors.BigipError) { try _parts("user-defined") }
         }
     }
 
