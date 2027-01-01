@@ -3,6 +3,7 @@
 
 //! Reviewed DNS changes and exact authoritative completion evidence.
 
+pub mod executor;
 pub mod rfc2136;
 
 use std::{

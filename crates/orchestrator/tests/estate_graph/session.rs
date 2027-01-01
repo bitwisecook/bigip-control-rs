@@ -391,3 +391,6 @@ fn settlement_fences_new_desired_heads_and_reauthorizes_replays() {
         Err(SessionError::Denied)
     ));
 }
+
+#[path = "dns_executor.rs"]
+mod dns_executor;

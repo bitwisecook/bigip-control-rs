@@ -400,7 +400,8 @@ pub mod estate {
     #[cfg(not(target_family = "wasm"))]
     pub mod providers {
         pub use crate::estate_providers::{
-            ConsulHttp, ConsulScope, KubernetesHttp, KubernetesScope,
+            CertificateValidationError, ConsulHttp, ConsulScope, ImportedCertificate, IssuerTrust,
+            KubernetesHttp, KubernetesScope, certificate_public_key, validate_imported_certificate,
         };
     }
 }

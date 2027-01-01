@@ -27,6 +27,7 @@ use ureq::unversioned::resolver::{DefaultResolver, ResolvedSocketAddrs, Resolver
 use ureq::unversioned::transport::{ConnectionDetails, Connector, DefaultConnector, NextTimeout};
 
 pub mod handshake;
+pub mod identity;
 
 /// Application-side HTTP probes from the caller's network vantage.
 #[cfg(feature = "http-probe")]

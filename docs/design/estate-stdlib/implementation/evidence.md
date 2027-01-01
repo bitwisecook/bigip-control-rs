@@ -542,6 +542,50 @@ remove membership. Node address fallback requires an explicit selector. The
 endpoint fixtures passed eight cases. Consul and Kubernetes wire handling
 is exercised against injected responses. Live vendor versions are unqualified.
 
+## Imported certificates and DNS publication recovery
+
+The imported certificate provider verifies the chain against the supplied issuer
+trust, the exact SAN set, validity at the supplied time and private-key
+correspondence. Its fixture rejects a wrong name, key, root or observation
+time. Revocation evidence is a separate input.
+
+The DNS executor binds the approved grant, route, owner and record to the
+journalled action. The fixture loses the update response and reopens the
+original attempt from disk. An exact record read without attempt correlation
+leaves the action pending. The correlated authoritative observation allows
+settlement without resending. The fixture uses an injected DNS provider.
+
+## Live onboarding of the estate lab pair
+
+Lab2 and lab3 ran BIG-IP 21.1.0.4 build 0.0.3. After management identity and
+the peer certificate fingerprint were checked independently, the SDK
+committed the protected trust enrolment on lab3. Both appliances reported
+the same two trusted devices with distinct self-device identities. The SDK
+then committed the manual incremental `/Common/control-ha` sync-failover
+group. Both member-local reads reported network failover enabled and auto
+sync disabled. After lab3 reached matching LTM, ASM and APM provision levels,
+the initial convergence required a one-time native full load from lab2.
+The SDK independently read the same group membership and exact converged
+revision from both appliances. This trace qualifies `add-peer` for the tested
+route and build.
+
+A separate run created one unattached scratch pool on lab2, checked the
+pending cache transaction against the shared predecessor, then authorized the
+whole-group manual ConfigSync through the SDK. It recorded one acknowledged
+request and a satisfied result. Both protected management routes reported the
+new commit on both devices. The live cache showed one native pool-create
+message between those two revisions. The SDK's reviewed delta route still
+needs a complete stock delta reader. Removal and the Shop service trace also
+need their own evidence.
+
+Both devices independently reported lab3 active after a native standby
+handoff of `/Common/traffic-group-1`. The Rust `Standby` step moved that
+traffic group back to lab2 under the same two-member check. Both devices
+reported lab2 active and lab3 standby. The `standby` catalogue entry is
+limited to the tested route and build. These checks cover member roles and
+configuration convergence. Service traffic continuity requires its own live
+trace.
+
 The floating handoff fixture keeps its two public port projections on the
 same authority across a writer change, updates the receiver views, and
 invalidates the selection material. The remote-private fixture uses one

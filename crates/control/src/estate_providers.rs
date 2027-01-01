@@ -5,7 +5,12 @@
 
 use std::{fmt, num::NonZeroU16};
 
+mod certificate;
 mod consul;
+pub use certificate::{
+    CertificateValidationError, ImportedCertificate, IssuerTrust, certificate_public_key,
+    validate_imported_certificate,
+};
 pub use consul::{ConsulHttp, ConsulScope};
 
 use bigip_driver_rest::encode;

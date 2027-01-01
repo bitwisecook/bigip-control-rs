@@ -1,19 +1,31 @@
 // Copyright (C) 2027 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Read-only estate lab input. Each configured command must open a root shell
-//! across authenticated SSH, with pre-verified host keys on both hops.
+//! Estate lab qualification. The default action reads both physical members.
+//! Each configured command opens the approved appliance shell through SSH with
+//! independently pinned host keys. Provisioning is explicit and journalled.
 
 mod support;
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    io::Read as _,
+    sync::Arc,
+};
 
-use bigip_control::baseline::ha::GroupAudit;
-use bigip_control::blocking::{Adaptor, Providers};
+use bigip_control::baseline::{
+    device_groups::{EnsureGroup, GroupKind, GroupStep},
+    failover::FailoverStep,
+    ha::{GroupAudit, GroupSync, TrafficStatus},
+    trust::{AddPeer, Authority},
+};
+use bigip_control::blocking::{Adaptor, Device, Estate, Providers};
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::estate::definitions::Digest;
+use bigip_control::secret::{SecretValue, SuppliedSecrets};
 use bigip_control::transport::{Connection, TmshCarrier, TmshReply, TmshRequest};
 use bigip_control::{Call, Class, Problem};
+use bigip_secrets::zeroize::Zeroizing;
 use serde_json::json;
 use support::{Shell, ShellTmsh};
 
@@ -44,8 +56,283 @@ impl TmshCarrier for ProtectedRead {
     }
 }
 
+struct ProtectedAdmin {
+    shell: Shell,
+    nonsecret: ShellTmsh,
+}
+
+impl ProtectedAdmin {
+    fn new(shell: Shell) -> Self {
+        let nonsecret = ShellTmsh::new(shell.clone());
+        Self { shell, nonsecret }
+    }
+}
+
+impl TmshCarrier for ProtectedAdmin {
+    fn protects_replies(&self) -> bool {
+        true
+    }
+    fn protects_input(&self) -> bool {
+        true
+    }
+
+    fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        if !request.secret {
+            return self.nonsecret.run(call, request);
+        }
+        let input = request
+            .input
+            .as_ref()
+            .filter(|input| {
+                request.command.is_none() && !input.lines().any(|line| line == "SDK_LAB_TMSH_STDIN")
+            })
+            .ok_or_else(|| {
+                Problem::new(
+                    Class::Invalid,
+                    "bigip.preview.requirements",
+                    "the secret lab step requires tmsh standard input",
+                )
+            })?;
+        let script = Zeroizing::new(format!(
+            "tmsh -q <<'SDK_LAB_TMSH_STDIN'\n{input}\nSDK_LAB_TMSH_STDIN\n"
+        ));
+        let (stdout, stderr, exit) = self.shell.run(&script).map_err(|error| {
+            Problem::new(
+                Class::Unavailable,
+                "bigip.transport.shell",
+                error.to_string(),
+            )
+        })?;
+        Ok(TmshReply {
+            stdout,
+            stderr,
+            exit: Some(exit),
+        })
+    }
+}
+
+const ROUTES: [(&str, &str); 2] = [("a", "BIGIP_SHELL_A"), ("b", "BIGIP_SHELL_B")];
+const GROUP: &str = "/Common/control-ha";
+const TRAFFIC_GROUP: &str = "/Common/traffic-group-1";
+
+fn enroll(
+    call: &Call,
+    initiator: &Device,
+    vault: &SuppliedSecrets,
+    peer: &str,
+    name: String,
+    [address, fingerprint, username]: [&str; 3],
+) -> Result<(), Box<dyn std::error::Error>> {
+    let mut password = Vec::new();
+    std::io::stdin().read_to_end(&mut password)?;
+    if password.is_empty() {
+        return Err(
+            "the lab trust action requires an administrator credential on standard input".into(),
+        );
+    }
+    let token = vault.supply(SecretValue::from(password), "lab-admin")?;
+    let intent = AddPeer {
+        name,
+        address: address.into(),
+        authority: Authority::Certificate,
+        sha1_fingerprint: fingerprint.into(),
+        username: username.into(),
+        password: token,
+    };
+    let request = format!("estate-stdlib-lab-trust-{peer}");
+    let mut transaction = initiator.ensure_trusted_peer(&intent, Some(&request))?;
+    // The explicit trust action is reserved for the two snapshotted lab guests.
+    transaction.accept_irreversible();
+    if !transaction.qualify(call)?.is_ready() {
+        return Err("the exact lab trust preview has blockers".into());
+    }
+    let outcome = transaction.commit(call)?;
+    println!(
+        "{}",
+        json!({"trustCommitted": outcome.is_committed(), "peer": intent.name})
+    );
+    Ok(())
+}
+
+fn ensure_group(
+    call: &Call,
+    writer: &Device,
+    members: BTreeSet<String>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let intent = GroupStep::Ensure(EnsureGroup {
+        name: GROUP.into(),
+        kind: GroupKind::SyncFailover,
+        members,
+        auto_sync: Some(false),
+        full_load_on_sync: Some(false),
+        network_failover: Some(true),
+    });
+    let mut transaction =
+        writer.change_device_group(&intent, Some("estate-stdlib-lab-ha-group"))?;
+    // Both trust domains were just checked against the exact lab pair.
+    transaction.accept_irreversible();
+    if !transaction.qualify(call)?.is_ready() {
+        return Err("the exact lab group preview has blockers".into());
+    }
+    let outcome = transaction.commit(call)?;
+    println!(
+        "{}",
+        json!({"groupCommitted": outcome.is_committed(), "group": GROUP})
+    );
+    Ok(())
+}
+
+fn sync_lab(
+    call: &Call,
+    adaptor: Adaptor,
+    peers: &BTreeMap<String, String>,
+    request: &str,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let intent: GroupSync = serde_json::from_reader(std::io::stdin().lock())?;
+    assert_eq!(intent.writer, "a");
+    assert_eq!(intent.target.group, GROUP);
+    assert_eq!(&intent.target.peers, peers);
+    // The lab trace covers the whole group, including the receiving save.
+    let outcome = Estate::new(adaptor, vec![]).apply_config_sync(call, request, &intent, true)?;
+    println!("{}", serde_json::to_string(&outcome)?);
+    Ok(())
+}
+
+fn failover_lab(
+    call: &Call,
+    [(a, a_name), (b, b_name)]: [(&Device, &str); 2],
+    target: &str,
+    request: &str,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let (source, source_name, target_name) = match target {
+        "a" => (b, b_name, a_name),
+        "b" => (a, a_name, b_name),
+        _ => return Err("the failover target must be a or b".into()),
+    };
+    let members = BTreeSet::from([a_name, b_name]);
+    let status = || -> Result<TrafficStatus, Box<dyn std::error::Error>> {
+        let mut left = a.failover_state(call)?;
+        let right = b.failover_state(call)?;
+        let observed = left
+            .traffic_groups
+            .remove(TRAFFIC_GROUP)
+            .ok_or("lab traffic group is absent")?;
+        if left.local != a_name
+            || right.local != b_name
+            || observed
+                .keys()
+                .map(String::as_str)
+                .ne(members.iter().copied())
+            || right.traffic_groups.get(TRAFFIC_GROUP) != Some(&observed)
+        {
+            return Err("lab traffic group views disagree".into());
+        }
+        Ok(TrafficStatus {
+            group: TRAFFIC_GROUP.into(),
+            members: observed,
+        })
+    };
+    assert_eq!(status()?.active(), Some(source_name));
+    let intent = FailoverStep::Standby {
+        traffic_group: TRAFFIC_GROUP.into(),
+        device: target_name.into(),
+    };
+    let mut transaction = source.change_failover(&intent, Some(request))?;
+    transaction.accept_irreversible();
+    if !transaction.qualify(call)?.is_ready() {
+        return Err("the scoped lab failover preview has blockers".into());
+    }
+    let outcome = transaction.commit(call)?;
+    let observed = status()?;
+    assert_eq!(observed.active(), Some(target_name));
+    println!(
+        "{}",
+        json!({"failoverCommitted": outcome.is_committed(), "traffic": observed})
+    );
+    Ok(())
+}
+
+fn provision(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    let directory = std::env::var("BIGIP_LAB_JOURNAL")?;
+    let vault = Arc::new(SuppliedSecrets::new());
+    let adaptor = Adaptor::open(
+        ROUTES.map(|(name, route)| {
+            (
+                name,
+                TmshDriver::new(Connection::tmsh(ProtectedAdmin::new(Shell::from_var(
+                    route,
+                )))),
+            )
+        }),
+        Providers::journal(directory)?.secrets(vault.clone()),
+    )?;
+    let call = Call::new();
+    let a = adaptor.device("a")?;
+    let b = adaptor.device("b")?;
+    let a_before = a.trust_domain(&call)?;
+    let b_before = b.trust_domain(&call)?;
+    let members = BTreeSet::from([a_before.local.clone(), b_before.local.clone()]);
+    assert_eq!(members.len(), 2);
+    for observed in [&a_before, &b_before] {
+        assert!(
+            observed
+                .devices
+                .keys()
+                .all(|member| members.contains(member)),
+            "unexpected appliance in the lab trust domain"
+        );
+    }
+    match args {
+        [mode, peer, address, fingerprint, username] if mode == "trust" => {
+            let (initiator, target) = match peer.as_str() {
+                "a" => (&b, a_before),
+                "b" => (&a, b_before),
+                _ => return Err("the trust peer must be a or b".into()),
+            };
+            assert_eq!(
+                target.devices.get(&target.local).and_then(Option::as_ref),
+                Some(address)
+            );
+            enroll(
+                &call,
+                initiator,
+                &vault,
+                peer,
+                target.local,
+                [address, fingerprint, username],
+            )
+        }
+        [mode] if mode == "group" => {
+            for observed in [&a_before, &b_before] {
+                assert!(observed.devices.keys().eq(members.iter()));
+            }
+            ensure_group(&call, &a, members)
+        }
+        [mode, request] if mode == "sync" => sync_lab(
+            &call,
+            adaptor,
+            &BTreeMap::from([("a".into(), a_before.local), ("b".into(), b_before.local)]),
+            request,
+        ),
+        [mode, target, request] if mode == "failover" => failover_lab(
+            &call,
+            [(&a, &a_before.local), (&b, &b_before.local)],
+            target,
+            request,
+        ),
+        _ => Err(
+            "expected trust PEER ADDRESS SHA1 USER, group, sync REQUEST or failover TARGET REQUEST"
+                .into(),
+        ),
+    }
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let drivers = [("lab1", "BIGIP_SHELL_A"), ("lab2", "BIGIP_SHELL_B")].map(|(name, route)| {
+    let args = std::env::args().skip(1).collect::<Vec<_>>();
+    if !args.is_empty() {
+        return provision(&args);
+    }
+    let drivers = ROUTES.map(|(name, route)| {
         (
             name,
             TmshDriver::new(Connection::tmsh(ProtectedRead(ShellTmsh::new(
@@ -55,10 +342,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
     let adaptor = Adaptor::open(drivers, Providers::in_memory())?;
     let call = Call::new();
-    let group = "/Common/control-ha";
-    let observed = ["lab1", "lab2"]
+    let group = GROUP;
+    let observed = ROUTES
         .into_iter()
-        .map(|name| Ok((name, adaptor.device(name)?.config_sync_group(&call, group)?)))
+        .map(|(name, _)| Ok((name, adaptor.device(name)?.config_sync_group(&call, group)?)))
         .collect::<Result<BTreeMap<_, _>, bigip_control::Error>>()?;
     let names = observed
         .values()
@@ -76,7 +363,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .map(String::as_str)
             .eq(names.iter().copied())
     });
-    let revision = observed["lab1"].members.values().flatten().next().cloned();
+    let writer = &observed["a"];
+    let revision = writer.members.get(&writer.local).cloned().flatten();
     let comparison = revision
         .map(|expected| {
             GroupAudit {
