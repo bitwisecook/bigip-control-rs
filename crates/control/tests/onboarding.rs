@@ -3,6 +3,7 @@
 
 #[path = "onboarding/competing_writer.rs"]
 mod competing_writer;
+mod kept;
 mod unproven;
 
 use std::sync::{Arc, Mutex, atomic::Ordering::SeqCst};
@@ -468,7 +469,7 @@ fn failed_inspection(code: u16) -> Json {
 fn a_deployment_does_not_need_an_inspection() {
     use bigip_adaptor::{
         codec::rest::RestCodec,
-        port::{Outcome, Proof, Transactions},
+        port::{Outcome, Proof},
     };
 
     let baseline = |inspected: Option<u16>| {
@@ -514,7 +515,11 @@ fn a_deployment_does_not_need_an_inspection() {
         }));
         let codec = RestCodec::with_secrets(Arc::clone(&exchange), document_resolver(document));
         let unit = &preview.units_for_execution()[0];
-        let outcome = codec.submit(&call, unit, "run", "attempt", &NoJournal);
+        let kept = kept::Kept::beside(codec);
+        let outcome = kept
+            .writes()
+            .submit(&call, unit, "run", "attempt", &NoJournal);
+        kept.is_empty(0);
         assert!(!format!("{outcome:?}").contains("fixture-licence"));
         if sends {
             let Outcome::Committed { readback, .. } = outcome else {

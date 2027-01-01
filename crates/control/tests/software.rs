@@ -1,6 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+mod kept;
 mod unproven;
 
 use std::sync::atomic::{AtomicU8, Ordering::SeqCst};
@@ -904,10 +905,13 @@ fn an_acknowledged_boot_waits_until_the_target_volume_answers() {
     transaction.load(&call).unwrap();
     let preview = transaction.preview();
     let unit = &preview.units_for_execution()[0];
-    let codec = TmshCodec::new(connection);
+    let kept = kept::Kept::beside(TmshCodec::new(connection));
     let receipts = Receipts::default();
-    let outcome = codec.submit(&call, unit, "run", "attempt", &receipts);
+    let outcome = kept
+        .writes()
+        .submit(&call, unit, "run", "attempt", &receipts);
     assert!(matches!(outcome, Outcome::Committed { .. }), "{outcome:?}");
+    kept.is_empty(0);
     assert_eq!(receipts.0.lock().unwrap().len(), 2);
     assert_eq!(fixture.sends.load(SeqCst), 1);
 }
