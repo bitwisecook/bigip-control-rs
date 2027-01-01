@@ -7,6 +7,7 @@ use std::{fmt, num::NonZeroU16};
 
 mod certificate;
 mod consul;
+mod dns;
 mod docker;
 mod netbox;
 mod openbao;
@@ -15,6 +16,7 @@ pub use certificate::{
     validate_imported_certificate,
 };
 pub use consul::{ConsulHttp, ConsulScope};
+pub use dns::{DnsHttp, DnsScope};
 pub use docker::{DockerHttp, DockerScope};
 pub use netbox::{NetBoxHttp, NetBoxScope};
 pub use openbao::{OpenBaoKv, OpenBaoScope};

@@ -668,6 +668,16 @@ fallback and IPAM coverage remain open. The response fields follow the
 [NetBox service model](https://netbox.readthedocs.io/en/stable/models/ipam/service/)
 and [REST API](https://netbox.readthedocs.io/en/stable/integrations/rest-api/).
 
+The Rust DNS-over-HTTPS reader resolves scoped A and AAAA queries through an
+authenticated resolver. The fixture checks the exact query and address family,
+rejects an out-of-zone or recurring CNAME, and preserves the shortest remaining
+TTL across the alias and address responses after subtracting their HTTP ages.
+A negative answer with a scoped SOA has its own expiry. A resolver failure
+supplies no endpoint observation. Live resolver, SRV and DNS publication
+coverage remain open. The transport follows
+[RFC 8484](https://www.rfc-editor.org/rfc/rfc8484.html) and uses the wire codec
+from [Hickory DNS 0.26.4](https://github.com/hickory-dns/hickory-dns/releases/tag/v0.26.4).
+
 The floating handoff fixture keeps its two public port projections on the
 same authority across a writer change, updates the receiver views, and
 invalidates the selection material. The remote-private fixture uses one

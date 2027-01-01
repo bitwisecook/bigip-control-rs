@@ -400,9 +400,9 @@ pub mod estate {
     #[cfg(not(target_family = "wasm"))]
     pub mod providers {
         pub use crate::estate_providers::{
-            CertificateValidationError, ConsulHttp, ConsulScope, DockerHttp, DockerScope,
-            ImportedCertificate, IssuerTrust, KubernetesHttp, KubernetesScope, NetBoxHttp,
-            NetBoxScope, OpenBaoKv, OpenBaoScope, certificate_public_key,
+            CertificateValidationError, ConsulHttp, ConsulScope, DnsHttp, DnsScope, DockerHttp,
+            DockerScope, ImportedCertificate, IssuerTrust, KubernetesHttp, KubernetesScope,
+            NetBoxHttp, NetBoxScope, OpenBaoKv, OpenBaoScope, certificate_public_key,
             validate_imported_certificate,
         };
     }
