@@ -16,7 +16,7 @@ use bigip_control_generator::{
 use crate::{
     Files,
     java::MODEL,
-    java_documents::{self, BASE, package},
+    java_documents::{self, BASE, front, package},
     kotlin::{HEADER, comment, doc_text, escaped},
 };
 
@@ -40,9 +40,9 @@ pub(crate) fn files(interface: &Interface) -> Files {
             imports: BTreeSet::new(),
             body: String::new(),
         };
-        let front = pascal(module);
+        let front = front(module);
         files.insert(
-            PathBuf::from(format!("{package}/{front}.kt")),
+            PathBuf::from(format!("{package}/{}.kt", pascal(module))),
             scope.file(&package, &front, title),
         );
     }

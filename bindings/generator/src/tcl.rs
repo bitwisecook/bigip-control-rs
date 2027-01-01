@@ -63,22 +63,22 @@ pub(crate) fn word(text: &str) -> &str {
     text
 }
 
+/// A text as one item of a list in braces.
+pub(crate) fn item(text: &str) -> String {
+    assert!(
+        !text.contains(['{', '}', '\\']),
+        "a name has a brace: {text:?}"
+    );
+    if plain(text) {
+        text.to_owned()
+    } else {
+        format!("{{{text}}}")
+    }
+}
+
 /// A Tcl list of words, as one item of a list in braces.
 pub(crate) fn list<'a>(words: impl IntoIterator<Item = &'a str>) -> String {
-    let words: Vec<_> = words
-        .into_iter()
-        .map(|word| {
-            assert!(
-                !word.contains(['{', '}', '\\']),
-                "a word of the catalogue has a brace: {word:?}"
-            );
-            if plain(word) {
-                word.to_owned()
-            } else {
-                format!("{{{word}}}")
-            }
-        })
-        .collect();
+    let words: Vec<_> = words.into_iter().map(item).collect();
     match &*words {
         [one] if plain(one) => one.clone(),
         _ => format!("{{{}}}", words.join(" ")),

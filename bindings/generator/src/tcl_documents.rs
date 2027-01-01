@@ -14,7 +14,7 @@ use bigip_control_generator::{
 
 use crate::{
     Files,
-    tcl::{HEADER, list, word},
+    tcl::{HEADER, item, list, word},
 };
 
 const TCL: Language = Language::Tcl;
@@ -44,7 +44,7 @@ pub(crate) fn files() -> Files {
 fn class(out: &mut String, document: &Document, class: &Class) {
     let above = document
         .above(class)
-        .map_or_else(|| "{}".into(), |above| list([&*above.id]));
+        .map_or_else(|| "{}".into(), |above| item(&above.id));
     let others = match document.others(class) {
         Some(Sort::Object(_)) => "objects",
         Some(_) => "entries",
@@ -61,7 +61,7 @@ fn class(out: &mut String, document: &Document, class: &Class) {
         out,
         "    {} {{{} {above} {others} {native} {{",
         word(&class.name),
-        list([&*class.id])
+        item(&class.id)
     );
     for member in document.members(class) {
         let words = member.sort.words().unwrap_or_default();
@@ -69,7 +69,7 @@ fn class(out: &mut String, document: &Document, class: &Class) {
             out,
             "        {} {{{} {}}}",
             word(&member.name(TCL)),
-            list([&*member.id]),
+            item(&member.id),
             list(words.iter().copied())
         );
     }

@@ -33,12 +33,17 @@ pub(crate) fn package(module: &str) -> String {
     module.replace('_', "")
 }
 
+/// The class of an engine, with `parse`.
+pub(crate) fn front(module: &str) -> String {
+    format!("{}Documents", pascal(module))
+}
+
 pub(crate) fn files(interface: &Interface) -> Files {
     let mut files = Files::new();
     for (engine, module, title) in ENGINES {
         let document = Document::of(engine).expect("the engine has its types");
         let package = package(module);
-        let front = pascal(module);
+        let front = front(module);
         let mut taken: BTreeSet<String> = document
             .classes
             .iter()

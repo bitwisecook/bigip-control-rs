@@ -7,7 +7,7 @@
  * {@code parse}. No call here does I/O or changes a document.
  *
  * <pre>{@code
- * var declaration = As3.parse(Files.readString(path));
+ * var declaration = As3Documents.parse(Files.readString(path));
  * for (var service : declaration.all(ServiceHttps.class)) {
  *     if (service.pool().orElse(null) instanceof Reference.To(Pool pool)) {
  *         System.out.println(pool.node() + ", " + pool.loadBalancingMode());
