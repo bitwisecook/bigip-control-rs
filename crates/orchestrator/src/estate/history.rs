@@ -6,6 +6,8 @@
 pub mod identity;
 #[cfg(unix)]
 mod local;
+pub mod reservation;
+pub mod shared;
 mod transitions;
 
 use super::graph::Class;
@@ -220,6 +222,8 @@ struct Image {
     claims: BTreeMap<String, Digest>,
     retained: BTreeMap<String, ClaimedRight>,
     identities: identity::IdentityRecords,
+    reservations: reservation::Reservations,
+    shared: shared::Catalogue,
 }
 
 impl Image {
@@ -238,6 +242,8 @@ impl Image {
             claims: BTreeMap::new(),
             retained: BTreeMap::new(),
             identities: identity::IdentityRecords::default(),
+            reservations: reservation::Reservations::default(),
+            shared: shared::Catalogue::default(),
         }
     }
 

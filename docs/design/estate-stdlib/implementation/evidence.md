@@ -262,3 +262,28 @@ desired writer preserve the existing common name.
 These cases record supplied, attributed identities. They never issue a number
 or change an external mirror. Conditional acquisition and actual provider
 substitution still require the subsequent stages. T11 is eligible.
+
+## T11 and T12 reservation and shared-release history
+
+The allocation adapter now checks the durable slot before contacting a capacity
+provider. A reply lost after send retains the reviewed provider and operation
+for inspection after reopening, even with no free capacity. Two slots competing
+for the last physical address cause one provider send. The second send reappears
+in the fixture if the physical occupancy check is removed. Compensation remains
+ineligible where consumer coverage is partial or a consumer protects the address.
+
+Shared preflight evaluates the entire required set, including installation mode
+and reusable owner evidence. A failed WAF activation after a valid HTTP
+installation leaves HTTP active and the consumer without either use edge.
+Promotion validates every required member and persists exactly one publication.
+Removing the exact membership comparison incorrectly promotes a release with a
+missing peer. Restoring it keeps that release closed. Pending use protects the
+projection against retirement.
+
+| Check | Result |
+|---|---|
+| `cargo +1.101.0 test --locked --offline -p bigip-orchestrator --test estate_driver -p bigip-control --test estate_allocation` | 17 passed, including three allocation and three shared-release cases. |
+
+Provider and owner outcomes in these fixtures are synthetic. Shop's production
+native dispatch, current group delta, member inspection and shared-use fencing
+must also qualify through the public loop and the lab traces.

@@ -36,6 +36,7 @@ mod adaptor;
 mod bash;
 pub mod blocking;
 mod connection;
+mod estate_allocation;
 mod estate_preview;
 pub mod model;
 mod pool;
@@ -85,6 +86,7 @@ pub use bigip_call::clock;
 pub use bigip_driver_rest::logout;
 /// Allocations from an allocator outside the journal, such as an IPAM.
 pub mod allocation {
+    pub use crate::estate_allocation::{ensure_estate_slot, inspect_estate_slot};
     #[doc(inline)]
     pub use bigip_execution::allocation::*;
 }

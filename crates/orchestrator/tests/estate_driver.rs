@@ -923,3 +923,365 @@ fn an_unverified_mirror_is_the_only_one_offered_for_repair() {
         identity
     );
 }
+
+use bigip_orchestrator::estate::history::shared::{
+    Inspection, MemberProof, Mode, Need, Projection, Proof as ReleaseProof,
+    Release as SharedRelease, Resolution, Retirement, SharedBlocker, UseState,
+};
+
+fn accept_owner(runner: &mut History<FakeStore>, name: &str) -> (Digest, Digest) {
+    let identity = digest(name);
+    let version = runner.version().unwrap();
+    let run = run_id(
+        runner
+            .accept(
+                version,
+                &Accept {
+                    deployment: identity,
+                    ..request()
+                },
+            )
+            .unwrap(),
+    );
+    (identity, run)
+}
+
+fn release_projection(owner: Digest, name: &str, material: &str) -> Projection {
+    Projection {
+        owner,
+        definition: digest(name),
+        export: name.into(),
+        representation: "native-owner-policy".into(),
+        native: ObjectId::new("east-edge", "asm/policy", &format!("/Common/{name}")),
+        material: digest(material),
+        generation: 19,
+        members: ["edge-a#1".into(), "edge-b#1".into()].into(),
+    }
+}
+
+fn proof_for(projection: &Projection) -> ReleaseProof {
+    ReleaseProof {
+        projection: projection.identity().unwrap(),
+        generation: 19,
+        epoch: 5,
+        complete: true,
+        valid_until: 150,
+        members: ["edge-a#1", "edge-b#1"]
+            .into_iter()
+            .map(|name| {
+                (
+                    name.into(),
+                    MemberProof {
+                        material: projection.material,
+                        active: true,
+                        saved: true,
+                        reading: digest(name),
+                    },
+                )
+            })
+            .collect(),
+    }
+}
+
+fn demand(projection: Projection, mode: Mode) -> Need {
+    let identity = projection.identity().unwrap();
+    Need {
+        projection,
+        mode,
+        owner_run: None,
+        owner_operation: None,
+        evidence: Inspection::Absent {
+            projection: identity,
+            complete: true,
+            observed_until: 150,
+            evidence: digest("complete-owner-scope"),
+        },
+    }
+}
+
+fn authorise_waf(runner: &mut History<FakeStore>) -> Need {
+    let (owner, owner_run) = accept_owner(runner, "waf-owner");
+    let operation = digest("install-waf");
+    let mut need = demand(
+        release_projection(owner, "protection", "policy@12"),
+        Mode::OnDemand,
+    );
+    let work = Work {
+        name: "install-waf".into(),
+        class: Class::Shared,
+        authority: "east-edge".into(),
+        target_generation: 19,
+        writer_epoch: 7,
+        exact_effect: digest("waf-operation-effect"),
+        conflict_domains: ["waf/Common".into()].into(),
+        predecessors: BTreeSet::new(),
+        consumes: BTreeMap::new(),
+        approved_values: BTreeMap::new(),
+        facts: BTreeSet::new(),
+        output_names: ["protection".into()].into(),
+        required_outputs: ["protection".into()].into(),
+    };
+    let work = BTreeMap::from([(operation, work)]);
+    let graph = digest("owner-graph");
+    let candidate = Digest::of("estate.admitted-work", &(owner_run, graph, &work)).unwrap();
+    let version = runner.version().unwrap();
+    runner
+        .advance(
+            version,
+            digest("admit-owner"),
+            &Command::Admit(Admission {
+                run: owner_run,
+                candidate,
+                graph,
+                approval: digest("owner-approval"),
+                expires: 140,
+                work,
+            }),
+            100,
+        )
+        .unwrap();
+    need.owner_run = Some(owner_run);
+    need.owner_operation = Some(operation);
+    need
+}
+
+fn owner_result(runner: &mut History<FakeStore>, need: &Need, outcome: Outcome) {
+    let operation = need.owner_operation.unwrap();
+    let owner = runner.run(need.owner_run.unwrap()).unwrap();
+    let worker = "owner-worker";
+    let attempt = digest("single-owner-attempt");
+    let commands = [
+        Command::Release(Release {
+            operation,
+            facts: BTreeSet::new(),
+        }),
+        Command::Claim(Claim {
+            operation,
+            worker: worker.into(),
+            epoch: 1,
+            expires: 120,
+        }),
+        Command::Begin(QualifiedAttempt {
+            attempt: Attempt {
+                operation,
+                id: attempt,
+                worker: worker.into(),
+                worker_epoch: 1,
+                qualification: digest("owner-qualified"),
+                target_generation: 19,
+                writer_epoch: 7,
+            },
+            effect: digest("waf-operation-effect"),
+            candidate: owner.candidate.unwrap(),
+            acceptance: owner.accepted,
+            facts: BTreeSet::new(),
+        }),
+        Command::Observe(Event {
+            id: digest("single-owner-result"),
+            attempt,
+            scope: digest("waf-operation-effect"),
+            outcome,
+            task: None,
+            evidence: digest("owner-result-evidence"),
+            outputs: if outcome == Outcome::Verified {
+                BTreeMap::from([("protection".into(), need.projection.material)])
+            } else {
+                BTreeMap::new()
+            },
+        }),
+    ];
+    for (offset, action) in commands.iter().enumerate() {
+        runner
+            .advance(
+                owner.version + offset as u64,
+                digest(&format!("owner-transition-{offset}")),
+                action,
+                100,
+            )
+            .unwrap();
+    }
+}
+
+#[test]
+fn shared_preflight_refuses_missing_authority_and_unproved_reuse() {
+    let mut runner = History::open("east".into(), FakeStore::default()).unwrap();
+    let consumer = run_id(runner.accept(0, &request()).unwrap());
+    let owner = digest("waf-owner");
+    for mode in [
+        Mode::OnDemand,
+        Mode::Eager,
+        Mode::External,
+        Mode::Preinstalled,
+    ] {
+        let need = demand(release_projection(owner, "waf", "waf@12"), mode);
+        assert_eq!(
+            runner
+                .shared_preflight(consumer, true, &[need], 100)
+                .unwrap(),
+            Err(SharedBlocker::Dependency)
+        );
+    }
+    let mut need = demand(release_projection(owner, "waf", "waf@12"), Mode::OnDemand);
+    need.evidence = Inspection::Unknown;
+    assert_eq!(
+        runner
+            .shared_preflight(consumer, true, std::slice::from_ref(&need), 100)
+            .unwrap(),
+        Err(SharedBlocker::Inputs)
+    );
+    need.evidence = Inspection::Foreign;
+    assert_eq!(
+        runner
+            .shared_preflight(consumer, true, &[need], 100)
+            .unwrap(),
+        Err(SharedBlocker::Conflict)
+    );
+    assert_eq!(runner.version().unwrap(), 1);
+}
+
+#[test]
+fn failed_shared_owner_prevents_the_entire_consumer_and_retains_prior_owner_success() {
+    let mut runner = History::open("east".into(), FakeStore::default()).unwrap();
+    let consumer = run_id(runner.accept(0, &request()).unwrap());
+    let http = release_projection(digest("platform"), "profile", "http@4");
+    let http_proof = proof_for(&http);
+    runner
+        .reuse_shared(1, digest("reuse-http"), &http, &http_proof, 100)
+        .unwrap();
+    let mut http_need = demand(http.clone(), Mode::Preinstalled);
+    http_need.evidence = Inspection::Present(http_proof);
+
+    let waf = authorise_waf(&mut runner);
+    let waf_key = waf.projection.identity().unwrap();
+    let complete = [http_need, waf.clone()];
+    assert_eq!(
+        runner
+            .shared_preflight(consumer, true, &complete, 100)
+            .unwrap(),
+        Ok(vec![
+            Resolution::Reuse(http.identity().unwrap()),
+            Resolution::Install {
+                projection: waf_key,
+                owner_run: waf.owner_run.unwrap(),
+                operation: waf.owner_operation.unwrap()
+            },
+        ])
+    );
+    let version = runner.version().unwrap();
+    runner
+        .claim_shared(version, digest("claim-waf-once"), &waf, 100)
+        .unwrap();
+    assert_eq!(
+        runner
+            .shared_preflight(consumer, true, &complete, 100)
+            .unwrap(),
+        Ok(vec![
+            Resolution::Reuse(http.identity().unwrap()),
+            Resolution::Observe(waf_key),
+        ])
+    );
+    owner_result(&mut runner, &waf, Outcome::Refused);
+
+    let version = runner.version().unwrap();
+    assert!(matches!(
+        runner.publish_shared(
+            version,
+            digest("cannot-publish-failed-waf"),
+            waf_key,
+            waf.owner_operation.unwrap(),
+            &proof_for(&waf.projection),
+            100
+        ),
+        Err(HistoryError::Ineligible)
+    ));
+    assert!(matches!(
+        runner.protect_shared(
+            version,
+            digest("no-shop-attach"),
+            consumer,
+            &complete,
+            true,
+            100
+        ),
+        Err(HistoryError::Ineligible)
+    ));
+    assert_eq!(
+        runner
+            .shared_use(http.identity().unwrap(), consumer)
+            .unwrap(),
+        None
+    );
+    assert_eq!(runner.shared_use(waf_key, consumer).unwrap(), None);
+    assert!(matches!(
+        runner.shared_release(http.identity().unwrap()).unwrap(),
+        Some(SharedRelease::Active { .. })
+    ));
+    assert_eq!(runner.work(digest("deploy-shop")).unwrap(), None);
+}
+
+#[test]
+fn shared_promotion_checks_peer_proof_and_fences_retirement_with_a_pending_use() {
+    let mut runner = History::open("east".into(), FakeStore::default()).unwrap();
+    let consumer = run_id(runner.accept(0, &request()).unwrap());
+    let mut waf = authorise_waf(&mut runner);
+    let key = waf.projection.identity().unwrap();
+    let version = runner.version().unwrap();
+    runner
+        .claim_shared(version, digest("claim-waf-once"), &waf, 100)
+        .unwrap();
+    owner_result(&mut runner, &waf, Outcome::Verified);
+    let version = runner.version().unwrap();
+    let mut partial = proof_for(&waf.projection);
+    partial.members.remove("edge-b#1");
+    assert!(matches!(
+        runner.publish_shared(
+            version,
+            digest("missing-peer"),
+            key,
+            waf.owner_operation.unwrap(),
+            &partial,
+            100
+        ),
+        Err(HistoryError::Ineligible)
+    ));
+    let proof = proof_for(&waf.projection);
+    let promotion = digest("publish-waf");
+    let operation = waf.owner_operation.unwrap();
+    runner
+        .publish_shared(version, promotion, key, operation, &proof, 100)
+        .unwrap();
+    assert!(matches!(
+        runner
+            .publish_shared(version, promotion, key, operation, &proof, 100)
+            .unwrap(),
+        Committed::Replay { .. }
+    ));
+    waf.evidence = Inspection::Present(proof);
+    runner
+        .protect_shared(
+            version + 1,
+            digest("shop-pending-use"),
+            consumer,
+            &[waf.clone()],
+            true,
+            100,
+        )
+        .unwrap();
+    assert_eq!(
+        runner.shared_use(key, consumer).unwrap().unwrap().state,
+        UseState::Pending
+    );
+    let retirement = Retirement {
+        owner_run: waf.owner_run.unwrap(),
+        projection: key,
+        expected_epoch: 5,
+        complete: true,
+        has_external_users: false,
+        observed_until: 140,
+        evidence: digest("no-external-users"),
+    };
+    assert!(matches!(
+        runner.begin_shared_retirement(version + 2, digest("retire-waf"), &retirement, 100),
+        Err(HistoryError::Conflict)
+    ));
+}
