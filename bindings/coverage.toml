@@ -6565,7 +6565,7 @@ manual = "bindings/c/docs/index.html#review-an-as3-tenant"
 symbol = "Device::as3_workload"
 source = "bindings/cpp/bigip/control.hpp"
 fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
-manual = "bindings/cpp/docs/index.html#review-an-as3-tenant"
+manual = "bindings/cpp/docs/index.html#deploy-an-as3-tenant-or-an-application-of-fast"
 
 [parity_contract.bindings.go]
 symbol = "Device.AS3Workload"
@@ -6583,31 +6583,31 @@ manual = "python-api/index.html#review-an-as3-tenant"
 symbol = "Workloads.as3"
 source = "bindings/js/workload/workload.mts"
 fixture = "bindings/js/test/adaptor/workload.test.mjs"
-manual = "bindings/js/README.html#review-an-as3-tenant"
+manual = "bindings/js/README.html#deploy-an-as3-tenant-or-an-application-of-fast"
 
 [parity_contract.bindings.typescript]
 symbol = "Workloads.as3"
 source = "bindings/js/workload/workload.mts"
 fixture = "bindings/js/test/index.types.mts"
-manual = "bindings/js/README.html#review-an-as3-tenant"
+manual = "bindings/js/README.html#deploy-an-as3-tenant-or-an-application-of-fast"
 
 [parity_contract.bindings.ruby]
 symbol = "Device#as3_workload"
 source = "bindings/ruby/lib/bigip/adaptor/device.rb"
 fixture = "bindings/ruby/test/adaptor/transaction_test.rb"
-manual = "bindings/ruby/docs/index.html#review-an-as3-tenant"
+manual = "bindings/ruby/docs/index.html#deploy-an-as3-tenant-or-an-application-of-fast"
 
 [parity_contract.bindings.tcl]
 symbol = "Device as3_workload"
 source = "bindings/tcl/adaptor/device.tcl"
 fixture = "bindings/tcl/tests/adaptor/test-transaction.tcl"
-manual = "bindings/tcl/docs/index.html#review-an-as3-tenant"
+manual = "bindings/tcl/docs/index.html#deploy-an-as3-tenant-or-an-application-of-fast"
 
 [parity_contract.bindings.java]
 symbol = "Device.as3Workload"
 source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/Device.java"
 fixture = "bindings/java/test/adaptor/AdaptorTest.java"
-manual = "bindings/java/docs/index.html#review-an-as3-tenant"
+manual = "bindings/java/docs/index.html#deploy-an-as3-tenant-or-an-application-of-fast"
 
 [parity_contract.bindings.swift]
 symbol = "Device.as3Workload"
@@ -6647,7 +6647,7 @@ manual = "bindings/c/docs/index.html#review-an-as3-tenant"
 symbol = "Transaction::compare"
 source = "bindings/cpp/bigip/control.hpp"
 fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
-manual = "bindings/cpp/docs/index.html#review-an-as3-tenant"
+manual = "bindings/cpp/docs/index.html#deploy-an-as3-tenant-or-an-application-of-fast"
 
 [parity_contract.bindings.go]
 symbol = "Transaction.Compare"
@@ -6665,31 +6665,31 @@ manual = "python-api/index.html#review-an-as3-tenant"
 symbol = "Transaction.compare"
 source = "bindings/js/adaptor/transaction.mts"
 fixture = "bindings/js/test/adaptor/workload.test.mjs"
-manual = "bindings/js/README.html#review-an-as3-tenant"
+manual = "bindings/js/README.html#deploy-an-as3-tenant-or-an-application-of-fast"
 
 [parity_contract.bindings.typescript]
 symbol = "Transaction.compare"
 source = "bindings/js/adaptor/transaction.mts"
 fixture = "bindings/js/test/adaptor/workload.test.mjs"
-manual = "bindings/js/README.html#review-an-as3-tenant"
+manual = "bindings/js/README.html#deploy-an-as3-tenant-or-an-application-of-fast"
 
 [parity_contract.bindings.ruby]
 symbol = "Transaction#compare"
 source = "bindings/ruby/lib/bigip/adaptor/transaction.rb"
 fixture = "bindings/ruby/test/adaptor/transaction_test.rb"
-manual = "bindings/ruby/docs/index.html#review-an-as3-tenant"
+manual = "bindings/ruby/docs/index.html#deploy-an-as3-tenant-or-an-application-of-fast"
 
 [parity_contract.bindings.tcl]
 symbol = "Transaction compare"
 source = "bindings/tcl/adaptor/transaction.tcl"
 fixture = "bindings/tcl/tests/adaptor/test-transaction.tcl"
-manual = "bindings/tcl/docs/index.html#review-an-as3-tenant"
+manual = "bindings/tcl/docs/index.html#deploy-an-as3-tenant-or-an-application-of-fast"
 
 [parity_contract.bindings.java]
 symbol = "Transaction.compare"
 source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/Transaction.java"
 fixture = "bindings/java/test/adaptor/AdaptorTest.java"
-manual = "bindings/java/docs/index.html#review-an-as3-tenant"
+manual = "bindings/java/docs/index.html#deploy-an-as3-tenant-or-an-application-of-fast"
 
 [parity_contract.bindings.kotlin]
 symbol = "Transaction.compare"
