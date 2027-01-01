@@ -27,6 +27,7 @@ pub mod onboarding;
 mod placed;
 mod plan;
 mod preview;
+pub mod private_path;
 pub mod publication;
 pub mod recovery;
 mod retirement;

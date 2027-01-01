@@ -3,9 +3,8 @@
 
 //! Group-wide admission and readback for manual `ConfigSync`.
 
-use std::collections::BTreeSet;
-
-use bigip_adaptor::baseline::ha::{Convergence, GroupStatus, GroupSync, Revision};
+use bigip_adaptor::baseline::ha::{Convergence, GroupStatus, GroupSync};
+pub use bigip_adaptor::baseline::ha::{Delta, DeltaEntry};
 use bigip_call::{Call, Class, Delivery, Error, InDoubt, Problem, RunRef};
 use serde::{Deserialize, Serialize};
 
@@ -56,59 +55,6 @@ impl Record {
     #[must_use]
     pub fn reserves(&self, authority: &str) -> bool {
         self.state.unsettled() && self.intent.target.peers.contains_key(authority)
-    }
-}
-
-/// One change to a sync-visible object, field or entry. `None` represents an
-/// absent value. Values are digests of the canonical native state.
-#[derive(Clone, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
-pub struct DeltaEntry {
-    /// Catalogue kind of the root object.
-    pub kind: String,
-    /// The full native name of the root object.
-    pub object: String,
-    /// Native field path, empty for an entire object, including entry keys.
-    pub path: Vec<String>,
-    /// The effective value before staging.
-    pub before: Option<[u8; 32]>,
-    /// The effective pending value.
-    pub after: Option<[u8; 32]>,
-}
-
-/// The delta read under the selected writer's protection, associated with
-/// the same predecessor and pending commit as the reviewed push.
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
-pub struct Delta {
-    /// Full device group path.
-    pub group: String,
-    /// Management authority of the staged commit.
-    pub writer: String,
-    /// The common predecessor of the pending revision.
-    pub previous: Revision,
-    /// The actual pending revision read with the delta.
-    pub pending: Revision,
-    /// Whether all synchronisable configuration was covered.
-    pub complete: bool,
-    /// All changes the push would send to the receiving peers.
-    pub entries: BTreeSet<DeltaEntry>,
-}
-
-impl Delta {
-    fn matches(&self, intent: &GroupSync) -> bool {
-        let mut keys = BTreeSet::new();
-        self.complete
-            && self.group == intent.target.group
-            && self.writer == intent.writer
-            && self.previous == intent.previous
-            && self.pending == intent.target.expected
-            && !self.entries.is_empty()
-            && self.entries.iter().all(|change| {
-                !change.kind.is_empty()
-                    && change.object.starts_with('/')
-                    && change.before != change.after
-                    && change.path.iter().all(|part| !part.is_empty())
-                    && keys.insert((&change.kind, &change.object, &change.path))
-            })
     }
 }
 

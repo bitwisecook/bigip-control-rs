@@ -496,3 +496,57 @@ A native stage currently requires an atomic or single-effect preview and
 a supplied independent evidence reader. Multi-stage native workflows,
 a live whole-group delta reader and live authenticated DNS transport are
 still open.
+
+## Direct comparison and selected source transport
+
+Shop 1's monitor, TLS profile, pool and listener can be compiled as four
+native stages. The fixture checks that the writable objects are disjoint,
+that the union matches the full workload footprint and that the pool and
+listener preserve their dependencies on the earlier objects. A listener
+policy still depends on bounded native qualification for its apply cycle.
+
+The direct run now reads the admitted CARS contract when a comparison
+reader is configured. Two separately supplied peer views are used in the
+fixture. The mismatched peer blocks settlement after one commit. Repairing
+its observation and reopening the same request accepts a report without a
+second commit or approval. A completed run returns the recorded report even
+when its transition budget is exhausted. This fixture simulates peer state.
+
+The blocking and async SDK expose the reviewed `ConfigSync` delta route.
+The SDK fixture rejected an extra field before a send, lost a reply to the
+exact reviewed push and inspected both peers with one send. Qualification
+requires a complete delta from the selected writer connection. The stock
+tmsh ConfigSync reader currently supplies membership and revision only.
+
+The literal reader requires a changed desired selector for removals and
+records no reachability claim. The Kubernetes reader qualifies the Service
+UID, named port, slice ownership, permitted manager and exact list resource
+version. The HTTP fixture encodes continuations as data on the same origin,
+rejects an unprotected exchange and stops on an expired native cursor.
+`publishNotReadyAddresses` does not supply health by itself. These are
+fixture results for core/v1 Services and discovery/v1 EndpointSlices.
+
+| Check | Result |
+|---|---|
+| `cargo +1.101.0 test --locked --offline -p bigip-orchestrator --test estate_graph --test estate_driver -p bigip-estate --test estate_endpoints -p bigip-control --test estate_pilot --features bigip-control/document-types,bigip-control/ssh` | 58 passed. |
+| `cargo +1.101.0 test --locked --offline -p bigip-control --lib --features document-types,ssh reviewed_group_push_uses_complete_delta_and_inspects_the_same_request` | 1 passed. |
+
+Live Kubernetes evidence, a stock whole-group delta reader, positive
+ConfigSync and full Shop 1 service and publication evidence remain open.
+
+The Consul v1 Health adapter qualifies the default namespace and partition.
+It reads a pinned datacentre and service without a server-side health filter,
+projects stable node and service identity plus registration epoch, and marks
+ACL-filtered results partial even when empty. An older Consul index cannot
+remove membership. Node address fallback requires an explicit selector. The
+endpoint fixtures passed eight cases. Consul and Kubernetes wire handling
+is exercised against injected responses. Live vendor versions are unqualified.
+
+The floating handoff fixture keeps its two public port projections on the
+same authority across a writer change, updates the receiver views, and
+invalidates the selection material. The remote-private fixture uses one
+fenced PostgreSQL writer at both sites. It requires the exact private path
+and return from each consumer before projecting the writer. Wrong return,
+expiry, a changed fencing epoch, and a read-only primary prevent a qualified
+projection. Native application and live validation of these variants remain
+open.

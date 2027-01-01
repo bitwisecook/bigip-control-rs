@@ -394,3 +394,6 @@ mod frontend;
 
 #[path = "host_services.rs"]
 mod host_services;
+
+#[path = "private_path.rs"]
+mod private_path;

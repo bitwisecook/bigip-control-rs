@@ -7,7 +7,10 @@ use bigip_control::{
     Edit,
     application::{
         EstatePreview,
-        native::{DirectHttpsBindings, NativeStage, NativeStageInput, direct_https_document},
+        native::{
+            DirectHttpsBindings, NativeStage, NativeStageInput, direct_https_document,
+            direct_https_stages,
+        },
     },
     estate::{
         Authority, AuthorityKind, Placement, Unit,
@@ -236,6 +239,10 @@ fn preview_requires_both_physical_members_when_only_one_can_be_observed() {
 }
 
 #[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "compares staged and combined lowering with one placement witness"
+)]
 fn shop_one_lowers_through_sdk_placement_and_owns_only_its_native_edits() {
     let definitions = read_stream(
         "workloads.yaml",
@@ -319,6 +326,27 @@ fn shop_one_lowers_through_sdk_placement_and_owns_only_its_native_edits() {
     };
     let footprint = stage.footprint(&declaration, Some(stamp)).unwrap();
     assert_shop_footprint(&stage, &footprint, stamp, &bindings);
+    let mut phases = BTreeMap::new();
+    for phase in direct_https_stages(shop, &bindings).unwrap() {
+        let staged = NativeStage::compile(&NativeStageInput {
+            name: phase.component,
+            slot: "pair",
+            document: &phase.document,
+            definition: shop.digest(),
+            supplies: &phase.supplies,
+            placement: &placement,
+            qualified: &selected,
+            authorities: &authorities,
+        })
+        .unwrap();
+        let mut unit = declaration.clone();
+        unit.name = phase.component.into();
+        phases.insert(
+            phase.component,
+            staged.footprint(&unit, Some(stamp)).unwrap(),
+        );
+    }
+    assert_staged_shop_footprint(&phases, &footprint, stamp, &bindings);
     bindings.address = "203.0.113.41".parse().unwrap();
     let changed = compile(&bindings)
         .footprint(&declaration, Some(stamp))
@@ -328,6 +356,40 @@ fn shop_one_lowers_through_sdk_placement_and_owns_only_its_native_edits() {
     let mut foreign = declaration;
     foreign.owner = "platform".into();
     assert!(stage.footprint(&foreign, Some(stamp)).is_err());
+}
+
+fn assert_staged_shop_footprint(
+    phases: &BTreeMap<&str, Footprint>,
+    combined: &Footprint,
+    stamp: &AuthorityStamp,
+    bindings: &DirectHttpsBindings<'_>,
+) {
+    let mut changes = BTreeSet::new();
+    let mut references = BTreeSet::new();
+    for phase in phases.values() {
+        for object in &phase.changes {
+            assert!(changes.insert(object.clone()));
+        }
+        references.extend(phase.references.iter().cloned());
+    }
+    references.retain(|object| !changes.contains(object));
+    assert_eq!(changes, combined.changes);
+    assert_eq!(references, combined.references);
+    for (consumer, kind, object) in [
+        ("pool", "ltm/monitor/http", bindings.monitor_name),
+        ("listener", "ltm/pool", bindings.pool_name),
+        (
+            "listener",
+            "ltm/profile/client-ssl",
+            bindings.client_ssl_name,
+        ),
+    ] {
+        assert!(phases[consumer].references.contains(&ObjectId::new(
+            &stamp.authority,
+            kind,
+            object
+        )));
+    }
 }
 
 fn assert_shop_footprint(

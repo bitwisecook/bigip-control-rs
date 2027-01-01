@@ -41,6 +41,8 @@ mod estate_allocation;
 mod estate_as3;
 mod estate_native;
 mod estate_preview;
+#[cfg(not(target_family = "wasm"))]
+mod estate_providers;
 #[cfg(unix)]
 mod local_range;
 pub mod model;
@@ -320,8 +322,9 @@ pub mod application {
     /// Native workload documents and their checked device placement.
     pub mod native {
         pub use crate::estate_native::{
-            DirectHttpsBindings, NativeEvidence, NativeExecutor, NativeReceipt, NativeStage,
-            NativeStageInput, ReviewedNativeStage, direct_https_document,
+            DirectHttpsBindings, DirectHttpsStageSource, NativeEvidence, NativeExecutor,
+            NativeReceipt, NativeStage, NativeStageInput, ReviewedNativeStage,
+            direct_https_document, direct_https_stages,
         };
         pub use crate::workload_content::Artefacts;
         pub use crate::workload_placement::{
@@ -388,8 +391,19 @@ pub mod application {
         Scope, Share, Stage, StageIntent, Strategy, TrafficStage,
     };
 }
-#[doc(inline)]
-pub use bigip_orchestrator::estate;
+/// Estate definitions, planning, execution and stock providers.
+pub mod estate {
+    #[doc(inline)]
+    pub use bigip_orchestrator::estate::*;
+
+    /// Native transport-backed estate providers.
+    #[cfg(not(target_family = "wasm"))]
+    pub mod providers {
+        pub use crate::estate_providers::{
+            ConsulHttp, ConsulScope, KubernetesHttp, KubernetesScope,
+        };
+    }
+}
 #[doc(inline)]
 pub use bigip_profiler as profile;
 

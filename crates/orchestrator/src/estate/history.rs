@@ -330,6 +330,7 @@ pub struct RunView {
     pub accepted: u64,
     pub candidate: Option<Digest>,
     pub graph: Option<Digest>,
+    pub contract: Option<Digest>,
     pub settlement: Option<Settlement>,
     pub shared_projections: BTreeSet<Digest>,
     pub shared_protected: bool,
@@ -427,6 +428,7 @@ impl<S: ConditionalStore> History<S> {
             accepted: run.accepted,
             candidate: run.candidate,
             graph: run.graph,
+            contract: run.contract,
             settlement: run.settlement.clone(),
             shared_projections: run.shared_projections.clone(),
             shared_protected: image

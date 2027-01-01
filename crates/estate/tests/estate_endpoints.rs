@@ -7,12 +7,19 @@ use bigip_estate::{
     contracts::{Binding, Disposition, OperationKey, ReadQuestion, ReadRequest, Registry},
     definitions::Digest,
     endpoints::{
-        EndpointSet, Entity, Family, Health, Lifecycle, Limits, Page, Port, Profile, Query,
-        ReadError, Reader, Row, Socket, SourceError, Space, Transport, Visibility, read, register,
+        EndpointSet, Entity, Family, Health, Lifecycle, Limits, LiteralReader, Page, Port, Profile,
+        Query, ReadError, Reader, Row, Socket, SourceError, Space, Transport, Visibility, read,
+        register,
     },
     inventory::{Coverage, Time},
 };
 use serde_json::json;
+
+#[path = "estate_endpoints/consul.rs"]
+mod consul;
+
+#[path = "estate_endpoints/kubernetes.rs"]
+mod kubernetes;
 
 struct Response {
     generation: &'static str,
@@ -31,9 +38,12 @@ impl Reader for Source {
     fn page(
         &mut self,
         question: &ReadQuestion<'_>,
+        selection: &Query,
         query: Digest,
         next: Option<&str>,
+        _: usize,
     ) -> Result<Page, SourceError> {
+        assert_eq!(question.query(), &selection.wire().unwrap());
         self.calls.push(next.map(str::to_owned));
         let reply = self.replies.pop_front().unwrap()?;
         let binding = question.binding();
@@ -117,7 +127,11 @@ fn response(generation: &'static str, rows: Vec<Row>) -> Response {
     }
 }
 
-fn read_with(query: &Query, source: &mut Source, pages: usize) -> Result<EndpointSet, ReadError> {
+fn read_with(
+    query: &Query,
+    source: &mut impl Reader,
+    pages: usize,
+) -> Result<EndpointSet, ReadError> {
     let mut registry = Registry::default();
     register(&mut registry).unwrap();
     let operation = OperationKey {
@@ -300,4 +314,30 @@ fn ec2_replacement_needs_independent_observation_and_stays_within_its_site() {
     let after = read_with(&west_query, &mut source, 1).unwrap();
     assert_eq!(before.members, after.members);
     assert_eq!(source.calls.len(), 5);
+}
+
+#[test]
+fn pinned_literals_supply_exact_members_and_never_report_service_health() {
+    let mut desired = query(Profile::Literal, &[], "east");
+    let one = row(Profile::Literal, "east", 3, "ignored").socket;
+    let two = row(Profile::Literal, "east", 7, "ignored").socket;
+    desired.selector = json!([two, one]);
+    let mut literal = LiteralReader {
+        valid_until: Time(20),
+    };
+    let first = read_with(&desired, &mut literal, 1).unwrap();
+    assert_eq!(first.members.keys().collect::<Vec<_>>(), vec![&one, &two]);
+    assert_eq!(first.coverage, Coverage::Complete);
+    assert!(!first.ready(&desired, Time(12)));
+    desired.required_ready = 0;
+    let first = read_with(&desired, &mut literal, 1).unwrap();
+    assert!(first.ready(&desired, Time(12)));
+    desired.selector = json!([one]);
+    let second = read_with(&desired, &mut literal, 1).unwrap();
+    assert!(!second.permits_removal(&first, None, &desired, Time(12)));
+    desired.selector[0]["port"] = json!(9999);
+    assert!(matches!(
+        read_with(&desired, &mut literal, 1),
+        Err(ReadError::Row)
+    ));
 }

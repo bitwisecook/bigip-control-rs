@@ -3,12 +3,15 @@
 
 //! Bounded endpoint reads through a selected and typed provider binding.
 
+pub mod consul;
+pub mod kubernetes;
+
 use std::{
     collections::{BTreeMap, BTreeSet},
     net::IpAddr,
 };
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use thiserror::Error;
 
@@ -142,7 +145,7 @@ pub fn register(registry: &mut Registry) -> Result<(), ContractError> {
     )
 }
 
-#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
 pub enum Transport {
     Tcp,
     Udp,
@@ -180,7 +183,8 @@ pub struct Entity {
     pub attachment: String,
 }
 
-#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+#[derive(Clone, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct Socket {
     pub space: String,
     pub route_domain: Option<u32>,
@@ -278,16 +282,85 @@ pub enum SourceError {
 /// One bounded source read. Provider callbacks own access, native codecs and
 /// continued-page semantics. No polling starts when a reader is registered.
 pub trait Reader {
-    /// Read one exact selected source page.
+    /// Read one exact selected source page from the authorised typed query.
     ///
     /// # Errors
     /// The provider denied access, timed out or cannot establish coverage.
     fn page(
         &mut self,
         question: &ReadQuestion<'_>,
-        query: Digest,
+        query: &Query,
+        identity: Digest,
         next: Option<&str>,
+        max_rows: usize,
     ) -> Result<Page, SourceError>;
+}
+
+/// Local reader for pinned lists of explicitly scoped sockets. Its selector is
+/// the array of sockets in the workload revision. Reachability is established
+/// by the separate path and service checks.
+#[derive(Clone, Copy, Debug)]
+pub struct LiteralReader {
+    pub valid_until: Time,
+}
+
+impl Reader for LiteralReader {
+    fn page(
+        &mut self,
+        question: &ReadQuestion<'_>,
+        query: &Query,
+        identity: Digest,
+        next: Option<&str>,
+        max_rows: usize,
+    ) -> Result<Page, SourceError> {
+        let binding = question.binding();
+        if query.profile != Profile::Literal || next.is_some() {
+            return Err(SourceError::Unsupported);
+        }
+        let sockets = query
+            .selector
+            .as_array()
+            .filter(|sockets| sockets.len() <= max_rows)
+            .ok_or(SourceError::Unsupported)?;
+        let rows = sockets
+            .iter()
+            .map(|value| literal_row(value, &query.scope))
+            .collect::<Result<_, _>>()?;
+        Ok(Page {
+            source: binding.source.clone(),
+            pin: binding.pin.clone(),
+            scope: binding.scope.clone(),
+            query: identity,
+            generation: identity.to_string(),
+            visibility: Visibility::Complete,
+            valid_until: self.valid_until,
+            next: None,
+            rows,
+        })
+    }
+}
+
+fn literal_row(value: &Value, scope: &BTreeMap<String, String>) -> Result<Row, SourceError> {
+    let socket: Socket =
+        serde_json::from_value(value.clone()).map_err(|_| SourceError::Unsupported)?;
+    let identity = Digest::of("estate.literal-endpoint", &socket)
+        .map_err(|_| SourceError::Unsupported)?
+        .to_string();
+    Ok(Row {
+        entity: Entity {
+            id: identity.clone(),
+            incarnation: "1".into(),
+            attachment: socket.space.clone(),
+        },
+        socket,
+        health: Health::Unknown,
+        lifecycle: Lifecycle::Serving,
+        site: scope.get("site").cloned(),
+        zone: None,
+        priority: None,
+        weight: None,
+        evidence: identity,
+    })
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -384,7 +457,13 @@ pub fn read(
     let mut complete = true;
     let mut rows = 0usize;
     for _ in 0..limits.pages {
-        let page = source.page(question, identity, next.as_deref())?;
+        let page = source.page(
+            question,
+            query,
+            identity,
+            next.as_deref(),
+            limits.rows - rows,
+        )?;
         if page.query != identity
             || page.scope != binding.scope
             || page.source != binding.source
@@ -463,6 +542,9 @@ impl EndpointSet {
     ) -> bool {
         self.query == prior.query
             && self.source == prior.source
+            && self.generation != prior.generation
+            && (query.profile != Profile::Consul
+                || later_index(&self.generation, &prior.generation))
             && self.ready(query, now)
             && (query.profile != Profile::Ec2
                 || independent.is_some_and(|second| {
@@ -473,6 +555,10 @@ impl EndpointSet {
                         && self.members.keys().eq(second.members.keys())
                 }))
     }
+}
+
+fn later_index(current: &str, previous: &str) -> bool {
+    matches!((current.parse::<u64>(), previous.parse::<u64>()), (Ok(current), Ok(previous)) if current > previous)
 }
 
 fn add_row(

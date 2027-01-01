@@ -12,10 +12,11 @@ use bigip_application::native::{Document, Workload};
 use bigip_object::ObjectId;
 use bigip_orchestrator::estate::{
     Placement,
-    consistency::Facet,
+    consistency::{Contract, Facet},
     definitions::Digest,
     graph::{Class as UnitClass, Declaration, Footprint, Target, Unsupported},
     qualification::{AuthorityStamp, Qualified},
+    session::Comparison,
 };
 use bigip_planner::Edit;
 use serde_json::Value;
@@ -223,6 +224,81 @@ pub fn direct_https_document(
     definition: &bigip_orchestrator::estate::definitions::Document,
     bindings: &DirectHttpsBindings<'_>,
 ) -> Result<(String, BTreeMap<String, Value>), Problem> {
+    let (native, supplies) = direct_https_material(definition, bindings)?;
+    let document = serde_json::to_string(&native)
+        .map_err(|_| invalid("the native workload could not be encoded"))?;
+    Ok((document, supplies))
+}
+
+/// One native stage's source document and its resolved inputs.
+#[derive(Debug)]
+pub struct DirectHttpsStageSource {
+    pub component: &'static str,
+    pub document: String,
+    pub supplies: BTreeMap<String, Value>,
+}
+
+/// Lower a direct HTTPS workload into stages whose managed objects are
+/// disjoint. The graph derives the monitor-to-pool and pool/TLS-to-listener
+/// dependencies from native references. A stage that changes a policy may
+/// still require multiple bounded native effects when it is qualified.
+///
+/// # Errors
+/// Invalid input or a workload outside the direct HTTPS representation.
+pub fn direct_https_stages(
+    definition: &bigip_orchestrator::estate::definitions::Document,
+    bindings: &DirectHttpsBindings<'_>,
+) -> Result<Vec<DirectHttpsStageSource>, Problem> {
+    let (native, supplies) = direct_https_material(definition, bindings)?;
+    let components = &native["components"];
+    [
+        ("monitor", &[][..], &[][..]),
+        ("tls", &["certificate", "private-key"][..], &[][..]),
+        ("pool", &[][..], &["monitor"][..]),
+        ("listener", &["http", "waf"][..], &["pool", "tls"][..]),
+    ]
+    .into_iter()
+    .map(|(component, imports, predecessors)| {
+        let mut stage = serde_json::Map::new();
+        stage.insert(component.into(), components[component].clone());
+        stage.extend(
+            imports
+                .iter()
+                .map(|&name| (name.into(), components[name].clone())),
+        );
+        stage.extend(predecessors.iter().map(|&name| {
+            let object = &components[name];
+            (
+                name.into(),
+                serde_json::json!({
+                    "kind": object["kind"], "name": object["name"], "management": "borrowed",
+                }),
+            )
+        }));
+        let document = serde_json::json!({
+            "version": native["version"],
+            "application": native["application"],
+            "owner": native["owner"],
+            "components": stage,
+        });
+        Ok(DirectHttpsStageSource {
+            component,
+            document: serde_json::to_string(&document)
+                .map_err(|_| invalid("the native stage could not be encoded"))?,
+            supplies: if component == "listener" {
+                supplies.clone()
+            } else {
+                BTreeMap::new()
+            },
+        })
+    })
+    .collect()
+}
+
+fn direct_https_material(
+    definition: &bigip_orchestrator::estate::definitions::Document,
+    bindings: &DirectHttpsBindings<'_>,
+) -> Result<(Value, BTreeMap<String, Value>), Problem> {
     let value = definition.value();
     let spec = &value["spec"];
     if definition.role() != bigip_orchestrator::estate::definitions::DocumentRole::Definition
@@ -256,14 +332,12 @@ pub fn direct_https_document(
     let members = direct_members(&backend["endpoints"], partition, health)?;
     let port = service_port(&listener["port"])?;
     let native = direct_https_components(value, bindings, (host, path, status), &members);
-    let document = serde_json::to_string(&native)
-        .map_err(|_| invalid("the native workload could not be encoded"))?;
     let supplies = [(
         "listener-destination".into(),
         format!("{partition}/{}:{port}", bindings.address).into(),
     )]
     .into();
-    Ok((document, supplies))
+    Ok((native, supplies))
 }
 
 fn only(map: &Value) -> Result<&Value, Problem> {
@@ -492,6 +566,20 @@ pub trait NativeEvidence {
         workload: &Workload,
         status: &crate::blocking::RunStatus,
     ) -> Result<NativeReceipt, crate::Error>;
+
+    /// Collect the final independent comparison when a scoped reader is
+    /// configured for this contract.
+    ///
+    /// # Errors
+    /// The comparison sources could not be established or read.
+    fn comparison(
+        &mut self,
+        _call: &crate::Call,
+        _run: Digest,
+        _contract: &Contract,
+    ) -> Result<Option<Comparison>, crate::Error> {
+        Ok(None)
+    }
 }
 
 /// Successful native readback, scoped by exact physical member incarnation.
@@ -613,6 +701,15 @@ impl<E: NativeEvidence> bigip_orchestrator::estate::session::Executor for Native
         let run = self.adaptor.run_for_request(&attempt.id.to_string())?;
         let status = run.inspect_attempt(call)?;
         native_result(&mut self.evidence, review, work, attempt, &status, call)
+    }
+
+    fn comparison(
+        &mut self,
+        call: &crate::Call,
+        run: Digest,
+        contract: &Contract,
+    ) -> Result<Option<Comparison>, crate::Error> {
+        self.evidence.comparison(call, run, contract)
     }
 }
 

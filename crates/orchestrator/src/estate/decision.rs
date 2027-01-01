@@ -102,6 +102,16 @@ pub fn decide(run: &RunView, limits: &Limits) -> Decision {
         action,
         eligible,
     };
+    if let Some(settlement) = &run.settlement {
+        return choice(
+            State::Succeeded {
+                accepted: run.accepted,
+                report: settlement.report,
+            },
+            None,
+            Vec::new(),
+        );
+    }
     if limits.transitions_left == 0 || limits.now >= limits.deadline {
         return choice(State::Budget, None, Vec::new());
     }
@@ -139,16 +149,6 @@ pub fn decide(run: &RunView, limits: &Limits) -> Decision {
             | Progress::Outstanding { .. }
             | Progress::Succeeded { .. } => {}
         }
-    }
-    if let Some(settlement) = &run.settlement {
-        return choice(
-            State::Succeeded {
-                accepted: run.accepted,
-                report: settlement.report,
-            },
-            None,
-            Vec::new(),
-        );
     }
     if !run.current_head {
         return choice(State::Superseded, None, Vec::new());

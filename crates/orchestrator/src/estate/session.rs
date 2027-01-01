@@ -6,11 +6,11 @@
 use std::collections::BTreeSet;
 
 use bigip_call::Call;
-use bigip_estate::definitions::Digest;
+use bigip_estate::{definitions::Digest, inventory::Time};
 use thiserror::Error;
 
 use super::{
-    consistency::Contract,
+    consistency::{Contract, Cut, Reading},
     decision::{self, Action, BoundValues, Candidate, Decision, Limits},
     graph::Graph,
     history::{
@@ -94,6 +94,29 @@ pub trait Executor {
         attempt: &Attempt,
         task: Option<Digest>,
     ) -> Result<Event, bigip_call::Error>;
+
+    /// Collect the independent final readings from the authorised sources in
+    /// the contract. The SDK performs the comparison and conditional settlement.
+    /// A runtime without a configured reader can leave settlement to the host.
+    ///
+    /// # Errors
+    /// A read was denied, interrupted, or cannot establish the comparison cut.
+    fn comparison(
+        &mut self,
+        _call: &Call,
+        _run: Digest,
+        _contract: &Contract,
+    ) -> Result<Option<Comparison>, bigip_call::Error> {
+        Ok(None)
+    }
+}
+
+/// Scoped observations for the final CARS cut. A receipt that merely reports
+/// a successful write cannot substitute for these independent readings.
+#[derive(Debug)]
+pub struct Comparison {
+    pub cut: Cut,
+    pub readings: Vec<Reading>,
 }
 
 /// A caller's expected checkpoint in one authorised run.
@@ -470,7 +493,7 @@ impl<S: ConditionalStore, A: Authorizer> Session<S, A> {
         let transition = Digest::of("estate.session-settle", &(cursor.run, &request.cut))
             .map_err(|_| HistoryError::Image)?;
         let request = SettlementRequest {
-            now: bigip_estate::inventory::Time(self.authorizer.now()),
+            now: Time(self.authorizer.now()),
             ..request.clone()
         };
         self.history.settle(cursor.version, transition, &request)?;
@@ -549,27 +572,51 @@ impl<S: ConditionalStore, A: Authorizer> Session<S, A> {
         } else if view.candidate != Some(exact) {
             return Err(HistoryError::Conflict.into());
         }
-        self.continue_deployment(cursor, limits, external_calls, call, executor)
+        self.continue_with(
+            cursor,
+            limits,
+            external_calls,
+            call,
+            executor,
+            Some(plan.contract),
+        )
     }
 
     /// Drive an admitted direct run until one bounded stop condition. This
     /// uses the same release, claim, dispatch and inspection as controlled
-    /// calls. A newly pending effect returns before another poll.
+    /// calls. A newly pending effect returns before another poll. Call
+    /// [`Self::settle`] with observations when the result requests settlement.
     ///
     /// # Errors
     /// Access denied, controlled mode, stale checkpoint or an unresolved
     /// operation. The caller can reopen the committed cursor after any error.
     pub fn continue_deployment(
         &mut self,
+        cursor: Cursor,
+        limits: Limits,
+        external_calls: usize,
+        call: &Call,
+        executor: &mut impl Executor,
+    ) -> Result<DirectResult, SessionError> {
+        self.continue_with(cursor, limits, external_calls, call, executor, None)
+    }
+
+    fn continue_with(
+        &mut self,
         mut cursor: Cursor,
         mut limits: Limits,
         mut external_calls: usize,
         call: &Call,
         executor: &mut impl Executor,
+        contract: Option<&Contract>,
     ) -> Result<DirectResult, SessionError> {
         self.authorize(Access::Advance(cursor.run))?;
-        if self.read(cursor)?.mode != DriverMode::Direct {
+        let admitted = self.read(cursor)?;
+        if admitted.mode != DriverMode::Direct {
             return Err(SessionError::Action);
+        }
+        if contract.is_some_and(|contract| admitted.contract != Some(contract.digest())) {
+            return Err(HistoryError::Conflict.into());
         }
         loop {
             let decision = self.advance(cursor, &limits)?;
@@ -628,6 +675,29 @@ impl<S: ConditionalStore, A: Authorizer> Session<S, A> {
                     let mut decision = decision;
                     decision.action = None;
                     decision.state = decision::State::Budget;
+                    return Ok(DirectResult { cursor, decision });
+                }
+                Some(Action::Settle)
+                    if let Some(contract) = contract
+                        && external_calls > 0 =>
+                {
+                    self.authorize(Access::Read(cursor.run))?;
+                    call.check().map_err(bigip_call::Error::from)?;
+                    let Some(comparison) = executor.comparison(call, cursor.run, contract)? else {
+                        return Ok(DirectResult { cursor, decision });
+                    };
+                    cursor = self.settle(
+                        cursor,
+                        &SettlementRequest {
+                            run: cursor.run,
+                            contract,
+                            cut: comparison.cut,
+                            readings: &comparison.readings,
+                            facts: &limits.facts,
+                            now: Time(self.authorizer.now()),
+                        },
+                    )?;
+                    let decision = self.advance(cursor, &limits)?;
                     return Ok(DirectResult { cursor, decision });
                 }
                 Some(Action::Settle) | None => return Ok(DirectResult { cursor, decision }),

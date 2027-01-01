@@ -211,6 +211,33 @@ impl Estate {
         .await
     }
 
+    /// Apply or resume the fully reviewed `ConfigSync` delta.
+    ///
+    /// # Errors
+    /// As [`blocking::Estate::apply_reviewed_config_sync`].
+    pub async fn apply_reviewed_config_sync(
+        &self,
+        call: &Call,
+        request_id: &str,
+        intent: &crate::baseline::ha::GroupSync,
+        approved: &crate::baseline::ha::Delta,
+    ) -> Result<bigip_execution::config_sync::Record, Error> {
+        if self.adaptor.0.has_caller_sources() {
+            return self
+                .inner
+                .apply_reviewed_config_sync(call, request_id, intent, approved);
+        }
+        let (estate, call, request_id, intent, approved) = (
+            self.inner.clone(),
+            call.clone(),
+            request_id.to_owned(),
+            intent.clone(),
+            approved.clone(),
+        );
+        pool::run(move || estate.apply_reviewed_config_sync(&call, &request_id, &intent, &approved))
+            .await
+    }
+
     /// Reads the durable execution record for a `ConfigSync` request.
     ///
     /// # Errors

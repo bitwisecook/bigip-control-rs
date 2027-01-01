@@ -9,9 +9,11 @@ use bigip_control::{
     blocking::{Adaptor, Providers, RunStatus},
     driver::rest::RestDriver,
     estate::{
-        decision::{Action, Limits, State},
-        history::{Accept, ConditionalStore, History, StorageError},
-        session::{Access, Approval, Authorizer, DirectPlan, Session},
+        consistency::{Contract, Cut, Member, Reading},
+        decision::{Limits, State},
+        history::{Accept, ConditionalStore, History, HistoryError, StorageError},
+        inventory::{Coverage, Time},
+        session::{Access, Approval, Authorizer, Comparison, DirectPlan, Session, SessionError},
     },
     transport::Connection,
 };
@@ -54,7 +56,10 @@ impl Authorizer for Owner {
     }
 }
 
-struct PairEvidence;
+struct PairEvidence {
+    peers: BTreeMap<String, Fixture>,
+    desired: Digest,
+}
 
 impl NativeEvidence for PairEvidence {
     fn current(
@@ -91,6 +96,41 @@ impl NativeEvidence for PairEvidence {
                 .collect(),
             outputs: BTreeMap::new(),
         })
+    }
+
+    fn comparison(
+        &mut self,
+        _: &Call,
+        _: Digest,
+        contract: &Contract,
+    ) -> Result<Option<Comparison>, Error> {
+        let cut = Cut {
+            graph: contract.graph(),
+            accepted: self.desired,
+            fence: digest("fixture-pair-observation"),
+            opened: Time(100),
+            closed: Time(100),
+        };
+        let readings = contract
+            .obligations()
+            .map(|key| {
+                let Member::Physical { identity, .. } = &key.subject.member else {
+                    panic!("expected a physical appliance");
+                };
+                let pool = self.peers[identity].state().pools["/P/shop"].mode.clone();
+                Reading {
+                    key: key.clone(),
+                    cut: cut.fence,
+                    source: "fixture-peer-state".into(),
+                    evidence: format!("fixture:{key:?}"),
+                    observed: Time(100),
+                    current_until: Time(110),
+                    coverage: Coverage::Complete,
+                    value: json!({"pool": pool}),
+                }
+            })
+            .collect();
+        Ok(Some(Comparison { cut, readings }))
     }
 }
 
@@ -164,6 +204,10 @@ fn preview(
 }
 
 #[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "exercise approval, native submission, CARS refusal and settlement in order"
+)]
 fn direct_session_uses_the_reviewed_native_path_only_after_approval() {
     let selected = selected_pair();
     let stamp = &selected.proposal().selected["pair"];
@@ -201,7 +245,24 @@ fn direct_session_uses_the_reviewed_native_path_only_after_approval() {
     let review =
         ReviewedNativeStage::preview(stage, &adaptor.device("east-edge").unwrap(), &call).unwrap();
     let compiled = preview(&review, &selected);
-    let mut executor = NativeExecutor::open(adaptor, PairEvidence);
+    let receiving_peer = Fixture::with_pool("/P/shop", &[]);
+    receiving_peer
+        .state()
+        .pools
+        .get_mut("/P/shop")
+        .unwrap()
+        .mode = "ratio-member".into();
+    let mut executor = NativeExecutor::open(
+        adaptor,
+        PairEvidence {
+            peers: [
+                ("vm-a".into(), fixture.clone()),
+                ("vm-b".into(), receiving_peer.clone()),
+            ]
+            .into(),
+            desired: selected.proposal().assignment,
+        },
+    );
     executor
         .register(compiled.graph(), "origin-pool", review)
         .unwrap();
@@ -241,16 +302,63 @@ fn direct_session_uses_the_reviewed_native_path_only_after_approval() {
     assert_eq!(first.decision.state, State::NeedsApproval);
     assert!(!fixture.state().pools.contains_key("/P/shop"));
     assert_eq!(fixture.state().commits, 0);
-    let done = session
-        .plan_and_deploy(&plan, limits, 2, &call, &mut executor, |candidate| {
+    let mismatched = session.plan_and_deploy(
+        &plan,
+        limits.clone(),
+        3,
+        &call,
+        &mut executor,
+        |candidate| {
             assert_eq!(Some(candidate), first.decision.candidate);
             Approval::Granted {
                 evidence: digest("pool-approval"),
                 valid_until: 110,
             }
+        },
+    );
+    assert!(matches!(
+        mismatched,
+        Err(SessionError::History(HistoryError::Ineligible))
+    ));
+    assert!(
+        session
+            .inspect(first.cursor.run)
+            .unwrap()
+            .settlement
+            .is_none()
+    );
+    assert_eq!(fixture.state().commits, 1);
+    receiving_peer
+        .state()
+        .pools
+        .get_mut("/P/shop")
+        .unwrap()
+        .mode = "round-robin".into();
+    let done = session
+        .plan_and_deploy(&plan, limits.clone(), 1, &call, &mut executor, |_| {
+            panic!("the approved run already committed its effect");
         })
         .unwrap();
-    assert_eq!(done.decision.action, Some(Action::Settle));
+    let State::Succeeded { report, .. } = done.decision.state else {
+        panic!("expected a settled configuration report");
+    };
+    assert_eq!(
+        session
+            .inspect(done.cursor.run)
+            .unwrap()
+            .settlement
+            .unwrap()
+            .report,
+        report
+    );
+    let exhausted = Limits {
+        transitions_left: 0,
+        ..limits
+    };
+    assert_eq!(
+        session.advance(done.cursor, &exhausted).unwrap().state,
+        done.decision.state
+    );
     assert_eq!(fixture.state().pools["/P/shop"].mode, "round-robin");
     assert_eq!(fixture.state().commits, 1);
 }

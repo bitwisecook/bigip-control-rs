@@ -7,11 +7,14 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_estate::{
     definitions::{Digest, Document, DocumentRole},
+    inventory::Time,
     placement::qualification::{AuthorityStamp, MemberIdentity, Population, Qualified},
 };
 use serde::Serialize;
 use serde_json::Value;
 use thiserror::Error;
+
+use super::private_path::{Backend, Verified};
 
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
 pub enum ListenerKind {
@@ -60,6 +63,8 @@ pub struct Listener {
     /// Portable service behaviour for the terminating leg of this listener.
     /// Transport-only ingress uses the separately qualified handoff joins.
     pub service_intent: Option<Value>,
+    /// A single deployment-wide writer and its exact path from this listener.
+    pub private_backend: Option<Backend>,
     pub redirect: Option<String>,
 }
 
@@ -127,6 +132,9 @@ struct Inputs<'a> {
     roles: BTreeMap<&'a str, BTreeMap<&'a str, Vec<&'a AuthorityStamp>>>,
     estate: &'a Value,
     workload: &'a Value,
+    assignment: Digest,
+    population: Digest,
+    private_paths: Option<(&'a BTreeMap<String, Verified>, Time)>,
 }
 
 impl Projection {
@@ -143,7 +151,44 @@ impl Projection {
         population: &Population,
         selected: &Qualified,
     ) -> Result<Self, ProjectionError> {
-        let inputs = Inputs::check(estate, workload, assignment, population, selected)?;
+        Self::render_bound(estate, workload, assignment, population, selected, None)
+    }
+
+    /// Render listeners whose deployment-wide private writer and path from
+    /// each site have already been independently qualified. Missing or stale
+    /// path evidence holds that projection.
+    ///
+    /// # Errors
+    /// The problem of [`Self::render`] or an unverified private backend.
+    pub fn render_with_private_paths(
+        estate: &Document,
+        workload: &Document,
+        assignment: &Document,
+        population: &Population,
+        selected: &Qualified,
+        proofs: &BTreeMap<String, Verified>,
+        now: Time,
+    ) -> Result<Self, ProjectionError> {
+        Self::render_bound(
+            estate,
+            workload,
+            assignment,
+            population,
+            selected,
+            Some((proofs, now)),
+        )
+    }
+
+    fn render_bound(
+        estate: &Document,
+        workload: &Document,
+        assignment: &Document,
+        population: &Population,
+        selected: &Qualified,
+        private_paths: Option<(&BTreeMap<String, Verified>, Time)>,
+    ) -> Result<Self, ProjectionError> {
+        let mut inputs = Inputs::check(estate, workload, assignment, population, selected)?;
+        inputs.private_paths = private_paths;
         let publication = match inputs.estate["publication"]["mode"].as_str() {
             Some("external-a") => PublicationRoute::External,
             Some("gtm-wide-ip-a") => PublicationRoute::BigIpDns,
@@ -273,6 +318,9 @@ impl<'a> Inputs<'a> {
             roles,
             estate,
             workload,
+            assignment: assignment.digest(),
+            population: population.identity,
+            private_paths: None,
         })
     }
 
@@ -298,6 +346,7 @@ struct Intent<'a> {
     address: &'a str,
     source: &'a str,
     private: bool,
+    remote_backend: Option<(&'a str, Digest)>,
     allow_from: BTreeSet<&'a str>,
     certificates: BTreeSet<&'a str>,
     raw: &'a Value,
@@ -375,11 +424,57 @@ fn intent<'a>(
         address,
         source,
         private,
+        remote_backend: remote_backend(inputs, raw, private, name)?,
         allow_from,
         certificates,
         raw,
         redirect,
     })
+}
+
+/// The backend definition identity used to bind directory and path evidence.
+///
+/// # Errors
+/// Unknown backend, different document role or invalid canonical material.
+pub fn backend_identity(workload: &Document, name: &str) -> Result<Digest, ProjectionError> {
+    if workload.role() != DocumentRole::Definition || workload.value()["kind"] != "workload" {
+        return Err(ProjectionError::Pin);
+    }
+    let backend = workload.value()["spec"]["backends"]
+        .get(name)
+        .ok_or_else(|| ProjectionError::Target(name.into()))?;
+    backend_material(backend)
+}
+
+fn backend_material(backend: &Value) -> Result<Digest, ProjectionError> {
+    Digest::of("estate.backend-definition", backend).map_err(|_| ProjectionError::Encoding)
+}
+
+fn remote_backend<'a>(
+    inputs: &Inputs<'a>,
+    listener: &'a Value,
+    private: bool,
+    listener_name: &str,
+) -> Result<Option<(&'a str, Digest)>, ProjectionError> {
+    let Some(name) = listener["forward"].as_str() else {
+        return Ok(None);
+    };
+    let backend = &inputs.workload["backends"][name];
+    if backend["remotePath"] != "verified-private-only" {
+        return Ok(None);
+    }
+    if !private
+        || listener["tls"] != "passthrough"
+        || backend["cardinalityScope"] != "per-deployment"
+        || backend["dataOwnership"] != "single-fenced-writer"
+        || backend["health"]["minimum"] != 1
+        || backend["health"]["maximum"] != 1
+        || backend["health"]["require"] != "fenced-writer"
+        || backend["port"] != listener["port"]
+    {
+        return Err(ProjectionError::Listener(listener_name.into()));
+    }
+    backend_material(backend).map(|material| Some((name, material)))
 }
 
 fn distribute(
@@ -412,7 +507,7 @@ fn distribute(
         name: intent.address.into(),
         source: intent.source.into(),
     };
-    let mut placed = vec![listener(
+    let mut edge = listener(
         intent,
         site,
         primary,
@@ -420,7 +515,24 @@ fn distribute(
         address,
         &intent.allow_from,
         !handoff,
-    )];
+    );
+    if let Some((name, backend)) = intent.remote_backend {
+        let resolved = inputs
+            .private_paths
+            .and_then(|(proofs, now)| {
+                proofs.get(name)?.for_listener(
+                    inputs.assignment,
+                    inputs.population,
+                    backend,
+                    site,
+                    primary,
+                    now,
+                )
+            })
+            .ok_or_else(|| ProjectionError::Target(format!("{site}/{name}/private-path")))?;
+        edge.private_backend = Some(resolved.clone());
+    }
+    let mut placed = vec![edge];
     if handoff {
         let next = path
             .get(1)
@@ -491,6 +603,7 @@ fn listener(
         allow_from: sources.iter().map(|name| (*name).into()).collect(),
         certificates,
         service_intent: terminates.then(|| intent.raw.clone()),
+        private_backend: None,
         redirect: intent.redirect.filter(|_| terminates).map(str::to_owned),
     }
 }
