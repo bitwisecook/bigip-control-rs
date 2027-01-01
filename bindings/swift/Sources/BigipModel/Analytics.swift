@@ -519,7 +519,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.AfmSweeperScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -673,7 +673,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.ApmApiProtectionScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
     }
 
@@ -1034,7 +1034,7 @@ extension Analytics {
         public var multiLeveledReport:
             BigipModel.Analytics.ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport?
         {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -1633,7 +1633,7 @@ extension Analytics {
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.ApplicationSecurityNetworkScheduledReportMultiLeveledReport?
         {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -2086,7 +2086,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.ApplicationSecurityScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -2479,7 +2479,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.AsmBypassScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -2868,7 +2868,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.AsmCpuScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -3553,7 +3553,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.AsmMemoryScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -4292,7 +4292,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.AsmViolationScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -5431,7 +5431,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.CpuScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -5981,12 +5981,12 @@ extension Analytics {
 
         /// email-addresses.
         public var emailAddresses: BigipModel.Analytics.DeviceTrafficScheduledReportEmailAddresses? {
-            get throws(BigipErrors.BigipError) { try _blocks("email-addresses").first }
+            get throws(BigipErrors.BigipError) { try _block("email-addresses") }
         }
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.DeviceTrafficScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -6436,7 +6436,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.DiskInfoScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -7266,12 +7266,12 @@ extension Analytics {
 
         /// email-addresses.
         public var emailAddresses: BigipModel.Analytics.DnsProtocolScheduledReportEmailAddresses? {
-            get throws(BigipErrors.BigipError) { try _blocks("email-addresses").first }
+            get throws(BigipErrors.BigipError) { try _block("email-addresses") }
         }
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.DnsProtocolScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -8021,7 +8021,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.DnsScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -8498,7 +8498,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.DosL3ScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -10238,12 +10238,12 @@ extension Analytics {
 
         /// email-addresses.
         public var emailAddresses: BigipModel.Analytics.FwNatScheduledReportEmailAddresses? {
-            get throws(BigipErrors.BigipError) { try _blocks("email-addresses").first }
+            get throws(BigipErrors.BigipError) { try _block("email-addresses") }
         }
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.FwNatScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -11332,7 +11332,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.HttpScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -11749,7 +11749,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.IpIntelligenceScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -12160,7 +12160,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.IpLayerScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -12575,7 +12575,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.LsnPoolScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -13214,7 +13214,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.MemoryScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -13771,7 +13771,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.NetworkScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -14285,7 +14285,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.PemScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -14694,7 +14694,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.PoolTrafficScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -15194,7 +15194,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.ProcCpuScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -16061,7 +16061,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.ProtocolSecurityHttpScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -16466,7 +16466,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.ProtocolSecurityScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -17356,7 +17356,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.SipDosScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -17809,7 +17809,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.SipScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -18219,14 +18219,14 @@ extension Analytics {
 
         /// email-addresses.
         public var emailAddresses: BigipModel.Analytics.SslOrchestratorServiceVirtualScheduledReportEmailAddresses? {
-            get throws(BigipErrors.BigipError) { try _blocks("email-addresses").first }
+            get throws(BigipErrors.BigipError) { try _block("email-addresses") }
         }
 
         /// multi-leveled-report.
         public var multiLeveledReport:
             BigipModel.Analytics.SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport?
         {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -18766,7 +18766,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.SslOrchestratorScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -19179,7 +19179,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.SwgBlockedScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -19592,7 +19592,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.SwgScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -20316,7 +20316,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.TcpAnalyticsScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -20765,7 +20765,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.TcpScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -21445,7 +21445,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.TrafficClassificationScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -21878,7 +21878,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.UdpScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -22506,7 +22506,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.VcmpScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.
@@ -22933,7 +22933,7 @@ extension Analytics {
 
         /// multi-leveled-report.
         public var multiLeveledReport: BigipModel.Analytics.VirtualScheduledReportMultiLeveledReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("multi-leveled-report").first }
+            get throws(BigipErrors.BigipError) { try _block("multi-leveled-report") }
         }
 
         /// The words of `frequency`.

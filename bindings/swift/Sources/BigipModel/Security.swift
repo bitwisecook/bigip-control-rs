@@ -633,27 +633,27 @@ extension Security {
 
         /// acl-rules.
         public var aclRules: BigipModel.Security.AnalyticsSettingsAclRules? {
-            get throws(BigipErrors.BigipError) { try _blocks("acl-rules").first }
+            get throws(BigipErrors.BigipError) { try _block("acl-rules") }
         }
 
         /// dns.
         public var dns: BigipModel.Security.AnalyticsSettingsDns? {
-            get throws(BigipErrors.BigipError) { try _blocks("dns").first }
+            get throws(BigipErrors.BigipError) { try _block("dns") }
         }
 
         /// dos-l2-l4.
         public var dosL2L4: BigipModel.Security.AnalyticsSettingsDosL2L4? {
-            get throws(BigipErrors.BigipError) { try _blocks("dos-l2-l4").first }
+            get throws(BigipErrors.BigipError) { try _block("dos-l2-l4") }
         }
 
         /// l3-l4-errors.
         public var l3L4Errors: BigipModel.Security.AnalyticsSettingsL3L4Errors? {
-            get throws(BigipErrors.BigipError) { try _blocks("l3-l4-errors").first }
+            get throws(BigipErrors.BigipError) { try _block("l3-l4-errors") }
         }
 
         /// stale-rules.
         public var staleRules: BigipModel.Security.AnalyticsSettingsStaleRules? {
-            get throws(BigipErrors.BigipError) { try _blocks("stale-rules").first }
+            get throws(BigipErrors.BigipError) { try _block("stale-rules") }
         }
     }
 
@@ -1095,32 +1095,32 @@ extension Security {
 
         /// auto-transactions.
         public var autoTransactions: BigipModel.Security.AntiFraudProfileAutoTransactions? {
-            get throws(BigipErrors.BigipError) { try _blocks("auto-transactions").first }
+            get throws(BigipErrors.BigipError) { try _block("auto-transactions") }
         }
 
         /// blocking-page.
         public var blockingPage: BigipModel.Security.AntiFraudProfileBlockingPage? {
-            get throws(BigipErrors.BigipError) { try _blocks("blocking-page").first }
+            get throws(BigipErrors.BigipError) { try _block("blocking-page") }
         }
 
         /// cookies.
         public var cookies: BigipModel.Security.AntiFraudProfileCookies? {
-            get throws(BigipErrors.BigipError) { try _blocks("cookies").first }
+            get throws(BigipErrors.BigipError) { try _block("cookies") }
         }
 
         /// debug.
         public var debug: BigipModel.Security.AntiFraudProfileDebug? {
-            get throws(BigipErrors.BigipError) { try _blocks("debug").first }
+            get throws(BigipErrors.BigipError) { try _block("debug") }
         }
 
         /// fingerprint.
         public var fingerprint: BigipModel.Security.AntiFraudProfileFingerprint? {
-            get throws(BigipErrors.BigipError) { try _blocks("fingerprint").first }
+            get throws(BigipErrors.BigipError) { try _block("fingerprint") }
         }
 
         /// forensic.
         public var forensic: BigipModel.Security.AntiFraudProfileForensic? {
-            get throws(BigipErrors.BigipError) { try _blocks("forensic").first }
+            get throws(BigipErrors.BigipError) { try _block("forensic") }
         }
 
         /// inject-main-javascript.
@@ -1130,22 +1130,22 @@ extension Security {
 
         /// malware.
         public var malware: BigipModel.Security.AntiFraudProfileMalware? {
-            get throws(BigipErrors.BigipError) { try _blocks("malware").first }
+            get throws(BigipErrors.BigipError) { try _block("malware") }
         }
 
         /// mobilesafe.
         public var mobilesafe: BigipModel.Security.AntiFraudProfileMobilesafe? {
-            get throws(BigipErrors.BigipError) { try _blocks("mobilesafe").first }
+            get throws(BigipErrors.BigipError) { try _block("mobilesafe") }
         }
 
         /// phishing.
         public var phishing: BigipModel.Security.AntiFraudProfilePhishing? {
-            get throws(BigipErrors.BigipError) { try _blocks("phishing").first }
+            get throws(BigipErrors.BigipError) { try _block("phishing") }
         }
 
         /// rules.
         public var rules: BigipModel.Security.AntiFraudProfileRules? {
-            get throws(BigipErrors.BigipError) { try _blocks("rules").first }
+            get throws(BigipErrors.BigipError) { try _block("rules") }
         }
 
         /// urls.
@@ -1155,7 +1155,7 @@ extension Security {
 
         /// app-layer-encryption.
         public var appLayerEncryption: BigipModel.Security.AntiFraudProfileAppLayerEncryption? {
-            get throws(BigipErrors.BigipError) { try _blocks("app-layer-encryption").first }
+            get throws(BigipErrors.BigipError) { try _block("app-layer-encryption") }
         }
 
         /// The words of `trigger-irule`.
@@ -1282,7 +1282,7 @@ extension Security {
 
         /// strong-integrity.
         public var strongIntegrity: BigipModel.Security.AntiFraudProfileAutoTransactionsStrongIntegrity? {
-            get throws(BigipErrors.BigipError) { try _blocks("strong-integrity").first }
+            get throws(BigipErrors.BigipError) { try _block("strong-integrity") }
         }
     }
 
@@ -1560,7 +1560,7 @@ extension Security {
 
         /// base-domain.
         public var baseDomain: BigipModel.Security.AntiFraudProfileCookiesBaseDomain? {
-            get throws(BigipErrors.BigipError) { try _blocks("base-domain").first }
+            get throws(BigipErrors.BigipError) { try _block("base-domain") }
         }
 
         /// The words of `secure-mode`.
@@ -1641,12 +1641,12 @@ extension Security {
 
         /// console-log.
         public var consoleLog: BigipModel.Security.AntiFraudProfileDebugConsoleLog? {
-            get throws(BigipErrors.BigipError) { try _blocks("console-log").first }
+            get throws(BigipErrors.BigipError) { try _block("console-log") }
         }
 
         /// send-alert.
         public var sendAlert: BigipModel.Security.AntiFraudProfileDebugSendAlert? {
-            get throws(BigipErrors.BigipError) { try _blocks("send-alert").first }
+            get throws(BigipErrors.BigipError) { try _block("send-alert") }
         }
     }
 
@@ -1937,12 +1937,12 @@ extension Security {
 
         /// removed-scripts.
         public var removedScripts: BigipModel.Security.AntiFraudProfileMalwareRemovedScripts? {
-            get throws(BigipErrors.BigipError) { try _blocks("removed-scripts").first }
+            get throws(BigipErrors.BigipError) { try _block("removed-scripts") }
         }
 
         /// web-rootkit.
         public var webRootkit: BigipModel.Security.AntiFraudProfileMalwareWebRootkit? {
-            get throws(BigipErrors.BigipError) { try _blocks("web-rootkit").first }
+            get throws(BigipErrors.BigipError) { try _block("web-rootkit") }
         }
     }
 
@@ -2003,7 +2003,7 @@ extension Security {
 
         /// browser-cache.
         public var browserCache: BigipModel.Security.AntiFraudProfileMalwareDetectedMalwareBrowserCache? {
-            get throws(BigipErrors.BigipError) { try _blocks("browser-cache").first }
+            get throws(BigipErrors.BigipError) { try _block("browser-cache") }
         }
 
         /// dom-signatures.
@@ -2015,7 +2015,7 @@ extension Security {
 
         /// domain-availability.
         public var domainAvailability: BigipModel.Security.AntiFraudProfileMalwareDetectedMalwareDomainAvailability? {
-            get throws(BigipErrors.BigipError) { try _blocks("domain-availability").first }
+            get throws(BigipErrors.BigipError) { try _block("domain-availability") }
         }
     }
 
@@ -2046,7 +2046,7 @@ extension Security {
 
         /// trigger-url.
         public var triggerUrl: BigipModel.Security.AntiFraudProfileMalwareDetectedMalwareBaitTriggerUrl? {
-            get throws(BigipErrors.BigipError) { try _blocks("trigger-url").first }
+            get throws(BigipErrors.BigipError) { try _block("trigger-url") }
         }
     }
 
@@ -2360,27 +2360,27 @@ extension Security {
 
         /// app-integrity.
         public var appIntegrity: BigipModel.Security.AntiFraudProfileMobilesafeAppIntegrity? {
-            get throws(BigipErrors.BigipError) { try _blocks("app-integrity").first }
+            get throws(BigipErrors.BigipError) { try _block("app-integrity") }
         }
 
         /// malware.
         public var malware: BigipModel.Security.AntiFraudProfileMobilesafeMalware? {
-            get throws(BigipErrors.BigipError) { try _blocks("malware").first }
+            get throws(BigipErrors.BigipError) { try _block("malware") }
         }
 
         /// mitm.
         public var mitm: BigipModel.Security.AntiFraudProfileMobilesafeMitm? {
-            get throws(BigipErrors.BigipError) { try _blocks("mitm").first }
+            get throws(BigipErrors.BigipError) { try _block("mitm") }
         }
 
         /// os-security.
         public var osSecurity: BigipModel.Security.AntiFraudProfileMobilesafeOsSecurity? {
-            get throws(BigipErrors.BigipError) { try _blocks("os-security").first }
+            get throws(BigipErrors.BigipError) { try _block("os-security") }
         }
 
         /// rooting-jailbreak.
         public var rootingJailbreak: BigipModel.Security.AntiFraudProfileMobilesafeRootingJailbreak? {
-            get throws(BigipErrors.BigipError) { try _blocks("rooting-jailbreak").first }
+            get throws(BigipErrors.BigipError) { try _block("rooting-jailbreak") }
         }
     }
 
@@ -2411,12 +2411,12 @@ extension Security {
 
         /// android.
         public var android: BigipModel.Security.AntiFraudProfileMobilesafeAppIntegrityAndroid? {
-            get throws(BigipErrors.BigipError) { try _blocks("android").first }
+            get throws(BigipErrors.BigipError) { try _block("android") }
         }
 
         /// ios.
         public var ios: BigipModel.Security.AntiFraudProfileMobilesafeAppIntegrityIos? {
-            get throws(BigipErrors.BigipError) { try _blocks("ios").first }
+            get throws(BigipErrors.BigipError) { try _block("ios") }
         }
     }
 
@@ -2540,17 +2540,17 @@ extension Security {
 
         /// android.
         public var android: BigipModel.Security.AntiFraudProfileMobilesafeMalwareAndroid? {
-            get throws(BigipErrors.BigipError) { try _blocks("android").first }
+            get throws(BigipErrors.BigipError) { try _block("android") }
         }
 
         /// behaviour-analysis.
         public var behaviourAnalysis: BigipModel.Security.AntiFraudProfileMobilesafeMalwareBehaviourAnalysis? {
-            get throws(BigipErrors.BigipError) { try _blocks("behaviour-analysis").first }
+            get throws(BigipErrors.BigipError) { try _block("behaviour-analysis") }
         }
 
         /// ios.
         public var ios: BigipModel.Security.AntiFraudProfileMobilesafeMalwareIos? {
-            get throws(BigipErrors.BigipError) { try _blocks("ios").first }
+            get throws(BigipErrors.BigipError) { try _block("ios") }
         }
     }
 
@@ -2837,12 +2837,12 @@ extension Security {
 
         /// certificate.
         public var certificate: BigipModel.Security.AntiFraudProfileMobilesafeMitmDomainCertificate? {
-            get throws(BigipErrors.BigipError) { try _blocks("certificate").first }
+            get throws(BigipErrors.BigipError) { try _block("certificate") }
         }
 
         /// dns.
         public var dns: BigipModel.Security.AntiFraudProfileMobilesafeMitmDomainDns? {
-            get throws(BigipErrors.BigipError) { try _blocks("dns").first }
+            get throws(BigipErrors.BigipError) { try _block("dns") }
         }
     }
 
@@ -2925,12 +2925,12 @@ extension Security {
 
         /// android.
         public var android: BigipModel.Security.AntiFraudProfileMobilesafeOsSecurityAndroid? {
-            get throws(BigipErrors.BigipError) { try _blocks("android").first }
+            get throws(BigipErrors.BigipError) { try _block("android") }
         }
 
         /// ios.
         public var ios: BigipModel.Security.AntiFraudProfileMobilesafeOsSecurityIos? {
-            get throws(BigipErrors.BigipError) { try _blocks("ios").first }
+            get throws(BigipErrors.BigipError) { try _block("ios") }
         }
     }
 
@@ -2956,7 +2956,7 @@ extension Security {
 
         /// versions.
         public var versions: BigipModel.Security.AntiFraudProfileMobilesafeOsSecurityAndroidVersions? {
-            get throws(BigipErrors.BigipError) { try _blocks("versions").first }
+            get throws(BigipErrors.BigipError) { try _block("versions") }
         }
     }
 
@@ -3002,7 +3002,7 @@ extension Security {
 
         /// priority.
         public var priority: BigipModel.Security.AntiFraudProfileMobilesafeOsSecurityAndroidVersionsPriority? {
-            get throws(BigipErrors.BigipError) { try _blocks("priority").first }
+            get throws(BigipErrors.BigipError) { try _block("priority") }
         }
     }
 
@@ -3054,7 +3054,7 @@ extension Security {
 
         /// versions.
         public var versions: BigipModel.Security.AntiFraudProfileMobilesafeOsSecurityIosVersions? {
-            get throws(BigipErrors.BigipError) { try _blocks("versions").first }
+            get throws(BigipErrors.BigipError) { try _block("versions") }
         }
     }
 
@@ -3100,7 +3100,7 @@ extension Security {
 
         /// priority.
         public var priority: BigipModel.Security.AntiFraudProfileMobilesafeOsSecurityIosVersionsPriority? {
-            get throws(BigipErrors.BigipError) { try _blocks("priority").first }
+            get throws(BigipErrors.BigipError) { try _block("priority") }
         }
     }
 
@@ -3494,7 +3494,7 @@ extension Security {
 
         /// event.
         public var event: BigipModel.Security.AntiFraudProfileRulesEvent? {
-            get throws(BigipErrors.BigipError) { try _blocks("event").first }
+            get throws(BigipErrors.BigipError) { try _block("event") }
         }
     }
 
@@ -3725,12 +3725,12 @@ extension Security {
 
         /// app-layer-encryption.
         public var appLayerEncryption: BigipModel.Security.AntiFraudProfileUrlAppLayerEncryption? {
-            get throws(BigipErrors.BigipError) { try _blocks("app-layer-encryption").first }
+            get throws(BigipErrors.BigipError) { try _block("app-layer-encryption") }
         }
 
         /// auto-transactions.
         public var autoTransactions: BigipModel.Security.AntiFraudProfileUrlAutoTransactions? {
-            get throws(BigipErrors.BigipError) { try _blocks("auto-transactions").first }
+            get throws(BigipErrors.BigipError) { try _block("auto-transactions") }
         }
 
         /// custom-alerts.
@@ -3752,12 +3752,12 @@ extension Security {
 
         /// login-response.
         public var loginResponse: BigipModel.Security.AntiFraudProfileUrlLoginResponse? {
-            get throws(BigipErrors.BigipError) { try _blocks("login-response").first }
+            get throws(BigipErrors.BigipError) { try _block("login-response") }
         }
 
         /// malware.
         public var malware: BigipModel.Security.AntiFraudProfileUrlMalware? {
-            get throws(BigipErrors.BigipError) { try _blocks("malware").first }
+            get throws(BigipErrors.BigipError) { try _block("malware") }
         }
 
         /// parameters.
@@ -3767,7 +3767,7 @@ extension Security {
 
         /// phishing.
         public var phishing: BigipModel.Security.AntiFraudProfileUrlPhishing? {
-            get throws(BigipErrors.BigipError) { try _blocks("phishing").first }
+            get throws(BigipErrors.BigipError) { try _block("phishing") }
         }
 
         /// The words of `include-query-string`.
@@ -4783,7 +4783,7 @@ extension Security {
 
         /// mode.
         public var mode: BigipModel.Security.AntiFraudProfileUserModeMode? {
-            get throws(BigipErrors.BigipError) { try _blocks("mode").first }
+            get throws(BigipErrors.BigipError) { try _block("mode") }
         }
     }
 
@@ -5220,7 +5220,7 @@ extension Security {
 
         /// thresholds.
         public var thresholds: BigipModel.Security.BotDefenseAnomalyThresholds? {
-            get throws(BigipErrors.BigipError) { try _blocks("thresholds").first }
+            get throws(BigipErrors.BigipError) { try _block("thresholds") }
         }
     }
 
@@ -5368,7 +5368,7 @@ extension Security {
 
         /// white-ip.
         public var whiteIp: BigipModel.Security.BotDefenseAsmProfileWhiteIp? {
-            get throws(BigipErrors.BigipError) { try _blocks("white-ip").first }
+            get throws(BigipErrors.BigipError) { try _block("white-ip") }
         }
     }
 
@@ -5446,12 +5446,12 @@ extension Security {
 
         /// mitigation.
         public var mitigation: BigipModel.Security.BotDefenseClassTemplateMitigation? {
-            get throws(BigipErrors.BigipError) { try _blocks("mitigation").first }
+            get throws(BigipErrors.BigipError) { try _block("mitigation") }
         }
 
         /// verification.
         public var verification: BigipModel.Security.BotDefenseClassTemplateVerification? {
-            get throws(BigipErrors.BigipError) { try _blocks("verification").first }
+            get throws(BigipErrors.BigipError) { try _block("verification") }
         }
     }
 
@@ -5585,12 +5585,12 @@ extension Security {
 
         /// mitigation.
         public var mitigation: BigipModel.Security.BotDefenseMicroServiceClassMitigation? {
-            get throws(BigipErrors.BigipError) { try _blocks("mitigation").first }
+            get throws(BigipErrors.BigipError) { try _block("mitigation") }
         }
 
         /// verification.
         public var verification: BigipModel.Security.BotDefenseMicroServiceClassVerification? {
-            get throws(BigipErrors.BigipError) { try _blocks("verification").first }
+            get throws(BigipErrors.BigipError) { try _block("verification") }
         }
     }
 
@@ -5812,22 +5812,22 @@ extension Security {
 
         /// blocking-page.
         public var blockingPage: BigipModel.Security.BotDefenseProfileBlockingPage? {
-            get throws(BigipErrors.BigipError) { try _blocks("blocking-page").first }
+            get throws(BigipErrors.BigipError) { try _block("blocking-page") }
         }
 
         /// captcha-response.
         public var captchaResponse: BigipModel.Security.BotDefenseProfileCaptchaResponse? {
-            get throws(BigipErrors.BigipError) { try _blocks("captcha-response").first }
+            get throws(BigipErrors.BigipError) { try _block("captcha-response") }
         }
 
         /// honeypot-page.
         public var honeypotPage: BigipModel.Security.BotDefenseProfileHoneypotPage? {
-            get throws(BigipErrors.BigipError) { try _blocks("honeypot-page").first }
+            get throws(BigipErrors.BigipError) { try _block("honeypot-page") }
         }
 
         /// mobile-detection.
         public var mobileDetection: BigipModel.Security.BotDefenseProfileMobileDetection? {
-            get throws(BigipErrors.BigipError) { try _blocks("mobile-detection").first }
+            get throws(BigipErrors.BigipError) { try _block("mobile-detection") }
         }
 
         /// The words of `browser-mitigation-action`.
@@ -6104,7 +6104,7 @@ extension Security {
 
         /// thresholds.
         public var thresholds: BigipModel.Security.BotDefenseProfileAnomalyOverrideThresholds? {
-            get throws(BigipErrors.BigipError) { try _blocks("thresholds").first }
+            get throws(BigipErrors.BigipError) { try _block("thresholds") }
         }
 
         /// The words of `action`.
@@ -6272,12 +6272,12 @@ extension Security {
 
         /// failure.
         public var failure: BigipModel.Security.BotDefenseProfileCaptchaResponseFailure? {
-            get throws(BigipErrors.BigipError) { try _blocks("failure").first }
+            get throws(BigipErrors.BigipError) { try _block("failure") }
         }
 
         /// first.
         public var first: BigipModel.Security.BotDefenseProfileCaptchaResponseFirst? {
-            get throws(BigipErrors.BigipError) { try _blocks("first").first }
+            get throws(BigipErrors.BigipError) { try _block("first") }
         }
     }
 
@@ -6410,12 +6410,12 @@ extension Security {
 
         /// mitigation.
         public var mitigation: BigipModel.Security.BotDefenseProfileClassOverrideMitigation? {
-            get throws(BigipErrors.BigipError) { try _blocks("mitigation").first }
+            get throws(BigipErrors.BigipError) { try _block("mitigation") }
         }
 
         /// verification.
         public var verification: BigipModel.Security.BotDefenseProfileClassOverrideVerification? {
-            get throws(BigipErrors.BigipError) { try _blocks("verification").first }
+            get throws(BigipErrors.BigipError) { try _block("verification") }
         }
     }
 
@@ -6847,12 +6847,12 @@ extension Security {
 
         /// mitigation.
         public var mitigation: BigipModel.Security.BotDefenseProfileMicroServiceClassOverrideMitigation? {
-            get throws(BigipErrors.BigipError) { try _blocks("mitigation").first }
+            get throws(BigipErrors.BigipError) { try _block("mitigation") }
         }
 
         /// verification.
         public var verification: BigipModel.Security.BotDefenseProfileMicroServiceClassOverrideVerification? {
-            get throws(BigipErrors.BigipError) { try _blocks("verification").first }
+            get throws(BigipErrors.BigipError) { try _block("verification") }
         }
     }
 
@@ -7408,12 +7408,12 @@ extension Security {
 
         /// url.
         public var url: BigipModel.Security.BotDefenseSignatureUrl? {
-            get throws(BigipErrors.BigipError) { try _blocks("url").first }
+            get throws(BigipErrors.BigipError) { try _block("url") }
         }
 
         /// user-agent.
         public var userAgent: BigipModel.Security.BotDefenseSignatureUserAgent? {
-            get throws(BigipErrors.BigipError) { try _blocks("user-agent").first }
+            get throws(BigipErrors.BigipError) { try _block("user-agent") }
         }
 
         /// The words of `risk`.
@@ -7851,7 +7851,7 @@ extension Security {
 
         /// services.
         public var services: BigipModel.Security.CloudServicesConnectorServices? {
-            get throws(BigipErrors.BigipError) { try _blocks("services").first }
+            get throws(BigipErrors.BigipError) { try _block("services") }
         }
     }
 
@@ -7872,7 +7872,7 @@ extension Security {
 
         /// centralized-device-id.
         public var centralizedDeviceId: BigipModel.Security.CloudServicesConnectorServicesCentralizedDeviceId? {
-            get throws(BigipErrors.BigipError) { try _blocks("centralized-device-id").first }
+            get throws(BigipErrors.BigipError) { try _block("centralized-device-id") }
         }
     }
 
@@ -8568,7 +8568,7 @@ extension Security {
 
         /// matcher.
         public var matcher: BigipModel.Security.DebugMatcherMatcher? {
-            get throws(BigipErrors.BigipError) { try _blocks("matcher").first }
+            get throws(BigipErrors.BigipError) { try _block("matcher") }
         }
     }
 
@@ -8589,7 +8589,7 @@ extension Security {
 
         /// drop-redirect.
         public var dropRedirect: BigipModel.Security.DebugMatcherMatcherDropRedirect? {
-            get throws(BigipErrors.BigipError) { try _blocks("drop-redirect").first }
+            get throws(BigipErrors.BigipError) { try _block("drop-redirect") }
         }
     }
 
@@ -8646,12 +8646,12 @@ extension Security {
 
         /// destination.
         public var destination: BigipModel.Security.DebugRegisterDestination? {
-            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+            get throws(BigipErrors.BigipError) { try _block("destination") }
         }
 
         /// source.
         public var source: BigipModel.Security.DebugRegisterSource? {
-            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+            get throws(BigipErrors.BigipError) { try _block("source") }
         }
     }
 
@@ -9211,12 +9211,12 @@ extension Security {
 
         /// url.
         public var url: BigipModel.Security.DosBotSignatureUrl? {
-            get throws(BigipErrors.BigipError) { try _blocks("url").first }
+            get throws(BigipErrors.BigipError) { try _block("url") }
         }
 
         /// user-agent.
         public var userAgent: BigipModel.Security.DosBotSignatureUserAgent? {
-            get throws(BigipErrors.BigipError) { try _blocks("user-agent").first }
+            get throws(BigipErrors.BigipError) { try _block("user-agent") }
         }
 
         /// The words of `risk`.
@@ -9528,7 +9528,7 @@ extension Security {
 
         /// dynamic-signatures.
         public var dynamicSignatures: BigipModel.Security.DosDeviceConfigDynamicSignatures? {
-            get throws(BigipErrors.BigipError) { try _blocks("dynamic-signatures").first }
+            get throws(BigipErrors.BigipError) { try _block("dynamic-signatures") }
         }
 
         /// dos-device-vector.
@@ -10282,12 +10282,12 @@ extension Security {
 
         /// dns.
         public var dns: BigipModel.Security.DosDeviceConfigDynamicSignaturesDns? {
-            get throws(BigipErrors.BigipError) { try _blocks("dns").first }
+            get throws(BigipErrors.BigipError) { try _block("dns") }
         }
 
         /// network.
         public var network: BigipModel.Security.DosDeviceConfigDynamicSignaturesNetwork? {
-            get throws(BigipErrors.BigipError) { try _blocks("network").first }
+            get throws(BigipErrors.BigipError) { try _block("network") }
         }
 
         /// The words of `detection`.
@@ -11220,12 +11220,12 @@ extension Security {
 
         /// destination.
         public var destination: BigipModel.Security.DosNetworkWhitelistEntryDestination? {
-            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+            get throws(BigipErrors.BigipError) { try _block("destination") }
         }
 
         /// source.
         public var source: BigipModel.Security.DosNetworkWhitelistEntrySource? {
-            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+            get throws(BigipErrors.BigipError) { try _block("source") }
         }
 
         /// The words of `ip-protocol`.
@@ -11355,12 +11355,12 @@ extension Security {
 
         /// destination.
         public var destination: BigipModel.Security.DosNetworkWhitelistExtendedEntryDestination? {
-            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+            get throws(BigipErrors.BigipError) { try _block("destination") }
         }
 
         /// source.
         public var source: BigipModel.Security.DosNetworkWhitelistExtendedEntrySource? {
-            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+            get throws(BigipErrors.BigipError) { try _block("source") }
         }
 
         /// The words of `ip-protocol`.
@@ -11680,37 +11680,37 @@ extension Security {
 
         /// bot-defense.
         public var botDefense: BigipModel.Security.DosProfileApplicationBotDefense? {
-            get throws(BigipErrors.BigipError) { try _blocks("bot-defense").first }
+            get throws(BigipErrors.BigipError) { try _block("bot-defense") }
         }
 
         /// bot-signatures.
         public var botSignatures: BigipModel.Security.DosProfileApplicationBotSignatures? {
-            get throws(BigipErrors.BigipError) { try _blocks("bot-signatures").first }
+            get throws(BigipErrors.BigipError) { try _block("bot-signatures") }
         }
 
         /// captcha-response.
         public var captchaResponse: BigipModel.Security.DosProfileApplicationCaptchaResponse? {
-            get throws(BigipErrors.BigipError) { try _blocks("captcha-response").first }
+            get throws(BigipErrors.BigipError) { try _block("captcha-response") }
         }
 
         /// heavy-urls.
         public var heavyUrls: BigipModel.Security.DosProfileApplicationHeavyUrls? {
-            get throws(BigipErrors.BigipError) { try _blocks("heavy-urls").first }
+            get throws(BigipErrors.BigipError) { try _block("heavy-urls") }
         }
 
         /// stress-based.
         public var stressBased: BigipModel.Security.DosProfileApplicationStressBased? {
-            get throws(BigipErrors.BigipError) { try _blocks("stress-based").first }
+            get throws(BigipErrors.BigipError) { try _block("stress-based") }
         }
 
         /// tcp-dump.
         public var tcpDump: BigipModel.Security.DosProfileApplicationTcpDump? {
-            get throws(BigipErrors.BigipError) { try _blocks("tcp-dump").first }
+            get throws(BigipErrors.BigipError) { try _block("tcp-dump") }
         }
 
         /// tps-based.
         public var tpsBased: BigipModel.Security.DosProfileApplicationTpsBased? {
-            get throws(BigipErrors.BigipError) { try _blocks("tps-based").first }
+            get throws(BigipErrors.BigipError) { try _block("tps-based") }
         }
 
         /// geolocations.
@@ -11875,7 +11875,7 @@ extension Security {
 
         /// categories.
         public var categories: BigipModel.Security.DosProfileApplicationBotSignaturesCategories? {
-            get throws(BigipErrors.BigipError) { try _blocks("categories").first }
+            get throws(BigipErrors.BigipError) { try _block("categories") }
         }
 
         /// disabled-signatures.
@@ -11990,12 +11990,12 @@ extension Security {
 
         /// failure.
         public var failure: BigipModel.Security.DosProfileApplicationCaptchaResponseFailure? {
-            get throws(BigipErrors.BigipError) { try _blocks("failure").first }
+            get throws(BigipErrors.BigipError) { try _block("failure") }
         }
 
         /// first.
         public var first: BigipModel.Security.DosProfileApplicationCaptchaResponseFirst? {
-            get throws(BigipErrors.BigipError) { try _blocks("first").first }
+            get throws(BigipErrors.BigipError) { try _block("first") }
         }
     }
 
@@ -12512,7 +12512,7 @@ extension Security {
 
         /// behavioral.
         public var behavioral: BigipModel.Security.DosProfileApplicationStressBasedBehavioral? {
-            get throws(BigipErrors.BigipError) { try _blocks("behavioral").first }
+            get throws(BigipErrors.BigipError) { try _block("behavioral") }
         }
 
         /// The words of `device-request-blocking-mode`.
@@ -13370,12 +13370,12 @@ extension Security {
 
         /// dynamic-signatures.
         public var dynamicSignatures: BigipModel.Security.DosProfileDosNetworkDynamicSignatures? {
-            get throws(BigipErrors.BigipError) { try _blocks("dynamic-signatures").first }
+            get throws(BigipErrors.BigipError) { try _block("dynamic-signatures") }
         }
 
         /// network-attack-vector.
         public var networkAttackVector: BigipModel.Security.DosProfileDosNetworkNetworkAttackVector? {
-            get throws(BigipErrors.BigipError) { try _blocks("network-attack-vector").first }
+            get throws(BigipErrors.BigipError) { try _block("network-attack-vector") }
         }
     }
 
@@ -14118,7 +14118,7 @@ extension Security {
 
         /// dns-query-vector.
         public var dnsQueryVector: BigipModel.Security.DosProfileProtocolDnsDnsQueryVector? {
-            get throws(BigipErrors.BigipError) { try _blocks("dns-query-vector").first }
+            get throws(BigipErrors.BigipError) { try _block("dns-query-vector") }
         }
     }
 
@@ -14510,7 +14510,7 @@ extension Security {
 
         /// sip-attack-vector.
         public var sipAttackVector: BigipModel.Security.DosProfileProtocolSipSipAttackVector? {
-            get throws(BigipErrors.BigipError) { try _blocks("sip-attack-vector").first }
+            get throws(BigipErrors.BigipError) { try _block("sip-attack-vector") }
         }
     }
 
@@ -15685,12 +15685,12 @@ extension Security {
 
         /// destination.
         public var destination: BigipModel.Security.FirewallManagementIpRulesRulesDestination? {
-            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+            get throws(BigipErrors.BigipError) { try _block("destination") }
         }
 
         /// source.
         public var source: BigipModel.Security.FirewallManagementIpRulesRulesSource? {
-            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+            get throws(BigipErrors.BigipError) { try _block("source") }
         }
 
         /// icmp.
@@ -16325,12 +16325,12 @@ extension Security {
 
         /// destination.
         public var destination: BigipModel.Security.FirewallPolicyRuleDestination? {
-            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+            get throws(BigipErrors.BigipError) { try _block("destination") }
         }
 
         /// source.
         public var source: BigipModel.Security.FirewallPolicyRuleSource? {
-            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+            get throws(BigipErrors.BigipError) { try _block("source") }
         }
 
         /// icmp.
@@ -16786,7 +16786,7 @@ extension Security {
 
         /// identity.
         public var identity: BigipModel.Security.FirewallPolicyRuleSourceIdentity? {
-            get throws(BigipErrors.BigipError) { try _blocks("identity").first }
+            get throws(BigipErrors.BigipError) { try _block("identity") }
         }
     }
 
@@ -17587,12 +17587,12 @@ extension Security {
 
         /// destination.
         public var destination: BigipModel.Security.FirewallRuleListRuleDestination? {
-            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+            get throws(BigipErrors.BigipError) { try _block("destination") }
         }
 
         /// source.
         public var source: BigipModel.Security.FirewallRuleListRuleSource? {
-            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+            get throws(BigipErrors.BigipError) { try _block("source") }
         }
 
         /// icmp.
@@ -18016,7 +18016,7 @@ extension Security {
 
         /// identity.
         public var identity: BigipModel.Security.FirewallRuleListRuleSourceIdentity? {
-            get throws(BigipErrors.BigipError) { try _blocks("identity").first }
+            get throws(BigipErrors.BigipError) { try _block("identity") }
         }
     }
 
@@ -18455,12 +18455,12 @@ extension Security {
 
         /// identity-server.
         public var identityServer: BigipModel.Security.FirewallUserDomainIdentityServer? {
-            get throws(BigipErrors.BigipError) { try _blocks("identity-server").first }
+            get throws(BigipErrors.BigipError) { try _block("identity-server") }
         }
 
         /// ifmap-server.
         public var ifmapServer: BigipModel.Security.FirewallUserDomainIfmapServer? {
-            get throws(BigipErrors.BigipError) { try _blocks("ifmap-server").first }
+            get throws(BigipErrors.BigipError) { try _block("ifmap-server") }
         }
     }
 
@@ -18784,7 +18784,7 @@ extension Security {
 
         /// peer-group.
         public var peerGroup: BigipModel.Security.FlowspecRouteInjectorProfilePeerGroup? {
-            get throws(BigipErrors.BigipError) { try _blocks("peer-group").first }
+            get throws(BigipErrors.BigipError) { try _block("peer-group") }
         }
     }
 
@@ -19055,37 +19055,37 @@ extension Security {
 
         /// evasion-techniques.
         public var evasionTechniques: BigipModel.Security.HttpProfileEvasionTechniques? {
-            get throws(BigipErrors.BigipError) { try _blocks("evasion-techniques").first }
+            get throws(BigipErrors.BigipError) { try _block("evasion-techniques") }
         }
 
         /// file-types.
         public var fileTypes: BigipModel.Security.HttpProfileFileTypes? {
-            get throws(BigipErrors.BigipError) { try _blocks("file-types").first }
+            get throws(BigipErrors.BigipError) { try _block("file-types") }
         }
 
         /// http-rfc.
         public var httpRfc: BigipModel.Security.HttpProfileHttpRfc? {
-            get throws(BigipErrors.BigipError) { try _blocks("http-rfc").first }
+            get throws(BigipErrors.BigipError) { try _block("http-rfc") }
         }
 
         /// mandatory-headers.
         public var mandatoryHeaders: BigipModel.Security.HttpProfileMandatoryHeaders? {
-            get throws(BigipErrors.BigipError) { try _blocks("mandatory-headers").first }
+            get throws(BigipErrors.BigipError) { try _block("mandatory-headers") }
         }
 
         /// maximum-length.
         public var maximumLength: BigipModel.Security.HttpProfileMaximumLength? {
-            get throws(BigipErrors.BigipError) { try _blocks("maximum-length").first }
+            get throws(BigipErrors.BigipError) { try _block("maximum-length") }
         }
 
         /// methods.
         public var methods: BigipModel.Security.HttpProfileMethods? {
-            get throws(BigipErrors.BigipError) { try _blocks("methods").first }
+            get throws(BigipErrors.BigipError) { try _block("methods") }
         }
 
         /// response.
         public var response: BigipModel.Security.HttpProfileResponse? {
-            get throws(BigipErrors.BigipError) { try _blocks("response").first }
+            get throws(BigipErrors.BigipError) { try _block("response") }
         }
     }
 
@@ -19638,7 +19638,7 @@ extension Security {
 
         /// poll.
         public var poll: BigipModel.Security.IpIntelligenceFeedListFeedPoll? {
-            get throws(BigipErrors.BigipError) { try _blocks("poll").first }
+            get throws(BigipErrors.BigipError) { try _block("poll") }
         }
 
         /// The words of `default-list-type`.
@@ -20382,22 +20382,22 @@ extension Security {
 
         /// ip-intelligence.
         public var ipIntelligence: BigipModel.Security.LogProfileIpIntelligence? {
-            get throws(BigipErrors.BigipError) { try _blocks("ip-intelligence").first }
+            get throws(BigipErrors.BigipError) { try _block("ip-intelligence") }
         }
 
         /// nat.
         public var nat: BigipModel.Security.LogProfileNat? {
-            get throws(BigipErrors.BigipError) { try _blocks("nat").first }
+            get throws(BigipErrors.BigipError) { try _block("nat") }
         }
 
         /// port-misuse.
         public var portMisuse: BigipModel.Security.LogProfilePortMisuse? {
-            get throws(BigipErrors.BigipError) { try _blocks("port-misuse").first }
+            get throws(BigipErrors.BigipError) { try _block("port-misuse") }
         }
 
         /// traffic-statistics.
         public var trafficStatistics: BigipModel.Security.LogProfileTrafficStatistics? {
-            get throws(BigipErrors.BigipError) { try _blocks("traffic-statistics").first }
+            get throws(BigipErrors.BigipError) { try _block("traffic-statistics") }
         }
 
         /// bot-defense.
@@ -20422,32 +20422,32 @@ extension Security {
 
         /// auto-discovery.
         public var autoDiscovery: BigipModel.Security.LogProfileAutoDiscovery? {
-            get throws(BigipErrors.BigipError) { try _blocks("auto-discovery").first }
+            get throws(BigipErrors.BigipError) { try _block("auto-discovery") }
         }
 
         /// classification.
         public var classification: BigipModel.Security.LogProfileClassification? {
-            get throws(BigipErrors.BigipError) { try _blocks("classification").first }
+            get throws(BigipErrors.BigipError) { try _block("classification") }
         }
 
         /// flowspec.
         public var flowspec: BigipModel.Security.LogProfileFlowspec? {
-            get throws(BigipErrors.BigipError) { try _blocks("flowspec").first }
+            get throws(BigipErrors.BigipError) { try _block("flowspec") }
         }
 
         /// netflow.
         public var netflow: BigipModel.Security.LogProfileNetflow? {
-            get throws(BigipErrors.BigipError) { try _blocks("netflow").first }
+            get throws(BigipErrors.BigipError) { try _block("netflow") }
         }
 
         /// packet-filter.
         public var packetFilter: BigipModel.Security.LogProfilePacketFilter? {
-            get throws(BigipErrors.BigipError) { try _blocks("packet-filter").first }
+            get throws(BigipErrors.BigipError) { try _block("packet-filter") }
         }
 
         /// protocol-inspection.
         public var protocolInspection: BigipModel.Security.LogProfileProtocolInspection? {
-            get throws(BigipErrors.BigipError) { try _blocks("protocol-inspection").first }
+            get throws(BigipErrors.BigipError) { try _block("protocol-inspection") }
         }
     }
 
@@ -20509,7 +20509,7 @@ extension Security {
 
         /// type.
         public var type: BigipModel.Security.LogProfileAntifraudEventType? {
-            get throws(BigipErrors.BigipError) { try _blocks("type").first }
+            get throws(BigipErrors.BigipError) { try _block("type") }
         }
     }
 
@@ -20535,7 +20535,7 @@ extension Security {
 
         /// format.
         public var format: BigipModel.Security.LogProfileAntifraudEventTypeFormat? {
-            get throws(BigipErrors.BigipError) { try _blocks("format").first }
+            get throws(BigipErrors.BigipError) { try _block("format") }
         }
     }
 
@@ -20711,7 +20711,7 @@ extension Security {
 
         /// format.
         public var format: BigipModel.Security.LogProfileApplicationFormat? {
-            get throws(BigipErrors.BigipError) { try _blocks("format").first }
+            get throws(BigipErrors.BigipError) { try _block("format") }
         }
 
         /// filter.
@@ -21261,7 +21261,7 @@ extension Security {
 
         /// filter.
         public var filter: BigipModel.Security.LogProfileBotDefenseFilter? {
-            get throws(BigipErrors.BigipError) { try _blocks("filter").first }
+            get throws(BigipErrors.BigipError) { try _block("filter") }
         }
     }
 
@@ -21612,22 +21612,22 @@ extension Security {
 
         /// end-outbound-session.
         public var endOutboundSession: BigipModel.Security.LogProfileNatEndOutboundSession? {
-            get throws(BigipErrors.BigipError) { try _blocks("end-outbound-session").first }
+            get throws(BigipErrors.BigipError) { try _block("end-outbound-session") }
         }
 
         /// rate-limit.
         public var rateLimit: BigipModel.Security.LogProfileNatRateLimit? {
-            get throws(BigipErrors.BigipError) { try _blocks("rate-limit").first }
+            get throws(BigipErrors.BigipError) { try _block("rate-limit") }
         }
 
         /// start-outbound-session.
         public var startOutboundSession: BigipModel.Security.LogProfileNatStartOutboundSession? {
-            get throws(BigipErrors.BigipError) { try _blocks("start-outbound-session").first }
+            get throws(BigipErrors.BigipError) { try _block("start-outbound-session") }
         }
 
         /// format.
         public var format: BigipModel.Security.LogProfileNatFormat? {
-            get throws(BigipErrors.BigipError) { try _blocks("format").first }
+            get throws(BigipErrors.BigipError) { try _block("format") }
         }
 
         /// The words of `end-inbound-session`.
@@ -21776,32 +21776,32 @@ extension Security {
 
         /// end-inbound-session.
         public var endInboundSession: BigipModel.Security.LogProfileNatFormatEndInboundSession? {
-            get throws(BigipErrors.BigipError) { try _blocks("end-inbound-session").first }
+            get throws(BigipErrors.BigipError) { try _block("end-inbound-session") }
         }
 
         /// end-outbound-session.
         public var endOutboundSession: BigipModel.Security.LogProfileNatFormatEndOutboundSession? {
-            get throws(BigipErrors.BigipError) { try _blocks("end-outbound-session").first }
+            get throws(BigipErrors.BigipError) { try _block("end-outbound-session") }
         }
 
         /// errors.
         public var errors: BigipModel.Security.LogProfileNatFormatErrors? {
-            get throws(BigipErrors.BigipError) { try _blocks("errors").first }
+            get throws(BigipErrors.BigipError) { try _block("errors") }
         }
 
         /// quota-exceeded.
         public var quotaExceeded: BigipModel.Security.LogProfileNatFormatQuotaExceeded? {
-            get throws(BigipErrors.BigipError) { try _blocks("quota-exceeded").first }
+            get throws(BigipErrors.BigipError) { try _block("quota-exceeded") }
         }
 
         /// start-inbound-session.
         public var startInboundSession: BigipModel.Security.LogProfileNatFormatStartInboundSession? {
-            get throws(BigipErrors.BigipError) { try _blocks("start-inbound-session").first }
+            get throws(BigipErrors.BigipError) { try _block("start-inbound-session") }
         }
 
         /// start-outbound-session.
         public var startOutboundSession: BigipModel.Security.LogProfileNatFormatStartOutboundSession? {
-            get throws(BigipErrors.BigipError) { try _blocks("start-outbound-session").first }
+            get throws(BigipErrors.BigipError) { try _block("start-outbound-session") }
         }
     }
 
@@ -22915,17 +22915,17 @@ extension Security {
 
         /// filter.
         public var filter: BigipModel.Security.LogProfileNetworkFilter? {
-            get throws(BigipErrors.BigipError) { try _blocks("filter").first }
+            get throws(BigipErrors.BigipError) { try _block("filter") }
         }
 
         /// format.
         public var format: BigipModel.Security.LogProfileNetworkFormat? {
-            get throws(BigipErrors.BigipError) { try _blocks("format").first }
+            get throws(BigipErrors.BigipError) { try _block("format") }
         }
 
         /// rate-limit.
         public var rateLimit: BigipModel.Security.LogProfileNetworkRateLimit? {
-            get throws(BigipErrors.BigipError) { try _blocks("rate-limit").first }
+            get throws(BigipErrors.BigipError) { try _block("rate-limit") }
         }
     }
 
@@ -23350,12 +23350,12 @@ extension Security {
 
         /// filter.
         public var filter: BigipModel.Security.LogProfileProtocolDnsFilter? {
-            get throws(BigipErrors.BigipError) { try _blocks("filter").first }
+            get throws(BigipErrors.BigipError) { try _block("filter") }
         }
 
         /// format.
         public var format: BigipModel.Security.LogProfileProtocolDnsFormat? {
-            get throws(BigipErrors.BigipError) { try _blocks("format").first }
+            get throws(BigipErrors.BigipError) { try _block("format") }
         }
     }
 
@@ -23608,12 +23608,12 @@ extension Security {
 
         /// filter.
         public var filter: BigipModel.Security.LogProfileProtocolSipFilter? {
-            get throws(BigipErrors.BigipError) { try _blocks("filter").first }
+            get throws(BigipErrors.BigipError) { try _block("filter") }
         }
 
         /// format.
         public var format: BigipModel.Security.LogProfileProtocolSipFormat? {
-            get throws(BigipErrors.BigipError) { try _blocks("format").first }
+            get throws(BigipErrors.BigipError) { try _block("format") }
         }
     }
 
@@ -24433,22 +24433,22 @@ extension Security {
 
         /// destination.
         public var destination: BigipModel.Security.NatPolicyRuleDestination? {
-            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+            get throws(BigipErrors.BigipError) { try _block("destination") }
         }
 
         /// source.
         public var source: BigipModel.Security.NatPolicyRuleSource? {
-            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+            get throws(BigipErrors.BigipError) { try _block("source") }
         }
 
         /// translation.
         public var translation: BigipModel.Security.NatPolicyRuleTranslation? {
-            get throws(BigipErrors.BigipError) { try _blocks("translation").first }
+            get throws(BigipErrors.BigipError) { try _block("translation") }
         }
 
         /// next-hop.
         public var nextHop: BigipModel.Security.NatPolicyRuleNextHop? {
-            get throws(BigipErrors.BigipError) { try _blocks("next-hop").first }
+            get throws(BigipErrors.BigipError) { try _block("next-hop") }
         }
     }
 
@@ -24900,17 +24900,17 @@ extension Security {
 
         /// mapping.
         public var mapping: BigipModel.Security.NatSourceTranslationMapping? {
-            get throws(BigipErrors.BigipError) { try _blocks("mapping").first }
+            get throws(BigipErrors.BigipError) { try _block("mapping") }
         }
 
         /// pcp.
         public var pcp: BigipModel.Security.NatSourceTranslationPcp? {
-            get throws(BigipErrors.BigipError) { try _blocks("pcp").first }
+            get throws(BigipErrors.BigipError) { try _block("pcp") }
         }
 
         /// port-block-allocation.
         public var portBlockAllocation: BigipModel.Security.NatSourceTranslationPortBlockAllocation? {
-            get throws(BigipErrors.BigipError) { try _blocks("port-block-allocation").first }
+            get throws(BigipErrors.BigipError) { try _block("port-block-allocation") }
         }
 
         /// addresses.
@@ -25529,17 +25529,17 @@ extension Security {
 
         /// custom-signature.
         public var customSignature: BigipModel.Security.PresentationTmuiProfileListCustomSignature? {
-            get throws(BigipErrors.BigipError) { try _blocks("custom-signature").first }
+            get throws(BigipErrors.BigipError) { try _block("custom-signature") }
         }
 
         /// profile.
         public var profile: BigipModel.Security.PresentationTmuiProfileListProfile? {
-            get throws(BigipErrors.BigipError) { try _blocks("profile").first }
+            get throws(BigipErrors.BigipError) { try _block("profile") }
         }
 
         /// user.
         public var user: BigipModel.Security.PresentationTmuiProfileListUser? {
-            get throws(BigipErrors.BigipError) { try _blocks("user").first }
+            get throws(BigipErrors.BigipError) { try _block("user") }
         }
     }
 
@@ -25731,12 +25731,12 @@ extension Security {
 
         /// bot-profile.
         public var botProfile: BigipModel.Security.PresentationTmuiVirtualListBotProfile? {
-            get throws(BigipErrors.BigipError) { try _blocks("bot-profile").first }
+            get throws(BigipErrors.BigipError) { try _block("bot-profile") }
         }
 
         /// server.
         public var server: BigipModel.Security.PresentationTmuiVirtualListServer? {
-            get throws(BigipErrors.BigipError) { try _blocks("server").first }
+            get throws(BigipErrors.BigipError) { try _block("server") }
         }
     }
 
@@ -27658,7 +27658,7 @@ extension Security {
 
         /// silverline.
         public var silverline: BigipModel.Security.ScrubberProfileSilverline? {
-            get throws(BigipErrors.BigipError) { try _blocks("silverline").first }
+            get throws(BigipErrors.BigipError) { try _block("silverline") }
         }
     }
 
@@ -28187,12 +28187,12 @@ extension Security {
 
         /// client.
         public var client: BigipModel.Security.SshCiphersClient? {
-            get throws(BigipErrors.BigipError) { try _blocks("client").first }
+            get throws(BigipErrors.BigipError) { try _block("client") }
         }
 
         /// server.
         public var server: BigipModel.Security.SshCiphersServer? {
-            get throws(BigipErrors.BigipError) { try _blocks("server").first }
+            get throws(BigipErrors.BigipError) { try _block("server") }
         }
     }
 
@@ -28629,62 +28629,62 @@ extension Security {
 
         /// agent-action.
         public var agentAction: BigipModel.Security.SshProfileActionAgentAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("agent-action").first }
+            get throws(BigipErrors.BigipError) { try _block("agent-action") }
         }
 
         /// local-forward-action.
         public var localForwardAction: BigipModel.Security.SshProfileActionLocalForwardAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("local-forward-action").first }
+            get throws(BigipErrors.BigipError) { try _block("local-forward-action") }
         }
 
         /// other-action.
         public var otherAction: BigipModel.Security.SshProfileActionOtherAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("other-action").first }
+            get throws(BigipErrors.BigipError) { try _block("other-action") }
         }
 
         /// remote-forward-action.
         public var remoteForwardAction: BigipModel.Security.SshProfileActionRemoteForwardAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("remote-forward-action").first }
+            get throws(BigipErrors.BigipError) { try _block("remote-forward-action") }
         }
 
         /// rexec-action.
         public var rexecAction: BigipModel.Security.SshProfileActionRexecAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("rexec-action").first }
+            get throws(BigipErrors.BigipError) { try _block("rexec-action") }
         }
 
         /// scp-down-action.
         public var scpDownAction: BigipModel.Security.SshProfileActionScpDownAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("scp-down-action").first }
+            get throws(BigipErrors.BigipError) { try _block("scp-down-action") }
         }
 
         /// scp-up-action.
         public var scpUpAction: BigipModel.Security.SshProfileActionScpUpAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("scp-up-action").first }
+            get throws(BigipErrors.BigipError) { try _block("scp-up-action") }
         }
 
         /// sftp-down-action.
         public var sftpDownAction: BigipModel.Security.SshProfileActionSftpDownAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("sftp-down-action").first }
+            get throws(BigipErrors.BigipError) { try _block("sftp-down-action") }
         }
 
         /// sftp-up-action.
         public var sftpUpAction: BigipModel.Security.SshProfileActionSftpUpAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("sftp-up-action").first }
+            get throws(BigipErrors.BigipError) { try _block("sftp-up-action") }
         }
 
         /// shell-action.
         public var shellAction: BigipModel.Security.SshProfileActionShellAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("shell-action").first }
+            get throws(BigipErrors.BigipError) { try _block("shell-action") }
         }
 
         /// sub-system-action.
         public var subSystemAction: BigipModel.Security.SshProfileActionSubSystemAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("sub-system-action").first }
+            get throws(BigipErrors.BigipError) { try _block("sub-system-action") }
         }
 
         /// x11-forward-action.
         public var x11ForwardAction: BigipModel.Security.SshProfileActionX11ForwardAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("x11-forward-action").first }
+            get throws(BigipErrors.BigipError) { try _block("x11-forward-action") }
         }
     }
 
@@ -29435,17 +29435,17 @@ extension Security {
 
         /// proxy-client-auth.
         public var proxyClientAuth: BigipModel.Security.SshProfileAuthInfoProxyClientAuth? {
-            get throws(BigipErrors.BigipError) { try _blocks("proxy-client-auth").first }
+            get throws(BigipErrors.BigipError) { try _block("proxy-client-auth") }
         }
 
         /// proxy-server-auth.
         public var proxyServerAuth: BigipModel.Security.SshProfileAuthInfoProxyServerAuth? {
-            get throws(BigipErrors.BigipError) { try _blocks("proxy-server-auth").first }
+            get throws(BigipErrors.BigipError) { try _block("proxy-server-auth") }
         }
 
         /// real-server-auth.
         public var realServerAuth: BigipModel.Security.SshProfileAuthInfoRealServerAuth? {
-            get throws(BigipErrors.BigipError) { try _blocks("real-server-auth").first }
+            get throws(BigipErrors.BigipError) { try _block("real-server-auth") }
         }
     }
 
@@ -29605,62 +29605,62 @@ extension Security {
 
         /// agent-action.
         public var agentAction: BigipModel.Security.SshProfileRuleActionAgentAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("agent-action").first }
+            get throws(BigipErrors.BigipError) { try _block("agent-action") }
         }
 
         /// local-forward-action.
         public var localForwardAction: BigipModel.Security.SshProfileRuleActionLocalForwardAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("local-forward-action").first }
+            get throws(BigipErrors.BigipError) { try _block("local-forward-action") }
         }
 
         /// other-action.
         public var otherAction: BigipModel.Security.SshProfileRuleActionOtherAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("other-action").first }
+            get throws(BigipErrors.BigipError) { try _block("other-action") }
         }
 
         /// remote-forward-action.
         public var remoteForwardAction: BigipModel.Security.SshProfileRuleActionRemoteForwardAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("remote-forward-action").first }
+            get throws(BigipErrors.BigipError) { try _block("remote-forward-action") }
         }
 
         /// rexec-action.
         public var rexecAction: BigipModel.Security.SshProfileRuleActionRexecAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("rexec-action").first }
+            get throws(BigipErrors.BigipError) { try _block("rexec-action") }
         }
 
         /// scp-down-action.
         public var scpDownAction: BigipModel.Security.SshProfileRuleActionScpDownAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("scp-down-action").first }
+            get throws(BigipErrors.BigipError) { try _block("scp-down-action") }
         }
 
         /// scp-up-action.
         public var scpUpAction: BigipModel.Security.SshProfileRuleActionScpUpAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("scp-up-action").first }
+            get throws(BigipErrors.BigipError) { try _block("scp-up-action") }
         }
 
         /// sftp-down-action.
         public var sftpDownAction: BigipModel.Security.SshProfileRuleActionSftpDownAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("sftp-down-action").first }
+            get throws(BigipErrors.BigipError) { try _block("sftp-down-action") }
         }
 
         /// sftp-up-action.
         public var sftpUpAction: BigipModel.Security.SshProfileRuleActionSftpUpAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("sftp-up-action").first }
+            get throws(BigipErrors.BigipError) { try _block("sftp-up-action") }
         }
 
         /// shell-action.
         public var shellAction: BigipModel.Security.SshProfileRuleActionShellAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("shell-action").first }
+            get throws(BigipErrors.BigipError) { try _block("shell-action") }
         }
 
         /// sub-system-action.
         public var subSystemAction: BigipModel.Security.SshProfileRuleActionSubSystemAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("sub-system-action").first }
+            get throws(BigipErrors.BigipError) { try _block("sub-system-action") }
         }
 
         /// x11-forward-action.
         public var x11ForwardAction: BigipModel.Security.SshProfileRuleActionX11ForwardAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("x11-forward-action").first }
+            get throws(BigipErrors.BigipError) { try _block("x11-forward-action") }
         }
     }
 

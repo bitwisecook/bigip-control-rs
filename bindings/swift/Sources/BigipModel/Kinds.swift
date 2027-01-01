@@ -302,6 +302,12 @@ extension TypedObject {
         return (observation.blocks[field] ?? []).map { Block(view: view, observation: $0) }
     }
 
+    /// The one nested block of a field.
+    func _block<Block: TypedObject>(_ field: String) throws(BigipError) -> Block? {
+        let blocks: [Block] = try _blocks(field)
+        return blocks.first
+    }
+
     func _isPair(_ key: some TypedObject) throws(BigipError) -> Bool {
         try view.isPair(ref, key.ref, in: key.view)
     }

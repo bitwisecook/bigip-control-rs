@@ -537,27 +537,27 @@ extension Ltm {
 
         /// end-control-channel.
         public var endControlChannel: BigipModel.Ltm.AlgLogProfileEndControlChannel? {
-            get throws(BigipErrors.BigipError) { try _blocks("end-control-channel").first }
+            get throws(BigipErrors.BigipError) { try _block("end-control-channel") }
         }
 
         /// end-data-channel.
         public var endDataChannel: BigipModel.Ltm.AlgLogProfileEndDataChannel? {
-            get throws(BigipErrors.BigipError) { try _blocks("end-data-channel").first }
+            get throws(BigipErrors.BigipError) { try _block("end-data-channel") }
         }
 
         /// inbound-transaction.
         public var inboundTransaction: BigipModel.Ltm.AlgLogProfileInboundTransaction? {
-            get throws(BigipErrors.BigipError) { try _blocks("inbound-transaction").first }
+            get throws(BigipErrors.BigipError) { try _block("inbound-transaction") }
         }
 
         /// start-control-channel.
         public var startControlChannel: BigipModel.Ltm.AlgLogProfileStartControlChannel? {
-            get throws(BigipErrors.BigipError) { try _blocks("start-control-channel").first }
+            get throws(BigipErrors.BigipError) { try _block("start-control-channel") }
         }
 
         /// start-data-channel.
         public var startDataChannel: BigipModel.Ltm.AlgLogProfileStartDataChannel? {
-            get throws(BigipErrors.BigipError) { try _blocks("start-data-channel").first }
+            get throws(BigipErrors.BigipError) { try _block("start-data-channel") }
         }
     }
 
@@ -3725,7 +3725,7 @@ extension Ltm {
 
         /// records.
         public var records: BigipModel.Ltm.DataGroupExternalRecords? {
-            get throws(BigipErrors.BigipError) { try _blocks("records").first }
+            get throws(BigipErrors.BigipError) { try _block("records") }
         }
 
         /// The words of `type`.
@@ -5984,12 +5984,12 @@ extension Ltm {
 
         /// slow-flow.
         public var slowFlow: BigipModel.Ltm.EvictionPolicySlowFlow? {
-            get throws(BigipErrors.BigipError) { try _blocks("slow-flow").first }
+            get throws(BigipErrors.BigipError) { try _block("slow-flow") }
         }
 
         /// strategies.
         public var strategies: BigipModel.Ltm.EvictionPolicyStrategies? {
-            get throws(BigipErrors.BigipError) { try _blocks("strategies").first }
+            get throws(BigipErrors.BigipError) { try _block("strategies") }
         }
     }
 
@@ -6086,47 +6086,47 @@ extension Ltm {
 
         /// bias-bytes.
         public var biasBytes: BigipModel.Ltm.EvictionPolicyStrategiesBiasBytes? {
-            get throws(BigipErrors.BigipError) { try _blocks("bias-bytes").first }
+            get throws(BigipErrors.BigipError) { try _block("bias-bytes") }
         }
 
         /// bias-fast.
         public var biasFast: BigipModel.Ltm.EvictionPolicyStrategiesBiasFast? {
-            get throws(BigipErrors.BigipError) { try _blocks("bias-fast").first }
+            get throws(BigipErrors.BigipError) { try _block("bias-fast") }
         }
 
         /// bias-idle.
         public var biasIdle: BigipModel.Ltm.EvictionPolicyStrategiesBiasIdle? {
-            get throws(BigipErrors.BigipError) { try _blocks("bias-idle").first }
+            get throws(BigipErrors.BigipError) { try _block("bias-idle") }
         }
 
         /// bias-oldest.
         public var biasOldest: BigipModel.Ltm.EvictionPolicyStrategiesBiasOldest? {
-            get throws(BigipErrors.BigipError) { try _blocks("bias-oldest").first }
+            get throws(BigipErrors.BigipError) { try _block("bias-oldest") }
         }
 
         /// bias-slow.
         public var biasSlow: BigipModel.Ltm.EvictionPolicyStrategiesBiasSlow? {
-            get throws(BigipErrors.BigipError) { try _blocks("bias-slow").first }
+            get throws(BigipErrors.BigipError) { try _block("bias-slow") }
         }
 
         /// low-priority-geographies.
         public var lowPriorityGeographies: BigipModel.Ltm.EvictionPolicyStrategiesLowPriorityGeographies? {
-            get throws(BigipErrors.BigipError) { try _blocks("low-priority-geographies").first }
+            get throws(BigipErrors.BigipError) { try _block("low-priority-geographies") }
         }
 
         /// low-priority-port.
         public var lowPriorityPort: BigipModel.Ltm.EvictionPolicyStrategiesLowPriorityPort? {
-            get throws(BigipErrors.BigipError) { try _blocks("low-priority-port").first }
+            get throws(BigipErrors.BigipError) { try _block("low-priority-port") }
         }
 
         /// low-priority-route-domain.
         public var lowPriorityRouteDomain: BigipModel.Ltm.EvictionPolicyStrategiesLowPriorityRouteDomain? {
-            get throws(BigipErrors.BigipError) { try _blocks("low-priority-route-domain").first }
+            get throws(BigipErrors.BigipError) { try _block("low-priority-route-domain") }
         }
 
         /// low-priority-virtual-server.
         public var lowPriorityVirtualServer: BigipModel.Ltm.EvictionPolicyStrategiesLowPriorityVirtualServer? {
-            get throws(BigipErrors.BigipError) { try _blocks("low-priority-virtual-server").first }
+            get throws(BigipErrors.BigipError) { try _block("low-priority-virtual-server") }
         }
     }
 
@@ -6810,12 +6810,12 @@ extension Ltm {
 
         /// action.
         public var action: BigipModel.Ltm.HtmlRuleTagAppendHtmlAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("action").first }
+            get throws(BigipErrors.BigipError) { try _block("action") }
         }
 
         /// match.
         public var match: BigipModel.Ltm.HtmlRuleTagAppendHtmlMatch? {
-            get throws(BigipErrors.BigipError) { try _blocks("match").first }
+            get throws(BigipErrors.BigipError) { try _block("match") }
         }
     }
 
@@ -6913,12 +6913,12 @@ extension Ltm {
 
         /// action.
         public var action: BigipModel.Ltm.HtmlRuleTagPrependHtmlAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("action").first }
+            get throws(BigipErrors.BigipError) { try _block("action") }
         }
 
         /// match.
         public var match: BigipModel.Ltm.HtmlRuleTagPrependHtmlMatch? {
-            get throws(BigipErrors.BigipError) { try _blocks("match").first }
+            get throws(BigipErrors.BigipError) { try _block("match") }
         }
     }
 
@@ -7016,7 +7016,7 @@ extension Ltm {
 
         /// match.
         public var match: BigipModel.Ltm.HtmlRuleTagRaiseEventMatch? {
-            get throws(BigipErrors.BigipError) { try _blocks("match").first }
+            get throws(BigipErrors.BigipError) { try _block("match") }
         }
     }
 
@@ -7093,7 +7093,7 @@ extension Ltm {
 
         /// match.
         public var match: BigipModel.Ltm.HtmlRuleTagRemoveMatch? {
-            get throws(BigipErrors.BigipError) { try _blocks("match").first }
+            get throws(BigipErrors.BigipError) { try _block("match") }
         }
     }
 
@@ -7139,12 +7139,12 @@ extension Ltm {
 
         /// action.
         public var action: BigipModel.Ltm.HtmlRuleTagRemoveAttributeAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("action").first }
+            get throws(BigipErrors.BigipError) { try _block("action") }
         }
 
         /// match.
         public var match: BigipModel.Ltm.HtmlRuleTagRemoveAttributeMatch? {
-            get throws(BigipErrors.BigipError) { try _blocks("match").first }
+            get throws(BigipErrors.BigipError) { try _block("match") }
         }
     }
 
@@ -7408,32 +7408,32 @@ extension Ltm {
 
         /// end-inbound-session.
         public var endInboundSession: BigipModel.Ltm.LsnLogProfileEndInboundSession? {
-            get throws(BigipErrors.BigipError) { try _blocks("end-inbound-session").first }
+            get throws(BigipErrors.BigipError) { try _block("end-inbound-session") }
         }
 
         /// end-outbound-session.
         public var endOutboundSession: BigipModel.Ltm.LsnLogProfileEndOutboundSession? {
-            get throws(BigipErrors.BigipError) { try _blocks("end-outbound-session").first }
+            get throws(BigipErrors.BigipError) { try _block("end-outbound-session") }
         }
 
         /// errors.
         public var errors: BigipModel.Ltm.LsnLogProfileErrors? {
-            get throws(BigipErrors.BigipError) { try _blocks("errors").first }
+            get throws(BigipErrors.BigipError) { try _block("errors") }
         }
 
         /// quota-exceeded.
         public var quotaExceeded: BigipModel.Ltm.LsnLogProfileQuotaExceeded? {
-            get throws(BigipErrors.BigipError) { try _blocks("quota-exceeded").first }
+            get throws(BigipErrors.BigipError) { try _block("quota-exceeded") }
         }
 
         /// start-inbound-session.
         public var startInboundSession: BigipModel.Ltm.LsnLogProfileStartInboundSession? {
-            get throws(BigipErrors.BigipError) { try _blocks("start-inbound-session").first }
+            get throws(BigipErrors.BigipError) { try _block("start-inbound-session") }
         }
 
         /// start-outbound-session.
         public var startOutboundSession: BigipModel.Ltm.LsnLogProfileStartOutboundSession? {
-            get throws(BigipErrors.BigipError) { try _blocks("start-outbound-session").first }
+            get throws(BigipErrors.BigipError) { try _block("start-outbound-session") }
         }
     }
 
@@ -7836,17 +7836,17 @@ extension Ltm {
 
         /// pcp.
         public var pcp: BigipModel.Ltm.LsnPoolPcp? {
-            get throws(BigipErrors.BigipError) { try _blocks("pcp").first }
+            get throws(BigipErrors.BigipError) { try _block("pcp") }
         }
 
         /// persistence.
         public var persistence: BigipModel.Ltm.LsnPoolPersistence? {
-            get throws(BigipErrors.BigipError) { try _blocks("persistence").first }
+            get throws(BigipErrors.BigipError) { try _block("persistence") }
         }
 
         /// port-block-allocation.
         public var portBlockAllocation: BigipModel.Ltm.LsnPoolPortBlockAllocation? {
-            get throws(BigipErrors.BigipError) { try _blocks("port-block-allocation").first }
+            get throws(BigipErrors.BigipError) { try _block("port-block-allocation") }
         }
 
         /// The words of `inbound-connections`.
@@ -8944,7 +8944,7 @@ extension Ltm {
         public var sourceAddressTranslation:
             BigipModel.Ltm.MessageRoutingDiameterTransportConfigSourceAddressTranslation?
         {
-            get throws(BigipErrors.BigipError) { try _blocks("source-address-translation").first }
+            get throws(BigipErrors.BigipError) { try _block("source-address-translation") }
         }
 
         /// The words of `source-port-mode`.
@@ -9596,7 +9596,7 @@ extension Ltm {
         public var sourceAddressTranslation:
             BigipModel.Ltm.MessageRoutingGenericTransportConfigSourceAddressTranslation?
         {
-            get throws(BigipErrors.BigipError) { try _blocks("source-address-translation").first }
+            get throws(BigipErrors.BigipError) { try _block("source-address-translation") }
         }
 
         /// The words of `source-port-mode`.
@@ -10102,7 +10102,7 @@ extension Ltm {
 
         /// source-address-translation.
         public var sourceAddressTranslation: BigipModel.Ltm.MessageRoutingMqttTransportConfigSourceAddressTranslation? {
-            get throws(BigipErrors.BigipError) { try _blocks("source-address-translation").first }
+            get throws(BigipErrors.BigipError) { try _block("source-address-translation") }
         }
 
         /// The words of `source-port-mode`.
@@ -10589,12 +10589,12 @@ extension Ltm {
 
         /// media-proxy.
         public var mediaProxy: BigipModel.Ltm.MessageRoutingSipProfileRouterMediaProxy? {
-            get throws(BigipErrors.BigipError) { try _blocks("media-proxy").first }
+            get throws(BigipErrors.BigipError) { try _block("media-proxy") }
         }
 
         /// session.
         public var session: BigipModel.Ltm.MessageRoutingSipProfileRouterSession? {
-            get throws(BigipErrors.BigipError) { try _blocks("session").first }
+            get throws(BigipErrors.BigipError) { try _block("session") }
         }
 
         /// The words of `operation-mode`.
@@ -10822,7 +10822,7 @@ extension Ltm {
 
         /// persistence.
         public var persistence: BigipModel.Ltm.MessageRoutingSipProfileSessionPersistence? {
-            get throws(BigipErrors.BigipError) { try _blocks("persistence").first }
+            get throws(BigipErrors.BigipError) { try _block("persistence") }
         }
 
         /// The words of `honor-route-mode`.
@@ -11159,7 +11159,7 @@ extension Ltm {
 
         /// source-address-translation.
         public var sourceAddressTranslation: BigipModel.Ltm.MessageRoutingSipTransportConfigSourceAddressTranslation? {
-            get throws(BigipErrors.BigipError) { try _blocks("source-address-translation").first }
+            get throws(BigipErrors.BigipError) { try _block("source-address-translation") }
         }
 
         /// The words of `source-port-mode`.
@@ -19088,7 +19088,7 @@ extension Ltm {
 
         /// references.
         public var references: BigipModel.Ltm.PolicyReferences? {
-            get throws(BigipErrors.BigipError) { try _blocks("references").first }
+            get throws(BigipErrors.BigipError) { try _block("references") }
         }
     }
 
@@ -19580,12 +19580,12 @@ extension Ltm {
 
         /// ce-profiles.
         public var ceProfiles: BigipModel.Ltm.PolicyReferencesCeProfiles? {
-            get throws(BigipErrors.BigipError) { try _blocks("ce-profiles").first }
+            get throws(BigipErrors.BigipError) { try _block("ce-profiles") }
         }
 
         /// virtual-servers.
         public var virtualServers: BigipModel.Ltm.PolicyReferencesVirtualServers? {
-            get throws(BigipErrors.BigipError) { try _blocks("virtual-servers").first }
+            get throws(BigipErrors.BigipError) { try _block("virtual-servers") }
         }
     }
 
@@ -22420,22 +22420,22 @@ extension Ltm {
 
         /// methods.
         public var methods: BigipModel.Ltm.ProfileAnalyticsTrafficCaptureMethods? {
-            get throws(BigipErrors.BigipError) { try _blocks("methods").first }
+            get throws(BigipErrors.BigipError) { try _block("methods") }
         }
 
         /// response-codes.
         public var responseCodes: BigipModel.Ltm.ProfileAnalyticsTrafficCaptureResponseCodes? {
-            get throws(BigipErrors.BigipError) { try _blocks("response-codes").first }
+            get throws(BigipErrors.BigipError) { try _block("response-codes") }
         }
 
         /// url-path-prefixes.
         public var urlPathPrefixes: BigipModel.Ltm.ProfileAnalyticsTrafficCaptureUrlPathPrefixes? {
-            get throws(BigipErrors.BigipError) { try _blocks("url-path-prefixes").first }
+            get throws(BigipErrors.BigipError) { try _block("url-path-prefixes") }
         }
 
         /// user-agent-substrings.
         public var userAgentSubstrings: BigipModel.Ltm.ProfileAnalyticsTrafficCaptureUserAgentSubstrings? {
-            get throws(BigipErrors.BigipError) { try _blocks("user-agent-substrings").first }
+            get throws(BigipErrors.BigipError) { try _block("user-agent-substrings") }
         }
 
         /// The words of `captured-protocols`.
@@ -24996,17 +24996,17 @@ extension Ltm {
 
         /// authentication.
         public var authentication: BigipModel.Ltm.ProfileDhcpv4Authentication? {
-            get throws(BigipErrors.BigipError) { try _blocks("authentication").first }
+            get throws(BigipErrors.BigipError) { try _block("authentication") }
         }
 
         /// relay-agent-id.
         public var relayAgentId: BigipModel.Ltm.ProfileDhcpv4RelayAgentId? {
-            get throws(BigipErrors.BigipError) { try _blocks("relay-agent-id").first }
+            get throws(BigipErrors.BigipError) { try _block("relay-agent-id") }
         }
 
         /// subscriber-discovery.
         public var subscriberDiscovery: BigipModel.Ltm.ProfileDhcpv4SubscriberDiscovery? {
-            get throws(BigipErrors.BigipError) { try _blocks("subscriber-discovery").first }
+            get throws(BigipErrors.BigipError) { try _block("subscriber-discovery") }
         }
 
         /// The words of `mode`.
@@ -25110,7 +25110,7 @@ extension Ltm {
 
         /// user-name.
         public var userName: BigipModel.Ltm.ProfileDhcpv4AuthenticationUserName? {
-            get throws(BigipErrors.BigipError) { try _blocks("user-name").first }
+            get throws(BigipErrors.BigipError) { try _block("user-name") }
         }
     }
 
@@ -25225,12 +25225,12 @@ extension Ltm {
 
         /// suboptions.
         public var suboptions: BigipModel.Ltm.ProfileDhcpv4RelayAgentIdSuboptions? {
-            get throws(BigipErrors.BigipError) { try _blocks("suboptions").first }
+            get throws(BigipErrors.BigipError) { try _block("suboptions") }
         }
 
         /// suboption.
         public var suboption: BigipModel.Ltm.ProfileDhcpv4RelayAgentIdSuboption? {
-            get throws(BigipErrors.BigipError) { try _blocks("suboption").first }
+            get throws(BigipErrors.BigipError) { try _block("suboption") }
         }
     }
 
@@ -25328,7 +25328,7 @@ extension Ltm {
 
         /// subscriber-id.
         public var subscriberId: BigipModel.Ltm.ProfileDhcpv4SubscriberDiscoverySubscriberId? {
-            get throws(BigipErrors.BigipError) { try _blocks("subscriber-id").first }
+            get throws(BigipErrors.BigipError) { try _block("subscriber-id") }
         }
     }
 
@@ -25502,22 +25502,22 @@ extension Ltm {
 
         /// authentication.
         public var authentication: BigipModel.Ltm.ProfileDhcpv6Authentication? {
-            get throws(BigipErrors.BigipError) { try _blocks("authentication").first }
+            get throws(BigipErrors.BigipError) { try _block("authentication") }
         }
 
         /// remote-id-option.
         public var remoteIdOption: BigipModel.Ltm.ProfileDhcpv6RemoteIdOption? {
-            get throws(BigipErrors.BigipError) { try _blocks("remote-id-option").first }
+            get throws(BigipErrors.BigipError) { try _block("remote-id-option") }
         }
 
         /// subscriber-discovery.
         public var subscriberDiscovery: BigipModel.Ltm.ProfileDhcpv6SubscriberDiscovery? {
-            get throws(BigipErrors.BigipError) { try _blocks("subscriber-discovery").first }
+            get throws(BigipErrors.BigipError) { try _block("subscriber-discovery") }
         }
 
         /// subscriber-id-option.
         public var subscriberIdOption: BigipModel.Ltm.ProfileDhcpv6SubscriberIdOption? {
-            get throws(BigipErrors.BigipError) { try _blocks("subscriber-id-option").first }
+            get throws(BigipErrors.BigipError) { try _block("subscriber-id-option") }
         }
 
         /// The words of `mode`.
@@ -25583,7 +25583,7 @@ extension Ltm {
 
         /// user-name.
         public var userName: BigipModel.Ltm.ProfileDhcpv6AuthenticationUserName? {
-            get throws(BigipErrors.BigipError) { try _blocks("user-name").first }
+            get throws(BigipErrors.BigipError) { try _block("user-name") }
         }
     }
 
@@ -25735,7 +25735,7 @@ extension Ltm {
 
         /// subscriber-id.
         public var subscriberId: BigipModel.Ltm.ProfileDhcpv6SubscriberDiscoverySubscriberId? {
-            get throws(BigipErrors.BigipError) { try _blocks("subscriber-id").first }
+            get throws(BigipErrors.BigipError) { try _block("subscriber-id") }
         }
     }
 
@@ -28549,22 +28549,22 @@ extension Ltm {
 
         /// enforcement.
         public var enforcement: BigipModel.Ltm.ProfileHttpEnforcement? {
-            get throws(BigipErrors.BigipError) { try _blocks("enforcement").first }
+            get throws(BigipErrors.BigipError) { try _block("enforcement") }
         }
 
         /// explicit-proxy.
         public var explicitProxy: BigipModel.Ltm.ProfileHttpExplicitProxy? {
-            get throws(BigipErrors.BigipError) { try _blocks("explicit-proxy").first }
+            get throws(BigipErrors.BigipError) { try _block("explicit-proxy") }
         }
 
         /// hsts.
         public var hsts: BigipModel.Ltm.ProfileHttpHsts? {
-            get throws(BigipErrors.BigipError) { try _blocks("hsts").first }
+            get throws(BigipErrors.BigipError) { try _block("hsts") }
         }
 
         /// sflow.
         public var sflow: BigipModel.Ltm.ProfileHttpSflow? {
-            get throws(BigipErrors.BigipError) { try _blocks("sflow").first }
+            get throws(BigipErrors.BigipError) { try _block("sflow") }
         }
 
         /// The words of `proxy-type`.
@@ -30829,12 +30829,12 @@ extension Ltm {
 
         /// action-egress.
         public var actionEgress: BigipModel.Ltm.ProfileMrRatelimitActionEgress? {
-            get throws(BigipErrors.BigipError) { try _blocks("action-egress").first }
+            get throws(BigipErrors.BigipError) { try _block("action-egress") }
         }
 
         /// action-ingress.
         public var actionIngress: BigipModel.Ltm.ProfileMrRatelimitActionIngress? {
-            get throws(BigipErrors.BigipError) { try _blocks("action-ingress").first }
+            get throws(BigipErrors.BigipError) { try _block("action-ingress") }
         }
     }
 
@@ -31154,22 +31154,22 @@ extension Ltm {
 
         /// limit-100.
         public var limit100: BigipModel.Ltm.ProfileMrRatelimitActionEgressLimit100? {
-            get throws(BigipErrors.BigipError) { try _blocks("limit-100").first }
+            get throws(BigipErrors.BigipError) { try _block("limit-100") }
         }
 
         /// limit-50.
         public var limit50: BigipModel.Ltm.ProfileMrRatelimitActionEgressLimit50? {
-            get throws(BigipErrors.BigipError) { try _blocks("limit-50").first }
+            get throws(BigipErrors.BigipError) { try _block("limit-50") }
         }
 
         /// limit-75.
         public var limit75: BigipModel.Ltm.ProfileMrRatelimitActionEgressLimit75? {
-            get throws(BigipErrors.BigipError) { try _blocks("limit-75").first }
+            get throws(BigipErrors.BigipError) { try _block("limit-75") }
         }
 
         /// limit-90.
         public var limit90: BigipModel.Ltm.ProfileMrRatelimitActionEgressLimit90? {
-            get throws(BigipErrors.BigipError) { try _blocks("limit-90").first }
+            get throws(BigipErrors.BigipError) { try _block("limit-90") }
         }
     }
 
@@ -32326,22 +32326,22 @@ extension Ltm {
 
         /// limit-100.
         public var limit100: BigipModel.Ltm.ProfileMrRatelimitActionIngressLimit100? {
-            get throws(BigipErrors.BigipError) { try _blocks("limit-100").first }
+            get throws(BigipErrors.BigipError) { try _block("limit-100") }
         }
 
         /// limit-50.
         public var limit50: BigipModel.Ltm.ProfileMrRatelimitActionIngressLimit50? {
-            get throws(BigipErrors.BigipError) { try _blocks("limit-50").first }
+            get throws(BigipErrors.BigipError) { try _block("limit-50") }
         }
 
         /// limit-75.
         public var limit75: BigipModel.Ltm.ProfileMrRatelimitActionIngressLimit75? {
-            get throws(BigipErrors.BigipError) { try _blocks("limit-75").first }
+            get throws(BigipErrors.BigipError) { try _block("limit-75") }
         }
 
         /// limit-90.
         public var limit90: BigipModel.Ltm.ProfileMrRatelimitActionIngressLimit90? {
-            get throws(BigipErrors.BigipError) { try _blocks("limit-90").first }
+            get throws(BigipErrors.BigipError) { try _block("limit-90") }
         }
     }
 
@@ -35403,12 +35403,12 @@ extension Ltm {
 
         /// request.
         public var request: BigipModel.Ltm.ProfileRewriteRequest? {
-            get throws(BigipErrors.BigipError) { try _blocks("request").first }
+            get throws(BigipErrors.BigipError) { try _block("request") }
         }
 
         /// response.
         public var response: BigipModel.Ltm.ProfileRewriteResponse? {
-            get throws(BigipErrors.BigipError) { try _blocks("response").first }
+            get throws(BigipErrors.BigipError) { try _block("response") }
         }
 
         /// set-cookie-rules.
@@ -35574,12 +35574,12 @@ extension Ltm {
 
         /// client.
         public var client: BigipModel.Ltm.ProfileRewriteSetCookieRuleClient? {
-            get throws(BigipErrors.BigipError) { try _blocks("client").first }
+            get throws(BigipErrors.BigipError) { try _block("client") }
         }
 
         /// server.
         public var server: BigipModel.Ltm.ProfileRewriteSetCookieRuleServer? {
-            get throws(BigipErrors.BigipError) { try _blocks("server").first }
+            get throws(BigipErrors.BigipError) { try _block("server") }
         }
     }
 
@@ -35657,12 +35657,12 @@ extension Ltm {
 
         /// client.
         public var client: BigipModel.Ltm.ProfileRewriteUriRuleClient? {
-            get throws(BigipErrors.BigipError) { try _blocks("client").first }
+            get throws(BigipErrors.BigipError) { try _block("client") }
         }
 
         /// server.
         public var server: BigipModel.Ltm.ProfileRewriteUriRuleServer? {
-            get throws(BigipErrors.BigipError) { try _blocks("server").first }
+            get throws(BigipErrors.BigipError) { try _block("server") }
         }
 
         /// The words of `type`.
@@ -40211,22 +40211,22 @@ extension Ltm {
 
         /// condition-pattern-1.
         public var conditionPattern1: BigipModel.Ltm.ProfileTdrFilterConditionPattern1? {
-            get throws(BigipErrors.BigipError) { try _blocks("condition-pattern-1").first }
+            get throws(BigipErrors.BigipError) { try _block("condition-pattern-1") }
         }
 
         /// condition-pattern-2.
         public var conditionPattern2: BigipModel.Ltm.ProfileTdrFilterConditionPattern2? {
-            get throws(BigipErrors.BigipError) { try _blocks("condition-pattern-2").first }
+            get throws(BigipErrors.BigipError) { try _block("condition-pattern-2") }
         }
 
         /// condition-pattern-3.
         public var conditionPattern3: BigipModel.Ltm.ProfileTdrFilterConditionPattern3? {
-            get throws(BigipErrors.BigipError) { try _blocks("condition-pattern-3").first }
+            get throws(BigipErrors.BigipError) { try _block("condition-pattern-3") }
         }
 
         /// condition-pattern-4.
         public var conditionPattern4: BigipModel.Ltm.ProfileTdrFilterConditionPattern4? {
-            get throws(BigipErrors.BigipError) { try _blocks("condition-pattern-4").first }
+            get throws(BigipErrors.BigipError) { try _block("condition-pattern-4") }
         }
 
         /// The words of `message-type`.
@@ -41714,7 +41714,7 @@ extension Ltm {
 
         /// api-raw-values.
         public var apiRawValues: BigipModel.Ltm.RuleApiRawValues? {
-            get throws(BigipErrors.BigipError) { try _blocks("api-raw-values").first }
+            get throws(BigipErrors.BigipError) { try _block("api-raw-values") }
         }
     }
 
@@ -43439,12 +43439,12 @@ extension Ltm {
 
         /// security-nat-policy.
         public var securityNatPolicy: BigipModel.Ltm.VirtualSecurityNatPolicy? {
-            get throws(BigipErrors.BigipError) { try _blocks("security-nat-policy").first }
+            get throws(BigipErrors.BigipError) { try _block("security-nat-policy") }
         }
 
         /// source-address-translation.
         public var sourceAddressTranslation: BigipModel.Ltm.VirtualSourceAddressTranslation? {
-            get throws(BigipErrors.BigipError) { try _blocks("source-address-translation").first }
+            get throws(BigipErrors.BigipError) { try _block("source-address-translation") }
         }
 
         /// clone-pools.
@@ -44579,12 +44579,12 @@ extension Ltm {
 
         /// destination.
         public var destination: BigipModel.Ltm.VirtualFwActiveDestination? {
-            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+            get throws(BigipErrors.BigipError) { try _block("destination") }
         }
 
         /// source.
         public var source: BigipModel.Ltm.VirtualFwActiveSource? {
-            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+            get throws(BigipErrors.BigipError) { try _block("source") }
         }
 
         /// icmp.
@@ -44846,7 +44846,7 @@ extension Ltm {
 
         /// identity.
         public var identity: BigipModel.Ltm.VirtualFwActiveSourceIdentity? {
-            get throws(BigipErrors.BigipError) { try _blocks("identity").first }
+            get throws(BigipErrors.BigipError) { try _block("identity") }
         }
     }
 
@@ -45211,12 +45211,12 @@ extension Ltm {
 
         /// destination.
         public var destination: BigipModel.Ltm.VirtualFwEnforcedPolicyRuleDestination? {
-            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+            get throws(BigipErrors.BigipError) { try _block("destination") }
         }
 
         /// source.
         public var source: BigipModel.Ltm.VirtualFwEnforcedPolicyRuleSource? {
-            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+            get throws(BigipErrors.BigipError) { try _block("source") }
         }
 
         /// icmp.
@@ -45478,7 +45478,7 @@ extension Ltm {
 
         /// identity.
         public var identity: BigipModel.Ltm.VirtualFwEnforcedPolicyRuleSourceIdentity? {
-            get throws(BigipErrors.BigipError) { try _blocks("identity").first }
+            get throws(BigipErrors.BigipError) { try _block("identity") }
         }
     }
 
@@ -45845,12 +45845,12 @@ extension Ltm {
 
         /// destination.
         public var destination: BigipModel.Ltm.VirtualFwStagedPolicyRuleDestination? {
-            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+            get throws(BigipErrors.BigipError) { try _block("destination") }
         }
 
         /// source.
         public var source: BigipModel.Ltm.VirtualFwStagedPolicyRuleSource? {
-            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+            get throws(BigipErrors.BigipError) { try _block("source") }
         }
 
         /// icmp.
@@ -46112,7 +46112,7 @@ extension Ltm {
 
         /// identity.
         public var identity: BigipModel.Ltm.VirtualFwStagedPolicyRuleSourceIdentity? {
-            get throws(BigipErrors.BigipError) { try _blocks("identity").first }
+            get throws(BigipErrors.BigipError) { try _block("identity") }
         }
     }
 
@@ -46656,17 +46656,17 @@ extension Ltm {
 
         /// destination.
         public var destination: BigipModel.Ltm.VirtualSecurityNatRuleDestination? {
-            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+            get throws(BigipErrors.BigipError) { try _block("destination") }
         }
 
         /// source.
         public var source: BigipModel.Ltm.VirtualSecurityNatRuleSource? {
-            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+            get throws(BigipErrors.BigipError) { try _block("source") }
         }
 
         /// translation.
         public var translation: BigipModel.Ltm.VirtualSecurityNatRuleTranslation? {
-            get throws(BigipErrors.BigipError) { try _blocks("translation").first }
+            get throws(BigipErrors.BigipError) { try _block("translation") }
         }
     }
 

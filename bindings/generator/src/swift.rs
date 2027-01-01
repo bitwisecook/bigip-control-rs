@@ -302,11 +302,11 @@ fn read_struct(out: &mut String, interface: &Interface, kind: &Kind) {
 
 fn blocks(interface: &Interface, field: &Field) -> Option<(String, String)> {
     let block = full(part(interface, field)?, "");
-    let call = format!("_blocks(\"{}\")", field.id);
+    let id = &field.id;
     Some(if field.shape() == Shape::Block {
-        (format!("{block}?"), format!("{call}.first"))
+        (format!("{block}?"), format!("_block(\"{id}\")"))
     } else {
-        (format!("[{block}]"), call)
+        (format!("[{block}]"), format!("_blocks(\"{id}\")"))
     })
 }
 

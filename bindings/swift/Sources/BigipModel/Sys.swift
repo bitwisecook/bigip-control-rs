@@ -879,7 +879,7 @@ extension Sys {
 
         /// definition.
         public var definition: BigipModel.Sys.ApplicationTemplateActionDefinition? {
-            get throws(BigipErrors.BigipError) { try _blocks("definition").first }
+            get throws(BigipErrors.BigipError) { try _block("definition") }
         }
     }
 
@@ -1835,7 +1835,7 @@ extension Sys {
 
         /// api-raw-values.
         public var apiRawValues: BigipModel.Sys.CryptoCertApiRawValues? {
-            get throws(BigipErrors.BigipError) { try _blocks("api-raw-values").first }
+            get throws(BigipErrors.BigipError) { try _block("api-raw-values") }
         }
 
         /// The words of `cert-validation-options`.
@@ -2760,7 +2760,7 @@ extension Sys {
 
         /// api-raw-values.
         public var apiRawValues: BigipModel.Sys.CryptoFipsKeyApiRawValues? {
-            get throws(BigipErrors.BigipError) { try _blocks("api-raw-values").first }
+            get throws(BigipErrors.BigipError) { try _block("api-raw-values") }
         }
     }
 
@@ -3145,7 +3145,7 @@ extension Sys {
 
         /// api-raw-values.
         public var apiRawValues: BigipModel.Sys.CryptoKeyAcmeProviderApiRawValues? {
-            get throws(BigipErrors.BigipError) { try _blocks("api-raw-values").first }
+            get throws(BigipErrors.BigipError) { try _block("api-raw-values") }
         }
     }
 
@@ -4934,7 +4934,7 @@ extension Sys {
 
         /// api-raw-values.
         public var apiRawValues: BigipModel.Sys.DiskDirectoryApiRawValues? {
-            get throws(BigipErrors.BigipError) { try _blocks("api-raw-values").first }
+            get throws(BigipErrors.BigipError) { try _block("api-raw-values") }
         }
     }
 
@@ -5482,7 +5482,7 @@ extension Sys {
 
         /// api-raw-values.
         public var apiRawValues: BigipModel.Sys.FailoverApiRawValues? {
-            get throws(BigipErrors.BigipError) { try _blocks("api-raw-values").first }
+            get throws(BigipErrors.BigipError) { try _block("api-raw-values") }
         }
     }
 
@@ -14148,7 +14148,7 @@ extension Sys {
 
         /// api-raw-values.
         public var apiRawValues: BigipModel.Sys.PptpCallInfoApiRawValues? {
-            get throws(BigipErrors.BigipError) { try _blocks("api-raw-values").first }
+            get throws(BigipErrors.BigipError) { try _block("api-raw-values") }
         }
     }
 
@@ -14525,7 +14525,7 @@ extension Sys {
 
         /// api-raw-values.
         public var apiRawValues: BigipModel.Sys.ServiceApiRawValues? {
-            get throws(BigipErrors.BigipError) { try _blocks("api-raw-values").first }
+            get throws(BigipErrors.BigipError) { try _block("api-raw-values") }
         }
     }
 

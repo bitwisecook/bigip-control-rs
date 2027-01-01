@@ -966,7 +966,7 @@ extension Apm {
 
         /// sync-state.
         public var syncState: BigipModel.Apm.AaaEndpointManagementSystemSyncState? {
-            get throws(BigipErrors.BigipError) { try _blocks("sync-state").first }
+            get throws(BigipErrors.BigipError) { try _block("sync-state") }
         }
 
         /// The words of `type`.
@@ -2063,7 +2063,7 @@ extension Apm {
 
         /// schema-attr.
         public var schemaAttr: BigipModel.Apm.AaaLdapSchemaAttr? {
-            get throws(BigipErrors.BigipError) { try _blocks("schema-attr").first }
+            get throws(BigipErrors.BigipError) { try _block("schema-attr") }
         }
     }
 
@@ -5399,27 +5399,27 @@ extension Apm {
 
         /// mac-ec.
         public var macEc: BigipModel.Apm.ClientPackagingMacEc? {
-            get throws(BigipErrors.BigipError) { try _blocks("mac-ec").first }
+            get throws(BigipErrors.BigipError) { try _block("mac-ec") }
         }
 
         /// win-dialup.
         public var winDialup: BigipModel.Apm.ClientPackagingWinDialup? {
-            get throws(BigipErrors.BigipError) { try _blocks("win-dialup").first }
+            get throws(BigipErrors.BigipError) { try _block("win-dialup") }
         }
 
         /// win-ec.
         public var winEc: BigipModel.Apm.ClientPackagingWinEc? {
-            get throws(BigipErrors.BigipError) { try _blocks("win-ec").first }
+            get throws(BigipErrors.BigipError) { try _block("win-ec") }
         }
 
         /// win-feature.
         public var winFeature: BigipModel.Apm.ClientPackagingWinFeature? {
-            get throws(BigipErrors.BigipError) { try _blocks("win-feature").first }
+            get throws(BigipErrors.BigipError) { try _block("win-feature") }
         }
 
         /// wm-ec.
         public var wmEc: BigipModel.Apm.ClientPackagingWmEc? {
-            get throws(BigipErrors.BigipError) { try _blocks("wm-ec").first }
+            get throws(BigipErrors.BigipError) { try _block("wm-ec") }
         }
     }
 
@@ -6989,7 +6989,7 @@ extension Apm {
 
         /// log-level.
         public var logLevel: BigipModel.Apm.LogSettingAccessLogLevel? {
-            get throws(BigipErrors.BigipError) { try _blocks("log-level").first }
+            get throws(BigipErrors.BigipError) { try _block("log-level") }
         }
 
         /// The words of `type`.
@@ -7554,7 +7554,7 @@ extension Apm {
 
         /// filter.
         public var filter: BigipModel.Apm.LogSettingUrlFilterFilter? {
-            get throws(BigipErrors.BigipError) { try _blocks("filter").first }
+            get throws(BigipErrors.BigipError) { try _block("filter") }
         }
     }
 
@@ -8516,7 +8516,7 @@ extension Apm {
 
         /// value-list.
         public var valueList: BigipModel.Apm.OauthJwtConfigBlacklistAccessTokenValueList? {
-            get throws(BigipErrors.BigipError) { try _blocks("value-list").first }
+            get throws(BigipErrors.BigipError) { try _block("value-list") }
         }
     }
 
@@ -19592,47 +19592,47 @@ extension Apm {
 
         /// android-ec.
         public var androidEc: BigipModel.Apm.ProfileConnectivityClientPolicyAndroidEc? {
-            get throws(BigipErrors.BigipError) { try _blocks("android-ec").first }
+            get throws(BigipErrors.BigipError) { try _block("android-ec") }
         }
 
         /// android-ep.
         public var androidEp: BigipModel.Apm.ProfileConnectivityClientPolicyAndroidEp? {
-            get throws(BigipErrors.BigipError) { try _blocks("android-ep").first }
+            get throws(BigipErrors.BigipError) { try _block("android-ep") }
         }
 
         /// chromeos-ec.
         public var chromeosEc: BigipModel.Apm.ProfileConnectivityClientPolicyChromeosEc? {
-            get throws(BigipErrors.BigipError) { try _blocks("chromeos-ec").first }
+            get throws(BigipErrors.BigipError) { try _block("chromeos-ec") }
         }
 
         /// ec.
         public var ec: BigipModel.Apm.ProfileConnectivityClientPolicyEc? {
-            get throws(BigipErrors.BigipError) { try _blocks("ec").first }
+            get throws(BigipErrors.BigipError) { try _block("ec") }
         }
 
         /// ios-ec.
         public var iosEc: BigipModel.Apm.ProfileConnectivityClientPolicyIosEc? {
-            get throws(BigipErrors.BigipError) { try _blocks("ios-ec").first }
+            get throws(BigipErrors.BigipError) { try _block("ios-ec") }
         }
 
         /// ios-ep.
         public var iosEp: BigipModel.Apm.ProfileConnectivityClientPolicyIosEp? {
-            get throws(BigipErrors.BigipError) { try _blocks("ios-ep").first }
+            get throws(BigipErrors.BigipError) { try _block("ios-ep") }
         }
 
         /// macos-ec.
         public var macosEc: BigipModel.Apm.ProfileConnectivityClientPolicyMacosEc? {
-            get throws(BigipErrors.BigipError) { try _blocks("macos-ec").first }
+            get throws(BigipErrors.BigipError) { try _block("macos-ec") }
         }
 
         /// oauth.
         public var oauth: BigipModel.Apm.ProfileConnectivityClientPolicyOauth? {
-            get throws(BigipErrors.BigipError) { try _blocks("oauth").first }
+            get throws(BigipErrors.BigipError) { try _block("oauth") }
         }
 
         /// servers.
         public var servers: BigipModel.Apm.ProfileConnectivityClientPolicyServers? {
-            get throws(BigipErrors.BigipError) { try _blocks("servers").first }
+            get throws(BigipErrors.BigipError) { try _block("servers") }
         }
     }
 

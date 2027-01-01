@@ -1273,7 +1273,7 @@ extension Asm {
 
         /// enforcement-state.
         public var enforcementState: BigipModel.Asm.EventsIncidentsEnforcementState? {
-            get throws(BigipErrors.BigipError) { try _blocks("enforcement-state").first }
+            get throws(BigipErrors.BigipError) { try _block("enforcement-state") }
         }
     }
 
@@ -1665,17 +1665,17 @@ extension Asm {
 
         /// enforcement-state.
         public var enforcementState: BigipModel.Asm.EventsRequestsEnforcementState? {
-            get throws(BigipErrors.BigipError) { try _blocks("enforcement-state").first }
+            get throws(BigipErrors.BigipError) { try _block("enforcement-state") }
         }
 
         /// raw-request.
         public var rawRequest: BigipModel.Asm.EventsRequestsRawRequest? {
-            get throws(BigipErrors.BigipError) { try _blocks("raw-request").first }
+            get throws(BigipErrors.BigipError) { try _block("raw-request") }
         }
 
         /// raw-response.
         public var rawResponse: BigipModel.Asm.EventsRequestsRawResponse? {
-            get throws(BigipErrors.BigipError) { try _blocks("raw-response").first }
+            get throws(BigipErrors.BigipError) { try _block("raw-response") }
         }
     }
 
@@ -2238,7 +2238,7 @@ extension Asm {
 
         /// signature-scores.
         public var signatureScores: BigipModel.Asm.OwaspPolicyScoreSignatureScores? {
-            get throws(BigipErrors.BigipError) { try _blocks("signature-scores").first }
+            get throws(BigipErrors.BigipError) { try _block("signature-scores") }
         }
     }
 
@@ -2280,7 +2280,7 @@ extension Asm {
 
         /// s-q-l--injection.
         public var sQLInjection: BigipModel.Asm.OwaspPolicyScoreSignatureScoresSQLInjection? {
-            get throws(BigipErrors.BigipError) { try _blocks("s-q-l--injection").first }
+            get throws(BigipErrors.BigipError) { try _block("s-q-l--injection") }
         }
     }
 
@@ -2848,12 +2848,12 @@ extension Asm {
 
         /// defense-attributes.
         public var defenseAttributes: BigipModel.Asm.PoliciesGraphqlProfileDefenseAttributes? {
-            get throws(BigipErrors.BigipError) { try _blocks("defense-attributes").first }
+            get throws(BigipErrors.BigipError) { try _block("defense-attributes") }
         }
 
         /// response-enforcement.
         public var responseEnforcement: BigipModel.Asm.PoliciesGraphqlProfileResponseEnforcement? {
-            get throws(BigipErrors.BigipError) { try _blocks("response-enforcement").first }
+            get throws(BigipErrors.BigipError) { try _block("response-enforcement") }
         }
     }
 
@@ -2986,7 +2986,7 @@ extension Asm {
 
         /// defense-attributes.
         public var defenseAttributes: BigipModel.Asm.PoliciesGwtProfileDefenseAttributes? {
-            get throws(BigipErrors.BigipError) { try _blocks("defense-attributes").first }
+            get throws(BigipErrors.BigipError) { try _block("defense-attributes") }
         }
     }
 
@@ -3185,7 +3185,7 @@ extension Asm {
 
         /// defense-attributes.
         public var defenseAttributes: BigipModel.Asm.PoliciesJsonProfileDefenseAttributes? {
-            get throws(BigipErrors.BigipError) { try _blocks("defense-attributes").first }
+            get throws(BigipErrors.BigipError) { try _block("defense-attributes") }
         }
     }
 
@@ -3339,7 +3339,7 @@ extension Asm {
 
         /// defense-attributes.
         public var defenseAttributes: BigipModel.Asm.PoliciesPlainTextProfileDefenseAttributes? {
-            get throws(BigipErrors.BigipError) { try _blocks("defense-attributes").first }
+            get throws(BigipErrors.BigipError) { try _block("defense-attributes") }
         }
     }
 
@@ -5051,7 +5051,7 @@ extension Asm {
 
         /// template-defaults.
         public var templateDefaults: BigipModel.Asm.PolicyTemplatesTemplateDefaults? {
-            get throws(BigipErrors.BigipError) { try _blocks("template-defaults").first }
+            get throws(BigipErrors.BigipError) { try _block("template-defaults") }
         }
 
         /// The words of `template-type`.
@@ -5171,7 +5171,7 @@ extension Asm {
 
         /// learning-speed.
         public var learningSpeed: BigipModel.Asm.PolicyTemplatesTemplateDefaultsLearningSpeed? {
-            get throws(BigipErrors.BigipError) { try _blocks("learning-speed").first }
+            get throws(BigipErrors.BigipError) { try _block("learning-speed") }
         }
 
         /// The words of `application-language`.
@@ -5316,35 +5316,35 @@ extension Asm {
 
         /// traffic-tighten.
         public var trafficTighten: BigipModel.Asm.PolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten? {
-            get throws(BigipErrors.BigipError) { try _blocks("traffic-tighten").first }
+            get throws(BigipErrors.BigipError) { try _block("traffic-tighten") }
         }
 
         /// trusted-traffic-loosen.
         public var trustedTrafficLoosen:
             BigipModel.Asm.PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen?
         {
-            get throws(BigipErrors.BigipError) { try _blocks("trusted-traffic-loosen").first }
+            get throws(BigipErrors.BigipError) { try _block("trusted-traffic-loosen") }
         }
 
         /// trusted-traffic-site-change-tracking.
         public var trustedTrafficSiteChangeTracking:
             BigipModel.Asm.PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking?
         {
-            get throws(BigipErrors.BigipError) { try _blocks("trusted-traffic-site-change-tracking").first }
+            get throws(BigipErrors.BigipError) { try _block("trusted-traffic-site-change-tracking") }
         }
 
         /// untrusted-traffic-loosen.
         public var untrustedTrafficLoosen:
             BigipModel.Asm.PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen?
         {
-            get throws(BigipErrors.BigipError) { try _blocks("untrusted-traffic-loosen").first }
+            get throws(BigipErrors.BigipError) { try _block("untrusted-traffic-loosen") }
         }
 
         /// untrusted-traffic-site-change-tracking.
         public var untrustedTrafficSiteChangeTracking:
             BigipModel.Asm.PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking?
         {
-            get throws(BigipErrors.BigipError) { try _blocks("untrusted-traffic-site-change-tracking").first }
+            get throws(BigipErrors.BigipError) { try _block("untrusted-traffic-site-change-tracking") }
         }
     }
 
@@ -11109,7 +11109,7 @@ extension Asm {
 
         /// filter.
         public var filter: BigipModel.Asm.SignatureSetsFilter? {
-            get throws(BigipErrors.BigipError) { try _blocks("filter").first }
+            get throws(BigipErrors.BigipError) { try _block("filter") }
         }
 
         /// The words of `type`.
@@ -12287,7 +12287,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksApiProtectionProfileConfigResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -12393,7 +12393,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksApplyPolicyResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -12519,7 +12519,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksApplyServerTechnologiesResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -12630,7 +12630,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksAssociateIdlFilesToGraphqlProfileResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -12751,7 +12751,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksAssociateJsonValidationFilesToJsonProfileResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -12877,7 +12877,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksAssociateXmlValidationFilesToXmlProfileResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -13018,7 +13018,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksBulkResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -13083,7 +13083,7 @@ extension Asm {
 
         /// body.
         public var body: BigipModel.Asm.TasksBulkCommandBody? {
-            get throws(BigipErrors.BigipError) { try _blocks("body").first }
+            get throws(BigipErrors.BigipError) { try _block("body") }
         }
     }
 
@@ -13224,7 +13224,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksCheckSignaturesResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -13340,7 +13340,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksCheckThreatCampaignsResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -13466,7 +13466,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksExportDataProtectionResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -13627,7 +13627,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksExportPolicyResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -13732,7 +13732,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksExportPolicyTemplateResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -13909,7 +13909,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksExportRequestsResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -14060,7 +14060,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksExportSignaturesResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -14191,7 +14191,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksExportSuggestionsResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -14342,7 +14342,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksExportToFileResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -14458,7 +14458,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksGetVulnerabilityAssessmentSubscriptionsResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -14604,7 +14604,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksImportCertificateResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -14745,7 +14745,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksImportDataProtectionResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -14916,7 +14916,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksImportOpenApiResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -15072,7 +15072,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksImportPolicyResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -15187,7 +15187,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksImportPolicyTemplateResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -15369,7 +15369,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksImportVulnerabilitiesResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -15495,7 +15495,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksInitiateVulnerabilityAssessmentResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -15611,7 +15611,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksPolicyDiffResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -15747,7 +15747,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksPolicyMergeResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -15873,7 +15873,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksResolveVulnerabilitiesResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -15984,7 +15984,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksTerminateVulnerabilityAssessmentResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -16095,7 +16095,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksUpdateEnforcerResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -16231,7 +16231,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksUpdateSignaturesResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.
@@ -16362,7 +16362,7 @@ extension Asm {
 
         /// result.
         public var result: BigipModel.Asm.TasksUpdateThreatCampaignsResult? {
-            get throws(BigipErrors.BigipError) { try _blocks("result").first }
+            get throws(BigipErrors.BigipError) { try _block("result") }
         }
 
         /// The words of `status`.

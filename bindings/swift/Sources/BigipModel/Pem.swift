@@ -209,7 +209,7 @@ extension Pem {
 
         /// persistence.
         public var persistence: BigipModel.Pem.ForwardingEndpointPersistence? {
-            get throws(BigipErrors.BigipError) { try _blocks("persistence").first }
+            get throws(BigipErrors.BigipError) { try _block("persistence") }
         }
 
         /// The words of `source-port`.
@@ -274,7 +274,7 @@ extension Pem {
 
         /// hash-settings.
         public var hashSettings: BigipModel.Pem.ForwardingEndpointPersistenceHashSettings? {
-            get throws(BigipErrors.BigipError) { try _blocks("hash-settings").first }
+            get throws(BigipErrors.BigipError) { try _block("hash-settings") }
         }
 
         /// The words of `fallback`.
@@ -448,7 +448,7 @@ extension Pem {
 
         /// logging.
         public var logging: BigipModel.Pem.GlobalSettingsAnalyticsLogging? {
-            get throws(BigipErrors.BigipError) { try _blocks("logging").first }
+            get throws(BigipErrors.BigipError) { try _block("logging") }
         }
     }
 
@@ -469,7 +469,7 @@ extension Pem {
 
         /// hsl.
         public var hsl: BigipModel.Pem.GlobalSettingsAnalyticsLoggingHsl? {
-            get throws(BigipErrors.BigipError) { try _blocks("hsl").first }
+            get throws(BigipErrors.BigipError) { try _block("hsl") }
         }
     }
 
@@ -925,7 +925,7 @@ extension Pem {
 
         /// metadata.
         public var metadata: BigipModel.Pem.IruleMetadata? {
-            get throws(BigipErrors.BigipError) { try _blocks("metadata").first }
+            get throws(BigipErrors.BigipError) { try _block("metadata") }
         }
     }
 
@@ -1194,47 +1194,47 @@ extension Pem {
 
         /// dtos-tethering.
         public var dtosTethering: BigipModel.Pem.PolicyRuleDtosTethering? {
-            get throws(BigipErrors.BigipError) { try _blocks("dtos-tethering").first }
+            get throws(BigipErrors.BigipError) { try _block("dtos-tethering") }
         }
 
         /// forwarding.
         public var forwarding: BigipModel.Pem.PolicyRuleForwarding? {
-            get throws(BigipErrors.BigipError) { try _blocks("forwarding").first }
+            get throws(BigipErrors.BigipError) { try _block("forwarding") }
         }
 
         /// http-redirect.
         public var httpRedirect: BigipModel.Pem.PolicyRuleHttpRedirect? {
-            get throws(BigipErrors.BigipError) { try _blocks("http-redirect").first }
+            get throws(BigipErrors.BigipError) { try _block("http-redirect") }
         }
 
         /// insert-content.
         public var insertContent: BigipModel.Pem.PolicyRuleInsertContent? {
-            get throws(BigipErrors.BigipError) { try _blocks("insert-content").first }
+            get throws(BigipErrors.BigipError) { try _block("insert-content") }
         }
 
         /// modify-http-hdr.
         public var modifyHttpHdr: BigipModel.Pem.PolicyRuleModifyHttpHdr? {
-            get throws(BigipErrors.BigipError) { try _blocks("modify-http-hdr").first }
+            get throws(BigipErrors.BigipError) { try _block("modify-http-hdr") }
         }
 
         /// qoe-reporting.
         public var qoeReporting: BigipModel.Pem.PolicyRuleQoeReporting? {
-            get throws(BigipErrors.BigipError) { try _blocks("qoe-reporting").first }
+            get throws(BigipErrors.BigipError) { try _block("qoe-reporting") }
         }
 
         /// quota.
         public var quota: BigipModel.Pem.PolicyRuleQuota? {
-            get throws(BigipErrors.BigipError) { try _blocks("quota").first }
+            get throws(BigipErrors.BigipError) { try _block("quota") }
         }
 
         /// ran-congestion.
         public var ranCongestion: BigipModel.Pem.PolicyRuleRanCongestion? {
-            get throws(BigipErrors.BigipError) { try _blocks("ran-congestion").first }
+            get throws(BigipErrors.BigipError) { try _block("ran-congestion") }
         }
 
         /// reporting.
         public var reporting: BigipModel.Pem.PolicyRuleReporting? {
-            get throws(BigipErrors.BigipError) { try _blocks("reporting").first }
+            get throws(BigipErrors.BigipError) { try _block("reporting") }
         }
 
         /// classification-filters.
@@ -1249,7 +1249,7 @@ extension Pem {
 
         /// sfc-action.
         public var sfcAction: BigipModel.Pem.PolicyRuleSfcAction? {
-            get throws(BigipErrors.BigipError) { try _blocks("sfc-action").first }
+            get throws(BigipErrors.BigipError) { try _block("sfc-action") }
         }
     }
 
@@ -1351,7 +1351,7 @@ extension Pem {
 
         /// report.
         public var report: BigipModel.Pem.PolicyRuleDtosTetheringReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("report").first }
+            get throws(BigipErrors.BigipError) { try _block("report") }
         }
     }
 
@@ -1372,7 +1372,7 @@ extension Pem {
 
         /// dest.
         public var dest: BigipModel.Pem.PolicyRuleDtosTetheringReportDest? {
-            get throws(BigipErrors.BigipError) { try _blocks("dest").first }
+            get throws(BigipErrors.BigipError) { try _block("dest") }
         }
     }
 
@@ -1393,7 +1393,7 @@ extension Pem {
 
         /// hsl.
         public var hsl: BigipModel.Pem.PolicyRuleDtosTetheringReportDestHsl? {
-            get throws(BigipErrors.BigipError) { try _blocks("hsl").first }
+            get throws(BigipErrors.BigipError) { try _block("hsl") }
         }
     }
 
@@ -2008,7 +2008,7 @@ extension Pem {
 
         /// dest.
         public var dest: BigipModel.Pem.PolicyRuleQoeReportingDest? {
-            get throws(BigipErrors.BigipError) { try _blocks("dest").first }
+            get throws(BigipErrors.BigipError) { try _block("dest") }
         }
     }
 
@@ -2029,7 +2029,7 @@ extension Pem {
 
         /// hsl.
         public var hsl: BigipModel.Pem.PolicyRuleQoeReportingDestHsl? {
-            get throws(BigipErrors.BigipError) { try _blocks("hsl").first }
+            get throws(BigipErrors.BigipError) { try _block("hsl") }
         }
     }
 
@@ -2147,7 +2147,7 @@ extension Pem {
 
         /// report.
         public var report: BigipModel.Pem.PolicyRuleRanCongestionReport? {
-            get throws(BigipErrors.BigipError) { try _blocks("report").first }
+            get throws(BigipErrors.BigipError) { try _block("report") }
         }
     }
 
@@ -2168,7 +2168,7 @@ extension Pem {
 
         /// dest.
         public var dest: BigipModel.Pem.PolicyRuleRanCongestionReportDest? {
-            get throws(BigipErrors.BigipError) { try _blocks("dest").first }
+            get throws(BigipErrors.BigipError) { try _block("dest") }
         }
     }
 
@@ -2189,7 +2189,7 @@ extension Pem {
 
         /// hsl.
         public var hsl: BigipModel.Pem.PolicyRuleRanCongestionReportDestHsl? {
-            get throws(BigipErrors.BigipError) { try _blocks("hsl").first }
+            get throws(BigipErrors.BigipError) { try _block("hsl") }
         }
     }
 
@@ -2251,12 +2251,12 @@ extension Pem {
 
         /// dest.
         public var dest: BigipModel.Pem.PolicyRuleReportingDest? {
-            get throws(BigipErrors.BigipError) { try _blocks("dest").first }
+            get throws(BigipErrors.BigipError) { try _block("dest") }
         }
 
         /// transaction.
         public var transaction: BigipModel.Pem.PolicyRuleReportingTransaction? {
-            get throws(BigipErrors.BigipError) { try _blocks("transaction").first }
+            get throws(BigipErrors.BigipError) { try _block("transaction") }
         }
 
         /// volume.
@@ -2316,22 +2316,22 @@ extension Pem {
 
         /// gx.
         public var gx: BigipModel.Pem.PolicyRuleReportingDestGx? {
-            get throws(BigipErrors.BigipError) { try _blocks("gx").first }
+            get throws(BigipErrors.BigipError) { try _block("gx") }
         }
 
         /// hsl.
         public var hsl: BigipModel.Pem.PolicyRuleReportingDestHsl? {
-            get throws(BigipErrors.BigipError) { try _blocks("hsl").first }
+            get throws(BigipErrors.BigipError) { try _block("hsl") }
         }
 
         /// radius-accounting.
         public var radiusAccounting: BigipModel.Pem.PolicyRuleReportingDestRadiusAccounting? {
-            get throws(BigipErrors.BigipError) { try _blocks("radius-accounting").first }
+            get throws(BigipErrors.BigipError) { try _block("radius-accounting") }
         }
 
         /// sd.
         public var sd: BigipModel.Pem.PolicyRuleReportingDestSd? {
-            get throws(BigipErrors.BigipError) { try _blocks("sd").first }
+            get throws(BigipErrors.BigipError) { try _block("sd") }
         }
     }
 
@@ -2466,7 +2466,7 @@ extension Pem {
 
         /// http.
         public var http: BigipModel.Pem.PolicyRuleReportingTransactionHttp? {
-            get throws(BigipErrors.BigipError) { try _blocks("http").first }
+            get throws(BigipErrors.BigipError) { try _block("http") }
         }
     }
 
@@ -2736,7 +2736,7 @@ extension Pem {
 
         /// fatal-grace-time.
         public var fatalGraceTime: BigipModel.Pem.ProfileDiameterEndpointFatalGraceTime? {
-            get throws(BigipErrors.BigipError) { try _blocks("fatal-grace-time").first }
+            get throws(BigipErrors.BigipError) { try _block("fatal-grace-time") }
         }
 
         /// The words of `supported-apps`.
@@ -3014,7 +3014,7 @@ extension Pem {
 
         /// dhcp-lease-query.
         public var dhcpLeaseQuery: BigipModel.Pem.ProfileSubscriberMgmtDhcpLeaseQuery? {
-            get throws(BigipErrors.BigipError) { try _blocks("dhcp-lease-query").first }
+            get throws(BigipErrors.BigipError) { try _block("dhcp-lease-query") }
         }
     }
 
@@ -3243,7 +3243,7 @@ extension Pem {
 
         /// subscriber-id.
         public var subscriberId: BigipModel.Pem.ProtocolProfileGxSubscriberId? {
-            get throws(BigipErrors.BigipError) { try _blocks("subscriber-id").first }
+            get throws(BigipErrors.BigipError) { try _block("subscriber-id") }
         }
 
         /// messages.
@@ -4033,12 +4033,12 @@ extension Pem {
 
         /// default-quota.
         public var defaultQuota: BigipModel.Pem.QuotaMgmtRatingGroupDefaultQuota? {
-            get throws(BigipErrors.BigipError) { try _blocks("default-quota").first }
+            get throws(BigipErrors.BigipError) { try _block("default-quota") }
         }
 
         /// initial-quota-request.
         public var initialQuotaRequest: BigipModel.Pem.QuotaMgmtRatingGroupInitialQuotaRequest? {
-            get throws(BigipErrors.BigipError) { try _blocks("initial-quota-request").first }
+            get throws(BigipErrors.BigipError) { try _block("initial-quota-request") }
         }
 
         /// The words of `default-breach-action`.

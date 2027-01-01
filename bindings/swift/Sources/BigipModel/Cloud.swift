@@ -121,7 +121,7 @@ extension Cloud {
 
         /// stats-context.
         public var statsContext: BigipModel.Cloud.LtmPoolsStatsContext? {
-            get throws(BigipErrors.BigipError) { try _blocks("stats-context").first }
+            get throws(BigipErrors.BigipError) { try _block("stats-context") }
         }
     }
 
@@ -244,7 +244,7 @@ extension Cloud {
 
         /// stats-context.
         public var statsContext: BigipModel.Cloud.LtmVirtualServersStatsContext? {
-            get throws(BigipErrors.BigipError) { try _blocks("stats-context").first }
+            get throws(BigipErrors.BigipError) { try _block("stats-context") }
         }
     }
 

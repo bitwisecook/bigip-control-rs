@@ -2866,7 +2866,7 @@ extension Wam {
 
         /// values.
         public var values: BigipModel.Wam.PolicyNodesInvalidationsRequestValues? {
-            get throws(BigipErrors.BigipError) { try _blocks("values").first }
+            get throws(BigipErrors.BigipError) { try _block("values") }
         }
     }
 
@@ -3100,7 +3100,7 @@ extension Wam {
 
         /// values.
         public var values: BigipModel.Wam.PolicyNodesProxyValues? {
-            get throws(BigipErrors.BigipError) { try _blocks("values").first }
+            get throws(BigipErrors.BigipError) { try _block("values") }
         }
     }
 
@@ -3161,7 +3161,7 @@ extension Wam {
 
         /// values.
         public var values: BigipModel.Wam.PolicyNodesProxyOverrideValues? {
-            get throws(BigipErrors.BigipError) { try _blocks("values").first }
+            get throws(BigipErrors.BigipError) { try _block("values") }
         }
     }
 

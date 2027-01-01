@@ -895,7 +895,7 @@ extension Net {
 
         /// api-raw-values.
         public var apiRawValues: BigipModel.Net.CmetricsApiRawValues? {
-            get throws(BigipErrors.BigipError) { try _blocks("api-raw-values").first }
+            get throws(BigipErrors.BigipError) { try _block("api-raw-values") }
         }
     }
 
@@ -2273,7 +2273,7 @@ extension Net {
 
         /// sflow.
         public var sflow: BigipModel.Net.InterfaceSflow? {
-            get throws(BigipErrors.BigipError) { try _blocks("sflow").first }
+            get throws(BigipErrors.BigipError) { try _block("sflow") }
         }
 
         /// The words of `bundle`.
@@ -3798,7 +3798,7 @@ extension Net {
 
         /// api-raw-values.
         public var apiRawValues: BigipModel.Net.IpsecIkeSaApiRawValues? {
-            get throws(BigipErrors.BigipError) { try _blocks("api-raw-values").first }
+            get throws(BigipErrors.BigipError) { try _block("api-raw-values") }
         }
     }
 
@@ -4295,7 +4295,7 @@ extension Net {
 
         /// api-raw-values.
         public var apiRawValues: BigipModel.Net.IpsecIpsecSaApiRawValues? {
-            get throws(BigipErrors.BigipError) { try _blocks("api-raw-values").first }
+            get throws(BigipErrors.BigipError) { try _block("api-raw-values") }
         }
     }
 
@@ -6141,12 +6141,12 @@ extension Net {
 
         /// destination.
         public var destination: BigipModel.Net.RouteDomainFwActiveDestination? {
-            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+            get throws(BigipErrors.BigipError) { try _block("destination") }
         }
 
         /// source.
         public var source: BigipModel.Net.RouteDomainFwActiveSource? {
-            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+            get throws(BigipErrors.BigipError) { try _block("source") }
         }
 
         /// icmp.
@@ -6408,7 +6408,7 @@ extension Net {
 
         /// identity.
         public var identity: BigipModel.Net.RouteDomainFwActiveSourceIdentity? {
-            get throws(BigipErrors.BigipError) { try _blocks("identity").first }
+            get throws(BigipErrors.BigipError) { try _block("identity") }
         }
     }
 
@@ -6748,12 +6748,12 @@ extension Net {
 
         /// destination.
         public var destination: BigipModel.Net.RouteDomainFwEnforcedPolicyRuleDestination? {
-            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+            get throws(BigipErrors.BigipError) { try _block("destination") }
         }
 
         /// source.
         public var source: BigipModel.Net.RouteDomainFwEnforcedPolicyRuleSource? {
-            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+            get throws(BigipErrors.BigipError) { try _block("source") }
         }
 
         /// icmp.
@@ -7015,7 +7015,7 @@ extension Net {
 
         /// identity.
         public var identity: BigipModel.Net.RouteDomainFwEnforcedPolicyRuleSourceIdentity? {
-            get throws(BigipErrors.BigipError) { try _blocks("identity").first }
+            get throws(BigipErrors.BigipError) { try _block("identity") }
         }
     }
 
@@ -7358,12 +7358,12 @@ extension Net {
 
         /// destination.
         public var destination: BigipModel.Net.RouteDomainFwStagedPolicyRuleDestination? {
-            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+            get throws(BigipErrors.BigipError) { try _block("destination") }
         }
 
         /// source.
         public var source: BigipModel.Net.RouteDomainFwStagedPolicyRuleSource? {
-            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+            get throws(BigipErrors.BigipError) { try _block("source") }
         }
 
         /// icmp.
@@ -7625,7 +7625,7 @@ extension Net {
 
         /// identity.
         public var identity: BigipModel.Net.RouteDomainFwStagedPolicyRuleSourceIdentity? {
-            get throws(BigipErrors.BigipError) { try _blocks("identity").first }
+            get throws(BigipErrors.BigipError) { try _block("identity") }
         }
     }
 
@@ -7932,17 +7932,17 @@ extension Net {
 
         /// destination.
         public var destination: BigipModel.Net.RouteDomainSecurityNatRuleDestination? {
-            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+            get throws(BigipErrors.BigipError) { try _block("destination") }
         }
 
         /// source.
         public var source: BigipModel.Net.RouteDomainSecurityNatRuleSource? {
-            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+            get throws(BigipErrors.BigipError) { try _block("source") }
         }
 
         /// translation.
         public var translation: BigipModel.Net.RouteDomainSecurityNatRuleTranslation? {
-            get throws(BigipErrors.BigipError) { try _blocks("translation").first }
+            get throws(BigipErrors.BigipError) { try _block("translation") }
         }
     }
 
@@ -8879,27 +8879,27 @@ extension Net {
 
         /// bestpath.
         public var bestpath: BigipModel.Net.RoutingBgpBestpath? {
-            get throws(BigipErrors.BigipError) { try _blocks("bestpath").first }
+            get throws(BigipErrors.BigipError) { try _block("bestpath") }
         }
 
         /// confederation.
         public var confederation: BigipModel.Net.RoutingBgpConfederation? {
-            get throws(BigipErrors.BigipError) { try _blocks("confederation").first }
+            get throws(BigipErrors.BigipError) { try _block("confederation") }
         }
 
         /// dampening.
         public var dampening: BigipModel.Net.RoutingBgpDampening? {
-            get throws(BigipErrors.BigipError) { try _blocks("dampening").first }
+            get throws(BigipErrors.BigipError) { try _block("dampening") }
         }
 
         /// graceful-restart.
         public var gracefulRestart: BigipModel.Net.RoutingBgpGracefulRestart? {
-            get throws(BigipErrors.BigipError) { try _blocks("graceful-restart").first }
+            get throws(BigipErrors.BigipError) { try _block("graceful-restart") }
         }
 
         /// graceful-shutdown.
         public var gracefulShutdown: BigipModel.Net.RoutingBgpGracefulShutdown? {
-            get throws(BigipErrors.BigipError) { try _blocks("graceful-shutdown").first }
+            get throws(BigipErrors.BigipError) { try _block("graceful-shutdown") }
         }
     }
 
@@ -8935,7 +8935,7 @@ extension Net {
 
         /// distance.
         public var distance: BigipModel.Net.RoutingBgpAddressFamilyDistance? {
-            get throws(BigipErrors.BigipError) { try _blocks("distance").first }
+            get throws(BigipErrors.BigipError) { try _block("distance") }
         }
 
         /// redistribute.
@@ -9069,7 +9069,7 @@ extension Net {
 
         /// med.
         public var med: BigipModel.Net.RoutingBgpBestpathMed? {
-            get throws(BigipErrors.BigipError) { try _blocks("med").first }
+            get throws(BigipErrors.BigipError) { try _block("med") }
         }
     }
 
@@ -9416,17 +9416,17 @@ extension Net {
 
         /// capability.
         public var capability: BigipModel.Net.RoutingBgpNeighborCapability? {
-            get throws(BigipErrors.BigipError) { try _blocks("capability").first }
+            get throws(BigipErrors.BigipError) { try _block("capability") }
         }
 
         /// capability-negotiate.
         public var capabilityNegotiate: BigipModel.Net.RoutingBgpNeighborCapabilityNegotiate? {
-            get throws(BigipErrors.BigipError) { try _blocks("capability-negotiate").first }
+            get throws(BigipErrors.BigipError) { try _block("capability-negotiate") }
         }
 
         /// graceful-shutdown.
         public var gracefulShutdown: BigipModel.Net.RoutingBgpNeighborGracefulShutdown? {
-            get throws(BigipErrors.BigipError) { try _blocks("graceful-shutdown").first }
+            get throws(BigipErrors.BigipError) { try _block("graceful-shutdown") }
         }
 
         /// The words of `fall-over`.
@@ -9541,42 +9541,42 @@ extension Net {
 
         /// attribute-unchanged.
         public var attributeUnchanged: BigipModel.Net.RoutingBgpNeighborAddressFamilyAttributeUnchanged? {
-            get throws(BigipErrors.BigipError) { try _blocks("attribute-unchanged").first }
+            get throws(BigipErrors.BigipError) { try _block("attribute-unchanged") }
         }
 
         /// capability.
         public var capability: BigipModel.Net.RoutingBgpNeighborAddressFamilyCapability? {
-            get throws(BigipErrors.BigipError) { try _blocks("capability").first }
+            get throws(BigipErrors.BigipError) { try _block("capability") }
         }
 
         /// default-originate.
         public var defaultOriginate: BigipModel.Net.RoutingBgpNeighborAddressFamilyDefaultOriginate? {
-            get throws(BigipErrors.BigipError) { try _blocks("default-originate").first }
+            get throws(BigipErrors.BigipError) { try _block("default-originate") }
         }
 
         /// distribute-list.
         public var distributeList: BigipModel.Net.RoutingBgpNeighborAddressFamilyDistributeList? {
-            get throws(BigipErrors.BigipError) { try _blocks("distribute-list").first }
+            get throws(BigipErrors.BigipError) { try _block("distribute-list") }
         }
 
         /// filter-list.
         public var filterList: BigipModel.Net.RoutingBgpNeighborAddressFamilyFilterList? {
-            get throws(BigipErrors.BigipError) { try _blocks("filter-list").first }
+            get throws(BigipErrors.BigipError) { try _block("filter-list") }
         }
 
         /// maximum-prefix.
         public var maximumPrefix: BigipModel.Net.RoutingBgpNeighborAddressFamilyMaximumPrefix? {
-            get throws(BigipErrors.BigipError) { try _blocks("maximum-prefix").first }
+            get throws(BigipErrors.BigipError) { try _block("maximum-prefix") }
         }
 
         /// prefix-list.
         public var prefixList: BigipModel.Net.RoutingBgpNeighborAddressFamilyPrefixList? {
-            get throws(BigipErrors.BigipError) { try _blocks("prefix-list").first }
+            get throws(BigipErrors.BigipError) { try _block("prefix-list") }
         }
 
         /// route-map.
         public var routeMap: BigipModel.Net.RoutingBgpNeighborAddressFamilyRouteMap? {
-            get throws(BigipErrors.BigipError) { try _blocks("route-map").first }
+            get throws(BigipErrors.BigipError) { try _block("route-map") }
         }
 
         /// The words of `send-community`.
@@ -9671,7 +9671,7 @@ extension Net {
 
         /// orf.
         public var orf: BigipModel.Net.RoutingBgpNeighborAddressFamilyCapabilityOrf? {
-            get throws(BigipErrors.BigipError) { try _blocks("orf").first }
+            get throws(BigipErrors.BigipError) { try _block("orf") }
         }
     }
 
@@ -10171,17 +10171,17 @@ extension Net {
 
         /// capability.
         public var capability: BigipModel.Net.RoutingBgpPeerGroupCapability? {
-            get throws(BigipErrors.BigipError) { try _blocks("capability").first }
+            get throws(BigipErrors.BigipError) { try _block("capability") }
         }
 
         /// capability-negotiate.
         public var capabilityNegotiate: BigipModel.Net.RoutingBgpPeerGroupCapabilityNegotiate? {
-            get throws(BigipErrors.BigipError) { try _blocks("capability-negotiate").first }
+            get throws(BigipErrors.BigipError) { try _block("capability-negotiate") }
         }
 
         /// graceful-shutdown.
         public var gracefulShutdown: BigipModel.Net.RoutingBgpPeerGroupGracefulShutdown? {
-            get throws(BigipErrors.BigipError) { try _blocks("graceful-shutdown").first }
+            get throws(BigipErrors.BigipError) { try _block("graceful-shutdown") }
         }
 
         /// The words of `fall-over`.
@@ -10296,42 +10296,42 @@ extension Net {
 
         /// attribute-unchanged.
         public var attributeUnchanged: BigipModel.Net.RoutingBgpPeerGroupAddressFamilyAttributeUnchanged? {
-            get throws(BigipErrors.BigipError) { try _blocks("attribute-unchanged").first }
+            get throws(BigipErrors.BigipError) { try _block("attribute-unchanged") }
         }
 
         /// capability.
         public var capability: BigipModel.Net.RoutingBgpPeerGroupAddressFamilyCapability? {
-            get throws(BigipErrors.BigipError) { try _blocks("capability").first }
+            get throws(BigipErrors.BigipError) { try _block("capability") }
         }
 
         /// default-originate.
         public var defaultOriginate: BigipModel.Net.RoutingBgpPeerGroupAddressFamilyDefaultOriginate? {
-            get throws(BigipErrors.BigipError) { try _blocks("default-originate").first }
+            get throws(BigipErrors.BigipError) { try _block("default-originate") }
         }
 
         /// distribute-list.
         public var distributeList: BigipModel.Net.RoutingBgpPeerGroupAddressFamilyDistributeList? {
-            get throws(BigipErrors.BigipError) { try _blocks("distribute-list").first }
+            get throws(BigipErrors.BigipError) { try _block("distribute-list") }
         }
 
         /// filter-list.
         public var filterList: BigipModel.Net.RoutingBgpPeerGroupAddressFamilyFilterList? {
-            get throws(BigipErrors.BigipError) { try _blocks("filter-list").first }
+            get throws(BigipErrors.BigipError) { try _block("filter-list") }
         }
 
         /// maximum-prefix.
         public var maximumPrefix: BigipModel.Net.RoutingBgpPeerGroupAddressFamilyMaximumPrefix? {
-            get throws(BigipErrors.BigipError) { try _blocks("maximum-prefix").first }
+            get throws(BigipErrors.BigipError) { try _block("maximum-prefix") }
         }
 
         /// prefix-list.
         public var prefixList: BigipModel.Net.RoutingBgpPeerGroupAddressFamilyPrefixList? {
-            get throws(BigipErrors.BigipError) { try _blocks("prefix-list").first }
+            get throws(BigipErrors.BigipError) { try _block("prefix-list") }
         }
 
         /// route-map.
         public var routeMap: BigipModel.Net.RoutingBgpPeerGroupAddressFamilyRouteMap? {
-            get throws(BigipErrors.BigipError) { try _blocks("route-map").first }
+            get throws(BigipErrors.BigipError) { try _block("route-map") }
         }
 
         /// The words of `send-community`.
@@ -10426,7 +10426,7 @@ extension Net {
 
         /// orf.
         public var orf: BigipModel.Net.RoutingBgpPeerGroupAddressFamilyCapabilityOrf? {
-            get throws(BigipErrors.BigipError) { try _blocks("orf").first }
+            get throws(BigipErrors.BigipError) { try _block("orf") }
         }
     }
 
@@ -11479,17 +11479,17 @@ extension Net {
 
         /// max-paths.
         public var maxPaths: BigipModel.Net.RoutingProfileBgpMaxPaths? {
-            get throws(BigipErrors.BigipError) { try _blocks("max-paths").first }
+            get throws(BigipErrors.BigipError) { try _block("max-paths") }
         }
 
         /// nexthop-trigger.
         public var nexthopTrigger: BigipModel.Net.RoutingProfileBgpNexthopTrigger? {
-            get throws(BigipErrors.BigipError) { try _blocks("nexthop-trigger").first }
+            get throws(BigipErrors.BigipError) { try _block("nexthop-trigger") }
         }
 
         /// rfc1771.
         public var rfc1771: BigipModel.Net.RoutingProfileBgpRfc1771? {
-            get throws(BigipErrors.BigipError) { try _blocks("rfc1771").first }
+            get throws(BigipErrors.BigipError) { try _block("rfc1771") }
         }
     }
 
@@ -11639,12 +11639,12 @@ extension Net {
 
         /// match.
         public var match: BigipModel.Net.RoutingRouteMapEntryMatch? {
-            get throws(BigipErrors.BigipError) { try _blocks("match").first }
+            get throws(BigipErrors.BigipError) { try _block("match") }
         }
 
         /// set.
         public var set: BigipModel.Net.RoutingRouteMapEntrySet? {
-            get throws(BigipErrors.BigipError) { try _blocks("set").first }
+            get throws(BigipErrors.BigipError) { try _block("set") }
         }
 
         /// The words of `action`.
@@ -11735,22 +11735,22 @@ extension Net {
 
         /// community.
         public var community: BigipModel.Net.RoutingRouteMapEntryMatchCommunity? {
-            get throws(BigipErrors.BigipError) { try _blocks("community").first }
+            get throws(BigipErrors.BigipError) { try _block("community") }
         }
 
         /// extcommunity.
         public var extcommunity: BigipModel.Net.RoutingRouteMapEntryMatchExtcommunity? {
-            get throws(BigipErrors.BigipError) { try _blocks("extcommunity").first }
+            get throws(BigipErrors.BigipError) { try _block("extcommunity") }
         }
 
         /// ipv4.
         public var ipv4: BigipModel.Net.RoutingRouteMapEntryMatchIpv4? {
-            get throws(BigipErrors.BigipError) { try _blocks("ipv4").first }
+            get throws(BigipErrors.BigipError) { try _block("ipv4") }
         }
 
         /// ipv6.
         public var ipv6: BigipModel.Net.RoutingRouteMapEntryMatchIpv6? {
-            get throws(BigipErrors.BigipError) { try _blocks("ipv6").first }
+            get throws(BigipErrors.BigipError) { try _block("ipv6") }
         }
 
         /// The words of `origin`.
@@ -11973,17 +11973,17 @@ extension Net {
 
         /// address.
         public var address: BigipModel.Net.RoutingRouteMapEntryMatchIpv4Address? {
-            get throws(BigipErrors.BigipError) { try _blocks("address").first }
+            get throws(BigipErrors.BigipError) { try _block("address") }
         }
 
         /// next-hop.
         public var nextHop: BigipModel.Net.RoutingRouteMapEntryMatchIpv4NextHop? {
-            get throws(BigipErrors.BigipError) { try _blocks("next-hop").first }
+            get throws(BigipErrors.BigipError) { try _block("next-hop") }
         }
 
         /// peer.
         public var peer: BigipModel.Net.RoutingRouteMapEntryMatchIpv4Peer? {
-            get throws(BigipErrors.BigipError) { try _blocks("peer").first }
+            get throws(BigipErrors.BigipError) { try _block("peer") }
         }
     }
 
@@ -12102,17 +12102,17 @@ extension Net {
 
         /// address.
         public var address: BigipModel.Net.RoutingRouteMapEntryMatchIpv6Address? {
-            get throws(BigipErrors.BigipError) { try _blocks("address").first }
+            get throws(BigipErrors.BigipError) { try _block("address") }
         }
 
         /// next-hop.
         public var nextHop: BigipModel.Net.RoutingRouteMapEntryMatchIpv6NextHop? {
-            get throws(BigipErrors.BigipError) { try _blocks("next-hop").first }
+            get throws(BigipErrors.BigipError) { try _block("next-hop") }
         }
 
         /// peer.
         public var peer: BigipModel.Net.RoutingRouteMapEntryMatchIpv6Peer? {
-            get throws(BigipErrors.BigipError) { try _blocks("peer").first }
+            get throws(BigipErrors.BigipError) { try _block("peer") }
         }
     }
 
@@ -12271,37 +12271,37 @@ extension Net {
 
         /// aggregator.
         public var aggregator: BigipModel.Net.RoutingRouteMapEntrySetAggregator? {
-            get throws(BigipErrors.BigipError) { try _blocks("aggregator").first }
+            get throws(BigipErrors.BigipError) { try _block("aggregator") }
         }
 
         /// community.
         public var community: BigipModel.Net.RoutingRouteMapEntrySetCommunity? {
-            get throws(BigipErrors.BigipError) { try _blocks("community").first }
+            get throws(BigipErrors.BigipError) { try _block("community") }
         }
 
         /// dampening.
         public var dampening: BigipModel.Net.RoutingRouteMapEntrySetDampening? {
-            get throws(BigipErrors.BigipError) { try _blocks("dampening").first }
+            get throws(BigipErrors.BigipError) { try _block("dampening") }
         }
 
         /// extcommunity.
         public var extcommunity: BigipModel.Net.RoutingRouteMapEntrySetExtcommunity? {
-            get throws(BigipErrors.BigipError) { try _blocks("extcommunity").first }
+            get throws(BigipErrors.BigipError) { try _block("extcommunity") }
         }
 
         /// ip.
         public var ip: BigipModel.Net.RoutingRouteMapEntrySetIp? {
-            get throws(BigipErrors.BigipError) { try _blocks("ip").first }
+            get throws(BigipErrors.BigipError) { try _block("ip") }
         }
 
         /// ipv6.
         public var ipv6: BigipModel.Net.RoutingRouteMapEntrySetIpv6? {
-            get throws(BigipErrors.BigipError) { try _blocks("ipv6").first }
+            get throws(BigipErrors.BigipError) { try _block("ipv6") }
         }
 
         /// metric.
         public var metric: BigipModel.Net.RoutingRouteMapEntrySetMetric? {
-            get throws(BigipErrors.BigipError) { try _blocks("metric").first }
+            get throws(BigipErrors.BigipError) { try _block("metric") }
         }
 
         /// The words of `atomic-aggregate`.
@@ -12634,7 +12634,7 @@ extension Net {
 
         /// next-hop.
         public var nextHop: BigipModel.Net.RoutingRouteMapEntrySetIpNextHop? {
-            get throws(BigipErrors.BigipError) { try _blocks("next-hop").first }
+            get throws(BigipErrors.BigipError) { try _block("next-hop") }
         }
     }
 
@@ -12676,7 +12676,7 @@ extension Net {
 
         /// next-hop.
         public var nextHop: BigipModel.Net.RoutingRouteMapEntrySetIpv6NextHop? {
-            get throws(BigipErrors.BigipError) { try _blocks("next-hop").first }
+            get throws(BigipErrors.BigipError) { try _block("next-hop") }
         }
     }
 
@@ -13100,12 +13100,12 @@ extension Net {
 
         /// destination.
         public var destination: BigipModel.Net.SelfFwActiveDestination? {
-            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+            get throws(BigipErrors.BigipError) { try _block("destination") }
         }
 
         /// source.
         public var source: BigipModel.Net.SelfFwActiveSource? {
-            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+            get throws(BigipErrors.BigipError) { try _block("source") }
         }
 
         /// icmp.
@@ -13367,7 +13367,7 @@ extension Net {
 
         /// identity.
         public var identity: BigipModel.Net.SelfFwActiveSourceIdentity? {
-            get throws(BigipErrors.BigipError) { try _blocks("identity").first }
+            get throws(BigipErrors.BigipError) { try _block("identity") }
         }
     }
 
@@ -13707,12 +13707,12 @@ extension Net {
 
         /// destination.
         public var destination: BigipModel.Net.SelfFwEnforcedPolicyRuleDestination? {
-            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+            get throws(BigipErrors.BigipError) { try _block("destination") }
         }
 
         /// source.
         public var source: BigipModel.Net.SelfFwEnforcedPolicyRuleSource? {
-            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+            get throws(BigipErrors.BigipError) { try _block("source") }
         }
 
         /// icmp.
@@ -13974,7 +13974,7 @@ extension Net {
 
         /// identity.
         public var identity: BigipModel.Net.SelfFwEnforcedPolicyRuleSourceIdentity? {
-            get throws(BigipErrors.BigipError) { try _blocks("identity").first }
+            get throws(BigipErrors.BigipError) { try _block("identity") }
         }
     }
 
@@ -14316,12 +14316,12 @@ extension Net {
 
         /// destination.
         public var destination: BigipModel.Net.SelfFwStagedPolicyRuleDestination? {
-            get throws(BigipErrors.BigipError) { try _blocks("destination").first }
+            get throws(BigipErrors.BigipError) { try _block("destination") }
         }
 
         /// source.
         public var source: BigipModel.Net.SelfFwStagedPolicyRuleSource? {
-            get throws(BigipErrors.BigipError) { try _blocks("source").first }
+            get throws(BigipErrors.BigipError) { try _block("source") }
         }
 
         /// icmp.
@@ -14583,7 +14583,7 @@ extension Net {
 
         /// identity.
         public var identity: BigipModel.Net.SelfFwStagedPolicyRuleSourceIdentity? {
-            get throws(BigipErrors.BigipError) { try _blocks("identity").first }
+            get throws(BigipErrors.BigipError) { try _block("identity") }
         }
     }
 
@@ -17529,7 +17529,7 @@ extension Net {
 
         /// sflow.
         public var sflow: BigipModel.Net.VlanSflow? {
-            get throws(BigipErrors.BigipError) { try _blocks("sflow").first }
+            get throws(BigipErrors.BigipError) { try _block("sflow") }
         }
 
         /// The words of `auto-lasthop`.

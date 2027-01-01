@@ -1608,7 +1608,7 @@ extension Gtm {
 
         /// source-address-translation.
         public var sourceAddressTranslation: BigipModel.Gtm.ListenerSourceAddressTranslation? {
-            get throws(BigipErrors.BigipError) { try _blocks("source-address-translation").first }
+            get throws(BigipErrors.BigipError) { try _block("source-address-translation") }
         }
 
         /// persist.
@@ -1837,7 +1837,7 @@ extension Gtm {
 
         /// source-address-translation.
         public var sourceAddressTranslation: BigipModel.Gtm.ListenerDohProxySourceAddressTranslation? {
-            get throws(BigipErrors.BigipError) { try _blocks("source-address-translation").first }
+            get throws(BigipErrors.BigipError) { try _block("source-address-translation") }
         }
 
         /// The words of `auto-lasthop`.
@@ -2147,7 +2147,7 @@ extension Gtm {
 
         /// source-address-translation.
         public var sourceAddressTranslation: BigipModel.Gtm.ListenerDohServerSourceAddressTranslation? {
-            get throws(BigipErrors.BigipError) { try _blocks("source-address-translation").first }
+            get throws(BigipErrors.BigipError) { try _block("source-address-translation") }
         }
 
         /// The words of `auto-lasthop`.
@@ -10611,7 +10611,7 @@ extension Gtm {
 
         /// region-members.
         public var regionMembers: BigipModel.Gtm.RegionRegionMembers? {
-            get throws(BigipErrors.BigipError) { try _blocks("region-members").first }
+            get throws(BigipErrors.BigipError) { try _block("region-members") }
         }
 
         /// The words of `continent`.
@@ -11120,7 +11120,7 @@ extension Gtm {
 
         /// addresses.
         public var addresses: BigipModel.Gtm.ServerAddresses? {
-            get throws(BigipErrors.BigipError) { try _blocks("addresses").first }
+            get throws(BigipErrors.BigipError) { try _block("addresses") }
         }
 
         /// metadata.

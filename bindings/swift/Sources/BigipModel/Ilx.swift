@@ -192,12 +192,12 @@ extension Ilx {
 
         /// directories.
         public var directories: BigipModel.Ilx.PluginDirectories? {
-            get throws(BigipErrors.BigipError) { try _blocks("directories").first }
+            get throws(BigipErrors.BigipError) { try _block("directories") }
         }
 
         /// files.
         public var files: BigipModel.Ilx.PluginFiles? {
-            get throws(BigipErrors.BigipError) { try _blocks("files").first }
+            get throws(BigipErrors.BigipError) { try _block("files") }
         }
     }
 
@@ -526,17 +526,17 @@ extension Ilx {
 
         /// extensions.
         public var extensions: BigipModel.Ilx.WorkspaceExtensions? {
-            get throws(BigipErrors.BigipError) { try _blocks("extensions").first }
+            get throws(BigipErrors.BigipError) { try _block("extensions") }
         }
 
         /// files.
         public var files: BigipModel.Ilx.WorkspaceFiles? {
-            get throws(BigipErrors.BigipError) { try _blocks("files").first }
+            get throws(BigipErrors.BigipError) { try _block("files") }
         }
 
         /// rules.
         public var rules: BigipModel.Ilx.WorkspaceRules? {
-            get throws(BigipErrors.BigipError) { try _blocks("rules").first }
+            get throws(BigipErrors.BigipError) { try _block("rules") }
         }
     }
 

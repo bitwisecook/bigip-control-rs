@@ -1177,7 +1177,7 @@ extension Cm {
 
         /// monitor.
         public var monitor: BigipModel.Cm.TrafficGroupMonitor? {
-            get throws(BigipErrors.BigipError) { try _blocks("monitor").first }
+            get throws(BigipErrors.BigipError) { try _block("monitor") }
         }
 
         /// The words of `auto-failback-enabled`.
@@ -1452,7 +1452,7 @@ extension Cm {
 
         /// add-device.
         public var addDevice: BigipModel.Cm.TrustDomainAddDevice? {
-            get throws(BigipErrors.BigipError) { try _blocks("add-device").first }
+            get throws(BigipErrors.BigipError) { try _block("add-device") }
         }
 
         /// The words of `status`.
